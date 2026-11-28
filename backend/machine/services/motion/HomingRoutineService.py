@@ -175,6 +175,7 @@ class HomingRoutineService:
             return "LinuxCNC is not running."
         console = get_console_logger()
         console.log_event(f"Running the homing routine ({len(steps)} step(s)).", level=LogLevel.INFO, source="CMD")
+        self._unhome_outside_limits(stat)
         for step in steps:
             if step.kind == "home":
                 reason = self._home(stat, step)
@@ -193,6 +194,45 @@ class HomingRoutineService:
                     return f"homing axis {letter.upper()} in place: {reason}"
         execute_sync_cmd("mode", 1.0, _MODE_MANUAL)
         return None
+
+    @staticmethod
+    def _unhome_outside_limits(stat: Any) -> List[int]:
+        """Unhome every homed joint whose position is outside its soft limits.
+
+        LinuxCNC refuses every coordinated move while a homed joint is out
+        of its limits ("Linear move ... would exceed X's negative limit",
+        "Joint must be unhomed, jogged into limits, rehomed") — the
+        routine's own first move (``G0 Z5``) included. A following-error
+        stop on a fast move can leave X / Y a little below 0. The routine
+        homes them again anyway; unhomed, LinuxCNC checks no limits for
+        them (``NO_FORCE_HOMING``). The joints unhomed."""
+        stat.poll()
+        joints = list(getattr(stat, "joint", None) or ())
+        homed = list(getattr(stat, "homed", ()) or ())
+        outside: List[int] = []
+        for j, info in enumerate(joints):
+            if not (j < len(homed) and homed[j]) or not isinstance(info, dict):
+                continue
+            pos, low, high = info.get("output"), info.get("min_position_limit"), info.get("max_position_limit")
+            if pos is None or low is None or high is None:
+                continue
+            if pos < low - 1e-9 or pos > high + 1e-9:
+                outside.append(j)
+        if not outside:
+            return []
+        execute_sync_cmd("mode", 1.0, _MODE_MANUAL)
+        execute_sync_cmd("teleop_enable", 1.0, 0)
+        console = get_console_logger()
+        for j in outside:
+            info = joints[j]
+            execute_sync_cmd("unhome", 1.0, j)
+            console.log_event(
+                f"Joint {j} was outside its limits ({info['output']:.3f} not in "
+                f"{info['min_position_limit']:g} .. {info['max_position_limit']:g}): unhomed, "
+                "the routine homes it again.",
+                level=LogLevel.WARNING, source="CMD",
+            )
+        return outside
 
     @staticmethod
     def _z_tilt(stat: Any) -> Optional[str]:

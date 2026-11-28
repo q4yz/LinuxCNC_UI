@@ -214,6 +214,24 @@ def test_switchless_axis_is_rehomed_even_when_already_homed(machine):
     assert homes[-1] == ("home", 4)
 
 
+def test_joints_left_outside_their_limits_are_unhomed_first(machine):
+    """A following-error stop left X / Y homed a little below 0: LinuxCNC
+    refused the routine's own first move (G0 Z5). They are unhomed first."""
+    machine.stat.homed = [1, 1, 1, 1]
+    limits = {"min_position_limit": 0.0, "max_position_limit": 200.0, "homing": 0}
+    machine.stat.joint = [{**limits, "output": -0.4}, {**limits, "output": 50.0},
+                          {**limits, "output": 50.0}, {**limits, "output": 201.0}]
+    service = machine.service({"gcode": ROUTINE, "axes": "xyz"})
+    _run(service)
+    calls = machine.calls
+    unhomed = [c for c in calls if c[0] == "unhome"]
+    assert unhomed == [("unhome", 0), ("unhome", 3)]
+    first_mdi = next(i for i, c in enumerate(calls) if c[0] == "mdi")
+    assert calls.index(("unhome", 3)) < first_mdi
+    assert any("Joint 0 was outside its limits" in text for _, text in machine.events)
+    assert machine.events[-1][1] == "Homing routine finished."
+
+
 # -- Z homed on the probe (probe:z_virtual_endstop) ---------------------------- #
 
 VIRTUAL = {"speed": 5.0, "second_speed": 2.5, "retract": 5.0, "distance": 255.0}
