@@ -8,9 +8,9 @@
 // State Facade (``stores/stateFacade.js::systemState``) which
 // always tracks the current LinuxCNC facet — high-resolution
 // vocabulary (Estop / PowerOff / Idle / Running / Paused /
-// Loaded / Offline / Updating / Failure). Every state change is
-// mirrored to the console store so the operator has a written
-// record of transitions without needing to watch the badge.
+// Loaded / Offline / Updating / Failure). State changes are not
+// written to the console: a probing or homing sequence flips
+// Loaded / Busy on every move and flooded it.
 
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
@@ -21,7 +21,6 @@ import { useMachineStore } from '../stores/machine'
 // is the canonical source for the 8-state vocabulary per
 // ``.agent/STATE.md`` § 6.
 import { useMachineStore as useFacadeStore } from '../stores/stateFacade'
-import { useConsoleStore } from '../stores/console'
 
 const store = useMachineStore()
 const facade = useFacadeStore()
@@ -84,25 +83,6 @@ const STATE_COLOR: Record<string, [string, string]> = {
 const stateBadgeClass = computed(() => {
   const colors = STATE_COLOR[systemState.value] || ['text-gray-300', 'border-gray-700']
   return `${colors[0]} border ${colors[1]}`
-})
-
-// Log every transition (including the first) so the operator gets
-// a written record. ``Estop`` and ``PowerOff`` are escalated to
-// warning rows; everything else is ``info``. The no-opop
-// ``next === prev`` guard skips duplicate frames that re-deliver
-// the same value (the WebSocket occasionally replays the same
-// state when only axis positions change).
-watch(systemState, (next, prev) => {
-  if (next === prev) return
-  const consoleStore = useConsoleStore()
-  const text = prev === undefined
-    ? `Machine state: ${next}`
-    : `Machine state: ${prev} → ${next}`
-  if (next === 'Estop' || next === 'PowerOff') {
-    consoleStore.warning(text)
-  } else {
-    consoleStore.info(text)
-  }
 })
 </script>
 

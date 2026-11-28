@@ -285,46 +285,10 @@ test("EStopHeader renders a colour-coded machine-state readout under the button"
   assert.match(text, /role\s*=\s*["']status["']/);
 });
 
-test("EStopHeader logs every systemState transition to the console", () => {
+test("EStopHeader does not log machine-state transitions to the console", () => {
+  // A probing / homing sequence flips Loaded <-> Busy on every move:
+  // the console was flooded with "Machine state: Loaded -> Busy".
   const text = readText(headerPath);
-  // Watcher must be wired to the reactive ``systemState``.
-  assert.match(
-    text,
-    /watch\(\s*systemState\b/,
-    "EStopHeader must watch systemState",
-  );
-  // Cross-store dependency must be resolved at call time, inside the
-  // watcher callback, not at module scope (LESSONS_LEARNED § 2.4) —
-  // avoids circular-init ordering issues. A static top-level import
-  // of ``useConsoleStore`` plus a call-time ``useConsoleStore()``
-  // inside the watcher satisfies this just as well as a dynamic
-  // ``import()`` would.
-  assert.match(
-    text,
-    /watch\(\s*systemState[\s\S]*?useConsoleStore\s*\(\s*\)/,
-    "EStopHeader must call useConsoleStore() inside the systemState watcher",
-  );
-  // The watcher calls into the console store.
-  assert.match(
-    text,
-    /consoleStore\.(?:info|warning)\(/,
-    "EStopHeader must call consoleStore.info / consoleStore.warning",
-  );
-});
-
-test("EStopHeader escalates Estop + PowerOff to the warning severity tier", () => {
-  // The two safety-relevant transitions get warning rows so they
-  // surface above the info-tier chatter in the console filter.
-  const text = readText(headerPath);
-  // Pick up both branches — either the test or the source uses
-  // string literals that must match the facade enum.
-  assert.match(text, /['"]Estop['"]/);
-  assert.match(text, /['"]PowerOff['"]/);
-  // And the watcher must dispatch both states to ``warning``
-  // while everything else goes through ``info``.
-  assert.match(
-    text,
-    /consoleStore\.warning\(/,
-    "EStopHeader must escalate some transitions to warning rows",
-  );
+  assert.doesNotMatch(text, /Machine state:/);
+  assert.doesNotMatch(text, /consoleStore\.(?:info|warning)\(/);
 });
