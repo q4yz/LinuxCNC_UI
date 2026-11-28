@@ -39,6 +39,12 @@ TERMINATE_GRACE_S = 1.0
 _INTERP_IDLE = 1  # linuxcnc.INTERP_IDLE
 
 
+
+def _loaded(stat) -> str:
+    from services.program.loaded_program import loaded_file
+
+    return loaded_file(stat)
+
 class MacroCallError(RuntimeError):
     """A call the macro made failed; the text goes back to the macro."""
 
@@ -282,7 +288,7 @@ def default_handlers(service: PythonMacroService) -> dict[str, Callable[..., Any
                 on=stat.task_state == MachineState.ON.value,
                 homed=[bool(h) for h in list(getattr(stat, "homed", []))[:9]],
                 position=[round(float(v), 4) for v in list(getattr(stat, "actual_position", []))[:9]],
-                program=str(getattr(stat, "file", "") or ""),
+                program=_loaded(stat),
                 interp_state=int(getattr(stat, "interp_state", 0) or 0),
             )
         try:

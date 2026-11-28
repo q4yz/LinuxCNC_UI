@@ -80,7 +80,9 @@ class ProgramService(HalPinService):
             return False
         if hasattr(stat, 'poll'):
             stat.poll()
-        return bool(getattr(stat, "file", ""))
+        from services.program.loaded_program import loaded_file
+
+        return bool(loaded_file(stat))  # EmptyProgram.ngc is "no program"
 
     def _await_load(self, target_path: str) -> None:
         """Polls LinuxCNC memory until the file pointer matches the target."""
@@ -186,7 +188,9 @@ class ProgramService(HalPinService):
         if callable(poll):
             poll()
 
-        file_path = str(getattr(stat, "file", "") or "")
+        from services.program.loaded_program import loaded_file
+
+        file_path = loaded_file(stat)  # "" for EmptyProgram.ngc: idle, no file
         current_line = int(getattr(stat, "current_line", 0) or 0)
         motion_line = int(getattr(stat, "motion_line", 0) or 0)
         interp_state = int(

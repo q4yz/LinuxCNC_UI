@@ -241,7 +241,9 @@ class BedMeshProbeService:
         whole mesh when the file has none."""
         from core.gcode_converter import read_bounds
 
-        path = str(getattr(stat, "file", "") or "")
+        from services.program.loaded_program import loaded_file
+
+        path = loaded_file(stat)
         bounds = None
         if path:
             try:

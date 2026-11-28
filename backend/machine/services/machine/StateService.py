@@ -328,7 +328,9 @@ class StateService(HalPinService):
                 getattr(linuxcnc, "INTERP_WAITING", 4),
             ):
                 return MachineState.RUNNING
-            if getattr(stat, "file", ""):
+            from services.program.loaded_program import loaded_file
+
+            if loaded_file(stat):  # EmptyProgram.ngc is "no file"
                 return MachineState.LOADED
             return MachineState.IDLE
 
@@ -356,7 +358,7 @@ class StateService(HalPinService):
                 raw_task_state=int(getattr(stat, "task_state", 0)),
                 raw_estop=int(getattr(stat, "estop", 0)),
                 raw_interp_state=int(getattr(stat, "interp_state", 0)),
-                file=getattr(stat, "file", "") or "",
+                file=_loaded_file(stat),
                 homed=list(getattr(stat, "homed", [0, 0, 0]))
             )
         except Exception:  # noqa: BLE001
@@ -469,6 +471,12 @@ class StateService(HalPinService):
 
 
 _state_service: Optional[StateService] = None
+
+
+def _loaded_file(stat) -> str:
+    from services.program.loaded_program import loaded_file
+
+    return loaded_file(stat)
 
 
 def get_state_service() -> StateService:

@@ -18,7 +18,9 @@ def _loaded() -> tuple[str, int]:
         return "", 0
     stat.poll()
     line = int(getattr(stat, "motion_line", 0) or getattr(stat, "current_line", 0) or 0)
-    return str(getattr(stat, "file", "") or ""), line
+    from services.program.loaded_program import loaded_file
+
+    return loaded_file(stat), line
 
 
 def _state() -> PrintTuningState:
