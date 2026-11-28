@@ -200,6 +200,20 @@ def test_switchless_axis_is_homed_in_place_at_the_end(machine):
     assert machine.events[-1][1] == "Homing routine finished."
 
 
+def test_switchless_axis_is_rehomed_even_when_already_homed(machine):
+    """The extruder keeps the last print's A (thousands of mm) unless it is
+    homed in place again: the next print would wind it all back."""
+    axes = AXES + [{"id": "a", "joint_numbers": [4]}]
+    machine.stat.homed = [1] * 5  # the second print: everything homed already
+    machine.stat.joint = [{"homing": 0} for _ in range(5)]
+    service = machine.service({"gcode": ROUTINE, "axes": "xyz", "home_in_place": ["a"]})
+    service._config.payload["axes"] = axes
+    service._config.get_axes = lambda: axes
+    _run(service)
+    homes = [c for c in machine.calls if c[0] == "home"]
+    assert homes[-1] == ("home", 4)
+
+
 # -- Z homed on the probe (probe:z_virtual_endstop) ---------------------------- #
 
 VIRTUAL = {"speed": 5.0, "second_speed": 2.5, "retract": 5.0, "distance": 255.0}

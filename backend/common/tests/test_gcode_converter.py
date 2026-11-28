@@ -5,18 +5,24 @@ from models.machineconfig.HardwareJsonModels import FirmwareRetraction
 
 import pytest
 
-from core.gcode_converter import convert, needs_conversion, ngc_name, read_prestart
+from core.gcode_converter import A_CLEAR_LINE, A_ZERO_LINE, convert, needs_conversion, ngc_name, read_prestart
+
+
+def _body(text):
+    """The converted lines without the two A lines every extruding print
+    starts with (tested on their own)."""
+    return [l for l in text.splitlines() if l not in (A_CLEAR_LINE, A_ZERO_LINE)]
 
 
 def lines(text, macros=()):
-    return convert(text, macros).text.splitlines()
+    return _body(convert(text, macros).text)
 
 
 def test_extrusion_becomes_absolute_a():
     out = lines("G90\nM82\nG92 E0\nG1 X10 E1.5 F1500\nG1 X20 E3\nG92 E0\nG1 E-0.8\nM83\nG1 X30 E0.5\nG1 E-0.4\n")
     moves = [l for l in out if l.startswith("G1")]
     assert moves == ["G1 X10 A1.5 F1500", "G1 X20 A3", "G1 A2.2", "G1 X30 A2.7", "G1 A2.3"]
-    assert not any(l.startswith("G92") for l in out)  # no offset ever set
+    assert not any(l.startswith("G92") for l in out)  # no offset set by the moves
 
 
 def test_relative_moves_write_the_delta():
@@ -209,7 +215,7 @@ RETRACTION = FirmwareRetraction(retract_length=0.8, retract_speed=35, unretract_
 
 
 def test_firmware_retraction_becomes_an_a_move_and_keeps_the_feed():
-    lines = convert("M83\nG1 X1 E2 F1500\nG10\nG10\nG1 X5\nG11\nG1 X6 E1\nM2\n", retraction=RETRACTION).text.splitlines()
+    lines = _body(convert("M83\nG1 X1 E2 F1500\nG10\nG10\nG1 X5\nG11\nG1 X6 E1\nM2\n", retraction=RETRACTION).text)
     assert lines[2] == "G1 A1.2 F2100  ; [G10: firmware retraction]"
     assert lines[3] == "F1500  ; [the file's feed rate again]"
     assert lines[4].startswith("; G10") and "already retracted" in lines[4]
@@ -227,7 +233,9 @@ def test_firmware_retraction_without_config_and_g10_offsets_untouched():
 
 def test_flow_offset_and_filament_change():
     lines = convert("M221 S95\nM221\nSET_GCODE_OFFSET Z=0.1\nSET_GCODE_OFFSET Z_ADJUST=-0.02 MOVE=1\nM600 B3\nM2\n").text.splitlines()
-    assert lines[0] == "G92.1  ; [added: clears an earlier print's A offset (filament change, excluded objects)]"
+    assert lines[0] == "G92.1  ; [added: clears an earlier print's A offset]"
+    assert lines[1].startswith("G92 A0")
+    lines = lines[1:]
     assert lines[1:4] == ["M184 P95", lines[2], "M185 P0.1 Q0"] and lines[2].startswith("; M221")
     assert lines[4] == "M185 P-0.02 Q1"
     assert lines[5] == "M600"
@@ -258,7 +266,12 @@ def test_objects_are_wrapped_for_exclusion():
 def test_object_without_moves_is_not_wrapped_and_plain_files_unchanged():
     assert "o<exclude" not in convert("; OBJECT_ID: 5\nM106 S10\nM2\n").text
     plain = convert("G1 X1 E1\nM2\n").text.splitlines()
-    assert plain[0] == "G1 X1 A1"  # no header, no G92.1
+    assert plain[:3] == [
+        "G92.1  ; [added: clears an earlier print's A offset]",
+        "G92 A0  ; [added: the extruder starts this print at A0 (A is written absolute)]",
+        "G1 X1 A1",
+    ]  # no header; A starts at 0
+    assert convert("G1 X1\nM2\n").text.splitlines()[0] == "G1 X1"  # no A: nothing added
 
 
 def test_too_many_objects():
@@ -298,3 +311,12 @@ def test_tool_changes_become_m640_with_a_filament_unit():
     plain = convert(text).text.splitlines()
     assert not any(line.startswith("M640") for line in plain)
     assert any(line.startswith("; T1") for line in plain)
+
+
+def test_a_second_print_starts_at_a0_after_the_header():
+    """A is absolute from 0: without G92 A0 a second print wound the first
+    print's filament back (A from ~3850 to 15)."""
+    lines = convert("G28\nM83\nG1 X1 E15 F1500\nG1 X2 E15\nM2\n").text.splitlines()
+    assert lines[0].startswith("; LINUXCNC_UI_PRESTART:")
+    assert lines[1].startswith("G92.1") and lines[2].startswith("G92 A0")
+    assert "G1 X1 A15 F1500" in lines and "G1 X2 A30" in lines

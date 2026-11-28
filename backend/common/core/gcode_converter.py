@@ -66,6 +66,10 @@ position"). Every uploaded ``.gcode`` file is converted line by line:
   (``read_objects``); at most :data:`MAX_OBJECTS`. A file with objects or
   ``M600`` / ``M640`` starts with ``G92.1`` (an earlier print's A offset
   cleared).
+* Every file that moves A starts with ``G92.1`` and ``G92 A0``: A is
+  written absolute from 0, so the print starts at A0 wherever the last
+  print or a jog left the extruder (without it, a second print wound the
+  whole first print's filament back).
 * A line longer than :data:`MAX_LINE` (252) characters is cut to its
   first 249 and ``...`` (LinuxCNC refuses longer lines). The cut always
   falls in a comment; a line whose *code* is that long is commented out
@@ -130,6 +134,11 @@ class ConversionResult:
     text: str
     #: One note per line that was changed in meaning or commented out.
     notes: list[str] = field(default_factory=list)
+
+
+#: The two lines every extruding print starts with (after the header lines).
+A_CLEAR_LINE = "G92.1  ; [added: clears an earlier print's A offset]"
+A_ZERO_LINE = "G92 A0  ; [added: the extruder starts this print at A0 (A is written absolute)]"
 
 
 @dataclass
@@ -248,8 +257,11 @@ def convert(
         out.insert(0, f"{OBJECTS_MARKER} {json.dumps(state.objects)}")
     if state.bounds is not None:
         out.insert(0, f"{BOUNDS_MARKER} " + " ".join(_fmt(v) for v in state.bounds))
-    if state.objects or state.uses_m600:
-        out.insert(0, "G92.1  ; [added: clears an earlier print's A offset (filament change, excluded objects)]")
+    if state.objects or state.uses_m600 or state.a_total != 0:
+        # A is written absolute from 0: wherever the last print (or a jog)
+        # left the extruder, this print starts at A0 — never winding back.
+        out.insert(0, A_ZERO_LINE)
+        out.insert(0, A_CLEAR_LINE)
     if state.prestart:
         steps = [s for s in PRESTART_STEPS if s in state.prestart]
         out.insert(0, f"{PRESTART_MARKER} {' '.join(steps)}")

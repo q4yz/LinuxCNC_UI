@@ -165,7 +165,11 @@ class HomingRoutineService:
 
     def _run(self, steps: List[HomingStep], in_place: Optional[List[str]] = None) -> Optional[str]:
         """Every step in order, then the switch-less axes (``home_in_place``,
-        an extruder) still unhomed; the reason it stopped, or ``None``."""
+        an extruder) — always, also when already homed: homing one in
+        place sets it to 0 without a move, so a print's absolute A starts
+        from 0 (it used to keep the last print's thousands of mm, and the
+        next print wound the filament all the way back). The reason it
+        stopped, or ``None``."""
         stat = get_stat_channel()  # per-thread channel (channel_stat.py)
         if stat is None:
             return "LinuxCNC is not running."
@@ -182,11 +186,8 @@ class HomingRoutineService:
                 reason = self._mdi(stat, step.line)
             if reason is not None:
                 return f"{step.line!r}: {reason}"
-        stat.poll()
-        homed = list(getattr(stat, "homed", ()) or ())
         for letter in in_place or []:
-            joints = self._axis_joints(letter)
-            if joints and not all(j < len(homed) and homed[j] for j in joints):
+            if self._axis_joints(letter):
                 reason = self._home(stat, HomingStep(kind="home", line=f"G28 {letter.upper()}", axes=(letter.upper(),)))
                 if reason is not None:
                     return f"homing axis {letter.upper()} in place: {reason}"

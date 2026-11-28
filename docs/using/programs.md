@@ -41,7 +41,7 @@ A `.gcode` upload is converted for LinuxCNC and stored as `.ngc`:
 
 | Slicer G-code | Becomes |
 |---------------|---------|
-| `E` | `A`, always absolute (`M82` / `M83` / `G92 E` handled) |
+| `E` | `A`, always absolute (`M82` / `M83` / `G92 E` handled); the file starts with `G92.1` / `G92 A0`, so every print starts at A0 wherever the last one left the extruder |
 | `M104 S200 T1`, `M140`, `M109`, `M190`, `M106 S255`, `M107` | `P` / `Q` form; a bare `M106` is `M106 P255` |
 | `M106` / `M107` for a fan the machine does not have | commented out |
 | `G4 S2` / `G4 P500` (ms) | `G4 P2` / `G4 P0.5` |
