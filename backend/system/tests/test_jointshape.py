@@ -42,6 +42,9 @@ def test_jointshape_between_x_y_joints_and_their_stepgens():
     assert f"net j{x}pos-fb-shaped shape-j{x}.pos-fb-out => joint.{x}.motor-pos-fb" in hal
     assert f"net j{x}pos-cmd joint.{x}.motor-pos-cmd => remora.joint.{x}.pos-cmd" not in hal
     assert f"net j{y}pos-cmd => shape-j{x}.skew-ref" in hal
+    # machine off / E-stop: the shapers are bypassed (their delays made LinuxCNC's
+    # "command follows feedback" ring - the DRO jumped by mm, soft-limit errors)
+    assert f"net shaper-enable motion.motion-enabled => shape-j{x}.enable shape-j{y}.enable" in hal
     assert f"setp shape-j{x}.shaper-type [INPUT_SHAPER]TYPE_X" in hal
     assert f"setp shape-j{y}.shaper-type [INPUT_SHAPER]TYPE_Y" in hal
     from services.halcompiler.components.JointShapeHalMapper import JointShapeHalMapper

@@ -17,6 +17,7 @@ out)::
     net j0pos-fb remora.joint.0.pos-fb => shape-j0.pos-fb-in
     net j0pos-fb-shaped shape-j0.pos-fb-out => joint.0.motor-pos-fb
     net j1pos-cmd => shape-j0.skew-ref     # X gets x - factor * y
+    net shaper-enable motion.motion-enabled => shape-j0.enable shape-j1.enable
 
 The live values come from the UI (``webgui_connections.hal``): the shaper
 frequencies (``webgui.shaper-freq-x`` / ``-y``), the skew factor
@@ -119,6 +120,10 @@ class JointShapeHalMapper:
             ])
             if letter == "x" and y_joints:
                 fragment.nets.append(f"net j{y_joints[0]}pos-cmd => {comp}.skew-ref")
+        # Off / E-stop: LinuxCNC copies the feedback into the command; the
+        # shaper is bypassed then (its delays made that loop ring).
+        enables = " ".join(f"{JointShapeHalMapper.component(n)}.enable" for n in sorted(joints))
+        fragment.nets.append(f"net shaper-enable motion.motion-enabled => {enables}")
         return fragment
 
 
