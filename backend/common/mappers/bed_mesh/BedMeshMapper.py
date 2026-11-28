@@ -1,4 +1,4 @@
-"""Bed mesh compensation on / off: the pin, the state DTO, the response."""
+"""Bed mesh compensation: the webgui pins, the state DTO, the response."""
 from __future__ import annotations
 
 from dtos.bed_mesh.BedMeshDto import BedMeshPins, BedMeshStateDTO
@@ -10,8 +10,22 @@ from models.BedMeshModels import BedMeshEnable
 class BedMeshMapper:
     @staticmethod
     def create_BedMeshPins() -> BedMeshPins:
-        return BedMeshPins(enable=ReadWriteDynamicHalPin(
-            "bed-mesh-enable", HalDataType.BIT, "Bed mesh: Z compensation on (compensation.enable-in)"))
+        def pin(name: str, kind: HalDataType, what: str) -> ReadWriteDynamicHalPin:
+            return ReadWriteDynamicHalPin(f"bed-mesh-{name}", kind, f"Bed mesh: {what}")
+
+        return BedMeshPins(
+            enable=pin("enable", HalDataType.BIT, "Z compensation on (bed-mesh.enable)"),
+            load_index=pin("load-index", HalDataType.S32, "point to load (row * nx + column)"),
+            load_value=pin("load-value", HalDataType.FLOAT, "its height (mm)"),
+            load_strobe=pin("load-strobe", HalDataType.BIT, "toggle: load the point"),
+            nx=pin("nx", HalDataType.S32, "grid points along X"),
+            ny=pin("ny", HalDataType.S32, "grid points along Y"),
+            x_min=pin("x-min", HalDataType.FLOAT, "grid's first X (mm)"),
+            x_max=pin("x-max", HalDataType.FLOAT, "grid's last X (mm)"),
+            y_min=pin("y-min", HalDataType.FLOAT, "grid's first Y (mm)"),
+            y_max=pin("y-max", HalDataType.FLOAT, "grid's last Y (mm)"),
+            commit=pin("commit", HalDataType.BIT, "toggle: the loaded points become the mesh"),
+        )
 
     @staticmethod
     def to_state_dto(pins: BedMeshPins) -> BedMeshStateDTO:

@@ -22,7 +22,6 @@ from models.machineconfig.HalFragmentModels import HalFragment, PinRequest, Rout
 from models.machineconfig.HardwareJsonModels import McuInfo
 from models.machineconfig.PinModels import CapabilityClass
 
-from domain_file_services.paths import ACTIVE_BED_MESH_FILE
 
 from models.machineconfig.HardwareRecords import HardwareRecords
 from .components.BedMeshHalMapper import BedMeshHalMapper
@@ -118,9 +117,12 @@ class HalAssembler:
             + self._fan_fragments()
             + self._driver_fragments(capability_class)
             + [self._estop_fragment(), self._probe_fragment()]
-            + self._bed_mesh_fragments()
             + self._io_pin_fragments()
         )
+        if HardwareRecords.bed_mesh(self._payload) is not None:
+            # After every stepper mapper and before Z tilt: it rewrites the Z
+            # position nets (motion -> Z tilt -> bed mesh -> driver).
+            component_fragments.append(BedMeshHalMapper.to_fragment(self._z_joints(), component_fragments))
         z_tilt = HardwareRecords.z_tilt(self._payload)
         if z_tilt is not None:
             # After every stepper mapper: it rewrites their Z position nets.
@@ -312,11 +314,9 @@ class HalAssembler:
             return module
         return {**module, "Period us": round(output_pin.cycle_time * 1_000_000)}
 
-    def _bed_mesh_fragments(self) -> list[HalFragment]:
-        """The bed mesh compensation, only with ``[bed_mesh]``."""
-        if HardwareRecords.bed_mesh(self._payload) is None:
-            return []
-        return [BedMeshHalMapper.to_fragment(ACTIVE_BED_MESH_FILE.as_posix())]
+    def _z_joints(self) -> list[int]:
+        """Every joint of the Z axis (several with Z tilt)."""
+        return [j for axis in self._axes if axis.id.lower() == "z" for j in axis.joint_numbers]
 
     def _probe_fragment(self) -> HalFragment:
         """A no-op empty fragment when the machine declared no

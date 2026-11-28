@@ -1,25 +1,40 @@
-"""`[bed_mesh]` -> `webgui_connections.hal`: the compensation component's
-inputs that only exist once `webgui` / `halui` run
-(`.agent/component/bed_mesh.md`; the realtime half is `BedMeshHalMapper`).
+"""`[bed_mesh]` -> `webgui_connections.hal`: the machine backend's pins for
+the realtime `bedmesh` component (`.agent/component/bed_mesh.md`; the
+realtime half is `BedMeshHalMapper`).
 
-`webgui.bed-mesh-enable` is the UI's on/off switch
-(`BedMeshService` in the machine backend).
+`webgui.bed-mesh-enable` is the UI's on/off switch (`BedMeshService`);
+the `webgui.bed-mesh-load-*` / grid pins load the active mesh into the
+component (`BedMeshLoader`: one point per strobe, then a commit).
 """
 
 from __future__ import annotations
+
+from .BedMeshHalMapper import COMPONENT
+
+#: webgui pin (machine backend) -> bedmesh pin
+LOAD_PINS = (
+    ("bed-mesh-enable", "enable"),
+    ("bed-mesh-load-index", "load-index"),
+    ("bed-mesh-load-value", "load-value"),
+    ("bed-mesh-load-strobe", "load-strobe"),
+    ("bed-mesh-nx", "nx"),
+    ("bed-mesh-ny", "ny"),
+    ("bed-mesh-x-min", "x-min"),
+    ("bed-mesh-x-max", "x-max"),
+    ("bed-mesh-y-min", "y-min"),
+    ("bed-mesh-y-max", "y-max"),
+    ("bed-mesh-commit", "commit"),
+)
 
 
 class BedMeshWebguiMapper:
     @staticmethod
     def to_lines() -> list[str]:
         return [
-            "# Bed mesh Z compensation (Remora compensation component)",
-            "net bed-mesh-enable webgui.bed-mesh-enable => compensation.enable-in",
-            "net bed-mesh-x halui.axis.x.pos-relative => compensation.x-pos",
-            "net bed-mesh-y halui.axis.y.pos-relative => compensation.y-pos",
-            "net bed-mesh-z halui.axis.z.pos-relative => compensation.z-pos",
+            "# Bed mesh Z compensation (realtime bedmesh component)",
+            *(f"net {pin} webgui.{pin} => {COMPONENT}.{target}" for pin, target in LOAD_PINS),
             "",
         ]
 
 
-__all__ = ["BedMeshWebguiMapper"]
+__all__ = ["BedMeshWebguiMapper", "LOAD_PINS"]

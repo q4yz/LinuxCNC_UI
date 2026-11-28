@@ -102,14 +102,13 @@ def test_flow_stage_routes_the_extruder_joint_on_remora():
 
 
 def test_live_z_offset_with_a_bed_mesh():
+    """The live Z offset keeps Z's external offset (with the lift); the bed
+    mesh is not in that sum any more (realtime, in the Z joints)."""
     payload = _payload(PRINTER + "\n[probe]\npin: PG15\n\n[bed_mesh]\nmesh_min: 10, 10\nmesh_max: 190, 190\n")
-    hal = compile_machine_hal(payload).splitlines()
-    assert "net z-eoffset-total z-eoffset-sum.out => z-babystep-sum.in0" in hal
-    assert "net z-eoffset-with-babystep z-babystep-sum.out => z-eoffset-counts.in" in hal
-    assert "net bed-mesh-own-eoffset z-mesh-eoffset.out => compensation.eoffset" in hal
-    assert "setp z-mesh-eoffset.gain1 -1" in hal
     webgui = render_webgui_connections(payload).splitlines()
-    assert "net z-offset-mm webgui.z-offset => z-babystep-sum.in1 z-mesh-eoffset.in1" in webgui
+    assert "net z-offset-mm webgui.z-offset => z-babystep-sum.in1" in webgui
+    assert "net z-eoffset-counts z-eoffset-counts.out => axis.z.eoffset-counts" in webgui
+    assert "loadrt bedmesh names=bed-mesh" in compile_machine_hal(payload).splitlines()
 
 
 def test_pressure_advance_config_and_hal():

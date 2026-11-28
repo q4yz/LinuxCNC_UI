@@ -18,7 +18,7 @@ another); `scripts/update.sh` says when the fork has new commits.
 | `PIDcontroller` | heater PID loops |
 | `extruder` | the cold-extrusion guard (`min_extrude_temp`), flow, pressure advance |
 | `jointshape` | input shaping, skew correction, the resonance test signal (X / Y) |
-| `remora-compensation` | bed mesh Z compensation (external offsets) |
+| `bedmesh` | bed mesh Z compensation, realtime in the Z joints |
 | `rpi-monitor` | the host's CPU temperature and load |
 | `remora-upload` | puts `config_<mcu>.txt` / `firmware.bin` on the board |
 

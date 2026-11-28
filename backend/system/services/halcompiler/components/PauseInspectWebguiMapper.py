@@ -58,7 +58,10 @@ way the old `estop-out` source did.
 
 from __future__ import annotations
 
-from .BedMeshHalMapper import BABYSTEP_SUM, COUNTS_PER_MM, LIFT_FLOAT, MESH_EOFFSET
+#: 0.001 mm per external offset count (``axis.z.eoffset-scale``).
+COUNTS_PER_MM = 1000
+#: the lift + the live Z offset, in counts
+BABYSTEP_SUM = "z-babystep-sum"
 
 
 class PauseInspectWebguiMapper:
@@ -71,16 +74,11 @@ class PauseInspectWebguiMapper:
     _SPINDLE_INDEX = 0
 
     @staticmethod
-    def to_lines(bed_mesh: bool = False) -> list[str]:
-        """``bed_mesh``: Z's external offset is shared with the bed mesh
-        compensation (`BedMeshHalMapper`) — the lift then goes into its
-        sum in mm (scale 0.001 mm per count) instead of straight into
-        ``axis.z.eoffset-counts``."""
-        if bed_mesh:
-            return PauseInspectWebguiMapper._shared_lines()
-        # Without a bed mesh the lift and the live Z offset (webgui.z-offset,
-        # mm) share Z's external offset the same way: summed in counts
-        # of 0.001 mm (a bit -> float lift of 1 mm, the offset × 1000).
+    def to_lines() -> list[str]:
+        # The lift and the live Z offset (webgui.z-offset, mm) share Z's
+        # external offset: summed in counts of 0.001 mm (a bit -> float
+        # lift of 1 mm, the offset × 1000). The bed mesh is not in it: it
+        # is realtime, in the Z joints (BedMeshHalMapper).
         return [
             "# Pause & Inspect (external offsets & spindle inhibit) + the live Z offset",
             f"net inspect-spindle-inhibit webgui.inspect-spindle-inhibit => spindle.{PauseInspectWebguiMapper._SPINDLE_INDEX}.inhibit",
@@ -105,22 +103,6 @@ class PauseInspectWebguiMapper:
             f"net z-offset-mm webgui.z-offset => {BABYSTEP_SUM}.in1",
             f"net z-eoffset-total {BABYSTEP_SUM}.out => z-eoffset-counts.in",
             "net z-eoffset-counts z-eoffset-counts.out => axis.z.eoffset-counts",
-            "",
-        ]
-
-    @staticmethod
-    def _shared_lines() -> list[str]:
-        return [
-            "# Pause & Inspect (external offsets & spindle inhibit) — Z offset shared with the bed mesh",
-            f"net inspect-spindle-inhibit webgui.inspect-spindle-inhibit => spindle.{PauseInspectWebguiMapper._SPINDLE_INDEX}.inhibit",
-            "",
-            "setp axis.z.eoffset-enable 1",
-            f"setp axis.z.eoffset-scale {1 / COUNTS_PER_MM}",
-            "net estop-is-active halui.estop.is-activated => axis.z.eoffset-clear",
-            # 1 = a lift of COUNTS_PER_MM counts (1 mm), summed in machine.hal.
-            f"net inspect-z-lift-bit webgui.inspect-z-lift => {LIFT_FLOAT}.in",
-            # the live Z offset (mm): into the sum, and out of what compensation sees
-            f"net z-offset-mm webgui.z-offset => {BABYSTEP_SUM}.in1 {MESH_EOFFSET}.in1",
             "",
         ]
 

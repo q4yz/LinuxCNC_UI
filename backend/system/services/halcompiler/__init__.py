@@ -116,7 +116,9 @@ def render_webgui_connections(payload: dict[str, object]) -> str:
         # "is this a real machine payload" gate as Estop rather than a
         # `tools[]`/`fans[]` presence check.
         bed_mesh = HardwareRecords.bed_mesh(payload) is not None
-        lines.extend(PauseInspectWebguiMapper.to_lines(bed_mesh=bed_mesh))
+        # the mesh is realtime now (bedmesh): Z's external offset is the
+        # lift's and the live Z offset's alone
+        lines.extend(PauseInspectWebguiMapper.to_lines())
         if bed_mesh:
             lines.extend(BedMeshWebguiMapper.to_lines())
     joints = HardwareRecords.joints(payload)

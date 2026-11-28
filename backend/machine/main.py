@@ -172,6 +172,11 @@ async def lifespan(app: FastAPI):
 
     # Per-domain lifecycle hooks.
     start_watchdog_if_available()
+    # The active bed mesh into the realtime bedmesh component (only with [bed_mesh]).
+    from services.motion.BedMeshLoader import get_bed_mesh_loader
+
+    get_bed_mesh_loader().start()
+
     # The ACE Pro link and its tool change hand-over (only with an [ace]).
     from services.filament.AceService import get_ace_service
 
@@ -202,6 +207,12 @@ async def lifespan(app: FastAPI):
     _shutting_down = True
     logger.info("Shutting down LinuxCNC background tasks...")
     stop_watchdog_if_running()
+    try:
+        from services.motion.BedMeshLoader import get_bed_mesh_loader
+
+        get_bed_mesh_loader().stop()
+    except Exception as exc:  # noqa: BLE001 - defensive
+        logger.warning("bed mesh loader stop failed: %s", exc)
     try:
         await asyncio.wait_for(get_ace_service().stop(), timeout=3.0)
     except Exception as exc:  # noqa: BLE001 - defensive

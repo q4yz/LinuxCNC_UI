@@ -1,10 +1,11 @@
 """Bed mesh compensation on / off (`.agent/component/bed_mesh.md`).
 
-``webgui.bed-mesh-enable`` is netted to ``compensation.enable-in`` in
+``webgui.bed-mesh-enable`` is netted to ``bed-mesh.enable`` in
 ``webgui_connections.hal`` (``BedMeshWebguiMapper``) on a machine with
-``[bed_mesh]``. Switching it on (re)loads the active mesh and applies its
-Z offset through the external offsets; off moves the offset back to 0.
-The meshes themselves are files, kept by the system service.
+``[bed_mesh]``: the realtime ``bedmesh`` component then ramps its Z offset
+(in the Z joints) to the mesh height under the nozzle; off, back to 0.
+The meshes themselves are files, kept by the system service;
+``BedMeshLoader`` puts the active one into the component.
 """
 from __future__ import annotations
 

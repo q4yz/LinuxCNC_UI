@@ -1,86 +1,78 @@
-"""`[bed_mesh]` -> the Remora `compensation` component in `machine.hal`
+"""`[bed_mesh]` -> the realtime `bedmesh` component in `machine.hal`
 (`.agent/component/bed_mesh.md`).
 
-`compensation` (Remora-m8p `LinuxCNC/Components/Compensation`, installed
-as `remora-compensation`) reads the active mesh file — `x y z` lines on a
-regular grid — interpolates it and turns the Z offset under the current
-X/Y position into `compensation.counts` (s32, 0.001 mm per count).
+`bedmesh` (Remora-m8p `LinuxCNC/Components/BedMesh`, installed by
+`scripts/install_hal_components.sh`) interpolates the active mesh every
+servo period at the commanded X / Y (`axis.x.pos-cmd`, machine
+coordinates) and ramps its `offset` (mm) to that height. The offset goes
+into every Z joint's position loop through LinuxCNC's `offset` component,
+like Z tilt (`ZTiltHalMapper`): the motor gets `motor-pos-cmd + offset`,
+motion gets `motor-pos-fb - offset` back, so the planner never sees it::
 
-Z has one external offset input (`axis.z.eoffset-counts`) and Pause &
-Inspect lifts Z through it too, so both are summed here in machine units:
+    loadrt bedmesh names=bed-mesh
+    net bed-mesh-x axis.x.pos-cmd => bed-mesh.x
+    net bed-mesh-y axis.y.pos-cmd => bed-mesh.y
+    net bed-mesh-offset bed-mesh.offset => zmesh-0.offset zmesh-1.offset
 
-    compensation.counts -> s32->float ------------------> sum2.in1 (gain 1)
-    webgui.inspect-z-lift -> bit->float (webgui file) --> sum2.in0 (gain 1000)
-    sum2.out -> sum2 (+ webgui.z-offset × 1000, the live Z offset)
-             -> float->s32 -> axis.z.eoffset-counts       (scale 0.001 mm)
+It replaces the userspace `compensation` script, which updated every
+50 ms from halui's work-coordinate position and applied the result as
+an external offset limited to 20 % of Z's speed: the correction reached Z
+10-30 mm after the nozzle had passed (top layers squashed one way and
+starved the other, a corner squished, the same in every print).
 
-``compensation.eoffset`` (it waits for 0 when switched off) gets the
-total minus the live Z offset, so a babystep does not keep it waiting.
-
-The webgui / halui half (positions, enable, the lift) is in
-`BedMeshWebguiMapper` / `PauseInspectWebguiMapper`: those pins only exist
-once `webgui` / `halui` run.
+The machine backend loads `bed_mesh_active.txt` into the component
+(`BedMeshLoader`, the `webgui.bed-mesh-*` load pins in
+`BedMeshWebguiMapper`). Z's external offset stays for Pause & Inspect and
+the live Z offset alone (`PauseInspectWebguiMapper`).
 """
 
 from __future__ import annotations
 
 from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragment
 
-#: The installed component (`scripts/install_hal_components.sh`).
-COMPENSATION_COMMAND = "python3 /usr/local/bin/remora-compensation"
-#: `griddata` method: `nearest`, `linear` or `cubic` (the component default).
-INTERPOLATION = "cubic"
-#: 0.001 mm per external offset count (the component's own `scale`).
-COUNTS_PER_MM = 1000
+from .ZTiltHalMapper import ZTiltHalMapper
 
-LIFT_FLOAT = "z-lift-float"
-MESH_FLOAT = "bed-mesh-float"
-EOFFSET_SUM = "z-eoffset-sum"
-EOFFSET_COUNTS = "z-eoffset-counts"
-#: + the live Z offset (webgui.z-offset, mm) — PauseInspectWebguiMapper nets it.
-BABYSTEP_SUM = "z-babystep-sum"
-#: axis.z.eoffset − the live Z offset: compensation's own share.
-MESH_EOFFSET = "z-mesh-eoffset"
+COMPONENT = "bed-mesh"
+#: How fast the offset may change (mm/s): switching on / off, a new mesh.
+#: Far above what printing over a mesh needs (slope × speed, ~1 mm/s).
+MAX_RATE_MM_PER_S = 5.0
 
 
 class BedMeshHalMapper:
     @staticmethod
-    def to_fragment(active_mesh_file: str) -> HalFragment:
-        comps = (
-            ("conv_bit_float", LIFT_FLOAT),
-            ("conv_s32_float", MESH_FLOAT),
-            ("sum2", EOFFSET_SUM),
-            ("sum2", BABYSTEP_SUM),
-            ("conv_float_s32", EOFFSET_COUNTS),
-            ("sum2", MESH_EOFFSET),
-        )
-        return HalFragment(
-            loadusr=[
-                f"loadusr -Wn compensation {COMPENSATION_COMMAND} {active_mesh_file} {INTERPOLATION}"
-            ],
-            loadrt=[f"loadrt {component} names={name}" for component, name in comps],
-            addf=[Addf(name, SERVO_THREAD, order=1) for _component, name in comps],
-            setp=[
-                "setp compensation.fade-height 0",
-                f"setp {EOFFSET_SUM}.gain0 {COUNTS_PER_MM}",
-                f"setp {EOFFSET_SUM}.gain1 1",
-                f"setp {BABYSTEP_SUM}.gain0 1",
-                f"setp {BABYSTEP_SUM}.gain1 {COUNTS_PER_MM}",
-                f"setp {MESH_EOFFSET}.gain0 1",
-                f"setp {MESH_EOFFSET}.gain1 -1",
-            ],
+    def offset_name(index: int) -> str:
+        return f"zmesh-{index}"
+
+    @staticmethod
+    def to_fragment(z_joints: list[int], fragments: list[HalFragment]) -> HalFragment:
+        """Splice the offset into every Z joint of ``fragments`` (in place);
+        the new components as their own fragment."""
+        offsets = [BedMeshHalMapper.offset_name(k) for k in range(len(z_joints))]
+        fragment = HalFragment(
+            loadrt=[f"loadrt bedmesh names={COMPONENT}"]
+            + ([f"loadrt offset names={','.join(offsets)}"] if offsets else []),
+            # the mesh after the motion controller (order 2), then the offsets
+            addf=[Addf(COMPONENT, SERVO_THREAD, order=2)],
+            setp=[f"setp {COMPONENT}.max-rate {MAX_RATE_MM_PER_S:g}"],
             nets=[
-                f"net bed-mesh-counts compensation.counts => {MESH_FLOAT}.in",
-                f"net bed-mesh-offset {MESH_FLOAT}.out => {EOFFSET_SUM}.in1",
-                f"net z-lift-counts {LIFT_FLOAT}.out => {EOFFSET_SUM}.in0",
-                f"net z-eoffset-total {EOFFSET_SUM}.out => {BABYSTEP_SUM}.in0",
-                f"net z-eoffset-with-babystep {BABYSTEP_SUM}.out => {EOFFSET_COUNTS}.in",
-                f"net z-eoffset-counts {EOFFSET_COUNTS}.out => axis.z.eoffset-counts",
-                f"net bed-mesh-eoffset axis.z.eoffset => {MESH_EOFFSET}.in0",
-                f"net bed-mesh-own-eoffset {MESH_EOFFSET}.out => compensation.eoffset",
-                "net bed-mesh-limited motion.eoffset-limited => compensation.eoffset-limited",
+                f"net bed-mesh-x axis.x.pos-cmd => {COMPONENT}.x",
+                f"net bed-mesh-y axis.y.pos-cmd => {COMPONENT}.y",
             ],
         )
+        if z_joints:
+            # no offset while Z homes: it would shift Z's home by the mesh height there
+            fragment.nets.append(f"net bed-mesh-z-homed joint.{z_joints[0]}.homed => {COMPONENT}.homed")
+        for joint, offset in zip(z_joints, offsets):
+            ZTiltHalMapper._splice(fragments, joint, offset, cmd_suffix="-mesh", fb_suffix="-meshraw", what="bed_mesh")
+            fragment.addf += [
+                Addf(f"{offset}.update-feedback", SERVO_THREAD, order=0),
+                Addf(f"{offset}.update-output", SERVO_THREAD, order=2),
+            ]
+        if offsets:
+            fragment.nets.append(
+                f"net bed-mesh-offset {COMPONENT}.offset => {' '.join(f'{o}.offset' for o in offsets)}"
+            )
+        return fragment
 
 
-__all__ = ["BABYSTEP_SUM", "BedMeshHalMapper", "COUNTS_PER_MM", "LIFT_FLOAT", "MESH_EOFFSET"]
+__all__ = ["BedMeshHalMapper", "COMPONENT", "MAX_RATE_MM_PER_S"]

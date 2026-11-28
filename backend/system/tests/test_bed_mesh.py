@@ -1,6 +1,7 @@
 """Bed mesh end to end: ``[bed_mesh]`` -> ``hardware.json`` -> the
-``compensation`` component in machine.hal / webgui_connections.hal, and
-the saved meshes (`.agent/component/bed_mesh.md`)."""
+machine.hal / webgui_connections.hal, and
+the saved meshes (`.agent/component/bed_mesh.md`). The compensation is the
+realtime ``bedmesh`` component in the Z joints."""
 from __future__ import annotations
 
 import json
@@ -29,6 +30,12 @@ step_pin: PG0
 dir_pin: PG1
 position_endstop: 0
 position_max: 180
+
+[stepper_z]
+step_pin: PF11
+dir_pin: PG3
+position_endstop: 0
+position_max: 200
 
 [estop]
 {bed_mesh}
@@ -62,31 +69,46 @@ def test_bad_probe_counts_are_rejected(tmp_path, raw):
 # -- HAL --------------------------------------------------------------------- #
 
 
-def test_a_bed_mesh_loads_the_compensation_component_and_sums_the_z_offset(tmp_path):
-    text = compile_machine_hal(_payload(tmp_path))
-    assert "loadusr -Wn compensation python3 /usr/local/bin/remora-compensation" in text
-    assert "bed_mesh_active.txt cubic" in text
-    assert "net bed-mesh-counts compensation.counts => bed-mesh-float.in" in text
-    assert "setp z-eoffset-sum.gain0 1000" in text
-    assert "net z-eoffset-counts z-eoffset-counts.out => axis.z.eoffset-counts" in text
+def test_a_bed_mesh_is_the_realtime_component_in_every_z_joint(tmp_path):
+    """The mesh offset is interpolated every servo period at the commanded
+    X / Y and added in the Z joints (the userspace compensation lagged
+    10-30 mm behind the nozzle)."""
+    payload = _payload(tmp_path)
+    text = compile_machine_hal(payload)
+    hal = text.splitlines()
+    assert "remora-compensation" not in text and "compensation." not in text
+    assert "loadrt bedmesh names=bed-mesh" in hal
+    assert "net bed-mesh-x axis.x.pos-cmd => bed-mesh.x" in hal
+    assert "net bed-mesh-y axis.y.pos-cmd => bed-mesh.y" in hal
+    z = next(a["joint_numbers"] for a in payload["axes"] if a["id"] == "z")
+    offsets = " ".join(f"zmesh-{k}.offset" for k in range(len(z)))
+    assert f"net bed-mesh-offset bed-mesh.offset => {offsets}" in hal
+    assert f"net bed-mesh-z-homed joint.{z[0]}.homed => bed-mesh.homed" in hal
+    for k, joint in enumerate(z):
+        assert any(l.startswith("net ") and f"joint.{joint}.motor-pos-cmd => zmesh-{k}.in" in l for l in hal)
+        assert any(l.startswith("net ") and f"zmesh-{k}.fb-out => joint.{joint}.motor-pos-fb" in l for l in hal)
+    addf = [l for l in hal if l.startswith("addf ")]
+    assert addf.index("addf motion-controller servo-thread") < addf.index("addf bed-mesh servo-thread") \
+        < addf.index("addf zmesh-0.update-output servo-thread")
+    # Z's external offset is the lift's and the live Z offset's alone
+    assert "axis.z.eoffset-counts" not in text
 
 
-def test_the_pause_lift_joins_the_sum_instead_of_driving_eoffset_counts(tmp_path):
+def test_the_webgui_loads_the_mesh_into_the_component(tmp_path):
     lines = render_webgui_connections(_payload(tmp_path))
-    assert "net bed-mesh-enable webgui.bed-mesh-enable => compensation.enable-in" in lines
-    assert "net bed-mesh-x halui.axis.x.pos-relative => compensation.x-pos" in lines
-    assert "net inspect-z-lift-bit webgui.inspect-z-lift => z-lift-float.in" in lines
-    assert "setp axis.z.eoffset-scale 0.001" in lines
-    # One writer on axis.z.eoffset-counts: machine.hal's sum, not the lift.
-    assert "axis.z.eoffset-counts" not in lines
+    assert "net bed-mesh-enable webgui.bed-mesh-enable => bed-mesh.enable" in lines
+    for pin in ("load-index", "load-value", "load-strobe", "nx", "ny", "x-min", "x-max", "y-min", "y-max", "commit"):
+        assert f"net bed-mesh-{pin} webgui.bed-mesh-{pin} => bed-mesh.{pin}" in lines
+    assert "net z-eoffset-counts z-eoffset-counts.out => axis.z.eoffset-counts" in lines
+    assert "halui.axis.x.pos-relative" not in lines
 
 
 def test_without_a_bed_mesh_nothing_changes(tmp_path):
     payload = _payload(tmp_path, "")
-    assert "compensation" not in compile_machine_hal(payload)
+    assert "bedmesh" not in compile_machine_hal(payload)
     lines = render_webgui_connections(payload)
     assert "net z-eoffset-counts z-eoffset-counts.out => axis.z.eoffset-counts" in lines
-    assert "compensation" not in lines
+    assert "bed-mesh" not in lines
 
 
 # -- saved meshes ------------------------------------------------------------ #
