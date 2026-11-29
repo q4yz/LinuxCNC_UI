@@ -1,4 +1,5 @@
-// Facade for the Visual HAL editor's backend surface.
+// Facade for the HAL surface of the machine backend (the Debug page's
+// pin tree, pin values).
 //
 // Wraps the generated `HalService` client so the view never imports
 // generated code directly and never throws raw transport errors into
@@ -6,7 +7,6 @@
 // error state instead.
 
 import { HalService } from "../../generated/api/services/HalService";
-import type { HalFileSaveRequest } from "../../generated/api/models/HalFileSaveRequest";
 import type { HalLayoutResponse } from "../../generated/api/models/HalLayoutResponse";
 import type { HalPinStatesResponse } from "../../generated/api/models/HalPinStatesResponse";
 import type { HalPinValuesResponse } from "../../generated/api/models/HalPinValuesResponse";
@@ -14,37 +14,14 @@ import type { HalPinValuesResponse } from "../../generated/api/models/HalPinValu
 // A plain object, not frozen: tests stub its methods.
 export const halFacade = {
     /**
-     * Fetch the editor layout (IN pins, OUT pins, and — when `file` is
-     * given — that file's parsed `net` signals) from
-     * `GET /api/v1/hal/layout`.
-     *
-     * Returns `null` on any HTTP / network failure so callers can
-     * render an error state rather than crashing the editor.
+     * Every HAL pin (IN and OUT) from `GET /api/v1/hal/layout`, for the
+     * Debug page's pin tree. `null` on any HTTP / network failure.
      */
-    async fetchLayout(file?: string): Promise<HalLayoutResponse | null> {
+    async fetchLayout(): Promise<HalLayoutResponse | null> {
         try {
-            return await HalService.getLayoutApiV1HalLayoutGet(file);
+            return await HalService.getLayoutApiV1HalLayoutGet();
         } catch (err: unknown) {
             console.error("[halFacade] Failed to fetch HAL layout", err);
-            return null;
-        }
-    },
-
-    /**
-     * Save the editor's current signal set into `file` via
-     * `PUT /api/v1/hal/layout` — rewrites the delimited, warning-
-     * commented signals section of that file; everything else in it is
-     * left untouched. Returns the freshly re-parsed layout, or `null`
-     * on failure.
-     */
-    async saveLayout(
-        file: string,
-        signals: HalFileSaveRequest["signals"],
-    ): Promise<HalLayoutResponse | null> {
-        try {
-            return await HalService.saveLayoutApiV1HalLayoutPut(file, { signals });
-        } catch (err: unknown) {
-            console.error("[halFacade] Failed to save HAL layout", err);
             return null;
         }
     },

@@ -20,10 +20,6 @@ A web-based operator interface for LinuxCNC. The backend wraps the LinuxCNC Pyth
 
 ## Planned
 
-- Finish the functionality of the visual hal editor
-
-  ![Visual editor concept](images/concept_of_visual_editor.png)
-
 - Finish the template generator
 - Test heaters / thermistors (currently in progress)
 - Add laser support

@@ -11,7 +11,6 @@ import { installPermissionGuard } from "./guards/permissionGuard";
 // under the PWA's 2 MiB precache limit per file.
 const EditorView = () => import('../views/EditorView.vue')
 const SettingsView = () => import('../views/SettingsView.vue')
-const VisualHalEditor = () => import('../views/VisualHalEditor.vue')
 const ConfigView = () => import('../views/ConfigView.vue')
 const DebugView = () => import('../views/DebugView.vue')
 const CalibrationView = () => import('../views/CalibrationView.vue')
@@ -30,7 +29,6 @@ const BUILTIN_ROUTES = [
   {path: '/settings', name: 'settings', component: SettingsView, meta: { label: 'Settings' },},
   {path: '/camera', name: 'camera', component: CameraViewer, meta: { label: 'Camera' },},
   // admins only (meta.permission: router/guards/permissionGuard.ts)
-  {path: '/hal-editor', name: 'hal-editor', component: VisualHalEditor, meta: { label: 'HAL Editor', permission: 'hal.write' },},
   {path: '/config', name: 'config', component: ConfigView, meta: { label: 'Config', permission: 'config.write' },},
   {path: '/debug', name: 'debug', component: DebugView, meta: { label: 'Debug', permission: 'hal.write' },},
 ];

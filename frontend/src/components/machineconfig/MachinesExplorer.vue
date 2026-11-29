@@ -4,11 +4,9 @@
 // ProfilesExplorer (folders at every depth, drag-drop upload, every
 // row action in the "⋮" menu: edit, download, copy, move, delete).
 // Differences: files are templates and therefore editable, generation
-// is started from the Profiles explorer, ``.hal`` files can open the
-// Visual HAL Editor scoped to that file, and root-level folders (the
+// is started from the Profiles explorer, and root-level folders (the
 // machines) can be started / set as the default machine.
 import { computed, onMounted, ref } from "vue";
-import { useRouter } from "vue-router";
 import { storeToRefs } from "pinia";
 import { useMachineConfigStore } from "../../stores/machineconfigStore";
 import { useDirectoryQuery } from "../../composables/useDirectoryQuery";
@@ -23,16 +21,6 @@ import { useEntryDragDrop } from "../../composables/useEntryDragDrop";
 import type { ActionMenuItem } from "../../ui/ActionMenu.vue";
 import { confirmDelete, downloadText, suggestCopyPath } from "./explorerActions";
 import BaseInput from "../../ui/BaseInput.vue";
-
-const router = useRouter();
-
-function isHalFile(entry: FileEntry): boolean {
-  return entry.kind === "file" && entry.name.toLowerCase().endsWith(".hal");
-}
-
-function openHalEditor(entry: FileEntry): void {
-  router.push({ name: "hal-editor", query: { file: entry.path } });
-}
 
 const emit = defineEmits(["edit"]);
 const store = useMachineConfigStore();
@@ -219,7 +207,6 @@ function menuItems(entry: FileEntry): ActionMenuItem[] {
   }
   return [
     { key: "edit", label: "Edit" },
-    ...(isHalFile(entry) ? [{ key: "hal", label: "Open in Visual HAL Editor" }] : []),
     { key: "download", label: "Download" },
     ...COMMON_ITEMS,
   ];
@@ -228,7 +215,6 @@ function menuItems(entry: FileEntry): ActionMenuItem[] {
 async function onMenu(entry: FileEntry, key: string): Promise<void> {
   if (key === "open") navigate(entry);
   else if (key === "edit") await editFile(entry);
-  else if (key === "hal") openHalEditor(entry);
   else if (key === "start") await startMachine(entry);
   else if (key === "download") await downloadMachineFile(entry);
   else if (key === "copy") await copyEntry(entry);

@@ -8,7 +8,7 @@ A monorepo with three services:
   Everything that needs a *live* LinuxCNC session: the
   high-frequency WebSocket telemetry stream, NML state/MDI/jogging,
   program execution, tools/temperature/camera HAL interactions, and
-  the Visual HAL editor feed. Per-domain routers are mounted from
+  the Debug page's HAL pins feed. Per-domain routers are mounted from
   `main.py:_MODULE_DOMAINS`, a flat table (see `§ 4`). See
   `.agent/contracts/backend-router.md` for the canonical router
   contract.
@@ -236,7 +236,7 @@ Vue Router in **hash mode** (`createWebHashHistory`) keeps the
 build compatible with static hosting. `frontend/src/router/index.ts`
 declares a single static `BUILTIN_ROUTES` array — every route the
 app has is listed there up front (`/`, `/programs`, `/jogging`,
-`/running`, `/editor`, `/settings`, `/camera`, `/hal-editor`,
+`/running`, `/editor`, `/settings`, `/camera`,
 `/config`, `/debug`), each pointing at a statically-imported view
 component. There is no dynamic route registration step; adding a
 page means adding an entry to that array.

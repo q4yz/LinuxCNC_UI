@@ -1,6 +1,6 @@
 """Tests for ``HalMapper``.
 
-Pins the Visual HAL editor's DTO -> resource translation contract:
+Pins the HAL pin DTO -> resource translation contract:
 
 * HAL type inference maps Python ``bool`` -> ``bit`` (bool must be
   checked before ``int`` since it is an int subclass), ``float`` ->

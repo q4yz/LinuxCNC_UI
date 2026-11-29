@@ -1,7 +1,5 @@
-// Unit tests for the HAL pin picker's folder tree (pure logic —
-// ./hal-visual-editor/pinTree.ts). Drawer wiring (PinTreeItem usage,
-// the sibling-pin match source) is covered structurally in
-// test-hal-visual-editor.ts.
+// Unit tests for the Debug page's HAL pin folder tree (pure logic —
+// src/components/debug/hal-pins/pinTree.ts).
 //
 // Run with: ``node --test frontend/tests/test-hal-pin-tree.ts``
 
@@ -12,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "../..");
-const editorDir = resolve(repoRoot, "frontend/src/views/hal-visual-editor");
+const editorDir = resolve(repoRoot, "frontend/src/components/debug/hal-pins");
 
 const { buildPinTree, lastSegment, folderContainsSuffix, collectAutoExpandPaths } = await import(
   pathToFileURL(resolve(editorDir, "pinTree.ts")).href

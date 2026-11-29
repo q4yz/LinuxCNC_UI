@@ -128,7 +128,7 @@ test("debug panel: live 1 Hz poll while visible, ∿ toggles on every pin, scope
   assert.match(panel, /<HalScope v-model="scopePins" \/>/);
   assert.match(panel, /:scope-ids="scopeIds"/);
 
-  const row = readFileSync(src("views/hal-visual-editor/PinTreeItem.vue"), "utf-8");
+  const row = readFileSync(src("components/debug/hal-pins/PinTreeItem.vue"), "utf-8");
   assert.match(row, /v-if="scopeIds"/, "the toggle only appears where the scope is offered");
   assert.match(row, /data-test="`hal-pin-scope-\$\{node\.pin\.id\}`"/);
 });

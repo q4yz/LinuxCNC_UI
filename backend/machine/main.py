@@ -298,7 +298,7 @@ register_command_error_handler(app)
 app.include_router(BaseThreadRouter.router)
 app.include_router(ServoThreadRouter.router)
 
-# Mount the Visual HAL editor's standalone layout router.
+# Mount the HAL pins router (the Debug page).
 app.include_router(hal_router.router)
 # Debug tab: live pin values + oscilloscope stream (/ws/hal-scope).
 app.include_router(hal_scope_router.router)

@@ -9,7 +9,3 @@ auto-scale.
 
 The oscilloscope's settings and channels stay when you leave the Debug page; only the recorded
 samples start again.
-
-## Visual HAL editor
-
-The **HAL Editor** page draws components and signals of the running HAL as a graph.

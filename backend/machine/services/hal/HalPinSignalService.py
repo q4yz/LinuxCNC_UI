@@ -1,4 +1,4 @@
-"""HAL pin / signal reader for the Visual HAL editor.
+"""HAL pin / signal reader (the Debug page's pin tree).
 
 The hardware pin set is static while LinuxCNC is running —
 components are created at startup and never change — so reading

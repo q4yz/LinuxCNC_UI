@@ -25,7 +25,7 @@ class Permission(str, Enum):
     # -- reading ---------------------------------------------------------- #
     MACHINE_READ = "machine.read"  # state, positions, temperatures, I/O, progress
     CAMERA_VIEW = "camera.view"
-    HAL_READ = "hal.read"  # HAL pins, the HAL editor, the scope
+    HAL_READ = "hal.read"  # HAL pins, the scope
     FILES_READ = "files.read"  # G-code programs
     CONFIG_READ = "config.read"  # profiles, machine files, M-codes, the LinuxCNC log
     MACROS_READ = "macros.read"
@@ -127,7 +127,6 @@ MACHINE_ROUTES: Mapping[tuple[str, str], Permission] = {
     ("POST", "/api/v1/hal/pins/values"): P.HAL_READ,
     ("GET", "/api/v1/hal/layout"): P.HAL_READ,
     ("WS", "/ws/hal-scope"): P.HAL_READ,
-    ("PUT", "/api/v1/hal/layout"): P.HAL_WRITE,
     ("POST", "/api/v1/modules/machine_state/estop/activate"): P.MACHINE_ESTOP,
     ("POST", "/api/v1/modules/machine_state/state"): P.MACHINE_POWER,
     ("POST", "/api/v1/modules/machine_state/mcode_error"): P.PROGRAM_RUN,
@@ -286,7 +285,7 @@ def level(role: str, permission: Permission) -> Level:
 _DESCRIPTIONS = {
     P.MACHINE_READ: "machine state, positions, temperatures, I/O, progress",
     P.CAMERA_VIEW: "camera images",
-    P.HAL_READ: "HAL pins, HAL editor, scope",
+    P.HAL_READ: "HAL pins, scope",
     P.FILES_READ: "G-code programs",
     P.CONFIG_READ: "profiles, machine files, M-codes, LinuxCNC log",
     P.MACROS_READ: "macros",
@@ -307,7 +306,7 @@ _DESCRIPTIONS = {
     P.SETTINGS_WRITE: "change UI settings",
     P.MACROS_WRITE: "edit macros",
     P.SESSION_CONTROL: "start, stop, switch LinuxCNC",
-    P.HAL_WRITE: "save the HAL editor layout",
+    P.HAL_WRITE: "the Debug page (HAL tools)",
     P.CONFIG_WRITE: "profiles, machine generation, board upload, MCU reset",
     P.SYSTEM_UPDATE: "update the software",
     P.USERS_MANAGE: "users and roles",

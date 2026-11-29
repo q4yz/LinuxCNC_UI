@@ -61,7 +61,7 @@ router = APIRouter(
 
 Plus routers mounted directly (no per-module settings, so they sit
 outside `_MODULE_DOMAINS`): `BaseThreadRouter`, `ServoThreadRouter`
-(telemetry, WebSocket), the Visual HAL editor's `hal` router, and
+(telemetry, WebSocket), the `hal` pins router (Debug page), and
 `macro_start` (the `/{name}/start` execution endpoint — CRUD for
 macros lives in the system app's `macros` module).
 

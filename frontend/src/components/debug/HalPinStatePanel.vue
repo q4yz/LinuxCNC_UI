@@ -1,9 +1,8 @@
 <script setup lang="ts">
-// Debug: every HAL pin with its state, in the Visual HAL editor's own
-// pin tree (``PinTreeItem`` + ``buildPinTree``), plus the oscilloscope.
+// Debug: every HAL pin with its state, in a pin tree (``hal-pins/``:
+// ``PinTreeItem`` + ``buildPinTree``), plus the oscilloscope.
 //
-// The pin *set* is fixed while LinuxCNC runs, so it comes from the same
-// layout the editor uses (``loadHalLayout``). Values are live: about
+// The pin *set* is fixed while LinuxCNC runs (``loadHalPins``). Values are live: about
 // once a second, only for the pins actually on screen (open folders),
 // and only while this panel is in view and the browser tab is visible
 // (``POST /api/v1/hal/pins/values`` — in-process reads, no ``halcmd``).
@@ -14,10 +13,10 @@
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref } from "vue";
 import { BaseButton } from "../../ui";
 import BaseCard from "../../ui/BaseCard.vue";
-import PinTreeItem from "../../views/hal-visual-editor/PinTreeItem.vue";
-import { buildPinTree, collectAutoExpandPaths, type PinTreeNode } from "../../views/hal-visual-editor/pinTree";
-import { loadHalLayout } from "../../views/hal-visual-editor/loadHalData";
-import type { HalPin } from "../../views/hal-visual-editor/types";
+import PinTreeItem from "./hal-pins/PinTreeItem.vue";
+import { buildPinTree, collectAutoExpandPaths, type PinTreeNode } from "./hal-pins/pinTree";
+import { loadHalPins } from "./hal-pins/loadHalPins";
+import type { HalPin } from "./hal-pins/types";
 import { halFacade } from "../../facades/halFacade";
 import { useConsoleStore } from "../../stores/console";
 import { storeToRefs } from "pinia";
@@ -121,12 +120,12 @@ async function load(): Promise<void> {
   error.value = "";
   try {
     if (pins.value.length === 0) {
-      const layout = await loadHalLayout();
-      if (!layout) {
+      const loaded = await loadHalPins();
+      if (!loaded) {
         error.value = "Could not load the HAL pin list.";
         return;
       }
-      pins.value = layout.pins;
+      pins.value = loaded;
     }
     await refreshValues();
   } finally {

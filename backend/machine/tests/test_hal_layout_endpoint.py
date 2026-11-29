@@ -1,4 +1,4 @@
-"""Tests for the Visual HAL editor's ``GET /api/v1/hal/layout``.
+"""Tests for `GET /api/v1/hal/layout` (every HAL pin).
 
 The router is mounted alone on a fresh FastAPI app (same pattern
 as ``test_temperature_router.py``) so every test exercises exactly

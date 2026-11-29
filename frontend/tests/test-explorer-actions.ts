@@ -54,7 +54,7 @@ test("explorers put every action into the ⋮ menu", () => {
   }
   const machines = read("components/machineconfig/MachinesExplorer.vue");
   assert.match(machines, /key: "start"/);
-  assert.match(machines, /key: "hal"/);
+  assert.doesNotMatch(machines, /key: "hal"/, "the Visual HAL editor was removed");
 });
 
 test("Generate and Set-as-default stay visible next to the ⋮ menu", () => {

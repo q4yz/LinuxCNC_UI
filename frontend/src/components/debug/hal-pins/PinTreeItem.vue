@@ -5,7 +5,7 @@
 // built.
 
 import { computed } from "vue";
-import { Icon } from "../../ui/index.ts";
+import { Icon } from "../../../ui/index.ts";
 import { folderContainsSuffix, lastSegment } from "./pinTree";
 import type { PinTreeNode } from "./pinTree";
 import type { HalPin, PinType } from "./types";

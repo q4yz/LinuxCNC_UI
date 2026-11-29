@@ -1,4 +1,4 @@
-"""Maps pure HAL DTOs into the Visual HAL editor's JSON resources.
+"""Maps pure HAL DTOs into the HAL pin JSON resources (the Debug page).
 
 Stays deliberately dumb: no I/O, no caching — just field-for-field
 translation from :class:`dtos.pins.MachineHalPin` /

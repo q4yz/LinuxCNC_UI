@@ -13,7 +13,7 @@ For now every web user is **admin** (there are no logins yet).
 |---|---|---|---|---|---|
 | `machine.read` | machine state, positions, temperatures, I/O, progress | yes | yes | yes | yes |
 | `camera.view` | camera images | yes | yes | yes | yes |
-| `hal.read` | HAL pins, HAL editor, scope | yes | yes | yes | yes |
+| `hal.read` | HAL pins, scope | yes | yes | yes | yes |
 | `files.read` | G-code programs | yes | yes | yes | yes |
 | `config.read` | profiles, machine files, M-codes, LinuxCNC log | yes | yes | yes | yes |
 | `macros.read` | macros | yes | yes | yes | yes |
@@ -34,7 +34,7 @@ For now every web user is **admin** (there are no logins yet).
 | `settings.write` | change UI settings | yes | yes | - | - |
 | `macros.write` | edit macros | yes | - | - | - |
 | `session.control` | start, stop, switch LinuxCNC | yes | yes | - | - |
-| `hal.write` | save the HAL editor layout | yes | - | - | - |
+| `hal.write` | the Debug page (HAL tools) | yes | - | - | - |
 | `config.write` | profiles, machine generation, board upload, MCU reset | yes | - | - | - |
 | `system.update` | update the software | yes | - | - | - |
 | `users.manage` | users and roles | yes | - | - | - |
@@ -63,7 +63,6 @@ For now every web user is **admin** (there are no logins yet).
 | GET | `/api/v1/hal/pins` | `hal.read` | yes |
 | POST | `/api/v1/hal/pins/values` | `hal.read` | yes |
 | WS | `/ws/hal-scope` | `hal.read` | yes |
-| PUT | `/api/v1/hal/layout` | `hal.write` | - |
 | DELETE | `/api/v1/ace/dryer` | `heaters.control` | confirm |
 | POST | `/api/v1/ace/dryer` | `heaters.control` | confirm |
 | POST | `/api/v1/ace/slots/{index}/feed` | `heaters.control` | confirm |

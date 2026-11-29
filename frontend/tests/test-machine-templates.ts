@@ -117,7 +117,7 @@ test("closing an editor steps back instead of pushing a fixed route", () => {
   // URL) and ignores which page actually opened the editor. Scoped to
   // the closeEditor body — pushes elsewhere (e.g. the no-target
   // empty state's "open Machine Config" link) are fine.
-  for (const file of ["views/EditorView.vue", "views/VisualHalEditor.vue"]) {
+  for (const file of ["views/EditorView.vue"]) {
     const text = read(file);
     const body = text.match(/function closeEditor\([^)]*\)[^{]*\{[\s\S]*?\n\}/);
     assert.ok(body, `${file} must declare closeEditor()`);

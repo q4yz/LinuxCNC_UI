@@ -14,7 +14,7 @@ test("the admin routes name their permission", () => {
   const router = read("router/index.ts");
   assert.match(router, /name: 'config'[^\n]*permission: 'config\.write'/);
   assert.match(router, /name: 'debug'[^\n]*permission: 'hal\.write'/);
-  assert.match(router, /name: 'hal-editor'[^\n]*permission: 'hal\.write'/);
+  assert.doesNotMatch(router, /hal-editor|VisualHalEditor/, "the Visual HAL editor was removed");
   assert.match(router, /installPermissionGuard\(router\)/);
 });
 
