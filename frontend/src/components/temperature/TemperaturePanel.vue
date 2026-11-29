@@ -11,11 +11,9 @@ import { celsiusTo, temperatureSymbol, toCelsius } from '../../entities/common/U
 import { BaseButton, Icon } from '../../ui/index.ts'
 import BaseCard from '../../ui/BaseCard.vue'
 import BaseInput from '../../ui/BaseInput.vue'
-import { useDashboardScrollState } from '../../composables/useDashboardScrollState'
 
 
 const store = useTemperatureStore()
-const { isScrolling } = useDashboardScrollState()
 
 // Redraw cadence for the chart's "now" cursor. The underlying
 // samples only land at 1 Hz (temperatureStore's own poll), but
@@ -33,13 +31,9 @@ let tickHandle: ReturnType<typeof setInterval> | null = null
 onMounted(() => {
   store.start()
   currentTime.value = Date.now()
+  // The chart keeps moving while the page scrolls (it used to pause
+  // until the scroll settled, which only looked frozen).
   tickHandle = setInterval(() => {
-    // Skip the tick (and therefore the chartOptions rebuild + echarts
-    // redraw below) while the dashboard is actively scrolling — this
-    // canvas competes with the scroll for the same raster thread on
-    // a GPU-less target. The chart just catches up to the current
-    // time once the scroll settles; see useDashboardScrollState.ts.
-    if (isScrolling.value) return
     currentTime.value = Date.now()
   }, CHART_TICK_MS)
 })
