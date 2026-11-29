@@ -36,7 +36,8 @@ def test_jointshape_between_x_y_joints_and_their_stepgens():
     hal = compile_machine_hal(payload).splitlines()
     x = next(a["joint_numbers"][0] for a in payload["axes"] if a["id"] == "x")
     y = next(a["joint_numbers"][0] for a in payload["axes"] if a["id"] == "y")
-    assert f"loadrt jointshape names=shape-j{x},shape-j{y}" in hal
+    loadrt = next(l for l in hal if l.startswith("loadrt jointshape "))
+    assert f"shape-j{x}" in loadrt and f"shape-j{y}" in loadrt
     assert f"net j{x}pos-cmd joint.{x}.motor-pos-cmd => shape-j{x}.pos-cmd-in" in hal
     assert f"net j{x}pos-cmd-shaped shape-j{x}.pos-cmd-out => remora.joint.{x}.pos-cmd" in hal
     assert f"net j{x}pos-fb-shaped shape-j{x}.pos-fb-out => joint.{x}.motor-pos-fb" in hal
@@ -55,7 +56,8 @@ def test_jointshape_between_x_y_joints_and_their_stepgens():
     ini = render_ini_template("m", [], [], shaper_types=types).splitlines()
     assert "[INPUT_SHAPER]" in ini and "TYPE_X = 2" in ini and "TYPE_Y = 4" in ini
     z = next(a["joint_numbers"][0] for a in payload["axes"] if a["id"] == "z")
-    assert f"net j{z}pos-cmd joint.{z}.motor-pos-cmd => remora.joint.{z}.pos-cmd" in hal  # Z untouched
+    assert f"net j{z}pos-cmd joint.{z}.motor-pos-cmd => align-j{z}.pos-cmd-in" in hal  # Z: no shaper, only the delay
+    assert f"net j{z}pos-cmd-align align-j{z}.pos-cmd-out => remora.joint.{z}.pos-cmd" in hal
     webgui = render_webgui_connections(payload).splitlines()
     assert f"net shaper-freq-x webgui.shaper-freq-x => shape-j{x}.shaper-freq" in webgui
     assert f"net skew-xy webgui.skew-xy => shape-j{x}.skew-factor" in webgui
@@ -84,3 +86,27 @@ def test_adxl345_section_alone_loads_the_test_signal():
     payload = _payload("\n[adxl345]\nspi_device: /dev/spidev1.1\naxes_map: -y,x,z\n")
     assert payload["adxl345"]["axes_map"] == "-y,x,z"
     assert "loadrt jointshape" in compile_machine_hal(payload)
+
+
+def test_every_other_joint_is_delayed_like_the_shapers():
+    """Time alignment: a shaper delays X / Y by its mean delay (EI at 74 Hz
+    ~5.7 ms); Z and the extruder ran undelayed - at 300 mm/s the Z hop came
+    down and the extruder pushed 1.7 mm early (scraping, blobs)."""
+    payload = _payload(SHAPER)
+    hal = compile_machine_hal(payload).splitlines()
+    shaped = {a["joint_numbers"][0] for a in payload["axes"] if a["id"] in ("x", "y")}
+    others = sorted({j["joint_number"] for j in payload["joints"]} - shaped)
+    assert others, "the test machine has Z / an extruder"
+    loadrt = next(l for l in hal if l.startswith("loadrt jointshape "))
+    addf = [l for l in hal if l.startswith("addf ")]
+    for n in others:
+        assert f"align-j{n}" in loadrt
+        assert f"setp align-j{n}.shaper-type 0" in hal
+        assert f"net j{n}pos-cmd joint.{n}.motor-pos-cmd => align-j{n}.pos-cmd-in" in hal  # closest to motion
+        assert any(l.endswith(f"align-j{n}.pos-fb-out => joint.{n}.motor-pos-fb") for l in hal)
+        assert addf.index("addf motion-controller servo-thread") < addf.index(f"addf align-j{n} servo-thread")
+    assert any(l.startswith("net shaper-enable =>") and all(f"align-j{n}.enable" in l for n in others) for l in hal)
+    webgui = render_webgui_connections(payload).splitlines()
+    delay = next(l for l in webgui if l.startswith("net shaper-align-delay webgui.shaper-align-delay => "))
+    for comp in [f"shape-j{n}" for n in shaped] + [f"align-j{n}" for n in others]:
+        assert f"{comp}.align-delay" in delay

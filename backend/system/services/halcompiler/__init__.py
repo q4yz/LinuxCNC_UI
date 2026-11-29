@@ -136,7 +136,8 @@ def render_webgui_connections(payload: dict[str, object]) -> str:
     z_tilt = HardwareRecords.z_tilt(payload)
     if z_tilt is not None:
         lines.extend(ZTiltWebguiMapper.to_lines(z_tilt))
-    lines.extend(JointShapeWebguiMapper.to_lines(JointShapeHalMapper.shaped_joints(payload)))
+    lines.extend(JointShapeWebguiMapper.to_lines(
+        JointShapeHalMapper.shaped_joints(payload), JointShapeHalMapper.aligned_joints(payload)))
     lines.extend(Adxl345WebguiMapper.to_lines(HardwareRecords.adxl345(payload)))
     for sensor in TemperatureSensorHalMapper.unclaimed_sensors(payload):
         lines.extend(TemperatureSensorWebguiMapper.to_lines(sensor))

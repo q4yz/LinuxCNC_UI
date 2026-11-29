@@ -10,6 +10,14 @@ joints (`JointShapeHalMapper`):
   side), ``SET_SKEW CLEAR=1``, ``GET_CURRENT_SKEW``.
 * ``webgui.resonance-amp-x`` / ``-y`` (mm), ``webgui.resonance-freq`` (Hz):
   the test signal (``ResonanceService``).
+* ``webgui.shaper-align-delay`` (s): time alignment. A shaper delays its
+  joint by its mean delay (``shape-j<n>.own-delay``, EI at 74 Hz ~5.7 ms);
+  every jointshape — the shapers and the ``align-j<n>`` on Z / the
+  extruder — pads to this, the largest own delay, so all joints stay in
+  step (without it, at 300 mm/s the Z hop came down and the extruder
+  pushed 1.7 mm early: scraping, blobs where walls start).
+  :meth:`sync_align_delay` keeps it current (every second; the component
+  takes a change over once each joint stands still).
 
 Runtime values last until LinuxCNC restarts: put them into the profile.
 """
@@ -17,7 +25,8 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import Any, Optional
+import threading
+from typing import Any, Callable, Optional
 
 from core.skew import skew_factor
 from dtos.pins.HalPin import HalPin
@@ -36,7 +45,10 @@ class ShaperService(HalPinService):
     def __init__(self) -> None:
         self.freq = {"x": 0.0, "y": 0.0}
         self.skew = 0.0
+        self.align_delay = 0.0
         self._pins: Optional[ShaperPins] = None
+        self._stop = threading.Event()
+        self._worker: Optional[threading.Thread] = None
 
     def preload_hal_pins(self) -> None:
         self._pins = ShaperMapper.create_ShaperPins()
@@ -51,6 +63,7 @@ class ShaperService(HalPinService):
             for axis in ("x", "y"):
                 self._write(self._pins.shaper_freq(axis), self.freq[axis])
             self._write(self._pins.skew_xy, self.skew)
+            self._write(self._pins.align_delay, self.align_delay)
         self.stop_test()
 
     @staticmethod
@@ -84,6 +97,54 @@ class ShaperService(HalPinService):
         self.freq[axis] = round(float(freq), 2)
         if self._pins is not None:
             self._write(self._pins.shaper_freq(axis), self.freq[axis])
+
+    # -- time alignment ------------------------------------------------------ #
+
+    def _shaper_components(self) -> list[str]:
+        """``shape-j<n>`` of the X / Y joints (``JointShapeHalMapper``)."""
+        joints = sorted({
+            int(j) for axis in HardwareRecords.axes(self._payload()) if axis.id.lower() in ("x", "y")
+            for j in axis.joint_numbers
+        })
+        return [f"shape-j{n}" for n in joints]
+
+    def sync_align_delay(self, read_pin: Optional[Callable[[str], object]] = None) -> Optional[float]:
+        """Set ``webgui.shaper-align-delay`` to the largest shaper's own
+        delay; the delay written, ``None`` without shapers."""
+        from hardware.Connection import read_hal_pin
+
+        read: Callable[[str], object] = read_pin or read_hal_pin
+        delays: list[float] = []
+        for comp in self._shaper_components():
+            value = read(f"{comp}.own-delay")
+            if isinstance(value, (int, float)):
+                delays.append(float(value))
+        if not delays:
+            return None
+        target = round(max(delays), 6)
+        if abs(target - self.align_delay) > 1e-6:
+            self.align_delay = target
+            if self._pins is not None:
+                self._write(self._pins.align_delay, target)
+            logger.info("Input shaper time alignment: every joint %.2f ms behind the planner", target * 1000)
+        return self.align_delay
+
+    def start_alignment(self) -> None:
+        if not self.available() or (self._worker is not None and self._worker.is_alive()):
+            return
+        self._stop.clear()
+        self._worker = threading.Thread(target=self._align_loop, name="shaper-align", daemon=True)
+        self._worker.start()
+
+    def stop_alignment(self) -> None:
+        self._stop.set()
+
+    def _align_loop(self) -> None:
+        while not self._stop.wait(1.0):
+            try:
+                self.sync_align_delay()
+            except Exception as exc:  # noqa: BLE001 - keep aligning
+                logger.warning("shaper alignment: %s", exc)
 
     # -- skew --------------------------------------------------------------- #
 

@@ -2,12 +2,13 @@
 the machine backend's ``ShaperService`` pins onto each ``shape-j<n>``."""
 from __future__ import annotations
 
-from .JointShapeHalMapper import JointShapeHalMapper
+from .JointShapeHalMapper import ALIGN_DELAY_PIN, JointShapeHalMapper
 
 
 class JointShapeWebguiMapper:
     @staticmethod
-    def to_lines(joints: dict[int, str]) -> list[str]:
+    def to_lines(joints: dict[int, str], aligned: list[int] | None = None) -> list[str]:
+        """``aligned``: the joints with an ``align-j<n>`` (no shaper)."""
         if not joints:
             return []
         lines = ["# Input shaper / skew / resonance test (machine.hal's shape-j<n>)"]
@@ -20,6 +21,10 @@ class JointShapeWebguiMapper:
             if letter == "x":
                 lines.append("net skew-xy webgui.skew-xy => " + " ".join(f"{c}.skew-factor" for c in comps))
         lines.append("net resonance-freq webgui.resonance-freq => " + " ".join(f"{JointShapeHalMapper.component(n)}.test-freq" for n in sorted(joints)))
+        # time alignment: every jointshape runs this far behind the planner
+        comps = [JointShapeHalMapper.component(n) for n in sorted(joints)]
+        comps += [JointShapeHalMapper.align_component(n) for n in (aligned or [])]
+        lines.append(f"net {ALIGN_DELAY_PIN} webgui.{ALIGN_DELAY_PIN} => " + " ".join(f"{c}.align-delay" for c in comps))
         lines.append("")
         return lines
 

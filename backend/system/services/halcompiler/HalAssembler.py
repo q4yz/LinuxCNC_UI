@@ -127,6 +127,11 @@ class HalAssembler:
         if z_tilt is not None:
             # After every stepper mapper: it rewrites their Z position nets.
             component_fragments.append(ZTiltHalMapper.to_fragment(z_tilt, component_fragments))
+        aligned = JointShapeHalMapper.aligned_joints(self._payload)
+        if aligned:
+            # Last splice = closest to motion; first in the list = runs right
+            # after the motion controller (tier 1, before Z tilt's ramp).
+            component_fragments.insert(0, JointShapeHalMapper.align_fragment(aligned, component_fragments))
         self._merge_override_duplicates(component_fragments)
         motion = MotionSystemHalMapper.to_fragment(len(self._joints_by_number), capability_class)
 

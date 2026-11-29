@@ -19,8 +19,10 @@ class Pin:
 @pytest.fixture
 def service(monkeypatch):
     s = module.ShaperService()
-    s._pins = ShaperPins(*(Pin() for _ in range(6)))
-    payload = {"input_shaper": {"freq_x": 50.0, "freq_y": 40.0}, "skew_correction": {"xy_factor": 0.001}}
+    s._pins = ShaperPins(*(Pin() for _ in range(7)))
+    payload = {"input_shaper": {"freq_x": 50.0, "freq_y": 40.0}, "skew_correction": {"xy_factor": 0.001},
+               "axes": [{"id": "x", "joint_numbers": [0]}, {"id": "y", "joint_numbers": [1]},
+                        {"id": "z", "joint_numbers": [2]}]}
     monkeypatch.setattr(module.ShaperService, "_payload", staticmethod(lambda: payload))
 
     class Console:
@@ -81,3 +83,14 @@ def test_available_on_corexy_too(monkeypatch):
     assert svc.available()
     monkeypatch.setattr(ShaperService, "_payload", staticmethod(lambda: {"kinematics": "corexy"}))
     assert not svc.available()
+
+
+def test_align_delay_is_the_largest_shaper_delay(service):
+    """Z / the extruder (align-j<n>) and the shapers pad to the largest
+    shaper's own delay, so every joint runs equally far behind the planner."""
+    pins = {"shape-j0.own-delay": 0.00565, "shape-j1.own-delay": 0.0046}
+    assert service.sync_align_delay(pins.get) == pytest.approx(0.00565)
+    assert service._pins.align_delay.value == pytest.approx(0.00565)
+    pins["shape-j0.own-delay"] = 0.0  # X shaper switched off
+    assert service.sync_align_delay(pins.get) == pytest.approx(0.0046)
+    assert service.sync_align_delay(lambda pin: None) is None  # no jointshape loaded

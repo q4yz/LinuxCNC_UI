@@ -21,6 +21,7 @@ class ShaperMapper:
             resonance_amp_x=pin("resonance-amp-x"),
             resonance_amp_y=pin("resonance-amp-y"),
             resonance_freq=pin("resonance-freq"),
+            align_delay=pin("shaper-align-delay"),
         )
 
 

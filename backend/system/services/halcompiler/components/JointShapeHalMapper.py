@@ -46,11 +46,58 @@ SHAPER_TYPES = {"zv": 1, "mzv": 2, "zvd": 3, "ei": 4}
 INI_SECTION = "INPUT_SHAPER"
 
 
+#: webgui pin: the delay every joint runs behind the planner (s), the
+#: largest shaper's mean delay (``ShaperService``).
+ALIGN_DELAY_PIN = "shaper-align-delay"
+
+
 class JointShapeHalMapper:
     @staticmethod
     def component(joint: int) -> str:
         """The joint's ``jointshape`` instance."""
         return f"shape-j{joint}"
+
+    @staticmethod
+    def align_component(joint: int) -> str:
+        """The ``jointshape`` instance (shaper off: a pure delay) on a joint
+        without a shaper."""
+        return f"align-j{joint}"
+
+    @staticmethod
+    def aligned_joints(payload: dict[str, Any]) -> list[int]:
+        """Every joint without a shaper (Z, the extruder, ...) on a machine
+        with shapers: they get the shapers' delay, so all joints stay in step."""
+        shaped = JointShapeHalMapper.shaped_joints(payload)
+        if not shaped:
+            return []
+        return sorted(j.joint_number for j in HardwareRecords.joints(payload) if j.joint_number not in shaped)
+
+    @staticmethod
+    def align_fragment(joints: list[int], fragments: list[HalFragment]) -> HalFragment:
+        """Time alignment (`.agent/component/input_shaper.md`): a shaper
+        delays X / Y by its mean delay (EI at 74 Hz ~5.7 ms) while Z and the
+        extruder ran undelayed — at 300 mm/s the Z hop came down and the
+        extruder pushed 1.7 mm early (scraping, blobs where walls start).
+        Every other joint gets a ``jointshape`` with the shaper off, a pure
+        delay of ``align-delay``, closest to motion (spliced last, run right
+        after the motion controller: before Z tilt, the bed mesh and the
+        extruder component). Splices ``fragments`` in place."""
+        fragment = HalFragment()
+        if not joints:
+            return fragment
+        comps = [JointShapeHalMapper.align_component(n) for n in joints]
+        fragment.loadrt.append(f"loadrt jointshape names={','.join(comps)}")
+        for n, comp in zip(joints, comps):
+            from .ZTiltHalMapper import ZTiltHalMapper
+
+            ZTiltHalMapper._splice(
+                fragments, n, comp, cmd_suffix="-align", fb_suffix="-alignraw", what="shaper alignment",
+                pins=("pos-cmd-in", "pos-cmd-out", "pos-fb-in", "pos-fb-out"),
+            )
+            fragment.addf.append(Addf(comp, SERVO_THREAD, order=1))
+            fragment.setp.append(f"setp {comp}.shaper-type 0")
+        fragment.nets.append(f"net shaper-enable => {' '.join(f'{c}.enable' for c in comps)}")
+        return fragment
 
     @staticmethod
     def shaped_joints(payload: dict[str, Any]) -> dict[int, str]:
@@ -127,4 +174,4 @@ class JointShapeHalMapper:
         return fragment
 
 
-__all__ = ["INI_SECTION", "SHAPER_TYPES", "JointShapeHalMapper"]
+__all__ = ["ALIGN_DELAY_PIN", "INI_SECTION", "SHAPER_TYPES", "JointShapeHalMapper"]

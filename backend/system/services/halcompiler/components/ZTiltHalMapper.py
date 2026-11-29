@@ -69,11 +69,13 @@ class ZTiltHalMapper:
     def _splice(
         fragments: list[HalFragment], joint: int, offset: str,
         cmd_suffix: str = "-tilt", fb_suffix: str = "-raw", what: str = "z_tilt",
+        pins: tuple[str, str, str, str] = ("in", "out", "fb-in", "fb-out"),
     ) -> None:
         """Put LinuxCNC ``offset`` component ``offset`` between joint
         ``joint`` and its driver (command and feedback). Also used by the
         bed mesh (``BedMeshHalMapper``) with its own signal suffixes."""
         cmd_pin, fb_pin = f"joint.{joint}.motor-pos-cmd", f"joint.{joint}.motor-pos-fb"
+        p_in, p_out, p_fb_in, p_fb_out = pins
         found = {"cmd": False, "fb": False}
         for fragment in fragments:
             rewritten: list[str] = []
@@ -82,14 +84,14 @@ class ZTiltHalMapper:
                 # net <sig> joint.N.motor-pos-cmd => <driver input...>
                 if len(words) >= 5 and words[0] == "net" and words[2] == cmd_pin and words[3] == "=>":
                     signal = words[1]
-                    rewritten.append(f"net {signal} {cmd_pin} => {offset}.in")
-                    rewritten.append(f"net {signal}{cmd_suffix} {offset}.out => {' '.join(words[4:])}")
+                    rewritten.append(f"net {signal} {cmd_pin} => {offset}.{p_in}")
+                    rewritten.append(f"net {signal}{cmd_suffix} {offset}.{p_out} => {' '.join(words[4:])}")
                     found["cmd"] = True
                 # net <sig> <driver output> => joint.N.motor-pos-fb
                 elif len(words) == 5 and words[0] == "net" and words[3] == "=>" and words[4] == fb_pin:
                     signal = words[1]
-                    rewritten.append(f"net {signal}{fb_suffix} {words[2]} => {offset}.fb-in")
-                    rewritten.append(f"net {signal} {offset}.fb-out => {fb_pin}")
+                    rewritten.append(f"net {signal}{fb_suffix} {words[2]} => {offset}.{p_fb_in}")
+                    rewritten.append(f"net {signal} {offset}.{p_fb_out} => {fb_pin}")
                     found["fb"] = True
                 else:
                     rewritten.append(line)

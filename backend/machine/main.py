@@ -177,6 +177,11 @@ async def lifespan(app: FastAPI):
 
     get_bed_mesh_loader().start()
 
+    # Input shaper time alignment: Z / the extruder delayed like X / Y.
+    from services.calibration.ShaperService import get_shaper_service
+
+    get_shaper_service().start_alignment()
+
     # The ACE Pro link and its tool change hand-over (only with an [ace]).
     from services.filament.AceService import get_ace_service
 
@@ -211,6 +216,9 @@ async def lifespan(app: FastAPI):
         from services.motion.BedMeshLoader import get_bed_mesh_loader
 
         get_bed_mesh_loader().stop()
+        from services.calibration.ShaperService import get_shaper_service
+
+        get_shaper_service().stop_alignment()
     except Exception as exc:  # noqa: BLE001 - defensive
         logger.warning("bed mesh loader stop failed: %s", exc)
     try:

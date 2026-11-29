@@ -58,6 +58,14 @@ on the hub (temperatures use them too).
 applies once the axis stands still. Input shaping and the test need a Remora machine,
 Cartesian or CoreXY (there they act on X / Y before the belt mixing).
 
+**Time alignment.** A shaper delays its axis a few milliseconds (EI at 74 Hz: 5.7 ms). So
+that Z and the extruder do not run ahead of X / Y — at 300 mm/s that was 1.7 mm: the Z hop
+came down too early and scraped, the extruder pushed early and left blobs where walls
+start — every other joint is delayed by the same amount (the larger of the two shapers'
+delays). The whole machine runs that much behind the planner, which you do not notice. The
+console says when the delay changes ("Input shaper time alignment: every joint … ms behind
+the planner"); like the shaper it is taken over once each axis stands still.
+
 ## Skew correction
 
 The Calibration tab's *Skew* card prints the square and takes the measurements

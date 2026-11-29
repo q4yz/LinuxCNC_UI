@@ -19,6 +19,8 @@ class ShaperPins:
     resonance_amp_x: HalPin[float]
     resonance_amp_y: HalPin[float]
     resonance_freq: HalPin[float]
+    #: time alignment (s): every jointshape runs this far behind the planner
+    align_delay: HalPin[float]
 
     def shaper_freq(self, axis: str) -> HalPin[float]:
         return self.shaper_freq_x if axis == "x" else self.shaper_freq_y
