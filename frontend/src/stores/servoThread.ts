@@ -60,6 +60,7 @@ export const useServoThreadStore = defineStore('servoThread', () => {
                 file: s.file,
                 current_line: s.currentLine,
                 total_lines: s.totalLines,
+                job_active: s.jobActive,
             },
         } as never);
     };

@@ -112,23 +112,36 @@ class ProgramService(HalPinService):
             raise RuntimeError("No program loaded. Load a file before starting.")
         # A converted print's G28 / G29 run first (its header line), then
         # the program — on a worker; this returns at once.
+        from services.program.JobTracker import get_job_tracker
         from services.program.PrintStartService import get_print_start_service, prestart_steps
+        from services.program.loaded_program import loaded_file
 
         stat = get_stat_channel()
-        steps = prestart_steps(str(getattr(stat, "file", "") or "")) if stat is not None and line_number == 0 else []
-        if steps:
-            get_print_start_service().start(steps, line_number)
-            return
-        # A machine with a homing routine runs NO_FORCE_HOMING = 1, so
-        # LinuxCNC itself would start an unhomed program.
-        from services.motion.HomingRoutineService import get_homing_routine_service
+        job = get_job_tracker()
+        # one job from here until the program has ended: the UI shows
+        # Running and this file, its homing / levelling included
+        job.start(loaded_file(stat))
+        try:
+            steps = prestart_steps(str(getattr(stat, "file", "") or "")) if stat is not None and line_number == 0 else []
+            if steps:
+                get_print_start_service().start(steps, line_number)
+                return
+            # A machine with a homing routine runs NO_FORCE_HOMING = 1, so
+            # LinuxCNC itself would start an unhomed program.
+            from services.motion.HomingRoutineService import get_homing_routine_service
 
-        get_homing_routine_service().require_homed()
+            get_homing_routine_service().require_homed()
 
-        execute_sync_cmd("mode", 3, getattr(linuxcnc, "MODE_AUTO", 2))
-        execute_sync_cmd("auto", 0, getattr(linuxcnc, "AUTO_RUN", 0), line_number)
+            execute_sync_cmd("mode", 3, getattr(linuxcnc, "MODE_AUTO", 2))
+            execute_sync_cmd("auto", 0, getattr(linuxcnc, "AUTO_RUN", 0), line_number)
+        except Exception:
+            job.stop()
+            raise
 
     def stop_program(self) -> None:
+        from services.program.JobTracker import get_job_tracker
+
+        get_job_tracker().stop()
         execute_sync_cmd("abort")
 
     def pause_program(self) -> None:

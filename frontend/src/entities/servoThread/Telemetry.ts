@@ -71,6 +71,8 @@ export class ServoThreadState {
     g92Offset: number[];
     currentLine: number;
     totalLines: number;
+    /** A print job runs (Start .. the program ended, its homing / levelling included). */
+    jobActive: boolean;
     errors: LinuxCNCErrorPayload[];
 
     /**
@@ -99,6 +101,7 @@ export class ServoThreadState {
         this.g92Offset = data.g92_offset ? [...data.g92_offset] : [0, 0, 0, 0, 0, 0, 0, 0, 0];
         this.currentLine = data.current_line ?? 0;
         this.totalLines = data.total_lines ?? 0;
+        this.jobActive = data.job_active ?? false;
         this.errors = data.errors ? [...data.errors] : [];
     }
 
@@ -130,6 +133,7 @@ export class ServoThreadState {
         if (delta.g92_offset !== undefined && delta.g92_offset !== null) this.g92Offset = [...delta.g92_offset];
         if (delta.current_line !== undefined && delta.current_line !== null) this.currentLine = delta.current_line;
         if (delta.total_lines !== undefined && delta.total_lines !== null) this.totalLines = delta.total_lines;
+        if (delta.job_active !== undefined && delta.job_active !== null) this.jobActive = delta.job_active;
         if (delta.errors !== undefined && delta.errors !== null) this.errors = [...(delta.errors as unknown as LinuxCNCErrorPayload[])];
     }
 

@@ -25,6 +25,9 @@ class ServoThreadStateDTO(BaseModel):
     g92_offset: tuple[float, ...] = Field(default=(0.0,) * 9)
     current_line: int = Field(default=0)
     total_lines: int = Field(default=0)
+    #: A print job runs: from Start (its homing / levelling included) until
+    #: the program has ended (JobTracker). file is the job's file then.
+    job_active: bool = Field(default=False)
 
     errors: List[LinuxCNCError] = Field(
         default_factory=list,

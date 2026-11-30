@@ -35,5 +35,6 @@ class ServoThreadStateResponse(BaseModel):
     g92_offset: Optional[tuple[float, ...]] = None
     current_line: Optional[int] = None
     total_lines: Optional[int] = None
+    job_active: Optional[bool] = None
 
     errors: Optional[List[LinuxCNCError]] = None

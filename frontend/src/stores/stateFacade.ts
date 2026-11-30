@@ -74,6 +74,8 @@ interface RawStatus {
   file: string;
   current_line: number;
   total_lines: number;
+  /** A print job runs: Start .. the program ended, homing / levelling included. */
+  job_active?: boolean;
 }
 
 // Safe default payload for the initial render before the first
@@ -167,6 +169,12 @@ export const useMachineStore = defineStore("machineStore", {
       if (raw.task_state === TASK_STATE.ON) {
         if (raw.interp_state === INTERP_STATE.PAUSED) {
           return SystemState.PAUSED;
+        }
+        // A print job: Running from Start until the program has ended —
+        // its homing and levelling (MDI, short idle gaps) included, so the
+        // state does not hop Busy -> Idle -> Running (backend JobTracker).
+        if (raw.job_active) {
+          return SystemState.RUNNING;
         }
         if (
           raw.interp_state === INTERP_STATE.READING ||

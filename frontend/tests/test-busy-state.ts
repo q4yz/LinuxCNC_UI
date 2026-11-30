@@ -59,3 +59,17 @@ test("backend console frames land at their level", () => {
   emitBackendConsole(store, null);
   assert.deepEqual(seen.map(([l]) => l), ["debug", "info", "error"]);
 });
+
+test("a print job is Running all along: its homing / levelling and the gaps between", () => {
+  function jobState(task_mode: number, interp_state: number): string {
+    setActivePinia(createPinia());
+    const store = useMachineStore();
+    store.connectionStatus = "connected";
+    store.status = { ...store.status, task_state: 4, estop: 0, task_mode, interp_state, file: "/nc/benchy.ngc", job_active: true };
+    return store.systemState;
+  }
+  assert.equal(jobState(TASK_MODE.MANUAL, INTERP_STATE.IDLE), SystemState.RUNNING);   // homing
+  assert.equal(jobState(TASK_MODE.MDI, INTERP_STATE.READING), SystemState.RUNNING);   // levelling
+  assert.equal(jobState(TASK_MODE.MDI, INTERP_STATE.IDLE), SystemState.RUNNING);      // a gap
+  assert.equal(jobState(TASK_MODE.AUTO, INTERP_STATE.PAUSED), SystemState.PAUSED);   // pause stays pause
+});

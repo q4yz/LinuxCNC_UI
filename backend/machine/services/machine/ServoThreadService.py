@@ -89,12 +89,28 @@ class ServoThreadService:
             except Exception:  # noqa: BLE001 - best effort
                 pass
 
+    @staticmethod
+    def _snapshot(stat: Any, history: Any) -> Any:
+        """The telemetry state: LinuxCNC's, with the print job on top
+        (JobTracker: job_active and the job's file from Start
+        until the program has ended) and EmptyProgram.ngc as no file."""
+        from services.program.JobTracker import get_job_tracker
+        from services.program.PrintStartService import get_print_start_service
+        from services.program.loaded_program import loaded_file
+
+        dto = ServoThreadStateMapper.from_stat(stat, history)
+        active, job_file = get_job_tracker().view(stat, get_print_start_service().is_running())
+        return dto.model_copy(update={
+            "job_active": active,
+            "file": job_file if active and job_file else loaded_file(stat),
+        })
+
     def get_initial_state_json(self) -> str:
         """Generates the full state payload for a newly connected client."""
         stat = self.state_service.get_polled_stat()
         history = self.state_service.get_error_history()
 
-        current_dto = ServoThreadStateMapper.from_stat(stat, history)
+        current_dto = self._snapshot(stat, history)
         full_response = ServoThreadStateMapper.to_response(current_dto)
 
         envelope = WSEnvelope[ServoThreadStateResponse](type="full_state", data=full_response)
@@ -110,7 +126,7 @@ class ServoThreadService:
         stat = self.state_service.get_polled_stat()
         history = self.state_service.get_error_history()
 
-        current_dto = ServoThreadStateMapper.from_stat(stat, history)
+        current_dto = self._snapshot(stat, history)
         full_response = ServoThreadStateMapper.to_response(current_dto)
         return full_response.model_dump(exclude_none=True)
 
@@ -223,7 +239,7 @@ class ServoThreadService:
                         await self.broadcast(json.dumps({"type": "console", "data": event}))
 
                 # 3. Compute delta and broadcast state diff
-                current_dto = ServoThreadStateMapper.from_stat(stat, history)
+                current_dto = self._snapshot(stat, history)
                 diff_resp = ServoThreadStateMapper.get_diff_response(current_dto, self._last_broadcast_state)
                 delta_dict = diff_resp.model_dump(exclude_none=True)
 
