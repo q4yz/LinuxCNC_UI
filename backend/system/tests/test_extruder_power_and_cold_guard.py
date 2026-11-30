@@ -107,8 +107,9 @@ def test_live_z_offset_with_a_bed_mesh():
     payload = _payload(PRINTER + "\n[probe]\npin: PG15\n\n[bed_mesh]\nmesh_min: 10, 10\nmesh_max: 190, 190\n")
     webgui = render_webgui_connections(payload).splitlines()
     assert "net z-offset-mm webgui.z-offset => z-babystep-sum.in1" in webgui
-    assert "net z-eoffset-counts z-eoffset-counts.out => axis.z.eoffset-counts" in webgui
-    assert "loadrt bedmesh names=bed-mesh" in compile_machine_hal(payload).splitlines()
+    hal = compile_machine_hal(payload).splitlines()
+    assert "net z-eoffset-counts z-eoffset-counts.out => axis.z.eoffset-counts" in hal
+    assert "loadrt bedmesh names=bed-mesh" in hal
 
 
 def test_pressure_advance_config_and_hal():

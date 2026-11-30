@@ -42,6 +42,7 @@ from .components.RemoraStepperHalMapper import RemoraStepperHalMapper
 from .components.Adxl345HalMapper import Adxl345HalMapper
 from .components.LedHalMapper import LedHalMapper
 from .components.StepperHalMapper import StepperHalMapper
+from .components.PauseInspectWebguiMapper import PauseInspectWebguiMapper
 from .components.ZTiltHalMapper import ZTiltHalMapper
 from .components.TemperatureSensorHalMapper import TemperatureSensorHalMapper
 from .mcus.ParportRouterMapper import ParportRouterMapper
@@ -117,6 +118,7 @@ class HalAssembler:
             + self._fan_fragments()
             + self._driver_fragments(capability_class)
             + [self._estop_fragment(), self._probe_fragment()]
+            + self._pause_inspect_fragments()
             + self._io_pin_fragments()
         )
         if HardwareRecords.bed_mesh(self._payload) is not None:
@@ -296,6 +298,13 @@ class HalAssembler:
         return [
             FanHalMapper.to_fragment(fan, self._tools_by_id, self._sensors_by_id) for fan in self._fans
         ]
+
+    def _pause_inspect_fragments(self) -> list[HalFragment]:
+        """Pause & Inspect's realtime half (the lift + the live Z offset on
+        Z's external offset), on the same gate as its webgui half."""
+        if HardwareRecords.estop(self._payload) is None:
+            return []
+        return [PauseInspectWebguiMapper.to_fragment()]
 
     def _estop_fragment(self) -> HalFragment:
         """Always present, independent of motion class — the UI pulse

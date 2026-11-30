@@ -35,8 +35,13 @@ def test_binds_spindle_inhibit_into_the_per_spindle_pin():
     assert not any("motion.spindle-inhibit" in line for line in lines)
 
 
+def _realtime_lines():
+    f = PauseInspectWebguiMapper.to_fragment()
+    return f.loadrt + [f"addf {a.func} {a.thread}" for a in f.addf] + f.setp + f.nets
+
+
 def test_enables_the_z_eoffset_stage_with_a_configurable_scale():
-    lines = PauseInspectWebguiMapper.to_lines()
+    lines = _realtime_lines()  # machine.hal
     assert "setp axis.z.eoffset-enable 1" in lines
     assert "setp axis.z.eoffset-scale 0.001" in lines  # counts of 0.001 mm (lift + live Z offset)
 
@@ -59,7 +64,8 @@ def test_z_lift_and_live_z_offset_are_summed_before_eoffset_counts():
     mismatch. The lift (bit -> float, 1 mm) and the live Z offset
     (`webgui.z-offset`, mm) are summed in counts of 0.001 mm, then
     float -> s32."""
-    lines = PauseInspectWebguiMapper.to_lines()
+    webgui = PauseInspectWebguiMapper.to_lines()
+    lines = _realtime_lines() + webgui
     assert "loadrt conv_bit_float names=inspect-z-lift-conv" in lines
     assert "addf inspect-z-lift-conv servo-thread" in lines
     assert "net inspect-z-lift-bit webgui.inspect-z-lift => inspect-z-lift-conv.in" in lines
@@ -76,3 +82,13 @@ def test_z_lift_and_live_z_offset_are_summed_before_eoffset_counts():
 def test_output_is_stable_regardless_of_call_site():
     """No parameters — the binding never varies per machine."""
     assert PauseInspectWebguiMapper.to_lines() == PauseInspectWebguiMapper.to_lines()
+
+
+
+def test_the_webgui_half_loads_nothing():
+    """A realtime component loads once per session: a second ``loadrt sum2``
+    in webgui_connections.hal ("already exists") left its instances missing
+    and LinuxCNC aborted ("function 'inspect-z-lift-conv' not found") on
+    every CoreXY machine. The components are in machine.hal (merged there)."""
+    lines = PauseInspectWebguiMapper.to_lines()
+    assert not any(l.startswith(("loadrt", "addf")) for l in lines)

@@ -58,10 +58,14 @@ way the old `estop-out` source did.
 
 from __future__ import annotations
 
+from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragment
+
 #: 0.001 mm per external offset count (``axis.z.eoffset-scale``).
 COUNTS_PER_MM = 1000
 #: the lift + the live Z offset, in counts
 BABYSTEP_SUM = "z-babystep-sum"
+LIFT_CONV = "inspect-z-lift-conv"
+EOFFSET_COUNTS = "z-eoffset-counts"
 
 
 class PauseInspectWebguiMapper:
@@ -74,35 +78,51 @@ class PauseInspectWebguiMapper:
     _SPINDLE_INDEX = 0
 
     @staticmethod
+    def to_fragment() -> HalFragment:
+        """The realtime half, in ``machine.hal`` (``HalAssembler``, on the
+        same gate as :meth:`to_lines`). A realtime component can be
+        ``loadrt``-ed only once per session — a second ``loadrt sum2``
+        fails "already exists" and its instances never appear; in
+        ``machine.hal`` the renderer merges these with the other mappers'
+        (CoreXY's ``sum2``, a heater fan's ``conv_bit_float``) into one line.
+        The lift and the live Z offset (webgui.z-offset, mm) share Z's
+        external offset: summed in counts of 0.001 mm (a bit -> float
+        lift of 1 mm, the offset × 1000). The bed mesh is not in it: it
+        is realtime, in the Z joints (BedMeshHalMapper)."""
+        return HalFragment(
+            loadrt=[
+                f"loadrt conv_bit_float names={LIFT_CONV}",
+                f"loadrt sum2 names={BABYSTEP_SUM}",
+                f"loadrt conv_float_s32 names={EOFFSET_COUNTS}",
+            ],
+            addf=[Addf(LIFT_CONV, SERVO_THREAD, order=2), Addf(BABYSTEP_SUM, SERVO_THREAD, order=2),
+                  Addf(EOFFSET_COUNTS, SERVO_THREAD, order=2)],
+            setp=[
+                "setp axis.z.eoffset-enable 1",
+                f"setp axis.z.eoffset-scale {1 / COUNTS_PER_MM}",
+                f"setp {BABYSTEP_SUM}.gain0 {COUNTS_PER_MM}",
+                f"setp {BABYSTEP_SUM}.gain1 {COUNTS_PER_MM}",
+            ],
+            nets=[
+                f"net inspect-z-lift-mm {LIFT_CONV}.out => {BABYSTEP_SUM}.in0",
+                f"net z-eoffset-total {BABYSTEP_SUM}.out => {EOFFSET_COUNTS}.in",
+                f"net z-eoffset-counts {EOFFSET_COUNTS}.out => axis.z.eoffset-counts",
+            ],
+        )
+
+    @staticmethod
     def to_lines() -> list[str]:
-        # The lift and the live Z offset (webgui.z-offset, mm) share Z's
-        # external offset: summed in counts of 0.001 mm (a bit -> float
-        # lift of 1 mm, the offset × 1000). The bed mesh is not in it: it
-        # is realtime, in the Z joints (BedMeshHalMapper).
+        """The ``webgui`` / ``halui`` half, in ``webgui_connections.hal``:
+        nets only — never ``loadrt`` / ``addf`` (see :meth:`to_fragment`)."""
         return [
             "# Pause & Inspect (external offsets & spindle inhibit) + the live Z offset",
             f"net inspect-spindle-inhibit webgui.inspect-spindle-inhibit => spindle.{PauseInspectWebguiMapper._SPINDLE_INDEX}.inhibit",
-            "",
-            "setp axis.z.eoffset-enable 1",
-            f"setp axis.z.eoffset-scale {1 / COUNTS_PER_MM}",
             # TRUE only while E-stop actually is active — see module
             # docstring for why iocontrol.0.user-enable-out (estop-out)
             # is the wrong polarity for this.
             "net estop-is-active halui.estop.is-activated => axis.z.eoffset-clear",
-            "",
-            "loadrt conv_bit_float names=inspect-z-lift-conv",
-            f"loadrt sum2 names={BABYSTEP_SUM}",
-            "loadrt conv_float_s32 names=z-eoffset-counts",
-            "addf inspect-z-lift-conv servo-thread",
-            f"addf {BABYSTEP_SUM} servo-thread",
-            "addf z-eoffset-counts servo-thread",
-            f"setp {BABYSTEP_SUM}.gain0 {COUNTS_PER_MM}",
-            f"setp {BABYSTEP_SUM}.gain1 {COUNTS_PER_MM}",
-            "net inspect-z-lift-bit webgui.inspect-z-lift => inspect-z-lift-conv.in",
-            f"net inspect-z-lift-mm inspect-z-lift-conv.out => {BABYSTEP_SUM}.in0",
+            f"net inspect-z-lift-bit webgui.inspect-z-lift => {LIFT_CONV}.in",
             f"net z-offset-mm webgui.z-offset => {BABYSTEP_SUM}.in1",
-            f"net z-eoffset-total {BABYSTEP_SUM}.out => z-eoffset-counts.in",
-            "net z-eoffset-counts z-eoffset-counts.out => axis.z.eoffset-counts",
             "",
         ]
 

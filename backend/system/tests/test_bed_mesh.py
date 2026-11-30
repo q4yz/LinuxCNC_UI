@@ -90,8 +90,10 @@ def test_a_bed_mesh_is_the_realtime_component_in_every_z_joint(tmp_path):
     addf = [l for l in hal if l.startswith("addf ")]
     assert addf.index("addf motion-controller servo-thread") < addf.index("addf bed-mesh servo-thread") \
         < addf.index("addf zmesh-0.update-output servo-thread")
-    # Z's external offset is the lift's and the live Z offset's alone
-    assert "axis.z.eoffset-counts" not in text
+    # Z's external offset is the lift's and the live Z offset's alone: only
+    # Pause & Inspect's sum drives it, nothing of the mesh
+    writers = [l for l in hal if l.startswith("net ") and l.endswith("=> axis.z.eoffset-counts")]
+    assert writers == ["net z-eoffset-counts z-eoffset-counts.out => axis.z.eoffset-counts"]
 
 
 def test_the_webgui_loads_the_mesh_into_the_component(tmp_path):
@@ -99,7 +101,6 @@ def test_the_webgui_loads_the_mesh_into_the_component(tmp_path):
     assert "net bed-mesh-enable webgui.bed-mesh-enable => bed-mesh.enable" in lines
     for pin in ("load-index", "load-value", "load-strobe", "nx", "ny", "x-min", "x-max", "y-min", "y-max", "commit"):
         assert f"net bed-mesh-{pin} webgui.bed-mesh-{pin} => bed-mesh.{pin}" in lines
-    assert "net z-eoffset-counts z-eoffset-counts.out => axis.z.eoffset-counts" in lines
     assert "halui.axis.x.pos-relative" not in lines
 
 
@@ -107,7 +108,7 @@ def test_without_a_bed_mesh_nothing_changes(tmp_path):
     payload = _payload(tmp_path, "")
     assert "bedmesh" not in compile_machine_hal(payload)
     lines = render_webgui_connections(payload)
-    assert "net z-eoffset-counts z-eoffset-counts.out => axis.z.eoffset-counts" in lines
+    assert "net z-eoffset-counts z-eoffset-counts.out => axis.z.eoffset-counts" in compile_machine_hal(payload)
     assert "bed-mesh" not in lines
 
 
