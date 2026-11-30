@@ -299,6 +299,36 @@ def _z_tilt_payload(graph: MachineConfigGraph, axes_records: list[dict[str, Any]
     }
 
 
+def _safe_z_home_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
+    """Where X / Y go before Z homes, or ``None`` (Z homes where it stands).
+
+    ``[safe_z_home] home_xy_position`` (the nozzle). Without it, a Z that
+    homes on the probe (``probe:z_virtual_endstop``) gets the bed centre
+    with the probe over it (centre - the probe offset): otherwise the first
+    home touched down wherever X / Y homed, the corner, and later ones
+    elsewhere. A Z switch without the section is left alone (it does not
+    care where X / Y are)."""
+    home = graph.safe_z_home
+    if home is not None:
+        x, y = home.home_xy_position
+        return {"x": x, "y": y, "speed": home.speed, "z_hop": home.z_hop, "z_hop_speed": home.z_hop_speed}
+    if not graph.z_virtual_endstop:
+        return None
+
+    def centre(letter: str) -> float:
+        stepper = graph.steppers.get(letter)
+        low = float(getattr(stepper, "position_min", None) or 0.0)
+        high = getattr(stepper, "position_max", None)
+        return (low + (float(high) if high is not None else 200.0)) / 2.0
+
+    probe = graph.probe
+    return {
+        "x": round(centre("x") - float(getattr(probe, "x_offset", 0.0) or 0.0), 3),
+        "y": round(centre("y") - float(getattr(probe, "y_offset", 0.0) or 0.0), 3),
+        "speed": 50.0, "z_hop": 0.0, "z_hop_speed": 15.0,
+    }
+
+
 def _z_virtual_endstop_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     """How Z homes on the probe (``probe:z_virtual_endstop``), or ``None``:
     a probe move down over ``distance`` at ``speed`` (``[stepper_z]
@@ -1334,6 +1364,7 @@ def build_hardware_json(
         "ace": _ace_payload(graph),
         "z_tilt": _z_tilt_payload(graph, axes_records),
         "z_virtual_endstop": _z_virtual_endstop_payload(graph),
+        "safe_z_home": _safe_z_home_payload(graph),
         "leds": [
             {
                 "id": led.name, "pin": led.pin, "chain_count": led.chain_count,

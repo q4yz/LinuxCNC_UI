@@ -154,3 +154,27 @@ def test_z_offset_is_the_trigger_height_when_z_homes_on_the_probe():
 def test_z_offset_and_a_different_position_endstop_conflict():
     with pytest.raises(InvalidValueError, match="position_endstop"):
         MachineConfigParser().parse_string(_offsets_cfg("z_offset: 1.5\n"))
+
+
+# -- where Z homes (safe_z_home) ---------------------------------------------- #
+
+def test_a_probe_homed_z_homes_at_the_bed_centre_with_the_probe_over_it():
+    payload = _payload(z_endstop="probe:z_virtual_endstop", extra="x_offset: -20\ny_offset: 10\n")
+    assert payload["safe_z_home"] == {"x": 145.0, "y": 115.0, "speed": 50.0, "z_hop": 0.0, "z_hop_speed": 15.0}
+
+
+def test_safe_z_home_section():
+    extra = OVERRIDE + "\n[safe_z_home]\nhome_xy_position: 120, 80\nspeed: 100\nz_hop: 5\n"
+    payload = _payload(extra=extra)
+    assert payload["safe_z_home"] == {"x": 120.0, "y": 80.0, "speed": 100.0, "z_hop": 5.0, "z_hop_speed": 15.0}
+
+
+def test_a_z_switch_without_the_section_homes_where_it_stands():
+    assert _payload(z_endstop="PG10", extra="").get("safe_z_home") is None
+    assert _payload()["safe_z_home"] is not None  # Z on the probe pin: it homes on the probe
+
+
+@pytest.mark.parametrize("body", ["speed: 50\n", "home_xy_position: 120\n", "home_xy_position: 1, 2\nspeed: 0\n"])
+def test_bad_safe_z_home(body):
+    with pytest.raises(InvalidValueError):
+        _payload(extra=OVERRIDE + "\n[safe_z_home]\n" + body)

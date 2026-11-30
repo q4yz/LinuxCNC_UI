@@ -27,7 +27,7 @@ import time
 from typing import Any, Callable, Dict, List, Optional
 
 from core.homing_routine import HomingStep, parse_homing_routine
-from models.machineconfig.HardwareJsonModels import ZVirtualEndstop
+from models.machineconfig.HardwareJsonModels import SafeZHome, ZVirtualEndstop
 from exceptions import BadRequestError, ConflictError
 from hardware import dispatch_mdi, get_stat_channel, linuxcnc
 from hardware.Connection import MachineState, execute_sync_cmd
@@ -268,7 +268,54 @@ class HomingRoutineService:
 
         return HardwareRecords.z_virtual_endstop(self._config.load_payload())
 
+    def safe_z_home(self) -> Optional[SafeZHome]:
+        """Where X / Y go before Z homes (``hardware.json``'s
+        ``safe_z_home``), or ``None``: Z homes where it stands."""
+        from models.machineconfig.HardwareRecords import HardwareRecords
+
+        return HardwareRecords.safe_z_home(self._config.load_payload())
+
+    def _axis_homed(self, stat: Any, letter: str) -> bool:
+        stat.poll()
+        homed = list(getattr(stat, "homed", ()) or ())
+        joints = self._axis_joints(letter)
+        return bool(joints) and all(j < len(homed) and homed[j] for j in joints)
+
+    def _to_z_home_position(self, stat: Any, safe: SafeZHome) -> Optional[str]:
+        """The Z lift (``z_hop``) and X / Y to the Z home position."""
+        if safe.z_hop > 0:
+            for line in (f"G91 G1 Z{safe.z_hop:g} F{safe.z_hop_speed * 60:.0f}", "G90"):
+                reason = self._mdi(stat, line)
+                if reason is not None:
+                    return f"{line!r}: {reason}"
+        line = f"G53 G1 X{safe.x:g} Y{safe.y:g} F{safe.speed * 60:.0f}"
+        reason = self._mdi(stat, line)
+        return None if reason is None else f"{line!r}: {reason}"
+
     def _home(self, stat: Any, step: HomingStep) -> Optional[str]:
+        safe = self.safe_z_home()
+        letters = [a.upper() for a in step.axes]
+        if safe is not None and (not letters or "Z" in letters):
+            # Z always homes at the same place ([safe_z_home], or the bed
+            # centre for a probe-homed Z): the other axes first (X / Y also
+            # when only Z was asked for and they are not homed), then X / Y
+            # to the Z home position, then Z. Without it the first home
+            # touched down where X / Y had homed — the corner.
+            others = [l for l in letters if l != "Z"] if letters else [
+                str(a.get("id", "")).upper() for a in self._config.get_axes()
+                if str(a.get("id", "")).lower() != "z"
+            ]
+            for needed in ("Y", "X"):
+                if needed not in others and self._axis_joints(needed) and not self._axis_homed(stat, needed):
+                    others.insert(0, needed)
+            for letter in others:
+                reason = self._home_axes(stat, [letter])
+                if reason is not None:
+                    return reason
+            reason = self._to_z_home_position(stat, safe)
+            if reason is not None:
+                return f"moving to the Z home position: {reason}"
+            return self._home_axes(stat, ["Z"])
         virtual = self.virtual_z()
         if virtual is not None:
             # Z homes on the probe, last: a bare G28 homes every other axis

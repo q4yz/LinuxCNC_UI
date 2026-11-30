@@ -506,6 +506,21 @@ class ZVirtualEndstop(BaseModel):
     distance: float
 
 
+class SafeZHome(BaseModel):
+    """Where X / Y go before Z homes (``x`` / ``y``, the nozzle), at
+    ``speed`` mm/s, after a ``z_hop`` mm lift at ``z_hop_speed`` —
+    ``[safe_z_home]``, or for a Z homing on the probe without it the bed
+    centre with the probe over it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    x: float
+    y: float
+    speed: float = 50.0
+    z_hop: float = 0.0
+    z_hop_speed: float = 15.0
+
+
 class HomingOverride(BaseModel):
     """The machine's homing routine (`.agent/component/homing_override.md`).
     ``gcode`` is the routine (``G28 <axes>`` homes, other lines are
@@ -853,6 +868,9 @@ class HardwareJson(BaseModel):
     # second_speed (mm/s), retract, distance (mm). ``None``: a Z switch.
     z_virtual_endstop: "ZVirtualEndstop | None" = None
 
+    # Where X / Y go before Z homes. ``None``: Z homes where it stands.
+    safe_z_home: "SafeZHome | None" = None
+
     # ``[neopixel NAME]`` chains, in declaration order. See :class:`Led`.
     leds: list[Led] = Field(default_factory=list)
 
@@ -1092,6 +1110,7 @@ __all__ = [
     "InputShaper",
     "SkewCorrection",
     "ZVirtualEndstop",
+    "SafeZHome",
     "Driver",
     "Endstop",
     "Estop",

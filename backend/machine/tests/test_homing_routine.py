@@ -292,3 +292,46 @@ def test_home_buttons_use_the_probe_without_a_routine(probe_machine, monkeypatch
 def test_program_guard_with_a_virtual_z(probe_machine):
     with pytest.raises(ConflictError):
         probe_machine.vservice(None).require_homed()
+
+
+# -- Z always homes at the same place (safe_z_home) --------------------------- #
+
+SAFE = {"x": 110.0, "y": 95.0, "speed": 50.0, "z_hop": 0.0, "z_hop_speed": 15.0}
+
+
+def _flat(machine):
+    return [c for c in machine.calls if c[0] in ("mdi", "home")]
+
+
+def test_a_bare_g28_homes_z_at_the_z_home_position(machine):
+    """The first home used to touch Z down where X / Y had homed (the corner)."""
+    service = machine.service({"gcode": "G28", "axes": "xyz"})
+    service._config.payload["safe_z_home"] = SAFE
+    _run(service)
+    flat = _flat(machine)
+    move = ("mdi", "G53 G1 X110 Y95 F3000")
+    assert flat.index(("home", 0)) < flat.index(move) and flat.index(("home", 1)) < flat.index(move)
+    assert flat.index(move) < flat.index(("home", 3))
+    assert flat[-1] == ("home", 3)
+
+
+def test_g28_z_alone_homes_x_y_first_when_they_are_not_homed(machine):
+    service = machine.service({"gcode": "G28 Z", "axes": "z"})
+    service._config.payload["safe_z_home"] = SAFE
+    _run(service)
+    assert _flat(machine) == [("home", 0), ("home", 1), ("mdi", "G53 G1 X110 Y95 F3000"), ("home", 3)]
+
+
+def test_g28_z_with_x_y_homed_only_moves_there_and_lifts_first(machine):
+    machine.stat.homed = [1, 1, 1, 0]
+    service = machine.service({"gcode": "G28 Z", "axes": "z"})
+    service._config.payload["safe_z_home"] = {**SAFE, "z_hop": 5.0}
+    _run(service)
+    assert _flat(machine) == [
+        ("mdi", "G91 G1 Z5 F900"), ("mdi", "G90"), ("mdi", "G53 G1 X110 Y95 F3000"), ("home", 3),
+    ]
+
+
+def test_without_safe_z_home_nothing_changes(machine):
+    _run(machine.service({"gcode": "G28 Z", "axes": "z"}))
+    assert _flat(machine) == [("home", 3)]

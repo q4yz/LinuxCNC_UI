@@ -12,6 +12,7 @@ from typing import Any
 from models.machineconfig import (
     Adxl345,
     BedMesh,
+    SafeZHome,
     Ace,
     FilamentChange,
     FirmwareRetraction,
@@ -792,6 +793,8 @@ class MachineConfigParser:
                 graph.homing_override = self._parse_homing_override(section_name, section)
             elif section_schema.kind is SectionKind.BED_MESH:
                 graph.bed_mesh = self._parse_bed_mesh(section_name, section)
+            elif section_schema.kind is SectionKind.SAFE_Z_HOME:
+                graph.safe_z_home = self._parse_safe_z_home(section_name, section)
             elif section_schema.kind is SectionKind.INPUT_SHAPER:
                 graph.input_shaper = self._parse_input_shaper(section_name, section)
             elif section_schema.kind is SectionKind.SKEW_CORRECTION:
@@ -1707,6 +1710,29 @@ class MachineConfigParser:
             name = getattr(ace, key)
             if name and name not in graph.input_pins:
                 raise InvalidValueError("ace", key, name, "the name of an [input_pin] section (the filament switch)")
+
+    def _parse_safe_z_home(self, section_name: str, section: configparser.SectionProxy) -> SafeZHome:
+        """``home_xy_position: X, Y`` (required, the nozzle), ``speed`` /
+        ``z_hop_speed`` above 0, ``z_hop`` from 0."""
+        raw = self._optional_string(section, "home_xy_position")
+        if raw is None:
+            raise InvalidValueError(section_name, "home_xy_position", "", "'X, Y' (required)")
+        parts = [p.strip() for p in raw.split(",")]
+        try:
+            if len(parts) != 2:
+                raise ValueError
+            position = (float(parts[0]), float(parts[1]))
+        except ValueError:
+            raise InvalidValueError(section_name, "home_xy_position", raw, "'X, Y'") from None
+        home = SafeZHome(home_xy_position=position)
+        for key in ("speed", "z_hop_speed"):
+            value = self._optional_float(section_name, section, key)
+            if value is not None:
+                if value <= 0:
+                    raise InvalidValueError(section_name, key, str(value), "above 0")
+                setattr(home, key, value)
+        home.z_hop = self._non_negative(section_name, section, "z_hop", home.z_hop)
+        return home
 
     def _parse_bed_mesh(
         self,

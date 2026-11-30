@@ -563,6 +563,17 @@ class BedMesh:
 
 
 @dataclass(slots=True)
+class SafeZHome:
+    """Klipper's ``[safe_z_home]``: X / Y go to ``home_xy_position`` (the
+    nozzle) before Z homes; ``z_hop`` mm up first (at ``z_hop_speed``)."""
+
+    home_xy_position: tuple[float, float]
+    speed: float = 50.0
+    z_hop: float = 0.0
+    z_hop_speed: float = 15.0
+
+
+@dataclass(slots=True)
 class Probe:
     """The machine's single touch-probe component (`.agent/component/probe.md`).
 
@@ -717,6 +728,7 @@ class MachineConfigGraph:
     probe: Probe | None = None
     # ``None`` when the profile declares no ``[bed_mesh]``.
     bed_mesh: BedMesh | None = None
+    safe_z_home: SafeZHome | None = None
     firmware_retraction: FirmwareRetraction | None = None
     input_shaper: InputShaper | None = None
     #: Skew correction factor (x - y * factor); None without the section.

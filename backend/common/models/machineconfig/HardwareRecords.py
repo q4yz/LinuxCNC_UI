@@ -43,6 +43,7 @@ from models.machineconfig.HardwareJsonModels import (
     ToolLengthSensor,
     ZTilt,
     ZVirtualEndstop,
+    SafeZHome,
 )
 
 M = TypeVar("M", bound=BaseModel)
@@ -129,6 +130,10 @@ class HardwareRecords:
     @staticmethod
     def z_virtual_endstop(payload: Mapping[str, Any]) -> ZVirtualEndstop | None:
         return HardwareRecords.one(payload, "z_virtual_endstop", ZVirtualEndstop)
+
+    @staticmethod
+    def safe_z_home(payload: Mapping[str, Any]) -> SafeZHome | None:
+        return HardwareRecords.one(payload, "safe_z_home", SafeZHome)
 
     @staticmethod
     def firmware_retraction(payload: Mapping[str, Any]) -> FirmwareRetraction | None:

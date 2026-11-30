@@ -178,6 +178,23 @@ gcode:
 #   Axes whose home button runs it.
 ```
 
+### [safe_z_home]
+
+Z always homes at the same place: before Z homes (the routine's `G28 Z`, a bare `G28`, a
+print's homing, MDI) X and Y are homed if they are not, then go to this position. Without
+the section a Z that homes on the probe (`probe:z_virtual_endstop`) uses the bed centre with
+the probe over it; a Z switch homes where it stands.
+
+```ini
+[safe_z_home]
+home_xy_position: 117.5, 117.5
+#   Nozzle position for homing Z (mm).
+#speed: 50
+#   X / Y travel speed (mm/s).
+#z_hop: 0
+#   Lift Z this far before the X / Y move (mm), at z_hop_speed (default 15 mm/s).
+```
+
 ## Extruders and heaters
 
 ### [extruder]

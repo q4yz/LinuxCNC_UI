@@ -70,6 +70,7 @@ class SectionKind(str, Enum):
     FILAMENT_CHANGE = "filament_change"
     ACE = "ace"
     HOMING_OVERRIDE = "homing_override"
+    SAFE_Z_HOME = "safe_z_home"
     Z_TILT = "z_tilt"
     NEOPIXEL = "neopixel"
     OUTPUT_PIN = "output_pin"
@@ -286,6 +287,9 @@ BED_MESH_KEYS = frozenset({
 # ``G28 <axes>`` among them homes; ``axes`` are the axes whose home
 # button runs it (default all).
 HOMING_OVERRIDE_KEYS = frozenset({"gcode", "axes"})
+# Klipper's ``[safe_z_home]``: where X / Y go before Z homes (the nozzle),
+# the speed, and a Z lift before that move (``move_to_previous`` accepted, ignored).
+SAFE_Z_HOME_KEYS = frozenset({"home_xy_position", "speed", "z_hop", "z_hop_speed", "move_to_previous"})
 # Klipper's ``[z_tilt]`` (`.agent/component/z_tilt.md`): one pivot per Z
 # motor, the probe points, travel; ``probe_speed`` / ``max_adjust`` are
 # this compiler's own (Klipper keeps the probe speed in ``[probe]``).
@@ -553,6 +557,9 @@ def schema_for_section(section: str) -> SectionSchema | None:
     if section == "bed_mesh":
         return SectionSchema(SectionKind.BED_MESH, BED_MESH_KEYS, "bed_mesh")
 
+    if section == "safe_z_home":
+        return SectionSchema(SectionKind.SAFE_Z_HOME, SAFE_Z_HOME_KEYS, "safe_z_home")
+
     if section == "input_shaper":
         return SectionSchema(SectionKind.INPUT_SHAPER, INPUT_SHAPER_KEYS, "input_shaper")
 
@@ -690,6 +697,7 @@ __all__ = [
     "ALLOWED_CONNECTION_TYPES",
     "ALLOWED_KEYS",
     "BED_MESH_KEYS",
+    "SAFE_Z_HOME_KEYS",
     "HOMING_OVERRIDE_KEYS",
     "Z_TILT_KEYS",
     "NEOPIXEL_KEYS",
