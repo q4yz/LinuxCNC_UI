@@ -1,147 +1,9 @@
-// JS port of ``backend/modules/macros/parser.py``. Splits a raw
-// ``.macro`` text payload into an ordered list of alternating
-// ``static`` (G-code) and ``python`` blocks delimited by ``{ ... }``.
-//
-// The state machine is intentionally identical to the backend so
-// the two implementations cannot drift: same ``in_python`` /
-// ``string_quote`` / ``escape_next`` flags, same whitelisted
-// characters (``A–Z``, ``a–z``, ``0–9``, ``_``, ``-``, ``.``), same
-// error message for an unclosed ``{``.
-//
-// Why port rather than call the backend?
-//   * The parser is pure-Python and not exposed over HTTP yet.
-//   * The dashboard "Run" feature needs block-by-block dispatch and
-//     cannot tolerate a backend round-trip per block.
-//   * The algorithm is small enough (~80 lines) that keeping two
-//     in sync via the tests below is cheap; the regex boundaries
-//     are easy to eyeball on either side.
-//
-// Whitespace semantics: leading / trailing whitespace on each block
-// is stripped via the same ``String#strip()`` rule the backend uses,
-// so the operator does not see the newline adjacent to a
-// ``{``/``}`` delimiter in the block they actually receive.
-//
-// In addition to the parser, this module exposes a kind-aware
-// validator (``validateMacroKindName``) so the dashboard and
-// Machine Config panels can mirror the backend's
-// ``backend/modules/macros/storage.py`` name policies without
-// round-tripping. ``macro`` / ``ngc`` share the existing profile
-// regex; ``mcode`` is the canonical LinuxCNC custom-M-code range
-// M100..M199 (regex ``^M1\d{2}$``), matching
-// ``MCodeFileService.MCODE_NAME`` on the backend.
+// Macro name rules, the same as the backend's ``MacroStorage`` /
+// ``MCodeFileService``: ``ngc`` / ``py`` names ``^[A-Za-z0-9._-]{1,64}$``,
+// M-codes M100..M199. (The ``.macro`` format and its parser were removed:
+// macros are ``.ngc`` and ``.py``.)
 
-import type { MacroBlock, MacroKind } from "../stores/macrosTypes";
-
-export class MacroParseError extends Error {
-  override name = "MacroParseError";
-
-  constructor(message: string) {
-    super(message);
-  }
-}
-
-const QUOTE_DOUBLE = '"';
-const QUOTE_SINGLE = "'";
-type Quote = typeof QUOTE_DOUBLE | typeof QUOTE_SINGLE;
-
-/**
- * Parse a ``.macro`` text payload into an ordered list of blocks.
- *
- * Empty input returns ``[]``. A source with no ``{`` returns a
- * single-element list of one ``static`` block. A source that is
- * just ``{}`` returns ``[{"type": "python", "content": ""}]``.
- *
- * Throws ``MacroParseError`` if the source ends inside an unclosed
- * ``{`` python block. The message reports the character offset of
- * the opening brace that was never closed.
- */
-export function parseMacro(source: string): MacroBlock[] {
-  if (typeof source !== "string") {
-    throw new MacroParseError(
-      `macro source must be a string, got ${typeof source}`,
-    );
-  }
-
-  const blocks: MacroBlock[] = [];
-
-  let inPython = false;
-  let stringQuote: Quote | null = null;
-  let escapeNext = false;
-  let openBraceOffset: number | null = null;
-  const buffer: string[] = [];
-
-  for (let offset = 0; offset < source.length; offset++) {
-    const ch = source[offset] as string;
-
-    if (!inPython) {
-      if (ch === "{") {
-        const staticContent = buffer.join("").trim();
-        if (staticContent) {
-          blocks.push({ type: "static", content: staticContent });
-        }
-        buffer.length = 0;
-        inPython = true;
-        stringQuote = null;
-        escapeNext = false;
-        openBraceOffset = offset;
-        continue;
-      }
-      buffer.push(ch);
-      continue;
-    }
-
-    // Python mode -------------------------------------------------
-    if (escapeNext) {
-      buffer.push(ch);
-      escapeNext = false;
-      continue;
-    }
-
-    if (ch === "\\") {
-      buffer.push(ch);
-      escapeNext = true;
-      continue;
-    }
-
-    if (stringQuote !== null) {
-      if (ch === stringQuote) stringQuote = null;
-      buffer.push(ch);
-      continue;
-    }
-
-    if (ch === QUOTE_DOUBLE || ch === QUOTE_SINGLE) {
-      stringQuote = ch;
-      buffer.push(ch);
-      continue;
-    }
-
-    if (ch === "}") {
-      const pythonContent = buffer.join("").trim();
-      blocks.push({ type: "python", content: pythonContent });
-      buffer.length = 0;
-      inPython = false;
-      stringQuote = null;
-      escapeNext = false;
-      openBraceOffset = null;
-      continue;
-    }
-
-    buffer.push(ch);
-  }
-
-  if (inPython) {
-    throw new MacroParseError(
-      `unclosed '{' in macro source at offset ${openBraceOffset}`,
-    );
-  }
-
-  const trailing = buffer.join("").trim();
-  if (trailing) {
-    blocks.push({ type: "static", content: trailing });
-  }
-
-  return blocks;
-}
+import type { MacroKind } from "../stores/macrosTypes";
 
 /**
  * Same rules as ``MacroStorage._validate`` on the backend. Used by
@@ -170,7 +32,7 @@ export function validateMacroName(name: string): string {
 export const MCODE_NAME_REGEX = /^M1\d{2}$/;
 
 /**
- * Kind-aware name validator. ``macro`` and ``ngc`` use the existing
+ * Kind-aware name validator. ``ngc`` and ``py`` use the
  * ``^[A-Za-z0-9._-]{1,64}$`` regex (same as
  * ``MacroStorage._validate``); ``mcode`` uses the canonical LinuxCNC
  * range M100..M199 (``^M1\d{2}$``). Out-of-range names throw so the
@@ -187,8 +49,6 @@ export function validateMacroKindName(kind: MacroKind, name: string): string {
     }
     return name;
   }
-  // macro / ngc share the legacy regex.
+  // ngc / py
   return validateMacroName(name);
 }
-
-export default parseMacro;

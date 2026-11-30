@@ -9,7 +9,7 @@
 // Three ``kind`` values share this panel; each row carries a kind
 // tag so operators can tell the surface apart:
 //
-//   * ``macro`` (custom, in-repo ``.macro`` files) — Run button.
+//   * ``ngc`` (LinuxCNC subroutines) and ``py`` (Python macros) — Run button.
 //   * ``ngc`` (LinuxCNC native subroutine) — body size + Edit only.
 //   * ``mcode`` (LinuxCNC custom M-code M100..M199) — listed in
 //     the sibling ``McodePanel``; this panel filters them out so
@@ -37,7 +37,7 @@ import { formatFileDate, formatFileSize } from "../../helpers/fileFormat";
 const store = useMacrosStore();
 const machine = useFacadeStore();
 
-const { isBusy, macroFiles, ngcFiles, pyFiles } = storeToRefs(store);
+const { isBusy, ngcFiles, pyFiles } = storeToRefs(store);
 
 // Per-row transient state — which macro the operator has just
 // clicked and whether a dispatch is in flight. Reset when the user
@@ -51,7 +51,7 @@ const lastResult: Ref<MacroLastRunResult | null> = ref(null);
 // reactive independently so M-code listings never clobber the
 // macro / ngc rows on mount-order changes.
 const sorted = computed<MacroEntry[]>(() =>
-  [...macroFiles.value, ...ngcFiles.value, ...pyFiles.value].sort((a, b) =>
+  [...ngcFiles.value, ...pyFiles.value].sort((a, b) =>
     a.name.localeCompare(b.name),
   ),
 );
@@ -61,13 +61,12 @@ onMounted(async () => {
   // panel is mounted — mirrors the rest of the dashboard's "fire
   // and forget" pattern.
   await Promise.all([
-    store.loadList(MACRO_KIND.MACRO),
     store.loadList(MACRO_KIND.NGC),
     store.loadList(MACRO_KIND.PY),
   ]);
 });
 
-async function onRun(name: string, kind: MacroKind = MACRO_KIND.MACRO): Promise<void> {
+async function onRun(name: string, kind: MacroKind = MACRO_KIND.NGC): Promise<void> {
   runningName.value = name;
   try {
     const result = await store.runMacroOfKind(kind, name);
@@ -100,7 +99,6 @@ function parseCounterPayload(raw: string | null | undefined): MacroRunCounters {
 
 function onRefresh(): Promise<unknown> {
   return Promise.all([
-    store.loadList(MACRO_KIND.MACRO),
     store.loadList(MACRO_KIND.NGC),
     store.loadList(MACRO_KIND.PY),
   ]);
@@ -152,11 +150,9 @@ function formatResult(entry: MacroLastRunResult | null): string {
             <span
               class="text-[10px] px-1.5 py-0.5 rounded uppercase tracking-wider"
               :class="
-                row.kind === 'macro'
-                  ? 'bg-blue-700/40 text-blue-200'
-                  : row.kind === 'py'
-                    ? 'bg-amber-700/40 text-amber-200'
-                    : 'bg-purple-700/40 text-purple-200'
+                row.kind === 'py'
+                  ? 'bg-amber-700/40 text-amber-200'
+                  : 'bg-purple-700/40 text-purple-200'
               "
             >
               {{ row.kind }}
@@ -167,11 +163,9 @@ function formatResult(entry: MacroLastRunResult | null): string {
           </div>
         </div>
         <div class="flex items-center gap-3 shrink-0">
-          <!-- Run only on ``macro`` rows. NGC subroutines run via
-               the controller's ``program_open`` flow, not MDI; the
-               UI only manages the file content. -->
+          <!-- .ngc: an ``o<name> call``; .py: its own process. -->
           <BaseButton
-            v-if="row.kind === 'macro' || row.kind === 'py'"
+            v-if="row.kind === 'ngc' || row.kind === 'py'"
             variant="success"
             size="sm"
             :loading="runningName === row.name"

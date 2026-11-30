@@ -12,7 +12,7 @@ const read = (p: string) => readFileSync(resolve(src, p), "utf-8");
 
 test("py is a macro kind with its own list, and a stop action", () => {
   const store = read("stores/macrosStore.ts");
-  assert.match(read("stores/macrosTypes.ts"), /"macro" \| "ngc" \| "mcode" \| "py"/);
+  assert.match(read("stores/macrosTypes.ts"), /"ngc" \| "mcode" \| "py"/);
   assert.match(store, /PY: "py"/);
   assert.match(store, /py: pyFiles/);
   assert.match(store, /loadList\(MACRO_KIND\.PY\)/);
@@ -29,7 +29,7 @@ test("a new .py macro starts from a template with run(m)", () => {
 
 test("the macro panel runs .py macros and can stop them", () => {
   const panel = read("components/macros/MacroPanel.vue");
-  assert.match(panel, /v-if="row\.kind === 'macro' \|\| row\.kind === 'py'"/);
+  assert.match(panel, /v-if="row\.kind === 'ngc' \|\| row\.kind === 'py'"/);
   assert.match(panel, /store\.runMacroOfKind\(kind, name\)/);
   assert.match(panel, /@click="store\.stopMacro\(row\.name\)"/);
 });

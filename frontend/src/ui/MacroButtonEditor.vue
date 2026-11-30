@@ -10,7 +10,7 @@
 //   * a free-text icon input — the host renderer (``MacroButton``)
 //     treats a known ``<Icon>`` name as an SVG glyph and any other
 //     string (emoji, plain text) as a literal,
-//   * a kind picker (``macro`` / ``ngc``; ``mcode`` is excluded —
+//   * a kind picker (``ngc`` / ``py``; ``mcode`` is excluded —
 //     see the comment in ``MacroButton.vue``),
 //   * a macro dropdown sourced from the OpenAPI-generated client
 //     ``ModulesMacrosService.listMacros`` (one fetch per kind on
@@ -53,16 +53,15 @@ interface MacroButtonRow {
   macroName: string;
 }
 
-type Kind = "macro" | "ngc" | "py" | "component" | "output";
+type Kind = "ngc" | "py" | "component" | "output";
 const KINDS: { value: Kind; label: string }[] = [
-  { value: "macro", label: "macro" },
   { value: "ngc", label: "ngc" },
   { value: "py", label: "Python" },
   { value: "component", label: "UI component" },
   { value: "output", label: "Output pin" },
 ];
 const asKind = (raw: unknown): Kind =>
-  (raw === "ngc" || raw === "py" || raw === "component" || raw === "output" ? raw : "macro");
+  (raw === "py" || raw === "component" || raw === "output" ? raw : "ngc");
 // kind "output": the machine's outputs from its live state (the I/O and LED
 // cards' data) — empty while the machine backend is not running
 const baseThread = useBaseThreadStore();
@@ -124,8 +123,7 @@ const dirty = ref(new Set<string>());
 // before the store has been touched).
 //
 // ``mcode`` is intentionally excluded: an operator who needs an
-// M-code call wraps it in a ``.macro`` file (see ``MacroButton.vue``).
-const macroEntries = ref<string[]>([]);
+// M-code call wraps it in an ``.ngc`` / ``.py`` macro.
 const ngcEntries = ref<string[]>([]);
 const pyEntries = ref<string[]>([]);
 const macroLoadError = ref("");
@@ -133,8 +131,7 @@ const macroLoadError = ref("");
 async function loadMacroOptions() {
   macroLoadError.value = "";
   try {
-    const [macroResp, ngcResp, pyResp] = await Promise.all([
-      macrosFacade.list("macro"),
+    const [ngcResp, pyResp] = await Promise.all([
       macrosFacade.list("ngc"),
       macrosFacade.list("py"),
     ]);
@@ -144,18 +141,12 @@ async function loadMacroOptions() {
     // Each ``MacroListItem`` is the shared file DTO: ``name`` is the
     // file name (``probe.ngc``), ``macro_name`` the bare name the run
     // endpoint and ``o<name> call`` expect (``probe``). Store the latter.
-    macroEntries.value = Array.isArray(macroResp?.macros)
-      ? macroResp.macros
-          .map((row) => row?.macro_name)
-          .filter((n): n is string => Boolean(n))
-      : [];
     ngcEntries.value = Array.isArray(ngcResp?.macros)
       ? ngcResp.macros
           .map((row) => row?.macro_name)
           .filter((n): n is string => Boolean(n))
       : [];
   } catch (requestError) {
-    macroEntries.value = [];
     ngcEntries.value = [];
     pyEntries.value = [];
     macroLoadError.value =
@@ -166,10 +157,9 @@ async function loadMacroOptions() {
 }
 
 // One per kind, alphabetically sorted. The template picks the
-// list matching the row's ``macroKind`` so a ``.macro`` row never
-// accidentally shows ``.ngc`` files (and vice versa).
+// list matching the row's ``macroKind`` so an ``.ngc`` row never
+// shows ``.py`` files (and vice versa).
 const macroOptionsByKind = computed(() => ({
-  macro: [...macroEntries.value].sort((a, b) => a.localeCompare(b)),
   ngc: [...ngcEntries.value].sort((a, b) => a.localeCompare(b)),
   py: [...pyEntries.value].sort((a, b) => a.localeCompare(b)),
 }));
@@ -227,7 +217,7 @@ function emptyDescriptor(slot: string): MacroButtonRow {
     enabled: false,
     name: "",
     icon: "",
-    macroKind: "macro",
+    macroKind: "ngc",
     macroName: "",
   };
 }
@@ -287,9 +277,6 @@ function sameRow(row: MacroButtonRow, stored: MacroButtonDescriptor): boolean {
 
 function onToggleEnabled(row: MacroButtonRow) {
   markDirty(row.slot);
-  // Rows are normalised to the ``macro`` / ``ngc`` union, so the
-  // legacy "coerce an invalid kind back to macro" branch cannot
-  // fire any more.
   commitRow(row);
 }
 
@@ -333,7 +320,7 @@ function descriptorFor(slot: MacroButtonSlotDef): MacroButtonRow | undefined {
 }
 
 // Macro dropdown options scoped to the row's macroKind so a
-// ``.macro`` row never silently lands a ``.ngc`` selection. The
+// ``.ngc`` row never silently lands a ``.py`` selection. The
 // keep-the-label-prefix decision: the dropdown is short enough
 // that an inline ``kind`` qualifier saves the operator a second
 // read against the kind picker.
@@ -347,7 +334,7 @@ function optionsFor(row: MacroButtonRow | null | undefined): { value: string; la
       ? [...listed, { value: stored, label: `${stored} (not listed now)` }]
       : listed;
   }
-  const kind = row?.macroKind === "ngc" ? "ngc" : row?.macroKind === "py" ? "py" : "macro";
+  const kind = row?.macroKind === "py" ? "py" : "ngc";
   return macroOptionsByKind.value[kind].map((name) => ({ value: name, label: name }));
 }
 </script>
@@ -469,7 +456,7 @@ function optionsFor(row: MacroButtonRow | null | undefined): { value: string; la
             </td>
             <td class="px-3 py-2 align-top">
               <select
-                :value="descriptorFor(slot)?.macroKind ?? 'macro'"
+                :value="descriptorFor(slot)?.macroKind ?? 'ngc'"
                 class="rounded border border-gray-600 bg-gray-900 px-2 py-1 text-xs text-gray-100 focus:border-blue-500 focus:outline-none"
                 :data-test="`macro-button-kind-${slot.id}`"
                 @change="

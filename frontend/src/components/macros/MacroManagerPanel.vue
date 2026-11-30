@@ -39,10 +39,10 @@ import BaseInput from "../../ui/BaseInput.vue";
 import {Icon} from "../../ui";
 
 const store = useMacrosStore();
-const { macroFiles, ngcFiles, pyFiles, contents, isBusy } = storeToRefs(store);
+const { ngcFiles, pyFiles, contents, isBusy } = storeToRefs(store);
 
 const createOpen: Ref<boolean> = ref(false);
-const createKind: Ref<MacroKind> = ref(MACRO_KIND.MACRO);
+const createKind: Ref<MacroKind> = ref(MACRO_KIND.NGC);
 const createName: Ref<string> = ref("");
 const createError: Ref<string> = ref("");
 
@@ -50,7 +50,6 @@ onMounted(async () => {
   // Lazy load both halves of ``<repo>/macros/`` so the panel
   // mounts with content already populated.
   await Promise.all([
-    store.loadList(MACRO_KIND.MACRO),
     store.loadList(MACRO_KIND.NGC),
     store.loadList(MACRO_KIND.PY),
   ]);
@@ -67,7 +66,7 @@ interface MacroCard {
 // Size and change date come from the listed file record — the same
 // ``FileEntry`` every file list uses.
 const macroCards = computed<MacroCard[]>(() =>
-  [...macroFiles.value, ...ngcFiles.value, ...pyFiles.value]
+  [...ngcFiles.value, ...pyFiles.value]
     .map((row): MacroCard => ({
       kind: row.kind,
       name: row.name,
@@ -111,7 +110,7 @@ async function deleteMacro(kind: MacroKind, name: string): Promise<void> {
 
 function startCreate(): void {
   createName.value = "";
-  createKind.value = MACRO_KIND.MACRO;
+  createKind.value = MACRO_KIND.NGC;
   createError.value = "";
   createOpen.value = true;
 }
@@ -129,7 +128,7 @@ async function commitCreate(): Promise<void> {
   // can both exist in ``<repo>/macros/`` because they differ only
   // by extension. Reject same-name + same-kind pairs at the form.
   const sameKindContainer =
-    createKind.value === MACRO_KIND.MACRO ? macroFiles : createKind.value === MACRO_KIND.PY ? pyFiles : ngcFiles;
+    createKind.value === MACRO_KIND.PY ? pyFiles : ngcFiles;
   if (sameKindContainer.value.some((row) => row.name === name)) {
     createError.value = `${name} already exists as a ${createKind.value}.`;
     return;
@@ -185,11 +184,9 @@ watch(() => store.lastError, (value) => {
             <span
               class="text-[10px] px-1.5 py-0.5 rounded uppercase tracking-wider"
               :class="
-                card.kind === 'macro'
-                  ? 'bg-blue-700/40 text-blue-200'
-                  : card.kind === 'py'
-                    ? 'bg-amber-700/40 text-amber-200'
-                    : 'bg-purple-700/40 text-purple-200'
+                card.kind === 'py'
+                  ? 'bg-amber-700/40 text-amber-200'
+                  : 'bg-purple-700/40 text-purple-200'
               "
             >
               {{ card.kind }}
@@ -238,15 +235,6 @@ watch(() => store.lastError, (value) => {
             Kind
           </label>
           <div class="flex gap-3 text-sm">
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input
-                v-model="createKind"
-                type="radio"
-                value="macro"
-                data-test="macros-create-kind-macro"
-              />
-              <span>Macro (<code>.macro</code>)</span>
-            </label>
             <label class="flex items-center gap-2 cursor-pointer">
               <input
                 v-model="createKind"

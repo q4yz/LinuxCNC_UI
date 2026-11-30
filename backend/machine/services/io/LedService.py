@@ -2,7 +2,7 @@
 
 One ``webgui.led-<id>-<k>`` float per colour segment (0xRRGGBB), wired to
 a Remora set point by the generated HAL. Set from the UI
-(``/api/v1/leds``), Klipper's ``SET_LED`` (MDI, ``.macro`` lines) and the
+(``/api/v1/leds``), Klipper's ``SET_LED`` (MDI, a ``.py`` macro's ``m.mdi``) and the
 ``M183`` helper (uploaded prints: ``SET_LED`` / Marlin ``M150``). A
 Klipper ``INDEX`` sets the segment that LED belongs to.
 """

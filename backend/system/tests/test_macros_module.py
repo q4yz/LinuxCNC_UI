@@ -171,12 +171,12 @@ class TestMacroStorage:
         assert storage.list() == []
 
     def test_list_returns_sorted_names_without_extension(self, tmp_path: Path):
-        from storage.MacroStorage import EXTENSION, MacroStorage
+        from storage.MacroStorage import MacroStorage
 
         root = tmp_path / "macros"
         root.mkdir()
         for name in ("charlie", "alpha", "bravo"):
-            (root / f"{name}{EXTENSION}").write_text("x", encoding="utf-8")
+            (root / f"{name}{".ngc"}").write_text("x", encoding="utf-8")
         # Stray non-macro file — must be ignored.
         (root / "README.md").write_text("hi", encoding="utf-8")
 
@@ -184,51 +184,51 @@ class TestMacroStorage:
         assert storage.list() == ["alpha", "bravo", "charlie"]
 
     def test_list_ignores_subdirectories(self, tmp_path: Path):
-        from storage.MacroStorage import EXTENSION, MacroStorage
+        from storage.MacroStorage import MacroStorage
 
         root = tmp_path / "macros"
         root.mkdir()
-        (root / f"good{EXTENSION}").write_text("x", encoding="utf-8")
+        (root / f"good{".ngc"}").write_text("x", encoding="utf-8")
         (root / "subdir").mkdir()
-        (root / "subdir" / "nested.macro").write_text("x", encoding="utf-8")
+        (root / "subdir" / "nested.ngc").write_text("x", encoding="utf-8")
 
         storage = MacroStorage(root)
         assert storage.list() == ["good"]
 
     def test_write_creates_file_and_returns_size(self, tmp_path: Path):
-        from storage.MacroStorage import EXTENSION, MacroStorage
+        from storage.MacroStorage import MacroStorage
 
         root = tmp_path / "macros"
         storage = MacroStorage(root)
         size = storage.write("hello", "G0 X0 Y0\nM3 S1000\n")
-        assert (root / f"hello{EXTENSION}").read_text(encoding="utf-8") == (
+        assert (root / f"hello{".ngc"}").read_text(encoding="utf-8") == (
             "G0 X0 Y0\nM3 S1000\n"
         )
         assert size == len("G0 X0 Y0\nM3 S1000\n".encode("utf-8"))
 
     def test_write_overwrites_existing(self, tmp_path: Path):
-        from storage.MacroStorage import EXTENSION, MacroStorage
+        from storage.MacroStorage import MacroStorage
 
         root = tmp_path / "macros"
         storage = MacroStorage(root)
         storage.write("hello", "first")
         storage.write("hello", "second")
-        assert (root / f"hello{EXTENSION}").read_text(encoding="utf-8") == "second"
+        assert (root / f"hello{".ngc"}").read_text(encoding="utf-8") == "second"
 
     def test_write_creates_missing_root(self, tmp_path: Path):
-        from storage.MacroStorage import EXTENSION, MacroStorage
+        from storage.MacroStorage import MacroStorage
 
         root = tmp_path / "does" / "not" / "exist"
         storage = MacroStorage(root)
         storage.write("hi", "payload")
-        assert (root / f"hi{EXTENSION}").exists()
+        assert (root / f"hi{".ngc"}").exists()
 
     def test_read_returns_raw_content(self, tmp_path: Path):
-        from storage.MacroStorage import EXTENSION, MacroStorage
+        from storage.MacroStorage import MacroStorage
 
         root = tmp_path / "macros"
         root.mkdir()
-        (root / f"hello{EXTENSION}").write_text(
+        (root / f"hello{".ngc"}").write_text(
             "G91\nG1 X10 F1000\nG90\n", encoding="utf-8"
         )
 
@@ -245,11 +245,11 @@ class TestMacroStorage:
             storage.read("nope")
 
     def test_delete_removes_file(self, tmp_path: Path):
-        from storage.MacroStorage import EXTENSION, MacroStorage
+        from storage.MacroStorage import MacroStorage
 
         root = tmp_path / "macros"
         root.mkdir()
-        path = root / f"hello{EXTENSION}"
+        path = root / f"hello{".ngc"}"
         path.write_text("x", encoding="utf-8")
 
         storage = MacroStorage(root)
@@ -266,11 +266,11 @@ class TestMacroStorage:
             storage.delete("nope")
 
     def test_exists_returns_correct_value(self, tmp_path: Path):
-        from storage.MacroStorage import EXTENSION, MacroStorage
+        from storage.MacroStorage import MacroStorage
 
         root = tmp_path / "macros"
         root.mkdir()
-        (root / f"hello{EXTENSION}").write_text("x", encoding="utf-8")
+        (root / f"hello{".ngc"}").write_text("x", encoding="utf-8")
 
         storage = MacroStorage(root)
         assert storage.exists("hello") is True
@@ -327,12 +327,12 @@ def test_atomic_write_leaves_no_partial_file_on_interrupt(
     previous file intact and no temp file behind.
     """
     from storage import MacroStorage as storage_module
-    from storage.MacroStorage import EXTENSION, MacroStorage
+    from storage.MacroStorage import MacroStorage
 
     root = tmp_path / "macros"
     storage = MacroStorage(root)
     storage.write("hello", "original")
-    original_bytes = (root / f"hello{EXTENSION}").read_bytes()
+    original_bytes = (root / f"hello{".ngc"}").read_bytes()
 
     real_replace = os.replace
     calls = {"count": 0}
@@ -349,19 +349,19 @@ def test_atomic_write_leaves_no_partial_file_on_interrupt(
         storage.write("hello", "totally different content")
 
     # The original macro is still intact — no half-written file.
-    assert (root / f"hello{EXTENSION}").read_bytes() == original_bytes
+    assert (root / f"hello{".ngc"}").read_bytes() == original_bytes
 
     # No leftover temp file.
     leftovers = [
         child
         for child in root.iterdir()
-        if child.name.endswith(f"{EXTENSION}.tmp")
+        if child.name.endswith(f"{".ngc"}.tmp")
     ]
     assert leftovers == []
 
     # Subsequent writes still work.
     storage.write("hello", "recovered")
-    assert (root / f"hello{EXTENSION}").read_text(encoding="utf-8") == "recovered"
+    assert (root / f"hello{".ngc"}").read_text(encoding="utf-8") == "recovered"
 
 # ---------------------------------------------------------------------- #
 # HTTP integration tests                                                  #
@@ -392,7 +392,7 @@ def test_full_crud_lifecycle(tmp_data_root, clean_env, isolated_storage):
     assert resp.status_code == 200
     assert resp.json() == {
         "name": "spindle_warmup",
-        "kind": "macro",
+        "kind": "ngc",
         "size": len(payload_v1.encode("utf-8")),
     }
 
@@ -401,9 +401,9 @@ def test_full_crud_lifecycle(tmp_data_root, clean_env, isolated_storage):
     rows = resp.json()["macros"]
     assert len(rows) == 1
     assert rows[0]["macro_name"] == "spindle_warmup"
-    assert rows[0]["macro_kind"] == "macro"
+    assert rows[0]["macro_kind"] == "ngc"
     # The shared file record: on-disk name, size and change date.
-    assert rows[0]["name"] == "spindle_warmup.macro"
+    assert rows[0]["name"] == "spindle_warmup.ngc"
     assert rows[0]["kind"] == "file"
     assert rows[0]["size_bytes"] == 18
     assert rows[0]["modified"]
@@ -421,7 +421,7 @@ def test_full_crud_lifecycle(tmp_data_root, clean_env, isolated_storage):
     assert resp.status_code == 200
     assert resp.json() == {
         "name": "spindle_warmup",
-        "kind": "macro",
+        "kind": "ngc",
         "size": len(payload_v2.encode("utf-8")),
     }
 
@@ -471,10 +471,8 @@ def test_macros_directory_is_gitignored():
 # ---------------------------------------------------------------------- #
 
 class TestMacrosNGCKind:
-    """The ``?kind=ngc`` half shares ``<repo>/macros/`` with the
-    ``.macro`` kind. Files are persisted with the ``.ngc`` extension
-    but use the same name regex and the same CRUD contract.
-    """
+    """``?kind=ngc`` and ``?kind=py`` share ``<repo>/macros/``, each with
+    its own extension (the ``.macro`` kind was removed)."""
 
     def _client(self, tmp_data_root, isolated_storage):
         # The ``isolated_storage`` fixture patches
@@ -509,38 +507,22 @@ class TestMacrosNGCKind:
         assert rows[0]["macro_kind"] == "ngc"
         assert rows[0]["name"] == "coolant.ngc"
 
-        # Listing under ``kind=macro`` returns nothing — the file
-        # is .ngc, not .macro, so the two extensions are isolated.
+        # ``kind=macro`` no longer exists
         resp = client.get("/api/v1/modules/macros/?kind=macro")
-        assert resp.json()["macros"] == []
+        assert resp.status_code == 400
 
-    def test_ngc_and_macro_share_storage_root(
+    def test_ngc_and_py_share_storage_root(
         self, tmp_data_root, clean_env, isolated_storage
     ):
-        # Both kinds land in the same root directory but with
-        # different extensions; cross-contamination would surface
-        # as one kind listing the other kind's file.
         client = self._client(tmp_data_root, isolated_storage)
-        client.put(
-            "/api/v1/modules/macros/coolant?kind=ngc", content="ngc body",
-        )
-        client.put(
-            "/api/v1/modules/macros/home_all?kind=macro", content="macro body",
-        )
-
+        client.put("/api/v1/modules/macros/coolant?kind=ngc", content="ngc body")
+        client.put("/api/v1/modules/macros/heat?kind=py", content="def run(m):\n    pass\n")
         resp = client.get("/api/v1/modules/macros/?kind=ngc")
-        ngc_names = [row["macro_name"] for row in resp.json()["macros"]]
-        assert ngc_names == ["coolant"]
-
-        resp = client.get("/api/v1/modules/macros/?kind=macro")
-        macro_names = [row["macro_name"] for row in resp.json()["macros"]]
-        assert macro_names == ["home_all"]
-
-        # On disk: ``<root>/coolant.ngc`` and
-        # ``<root>/home_all.macro`` coexist.
+        assert [row["macro_name"] for row in resp.json()["macros"]] == ["coolant"]
+        resp = client.get("/api/v1/modules/macros/?kind=py")
+        assert [row["macro_name"] for row in resp.json()["macros"]] == ["heat"]
         root = isolated_storage["root"]
-        assert (root / "coolant.ngc").exists()
-        assert (root / "home_all.macro").exists()
+        assert (root / "coolant.ngc").exists() and (root / "heat.py").exists()
 
     def test_invalid_kind_returns_400(
         self, tmp_data_root, clean_env, isolated_storage
@@ -638,7 +620,7 @@ class TestMacrosMCodeKind:
         # The M-code landed in the M-code root, not the macro root.
         assert (isolated_mcodes["root"] / "M101").exists()
         assert not (isolated_storage["root"] / "M101").exists()
-        assert not (isolated_storage["root"] / "M101.macro").exists()
+        assert not (isolated_storage["root"] / "M101.ngc").exists()
 
     def test_machineconfig_mcodes_endpoints_share_storage(
         self, tmp_data_root, clean_env, isolated_storage, isolated_mcodes
@@ -794,7 +776,7 @@ class TestMacrosContentEnvelope:
         body = resp.json()
         assert body == {
             "name": "hello",
-            "kind": "macro",
+            "kind": "ngc",
             "content": "G0 X10 Y20 Z30\n",
             "size_bytes": len("G0 X10 Y20 Z30\n"),
         }
@@ -813,7 +795,7 @@ class TestMacrosContentEnvelope:
         assert put_resp.status_code == 200
         body = put_resp.json()
         assert body["name"] == "move_loop"
-        assert body["kind"] == "macro"
+        assert body["kind"] == "ngc"
         assert body["content"] == payload
         assert body["size_bytes"] == len(payload.encode("utf-8"))
 

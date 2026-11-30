@@ -214,26 +214,19 @@ async function writeMacroContent(name: string, content: string): Promise<void> {
   orThrow(await macrosFacade.writeContent(baseName, content, kind))
 }
 
-// Macros have two on-disk extensions (``.macro`` and ``.ngc``).
-// The universal editor treats the **displayed filename** (e.g.
-// ``home_all.macro`` / ``home_all.ngc``) as the single ``name``
+// Macros are ``.ngc`` or ``.py`` files. The universal editor treats the
+// **displayed filename** (``home_all.ngc``) as the single ``name``
 // payload, so the macros dispatch peels the extension off before
-// hitting the backend. The ``.macro`` / ``.ngc`` extension is the
-// only signal the dispatch ever consults; bare names default to
-// ``macro`` so the legacy ``M<num>`` bare-name flow keeps working
-// when ``kind`` cannot be inferred.
+// hitting the backend; a bare name is an ``.ngc``.
 function _macroSplitName(name: string): { baseName: string; kind: MacroKind } {
   const lower = (name || '').toLowerCase()
   if (lower.endsWith('.ngc')) {
     return { baseName: name.slice(0, -4), kind: 'ngc' }
   }
-  if (lower.endsWith('.macro')) {
-    return { baseName: name.slice(0, -6), kind: 'macro' }
-  }
   if (lower.endsWith('.py')) {
     return { baseName: name.slice(0, -3), kind: 'py' }
   }
-  return { baseName: name, kind: 'macro' }
+  return { baseName: name, kind: 'ngc' }
 }
 
 async function readMachineLogContent(): Promise<string> {

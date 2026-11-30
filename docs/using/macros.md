@@ -5,7 +5,6 @@ them from the **Macros & NGC** card, a macro button, or the console.
 
 | Kind | What it is | Runs |
 |------|-----------|------|
-| `.macro` | G-code lines, sent through MDI one after the other | machine ON |
 | `.ngc` | a LinuxCNC subroutine (`o<name> sub`), called with arguments | machine ON |
 | `.py` | **Python**: `run(m)` with loops, conditions, waiting, HAL pins | any time; only `m.mdi()` needs the machine ON |
 
@@ -49,11 +48,13 @@ catch it to react, or let it end the macro — the console shows why.
 - **Not real-time.** A macro reacts within 10–50 ms and sets pins *now*, not at a line of a
   running program. Something that must happen at a point in a print belongs in the G-code
   (`M64` / `M62`, an M-code).
-- **One macro at a time** (`.macro`, `.ngc` and `.py` together).
+- **One macro at a time** (`.ngc` and `.py` together).
 - **Who may:** editing macros is for admins (`macros.write`), running them for users
   (`macros.run`); the assistant may not write them. Uploaded programs never run Python — only
   files in `macros/`. There is no sandbox: a macro can do what the backend can, so only admins
   write them.
 
-The `{ … }` Python blocks in a `.macro` file are not run (the console says so): write a `.py`
-macro instead.
+There are only these two kinds: the old `.macro` format (G-code lines with `{ … }` blocks)
+was removed. A list of G-code lines is an `.ngc` subroutine; anything with logic, waiting or
+the UI's own commands (`Z_TILT_ADJUST`, `SET_LED`, …) is a `.py` macro (`m.mdi()`). Old
+`.macro` files in `macros/` are ignored.

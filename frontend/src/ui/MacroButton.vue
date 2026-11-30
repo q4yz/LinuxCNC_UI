@@ -21,10 +21,6 @@
 //
 // Dispatch path:
 //
-//   * ``macroKind === "macro"`` → ``useMacrosStore().runMacro``
-//     (the existing MDI block-dispatch path — parses .macro bodies
-//     into static / python blocks, fires each static line via MDI,
-//     honours the E-Stop guard).
 //   * ``macroKind === "output"`` → not a button: the output's control
 //     (``OutputControl``: toggle / slider / colour) next to the name.
 //   * ``macroKind === "component"`` → opens the panel ``macroName`` (a
@@ -34,8 +30,8 @@
 //     the backend's ``POST /api/v1/modules/macros/{name}/start?kind=ngc``
 //     switches the controller to MDI mode and runs the NGC
 //     subroutine. ``.mcode`` is intentionally excluded from the
-//     selector: an operator who needs an mcode can wrap it in a
-//     ``.macro`` (see ``.agent/contracts/frontend-module.md`` for
+//     selector: an operator who needs an mcode calls it from an
+//     ``.ngc`` / ``.py`` macro (see ``.agent/contracts/frontend-module.md`` for
 //     the kind taxonomy).
 //
 // Icon rendering:
@@ -87,8 +83,7 @@ const props = defineProps({
         typeof (v as MacroButtonDescriptor).name === "string" &&
         typeof (v as MacroButtonDescriptor).icon === "string" &&
         typeof (v as MacroButtonDescriptor).macroName === "string" &&
-        ((v as MacroButtonDescriptor).macroKind === MACRO_KIND.MACRO ||
-          (v as MacroButtonDescriptor).macroKind === MACRO_KIND.NGC ||
+        ((v as MacroButtonDescriptor).macroKind === MACRO_KIND.NGC ||
           (v as MacroButtonDescriptor).macroKind === MACRO_KIND.PY ||
           (v as MacroButtonDescriptor).macroKind === "component" ||
           (v as MacroButtonDescriptor).macroKind === "output")),
@@ -188,7 +183,7 @@ async function onClick() {
   isRunning.value = true;
   try {
     await macrosStore.runMacroOfKind(
-      props.descriptor.macroKind === "ngc" ? "ngc" : props.descriptor.macroKind === "py" ? "py" : "macro",
+      props.descriptor.macroKind === "py" ? "py" : "ngc",
       props.descriptor.macroName ?? "",
     );
   } finally {

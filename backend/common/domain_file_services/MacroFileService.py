@@ -4,10 +4,10 @@ from .FileService import FileService
 from . import paths
 
 class MacroFileService(FileService):
-    """Manages LinuxCNC macros (.macro) and subroutines (.ngc)."""
+    """Manages the macros: .ngc subroutines and .py macros."""
 
     default_read_only = False
-    ALLOWED_EXTENSIONS = (".macro", ".ngc")
+    ALLOWED_EXTENSIONS = (".ngc", ".py")
 
     @classmethod
     def macro_filter(cls, name: str) -> bool:

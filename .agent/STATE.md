@@ -166,7 +166,7 @@ broken image.
 **Macros** (`backend/system/routers/macros.py` for CRUD,
 `backend/machine/routers/macro_start.py` for execution,
 `frontend/src/components/macros/`) — three kinds, selected via
-`?kind=`: `.macro` (run via MDI), `.ngc` (LinuxCNC native, edit-only
+`?kind=`: `.py` (Python, its own process), `.ngc` (LinuxCNC native, edit-only
 from this UI), `mcode` (LinuxCNC `M100`-`M199` files under
 `machine_config/m_codes/`, edit-only). `MacroManagerPanel.vue` and
 `McodeManagerPanel.vue` are separate components rather than one

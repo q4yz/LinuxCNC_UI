@@ -83,175 +83,6 @@ class _Setup:
 class TestStartMacroEndpoint:
     """Dispatch-path tests for the machine-backend macro execution."""
 
-    def test_macro_kind_dispatches_every_static_line_via_mdi(
-        self, tmp_data_root, clean_env, monkeypatch
-    ):
-        setup = _Setup(tmp_data_root, monkeypatch)
-        setup.set_stat(monkeypatch, task_state=None)
-        client = setup.client(tmp_data_root)
-
-        payload = (
-            "G91\n"                       # static line 1
-            "G1 X10 F1000\n"              # static line 2
-            "{ log('between blocks') }\n" # python block (skipped)
-            "G90\n"                       # static line 3
-        )
-        (setup.macro_service.root / "spindle_warmup.macro").write_text(
-            payload, encoding="utf-8"
-        )
-
-        resp = client.post("/api/v1/modules/macros/spindle_warmup/start?kind=macro")
-        assert resp.status_code == 202
-        setup.join()
-        assert setup.calls == ["G91", "G1 X10 F1000", "G90"]
-
-    def test_macro_kind_skips_python_blocks(
-        self, tmp_data_root, clean_env, monkeypatch
-    ):
-        setup = _Setup(tmp_data_root, monkeypatch)
-        setup.set_stat(monkeypatch, task_state=None)
-        client = setup.client(tmp_data_root)
-
-        (setup.macro_service.root / "skippy.macro").write_text(
-            "{ first }\n{ second }\n", encoding="utf-8"
-        )
-
-        resp = client.post("/api/v1/modules/macros/skippy/start?kind=macro")
-        assert resp.status_code == 202
-        setup.join()
-        assert setup.calls == []
-
-    def test_macro_kind_aborts_on_mid_run_estop(
-        self, tmp_data_root, clean_env, monkeypatch
-    ):
-        setup = _Setup(tmp_data_root, monkeypatch)
-        fake_stat = setup.set_stat(monkeypatch, task_state=None)
-        client = setup.client(tmp_data_root)
-
-        (setup.macro_service.root / "aborty.macro").write_text(
-            "G0 X1\nG0 X2\nG0 X3\nG0 X4\n", encoding="utf-8"
-        )
-
-        # Flip estop on the second dispatch — the service re-polls
-        # ``stat`` before every line, so line 3 must never dispatch.
-        estop_flag = {"value": False}
-
-        def poll(_self):
-            _self.estop = estop_flag["value"]
-
-        fake_stat.poll = poll.__get__(fake_stat)
-
-        real_execute = setup._fake_execute
-
-        def execute_then_flip(line, ack_timeout=1.0):
-            result = real_execute(line, ack_timeout)
-            if len(setup.calls) == 2:
-                estop_flag["value"] = True
-            return result
-
-        monkeypatch.setattr(setup.exec_module, "dispatch_mdi", execute_then_flip)
-
-        resp = client.post("/api/v1/modules/macros/aborty/start?kind=macro")
-        assert resp.status_code == 202
-        setup.join()
-        assert setup.calls == ["G0 X1", "G0 X2"]
-
-    def test_macro_waits_for_interpreter_idle_before_next_line(
-        self, tmp_data_root, clean_env, monkeypatch
-    ):
-        """A line is only followed by the next once ``interp_state`` is
-        idle again — the wait happens by polling ``stat``, not inside
-        the command lock."""
-        setup = _Setup(tmp_data_root, monkeypatch)
-        fake_stat = setup.set_stat(monkeypatch, task_state=None)
-        client = setup.client(tmp_data_root)
-
-        (setup.macro_service.root / "slow.macro").write_text(
-            "G1 X10\nG1 X20\n", encoding="utf-8"
-        )
-
-        busy_polls = {"left": 0}
-        seen_while_busy: list[list[str]] = []
-
-        def dispatch(line, ack_timeout=1.0):
-            setup.calls.append(line)
-            busy_polls["left"] = 3
-            return None
-
-        def poll(_self):
-            if busy_polls["left"] > 0:
-                busy_polls["left"] -= 1
-                _self.interp_state = 2  # INTERP_READING
-                seen_while_busy.append(list(setup.calls))
-            else:
-                _self.interp_state = 1  # INTERP_IDLE
-
-        fake_stat.poll = poll.__get__(fake_stat)
-        monkeypatch.setattr(setup.exec_module, "dispatch_mdi", dispatch)
-
-        resp = client.post("/api/v1/modules/macros/slow/start?kind=macro")
-        assert resp.status_code == 202
-        setup.join()
-        assert setup.calls == ["G1 X10", "G1 X20"]
-        # While the first move was still running, the second line
-        # had not been dispatched yet.
-        assert ["G1 X10"] in seen_while_busy
-
-    def test_macro_aborts_when_mode_leaves_mdi(
-        self, tmp_data_root, clean_env, monkeypatch
-    ):
-        from hardware.Connection import MachineMode
-
-        setup = _Setup(tmp_data_root, monkeypatch)
-        fake_stat = setup.set_stat(monkeypatch, task_state=None)
-        client = setup.client(tmp_data_root)
-
-        (setup.macro_service.root / "moded.macro").write_text(
-            "G0 X1\nG0 X2\n", encoding="utf-8"
-        )
-        fake_stat.task_mode = MachineMode.MANUAL
-
-        resp = client.post("/api/v1/modules/macros/moded/start?kind=macro")
-        assert resp.status_code == 202
-        setup.join()
-        assert setup.calls == ["G0 X1"]
-
-    def test_start_returns_before_the_macro_finishes(
-        self, tmp_data_root, clean_env, monkeypatch
-    ):
-        """The request answers 202 while the worker is still dispatching,
-        and a second start meanwhile is refused with 409."""
-        import threading
-
-        setup = _Setup(tmp_data_root, monkeypatch)
-        setup.set_stat(monkeypatch, task_state=None)
-        client = setup.client(tmp_data_root)
-
-        (setup.macro_service.root / "long.macro").write_text(
-            "G1 X10\nG1 X20\n", encoding="utf-8"
-        )
-
-        release = threading.Event()
-
-        def blocking_dispatch(line, ack_timeout=1.0):
-            setup.calls.append(line)
-            release.wait(timeout=5)
-            return None
-
-        monkeypatch.setattr(setup.exec_module, "dispatch_mdi", blocking_dispatch)
-
-        try:
-            resp = client.post("/api/v1/modules/macros/long/start?kind=macro")
-            assert resp.status_code == 202
-
-            again = client.post("/api/v1/modules/macros/long/start?kind=macro")
-            assert again.status_code == 409
-        finally:
-            release.set()
-            setup.join()
-
-        assert setup.calls == ["G1 X10", "G1 X20"]
-
     def test_ngc_kind_dispatches_subroutine_call(
         self, tmp_data_root, clean_env, monkeypatch
     ):
@@ -336,19 +167,6 @@ class TestStartMacroEndpoint:
         assert resp.status_code in (400, 422)
         assert setup.calls == []
 
-    def test_args_on_a_macro_kind_are_rejected_with_400(
-        self, tmp_data_root, clean_env, monkeypatch
-    ):
-        setup = _Setup(tmp_data_root, monkeypatch)
-        setup.set_stat(monkeypatch, task_state=None)
-        client = setup.client(tmp_data_root)
-
-        (setup.macro_service.root / "plain.macro").write_text("G0 X1\n", encoding="utf-8")
-
-        resp = client.post("/api/v1/modules/macros/plain/start", params=[("kind", "macro"), ("args", "1")])
-        assert resp.status_code == 400
-        assert setup.calls == []
-
     def test_ngc_call_blocks_a_second_start_until_it_finishes(
         self, tmp_data_root, clean_env, monkeypatch
     ):
@@ -389,7 +207,7 @@ class TestStartMacroEndpoint:
 
         resp = client.post("/api/v1/modules/macros/M120/start?kind=mcode")
         assert resp.status_code == 400
-        assert "wrap" in resp.json()["detail"].lower()
+        assert "not supported" in resp.json()["detail"].lower()
 
     def test_pre_flight_estop_returns_400(
         self, tmp_data_root, clean_env, monkeypatch
@@ -398,11 +216,11 @@ class TestStartMacroEndpoint:
         setup.set_stat(monkeypatch, task_state=None, estop=True)
         client = setup.client(tmp_data_root)
 
-        (setup.macro_service.root / "estop_me.macro").write_text(
+        (setup.macro_service.root / "estop_me.ngc").write_text(
             "G0 X0\n", encoding="utf-8"
         )
 
-        resp = client.post("/api/v1/modules/macros/estop_me/start?kind=macro")
+        resp = client.post("/api/v1/modules/macros/estop_me/start?kind=ngc")
         assert resp.status_code == 400
         assert "e-stop" in resp.json()["detail"].lower()
 
@@ -413,11 +231,11 @@ class TestStartMacroEndpoint:
         monkeypatch.setattr(setup.exec_module, "get_stat_channel", lambda: None)
         client = setup.client(tmp_data_root)
 
-        (setup.macro_service.root / "offline.macro").write_text(
+        (setup.macro_service.root / "offline.ngc").write_text(
             "G0 X0\n", encoding="utf-8"
         )
 
-        resp = client.post("/api/v1/modules/macros/offline/start?kind=macro")
+        resp = client.post("/api/v1/modules/macros/offline/start?kind=ngc")
         assert resp.status_code == 400
         assert "not running" in resp.json()["detail"].lower()
 
@@ -428,7 +246,7 @@ class TestStartMacroEndpoint:
         setup.set_stat(monkeypatch, task_state=None)
         client = setup.client(tmp_data_root)
 
-        resp = client.post("/api/v1/modules/macros/nope/start?kind=macro")
+        resp = client.post("/api/v1/modules/macros/nope/start?kind=ngc")
         assert resp.status_code == 404
 
     def test_invalid_kind_returns_400(
@@ -440,3 +258,13 @@ class TestStartMacroEndpoint:
 
         resp = client.post("/api/v1/modules/macros/whatever/start?kind=bogus")
         assert resp.status_code == 400
+
+
+def test_the_macro_kind_is_gone(tmp_data_root, clean_env, monkeypatch):
+    """Macros are .ngc and .py only: the .macro format was removed."""
+    setup = _Setup(tmp_data_root, monkeypatch)
+    setup.set_stat(monkeypatch, task_state=None)
+    (setup.macro_service.root / "old.macro").write_text("G0 X1\n", encoding="utf-8")
+    resp = setup.client(tmp_data_root).post("/api/v1/modules/macros/old/start?kind=macro")
+    assert resp.status_code == 400
+    assert setup.calls == []

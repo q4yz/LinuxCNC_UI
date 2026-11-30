@@ -224,7 +224,7 @@ Framework-agnostic CRUD over disk. Two flavours:
   key with `core/ui_settings_reader.read_ui_setting`.
 - **Filesystem payloads** —
   [`storage/MacroStorage.py`](../../backend/common/storage/MacroStorage.py)
-  for `.macro` / `.ngc` files;
+  for `.ngc` / `.py` files;
   [`domain_file_services/`](../../backend/common/domain_file_services/)
   for profiles / staged / active / m-codes / nc_files (shared by
   both apps — see `§ 1` of `ARCHITECTURE.md`).

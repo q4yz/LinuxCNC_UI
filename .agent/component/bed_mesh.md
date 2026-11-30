@@ -104,7 +104,7 @@ stops it, nothing is saved, compensation is as it was.
 Run it with:
 
 * `BED_MESH_CALIBRATE [PROFILE=<name>]` (default `default`) in MDI, a
-  `.macro` line or the `[homing_override]` routine;
+  `.py` macro (`m.mdi`) or the `[homing_override]` routine;
 * the Bed Mesh page's "Probe mesh" (the name field is the profile);
 * `POST /api/v1/bedmesh/calibrate {"profile": "..."}`, `GET` for "running";
 * `G29` (MDI, or a print's start G-code): `Z_TILT_ADJUST` when the

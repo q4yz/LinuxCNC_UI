@@ -241,10 +241,10 @@ test("MacroButtonEditor emits update:modelValue on commit", () => {
   );
 });
 
-test("MacroButtonEditor offers macro, ngc and UI component (no mcode)", () => {
-  // ``mcode`` is intentionally excluded: an operator who needs an M-code
-  // call wraps it in a ``.macro``. "UI component" opens a panel in a window.
-  assert.match(editorText, /\{ value: "macro", label: "macro" \}/);
+test("MacroButtonEditor offers ngc, py and UI component (no mcode, no .macro)", () => {
+  // ``mcode`` is excluded (call it from an .ngc / .py macro); the .macro
+  // format was removed. "UI component" opens a panel in a window.
+  assert.doesNotMatch(editorText, /value: "macro"/);
   assert.match(editorText, /\{ value: "ngc", label: "ngc" \}/);
   assert.match(editorText, /\{ value: "component", label: "UI component" \}/);
   assert.match(editorText, /<option v-for="kind in KINDS" :key="kind\.value" :value="kind\.value">/);
@@ -296,15 +296,9 @@ test("MacroButtonEditor fetches macro options via the macros facade", () => {
     /import\s*\{[^}]*\bmacrosFacade\b[^}]*\}\s*from\s*["'][^"']*facades\/macrosFacade["']/,
     "MacroButtonEditor must import macrosFacade",
   );
-  // The two calls — ``macro`` for the .macro dropdown and
-  // ``ngc`` for the .ngc dropdown — must both be present. ``mcode``
-  // is intentionally excluded (the operator wraps mcode calls in
-  // .macro files instead).
-  assert.match(
-    editorText,
-    /macrosFacade\.list\(\s*["']macro["']\s*\)/,
-    "MacroButtonEditor must list the 'macro' kind",
-  );
+  // ``ngc`` and ``py`` dropdowns; ``mcode`` is excluded and the .macro
+  // format was removed.
+  assert.doesNotMatch(editorText, /macrosFacade\.list\(\s*["']macro["']\s*\)/);
   assert.match(
     editorText,
     /macrosFacade\.list\(\s*["']ngc["']\s*\)/,

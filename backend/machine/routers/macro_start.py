@@ -50,8 +50,8 @@ router = APIRouter(
 def start_macro(
     name: str = Path(..., description="Macro name without any extension."),
     kind: str = Query(
-        MacroKind.MACRO,
-        description="One of ``macro`` / ``ngc`` / ``py`` (``mcode`` cannot be started)."
+        MacroKind.NGC,
+        description="One of ``ngc`` / ``py`` (``mcode`` cannot be started)."
     ),
     args: List[float] = Query(
         [],

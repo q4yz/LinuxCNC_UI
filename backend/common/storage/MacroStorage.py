@@ -1,4 +1,4 @@
-"""Filesystem-backed storage for ``.macro`` + ``.ngc`` files.
+"""Filesystem-backed storage for ``.ngc`` and ``.py`` macro files.
 
 MacroStorage is the canonical persistence layer for custom macros
 (issue #92) and NGC subroutines (issue follow-up). It owns every
@@ -8,8 +8,8 @@ wrapper that hands callers a JSON-friendly view of the same surface.
 
 Key properties:
 
-* **Two kinds share one root.** :data:`MacroKind.MACRO` writes
-  ``<name>.macro``; :data:`MacroKind.NGC` writes ``<name>.ngc``.
+* **Kinds share one root.** :data:`MacroKind.NGC` writes ``<name>.ngc``,
+  :data:`MacroKind.PY` ``<name>.py`` (the ``.macro`` format was removed).
   Both files live under ``<repo>/macros/``; one pass through
   :meth:`list` filters by extension. The separation lets a ``.ngc``
   toggle live in the dialog without changing disk semantics.
@@ -21,7 +21,7 @@ Key properties:
   share a router but not a storage class.
 
 * **Strict extension contract.** Files in the storage root that do
-  not end with ``.macro`` or ``.ngc`` are ignored — the directory is
+  not end with ``.ngc`` / ``.py`` are ignored — the directory is
   shared with the rest of the repo so we never want to confuse an
   operator's stray file with a managed macro.
 
@@ -68,14 +68,13 @@ class MacroKind:
     :class:`backend.services.domain_file_services.MCodeFileService`.
     """
 
-    MACRO = "macro"
     NGC = "ngc"
     MCODE = "mcode"
     #: A Python macro, ``run(m)`` in its own process (services/program/PythonMacroService).
     PY = "py"
 
 
-VALID_KINDS = (MacroKind.MACRO, MacroKind.NGC, MacroKind.MCODE, MacroKind.PY)
+VALID_KINDS = (MacroKind.NGC, MacroKind.MCODE, MacroKind.PY)
 
 
 # Map of kind → on-disk extension. ``MacroStorage`` consults this
@@ -83,13 +82,10 @@ VALID_KINDS = (MacroKind.MACRO, MacroKind.NGC, MacroKind.MCODE, MacroKind.PY)
 # string so any future accidental write through :class:`MacroStorage`
 # would land on a single file with no extension (an obvious smell).
 _EXTENSIONS: Dict[str, str] = {
-    MacroKind.MACRO: ".macro",
     MacroKind.NGC: ".ngc",
     MacroKind.PY: ".py",
 }
 
-# Re-export the legacy constant so existing imports keep working.
-EXTENSION = _EXTENSIONS[MacroKind.MACRO]
 
 #: Allowed character set for macro names. ``/`` and the path
 #: separator are deliberately excluded so the regex alone blocks the
@@ -173,7 +169,7 @@ def default_storage_root() -> Path:
 
 
 class MacroStorage:
-    """Filesystem-backed CRUD over ``.macro`` + ``.ngc`` files.
+    """Filesystem-backed CRUD over ``.ngc`` / ``.py`` macro files.
 
     Args:
         root_dir: Directory that holds the macro files. Created
@@ -183,7 +179,7 @@ class MacroStorage:
 
     #: Kinds handled by this storage. ``mcode`` is intentionally
     #: absent — see :class:`MCodeFileService`.
-    KINDS = (MacroKind.MACRO, MacroKind.NGC)
+    KINDS = (MacroKind.NGC, MacroKind.PY)
 
     def __init__(self, root_dir: Path) -> None:
         if root_dir is None:
@@ -233,11 +229,11 @@ class MacroStorage:
     # CRUD                                                                #
     # ------------------------------------------------------------------ #
 
-    def list(self, kind: str = MacroKind.MACRO) -> List[str]:
+    def list(self, kind: str = MacroKind.NGC) -> List[str]:
         """Return macro names (extension-stripped) sorted alphabetically.
 
         Args:
-            kind: ``MacroKind.MACRO`` (default) or
+            kind: ``MacroKind.NGC`` (default) or
                 :data:`MacroKind.NGC`. M-codes are not handled here.
 
         A missing or empty directory returns an empty list. Files
@@ -257,12 +253,12 @@ class MacroStorage:
         names.sort()
         return names
 
-    def read(self, name: str, kind: str = MacroKind.MACRO) -> str:
+    def read(self, name: str, kind: str = MacroKind.NGC) -> str:
         """Return the raw text content of the macro.
 
         Args:
-            name: Macro name without the ``.macro`` / ``.ngc`` suffix.
-            kind: ``MacroKind.MACRO`` (default) or
+            name: Macro name without the ``.ngc`` / ``.py`` suffix.
+            kind: ``MacroKind.NGC`` (default) or
                 :data:`MacroKind.NGC`.
 
         Raises:
@@ -279,7 +275,7 @@ class MacroStorage:
             )
         return path.read_text(encoding="utf-8")
 
-    def exists(self, name: str, kind: str = MacroKind.MACRO) -> bool:
+    def exists(self, name: str, kind: str = MacroKind.NGC) -> bool:
         """Return ``True`` iff a macro of the requested kind exists.
 
         Invalid names return ``False`` (rather than raising) so the
@@ -294,7 +290,7 @@ class MacroStorage:
         path = self._root / f"{valid}{extension}"
         return path.exists()
 
-    def size(self, name: str, kind: str = MacroKind.MACRO) -> int:
+    def size(self, name: str, kind: str = MacroKind.NGC) -> int:
         """Return the on-disk byte size of the macro.
 
         Returns 0 when the file is missing (parity with
@@ -313,14 +309,14 @@ class MacroStorage:
         return path.stat().st_size
 
     def write(
-        self, name: str, content: str, kind: str = MacroKind.MACRO
+        self, name: str, content: str, kind: str = MacroKind.NGC
     ) -> int:
         """Persist ``content`` to ``<name><ext>`` atomically.
 
         Args:
             name: Validated macro name (without extension).
             content: Raw text payload. Decoded as UTF-8 on read.
-            kind: ``MacroKind.MACRO`` (default) or
+            kind: ``MacroKind.NGC`` (default) or
                 :data:`MacroKind.NGC`.
 
         Returns:
@@ -366,12 +362,12 @@ class MacroStorage:
 
         return path.stat().st_size
 
-    def delete(self, name: str, kind: str = MacroKind.MACRO) -> None:
+    def delete(self, name: str, kind: str = MacroKind.NGC) -> None:
         """Remove the macro file from disk.
 
         Args:
-            name: Macro name without the ``.macro`` / ``.ngc`` suffix.
-            kind: ``MacroKind.MACRO`` (default) or
+            name: Macro name without the ``.ngc`` / ``.py`` suffix.
+            kind: ``MacroKind.NGC`` (default) or
                 :data:`MacroKind.NGC`.
 
         Raises:
@@ -393,7 +389,6 @@ __all__ = [
     "MacroStorage",
     "MacroKind",
     "VALID_KINDS",
-    "EXTENSION",
     "InvalidMacroNameError",
     "InvalidMacroKindError",
     "MacroNotFoundError",

@@ -6,7 +6,7 @@
 
 import type { FileEntry } from "../entities/files";
 
-export type MacroKind = "macro" | "ngc" | "mcode" | "py";
+export type MacroKind = "ngc" | "mcode" | "py";
 
 /**
  * One listed macro: its own identity (``name`` without extension +
@@ -17,12 +17,6 @@ export interface MacroEntry {
   name: string;
   kind: MacroKind;
   file: FileEntry;
-}
-
-/** A single block produced by ``parseMacro``. */
-export interface MacroBlock {
-  type: "static" | "python";
-  content: string;
 }
 
 /**

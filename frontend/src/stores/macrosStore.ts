@@ -2,18 +2,11 @@
 // the OpenAPI-generated ``ModulesMacrosService``) with state +
 // cached payload + convenience actions.
 //
-// Three ``kind`` values share the same router, distinguished by the
-// ``?kind=`` query parameter:
+// The ``kind`` values share the same router, distinguished by the
+// ``?kind=`` query parameter (the ``.macro`` format was removed):
 //
-//   ``"macro"`` — ``<repo>/macros/<name>.macro`` (custom G-code +
-//                  python-block payloads). Runtime dispatch is a
-//                  single ``POST /macros/{name}/start?kind=macro``
-//                  call — the backend parses the body and feeds each
-//                  static line into MDI. ``{python}`` blocks are
-//                  skipped with a console-log warning (mirrors the
-//                  pre-port behaviour). The JS parser in
-//                  ``./parser.ts`` is still kept for the universal
-//                  editor's preview only.
+//   ``"py"``    — ``<repo>/macros/<name>.py``: ``run(m)`` in its own
+//                  process (the machine backend's PythonMacroService).
 //   ``"ngc"``   — ``<repo>/macros/<name>.ngc`` (LinuxCNC native
 //                  O-word subroutine). Dispatched via the same
 //                  endpoint with ``?kind=ngc`` — the backend issues
@@ -73,7 +66,6 @@ import type { MacroContents, MacroEntry, MacroKind, MacroRunCounters } from "./m
 // while ``as const`` preserves the string-literal types so the
 // derived ``MacroKind`` union stays accurate.
 export const MACRO_KIND = Object.freeze({
-  MACRO: "macro",
   NGC: "ngc",
   MCODE: "mcode",
   /** A Python macro (``macros/<name>.py``, ``run(m)`` in its own process). */
@@ -113,7 +105,7 @@ function describeError(error: unknown): string {
  * Normalise ``""`` → ``"\n"``. FastAPI rejects a zero-byte
  * ``text/plain`` body with ``422`` so an empty editor would
  * otherwise fail to save. Mirrors the same escape the macros
- * dashboard already uses for ``.macro`` files.
+ * dashboard already uses for macro files.
  */
 function normalizeEmpty(body: string): string {
   return body.length === 0 ? "\n" : body;
@@ -174,12 +166,10 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
    * (the original bug).
    *
    * Dashboard panels subscribe via ``storeToRefs(store)`` and
-   * pick the right ref (or join ``macroFiles`` + ``ngcFiles`` for
-   * the legacy MacroPanel) directly.
+   * pick the right ref (or join ``ngcFiles`` + ``pyFiles``) directly.
    */
   // Shallow: rows are replaced as a whole, and a deep ref would
   // unwrap the ``FileEntry`` class's private fields.
-  const macroFiles: Ref<MacroEntry[]> = shallowRef([]);
   const ngcFiles: Ref<MacroEntry[]> = shallowRef([]);
   const mcodeFiles: Ref<MacroEntry[]> = shallowRef([]);
   const pyFiles: Ref<MacroEntry[]> = shallowRef([]);
@@ -201,7 +191,6 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
    *  can dispatch via a single table lookup.
    */
   const listRefs: Record<MacroKind, Ref<MacroEntry[]>> = {
-    macro: macroFiles,
     ngc: ngcFiles,
     mcode: mcodeFiles,
     py: pyFiles,
@@ -224,7 +213,7 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
    * matching per-kind container only — calling this repeatedly
    * with different kinds never empties the others.
    */
-  async function loadList(kind: MacroKind = MACRO_KIND.MACRO): Promise<MacroEntry[]> {
+  async function loadList(kind: MacroKind = MACRO_KIND.NGC): Promise<MacroEntry[]> {
     const target = listRefFor(kind);
     try {
       const response = await macrosFacade.list(kind);
@@ -248,13 +237,11 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
    */
   async function loadAll(): Promise<MacroEntry[]> {
     await Promise.all([
-      loadList(MACRO_KIND.MACRO),
       loadList(MACRO_KIND.NGC),
       loadList(MACRO_KIND.MCODE),
       loadList(MACRO_KIND.PY),
     ]);
     return [
-      ...macroFiles.value,
       ...ngcFiles.value,
       ...mcodeFiles.value,
       ...pyFiles.value,
@@ -366,30 +353,23 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
 
   // --- execute ------------------------------------------------- //
 
-  /**
-   * "Run" a ``macro`` row. Routes the call through
-   * ``runMacroOfKind`` so the macro + ngc dispatch lives in one
-   * place.
-   */
+  /** "Run" an ``.ngc`` macro (``runMacroOfKind``). */
   async function runMacro(name: string): Promise<CommandResult> {
-    return runMacroOfKind(MACRO_KIND.MACRO, name);
+    return runMacroOfKind(MACRO_KIND.NGC, name);
   }
 
   /**
-   * Single-dispatch runner. Both ``.macro`` and ``.ngc`` route through
+   * Single-dispatch runner. ``.ngc`` and ``.py`` route through
    * the same backend endpoint:
    *
-   *   * ``POST /api/v1/modules/macros/{name}/start?kind=macro`` —
-   *     the backend reads the file, parses it into static / python
-   *     blocks, and dispatches each static line into MDI via
-   *     ``execute_gcode``. ``{python}`` blocks are skipped with a
-   *     console-log warning.
+   *   * ``POST /api/v1/modules/macros/{name}/start?kind=py`` — the
+   *     Python macro in its own process.
    *   * ``POST /api/v1/modules/macros/{name}/start?kind=ngc`` —
    *     the backend issues a single ``o<{name}> call`` MDI command
    *     so the controller switches to MDI mode and runs the NGC
    *     subroutine.
-   *   * ``.mcode`` is rejected by the endpoint with a 400 — the
-   *     operator wraps an M-code call in a ``.macro`` instead.
+   *   * ``.mcode`` is rejected by the endpoint with a 400 — call
+   *     the M-code from an ``.ngc`` or ``.py`` macro instead.
    *
    * E-Stop is guarded up front so the operator sees a friendly
    * console error before the backend has to send one. The
@@ -423,7 +403,7 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
 
     if (kind === MACRO_KIND.MCODE) {
       const result = failureFromLegacy(
-        `Running ${kind} files from the UI is not supported — wrap the call in a .macro file instead.`,
+        `Running ${kind} files from the UI is not supported — call it from an .ngc or .py macro.`,
         `start:${kind}:${name}`,
       );
       reportCommandFailure(`run macro ${kind}:${name}`, result);
@@ -465,7 +445,6 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
 
   return {
     MACRO_KIND,
-    macroFiles,
     ngcFiles,
     mcodeFiles,
     pyFiles,

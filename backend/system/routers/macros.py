@@ -27,7 +27,7 @@ router = APIRouter(
     operation_id="listMacros",
 )
 def list_macros(
-    kind: str = Query(MacroKind.MACRO, description="One of ``macro`` / ``ngc`` / ``mcode``."),
+    kind: str = Query(MacroKind.NGC, description="One of ``ngc`` / ``py`` / ``mcode``."),
 ) -> MacroListResponse:
     return get_macros_service().list_macros(kind)
 
@@ -45,7 +45,7 @@ def list_macros(
 )
 def read_macro(
     name: str = Path(..., description="Macro name without any extension."),
-    kind: str = Query(MacroKind.MACRO, description="One of ``macro`` / ``ngc`` / ``mcode``."),
+    kind: str = Query(MacroKind.NGC, description="One of ``ngc`` / ``py`` / ``mcode``."),
 ) -> Response:
     content = get_macros_service().read_macro(name, kind)
     return Response(content=content, media_type="text/plain")
@@ -59,7 +59,7 @@ def read_macro(
 )
 def write_macro(
     name: str = Path(..., description="Macro name without any extension."),
-    kind: str = Query(MacroKind.MACRO, description="One of ``macro`` / ``ngc`` / ``mcode``."),
+    kind: str = Query(MacroKind.NGC, description="One of ``ngc`` / ``py`` / ``mcode``."),
     content: str = Body(..., media_type="text/plain", description="Raw macro payload (any text content)."),
 ) -> MacroWriteResponse:
     return get_macros_service().write_macro(name, kind, content)
@@ -78,7 +78,7 @@ def write_macro(
 )
 def delete_macro(
     name: str = Path(..., description="Macro name without any extension."),
-    kind: str = Query(MacroKind.MACRO, description="One of ``macro`` / ``ngc`` / ``mcode``."),
+    kind: str = Query(MacroKind.NGC, description="One of ``ngc`` / ``py`` / ``mcode``."),
 ) -> Response:
     get_macros_service().delete_macro(name, kind)
     return Response(status_code=204)
@@ -100,7 +100,7 @@ def delete_macro(
 )
 def read_macro_content(
     name: str = Path(..., description="Macro name without any extension."),
-    kind: str = Query(MacroKind.MACRO, description="One of ``macro`` / ``ngc`` / ``mcode``."),
+    kind: str = Query(MacroKind.NGC, description="One of ``ngc`` / ``py`` / ``mcode``."),
 ) -> MacroContentResponse:
     return get_macros_service().read_macro_content(name, kind)
 
@@ -117,7 +117,7 @@ def read_macro_content(
 def write_macro_content(
     payload: MacroContentPayload,
     name: str = Path(..., description="Macro name without any extension."),
-    kind: str = Query(MacroKind.MACRO, description="One of ``macro`` / ``ngc`` / ``mcode``."),
+    kind: str = Query(MacroKind.NGC, description="One of ``ngc`` / ``py`` / ``mcode``."),
 ) -> MacroContentResponse:
     return get_macros_service().write_macro_content(name, kind, payload.content)
 

@@ -156,9 +156,3 @@ def test_needs_xyz_homed(rig):
         rig.service().run(rig.stat)
 
 
-def test_macro_line_runs_it(rig, monkeypatch):
-    service = rig.service(retries=0)
-    monkeypatch.setattr(module, "get_z_tilt_service", lambda: service)
-    assert macro_module.MacroExecutionService._z_tilt("level", rig.stat) is True
-    rig.trigger["on"] = False
-    assert macro_module.MacroExecutionService._z_tilt("level", rig.stat) is False

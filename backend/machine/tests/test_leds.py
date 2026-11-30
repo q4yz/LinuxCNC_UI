@@ -68,12 +68,9 @@ def test_run_command(service):
     assert not service.run_command("G0 X1")
 
 
-def test_mdi_and_macro(service, monkeypatch):
-    from services.program.MacroExecutionService import MacroExecutionService
+def test_mdi(service, monkeypatch):
     from services.machine.StateService import StateService
 
     monkeypatch.setattr(module, "get_led_service", lambda: service)
     assert StateService._ui_command("SET_LED LED=sb RED=1")
     assert _colors(service)[1] == (1.0, 0.0, 0.0)
-    assert MacroExecutionService._set_led("m", "SET_LED LED=sb GREEN=1")
-    assert not MacroExecutionService._set_led("m", "SET_LED LED=sb RED=5")

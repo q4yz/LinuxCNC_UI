@@ -82,7 +82,7 @@ net ztilt-0-target webgui.ztilt-0 => ztilt-ramp-0.in
 
 ## 4. RUNTIME
 
-`Z_TILT_ADJUST` — a line of its own in a `.macro` file or in the
+`Z_TILT_ADJUST` — a line of its own in MDI, a `.py` macro (`m.mdi`) or the
 `[homing_override]` routine, or `POST /api/v1/ztilt/adjust` (background;
 `GET /api/v1/ztilt/status`). X, Y and Z must be homed. Per round:
 

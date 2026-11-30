@@ -70,7 +70,7 @@ macros lives in the system app's `macros` module).
 | `module_id`        | Router file                                                                     | Tag                       | Notes |
 |--------------------|------------------------------------------------------------------------------------|---------------------------|-------|
 | `machineconfig`    | [`routers/machineconfig.py`](../../backend/system/routers/machineconfig.py)   | `modules:machineconfig`   | Profile CRUD, template generation (`hardware.json` + generated INI/HAL, see `ARCHITECTURE.md` § 7), deploy. |
-| `macros`           | [`routers/macros.py`](../../backend/system/routers/macros.py)                 | `modules:macros`          | `.macro` / `.ngc` / `mcode` CRUD (the `/start` execution endpoint lives in the machine app). |
+| `macros`           | [`routers/macros.py`](../../backend/system/routers/macros.py)                 | `modules:macros`          | `.ngc` / `.py` / `mcode` CRUD (the `/start` execution endpoint lives in the machine app). |
 
 Plus routers mounted directly (no per-module settings):
 `SystemRouter` (version/update), `machine_lifecycle` (start/stop/

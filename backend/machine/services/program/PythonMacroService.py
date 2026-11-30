@@ -13,7 +13,7 @@ lines and are carried out by the backend:
   without a writer).
 * ``heater``, ``state``, ``console``.
 
-One macro at a time (shared with ``.macro`` / ``.ngc``). Editing macros
+One macro at a time (shared with ``.ngc``). Editing macros
 is ``macros.write`` (admins), running them ``macros.run``.
 """
 from __future__ import annotations

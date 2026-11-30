@@ -10,7 +10,7 @@
 // universal editor's source-driven dispatch routes reads / writes
 // through the machineconfig router's ``/m-codes/...`` endpoints,
 // so the same CodeMirror surface that edits profiles and
-// ``.macro`` files also edits M-codes — operators get one
+// macro files also edits M-codes — operators get one
 // consistent editor experience across every kind.
 
 import { computed, onMounted, ref, watch } from "vue";

@@ -5,8 +5,8 @@ over the NML channel, so it must live in the machine backend next to
 the other hardware-coupled services. The file-CRUD half of the macros
 domain (list/read/write/delete/content) lives in the system service.
 
-Extracted verbatim from the former monolithic ``MacrosService.start_macro``
-during the two-service split.
+Macros are ``.ngc`` (an ``o<name> call`` on a worker, one macro at a
+time) and ``.py`` (``PythonMacroService``); the ``.macro`` format was removed.
 """
 import logging
 import math
@@ -17,12 +17,10 @@ from typing import Any, List, Optional, Sequence
 from exceptions import BadRequestError, ConflictError, NotFoundError
 
 from domain_file_services import get_macro_service, get_mcode_service
-from core.gcode_converter import convert_mdi
 from hardware import dispatch_mdi, get_stat_channel, linuxcnc
 from hardware.Connection import MachineMode, MachineState
 from storage.MacroStorage import VALID_KINDS, MacroKind
 from services.machine.ConsoleLogger import get_console_logger, LogLevel
-from services.program.macro.macro_parser import MacroBlock, split_static_block, MacroParseError, parse_macro
 
 logger = logging.getLogger("backend.macro_execution_service")
 
@@ -116,15 +114,9 @@ class MacroExecutionService:
             self._start_python(name.removesuffix(".py"), args)
             return
 
-        if kind not in (MacroKind.MACRO, MacroKind.NGC):
+        if kind != MacroKind.NGC:
             raise BadRequestError(
-                f"Running {kind!r} files from the UI is not supported — "
-                "wrap the call in a .macro file instead."
-            )
-
-        if args and kind != MacroKind.NGC:
-            raise BadRequestError(
-                "Macro arguments are only supported for .ngc subroutines."
+                f"Running {kind!r} files from the UI is not supported — macros are .ngc or .py."
             )
         call_args = self._format_args(args)
 
@@ -132,7 +124,7 @@ class MacroExecutionService:
         # file is "<name>.<kind>" and ``o<name> call`` takes the bare name.
         name = name.removesuffix(f".{kind}")
 
-        body = self._read_macro_body(name, kind)
+        self._read_macro_body(name, kind)  # exists, inside the macros folder
 
         stat = get_stat_channel()
         if stat is None:
@@ -149,29 +141,17 @@ class MacroExecutionService:
         if self.is_running() or self._python().is_running():
             raise ConflictError("Another macro is still running.")
 
-        if kind == MacroKind.NGC:
-            # One subroutine call, run on the same worker as a .macro so
-            # it counts as "running" until the interpreter is idle again
-            # — a double-clicked probe cycle gets a 409, not a second
-            # queued probe move.
-            blocks = [MacroBlock(type="static", content=f"o<{name}> call{call_args}")]
-        else:
-            try:
-                blocks = parse_macro(body)
-            except MacroParseError as exc:
-                get_console_logger().log_event(
-                    f"Macro '{name}' failed to parse: {exc}",
-                    level=LogLevel.ERROR,
-                    source="CMD",
-                )
-                raise BadRequestError(str(exc))
+        # One subroutine call, run on a worker so it counts as "running"
+        # until the interpreter is idle again — a double-clicked probe cycle
+        # gets a 409, not a second queued probe move.
+        lines = [f"o<{name}> call{call_args}"]
 
         with self._worker_lock:
             if self.is_running():
                 raise ConflictError("Another macro is still running.")
             self._worker = threading.Thread(
                 target=self._run_worker,
-                args=(name, blocks),
+                args=(name, lines),
                 name=f"macro-{name}",
                 daemon=True,
             )
@@ -202,10 +182,10 @@ class MacroExecutionService:
         """Stop the running Python macro (and the move it started)."""
         return bool(self._python().stop("stopped by the operator"))
 
-    def _run_worker(self, name: str, blocks: List[MacroBlock]) -> None:
+    def _run_worker(self, name: str, lines: List[str]) -> None:
         """Thread entry point — never lets an exception escape silently."""
         try:
-            self._run_blocks(name, blocks)
+            self._run_lines(name, lines)
         except Exception as exc:  # noqa: BLE001 - report, don't kill silently
             logger.exception("Macro '%s' crashed: %s", name, exc)
             get_console_logger().log_event(
@@ -214,145 +194,34 @@ class MacroExecutionService:
                 source="CMD",
             )
 
-    def _run_blocks(self, name: str, blocks: List[MacroBlock]) -> None:
-        """Dispatch every static line in order, one finished move at a time."""
+    def _run_lines(self, name: str, lines: List[str]) -> None:
+        """Dispatch the lines in order, one finished move at a time."""
         console = get_console_logger()
 
         # ``stat`` is per-thread (channel_stat.py) — this worker needs its own.
         stat = get_stat_channel()
         if stat is None:
-            console.log_event(
-                f"Macro '{name}' aborted: LinuxCNC is not running.",
-                level=LogLevel.ERROR,
-                source="CMD",
-            )
+            console.log_event(f"Macro '{name}' aborted: LinuxCNC is not running.", level=LogLevel.ERROR, source="CMD")
             return
-
-        static_dispatched = 0
-        python_skipped = 0
-        console.log_event(
-            f"Running macro '{name}' ({len(blocks)} block(s)).",
-            level=LogLevel.INFO,
-            source="CMD",
-        )
-
-        for index, block in enumerate(blocks):
-            if block.type == "python":
-                python_skipped += 1
+        console.log_event(f"Running macro '{name}'.", level=LogLevel.INFO, source="CMD")
+        for line in lines:
+            stat.poll()
+            if stat.estop:
                 console.log_event(
-                    f"Macro '{name}' block #{index + 1}: {{ … }} blocks are not run — write Python as a .py macro.",
-                    level=LogLevel.WARNING,
-                    source="CMD",
+                    f"Macro '{name}' aborted: machine entered E-Stop during dispatch.",
+                    level=LogLevel.ERROR, source="CMD",
                 )
-                continue
-
-            for line in split_static_block(block.content):
-                if line.strip().upper() == "Z_TILT_ADJUST":
-                    if not self._z_tilt(name, stat):
-                        return
-                    continue
-                if line.strip().upper().startswith("BED_MESH_CALIBRATE"):
-                    if not self._bed_mesh(name, line, stat):
-                        return
-                    continue
-                if line.strip().upper().startswith("PROBE_ACCURACY"):
-                    if not self._probe_accuracy(name, line, stat):
-                        return
-                    continue
-                if line.strip().upper().startswith("SET_LED"):
-                    if not self._set_led(name, line):
-                        return
-                    continue
-                stat.poll()
-                if stat.estop:
-                    console.log_event(
-                        f"Macro '{name}' aborted: machine entered E-Stop during dispatch.",
-                        level=LogLevel.ERROR,
-                        source="CMD",
-                    )
-                    return
-                try:
-                    serial = dispatch_mdi(convert_mdi(line))
-                    static_dispatched += 1
-                except Exception as exc:  # noqa: BLE001 - keep the loop going
-                    logger.warning("Macro '%s' line '%s' failed: %s", name, line, exc)
-                    continue
-
-                reason = self._wait_until_idle(stat, serial)
-                if reason is not None:
-                    console.log_event(
-                        f"Macro '{name}' aborted: {reason}",
-                        level=LogLevel.ERROR,
-                        source="CMD",
-                    )
-                    return
-
-        console.log_event(
-            f"Macro '{name}' dispatched {static_dispatched} MDI command(s); skipped {python_skipped} python block(s).",
-            level=LogLevel.INFO,
-            source="CMD",
-        )
-
-    @staticmethod
-    def _z_tilt(name: str, stat: Any) -> bool:
-        """A ``Z_TILT_ADJUST`` line (`.agent/component/z_tilt.md`): the
-        adjust, on this worker. ``False`` (logged) stops the macro."""
-        from services.motion.ZTiltService import ZTiltError, get_z_tilt_service
-
-        try:
-            get_z_tilt_service().run(stat)
-        except (ZTiltError, BadRequestError) as exc:
-            get_console_logger().log_event(
-                f"Macro '{name}' aborted: Z_TILT_ADJUST: {getattr(exc, 'detail', None) or exc}",
-                level=LogLevel.ERROR,
-                source="CMD",
-            )
-            return False
-        return True
-
-    @staticmethod
-    def _bed_mesh(name: str, line: str, stat: Any) -> bool:
-        """A ``BED_MESH_CALIBRATE [PROFILE=x]`` line (`.agent/component/bed_mesh.md`)."""
-        from services.motion.BedMeshProbeService import BedMeshError, get_bed_mesh_probe_service
-
-        try:
-            get_bed_mesh_probe_service().run_command(line, stat)
-        except (BedMeshError, BadRequestError) as exc:
-            get_console_logger().log_event(
-                f"Macro '{name}' aborted: BED_MESH_CALIBRATE: {getattr(exc, 'detail', None) or exc}",
-                level=LogLevel.ERROR, source="CMD",
-            )
-            return False
-        return True
-
-    @staticmethod
-    def _probe_accuracy(name: str, line: str, stat: Any) -> bool:
-        """A ``PROBE_ACCURACY`` line: the repeatability test, on this worker."""
-        from services.motion.ProbeAccuracyService import ProbeAccuracyError, get_probe_accuracy_service
-
-        try:
-            get_probe_accuracy_service().run_command(line, stat)
-        except (ProbeAccuracyError, BadRequestError) as exc:
-            get_console_logger().log_event(
-                f"Macro '{name}' aborted: PROBE_ACCURACY: {getattr(exc, 'detail', None) or exc}",
-                level=LogLevel.ERROR, source="CMD",
-            )
-            return False
-        return True
-
-    @staticmethod
-    def _set_led(name: str, line: str) -> bool:
-        """A ``SET_LED`` line (Klipper, `.agent/component/neopixel.md`)."""
-        from services.io.LedService import get_led_service
-
-        try:
-            get_led_service().run_command(line)
-        except BadRequestError as exc:
-            get_console_logger().log_event(
-                f"Macro '{name}' aborted: {exc.detail}", level=LogLevel.ERROR, source="CMD"
-            )
-            return False
-        return True
+                return
+            try:
+                serial = dispatch_mdi(line)
+            except Exception as exc:  # noqa: BLE001 - report it
+                console.log_event(f"Macro '{name}' aborted: {exc}", level=LogLevel.ERROR, source="CMD")
+                return
+            reason = self._wait_until_idle(stat, serial)
+            if reason is not None:
+                console.log_event(f"Macro '{name}' aborted: {reason}", level=LogLevel.ERROR, source="CMD")
+                return
+        console.log_event(f"Macro '{name}' finished.", level=LogLevel.INFO, source="CMD")
 
     @staticmethod
     def _wait_until_idle(stat: Any, serial: Optional[int]) -> Optional[str]:
