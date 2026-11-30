@@ -18,7 +18,7 @@ from exceptions import BadRequestError, ConflictError, NotFoundError
 
 from domain_file_services import get_macro_service, get_mcode_service
 from hardware import dispatch_mdi, get_stat_channel, linuxcnc
-from hardware.Connection import MachineMode, MachineState
+from hardware.Connection import MachineMode, MachineState, RcsStatus
 from storage.MacroStorage import VALID_KINDS, MacroKind
 from services.machine.ConsoleLogger import get_console_logger, LogLevel
 
@@ -230,7 +230,8 @@ class MacroExecutionService:
         Polls ``stat`` instead of holding the command lock through
         ``wait_complete`` — jogs, stops and other commands stay
         responsive while a macro move is running. Returns ``None`` once
-        the interpreter is idle again, or the reason the macro has to
+        the line is done (received, command status done, interpreter idle,
+        motion queue empty), or the reason the macro has to
         stop (E-stop, machine off, someone left MDI mode).
         """
         while True:
@@ -243,7 +244,20 @@ class MacroExecutionService:
                 return "machine left MDI mode."
 
             received = serial is None or getattr(stat, "echo_serial_number", serial) >= serial
-            if received and getattr(stat, "interp_state", _INTERP_IDLE) == _INTERP_IDLE:
+            # Like LinuxCNC's own wait_complete(): the command status too, not
+            # only the interpreter. Right after the dispatch the interpreter
+            # can still read idle before the move has started; returning
+            # then let the next step (a homing routine's mode switch for
+            # G28 Z) cancel the move — Z homed in the corner, now and then.
+            status = getattr(stat, "state", RcsStatus.DONE)
+            if received and status == RcsStatus.ERROR:
+                return "LinuxCNC reported an error for the line."
+            if (
+                received
+                and status != RcsStatus.EXEC
+                and getattr(stat, "interp_state", _INTERP_IDLE) == _INTERP_IDLE
+                and int(getattr(stat, "queue", 0) or 0) == 0
+            ):
                 return None
             time.sleep(_IDLE_POLL_S)
 

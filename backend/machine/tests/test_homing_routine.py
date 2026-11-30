@@ -335,3 +335,37 @@ def test_g28_z_with_x_y_homed_only_moves_there_and_lifts_first(machine):
 def test_without_safe_z_home_nothing_changes(machine):
     _run(machine.service({"gcode": "G28 Z", "axes": "z"}))
     assert _flat(machine) == [("home", 3)]
+
+
+def test_mdi_wait_holds_until_the_move_is_done():
+    """Right after the dispatch the interpreter can still read idle while
+    the command is executing: the wait must hold, or the next step (homing
+    Z) cancels the move to the Z home position."""
+    from hardware.Connection import MachineMode, MachineState, RcsStatus
+    from services.program.MacroExecutionService import MacroExecutionService
+
+    class Stat:
+        estop = False
+        task_state = MachineState.ON.value
+        task_mode = MachineMode.MDI
+        echo_serial_number = 7
+        interp_state = 1  # idle all along (the race)
+
+        def __init__(self):
+            self.polls = 0
+
+        def poll(self):
+            self.polls += 1
+            busy = self.polls < 5
+            self.state = RcsStatus.EXEC if busy else RcsStatus.DONE
+            self.queue = 1 if busy else 0
+
+    stat = Stat()
+    import services.program.MacroExecutionService as exec_module
+    old = exec_module._IDLE_POLL_S
+    exec_module._IDLE_POLL_S = 0
+    try:
+        assert MacroExecutionService._wait_until_idle(stat, 7) is None
+    finally:
+        exec_module._IDLE_POLL_S = old
+    assert stat.polls >= 5
