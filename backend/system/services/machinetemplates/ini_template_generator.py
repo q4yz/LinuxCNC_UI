@@ -95,6 +95,19 @@ PATH_MERGE_MM = 0.01
 PATH_MODE = f"G64 P{PATH_TOLERANCE_MM:g} Q{PATH_MERGE_MM:g}"
 
 
+LINEAR_AXES = frozenset("XYZUVW")
+
+
+def _traj_max_velocity(axes: List[Axis]) -> float:
+    """``[TRAJ] MAX_LINEAR_VELOCITY``: the fastest linear axis (rotary
+    A/B/C, e.g. an extruder, never sets the path speed)."""
+    linear = [a.max_velocity for a in axes if a.letter.upper() in LINEAR_AXES and a.max_velocity > 0]
+    if linear:
+        return max(linear)
+    others = [a.max_velocity for a in axes if a.max_velocity > 0]
+    return max(others) if others else 40.0
+
+
 def _fmt(value: float) -> str:
     """Format a float without noisy trailing precision (``100.0``, not
     ``100.00000001`` or a bare ``100``)."""
@@ -280,11 +293,12 @@ def render_ini_template(
     joint_count = _joint_count(axes)
     coordinates = _coordinates(axes) or "X"
 
-    # Trajectory-level velocity is bounded by the slowest axis — a
-    # machine can't move faster along a combined path than its
-    # slowest contributing axis allows.
-    axis_velocities = [a.max_velocity for a in axes if a.max_velocity > 0]
-    traj_max_velocity = min(axis_velocities) if axis_velocities else 40.0
+    # [TRAJ] MAX_LINEAR_VELOCITY caps the tool's speed along the path.
+    # LinuxCNC already holds every axis to its own [AXIS_*] MAX_VELOCITY
+    # (a move's speed is planned from the axes it uses), so the cap is
+    # the fastest linear axis. The slowest one (Z, usually) used to cap
+    # every X/Y move at Z's speed.
+    traj_max_velocity = _traj_max_velocity(axes)
     traj_default_velocity = min(traj_max_velocity, max(traj_max_velocity * 0.1, 1.0))
 
     lines: List[str] = [
