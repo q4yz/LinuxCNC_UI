@@ -11,10 +11,13 @@ moves are therefore pure X / Y / Z moves:
   — r = mm of filament per mm of path — when r changes, then the move
   without ``A``; ``Q0`` before a move that does not extrude and at the end.
   Extruder-only moves (retract, unretract, loading) keep ``A``.
-* ``motion.analog-out-<VE_AOUT>`` (r), ``motion.current-vel`` (the path
-  speed) and ``motion.motion-type`` reach the extruder component, which
-  adds r × speed × flow to the A joint, during feed / arc moves of a
-  running program only (``ExtruderGuardHalMapper``).
+* ``motion.analog-out-<VE_AOUT>`` (r), ``axis.x/y/z.pos-cmd`` and
+  ``motion.motion-type`` reach the extruder component, which measures the
+  tool's real speed from the position and adds r × speed × flow to the A
+  joint, during feed / arc moves of a running program only
+  (``ExtruderGuardHalMapper``). Not ``motion.current-vel``: in a parabolic
+  corner blend LinuxCNC reports the sum of both segments' speeds there
+  (over-extruded corners, seams and top layers).
 * An abort resets r (``ON_ABORT_COMMAND`` -> ``on_abort.ngc``: ``M68 E<VE_AOUT> Q0``).
 """
 from __future__ import annotations

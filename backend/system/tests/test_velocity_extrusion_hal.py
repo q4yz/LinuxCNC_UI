@@ -11,7 +11,10 @@ def test_the_extruder_component_gets_the_ratio_speed_and_move_type():
     hal = compile_machine_hal(_payload(PRINTER)).splitlines()
     comp = "extruder-heater_extruder"
     assert f"net ve-ratio motion.analog-out-00 => {comp}.ve-ratio" in hal
-    assert f"net ve-path-vel motion.current-vel => {comp}.path-vel" in hal
+    for axis in ("x", "y", "z"):  # the real speed, measured from the commanded position
+        assert any(l.startswith("net ") and f"axis.{axis}.pos-cmd" in l and f"{comp}.pos-{axis}" in l
+                   for l in hal) or f"{comp}.pos-{axis}" in " ".join(l for l in hal if l.startswith("net "))
+    assert not any("motion.current-vel" in l for l in hal)
     assert f"net ve-motion-type motion.motion-type => {comp}.motion-type" in hal
     webgui = render_webgui_connections(_payload(PRINTER)).splitlines()
     assert f"net ve-program-running halui.program.is-running => {comp}.program-running" in webgui
@@ -59,7 +62,7 @@ def test_every_velocity_extrusion_gate_input_is_connected():
     payload = _payload(PRINTER)
     text = compile_machine_hal(payload) + "\n" + render_webgui_connections(payload)
     readers = {pin for l in text.splitlines() if l.startswith("net ") and "=>" in l for pin in l.split("=>")[1].split()}
-    for pin in ("machine-enabled", "program-running", "motion-type", "path-vel", "ve-ratio"):
+    for pin in ("machine-enabled", "program-running", "motion-type", "pos-x", "pos-y", "pos-z", "ve-ratio"):
         assert f"extruder-heater_extruder.{pin}" in readers, pin
 
 
@@ -69,3 +72,14 @@ def test_motion_enabled_is_linked_once_with_input_shapers():
     hal = compile_machine_hal(shaper_payload(SHAPER)).splitlines()
     writers = [l for l in hal if l.startswith("net ") and len(l.split()) > 2 and l.split()[2] == "motion.motion-enabled"]
     assert len(writers) == 1
+
+
+
+def test_with_a_bed_mesh_the_position_pins_are_shared():
+    """The bed mesh reads axis.x / y.pos-cmd too: each linked once."""
+    hal = compile_machine_hal(_payload(PRINTER + "\n[probe]\npin: PG15\n\n[bed_mesh]\nmesh_min: 10, 10\nmesh_max: 190, 190\n")).splitlines()
+    for pin in ("axis.x.pos-cmd", "axis.y.pos-cmd"):
+        writers = [l for l in hal if l.startswith("net ") and len(l.split()) > 2 and l.split()[2] == pin]
+        assert len(writers) == 1, pin
+    joined = " ".join(l for l in hal if l.startswith("net "))
+    assert "extruder-heater_extruder.pos-x" in joined and "bed-mesh.x" in joined

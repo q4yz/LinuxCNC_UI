@@ -110,7 +110,12 @@ class ExtruderGuardHalMapper:
 
             fragment.nets.extend([
                 f"net ve-ratio motion.analog-out-{VE_AOUT:02d} => {comp}.ve-ratio",
-                f"net ve-path-vel motion.current-vel => {comp}.path-vel",
+                # the tool's real speed, measured from the commanded position:
+                # motion.current-vel is the SUM of both segments' speeds in a
+                # corner blend (over-extruded corners, seams, top layers)
+                f"net ve-pos-x axis.x.pos-cmd => {comp}.pos-x",
+                f"net ve-pos-y axis.y.pos-cmd => {comp}.pos-y",
+                f"net ve-pos-z axis.z.pos-cmd => {comp}.pos-z",
                 f"net ve-motion-type motion.motion-type => {comp}.motion-type",
             ])
         return fragment
