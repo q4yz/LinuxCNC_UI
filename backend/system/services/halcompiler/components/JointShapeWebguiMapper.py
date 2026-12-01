@@ -7,8 +7,10 @@ from .JointShapeHalMapper import ALIGN_DELAY_PIN, JointShapeHalMapper
 
 class JointShapeWebguiMapper:
     @staticmethod
-    def to_lines(joints: dict[int, str], aligned: list[int] | None = None) -> list[str]:
-        """``aligned``: the joints with an ``align-j<n>`` (no shaper)."""
+    def to_lines(joints: dict[int, str], aligned: list[int] | None = None, ve_component: str | None = None) -> list[str]:
+        """``aligned``: the joints with an ``align-j<n>`` (no shaper);
+        ``ve_component``: the extruder component doing velocity extrusion
+        (its ``ve-delay`` takes the same delay)."""
         if not joints:
             return []
         lines = ["# Input shaper / skew / resonance test (machine.hal's shape-j<n>)"]
@@ -24,7 +26,8 @@ class JointShapeWebguiMapper:
         # time alignment: every jointshape runs this far behind the planner
         comps = [JointShapeHalMapper.component(n) for n in sorted(joints)]
         comps += [JointShapeHalMapper.align_component(n) for n in (aligned or [])]
-        lines.append(f"net {ALIGN_DELAY_PIN} webgui.{ALIGN_DELAY_PIN} => " + " ".join(f"{c}.align-delay" for c in comps))
+        readers = [f"{c}.align-delay" for c in comps] + ([f"{ve_component}.ve-delay"] if ve_component else [])
+        lines.append(f"net {ALIGN_DELAY_PIN} webgui.{ALIGN_DELAY_PIN} => " + " ".join(readers))
         lines.append("")
         return lines
 

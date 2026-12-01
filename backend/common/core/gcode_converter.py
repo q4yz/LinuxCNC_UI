@@ -80,6 +80,9 @@ LinuxCNC reads ``;`` as a comment.
 """
 from __future__ import annotations
 
+import math
+
+from core.velocity_extrusion import VE_AOUT, VE_MARKER
 from models.machineconfig.HardwareJsonModels import FirmwareRetraction
 
 import json
@@ -160,6 +163,12 @@ class _State:
     objects: list[str] = field(default_factory=list)
     x: float | None = None  # the XY position (absolute moves)
     y: float | None = None
+    z: float | None = None
+    #: velocity extrusion (core.velocity_extrusion): printing moves without A
+    ve: bool = False
+    ve_q: float = 0.0  # the extrusion ratio LinuxCNC has now (M67 E0 Q)
+    motion: int = 1    # the modal G0 / G1 / G2 / G3
+    a_used: bool = False  # an A word was written
     bounds: list[float] | None = None  # xmin, ymin, xmax, ymax of the extruding moves
 
 
@@ -183,16 +192,19 @@ def _words(code: str) -> list[tuple[str, str]]:
 def convert(
     text: str, macro_names: Iterable[str] = (), led_names: Sequence[str] = (), part_fans: int | None = None,
     retraction: FirmwareRetraction | None = None, tool_slots: int | None = None,
+    velocity_extrusion: bool = False,
 ) -> ConversionResult:
     """Convert a whole file (see the module docstring). ``led_names``:
     the machine's ``[neopixel]`` names, in declaration order;
     ``part_fans``: how many part fans ``M106`` / ``M107`` can reach
     (``None``: unknown, every fan line is kept); ``retraction``: the
     machine's ``[firmware_retraction]``; ``tool_slots``: a filament unit's
-    slots (``T<n>`` -> ``M640 P<n>``), ``None`` without one."""
+    slots (``T<n>`` -> ``M640 P<n>``), ``None`` without one;
+    ``velocity_extrusion``: printing moves as X / Y / Z only, the extrusion
+    per mm of path as ``M67 E0 Q`` (``core.velocity_extrusion``)."""
     macros = {name.lower() for name in macro_names}
     state = _State(leds=[name.lower() for name in led_names], part_fans=part_fans, retraction=retraction,
-                   tool_slots=tool_slots)
+                   tool_slots=tool_slots, ve=velocity_extrusion)
     out: list[str] = []
     notes: list[str] = []
     block: dict[str, int] | None = None  # the open object block: start index in out, object index
@@ -252,12 +264,17 @@ def convert(
             notes.append(f"line {number}: {note}")
     close_block()
     if not state.has_end:
+        if state.ve and state.ve_q != 0.0:
+            out.append(_ve_line(0.0, "the end: no extrusion"))
         out.append("M2  ; [added: LinuxCNC needs a program end]")
+    if state.ve:
+        out.insert(0, f"M68 E{VE_AOUT} Q0  ; [velocity extrusion: the ratio starts at 0]")
+        out.insert(0, VE_MARKER)
     if state.objects:
         out.insert(0, f"{OBJECTS_MARKER} {json.dumps(state.objects)}")
     if state.bounds is not None:
         out.insert(0, f"{BOUNDS_MARKER} " + " ".join(_fmt(v) for v in state.bounds))
-    if state.objects or state.uses_m600 or state.a_total != 0:
+    if state.objects or state.uses_m600 or state.a_total != 0 or state.a_used:
         # A is written absolute from 0: wherever the last print (or a jog)
         # left the extruder, this print starts at A0 — never winding back.
         out.insert(0, A_ZERO_LINE)
@@ -371,17 +388,22 @@ def _grow_bounds(state: _State, x: float, y: float) -> None:
 
 
 def _track_position(words: list[tuple[str, str]], move: bool, state: _State) -> None:
-    """The XY position after an absolute G0-G3 (relative moves lose it)."""
+    """The XYZ position after an absolute G0-G3 (relative moves lose it)."""
+    for letter, value in words:
+        if letter == "G" and float(value) in (0, 1, 2, 3):
+            state.motion = int(float(value))
     if not move:
         return
     values = dict(words)
     if state.xyz_relative:
-        state.x = state.y = None
+        state.x = state.y = state.z = None
         return
     if "X" in values:
         state.x = float(values["X"])
     if "Y" in values:
         state.y = float(values["Y"])
+    if "Z" in values:
+        state.z = float(values["Z"])
 
 
 def _track_feed(words: list[tuple[str, str]], move: bool, state: _State) -> None:
@@ -413,8 +435,9 @@ def _retraction(stripped: str, state: _State, comment: str, unretract: bool) -> 
         speed = config.retract_speed
     state.retracted = not unretract
     state.a_total += delta
+    state.a_used = True
     a = delta if state.xyz_relative else state.a_total
-    line = f"G1 A{_fmt(a)} F{_fmt(speed * 60)}  ; [{stripped}: firmware retraction]" + (f" {comment}" if comment else "")
+    line = _ve_zero(state) + f"G1 A{_fmt(a)} F{_fmt(speed * 60)}  ; [{stripped}: firmware retraction]" + (f" {comment}" if comment else "")
     if state.feed is not None:
         line += f"\nF{_fmt(state.feed)}  ; [the file's feed rate again]"
     return line, None
@@ -468,7 +491,7 @@ def _tool_change(stripped: str, tool: str | None, state: _State, comment: str) -
         return _commented(stripped, f"no slot {slot}: the filament unit has {state.tool_slots}", comment), \
             f"T{slot} commented out (no such slot)"
     state.uses_m600 = True
-    return f"M640 P{slot}" + (f"  {comment}" if comment else ""), None
+    return _ve_zero(state) + f"M640 P{slot}" + (f"  {comment}" if comment else ""), None
 
 
 def _special_line(stripped: str, upper: str, state: _State, comment: str,
@@ -561,13 +584,18 @@ def _convert_words(raw: str, code: str, stripped: str, comment: str, state: _Sta
             return f"M186 P{k}" + (f"  {comment}" if comment else ""), None
         if m == 600:
             state.uses_m600 = True
-            return "M600" + (f"  {comment}" if comment else ""), None
+            return _ve_zero(state) + "M600" + (f"  {comment}" if comment else ""), None
+        if m in (2, 30) and state.ve:
+            return _ve_zero(state) + raw, None
         if m not in _LINUXCNC_MCODES and not 100 <= m <= 199:
             return _commented(stripped, "not a LinuxCNC M-code", comment), f"M{m} commented out"
         return raw, None
 
     if "E" in letters:
         return _extrude(code, words, state, comment), None
+    if state.ve and letters & {"X", "Y", "Z"}:
+        # a move that does not extrude (travel, Z hop): the ratio to 0 first
+        return _ve_zero(state) + raw, None
     return raw, None
 
 
@@ -697,12 +725,76 @@ def _remapped(m: int, words: list[tuple[str, str]], comment: str) -> str:
 _E_WORD = re.compile(r"[Ee]\s*[-+]?(?:\d+\.?\d*|\.\d+)")
 
 
+def _ve_line(q: float, why: str) -> str:
+    return f"M67 E{VE_AOUT} Q{_fmt(q)}  ; [velocity extrusion: {why}]"
+
+
+def _ve_zero(state: _State) -> str:
+    """``M67 E0 Q0`` and a newline when the ratio is not 0 yet (velocity
+    extrusion), else ``""`` — before every move that must not extrude:
+    a travel, a Z hop, an extruder-only A move (LinuxCNC's path speed is
+    then the A speed), M600 / a tool change, the end."""
+    if not state.ve or state.ve_q == 0.0:
+        return ""
+    state.ve_q = 0.0
+    return _ve_line(0.0, "no extrusion") + "\n"
+
+
+def _path_length(words: list[tuple[str, str]], state: _State, motion: int) -> float | None:
+    """The move's length along its path (mm, 3D — motion.current-vel is the
+    XYZ speed): a line's, or an arc's (radius × angle, helix with Z).
+    ``None`` when it is not known (an absolute move from an unknown position)."""
+    values = {k: float(v) for k, v in words if k in "XYZIJR"}
+    if state.xyz_relative:
+        sx = sy = sz = 0.0
+    else:
+        if state.x is None or state.y is None:
+            if "X" in values or "Y" in values or motion in (2, 3):
+                return None
+        sx, sy = state.x or 0.0, state.y or 0.0
+        sz = state.z if state.z is not None else 0.0
+        if "Z" in values and state.z is None:
+            return None
+    ex = sx + values["X"] if state.xyz_relative and "X" in values else values.get("X", sx)
+    ey = sy + values["Y"] if state.xyz_relative and "Y" in values else values.get("Y", sy)
+    ez = sz + values["Z"] if state.xyz_relative and "Z" in values else values.get("Z", sz)
+    dz = ez - sz
+    if motion not in (2, 3):
+        return math.sqrt((ex - sx) ** 2 + (ey - sy) ** 2 + dz ** 2)
+    if "R" in values:
+        r = values["R"]
+        chord = math.hypot(ex - sx, ey - sy)
+        if chord <= 0.0 or abs(r) * 2 < chord - 1e-9:
+            return None
+        half = math.asin(min(1.0, chord / (2 * abs(r))))
+        sweep = 2 * half if r > 0 else 2 * math.pi - 2 * half
+        return math.hypot(abs(r) * sweep, dz)
+    cx, cy = sx + values.get("I", 0.0), sy + values.get("J", 0.0)
+    r = math.hypot(sx - cx, sy - cy)
+    if r <= 0.0:
+        return None
+    a0 = math.atan2(sy - cy, sx - cx)
+    a1 = math.atan2(ey - cy, ex - cx)
+    sweep = (a0 - a1) if motion == 2 else (a1 - a0)  # G2 clockwise
+    sweep %= 2 * math.pi
+    if sweep <= 1e-12:
+        sweep = 2 * math.pi  # a full circle
+    return math.hypot(r * sweep, dz)
+
+
 def _extrude(code: str, words: list[tuple[str, str]], state: _State, comment: str) -> str:
     values = dict(words)
     e = float(values["E"])
     delta = e if state.e_relative else e - state.e_position
     state.e_position = state.e_position + delta if state.e_relative else e
+    prefix = ""
+    if state.ve:
+        moved = _ve_extrude(code, words, state, comment, delta)
+        if moved is not None:
+            return moved
+        prefix = _ve_zero(state)  # extruder-only: A, the ratio 0 first
     state.a_total += delta
+    state.a_used = True
     if delta > 0 and any(letter in "XY" for letter, _ in words):
         state.printing = True
         # the area of the print: the move's start and end (absolute moves)
@@ -711,7 +803,36 @@ def _extrude(code: str, words: list[tuple[str, str]], state: _State, comment: st
             _grow_bounds(state, float(values.get("X", state.x)), float(values.get("Y", state.y)))
     a = delta if state.xyz_relative else state.a_total
     converted = _E_WORD.sub(f"A{_fmt(a)}", code, count=1)
-    return converted.rstrip() + (f"  {comment}" if comment else "")
+    return prefix + converted.rstrip() + (f"  {comment}" if comment else "")
+
+
+def _ve_extrude(code: str, words: list[tuple[str, str]], state: _State, comment: str, delta: float) -> str | None:
+    """A move with X / Y / Z and E, velocity extrusion: the ratio (``M67``)
+    when it changes, then the move without ``E``; ``None`` for an
+    extruder-only move or one whose length is not known (it keeps ``A``)."""
+    letters = {letter for letter, _ in words}
+    gcodes = [int(float(v)) for letter, v in words if letter == "G" and float(v) in (0, 1, 2, 3)]
+    motion = gcodes[0] if gcodes else state.motion
+    if not (letters & {"X", "Y", "Z"} or (motion in (2, 3) and letters & {"I", "J", "R"})):
+        return None
+    length = _path_length(words, state, 2 if motion == 2 else 3 if motion == 3 else 1)
+    if length is None or length <= 1e-9:
+        return None
+    values = dict(words)
+    if delta > 0 and letters & {"X", "Y"}:
+        state.printing = True
+        if not state.xyz_relative and state.x is not None and state.y is not None:
+            _grow_bounds(state, state.x, state.y)
+            _grow_bounds(state, float(values.get("X", state.x)), float(values.get("Y", state.y)))
+    ratio = round(delta / length, 6)
+    prefix = ""
+    if ratio != state.ve_q:
+        state.ve_q = ratio
+        prefix = _ve_line(ratio, "mm filament per mm") + "\n"
+    move = re.sub(r"\s{2,}", " ", _E_WORD.sub("", code, count=1)).strip()
+    if motion == 0:  # Marlin's G0 extrudes like G1; LinuxCNC's rapid never would
+        move = re.sub(r"(?i)\bG0*0(?![0-9.])", "G1", move, count=1)
+    return prefix + move + (f"  {comment}" if comment else "")
 
 
 def ngc_name(filename: str) -> str:

@@ -117,6 +117,7 @@ class ProgramService(HalPinService):
         from services.program.loaded_program import loaded_file
 
         stat = get_stat_channel()
+        self._require_velocity_extrusion(loaded_file(stat))
         job = get_job_tracker()
         # one job from here until the program has ended: the UI shows
         # Running and this file, its homing / levelling included
@@ -137,6 +138,32 @@ class ProgramService(HalPinService):
         except Exception:
             job.stop()
             raise
+
+    @staticmethod
+    def _require_velocity_extrusion(path: str) -> None:
+        """A file converted for velocity extrusion (``VE_MARKER``) moves the
+        extruder only through the extruder component's ``ve-ratio``: on a
+        machine whose HAL / component predates it nothing would extrude.
+        Refuse to start it then."""
+        from core.velocity_extrusion import VE_MARKER
+        from hardware.Connection import read_hal_pin
+        from models.machineconfig.HardwareRecords import HardwareRecords
+        from services.machine.HardwareConfigService import HardwareConfigService
+
+        try:
+            with open(path, encoding="utf-8", errors="ignore") as fp:
+                head = "".join(fp.readline() for _ in range(8))
+        except OSError:
+            return
+        if VE_MARKER not in head:
+            return
+        tools = HardwareRecords.tools(HardwareConfigService().load_payload())
+        if any(read_hal_pin(f"extruder-{t.id}.ve-ratio") is not None for t in tools if t.type == "extruder"):
+            return
+        raise RuntimeError(
+            "This file was converted for velocity extrusion, but the machine's HAL does not have it: "
+            "update the HAL components (install_hal_components.sh), regenerate the machine and restart LinuxCNC."
+        )
 
     def stop_program(self) -> None:
         from services.program.JobTracker import get_job_tracker

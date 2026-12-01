@@ -122,6 +122,9 @@ def render_webgui_connections(payload: dict[str, object]) -> str:
         if bed_mesh:
             lines.extend(BedMeshWebguiMapper.to_lines())
     joints = HardwareRecords.joints(payload)
+    from .HalAssembler import HalAssembler
+
+    velocity_extruder = HalAssembler(payload).velocity_extruder() if HardwareRecords.tools(payload) else None
     for tool in HardwareRecords.tools(payload):
         if tool.type == "spindle_digital":
             lines.extend(SpindleWebguiMapper.to_lines(tool))
@@ -130,14 +133,18 @@ def render_webgui_connections(payload: dict[str, object]) -> str:
             lines.extend(HeaterWebguiMapper.pid_tune_lines(tool))
             # halui.abort exists only once halui runs: the guard's other half.
             if ExtruderGuardHalMapper.guarded_joint(tool, joints) is not None:
-                lines.extend(ExtruderGuardWebguiMapper.to_lines(tool))
+                lines.extend(ExtruderGuardWebguiMapper.to_lines(tool, tool.id == velocity_extruder))
     for led in HardwareRecords.leds(payload):
         lines.extend(LedWebguiMapper.to_lines(led))
     z_tilt = HardwareRecords.z_tilt(payload)
     if z_tilt is not None:
         lines.extend(ZTiltWebguiMapper.to_lines(z_tilt))
+    from .HalAssembler import HalAssembler as _Assembler
+
+    _ve_tool = _Assembler(payload).velocity_extruder() if HardwareRecords.tools(payload) else None
     lines.extend(JointShapeWebguiMapper.to_lines(
-        JointShapeHalMapper.shaped_joints(payload), JointShapeHalMapper.aligned_joints(payload)))
+        JointShapeHalMapper.shaped_joints(payload), JointShapeHalMapper.aligned_joints(payload),
+        ExtruderGuardHalMapper.component(_ve_tool) if _ve_tool else None))
     lines.extend(Adxl345WebguiMapper.to_lines(HardwareRecords.adxl345(payload)))
     for sensor in TemperatureSensorHalMapper.unclaimed_sensors(payload):
         lines.extend(TemperatureSensorWebguiMapper.to_lines(sensor))

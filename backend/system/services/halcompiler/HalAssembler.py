@@ -135,6 +135,7 @@ class HalAssembler:
             # after the motion controller (tier 1, before Z tilt's ramp).
             component_fragments.insert(0, JointShapeHalMapper.align_fragment(aligned, component_fragments))
         self._merge_override_duplicates(component_fragments)
+        self._share_writers(component_fragments)
         motion = MotionSystemHalMapper.to_fragment(len(self._joints_by_number), capability_class)
 
         requests = self._deduplicated_requests(component_fragments)
@@ -203,6 +204,39 @@ class HalAssembler:
         mixing): their ``vel-cmd`` is the head's X / Y speed."""
         first = {a.id.lower(): a.joint_numbers[0] for a in self._axes if a.joint_numbers}
         return (first["x"], first["y"]) if "x" in first and "y" in first else None
+
+    @staticmethod
+    def _share_writers(fragments: list[HalFragment]) -> None:
+        """A pin can be on one signal only: a later ``net <sig> <out-pin> =>
+        ...`` with an output pin an earlier net already writes (e.g.
+        ``motion.motion-type``: the probe gate and velocity extrusion) joins
+        that net's signal instead (``net <first-sig> => ...``)."""
+        first: dict[str, str] = {}
+        for fragment in fragments:
+            rewritten = []
+            for line in fragment.nets:
+                words = line.split()
+                if len(words) >= 3 and words[0] == "net" and words[2] != "=>" and "." in words[2]:
+                    pin, signal = words[2], words[1]
+                    if pin in first and first[pin] != signal:
+                        rest = words[3:]
+                        line = f"net {first[pin]} " + " ".join(rest) if rest else ""
+                    else:
+                        first.setdefault(pin, signal)
+                if line:
+                    rewritten.append(line)
+            fragment.nets = rewritten
+
+    def velocity_extruder(self) -> str | None:
+        """The extruder that does velocity extrusion (core.velocity_extrusion):
+        the first one whose position goes through the Remora component (one
+        ratio, motion.analog-out-00), else ``None`` (A as before)."""
+        flow = self._flow_joints(self._capability_class())
+        for tool in self._tools:
+            joint = ExtruderGuardHalMapper.guarded_joint(tool, self._joints)
+            if joint is not None and joint in flow:
+                return tool.id
+        return None
 
     def _flow_joints(self, capability_class: CapabilityClass) -> frozenset[int]:
         """Extruder joints whose position goes through the Remora
@@ -276,7 +310,9 @@ class HalAssembler:
             joint = ExtruderGuardHalMapper.guarded_joint(tool, self._joints)
             if joint is not None:
                 flow = joint in self._flow_joints(self._capability_class())
-                fragments.append(ExtruderGuardHalMapper.to_fragment(tool, joint, flow=flow, xy_joints=self._xy_joints()))
+                fragments.append(ExtruderGuardHalMapper.to_fragment(
+                    tool, joint, flow=flow, xy_joints=self._xy_joints(),
+                    velocity_extrusion=tool.id == self.velocity_extruder()))
         return fragments
 
     def _sensor_fragments(self) -> list[HalFragment]:

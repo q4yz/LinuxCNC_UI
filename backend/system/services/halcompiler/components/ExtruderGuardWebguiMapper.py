@@ -9,10 +9,15 @@ from .ExtruderGuardHalMapper import ExtruderGuardHalMapper
 
 class ExtruderGuardWebguiMapper:
     @staticmethod
-    def to_lines(tool: Tool) -> list[str]:
+    def to_lines(tool: Tool, velocity_extrusion: bool = False) -> list[str]:
         tool_id = tool.id
         comp = ExtruderGuardHalMapper.component(tool_id)
-        return [
+        ve = (
+            # velocity extrusion only while a program runs (an MDI move after an abort never extrudes)
+            [f"net ve-program-running halui.program.is-running => {comp}.program-running"]
+            if velocity_extrusion else []
+        )
+        return ve + [
             f"# Cold-extrusion guard: {tool_id} (machine.hal's extruder-{tool_id})",
             f"net {tool_id}-cold-extrude {comp}.cold-extrude => halui.abort",
             # the flow % (M221, the UI) — scales the moves on a Remora board

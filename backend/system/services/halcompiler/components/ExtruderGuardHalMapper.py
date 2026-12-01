@@ -65,6 +65,7 @@ class ExtruderGuardHalMapper:
     @staticmethod
     def to_fragment(
         tool: Tool, joint_number: int, flow: bool = False, xy_joints: tuple[int, int] | None = None,
+        velocity_extrusion: bool = False,
     ) -> HalFragment:
         """``flow``: route the joint's position through the component
         (Remora: `RemoraStepperHalMapper` leaves those nets out).
@@ -98,6 +99,16 @@ class ExtruderGuardHalMapper:
                 f"net j{n}pos-cmd-flow {comp}.pos-cmd-out => remora.joint.{n}.pos-cmd",
                 f"net j{n}pos-fb remora.joint.{n}.pos-fb => {comp}.pos-fb-in",
                 f"net j{n}pos-fb-flow {comp}.pos-fb-out => joint.{n}.motor-pos-fb",
+            ])
+        if flow and velocity_extrusion:
+            # Velocity extrusion (core.velocity_extrusion): the ratio (M67),
+            # the path speed and the move type (feed / arc only extrude).
+            from core.velocity_extrusion import VE_AOUT
+
+            fragment.nets.extend([
+                f"net ve-ratio motion.analog-out-{VE_AOUT:02d} => {comp}.ve-ratio",
+                f"net ve-path-vel motion.current-vel => {comp}.path-vel",
+                f"net ve-motion-type motion.motion-type => {comp}.motion-type",
             ])
         return fragment
 

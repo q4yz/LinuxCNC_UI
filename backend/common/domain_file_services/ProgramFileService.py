@@ -98,7 +98,8 @@ class ProgramFileService(FileService):
         # an ACE Pro (4 slots): the slicer's T<n> become M640 P<n> tool changes
         tool_slots = 4 if payload and HardwareRecords.ace(payload) is not None else None
         result = convert(data.decode("utf-8", errors="replace"), names, self._led_names(payload),
-                         self._part_fans(payload), retraction, tool_slots)
+                         self._part_fans(payload), retraction, tool_slots,
+                         velocity_extrusion=self._velocity_extrusion(payload))
         stored = ngc_name(filename)
         target = self.safe_join(stored)
         if target.exists() and self._is_path_read_only(target):
@@ -129,6 +130,23 @@ class ProgramFileService(FileService):
             return None
         # the calibrated retraction (Calibration tab) for G10 / G11
         return overlay_payload(payload, CalibrationFile(calibration_path(path.parent)).values())
+
+    @staticmethod
+    def _velocity_extrusion(payload: Optional[Dict[str, Any]]) -> bool:
+        """The machine's HAL does velocity extrusion (core.velocity_extrusion:
+        a Remora extruder through the extruder component) — asked of the HAL
+        compiler (the system service, where uploads are converted); ``False``
+        without a machine or the compiler (A on every move, as before)."""
+        if payload is None:
+            return False
+        try:
+            from services.halcompiler.HalAssembler import HalAssembler
+        except ImportError:
+            return False
+        try:
+            return HalAssembler(payload).velocity_extruder() is not None
+        except Exception:  # noqa: BLE001 - a machine that does not compile: as before
+            return False
 
     @staticmethod
     def _part_fans(payload: Optional[Dict[str, Any]]) -> Optional[int]:

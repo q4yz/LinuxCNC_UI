@@ -318,6 +318,9 @@ def render_ini_template(
         # here; m_codes/ holds g28.ngc (and the Marlin user M-codes).
         f"SUBROUTINE_PATH = {_posix(paths.MACROS_DIR)}:{_posix(paths.M_CODES_DIR)}"
         + (f":{SUBROUTINES_DIR}" if mdi_commands else ""),
+        # after every abort (m_codes/on_abort.ngc): the velocity extrusion
+        # ratio back to 0 (core.velocity_extrusion)
+        "ON_ABORT_COMMAND = O <on_abort> call",
         *(remaps or []),
         "",
         # Home positions in machine coordinates, for m_codes/g28.ngc (a

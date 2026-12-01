@@ -41,7 +41,8 @@ A `.gcode` upload is converted for LinuxCNC and stored as `.ngc`:
 
 | Slicer G-code | Becomes |
 |---------------|---------|
-| `E` | `A`, always absolute (`M82` / `M83` / `G92 E` handled); the file starts with `G92.1` / `G92 A0`, so every print starts at A0 wherever the last one left the extruder |
+| `E` on a printing move (X / Y / Z with E) | on a Remora machine: the move **without** `A`, and before it `M67 E0 Q<mm filament per mm of path>` when the ratio changes (velocity extrusion, below); otherwise `A` |
+| `E` alone (retract, unretract, loading) | `A`, always absolute (`M82` / `M83` / `G92 E` handled); the file starts with `G92.1` / `G92 A0`, so every print starts at A0 wherever the last one left the extruder |
 | `M104 S200 T1`, `M140`, `M109`, `M190`, `M106 S255`, `M107` | `P` / `Q` form; a bare `M106` is `M106 P255` |
 | `M106` / `M107` for a fan the machine does not have | commented out |
 | `G4 S2` / `G4 P500` (ms) | `G4 P2` / `G4 P0.5` |
@@ -61,3 +62,26 @@ A `.gcode` upload is converted for LinuxCNC and stored as `.ngc`:
 | no `M2` / `M30` | `M2` appended |
 
 Upload a file again after an update to get the current rules.
+
+## Velocity extrusion
+
+LinuxCNC's trajectory planner does not blend corners or look ahead across moves that also move
+an A axis — and the extruder is A. Printed that way, every wall and curve ran as a string of
+small stops, worse the faster the print. So on a Remora machine (the extruder through the
+`extruder` component) uploads are converted for **velocity extrusion**:
+
+- a printing move is a plain X / Y / Z move (`G1`, `G2`, `G3`), and LinuxCNC blends and looks
+  ahead as on a mill;
+- the extrusion per mm of path goes before it, `M67 E0 Q<ratio>` (only when it changes; arcs
+  use their real length, Z counts, a wipe has a negative ratio); the extruder component moves
+  the extruder at ratio × path speed × flow, with pressure advance and the input shapers' time
+  alignment as before;
+- it only extrudes during feed and arc moves of a running program — never during a rapid, a
+  probe move, a jog or an MDI move — and `M67 E0 Q0` comes before every travel, Z hop,
+  retract, filament change and the end; an abort resets it (`on_abort.ngc`);
+- retracts and other extruder-only moves stay `A` moves.
+
+A file converted this way starts with `; LINUXCNC_UI_VELOCITY_EXTRUSION`. It needs the updated
+HAL components and a regenerated machine: on a machine without them **Start refuses** it
+(otherwise it would not extrude at all). **Re-upload** files converted before the update to get
+the smooth motion.
