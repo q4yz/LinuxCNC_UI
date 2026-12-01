@@ -8,8 +8,8 @@ load, rename, move (drag an entry onto a folder), delete.
 The machine answers the OctoPrint API slicers support:
 
 - **OrcaSlicer / PrusaSlicer** — Printer → *Physical printer*, host type **OctoPrint**,
-  hostname `http://<machine-ip>`, an account's API key (below).
-- **Cura** — the **OctoPrint Connection** plugin, the machine's IP, port 80, an account's API key.
+  hostname `http://<machine-ip>`, a slicer API key ([Accounts](accounts.md): account menu → Slicer API keys).
+- **Cura** — the **OctoPrint Connection** plugin, the machine's IP, port 80, a slicer API key.
 
 *Upload* stores the file; *Upload and print* also loads it into LinuxCNC (while it runs).
 

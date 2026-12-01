@@ -30,6 +30,11 @@ export const authFacade = {
   updateUser: (name: string, change: { role?: string; password?: string }) =>
     call(() => AuthService.updateUser(name, change)),
   deleteUser: (name: string) => call(() => AuthService.deleteUser(name)),
+  /** This account's slicer API keys (never the keys themselves). */
+  listApiKeys: () => call(() => AuthService.listApiKeys()),
+  /** A new slicer API key: the key is in this answer only. */
+  createApiKey: (label: string) => call(() => AuthService.createApiKey({ label })),
+  deleteApiKey: (id: number) => call(() => AuthService.deleteApiKey(id)),
 };
 
 export default authFacade;

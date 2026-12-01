@@ -115,6 +115,9 @@ For now every web user is **admin** (there are no logins yet).
 
 | Method | Path | Permission | agent |
 |---|---|---|---|
+| GET | `/api/v1/auth/api-keys` | `account` | yes |
+| POST | `/api/v1/auth/api-keys` | `account` | yes |
+| DELETE | `/api/v1/auth/api-keys/{key_id}` | `account` | yes |
 | POST | `/api/v1/auth/login` | `account` | yes |
 | POST | `/api/v1/auth/logout-everywhere` | `account` | yes |
 | GET | `/api/v1/auth/me` | `account` | yes |
@@ -159,16 +162,21 @@ For now every web user is **admin** (there are no logins yet).
 | GET | `/api/v1/programs` | `files.read` | yes |
 | GET | `/api/v1/programs/content/{filename:path}` | `files.read` | yes |
 | GET | `/api/v1/programs/thumbnail/{filename:path}` | `files.read` | yes |
+| GET | `/api/connection` | `files.write` | confirm |
 | POST | `/api/files/local` | `files.write` | confirm |
+| GET | `/api/job` | `files.write` | confirm |
+| POST | `/api/login` | `files.write` | confirm |
+| GET | `/api/printer` | `files.write` | confirm |
+| GET | `/api/printerprofiles` | `files.write` | confirm |
+| GET | `/api/server` | `files.write` | confirm |
+| GET | `/api/settings` | `files.write` | confirm |
 | PUT | `/api/v1/programs/content/{filename:path}` | `files.write` | confirm |
 | POST | `/api/v1/programs/copy` | `files.write` | confirm |
 | POST | `/api/v1/programs/folder` | `files.write` | confirm |
 | PUT | `/api/v1/programs/rename` | `files.write` | confirm |
 | POST | `/api/v1/programs/upload` | `files.write` | confirm |
 | DELETE | `/api/v1/programs/{filename:path}` | `files.write` | confirm |
-| GET | `/api/connection` | `machine.read` | yes |
-| GET | `/api/job` | `machine.read` | yes |
-| GET | `/api/printer` | `machine.read` | yes |
+| GET | `/api/version` | `files.write` | confirm |
 | GET | `/api/v1/modules/bedmesh/defaults` | `machine.read` | yes |
 | GET | `/api/v1/modules/bedmesh/meshes` | `machine.read` | yes |
 | GET | `/api/v1/modules/bedmesh/meshes/{name}` | `machine.read` | yes |
@@ -190,14 +198,9 @@ For now every web user is **admin** (there are no logins yet).
 | DELETE | `/api/v1/settings/{key}` | `settings.write` | - |
 | PUT | `/api/v1/settings/{key}` | `settings.write` | - |
 | GET | `/` | `system.read` | yes |
-| POST | `/api/login` | `system.read` | yes |
-| GET | `/api/printerprofiles` | `system.read` | yes |
-| GET | `/api/server` | `system.read` | yes |
-| GET | `/api/settings` | `system.read` | yes |
 | GET | `/api/v1/system/releases` | `system.read` | yes |
 | GET | `/api/v1/system/update/status` | `system.read` | yes |
 | GET | `/api/v1/system/version` | `system.read` | yes |
-| GET | `/api/version` | `system.read` | yes |
 | POST | `/api/v1/system/update` | `system.update` | - |
 | GET | `/api/v1/users` | `users.manage` | - |
 | POST | `/api/v1/users` | `users.manage` | - |

@@ -76,7 +76,13 @@ def current_user(connection: HTTPConnection) -> User:
         return User(name=MACHINE_USER, role="user")
     store = get_user_store()
     try:
-        account = verify(token, store) if token else None
+        from core.users_db import API_KEY_PREFIX
+
+        if token.startswith(API_KEY_PREFIX):
+            # a slicer's API key (OctoPrint upload): its account's role, read now
+            account = store.account_for_api_key(token)
+        else:
+            account = verify(token, store) if token else None
     except sqlite3.Error as exc:
         logger.error("user database unreadable (%s): treating the caller as a viewer", exc)
         return GUEST

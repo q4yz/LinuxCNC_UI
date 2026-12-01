@@ -2,14 +2,14 @@
 // The account control at the bottom of the sidebar (#131):
 //   * not logged in   -> "Log in" (watching only: the viewer role;
 //                        the default admin is remora / remora)
-//   * logged in       -> name + role; change password, the slicer API key,
+//   * logged in       -> name + role; change password, the slicer API keys,
 //                        log out, log out on every device.
 import { computed, onMounted, ref } from "vue";
 
-import { getToken } from "../../core/authToken";
 import { useAuthStore } from "../../stores/authStore";
 import { useConsoleStore } from "../../stores/console";
 import AuthDialog, { type AuthDialogMode } from "./AuthDialog.vue";
+import ApiKeysDialog from "./ApiKeysDialog.vue";
 
 defineProps<{ collapsed: boolean }>();
 
@@ -17,6 +17,7 @@ const auth = useAuthStore();
 const consoleStore = useConsoleStore();
 const dialog = ref<AuthDialogMode | null>(null);
 const menuOpen = ref(false);
+const keysOpen = ref(false);
 
 onMounted(() => {
   void auth.refresh();
@@ -35,16 +36,9 @@ function onClick(): void {
   else menuOpen.value = !menuOpen.value;
 }
 
-async function copyApiKey(): Promise<void> {
+function openApiKeys(): void {
   menuOpen.value = false;
-  const token = getToken();
-  if (!token) return;
-  try {
-    await navigator.clipboard.writeText(token);
-    consoleStore.success("API key copied: paste it as the slicer's OctoPrint API key");
-  } catch {
-    window.prompt("API key for the slicer (OctoPrint API key):", token);
-  }
+  keysOpen.value = true;
 }
 
 async function logout(everywhere: boolean): Promise<void> {
@@ -101,8 +95,9 @@ function openPassword(): void {
       >
         Change password{{ auth.defaultPassword ? ' (still the default)' : '' }}
       </button>
-      <button type="button" class="block w-full px-4 py-2 text-left hover:bg-gray-800" @click="copyApiKey">
-        Copy API key (slicer upload)
+      <button type="button" class="block w-full px-4 py-2 text-left hover:bg-gray-800" data-testid="account-api-keys"
+              @click="openApiKeys">
+        Slicer API keys
       </button>
       <button type="button" class="block w-full px-4 py-2 text-left hover:bg-gray-800" data-testid="account-logout"
               @click="logout(false)">
@@ -114,5 +109,6 @@ function openPassword(): void {
     </div>
 
     <AuthDialog :mode="dialog" @close="dialog = null" />
+    <ApiKeysDialog v-if="keysOpen" @close="keysOpen = false" />
   </div>
 </template>

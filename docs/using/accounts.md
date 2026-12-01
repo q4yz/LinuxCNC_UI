@@ -53,5 +53,12 @@ them greyed out with "Set by the admin for everyone".
 
 ## Slicer upload
 
-A slicer's *Send to printer* (OctoPrint upload) needs an account that may write files. In the
-account menu choose **Copy API key** and paste it as the slicer's OctoPrint **API key**.
+A slicer's *Send to printer* (OctoPrint upload) needs an account that may write files (a user
+or an admin). In the account menu choose **Slicer API keys → New key**, copy the key (it is shown
+only once) and paste it as the slicer's OctoPrint **API key**.
+
+- A key uploads as its account. It keeps working after a password change and "log out on every
+  device"; **Revoke** it in the same dialog (one key per slicer / computer makes that easy).
+- The slicer's connection **Test** needs the key too, so a wrong or revoked key shows there
+  ("403"), not only when sending a print.
+- A key cannot make or revoke keys; that needs a login. Deleting an account deletes its keys.

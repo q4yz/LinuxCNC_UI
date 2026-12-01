@@ -14,6 +14,8 @@ changed, "log out everywhere"); a deleted account's tokens fail too.
 """
 from __future__ import annotations
 
+from typing import Dict, List
+
 import base64
 import hashlib
 import json
@@ -43,6 +45,21 @@ DEFAULT_USER = ("remora", "remora", "admin")
 
 # scrypt cost: ~16 MiB, well under a second on a Raspberry Pi
 _N, _R, _P = 2**14, 8, 1
+
+#: A slicer's API key (OctoPrint upload): ``lcu_`` + random, stored as its
+#: SHA-256 only; ``prefix`` (the first characters) to tell them apart.
+_API_KEY_SCHEMA = """
+CREATE TABLE IF NOT EXISTS api_keys (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL COLLATE NOCASE,
+    label TEXT NOT NULL,
+    key_hash TEXT NOT NULL UNIQUE,
+    prefix TEXT NOT NULL,
+    created_at REAL NOT NULL,
+    last_used REAL
+)
+"""
+API_KEY_PREFIX = "lcu_"
 
 _SETTINGS_SCHEMA = """
 CREATE TABLE IF NOT EXISTS user_settings (
@@ -127,6 +144,7 @@ class UserStore:
             conn.execute("PRAGMA journal_mode=WAL")
             conn.execute(_SCHEMA)
             conn.execute(_SETTINGS_SCHEMA)
+            conn.execute(_API_KEY_SCHEMA)
             if conn.execute("SELECT 1 FROM users LIMIT 1").fetchone() is None:
                 name, password, role = DEFAULT_USER
                 # OR IGNORE: both backends may start on an empty database together
@@ -217,6 +235,7 @@ class UserStore:
             raise UserError("The last admin cannot be deleted")
         self._query("DELETE FROM users WHERE name = ?", (name,))
         self._query("DELETE FROM user_settings WHERE name = ?", (name,))
+        self._query("DELETE FROM api_keys WHERE name = ?", (name,))
 
     # -- personal UI settings (services.UiSettingsService) --------------- #
 
@@ -237,6 +256,56 @@ class UserStore:
 
     def delete_setting(self, name: str, key: str) -> None:
         self._query("DELETE FROM user_settings WHERE name = ? AND key = ?", (name, key))
+
+    # -- API keys (a slicer's OctoPrint upload) ---------------------------- #
+
+    @staticmethod
+    def _key_hash(key: str) -> str:
+        import hashlib
+
+        return hashlib.sha256(key.encode()).hexdigest()
+
+    def create_api_key(self, name: str, label: str) -> tuple[str, dict[str, object]]:
+        """A new key for ``name``: ``(key, row)`` — the key itself only now."""
+        import secrets
+
+        self._require(name)
+        label = (label or "").strip()[:64] or "slicer"
+        key = API_KEY_PREFIX + secrets.token_urlsafe(32)
+        now = time.time()
+        self._query(
+            "INSERT INTO api_keys (name, label, key_hash, prefix, created_at) VALUES (?, ?, ?, ?, ?)",
+            (name, label, self._key_hash(key), key[:10], now),
+        )
+        rows = self._query("SELECT id FROM api_keys WHERE key_hash = ?", (self._key_hash(key),))
+        return key, {"id": int(rows[0][0]), "label": label, "prefix": key[:10], "created_at": now, "last_used": None}  # type: ignore[call-overload]
+
+    def api_keys(self, name: str) -> "List[Dict[str, object]]":
+        rows = self._query(
+            "SELECT id, label, prefix, created_at, last_used FROM api_keys WHERE name = ? ORDER BY id", (name,))
+        return [{"id": r[0], "label": r[1], "prefix": r[2], "created_at": r[3], "last_used": r[4]} for r in rows]
+
+    def delete_api_key(self, name: str, key_id: int) -> bool:
+        with self._lock:
+            conn = self._connect()
+            try:
+                cur = conn.execute("DELETE FROM api_keys WHERE id = ? AND name = ?", (key_id, name))
+                conn.commit()
+                return cur.rowcount > 0
+            finally:
+                conn.close()
+
+    def account_for_api_key(self, key: str) -> Account | None:
+        """The account an API key belongs to (its role read now), or ``None``."""
+        if not key.startswith(API_KEY_PREFIX):
+            return None
+        digest = self._key_hash(key)
+        rows = self._query("SELECT id, name FROM api_keys WHERE key_hash = ?", (digest,))
+        if not rows:
+            return None
+        key_id, name = rows[0]
+        self._query("UPDATE api_keys SET last_used = ? WHERE id = ?", (time.time(), key_id))
+        return self.get(str(name))
 
     def _require(self, name: str) -> Account:
         account = self.get(name)

@@ -211,3 +211,65 @@ def delete_user(name: str = _NAME) -> Response:
     except UserError as exc:
         raise _bad(exc) from None
     return Response(status_code=204)
+
+
+# -- slicer API keys (the account's own) ------------------------------------ #
+
+
+class ApiKeyInfo(BaseModel):
+    id: int
+    label: str
+    prefix: str = Field(..., description="The key's first characters, to tell keys apart.")
+    created_at: float
+    last_used: float | None = None
+
+
+class ApiKeyListResponse(BaseModel):
+    keys: list[ApiKeyInfo]
+
+
+class ApiKeyCreate(BaseModel):
+    label: str = Field("slicer", max_length=64, description="What it is for, e.g. 'OrcaSlicer on the laptop'.")
+
+
+class ApiKeyCreated(ApiKeyInfo):
+    key: str = Field(..., description="The key itself — shown only now; paste it as the slicer's OctoPrint API key.")
+
+
+def _require_login(request: Request) -> Account:
+    """The account of a login (not of an API key: a slicer's key cannot
+    make or revoke keys)."""
+    from core.auth import presented_token
+    from core.users_db import API_KEY_PREFIX
+
+    if presented_token(request).startswith(API_KEY_PREFIX):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "API keys are managed from a login, not with a key")
+    return _require_account(request)
+
+
+@router.get("/api/v1/auth/api-keys", response_model=ApiKeyListResponse, operation_id="listApiKeys",
+            summary="This account's slicer API keys")
+def list_api_keys(request: Request) -> ApiKeyListResponse:
+    account = _require_login(request)
+    return ApiKeyListResponse(keys=[ApiKeyInfo(**row) for row in get_user_store().api_keys(account.name)])
+
+
+@router.post("/api/v1/auth/api-keys", response_model=ApiKeyCreated, status_code=201, operation_id="createApiKey",
+             summary="A new slicer API key (OctoPrint upload)",
+             description="A key for a slicer's OctoPrint upload, acting as this account. Unlike a login it "
+                         "survives a password change and 'log out everywhere'; delete it to revoke it. The "
+                         "key is in this answer only (stored as a hash).")
+def create_api_key(body: ApiKeyCreate, request: Request) -> ApiKeyCreated:
+    account = _require_login(request)
+    key, row = get_user_store().create_api_key(account.name, body.label)
+    return ApiKeyCreated(key=key, **row)
+
+
+@router.delete("/api/v1/auth/api-keys/{key_id}", status_code=204, operation_id="deleteApiKey",
+               summary="Revoke one of this account's slicer API keys")
+def delete_api_key(request: Request, key_id: int = Path(..., ge=1)) -> Response:
+    account = _require_login(request)
+    if not get_user_store().delete_api_key(account.name, key_id):
+        raise HTTPException(status_code=404, detail="No such API key")
+    return Response(status_code=204)
+
