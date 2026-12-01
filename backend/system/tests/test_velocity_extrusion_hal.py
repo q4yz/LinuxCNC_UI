@@ -41,3 +41,31 @@ def test_uploads_are_converted_for_it_on_such_a_machine():
 
     assert ProgramFileService._velocity_extrusion(_payload(PRINTER)) is True
     assert ProgramFileService._velocity_extrusion(None) is False
+
+
+def test_the_extruder_knows_the_machine_is_on():
+    """machine-enabled gates velocity extrusion: unconnected it stayed FALSE
+    and every printing move extruded nothing (found live on a Benchy)."""
+    hal = compile_machine_hal(_payload(PRINTER)).splitlines()
+    assert any(l.startswith("net ") and "motion.motion-enabled" in l
+               for l in hal), "motion.motion-enabled is netted"
+    assert any(l.startswith("net ") and l.endswith("extruder-heater_extruder.machine-enabled")
+               or "extruder-heater_extruder.machine-enabled" in l.split("=>")[-1] for l in hal if l.startswith("net "))
+
+
+def test_every_velocity_extrusion_gate_input_is_connected():
+    """All inputs the extrusion gate reads come from somewhere (machine.hal or
+    webgui_connections.hal) - an unconnected one silently stops extrusion."""
+    payload = _payload(PRINTER)
+    text = compile_machine_hal(payload) + "\n" + render_webgui_connections(payload)
+    readers = {pin for l in text.splitlines() if l.startswith("net ") and "=>" in l for pin in l.split("=>")[1].split()}
+    for pin in ("machine-enabled", "program-running", "motion-type", "path-vel", "ve-ratio"):
+        assert f"extruder-heater_extruder.{pin}" in readers, pin
+
+
+def test_motion_enabled_is_linked_once_with_input_shapers():
+    from tests.test_jointshape import SHAPER, _payload as shaper_payload
+
+    hal = compile_machine_hal(shaper_payload(SHAPER)).splitlines()
+    writers = [l for l in hal if l.startswith("net ") and len(l.split()) > 2 and l.split()[2] == "motion.motion-enabled"]
+    assert len(writers) == 1

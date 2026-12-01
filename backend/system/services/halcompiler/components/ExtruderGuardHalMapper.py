@@ -85,6 +85,9 @@ class ExtruderGuardHalMapper:
         fragment.nets.append(f"net {tool_id}-vel-cmd joint.{joint_number}.vel-cmd => {comp}.vel-cmd")
         # homing sets the position in place: no guard meanwhile
         fragment.nets.append(f"net {tool_id}-homing joint.{joint_number}.homing => {comp}.homing")
+        # the machine is on: velocity extrusion's gate (it stayed FALSE
+        # unconnected, so printing moves extruded nothing)
+        fragment.nets.append(f"net machine-enabled motion.motion-enabled => {comp}.machine-enabled")
         # Pressure advance only while X / Y move, and never pushing the
         # stepgen past the joint's MAX_VELOCITY (a CAN node's step-rate limit).
         if xy_joints is not None:
