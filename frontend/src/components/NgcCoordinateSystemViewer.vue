@@ -7,7 +7,7 @@ import { useMachineStore } from '../stores/machine'
 import { useBaseThreadStore } from '../stores/baseThread'
 import { filesFacade } from '../facades/filesFacade'
 import { WORK_COORDINATE_SYSTEMS } from '../config/gcodes'
-import { parseGcodeToolpath } from '../parsers/gcodeParser'
+import { parseGcodeToolpath, workMoves } from '../parsers/gcodeParser'
 import type { ParsedSegment } from '../parsers/gcodeParser'
 import { MacroButton } from '../ui'
 import { macroButtons } from '../settings/definitions/machine'
@@ -787,7 +787,7 @@ const loadProgramToolpath = async (filename: string) => {
     try {
       const text = await filesFacade.readFile(basename)
       if (typeof text !== 'string') return clearToolpath()
-      const parsed = parseGcodeToolpath(text)
+      const parsed = workMoves(parseGcodeToolpath(text))
       parsedCache.set(basename, parsed)
     } catch (err) {
       return clearToolpath()

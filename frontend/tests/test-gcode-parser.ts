@@ -373,3 +373,84 @@ test("parses nc_files/1001.ngc (Fusion 360 face milling, lots of G2/G3)", () => 
     assert.ok(s.wcsIndex >= 1 && s.wcsIndex <= 9);
   }
 });
+// ---------------------------------------------------------------- //
+// Travel vs working moves (ParsedSegment.travel, workMoves)          //
+// ---------------------------------------------------------------- //
+
+import { workMoves } from "../src/parsers/gcodeParser";
+
+const lineTravel = (src: string) => {
+  const byLine = new Map<number, boolean>();
+  for (const s of parseGcodeToolpath(src)) byLine.set(s.sourceLine, !!s.travel);
+  return byLine;
+};
+
+test("velocity extrusion: moves with M67 E0 Q > 0 print, the rest travel", () => {
+  const src = [
+    "G92 A0",              // 1
+    "M68 E0 Q0",           // 2
+    "G1 Z0.2 F600",        // 3 travel
+    "G1 X10 Y10 F9000",    // 4 travel
+    "M67 E0 Q0.04",        // 5
+    "G1 X20 Y10 F3000",    // 6 print
+    "G2 X30 Y10 I5 J0",    // 7 print
+    "M67 E0 Q0",           // 8
+    "G1 A-0.8",            // 9 (extruder only, no segment)
+    "G1 X50 Y50",          // 10 travel
+    "M67 E0 Q-0.04",       // 11 a wipe
+    "G1 X55 Y50",          // 12 travel
+  ].join("\n");
+  const t = lineTravel(src);
+  assert.equal(t.get(3), true);
+  assert.equal(t.get(4), true);
+  assert.equal(t.get(6), false);
+  assert.equal(t.get(7), false);
+  assert.equal(t.get(10), true);
+  assert.equal(t.get(12), true);
+  assert.ok(!t.has(9));
+});
+
+test("A on the move: printing when A grows, travel otherwise", () => {
+  const src = "G92 A0\nG1 X10 Y0\nG1 X20 Y0 A0.4\nG1 A0\nG1 X30 Y0\nG1 A0.4\nG3 X40 Y0 R5 A0.9\n";
+  const t = lineTravel(src);
+  assert.deepEqual([t.get(2), t.get(3), t.get(5), t.get(7)], [true, false, true, false]);
+});
+
+test("a slicer's E (relative and absolute) marks printing moves", () => {
+  const rel = lineTravel("M83\nG1 X10 Y0\nG1 X20 Y0 E0.4\nG1 E-0.8\nG1 X30 Y0\n");
+  assert.deepEqual([rel.get(2), rel.get(3), rel.get(5)], [true, false, true]);
+  const abs = lineTravel("M82\nG92 E0\nG1 X10 Y0 E0.4\nG1 X20 Y0 E0.4\nG1 X30 Y0 E0.8\n");
+  assert.deepEqual([abs.get(3), abs.get(4), abs.get(5)], [false, true, false]);
+});
+
+test("a CNC program (no extrusion): only G0 is travel", () => {
+  const t = lineTravel("G0 X10 Y0\nG1 X20 Y0 F300\nG2 X30 Y0 R5\nG0 Z5\n");
+  assert.deepEqual([t.get(1), t.get(2), t.get(3), t.get(4)], [true, false, false, true]);
+  assert.equal(workMoves(parseGcodeToolpath("G0 X10\nG1 X20\n")).length, 1);
+});
+
+test("an excluded object's skip branch is not drawn and does not move A", () => {
+  const src = [
+    "G92 A0",
+    "o<exclude_1> if [#<_hal[webgui.exclude-object-0]> GT 0]",
+    "G92 A5",
+    "o<exclude_1> else",
+    "G1 X0 Y0",
+    "G1 X10 Y0 A1",
+    "o<exclude_1> endif",
+  ].join("\n");
+  const segs = parseGcodeToolpath(src);
+  assert.equal(segs.filter((s) => !s.travel).length, 1);
+  assert.equal(segs.find((s) => s.sourceLine === 6)?.travel, false);
+});
+
+test("small arcs stay round: chords stray at most 0.01 mm", () => {
+  const segs = parseGcodeToolpath("G1 X0 Y0\nG2 X2 Y0 I1 J0\n").filter((s) => s.sourceLine === 2);
+  const r = 1;
+  for (const s of segs) {
+    const mx = (s.from[0] + s.to[0]) / 2, my = (s.from[1] + s.to[1]) / 2;
+    const sag = r - Math.hypot(mx - 1, my);
+    assert.ok(sag <= 0.0101, `sagitta ${sag}`);
+  }
+  assert.ok(segs.every((s) => s.to[1] >= -1e-9), "G2 from left to right with the centre between: over the top");
+});

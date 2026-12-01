@@ -30,7 +30,7 @@ import BaseCard from "../ui/BaseCard.vue";
 import { useFileThumbnails } from '../composables/useFileThumbnails'
 import { useMachineOnline } from '../composables/useMachineOnline'
 import ToolpathViewer from './ToolpathViewer.vue'
-import { parseGcodeToolpath } from '../parsers/gcodeParser'
+import { parseGcodeToolpath, workMoves } from '../parsers/gcodeParser'
 import type { ParsedSegment } from '../parsers/gcodeParser'
 import { ensureEmbeddedThumbnail } from '../helpers/gcodeThumbnail'
 
@@ -129,7 +129,7 @@ async function openPreview(file: FileEntry) {
   void ensure(file.path)
   try {
     const text = await readFileContent(file.path)
-    previewSegments.value = parseGcodeToolpath(text)
+    previewSegments.value = workMoves(parseGcodeToolpath(text))
   } catch (error) {
     previewError.value = `Failed to parse ${file.path}: ${describeError(error)}`
   } finally {
@@ -201,7 +201,7 @@ async function readFileContent(filename: string) {
 // filename "blob". The ``File``'s ``name`` keeps the original name.
 async function withThumbnail(file: File): Promise<File> {
   const rawText = await file.text()
-  const segments = parseGcodeToolpath(rawText)
+  const segments = workMoves(parseGcodeToolpath(rawText))
   const finalText = ensureEmbeddedThumbnail(rawText, segments)
   return new File([finalText], file.name, { type: 'text/plain' })
 }

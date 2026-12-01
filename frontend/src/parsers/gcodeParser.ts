@@ -67,7 +67,18 @@ export interface ParsedSegment {
   wcsIndex: number
   g92:    [number, number, number]
   sourceLine: number
+  /**
+   * Not a working move: a travel. In a 3D print (the file extrudes:
+   * an ``A`` that grows on an X / Y / Z move, or velocity extrusion's
+   * ``M67 E0 Q`` > 0) every move that does not extrude; otherwise
+   * (a CNC program) every ``G0``. Previews hide these.
+   */
+  travel?: boolean
 }
+
+/** The working moves only (see {@link ParsedSegment.travel}). */
+export const workMoves = (segments: ParsedSegment[]): ParsedSegment[] =>
+  segments.filter((s) => !s.travel)
 
 export interface GcodeParserOptions {
   /**
@@ -76,6 +87,11 @@ export interface GcodeParserOptions {
    * Default 1.0 (assumed mm — same unit space as the file).
    */
   arcChordTolerance?: number
+  /**
+   * Most an arc's chord may stray from the true arc (mm). Default
+   * 0.01: small arcs (a slicer's arc-fitted wall) stay round.
+   */
+  arcSagittaTolerance?: number
   /** Hard cap on segments emitted per arc. Default 256. */
   arcMaxSegments?: number
   /** Plane active before any explicit G17 / G18 / G19. Default G17. */
@@ -86,6 +102,11 @@ export interface GcodeParserOptions {
 
 const DEFAULT_ARC_CHORD_TOLERANCE = 1.0
 const DEFAULT_ARC_MAX_SEGMENTS = 256
+const DEFAULT_ARC_SAGITTA_TOLERANCE = 0.01
+/** The analog output velocity extrusion writes its ratio to (``M67 E0 Q``). */
+const VE_AOUT = 0
+const EXCLUDE_IF = /^\s*o<exclude_\d+>\s+if\b/i
+const EXCLUDE_ELSE = /^\s*o<exclude_\d+>\s+else\b/i
 
 type Plane = 'G17' | 'G18' | 'G19'
 type ArcCenterMode = 'G90.1' | 'G91.1'
@@ -211,6 +232,7 @@ const interpolateArc = (
   helical: boolean,
   chordTol: number,
   maxSegs: number,
+  sagittaTol: number = DEFAULT_ARC_SAGITTA_TOLERANCE,
 ): ArcChord[] => {
   const { a, b } = PLANE_AXES[plane]
   const oop = outOfPlaneAxis(plane)
@@ -240,7 +262,10 @@ const interpolateArc = (
 
   const arcLen = Math.abs(sweep) * radius
   const segsByLen = Math.ceil(arcLen / Math.max(chordTol, 1e-6))
-  const count = Math.max(1, Math.min(maxSegs, segsByLen))
+  // Chords whose middle strays at most ``sagittaTol`` from the arc.
+  const step = radius > sagittaTol ? 2 * Math.acos(1 - sagittaTol / radius) : Math.PI / 2
+  const segsByShape = Math.ceil(Math.abs(sweep) / step)
+  const count = Math.max(1, Math.min(maxSegs, Math.max(segsByLen, segsByShape)))
 
   const out: ArcChord[] = []
   let prev = start
@@ -294,13 +319,37 @@ export const parseGcodeToolpath = (
   let curZ = 0
   let hasPosition = false
 
+  // Extrusion, to tell printing moves from travels (ParsedSegment.travel).
+  let inSkipBranch = false
+  let aPos = 0
+  let ePos = 0               // a slicer file's own E (before conversion)
+  let eRelative = false      // M83 / M82
+  let veRatio = 0
+  let extrudes = false
+  const rapid: boolean[] = []      // per segment: a G0
+  const printing: boolean[] = []   // per segment: it extrudes
+  const push = (seg: ParsedSegment, isRapid: boolean, isPrinting: boolean): void => {
+    segments.push(seg)
+    rapid.push(isRapid)
+    printing.push(isPrinting)
+  }
+
   const chordTol = options.arcChordTolerance ?? DEFAULT_ARC_CHORD_TOLERANCE
+  const sagittaTol = options.arcSagittaTolerance ?? DEFAULT_ARC_SAGITTA_TOLERANCE
   const maxSegs = options.arcMaxSegments ?? DEFAULT_ARC_MAX_SEGMENTS
 
   const lines = text.split(/\r?\n/)
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i]
     if (raw === undefined) continue
+
+    // An excludable object (the converter's ``o<exclude_N> if`` block):
+    // the ``if`` branch runs only when the object is skipped (its
+    // ``G92 A`` jumps the extruder past it); the preview draws the
+    // printed branch.
+    if (EXCLUDE_IF.test(raw)) { inSkipBranch = true; continue }
+    if (EXCLUDE_ELSE.test(raw)) { inSkipBranch = false; continue }
+    if (inSkipBranch) continue
 
     const cleaned = stripComments(raw)
     if (!cleaned) continue
@@ -322,6 +371,10 @@ export const parseGcodeToolpath = (
     let kVal: number | null = null
     let hasR = false
     let rValue = 0
+    let newA: number | null = null
+    let mWord: number | null = null
+    let eWord: number | null = null
+    let qWord: number | null = null
     pendingG92 = null
 
     for (const { letter, value } of parsedTokens) {
@@ -361,6 +414,10 @@ export const parseGcodeToolpath = (
         case 'Z':
           newZ = absolute || !hasPosition ? value : curZ + value
           break
+        case 'A': newA = value; break
+        case 'M': mWord = value; break
+        case 'E': eWord = value; break
+        case 'Q': qWord = value; break
         case 'I': iVal = value; break
         case 'J': jVal = value; break
         case 'K': kVal = value; break
@@ -377,6 +434,16 @@ export const parseGcodeToolpath = (
     // contribution becomes 0 until G92.3 resumes it), ``G92.3``
     // restores the snapshot taken at suspend time. G92 lines never
     // produce a motion segment regardless of axis words.
+    // Velocity extrusion: ``M67 / M68 E0 Q<ratio>`` sets the extrusion
+    // per mm for the moves that follow.
+    if ((mWord === 67 || mWord === 68) && eWord === VE_AOUT && qWord !== null) {
+      veRatio = qWord
+      if (qWord > 0) extrudes = true
+    }
+    if (pendingG92 === 'set' && newA !== null) aPos = newA
+    if (pendingG92 === 'set' && eWord !== null && mWord === null) ePos = eWord
+    if (mWord === 83) eRelative = true
+    else if (mWord === 82) eRelative = false
     if (pendingG92) {
       if (pendingG92 === 'set') {
         for (const { letter, value } of parsedTokens) {
@@ -417,6 +484,21 @@ export const parseGcodeToolpath = (
       effectiveMotion = motion ?? 1
     }
 
+    // The extruder (A) on this line: printing when it grows with a move.
+    let aDelta = 0
+    if (newA !== null && !pendingG92) {
+      const target = absolute ? newA : aPos + newA
+      aDelta = target - aPos
+      aPos = target
+    }
+    // A slicer's E on a move (an unconverted .gcode, e.g. the upload's
+    // thumbnail): the same as A.
+    if (eWord !== null && mWord === null && !pendingG92) {
+      const target = eRelative || !absolute ? ePos + eWord : eWord
+      aDelta = Math.max(aDelta, target - ePos)
+      ePos = target
+    }
+
     if (newX === null && newY === null && newZ === null) {
       // No axis words: G2/G3 with I/J/K (or R) but no X/Y/Z draws
       // a full circle back to the current position. Anything else
@@ -447,6 +529,10 @@ export const parseGcodeToolpath = (
       ? [0, 0, 0]
       : [g92[0], g92[1], g92[2]]
 
+    const isRapid = effectiveMotion === null
+    const isPrinting = aDelta > 1e-9 || (!isRapid && veRatio > 0)
+    if (aDelta > 1e-9) extrudes = true
+
     if (effectiveMotion === 2 || effectiveMotion === 3) {
       const cw = effectiveMotion === 2
       const start: Vec3 = vec3(prevX, prevY, prevZ)
@@ -473,13 +559,13 @@ export const parseGcodeToolpath = (
         const chordLen = Math.hypot(dx, dy)
         if (chordLen < 1e-9 || Math.abs(rValue) * 2 < chordLen - 1e-9) {
           // Degenerate chord or R too small to span it.
-          segments.push({
+          push({
             from: [prevX, prevY, prevZ],
             to: [curX, curY, curZ],
             wcsIndex: activeWcs,
             g92: effectiveG92,
             sourceLine: i + 1,
-          })
+          }, isRapid, isPrinting)
           continue
         }
         const halfChord = chordLen / 2
@@ -523,13 +609,13 @@ export const parseGcodeToolpath = (
           chosenB = Math.abs(n1) <= Math.abs(n2) ? c1B : c2B
         } else {
           // Neither matches — fall back to a straight segment.
-          segments.push({
+          push({
             from: [prevX, prevY, prevZ],
             to: [curX, curY, curZ],
             wcsIndex: activeWcs,
             g92: effectiveG92,
             sourceLine: i + 1,
-          })
+          }, isRapid, isPrinting)
           continue
         }
 
@@ -558,28 +644,32 @@ export const parseGcodeToolpath = (
       }
 
       const arcSegs = interpolateArc(
-        start, end, center, cw, plane, helical, chordTol, maxSegs,
+        start, end, center, cw, plane, helical, chordTol, maxSegs, sagittaTol,
       )
       for (const seg of arcSegs) {
-        segments.push({
+        push({
           from: [seg.from.x, seg.from.y, seg.from.z],
           to:   [seg.to.x,   seg.to.y,   seg.to.z],
           wcsIndex: activeWcs,
           g92: effectiveG92,
           sourceLine: i + 1,
-        })
+        }, isRapid, isPrinting)
       }
     } else {
-      segments.push({
+      push({
         from: [prevX, prevY, prevZ],
         to:   [curX,  curY,  curZ],
         wcsIndex: activeWcs,
         g92: effectiveG92,
         sourceLine: i + 1,
-      })
+      }, isRapid, isPrinting)
     }
   }
 
+  // A print: what does not extrude is travel. A CNC program: the G0s.
+  for (let k = 0; k < segments.length; k++) {
+    segments[k].travel = extrudes ? !printing[k] : rapid[k]
+  }
   return segments
 }
 
