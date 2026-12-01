@@ -167,6 +167,14 @@ MACHINE_ROUTES: Mapping[tuple[str, str], Permission] = {
     ("POST", "/api/v1/ace/dryer"): P.HEATERS,
     ("DELETE", "/api/v1/ace/dryer"): P.HEATERS,
     ("PUT", "/api/v1/ace/current"): P.MACHINE_TUNE,
+    # The print statistics and the timelapses (the Files page)
+    ("GET", "/api/v1/jobs"): P.MACHINE_READ,
+    ("DELETE", "/api/v1/jobs/{job_id}"): P.FILES_WRITE,
+    ("DELETE", "/api/v1/jobs"): P.FILES_WRITE,
+    ("GET", "/api/v1/timelapse"): P.CAMERA_VIEW,
+    ("GET", "/api/v1/timelapse/{timelapse_id}/frames/{index}"): P.CAMERA_VIEW,
+    ("GET", "/api/v1/timelapse/{timelapse_id}/video"): P.CAMERA_VIEW,
+    ("DELETE", "/api/v1/timelapse/{timelapse_id}"): P.FILES_WRITE,
     ("POST", "/api/v1/modules/program/parse"): P.CONFIG_WRITE,
     ("POST", "/api/v1/modules/mcu/reset"): P.CONFIG_WRITE,
 }

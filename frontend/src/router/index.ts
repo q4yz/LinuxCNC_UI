@@ -17,9 +17,9 @@ const CalibrationView = () => import('../views/CalibrationView.vue')
 
 const BUILTIN_ROUTES = [
   {path: '/', name: 'dashboard', component: DashboardView, meta: { label: 'Dashboard' },},
-  {path: '/programs', name: 'programs', component: FilesView, meta: { label: 'G-Code Files' },},
-  {path: '/jogging', name: 'jogging', component: JoggingView, meta: { label: 'G-Code Files' },},
-  {path: '/running', name: 'running', component: RunningView, meta: { label: 'G-Code Files' },},
+  {path: '/programs', name: 'programs', component: FilesView, meta: { label: 'Files' },},
+  {path: '/jogging', name: 'jogging', component: JoggingView, meta: { label: 'Jogging' },},
+  {path: '/running', name: 'running', component: RunningView, meta: { label: 'Running' },},
   // probing is a Dashboard panel now (settings: Settings -> Probing)
   {path: '/probing', redirect: { name: 'dashboard' }},
   {path: '/calibration', name: 'calibration', component: CalibrationView, meta: { label: 'Calibration' },},

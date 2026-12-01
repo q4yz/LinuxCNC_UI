@@ -69,6 +69,8 @@ from routers import (
     print_tuning as print_tuning_router,
     ace as ace_router,
     calibration as calibration_router,
+    jobs as jobs_router,
+    timelapse as timelapse_router,
     mcu as mcu_router,
     program as program_router,
     state as state_router,
@@ -190,6 +192,13 @@ async def lifespan(app: FastAPI):
     except Exception as exc:  # noqa: BLE001 - the machine must come up without its filament unit
         logger.error("ACE start failed: %s", exc)
 
+    # The print statistics (a row per job) and the timelapse recorder.
+    from services.camera.TimelapseService import get_timelapse_service
+    from services.program.JobHistory import get_job_history
+
+    get_job_history()
+    get_timelapse_service().start()
+
     # Probe OpenAPI schema generation now that every router is
     # mounted. A regression that triggers a silent partial
     # generation should surface a loud traceback here rather than
@@ -221,6 +230,12 @@ async def lifespan(app: FastAPI):
         get_shaper_service().stop_alignment()
     except Exception as exc:  # noqa: BLE001 - defensive
         logger.warning("bed mesh loader stop failed: %s", exc)
+    try:
+        from services.camera.TimelapseService import get_timelapse_service
+
+        await asyncio.wait_for(get_timelapse_service().stop(), timeout=2.0)
+    except Exception as exc:  # noqa: BLE001 - defensive
+        logger.warning("timelapse stop failed: %s", exc)
     try:
         await asyncio.wait_for(get_ace_service().stop(), timeout=3.0)
     except Exception as exc:  # noqa: BLE001 - defensive
@@ -331,6 +346,9 @@ app.include_router(print_tuning_router.router)
 # The ACE Pro filament unit ([ace]).
 app.include_router(ace_router.router)
 app.include_router(calibration_router.router)
+# The print statistics and the timelapses (the Files page).
+app.include_router(jobs_router.router)
+app.include_router(timelapse_router.router)
 
 
 @app.get("/", openapi_extra={"x-mcp": False})  # duplicate of the health check

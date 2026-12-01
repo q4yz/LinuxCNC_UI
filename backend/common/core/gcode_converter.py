@@ -114,6 +114,9 @@ CUT_AT = MAX_LINE - 3
 OBJECTS_MARKER = "; LINUXCNC_UI_OBJECTS:"
 #: The header line with the area the print extrudes in (adaptive bed mesh).
 BOUNDS_MARKER = "; LINUXCNC_UI_BOUNDS:"
+#: The print's filament (mm, the extruding moves' sum): ``; LINUXCNC_UI_FILAMENT_MM: 1234.5``
+#: (the print statistics).
+FILAMENT_MARKER = "; LINUXCNC_UI_FILAMENT_MM:"
 
 #: Objects that can be excluded (``webgui.exclude-object-0`` ... ``-31``).
 MAX_OBJECTS = 32
@@ -171,6 +174,7 @@ class _State:
     motion: int = 1    # the modal G0 / G1 / G2 / G3
     a_used: bool = False  # an A word was written
     bounds: list[float] | None = None  # xmin, ymin, xmax, ymax of the extruding moves
+    filament: float = 0.0  # mm of filament the printing moves extrude
 
 
 def _split_comment(line: str) -> tuple[str, str]:
@@ -279,6 +283,9 @@ def convert(
     if state.ve:
         out.insert(0, f"M68 E{VE_AOUT} Q0  ; [velocity extrusion: the ratio starts at 0]")
         out.insert(0, VE_MARKER)
+    # after the objects and bounds lines (read from the first few lines)
+    if state.filament > 0:
+        out.insert(0, f"{FILAMENT_MARKER} {state.filament:.1f}")
     if state.objects:
         out.insert(0, f"{OBJECTS_MARKER} {json.dumps(state.objects)}")
     if state.bounds is not None:
@@ -373,6 +380,18 @@ def _object_marker(raw: str, code: str | None = None) -> tuple[str | None, str |
     if _LAYER_BOUNDARY.match(raw):
         return "boundary", None
     return None, None
+
+
+def read_filament(head: str) -> float | None:
+    """The print's filament in mm from the converted file's head
+    (:data:`FILAMENT_MARKER`), ``None`` without one."""
+    for line in head.splitlines():
+        if line.startswith(FILAMENT_MARKER):
+            try:
+                return float(line[len(FILAMENT_MARKER):].strip())
+            except ValueError:
+                return None
+    return None
 
 
 def read_bounds(head: str) -> tuple[float, float, float, float] | None:
@@ -804,6 +823,8 @@ def _extrude(code: str, words: list[tuple[str, str]], state: _State, comment: st
         prefix = _ve_zero(state)  # extruder-only: A, the ratio 0 first
     state.a_total += delta
     state.a_used = True
+    if delta > 0 and any(letter in "XYZ" for letter, _ in words):
+        state.filament += delta
     if delta > 0 and any(letter in "XY" for letter, _ in words):
         state.printing = True
         # the area of the print: the move's start and end (absolute moves)
@@ -828,6 +849,8 @@ def _ve_extrude(code: str, words: list[tuple[str, str]], state: _State, comment:
     if length is None or length <= 1e-9:
         return None
     values = dict(words)
+    if delta > 0:
+        state.filament += delta
     if delta > 0 and letters & {"X", "Y"}:
         state.printing = True
         if not state.xyz_relative and state.x is not None and state.y is not None:

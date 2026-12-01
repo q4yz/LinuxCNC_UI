@@ -224,3 +224,4 @@ img/
 
 # Sphinx build output
 docs/_build/
+/backend/data/timelapse/

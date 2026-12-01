@@ -5,13 +5,16 @@ from models.machineconfig.HardwareJsonModels import FirmwareRetraction
 
 import pytest
 
-from core.gcode_converter import A_CLEAR_LINE, A_ZERO_LINE, convert, needs_conversion, ngc_name, read_prestart
+from core.gcode_converter import (
+    A_CLEAR_LINE, A_ZERO_LINE, FILAMENT_MARKER, convert, needs_conversion, ngc_name, read_filament, read_prestart,
+)
 
 
 def _body(text):
     """The converted lines without the two A lines every extruding print
-    starts with (tested on their own)."""
-    return [l for l in text.splitlines() if l not in (A_CLEAR_LINE, A_ZERO_LINE)]
+    starts with and the filament line (tested on their own)."""
+    return [l for l in text.splitlines() if l not in (A_CLEAR_LINE, A_ZERO_LINE)
+            and not l.startswith(FILAMENT_MARKER)]
 
 
 def lines(text, macros=()):
@@ -266,9 +269,10 @@ def test_objects_are_wrapped_for_exclusion():
 def test_object_without_moves_is_not_wrapped_and_plain_files_unchanged():
     assert "o<exclude" not in convert("; OBJECT_ID: 5\nM106 S10\nM2\n").text
     plain = convert("G1 X1 E1\nM2\n").text.splitlines()
-    assert plain[:3] == [
+    assert plain[:4] == [
         "G92.1  ; [added: clears an earlier print's A offset]",
         "G92 A0  ; [added: the extruder starts this print at A0 (A is written absolute)]",
+        f"{FILAMENT_MARKER} 1.0",
         "G1 X1 A1",
     ]  # no header; A starts at 0
     assert convert("G1 X1\nM2\n").text.splitlines()[0] == "G1 X1"  # no A: nothing added
@@ -320,3 +324,12 @@ def test_a_second_print_starts_at_a0_after_the_header():
     assert lines[0].startswith("; LINUXCNC_UI_PRESTART:")
     assert lines[1].startswith("G92.1") and lines[2].startswith("G92 A0")
     assert "G1 X1 A15 F1500" in lines and "G1 X2 A30" in lines
+
+
+def test_the_filament_of_the_printing_moves_is_in_the_head():
+    """The print statistics read it (``read_filament``): the printing moves'
+    extrusion, retractions and their unretractions not counted."""
+    src = "G90\nM83\nG1 X0 Y0\nG1 X10 Y0 E0.4\nG1 E-0.8\nG1 E0.8\nG1 X20 Y0 E0.5\n"
+    for ve in (False, True):
+        assert read_filament(convert(src, velocity_extrusion=ve).text) == pytest.approx(0.9)
+    assert read_filament(convert("G1 X1\nM2\n").text) is None  # no extrusion: no line

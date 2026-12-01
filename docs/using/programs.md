@@ -1,7 +1,13 @@
 # Programs and slicers
 
-The **G-Code Files** page lists `nc_files/`: upload, preview (slicer thumbnail, toolpath),
-load, rename, move (drag an entry onto a folder), delete.
+The **Files** page has three tabs, switched at its top:
+
+- **G-code / NGC** lists `nc_files/`: upload, preview (slicer thumbnail, toolpath), load, rename,
+  move (drag an entry onto a folder), delete. The toolpath preview draws the **working moves
+  only**: in a print every move that extrudes, in a CNC program every move but `G0`. Arcs
+  (`G2` / `G3`) are drawn round to within 0.01 mm.
+- **Timelapse**, below.
+- **Statistics**, below.
 
 ## Sending from a slicer
 
@@ -99,3 +105,37 @@ A file converted this way starts with `; LINUXCNC_UI_VELOCITY_EXTRUSION`. It nee
 HAL components and a regenerated machine: on a machine without them **Start refuses** it
 (otherwise it would not extrude at all). **Re-upload** files converted before the update to get
 the smooth motion.
+
+
+## Timelapse
+
+With **Record every print** on (Files → Timelapse; the machine-wide setting `timelapse.enabled`),
+every print is recorded with the default camera (Settings → Camera):
+
+- **one frame per layer**: when the machine reaches the slicer's layer change (`;LAYER_CHANGE`,
+  `; CHANGE_LAYER`, `;LAYER:<n>`, kept in the converted file); a file without them gets a frame
+  every 10 s. A last frame shows the finished part;
+- when the print ends, **ffmpeg** (`sudo apt install ffmpeg`) renders an MP4 at 30 frames/s,
+  which plays on the page and can be downloaded. Without ffmpeg the page plays the frames
+  themselves.
+
+The recordings live in `backend/data/timelapse/<date>-<file>/`. A print without a camera
+records nothing.
+
+## Statistics
+
+Files → Statistics counts every print started from the UI (Start, or a slicer's *upload and
+print*) once it ends:
+
+| Result | When |
+|--------|------|
+| Completed | the program ran to its end |
+| Cancelled | Stop |
+| Aborted | E-stop, or the machine switched off before the end |
+| Failed | it stopped before the end otherwise (an error) |
+
+The totals show the prints, the success rate, the print time, the filament and the longest
+print. The filament is the converted file's own figure (the extruding moves' sum, written by
+the converter as `; LINUXCNC_UI_FILAMENT_MM:`), counted in proportion for a print that did not
+complete. Files converted before this was added show no filament. The history is stored in
+`backend/data/job_history.db`; the page removes a single row (the bin) or clears the history.

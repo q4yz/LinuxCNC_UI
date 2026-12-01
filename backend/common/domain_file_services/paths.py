@@ -36,6 +36,13 @@ UI_SETTINGS_FILE = _BACKEND_ROOT / "data" / "settings.json"
 #: that knows when the update is really finished.
 UPDATE_STATUS_FILE = _BACKEND_ROOT / "data" / "update_status.json"
 
+#: The print statistics: one row per job (``services.program.JobHistory``).
+JOB_HISTORY_DB = _BACKEND_ROOT / "data" / "job_history.db"
+
+#: Timelapses: one folder per print, its frames and the video
+#: (``services.camera.TimelapseService``).
+TIMELAPSE_DIR = _BACKEND_ROOT / "data" / "timelapse"
+
 #: The system update script and the log it appends to.
 UPDATE_SCRIPT = _PROJECT_ROOT / "scripts" / "update.sh"
 UPDATE_LOG_FILE = _PROJECT_ROOT / "update.log"

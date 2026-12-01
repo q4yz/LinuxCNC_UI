@@ -57,8 +57,14 @@ For now every web user is **admin** (there are no logins yet).
 | GET | `/api/v1/modules/camera/stream` | `camera.view` | yes |
 | GET | `/api/v1/modules/camera/stream/diagnostic` | `camera.view` | yes |
 | GET | `/api/v1/modules/camera/usb` | `camera.view` | yes |
+| GET | `/api/v1/timelapse` | `camera.view` | yes |
+| GET | `/api/v1/timelapse/{timelapse_id}/frames/{index}` | `camera.view` | yes |
+| GET | `/api/v1/timelapse/{timelapse_id}/video` | `camera.view` | yes |
 | POST | `/api/v1/modules/mcu/reset` | `config.write` | - |
 | POST | `/api/v1/modules/program/parse` | `config.write` | - |
+| DELETE | `/api/v1/jobs` | `files.write` | confirm |
+| DELETE | `/api/v1/jobs/{job_id}` | `files.write` | confirm |
+| DELETE | `/api/v1/timelapse/{timelapse_id}` | `files.write` | confirm |
 | GET | `/api/v1/hal/layout` | `hal.read` | yes |
 | GET | `/api/v1/hal/pins` | `hal.read` | yes |
 | POST | `/api/v1/hal/pins/values` | `hal.read` | yes |
@@ -85,6 +91,7 @@ For now every web user is **admin** (there are no logins yet).
 | GET | `/api/v1/bedmesh/enable` | `machine.read` | yes |
 | GET | `/api/v1/calibration` | `machine.read` | yes |
 | GET | `/api/v1/health` | `machine.read` | yes |
+| GET | `/api/v1/jobs` | `machine.read` | yes |
 | GET | `/api/v1/leds` | `machine.read` | yes |
 | GET | `/api/v1/modules/io` | `machine.read` | yes |
 | GET | `/api/v1/modules/machine_state/state` | `machine.read` | yes |

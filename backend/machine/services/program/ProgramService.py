@@ -121,7 +121,7 @@ class ProgramService(HalPinService):
         job = get_job_tracker()
         # one job from here until the program has ended: the UI shows
         # Running and this file, its homing / levelling included
-        job.start(loaded_file(stat))
+        job.start(loaded_file(stat), str(getattr(stat, "file", "") or "") or None)
         try:
             steps = prestart_steps(str(getattr(stat, "file", "") or "")) if stat is not None and line_number == 0 else []
             if steps:

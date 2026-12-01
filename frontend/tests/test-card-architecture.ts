@@ -53,7 +53,7 @@ test("the cards that used to be hand-built are BaseCards with a title", () => {
   for (const [file, title] of [
     ["components/machineconfig/MachinesExplorer.vue", 'title="Machines"'],
     ["components/machineconfig/ProfilesExplorer.vue", 'title="Profiles"'],
-    ["components/FileManager.vue", 'title="G-Code Files"'],
+    ["components/FileManager.vue", 'title="G-code / NGC"'],
     ["components/DebugPanel.vue", 'title="Raw Machine State (3s Snapshot)"'],
     ["components/debug/HalPinStatePanel.vue", 'title="HAL pins"'],
   ]) {

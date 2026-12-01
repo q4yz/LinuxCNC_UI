@@ -320,7 +320,7 @@ onBeforeUnmount(() => {
             class="text-blue-400 underline hover:text-blue-300"
             @click="router.push({ name: 'programs' })"
         >
-          G-Code Files
+          Files
         </button>
         or open
         <button
