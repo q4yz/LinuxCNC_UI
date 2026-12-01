@@ -82,6 +82,7 @@ from __future__ import annotations
 
 import math
 
+from core.path_merge import MERGE_TOLERANCE_MM, MergeResult, merge_short_moves
 from core.velocity_extrusion import VE_AOUT, VE_MARKER
 from models.machineconfig.HardwareJsonModels import FirmwareRetraction
 
@@ -192,7 +193,7 @@ def _words(code: str) -> list[tuple[str, str]]:
 def convert(
     text: str, macro_names: Iterable[str] = (), led_names: Sequence[str] = (), part_fans: int | None = None,
     retraction: FirmwareRetraction | None = None, tool_slots: int | None = None,
-    velocity_extrusion: bool = False,
+    velocity_extrusion: bool = False, merge_moves: bool = True,
 ) -> ConversionResult:
     """Convert a whole file (see the module docstring). ``led_names``:
     the machine's ``[neopixel]`` names, in declaration order;
@@ -201,7 +202,9 @@ def convert(
     machine's ``[firmware_retraction]``; ``tool_slots``: a filament unit's
     slots (``T<n>`` -> ``M640 P<n>``), ``None`` without one;
     ``velocity_extrusion``: printing moves as X / Y / Z only, the extrusion
-    per mm of path as ``M67 E0 Q`` (``core.velocity_extrusion``)."""
+    per mm of path as ``M67 E0 Q`` (``core.velocity_extrusion``);
+    ``merge_moves``: runs of short printing moves merged into longer lines
+    (``core.path_merge``)."""
     macros = {name.lower() for name in macro_names}
     state = _State(leds=[name.lower() for name in led_names], part_fans=part_fans, retraction=retraction,
                    tool_slots=tool_slots, ve=velocity_extrusion)
@@ -234,8 +237,14 @@ def convert(
             f"{name} endif",
         ]
 
-    for number, raw in enumerate(text.splitlines(), start=1):
-        raw = raw.rstrip("\r")
+    source = [raw.rstrip("\r") for raw in text.splitlines()]
+    merge = merge_short_moves(source) if merge_moves else MergeResult(replace={}, drop=set())
+    if merge.merged:
+        notes.append(f"{merge.merged} short printing moves merged into longer lines (within {MERGE_TOLERANCE_MM:g} mm)")
+    for number, raw in enumerate(source, start=1):
+        if number - 1 in merge.drop:
+            continue
+        raw = merge.replace.get(number - 1, raw)
         # split and parsed once per line; the helpers below share it
         code, comment = _split_comment(raw)
         marker, object_name = _object_marker(raw, code)

@@ -11,7 +11,8 @@ from core.velocity_extrusion import VE_MARKER
 
 
 def _lines(src: str) -> list[str]:
-    return [l.split(";")[0].strip() for l in convert(src, velocity_extrusion=True).text.splitlines()
+    # merge_moves off: these check each move's own ratio (tests/test_path_merge.py)
+    return [l.split(";")[0].strip() for l in convert(src, velocity_extrusion=True, merge_moves=False).text.splitlines()
             if l.split(";")[0].strip()]
 
 

@@ -1,0 +1,111 @@
+"""Runs of short printing moves merged into longer lines (core.path_merge):
+LinuxCNC 2.9 nearly stops between very short lines."""
+from __future__ import annotations
+
+import math
+
+import pytest
+from core.gcode_converter import convert
+from core.path_merge import MERGE_TOLERANCE_MM, merge_short_moves
+
+
+def _arc(radius: float, step_deg: float, count: int, e_per_mm: float, relative: bool = True) -> list[str]:
+    """A curved wall: ``count`` short lines on a circle, like a slicer writes it."""
+    lines = ["G90", "M83" if relative else "M82", f"G0 X{radius:.3f} Y0", "G92 E0"]
+    e = 0.0
+    x0, y0 = radius, 0.0
+    for i in range(1, count + 1):
+        a = math.radians(step_deg * i)
+        x, y = radius * math.cos(a), radius * math.sin(a)
+        de = round(math.hypot(x - x0, y - y0) * e_per_mm, 5)
+        e += de
+        lines.append(f"G1 X{x:.3f} Y{y:.3f} E{de if relative else round(e, 5):.5f}")
+        x0, y0 = x, y
+    return lines
+
+
+def _apply(lines: list[str]) -> list[str]:
+    merge = merge_short_moves(lines)
+    return [merge.replace.get(i, line) for i, line in enumerate(lines) if i not in merge.drop]
+
+
+def _e_total(lines: list[str]) -> float:
+    return sum(float(w[1:]) for line in lines for w in line.split() if line.startswith("G1") and w.startswith("E"))
+
+
+def test_a_curved_wall_of_short_lines_becomes_fewer_longer_lines() -> None:
+    src = _arc(radius=20.0, step_deg=0.6, count=60, e_per_mm=0.04)  # ~0.21 mm lines
+    out = _apply(src)
+    moves = [l for l in out if l.startswith("G1")]
+    assert len(moves) < 60 / 3
+    assert _e_total(moves) == pytest.approx(_e_total(src), abs=1e-4)  # no filament lost
+    end = lambda line: [float(w[1:]) for w in line.split()[1:3]]
+    assert end(moves[-1]) == end(src[-1])  # same end point
+
+
+def test_every_slicer_point_stays_within_the_tolerance() -> None:
+    src = _arc(radius=5.0, step_deg=2.0, count=40, e_per_mm=0.04)
+    out = _apply(src)
+    pts = [(float(l.split()[1][1:]), float(l.split()[2][1:])) for l in out if l.startswith("G1")]
+    chords = list(zip([(5.0, 0.0)] + pts[:-1], pts))
+    for line in src[4:]:
+        p = (float(line.split()[1][1:]), float(line.split()[2][1:]))
+        best = min(_dist(p, a, b) for a, b in chords)
+        assert best <= MERGE_TOLERANCE_MM + 1e-9
+
+
+def _dist(p, a, b) -> float:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+
+
+def test_absolute_e_keeps_the_last_e() -> None:
+    src = _arc(radius=20.0, step_deg=0.6, count=30, e_per_mm=0.04, relative=False)
+    out = _apply(src)
+    assert out[-1].endswith(src[-1].split()[-1])
+    assert len([l for l in out if l.startswith("G1")]) < 10
+
+
+@pytest.mark.parametrize("breaker", [
+    ";TYPE:Outer wall", "G1 Z0.4", "G0 X2 Y0", "G1 E-0.8", "M106 S255", "G1 F1200",
+])
+def test_a_run_ends_at_anything_but_a_plain_printing_move(breaker: str) -> None:
+    src = ["G90", "M83", "G0 X0 Y0", "G1 X1 Y0 E0.04", "G1 X2 Y0 E0.04", breaker,
+           "G1 X3 Y0 E0.04", "G1 X4 Y0 E0.04"]
+    out = _apply(src)
+    assert breaker in out
+    before, after = out[: out.index(breaker)], out[out.index(breaker) + 1:]
+    assert [l for l in before if l.startswith("G1 X")] == ["G1 X2 Y0 E0.08"]
+    assert [l for l in after if l.startswith("G1 X")][-1] == "G1 X4 Y0 E0.08"
+
+
+def test_a_corner_a_new_width_or_a_turn_back_is_not_merged() -> None:
+    corner = ["G90", "M83", "G0 X0 Y0", "G1 X1 Y0 E0.04", "G1 X1 Y1 E0.04"]
+    assert _apply(corner) == corner
+    width = ["G90", "M83", "G0 X0 Y0", "G1 X1 Y0 E0.04", "G1 X2 Y0 E0.06"]
+    assert _apply(width) == width
+    back = ["G90", "M83", "G0 X0 Y0", "G1 X2 Y0 E0.08", "G1 X1 Y0 E0.04"]
+    assert _apply(back) == back
+
+
+def test_a_feed_on_the_first_move_is_kept() -> None:
+    src = ["G90", "M83", "G0 X0 Y0", "G1 X1 Y0 E0.04 F1800", "G1 X2 Y0 E0.04", "G1 X3 Y0 E0.04"]
+    assert _apply(src)[-1] == "G1 X3 Y0 E0.12 F1800"
+
+
+def test_relative_xyz_and_comments_on_moves_are_left_alone() -> None:
+    rel = ["G91", "G1 X1 Y0 E0.04", "G1 X1 Y0 E0.04"]
+    assert _apply(rel) == rel
+    commented = ["G90", "M83", "G0 X0 Y0", "G1 X1 Y0 E0.04 ; a", "G1 X2 Y0 E0.04 ; b"]
+    assert _apply(commented) == commented
+
+
+def test_convert_merges_by_default_and_notes_it() -> None:
+    src = "\n".join(_arc(radius=20.0, step_deg=0.6, count=60, e_per_mm=0.04)) + "\n"
+    merged, plain = convert(src), convert(src, merge_moves=False)
+    count = lambda r: sum(1 for l in r.text.splitlines() if l.startswith("G1 X"))
+    assert count(merged) < count(plain) / 3
+    assert any("merged" in n for n in merged.notes)
+    last_a = lambda r: [l for l in r.text.splitlines() if l.startswith("G1 X")][-1].split()[-1]
+    assert last_a(merged) == last_a(plain)  # same filament at the end

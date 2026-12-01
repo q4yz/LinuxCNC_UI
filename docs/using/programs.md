@@ -60,6 +60,20 @@ A `.gcode` upload is converted for LinuxCNC and stored as `.ngc`:
 | labelled objects (`EXCLUDE_OBJECT_START`, `M486`, `; printing object`, `; OBJECT_ID:`, Cura's `;MESH:`) | each object's part wrapped so it can be excluded during the print |
 | `M73 P R` (progress) | kept as a comment: the card's *Slicer* progress |
 | no `M2` / `M30` | `M2` appended |
+| a run of short printing moves (a curved wall as 0.1–0.3 mm lines) | merged into longer lines, below |
+
+### Short moves merged
+
+Slicers write curved walls as hundreds of very short lines (the model's mesh facets; arc fitting
+rarely fits an outer wall). LinuxCNC 2.9 cannot round the joint between two such short lines
+and takes it nearly stopped, and the nozzle leaves a small bump on the wall at every such joint.
+
+The converter therefore merges a run of consecutive printing moves into one line when every
+point of the slicer's path stays within **0.01 mm** of it. The merged line carries the run's
+whole extrusion, so the amount of plastic is the same. A run ends at anything that is not a
+plain printing move: a comment (feature, layer or object change), a travel, retraction or Z
+move, a new feed rate, an arc, a change of line width (extrusion per mm), or a turn back. The
+log lists how many moves were merged.
 
 Upload a file again after an update to get the current rules.
 
