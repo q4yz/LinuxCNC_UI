@@ -102,15 +102,16 @@ PATH_MODE = f"G64 P{PATH_TOLERANCE_MM:g} Q{PATH_MERGE_MM:g}"
 #: LinuxCNC 2.9's arc blending ([TRAJ], src/emc/ini/initraj.cc).
 #: OPTIMIZATION_DEPTH 200 (default 50): look ahead over more short moves;
 #: GAP_CYCLES 1 (default 4): a blend leaves less of a short line unblended;
-#: KINK_RATIO 0.1 (LinuxCNC's default): higher values (0.5) injected
-#: instantaneous velocity jumps at short-segment kinks that caused >11000 mm/s²
-#: single-motor acceleration spikes and layer shifts on CoreXY.
+#: KINK_RATIO 0.5 (default 0.1): keeps curved-wall short segments from
+#: dropping to ~20 % speed at every joint (bumps); safe on CoreXY now that
+#: X/Y MAX_ACCELERATION is halved (accel_scale = 0.5) and TMC2209 switches
+#: to SpreadCycle above homing speed.
 ARC_BLEND = {
     "ARC_BLEND_ENABLE": "1",
     "ARC_BLEND_FALLBACK_ENABLE": "0",
     "ARC_BLEND_OPTIMIZATION_DEPTH": "200",
     "ARC_BLEND_GAP_CYCLES": "1",
-    "ARC_BLEND_KINK_RATIO": "0.1",
+    "ARC_BLEND_KINK_RATIO": "0.5",
 }
 
 

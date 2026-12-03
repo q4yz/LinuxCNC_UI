@@ -884,13 +884,26 @@ def _ve_extrude(code: str, words: list[tuple[str, str]], state: _State, comment:
         # A ratio within RATIO_HYSTERESIS of LinuxCNC's is kept (most of a
         # slicer's changes are its own rounding: one M67 less), as long as
         # the filament it adds or misses stays within RATIO_DRIFT_MM over
-        # the whole file; otherwise the exact ratio, the drift unchanged.
+        # the whole file. When the drift budget is hit on a hysteresis-range
+        # move, fold the accumulated drift back into this move's ratio
+        # (clamped within RATIO_HYSTERESIS) so ve_drift returns toward 0
+        # instead of staying pinned at ±RATIO_DRIFT_MM and spamming M67
+        # (each M67 flushes LinuxCNC's G64 Q naive-CAM merger).
+        within_hysteresis = (
+            state.ve_q != 0.0 and ratio != 0.0 and (ratio > 0) == (state.ve_q > 0)
+            and abs(state.ve_q - ratio) <= RATIO_HYSTERESIS * abs(ratio)
+        )
         drift = state.ve_drift + (state.ve_q - ratio) * length
-        if (state.ve_q != 0.0 and ratio != 0.0 and (ratio > 0) == (state.ve_q > 0)
-                and abs(state.ve_q - ratio) <= RATIO_HYSTERESIS * abs(ratio)
-                and abs(drift) <= RATIO_DRIFT_MM):
+        if within_hysteresis and abs(drift) <= RATIO_DRIFT_MM:
             state.ve_drift = drift
         else:
+            if within_hysteresis and state.ve_drift != 0.0:
+                max_adj = RATIO_HYSTERESIS * abs(ratio)
+                adj = max(-max_adj, min(max_adj, -state.ve_drift / length))
+                adjusted = round(ratio + adj, 6)
+                if adjusted != 0.0 and (adjusted > 0) == (ratio > 0):
+                    state.ve_drift += (adjusted - ratio) * length
+                    ratio = adjusted
             state.ve_q = ratio
             prefix = _ve_line(ratio, "mm filament per mm") + "\n"
     move = re.sub(r"\s{2,}", " ", _E_WORD.sub("", code, count=1)).strip()
