@@ -228,11 +228,17 @@ def convert(
         start, index = block["start"], block["index"]
         block = None
         body = out[start:]
-        if not any(_is_move(line) for line in body):
+        if not any(_is_move(part) for line in body for part in line.split("\n")):
             return
         label += 1
         name = f"o<exclude_{label}>"
-        skip = [line for line in body if not _is_move(line) and _split_comment(line)[0].strip()]
+        # An entry can be several lines (velocity extrusion: "M67 ...\nG1 ..."):
+        # judged line by line, or a printing move behind its M67 stayed in the
+        # skip branch — printed anyway, an arc from the wrong start point
+        # (LinuxCNC refuses it). The M67 lines stay: no motion, and the ratio
+        # after the branch is the one the code after it expects.
+        skip = [part for line in body for part in line.split("\n")
+                if not _is_move(part) and _split_comment(part)[0].strip()]
         if not state.xyz_relative:
             skip.append(f"G92 A{_fmt(state.a_total)}  ; [excluded object: A as if it had been printed]")
         if state.feed is not None:
@@ -330,6 +336,8 @@ def read_objects(head: str) -> list[str]:
 
 
 _MOVE = re.compile(r"^\s*(?:N\d+\s*)?G0*[0-3](?![0-9.])", re.IGNORECASE)
+#: a modal move: axis / arc words without a G (the last G0-G3 still holds)
+_MODAL_MOVE = re.compile(r"^\s*(?:N\d+\s*)?[XYZAIJKR]\s*[-+.\d]", re.IGNORECASE)
 _LAYER_BOUNDARY = re.compile(
     r"^\s*;\s*(?:LAYER_CHANGE|CHANGE_LAYER|LAYER:|MACHINE_END_GCODE_START|EXECUTABLE_BLOCK_END|END_PRINT|End of Gcode)",
     re.IGNORECASE,
@@ -344,7 +352,8 @@ _KLIPPER_NAME = re.compile(r"NAME\s*=\s*(\S+)", re.IGNORECASE)
 
 
 def _is_move(line: str) -> bool:
-    return bool(_MOVE.match(_split_comment(line)[0]))
+    code = _split_comment(line)[0]
+    return bool(_MOVE.match(code) or _MODAL_MOVE.match(code))
 
 
 def _object_marker(raw: str, code: str | None = None) -> tuple[str | None, str | None]:

@@ -333,3 +333,26 @@ def test_the_filament_of_the_printing_moves_is_in_the_head():
     for ve in (False, True):
         assert read_filament(convert(src, velocity_extrusion=ve).text) == pytest.approx(0.9)
     assert read_filament(convert("G1 X1\nM2\n").text) is None  # no extrusion: no line
+
+
+def test_an_excluded_objects_skip_branch_has_no_moves_with_velocity_extrusion():
+    """A move behind its M67 is one entry ("M67 ...\\nG3 ..."): the skip branch
+    kept it, the excluded object was printed anyway, and its arcs started from
+    the wrong point (LinuxCNC refused them: 539 in a Benchy)."""
+    src = ("G90\nM83\nG1 X0 Y0\nEXCLUDE_OBJECT_DEFINE NAME=box\nEXCLUDE_OBJECT_START NAME=box\n"
+           "G1 X10 Y0 E0.5 F1500\nG3 X10 Y10 I0 J5 E0.8\nX20 Y10 E0.4\nM106 S100\n"
+           "EXCLUDE_OBJECT_END NAME=box\nG1 X30 Y30 F6000\n")
+    lines = convert(src, velocity_extrusion=True, merge_moves=False).text.splitlines()
+    start = next(i for i, l in enumerate(lines) if l.startswith("o<exclude_1> if"))
+    skip = lines[start + 1:lines.index("o<exclude_1> else")]
+    body = lines[lines.index("o<exclude_1> else") + 1:lines.index("o<exclude_1> endif")]
+    codes = [l.split(";")[0].strip() for l in skip]
+    assert not any(c.startswith(("G0", "G1", "G2", "G3", "X", "Y")) for c in codes), skip
+    assert any(c.startswith("M67") for c in codes) and "M106 P100" in codes
+    assert any(l.startswith("G3 X10 Y10") for l in body) and any(l.startswith("X20 Y10") for l in body)
+
+
+def test_an_object_whose_moves_all_follow_an_m67_is_still_wrapped():
+    src = ("G90\nM83\nG1 X0 Y0\nEXCLUDE_OBJECT_START NAME=box\nG1 X10 Y0 E0.5 F1500\n"
+           "EXCLUDE_OBJECT_END NAME=box\n")
+    assert "o<exclude_1> if" in convert(src, velocity_extrusion=True, merge_moves=False).text
