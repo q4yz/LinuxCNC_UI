@@ -56,6 +56,44 @@ _DEFAULT_STALL_SENSITIVITY = 0
 #: Klipper's usual value — only when neither the stepper nor the
 #: driver section says (`microsteps` is required in Klipper).
 _DEFAULT_MICROSTEPS = 16
+#: TMC2209 internal oscillator (Hz), used to convert a velocity threshold
+#: (mm/s) into the 20-bit ``TPWMTHRS`` register value.
+_TMC2209_CLK_HZ = 12_000_000
+#: Klipper's sentinel for "StealthChop at all speeds" (``TPWMTHRS = 0``).
+_STEALTHCHOP_ALWAYS_THRESHOLD = 999_999
+#: Default homing speed (mm/s) when a stepper with sensorless homing does
+#: not declare ``homing_speed``; multiplied by ``_HOMING_TPWMTHRS_HEADROOM``
+#: so homing stays in StealthChop while faster printing switches to SpreadCycle.
+_DEFAULT_HOMING_SPEED = 20.0
+_HOMING_TPWMTHRS_HEADROOM = 1.25
+
+
+def _tpwmthrs(joint: Stepper, driver: Driver, stall: int) -> int:
+    """TMC2209 ``TPWMTHRS`` register value (0 = StealthChop at all speeds).
+
+    When ``stealthchop_threshold`` is set to a finite speed (< 999999 mm/s),
+    switch to SpreadCycle above that speed. When sensorless homing (``stall``)
+    forced StealthChop on while ``stealthchop_threshold`` is unset/0, switch to
+    SpreadCycle above ``1.25 × homing_speed`` so StallGuard works during homing
+    without leaving printing moves in StealthChop.
+    """
+    threshold = driver.stealthchop_threshold
+    if threshold is not None and threshold >= _STEALTHCHOP_ALWAYS_THRESHOLD:
+        return 0
+    if threshold is not None and threshold > 0:
+        vel_mm_s = float(threshold)
+    elif stall > 0:
+        vel_mm_s = max(float(joint.homing_speed or _DEFAULT_HOMING_SPEED), 10.0) * _HOMING_TPWMTHRS_HEADROOM
+    else:
+        return 0
+    rot_dist = joint.rotation_distance
+    if not rot_dist or rot_dist <= 0:
+        return 0
+    full_steps = joint.full_steps_per_rotation or 200
+    gear_ratio = joint.gear_ratio or 1.0
+    # TSTEP = f_clk * rotation_distance / (256 * full_steps * gear_ratio * velocity)
+    value = round(_TMC2209_CLK_HZ * rot_dist / (256.0 * full_steps * gear_ratio * vel_mm_s))
+    return max(1, min(value, 0xFFFFF))
 
 
 class RemoraDriverFirmwareMapper:
@@ -82,7 +120,9 @@ class RemoraDriverFirmwareMapper:
             microsteps = joint.microsteps or driver.microsteps or _DEFAULT_MICROSTEPS
 
             stall = driver.stall_sensitivity or _DEFAULT_STALL_SENSITIVITY
-            module = {
+            stealth = bool(driver.stealthchop_threshold or stall)
+            tpwmthrs = _tpwmthrs(joint, driver, stall) if stealth else 0
+            module: dict[str, object] = {
                 "Name": f"driver_{joint_id}",
                 "Thread": "On load",
                 "Type": "TMC2209",
@@ -93,9 +133,11 @@ class RemoraDriverFirmwareMapper:
                 "Microsteps": microsteps,
                 # StallGuard (sensorless homing) works in StealthChop only:
                 # the firmware sets SGTHRS when both are on.
-                "Stealth chop": "on" if driver.stealthchop_threshold or stall else "off",
+                "Stealth chop": "on" if stealth else "off",
                 "Stall sensitivity": stall,
             }
+            if tpwmthrs > 0:
+                module["TPWMTHRS"] = tpwmthrs
             fragment.firmware_modules.append(
                 FirmwareModuleRequest(mcu_id=parsed.mcu_id, module=module)
             )

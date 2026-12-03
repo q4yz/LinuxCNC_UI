@@ -99,21 +99,18 @@ PATH_TOLERANCE_MM = 0.05
 PATH_MERGE_MM = 0.02
 PATH_MODE = f"G64 P{PATH_TOLERANCE_MM:g} Q{PATH_MERGE_MM:g}"
 
-#: LinuxCNC 2.9's arc blending ([TRAJ], src/emc/ini/initraj.cc). The joint
-#: between two short lines got no blend arc (each blend may use at most
-#: half a line) and fell back to the tangent kink speed: the head nearly
-#: stopped at 40 % of a curved wall's joints, a small bump each.
-#: KINK_RATIO 0.5 (default 0.1): a small kink is taken with a speed jump of
-#: up to half the acceleration budget (3 near-stops in 51 joints instead
-#: of ~20, measured live through ini.traj_arc_blend_tangent_kink_ratio);
+#: LinuxCNC 2.9's arc blending ([TRAJ], src/emc/ini/initraj.cc).
 #: OPTIMIZATION_DEPTH 200 (default 50): look ahead over more short moves;
-#: GAP_CYCLES 1 (default 4): a blend leaves less of a short line unblended.
+#: GAP_CYCLES 1 (default 4): a blend leaves less of a short line unblended;
+#: KINK_RATIO 0.1 (LinuxCNC's default): higher values (0.5) injected
+#: instantaneous velocity jumps at short-segment kinks that caused >11000 mm/s²
+#: single-motor acceleration spikes and layer shifts on CoreXY.
 ARC_BLEND = {
     "ARC_BLEND_ENABLE": "1",
     "ARC_BLEND_FALLBACK_ENABLE": "0",
     "ARC_BLEND_OPTIMIZATION_DEPTH": "200",
     "ARC_BLEND_GAP_CYCLES": "1",
-    "ARC_BLEND_KINK_RATIO": "0.5",
+    "ARC_BLEND_KINK_RATIO": "0.1",
 }
 
 
@@ -174,11 +171,14 @@ def _joint_count(axes: List[Axis]) -> int:
     return sum(max(len(axis.joints), 1) for axis in axes)
 
 
-def _render_axis_section(axis: Axis) -> List[str]:
+def _render_axis_section(axis: Axis, accel_scale: float = 1.0) -> List[str]:
+    """``accel_scale``: CoreXY X / Y (0.5) — a belt motor sees up to
+    ``a_X + a_Y``, so halving the Cartesian axis acceleration keeps each
+    motor within the configured ``max_accel``."""
     lines = [
         f"[AXIS_{axis.letter}]",
         f"MAX_VELOCITY = {_fmt(axis.max_velocity)}",
-        f"MAX_ACCELERATION = {_fmt(axis.max_acceleration)}",
+        f"MAX_ACCELERATION = {_fmt(axis.max_acceleration * accel_scale)}",
         f"MIN_LIMIT = {_fmt(axis.min_limit)}",
         f"MAX_LIMIT = {_fmt(axis.max_limit)}",
     ]
@@ -191,10 +191,11 @@ def _render_axis_section(axis: Axis) -> List[str]:
     return lines
 
 
-def _render_joint_section(joint, motor_accel_factor: float = 1.0) -> List[str]:
-    """``motor_accel_factor``: CoreXY X / Y — STEPGEN_MAXACCEL is the
-    Remora step generator's limit, i.e. per belt motor, and a motor sees
-    up to the X plus the Y acceleration (A = X + Y)."""
+def _render_joint_section(joint, accel_scale: float = 1.0, motor_accel_factor: float = 1.0) -> List[str]:
+    """``accel_scale``: CoreXY X / Y (0.5) so ``a_X + a_Y <= max_accel``.
+    ``motor_accel_factor``: CoreXY X / Y (2.0) — ``STEPGEN_MAXACCEL`` is the
+    Remora step generator's per-motor limit, which still sees up to
+    ``2 * (MAX_ACCELERATION)`` (= ``1.1 * max_accel`` with headroom)."""
     return [
         f"[JOINT_{joint.joint_number}]",
         f"TYPE = {joint.type}",
@@ -202,8 +203,8 @@ def _render_joint_section(joint, motor_accel_factor: float = 1.0) -> List[str]:
         f"MIN_LIMIT = {_fmt(joint.min_limit)}",
         f"MAX_LIMIT = {_fmt(joint.max_limit)}",
         f"MAX_VELOCITY = {_fmt(joint.max_velocity)}",
-        f"MAX_ACCELERATION = {_fmt(joint.max_acceleration)}",
-        f"STEPGEN_MAXACCEL = {_fmt(joint.stepgen_maxaccel * motor_accel_factor)}",
+        f"MAX_ACCELERATION = {_fmt(joint.max_acceleration * accel_scale)}",
+        f"STEPGEN_MAXACCEL = {_fmt(joint.stepgen_maxaccel * accel_scale * motor_accel_factor)}",
         f"SCALE = {_fmt(joint.scale)}",
         f"FERROR = {_fmt(joint.ferror)}",
         f"MIN_FERROR = {_fmt(joint.min_ferror)}",
@@ -430,10 +431,12 @@ def render_ini_template(
     ]
 
     for axis in axes:
-        lines.extend(_render_axis_section(axis))
-        factor = 2.0 if corexy and axis.letter in ("X", "Y") else 1.0
+        is_corexy_xy = corexy and axis.letter in ("X", "Y")
+        accel_scale = 0.5 if is_corexy_xy else 1.0
+        factor = 2.0 if is_corexy_xy else 1.0
+        lines.extend(_render_axis_section(axis, accel_scale))
         for joint in axis.joints:
-            lines.extend(_render_joint_section(joint, factor))
+            lines.extend(_render_joint_section(joint, accel_scale, factor))
 
     for tool in tools:
         if not isinstance(tool, dict) or tool.get("type") not in ("extruder", "heated_bed"):

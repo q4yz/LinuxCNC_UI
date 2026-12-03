@@ -89,7 +89,7 @@ def test_step_rate_only_on_remora_spi():
 def test_arc_blending_is_tuned_for_short_segments():
     ini = render_ini_template("t", _axes(PROFILE), corexy=True)
     # LinuxCNC 2.9 reads ARC_BLEND_KINK_RATIO (not ..._TANGENT_KINK_RATIO, the HAL pin's name)
-    assert _traj(ini, "ARC_BLEND_KINK_RATIO") == "0.5"
+    assert _traj(ini, "ARC_BLEND_KINK_RATIO") == "0.1"
     assert _traj(ini, "ARC_BLEND_OPTIMIZATION_DEPTH") == "200"
     assert _traj(ini, "ARC_BLEND_GAP_CYCLES") == "1"
     assert "RS274NGC_STARTUP_CODE = G64 P0.05 Q0.02" in ini

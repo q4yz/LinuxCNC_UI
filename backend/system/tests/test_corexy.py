@@ -90,20 +90,25 @@ def test_the_sums_run_after_motion_and_before_remora_write(tmp_path):
     assert addf.index("motion-controller") < addf.index("corexy-a") < addf.index("remora.write")
 
 
-def test_the_ini_stays_trivkins_and_doubles_the_motor_acceleration(tmp_path):
+def test_the_ini_stays_trivkins_and_scales_corexy_acceleration(tmp_path):
     graph = _graph(tmp_path)
     axes = AxisBuilder(graph, policy=AxisMappingPolicy.SPLIT_INTO_MULTIPLE_JOINTS).build()
     plain = render_ini_template("m", axes)
     corexy = render_ini_template("m", axes, corexy=True)
     assert "KINEMATICS = trivkins" in corexy
 
-    def accel(text, n):
-        section = text.split(f"[JOINT_{n}]")[1]
-        return float(re.search(r"STEPGEN_MAXACCEL = ([\d.]+)", section).group(1))
+    def val(text, header, key):
+        section = text.split(header)[1].split("\n[")[0]
+        return float(re.search(rf"^{key} = ([\d.]+)", section, re.M).group(1))
 
-    assert accel(corexy, 0) == 2 * accel(plain, 0)  # X: motor sees ax + ay
-    assert accel(corexy, 1) == 2 * accel(plain, 1)
-    assert accel(corexy, 2) == accel(plain, 2)      # Z unchanged
+    # CoreXY motor sees a_X + a_Y: Cartesian X / Y MAX_ACCELERATION is halved so
+    # each motor stays within max_accel, while STEPGEN_MAXACCEL keeps 2x joint accel (= 1.1x max_accel).
+    for letter, n in (("X", 0), ("Y", 1)):
+        assert val(corexy, f"[AXIS_{letter}]", "MAX_ACCELERATION") == 0.5 * val(plain, f"[AXIS_{letter}]", "MAX_ACCELERATION")
+        assert val(corexy, f"[JOINT_{n}]", "MAX_ACCELERATION") == 0.5 * val(plain, f"[JOINT_{n}]", "MAX_ACCELERATION")
+        assert val(corexy, f"[JOINT_{n}]", "STEPGEN_MAXACCEL") == val(plain, f"[JOINT_{n}]", "STEPGEN_MAXACCEL")
+    assert val(corexy, "[AXIS_Z]", "MAX_ACCELERATION") == val(plain, "[AXIS_Z]", "MAX_ACCELERATION")
+    assert val(corexy, "[JOINT_2]", "STEPGEN_MAXACCEL") == val(plain, "[JOINT_2]", "STEPGEN_MAXACCEL")
 
 
 def test_corexy_needs_a_remora_board(tmp_path):

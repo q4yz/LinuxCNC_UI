@@ -71,6 +71,23 @@ def test_stealthchop_off_when_the_threshold_is_unset():
     del driver["stealthchop_threshold"]
     fragment = _driver_fragment([JOINT], {"driver_stepper_x": driver})
     assert fragment.firmware_modules[0].module["Stealth chop"] == "off"
+    assert "TPWMTHRS" not in fragment.firmware_modules[0].module
+
+
+def test_finite_stealthchop_threshold_emits_tpwmthrs():
+    joint = dict(JOINT, rotation_distance=40.0)
+    driver = dict(DRIVER, stealthchop_threshold=50)
+    module = _driver_fragment([joint], {"driver_stepper_x": driver}).firmware_modules[0].module
+    assert module["Stealth chop"] == "on"
+    assert module["TPWMTHRS"] == 188
+
+
+def test_always_stealthchop_sentinel_omits_tpwmthrs():
+    joint = dict(JOINT, rotation_distance=40.0)
+    driver = dict(DRIVER, stealthchop_threshold=999999)
+    module = _driver_fragment([joint], {"driver_stepper_x": driver}).firmware_modules[0].module
+    assert module["Stealth chop"] == "on"
+    assert "TPWMTHRS" not in module
 
 
 def test_no_module_when_the_joint_has_no_driver_reference():

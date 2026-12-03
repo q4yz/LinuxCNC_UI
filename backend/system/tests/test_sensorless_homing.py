@@ -68,6 +68,19 @@ def test_virtual_endstop_is_the_diag_pin_and_the_firmware_gets_sgthrs():
     assert module["Stall sensitivity"] == 100 and module["Stealth chop"] == "on"
 
 
+def test_sensorless_homing_emits_tpwmthrs_for_spreadcycle_during_printing():
+    cfg = CFG.format(tmc="diag_pin: ^PG6\ndriver_SGTHRS: 100").replace(
+        "position_max: 250", "position_max: 250\nrotation_distance: 40\nhoming_speed: 40", 1
+    )
+    payload = build_hardware_json(MachineConfigParser().parse_string(cfg), "t")
+    driver = next(d for d in payload["drivers"] if d.get("uart_pin"))
+    joints = [j for j in payload["joints"] if j.get("driver") == driver["id"]]
+    module = _driver_fragment(joints, {driver["id"]: driver}).firmware_modules[0].module
+    assert module["Stealth chop"] == "on"
+    # 1.25 * 40 mm/s = 50 mm/s -> 12e6 * 40 / (256 * 200 * 50) = 188
+    assert module["TPWMTHRS"] == 188
+
+
 @pytest.mark.parametrize("tmc, missing", [("driver_SGTHRS: 100", "diag_pin"), ("diag_pin: ^PG6", "driver_SGTHRS")])
 def test_virtual_endstop_needs_diag_pin_and_threshold(tmc, missing):
     with pytest.raises(InvalidValueError, match=missing):
