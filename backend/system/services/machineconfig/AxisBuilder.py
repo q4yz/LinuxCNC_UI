@@ -399,6 +399,12 @@ class AxisBuilder:
         default_accel = self._printer_z_accel() if letter == "Z" else self._printer_accel()
         joint_velocity = self._stepper_velocity(stepper) or default_velocity
         joint_accel = self._stepper_accel(stepper) or default_accel
+        # The motor cannot step faster than its step generator: a faster
+        # axis limit only turned into following error (the driver clamps
+        # the step rate). On CoreXY the INI caps the path speed from it too.
+        motor_cap = self._step_rate_velocity_cap(stepper.step_pin, abs(stepgen_scale(stepper)))
+        if motor_cap is not None:
+            joint_velocity = min(joint_velocity, motor_cap)
         # Towards the switch: homing_positive_dir when the .cfg says,
         # else from which end of travel position_endstop is at; a
         # gantry motor follows its primary joint.
@@ -422,6 +428,7 @@ class AxisBuilder:
             max_velocity=joint_velocity,
             max_acceleration=joint_accel,
             stepgen_maxaccel=joint_accel * 1.1,
+            motor_max_velocity=motor_cap,
             home_position=self._home_position_with_backoff(
                 position_endstop, min_limit, max_limit, retract, positive),
             home_offset=position_endstop,
@@ -588,7 +595,8 @@ class AxisBuilder:
     def _step_rate_velocity_cap(self, step_pin: str | None, steps_per_mm: float) -> float | None:
         """The fastest the extruder's Remora step generator can go (mm/s),
         with STEP_RATE_MARGIN: a CAN node's 20 kHz, a remora-spi board's
-        base thread. ``None`` for any other MCU (its own limits apply)."""
+        ``step_rate`` or base thread. ``None`` for any other MCU (its own
+        limits apply)."""
         if not steps_per_mm:
             return None
         from MachineConfigParser import split_pin
@@ -599,7 +607,9 @@ class AxisBuilder:
         if connection == "remora-can":
             rate = NODE_MAX_STEP_RATE
         elif connection == "remora-spi":
-            rate = float(getattr(mcu, "pru_base_freq", None) or REMORA_DEFAULT_BASE_FREQ)
+            rate = float(
+                getattr(mcu, "step_rate", None) or getattr(mcu, "pru_base_freq", None) or REMORA_DEFAULT_BASE_FREQ
+            )
         else:
             return None
         return STEP_RATE_MARGIN * rate / steps_per_mm

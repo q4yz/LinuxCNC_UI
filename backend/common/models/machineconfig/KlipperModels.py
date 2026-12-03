@@ -676,6 +676,10 @@ class MCU:
     spi_freq: int | None = None
     spi_clk_div: int | None = None
     pru_base_freq: int | None = None
+    #: ``step_rate`` — the step rate (steps/s per motor) the driver allows,
+    #: when the firmware makes the steps on its step timer and can go above
+    #: its base thread (``PRU_base_freq``). ``None``: the base thread's.
+    step_rate: int | None = None
     spi_cs_pin: str | None = None
     spi_cs_chip: str | None = None
     reset_pin: str | None = None

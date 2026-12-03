@@ -48,6 +48,10 @@ class Joint:
     max_velocity: float = 0.0
     max_acceleration: float = 0.0
     stepgen_maxaccel: float = 0.0
+    # The fastest this motor can turn (mm/s): its step generator's step
+    # rate over its steps/mm. ``None``: not a Remora step generator. On
+    # CoreXY a motor runs at X ± Y, so the path speed is capped from it.
+    motor_max_velocity: float | None = None
 
     # Homing.
     home_position: float = 0.0

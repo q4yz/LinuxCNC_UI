@@ -21,8 +21,12 @@ import math
 import re
 from dataclasses import dataclass, field
 
-#: The most a merged line may move a point of the slicer's path (mm).
-MERGE_TOLERANCE_MM = 0.01
+#: The most a merged line may move a point of the slicer's path (mm): the
+#: default of the machine-wide setting ``slicer.merge_tolerance``.
+MERGE_TOLERANCE_MM = 0.02
+#: The setting's range: 0 merges nothing; above 0.05 a merged line would
+#: start to visibly cut a curve.
+MERGE_TOLERANCE_MAX_MM = 0.05
 #: A move's extrusion per mm may differ this much from the run's first.
 RATIO_TOLERANCE = 0.10
 #: Absorbs the slicer's E rounding (5 decimals) on very short moves.

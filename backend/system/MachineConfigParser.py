@@ -1910,6 +1910,7 @@ class MachineConfigParser:
             spi_freq=self._optional_int(section_name, section, "SPI_freq"),
             spi_clk_div=self._optional_int(section_name, section, "SPI_clk_div"),
             pru_base_freq=self._optional_int(section_name, section, "PRU_base_freq"),
+            step_rate=self._step_rate(section_name, section, connection_raw),
             spi_cs_pin=self._optional_string(section, "spi_cs_pin"),
             spi_cs_chip=self._optional_string(section, "spi_cs_chip"),
             reset_pin=self._optional_string(section, "reset_pin"),
@@ -1918,6 +1919,24 @@ class MachineConfigParser:
             chip=chip_for_board(self._optional_string(section, "board")) if connection_raw == "remora-spi" else None,
             **can,
         )
+
+    def _step_rate(self, section_name: str, section: configparser.SectionProxy, connection: str) -> int | None:
+        """``step_rate``: the step rate (steps/s per motor) ``remora-spi``
+        allows, apart from the firmware's base thread. Only for firmware
+        that makes the steps on its step timer ("Step Generator":
+        "Interrupt", up to 100 kHz per joint); the base thread itself keeps
+        ``PRU_base_freq``."""
+        rate = self._optional_int(section_name, section, "step_rate")
+        if rate is None:
+            return None
+        if connection != "remora-spi":
+            raise InvalidValueError(section_name, "step_rate", str(rate), "only on a remora-spi MCU")
+        if not 10_000 <= rate <= 100_000:
+            raise InvalidValueError(
+                section_name, "step_rate", str(rate),
+                "10000 to 100000 steps/s (the driver's lowest, the firmware step timer's highest)",
+            )
+        return rate
 
     def _parse_can(
         self,

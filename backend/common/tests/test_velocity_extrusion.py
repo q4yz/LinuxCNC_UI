@@ -86,3 +86,49 @@ def test_excluded_objects_keep_the_ratio_in_step():
     body = text[text.index("o<exclude_1> else") + 1: text.index("o<exclude_1> endif")]
     q = lambda part: [l.split(";")[0].strip() for l in part if l.startswith("M67")]
     assert q(skip) == q(body)  # skipped or printed: LinuxCNC ends on the same ratio
+
+
+def _extruded(out: list[str]) -> float:
+    """The filament LinuxCNC extrudes: each move's length x the ratio then."""
+    q, x, y, total = 0.0, 0.0, 0.0, 0.0
+    for line in out:
+        if line.startswith("M67"):
+            q = _q(line)
+        elif line.startswith("G1"):
+            words = {w[0]: float(w[1:]) for w in line.split()[1:] if w[0] in "XY"}
+            nx, ny = words.get("X", x), words.get("Y", y)
+            total += q * math.hypot(nx - x, ny - y)
+            x, y = nx, ny
+    return total
+
+
+def test_small_ratio_changes_write_no_m67_and_the_filament_stays():
+    # a slicer's rounding: 0.04 mm/mm ± 0.6 %, lines 0.58 mm (not merged: _lines)
+    ratios = [0.04 * (1 + 0.006 * ((-1) ** k)) for k in range(40)]
+    src = "G90\nM83\nG1 X0 Y0\n" + "".join(
+        f"G1 X{0.5 * (k + 1):.1f} Y{(k % 2) * 0.3:.1f} E{r * math.hypot(0.5, 0.3):.5f}\n" for k, r in enumerate(ratios))
+    out = _lines(src)
+    assert len([l for l in out if l.startswith("M67")]) < 10
+    slicer = sum(float(l.split("E")[1]) for l in src.splitlines() if " E" in l)
+    assert _extruded(out) == pytest.approx(slicer, abs=0.006)
+
+
+def test_a_real_line_width_change_writes_the_exact_ratio():
+    out = _lines("G90\nM83\nG1 X0 Y0\nG1 X10 Y0 E0.4\nG1 X20 Y0 E0.5\n")
+    assert [_q(l) for l in out if l.startswith("M67 E0") and _q(l)][-1] == pytest.approx(0.05)
+
+
+def test_the_drift_is_bounded_over_a_long_run():
+    # every move 1.5 % under the first ratio: kept only while the drift allows
+    src = "G90\nM83\nG1 X0 Y0\nG1 X10 Y0 E0.4\n" + "".join(
+        f"G1 X{10 + 10 * (k + 1)} Y0 E{0.4 * 0.985:.5f}\n" for k in range(20))
+    out = _lines(src)
+    assert any(l.startswith("M67") and _q(l) == pytest.approx(0.0394) for l in out)
+    slicer = sum(float(l.split("E")[1]) for l in src.splitlines() if " E" in l)
+    assert _extruded(out) == pytest.approx(slicer, abs=0.006)
+
+
+def test_merge_tolerance_zero_merges_nothing():
+    src = "G90\nM83\nG1 X0 Y0\n" + "".join(f"G1 X{0.1 * (k + 1):.1f} Y0 E0.004\n" for k in range(20))
+    assert convert(src, merge_tolerance=0).text.count("G1 X") == 21
+    assert convert(src).text.count("G1 X") < 5

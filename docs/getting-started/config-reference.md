@@ -37,7 +37,14 @@ The board (a Remora board on SPI, Ethernet, a CAN node, a VFD). One `[mcu]`; mor
 #SPI_clk_div: 64
 #   Instead of SPI_freq: the bcm2835 clock divider (Pi 3 / 4).
 #PRU_base_freq: 40000
-#   The board's base thread in Hz; 20000 on a Manta M8P (STM32G0).
+#   The board's base thread in Hz; 20000 on a Manta M8P (STM32G0). Also the most steps
+#   per second a motor gets: at 20000 and 80 steps/mm a motor turns at most 250 mm/s.
+#step_rate:
+#   The most steps per second per motor, above PRU_base_freq, 10000 to 100000. Only for
+#   firmware that makes the steps on its step timer ("Step Generator": "Interrupt", the
+#   default where the board has one, e.g. an STM32H7); the base thread stays at
+#   PRU_base_freq. Unset: PRU_base_freq. On the STM32G0 (Manta M8P v1) leave it unset:
+#   the M0+ has little time to spare for more steps.
 #spi_cs_pin:
 #spi_cs_chip:
 #   Chip select on a host GPIO and its gpiochip (the CB1 has none on the header), e.g. PC10.
@@ -95,7 +102,10 @@ Klipper's `[printer]`.
 #   cartesian or corexy.
 #max_velocity:
 #max_accel:
-#   mm/s, mm/s² — the X / Y defaults when a stepper has none.
+#   mm/s, mm/s² — the X / Y defaults when a stepper has none. A Remora motor's speed is
+#   capped at 90 % of what its step rate allows (PRU_base_freq or step_rate / steps per
+#   mm). On corexy the path speed is capped further, at the slowest X / Y motor's cap
+#   / √2: a belt motor runs at X + Y, up to √2 times the head's speed on a diagonal.
 #max_z_velocity:
 #max_z_accel:
 #minimum_cruise_ratio:

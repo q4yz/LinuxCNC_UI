@@ -1,5 +1,6 @@
 // Slicer uploads (the OctoPrint-compatible API of the system service).
 import { CheckboxSetting } from "../types/CheckboxSetting";
+import { NumberSetting } from "../types/NumberSetting";
 
 /**
  * The slicer's "Upload and print" starts the file (read by the system
@@ -36,5 +37,26 @@ export const slicerPowerCycle = new CheckboxSetting(
       "Needs \"Start prints sent from the slicer\". The print releases the E-stop and switches the " +
       "machine on, then switches it off when the G-code ended (also when it is stopped or fails). " +
       "An E-stop pressed during the print stays an E-stop.",
+  },
+);
+
+/**
+ * The converter merges a run of a slicer's short printing moves into one
+ * line when every point stays within this of it (read by the backend's
+ * ProgramFileService at each upload; core/path_merge.py). 0: no merging.
+ */
+export const slicerMergeTolerance = new NumberSetting(
+  "Slicer",
+  "Merge short moves within",
+  "slicer.merge_tolerance",
+  0.02,
+  { min: 0, max: 0.05, step: 0.005, unit: "mm" },
+  {
+    order: 2,
+    description:
+      "Curved walls come from the slicer as hundreds of 0.1-0.3 mm lines, and LinuxCNC slows down " +
+      "almost to a stop between such short lines (a small bump on the wall each time). The converter " +
+      "merges them into longer lines while the path stays within this distance. Applies to files " +
+      "uploaded after the change. 0: no merging.",
   },
 );

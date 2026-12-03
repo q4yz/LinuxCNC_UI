@@ -379,6 +379,8 @@ HEATER_FAN_KEYS = (
 # reads one-to-one like the loadrt line: ``SPI_freq`` (Hz) **or**
 # ``SPI_clk_div`` (bcm2835 divider, Pi 3/4 — mutually exclusive, the
 # divider depends on the Pi's core clock), ``PRU_base_freq`` (Hz),
+# ``step_rate`` (the driver's step limit when the firmware steps on its
+# timer, above the base thread),
 # ``spi_cs_pin`` / ``spi_cs_chip``
 # (chip select on a GPIO — the BTT CB1 has none on the header),
 # ``reset_pin`` / ``reset_chip`` (a host GPIO that resets the board)
@@ -390,6 +392,7 @@ REMORA_SPI_HOST_KEYS = frozenset(
         "SPI_freq",
         "SPI_clk_div",
         "PRU_base_freq",
+        "step_rate",
         "spi_cs_pin",
         "spi_cs_chip",
         "reset_pin",

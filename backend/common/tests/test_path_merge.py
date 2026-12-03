@@ -63,7 +63,7 @@ def _dist(p, a, b) -> float:
 def test_absolute_e_keeps_the_last_e() -> None:
     src = _arc(radius=20.0, step_deg=0.6, count=30, e_per_mm=0.04, relative=False)
     out = _apply(src)
-    assert out[-1].endswith(src[-1].split()[-1])
+    assert float(out[-1].split("E")[-1]) == pytest.approx(float(src[-1].split("E")[-1]))
     assert len([l for l in out if l.startswith("G1")]) < 10
 
 
@@ -109,3 +109,14 @@ def test_convert_merges_by_default_and_notes_it() -> None:
     assert any("merged" in n for n in merged.notes)
     last_a = lambda r: [l for l in r.text.splitlines() if l.startswith("G1 X")][-1].split()[-1]
     assert last_a(merged) == last_a(plain)  # same filament at the end
+
+
+@pytest.mark.parametrize("stored, expected", [
+    (None, 0.02), (0.03, 0.03), (0, 0.0), (0.5, 0.05), (-1, 0.0), ("x", 0.02), (True, 0.02),
+])
+def test_the_merge_tolerance_setting_is_clamped(monkeypatch, stored, expected) -> None:
+    import core.ui_settings_reader as reader
+    from domain_file_services.ProgramFileService import ProgramFileService
+
+    monkeypatch.setattr(reader, "read_ui_setting", lambda key, default=None, path=None: default if stored is None else stored)
+    assert ProgramFileService._merge_tolerance() == pytest.approx(expected)

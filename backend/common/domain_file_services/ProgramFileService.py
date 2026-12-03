@@ -99,7 +99,8 @@ class ProgramFileService(FileService):
         tool_slots = 4 if payload and HardwareRecords.ace(payload) is not None else None
         result = convert(data.decode("utf-8", errors="replace"), names, self._led_names(payload),
                          self._part_fans(payload), retraction, tool_slots,
-                         velocity_extrusion=self._velocity_extrusion(payload))
+                         velocity_extrusion=self._velocity_extrusion(payload),
+                         merge_tolerance=self._merge_tolerance())
         stored = ngc_name(filename)
         target = self.safe_join(stored)
         if target.exists() and self._is_path_read_only(target):
@@ -113,6 +114,18 @@ class ProgramFileService(FileService):
         for note in result.notes[:50]:
             logger.info("  %s: %s", stored, note)
         return stored
+
+    @staticmethod
+    def _merge_tolerance() -> float:
+        """The machine-wide setting ``slicer.merge_tolerance`` (mm), within
+        0 .. MERGE_TOLERANCE_MAX_MM; the default when unset or not a number."""
+        from core.path_merge import MERGE_TOLERANCE_MAX_MM, MERGE_TOLERANCE_MM
+        from core.ui_settings_reader import read_ui_setting
+
+        value = read_ui_setting("slicer.merge_tolerance", MERGE_TOLERANCE_MM)
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return MERGE_TOLERANCE_MM
+        return min(max(float(value), 0.0), MERGE_TOLERANCE_MAX_MM)
 
     @staticmethod
     def _machine_payload() -> Optional[Dict[str, Any]]:

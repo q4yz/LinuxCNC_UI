@@ -171,6 +171,9 @@ class _State:
     #: velocity extrusion (core.velocity_extrusion): printing moves without A
     ve: bool = False
     ve_q: float = 0.0  # the extrusion ratio LinuxCNC has now (M67 E0 Q)
+    #: filament extruded beyond the slicer's (mm, + too much) by keeping a
+    #: ratio within RATIO_HYSTERESIS instead of writing a new M67
+    ve_drift: float = 0.0
     motion: int = 1    # the modal G0 / G1 / G2 / G3
     a_used: bool = False  # an A word was written
     bounds: list[float] | None = None  # xmin, ymin, xmax, ymax of the extruding moves
@@ -198,6 +201,7 @@ def convert(
     text: str, macro_names: Iterable[str] = (), led_names: Sequence[str] = (), part_fans: int | None = None,
     retraction: FirmwareRetraction | None = None, tool_slots: int | None = None,
     velocity_extrusion: bool = False, merge_moves: bool = True,
+    merge_tolerance: float = MERGE_TOLERANCE_MM,
 ) -> ConversionResult:
     """Convert a whole file (see the module docstring). ``led_names``:
     the machine's ``[neopixel]`` names, in declaration order;
@@ -208,7 +212,7 @@ def convert(
     ``velocity_extrusion``: printing moves as X / Y / Z only, the extrusion
     per mm of path as ``M67 E0 Q`` (``core.velocity_extrusion``);
     ``merge_moves``: runs of short printing moves merged into longer lines
-    (``core.path_merge``)."""
+    within ``merge_tolerance`` mm (``core.path_merge``; 0: none)."""
     macros = {name.lower() for name in macro_names}
     state = _State(leds=[name.lower() for name in led_names], part_fans=part_fans, retraction=retraction,
                    tool_slots=tool_slots, ve=velocity_extrusion)
@@ -242,9 +246,10 @@ def convert(
         ]
 
     source = [raw.rstrip("\r") for raw in text.splitlines()]
-    merge = merge_short_moves(source) if merge_moves else MergeResult(replace={}, drop=set())
+    merge = (merge_short_moves(source, merge_tolerance) if merge_moves and merge_tolerance > 0
+             else MergeResult(replace={}, drop=set()))
     if merge.merged:
-        notes.append(f"{merge.merged} short printing moves merged into longer lines (within {MERGE_TOLERANCE_MM:g} mm)")
+        notes.append(f"{merge.merged} short printing moves merged into longer lines (within {merge_tolerance:g} mm)")
     for number, raw in enumerate(source, start=1):
         if number - 1 in merge.drop:
             continue
@@ -753,6 +758,14 @@ def _remapped(m: int, words: list[tuple[str, str]], comment: str) -> str:
 _E_WORD = re.compile(r"[Ee]\s*[-+]?(?:\d+\.?\d*|\.\d+)")
 
 
+#: Velocity extrusion: a new ratio within this share of LinuxCNC's current
+#: one writes no M67 ...
+RATIO_HYSTERESIS = 0.02
+#: ... while the filament this adds or misses stays within this (mm, over
+#: the whole file: 0.005 mm of 1.75 mm filament is 0.012 mm³).
+RATIO_DRIFT_MM = 0.005
+
+
 def _ve_line(q: float, why: str) -> str:
     return f"M67 E{VE_AOUT} Q{_fmt(q)}  ; [velocity extrusion: {why}]"
 
@@ -859,8 +872,18 @@ def _ve_extrude(code: str, words: list[tuple[str, str]], state: _State, comment:
     ratio = round(delta / length, 6)
     prefix = ""
     if ratio != state.ve_q:
-        state.ve_q = ratio
-        prefix = _ve_line(ratio, "mm filament per mm") + "\n"
+        # A ratio within RATIO_HYSTERESIS of LinuxCNC's is kept (most of a
+        # slicer's changes are its own rounding: one M67 less), as long as
+        # the filament it adds or misses stays within RATIO_DRIFT_MM over
+        # the whole file; otherwise the exact ratio, the drift unchanged.
+        drift = state.ve_drift + (state.ve_q - ratio) * length
+        if (state.ve_q != 0.0 and ratio != 0.0 and (ratio > 0) == (state.ve_q > 0)
+                and abs(state.ve_q - ratio) <= RATIO_HYSTERESIS * abs(ratio)
+                and abs(drift) <= RATIO_DRIFT_MM):
+            state.ve_drift = drift
+        else:
+            state.ve_q = ratio
+            prefix = _ve_line(ratio, "mm filament per mm") + "\n"
     move = re.sub(r"\s{2,}", " ", _E_WORD.sub("", code, count=1)).strip()
     if motion == 0:  # Marlin's G0 extrudes like G1; LinuxCNC's rapid never would
         move = re.sub(r"(?i)\bG0*0(?![0-9.])", "G1", move, count=1)

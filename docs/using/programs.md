@@ -75,11 +75,18 @@ rarely fits an outer wall). LinuxCNC 2.9 cannot round the joint between two such
 and takes it nearly stopped, and the nozzle leaves a small bump on the wall at every such joint.
 
 The converter therefore merges a run of consecutive printing moves into one line when every
-point of the slicer's path stays within **0.01 mm** of it. The merged line carries the run's
+point of the slicer's path stays within **0.02 mm** of it (**Settings → Slicer → Merge short
+moves within**, 0 to 0.05 mm; 0 merges nothing). The merged line carries the run's
 whole extrusion, so the amount of plastic is the same. A run ends at anything that is not a
 plain printing move: a comment (feature, layer or object change), a travel, retraction or Z
 move, a new feed rate, an arc, a change of line width (extrusion per mm), or a turn back. The
 log lists how many moves were merged.
+
+The generated `machine.ini` helps LinuxCNC with the joints that are left: every program runs
+with `G64 P0.05 Q0.02` (a corner may be rounded by up to 0.05 mm), and `[TRAJ]` sets
+`ARC_BLEND_KINK_RATIO = 0.5`, `ARC_BLEND_OPTIMIZATION_DEPTH = 200` and
+`ARC_BLEND_GAP_CYCLES = 1` (LinuxCNC's defaults 0.1 / 50 / 4), so a small kink between short
+lines is taken at speed rather than nearly stopped. Regenerate the machine to get them.
 
 Upload a file again after an update to get the current rules.
 
@@ -99,7 +106,10 @@ small stops, worse the faster the print. So on a Remora machine (the extruder th
 - it only extrudes during feed and arc moves of a running program — never during a rapid, a
   probe move, a jog or an MDI move — and `M67 E0 Q0` comes before every travel, Z hop,
   retract, filament change and the end; an abort resets it (`on_abort.ngc`);
-- retracts and other extruder-only moves stay `A` moves.
+- retracts and other extruder-only moves stay `A` moves;
+- a new ratio within 2 % of the current one writes no `M67` (most of the slicer's changes are
+  its own rounding), as long as the filament this adds or misses stays within 0.005 mm over the
+  whole file.
 
 A file converted this way starts with `; LINUXCNC_UI_VELOCITY_EXTRUSION`. It needs the updated
 HAL components and a regenerated machine: on a machine without them **Start refuses** it

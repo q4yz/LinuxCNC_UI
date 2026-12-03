@@ -16,6 +16,8 @@ axis letters.
 
 from __future__ import annotations
 
+import math
+
 from typing import Any, Dict, List
 
 from domain_file_services import paths
@@ -90,22 +92,65 @@ DEFAULT_SPINDLE_SPEED = 6000
 #: rounds a corner as much as speed asks while the extrusion (A) stays the
 #: same: a dense infill's U-turns got their plastic on a shorter path
 #: (ridges the nozzle drags on, blobs at the walls).
-PATH_TOLERANCE_MM = 0.02
-PATH_MERGE_MM = 0.01
+#: 0.05 / 0.02: P0.02 was so tight that the joints between a curved wall's
+#: short lines had almost no room to blend (half the nozzle's 0.1 mm
+#: tolerance a slicer itself works with is still well under a line width).
+PATH_TOLERANCE_MM = 0.05
+PATH_MERGE_MM = 0.02
 PATH_MODE = f"G64 P{PATH_TOLERANCE_MM:g} Q{PATH_MERGE_MM:g}"
+
+#: LinuxCNC 2.9's arc blending ([TRAJ], src/emc/ini/initraj.cc). The joint
+#: between two short lines got no blend arc (each blend may use at most
+#: half a line) and fell back to the tangent kink speed: the head nearly
+#: stopped at 40 % of a curved wall's joints, a small bump each.
+#: KINK_RATIO 0.5 (default 0.1): a small kink is taken with a speed jump of
+#: up to half the acceleration budget (3 near-stops in 51 joints instead
+#: of ~20, measured live through ini.traj_arc_blend_tangent_kink_ratio);
+#: OPTIMIZATION_DEPTH 200 (default 50): look ahead over more short moves;
+#: GAP_CYCLES 1 (default 4): a blend leaves less of a short line unblended.
+ARC_BLEND = {
+    "ARC_BLEND_ENABLE": "1",
+    "ARC_BLEND_FALLBACK_ENABLE": "0",
+    "ARC_BLEND_OPTIMIZATION_DEPTH": "200",
+    "ARC_BLEND_GAP_CYCLES": "1",
+    "ARC_BLEND_KINK_RATIO": "0.5",
+}
 
 
 LINEAR_AXES = frozenset("XYZUVW")
 
 
-def _traj_max_velocity(axes: List[Axis]) -> float:
+def _traj_max_velocity(axes: List[Axis], corexy: bool = False) -> float:
     """``[TRAJ] MAX_LINEAR_VELOCITY``: the fastest linear axis (rotary
-    A/B/C, e.g. an extruder, never sets the path speed)."""
+    A/B/C, e.g. an extruder, never sets the path speed), on CoreXY at
+    most :func:`_corexy_path_cap`."""
     linear = [a.max_velocity for a in axes if a.letter.upper() in LINEAR_AXES and a.max_velocity > 0]
     if linear:
-        return max(linear)
-    others = [a.max_velocity for a in axes if a.max_velocity > 0]
-    return max(others) if others else 40.0
+        cap = max(linear)
+    else:
+        others = [a.max_velocity for a in axes if a.max_velocity > 0]
+        cap = max(others) if others else 40.0
+    corexy_cap = _corexy_path_cap(axes) if corexy else None
+    return min(cap, corexy_cap) if corexy_cap is not None else cap
+
+
+def _corexy_path_cap(axes: List[Axis]) -> float | None:
+    """The fastest path a CoreXY's belt motors can follow (mm/s).
+
+    A motor runs at X + Y (or X - Y): on a diagonal that is up to √2 times
+    the head's speed, while LinuxCNC only checks the X and Y limits. So
+    the path speed is capped at the slowest X / Y motor's step-rate speed
+    over √2 — at 20 kHz and 80 steps/mm (250 mm/s per motor) a 45° line
+    at 250 mm/s asked one motor for 354 mm/s, it fell behind and the
+    layer shifted. ``None``: no motor cap known (not a Remora stepgen)."""
+    caps = [
+        joint.motor_max_velocity
+        for axis in axes
+        if axis.letter.upper() in ("X", "Y")
+        for joint in axis.joints
+        if joint.motor_max_velocity
+    ]
+    return min(caps) / math.sqrt(2) if caps else None
 
 
 def _fmt(value: float) -> str:
@@ -297,8 +342,9 @@ def render_ini_template(
     # LinuxCNC already holds every axis to its own [AXIS_*] MAX_VELOCITY
     # (a move's speed is planned from the axes it uses), so the cap is
     # the fastest linear axis. The slowest one (Z, usually) used to cap
-    # every X/Y move at Z's speed.
-    traj_max_velocity = _traj_max_velocity(axes)
+    # every X/Y move at Z's speed. On CoreXY the belt motors cap it too
+    # (_corexy_path_cap).
+    traj_max_velocity = _traj_max_velocity(axes, corexy)
     traj_default_velocity = min(traj_max_velocity, max(traj_max_velocity * 0.1, 1.0))
 
     lines: List[str] = [
@@ -370,6 +416,7 @@ def render_ini_template(
         "ANGULAR_UNITS = degree",
         f"DEFAULT_LINEAR_VELOCITY = {_fmt(traj_default_velocity)}",
         f"MAX_LINEAR_VELOCITY = {_fmt(traj_max_velocity)}",
+        *(f"{key} = {value}" for key, value in ARC_BLEND.items()),
         # [homing_override]: the routine moves before every joint is
         # homed (e.g. lift Z clear), which LinuxCNC refuses otherwise.
         # The UI still refuses to start a program until all are homed.

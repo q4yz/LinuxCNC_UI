@@ -652,6 +652,9 @@ class McuInfo(BaseModel):
     spi_freq: int | None = None
     spi_clk_div: int | None = None
     pru_base_freq: int | None = None
+    # The driver's step rate limit when it differs from the base thread
+    # (firmware step timer); None: PRU_base_freq.
+    step_rate: int | None = None
     spi_cs_pin: str | None = None
     spi_cs_chip: str | None = None
     reset_pin: str | None = None

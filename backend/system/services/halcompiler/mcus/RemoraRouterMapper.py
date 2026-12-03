@@ -176,8 +176,12 @@ class RemoraRouterMapper:
         host GPIO here, not the board-side ``board_reset_pin``.
         """
         driver: list[str] = []
-        if mcu.pru_base_freq:
-            driver.append(f"PRU_base_freq={mcu.pru_base_freq}")
+        # The driver's PRU_base_freq is only its step rate limit (it sends
+        # the firmware frequencies in Hz): ``step_rate`` when the firmware
+        # steps on its timer, else the base thread's own frequency.
+        limit = getattr(mcu, "step_rate", None) or mcu.pru_base_freq
+        if limit:
+            driver.append(f"PRU_base_freq={limit}")
         if mcu.spi_freq:
             driver.append(f"SPI_freq={mcu.spi_freq}")
         else:

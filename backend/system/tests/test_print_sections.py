@@ -76,4 +76,4 @@ def test_ini_keeps_corners_within_0_02_mm():
     axes = AxisBuilder(graph, policy=AxisMappingPolicy.SPLIT_INTO_MULTIPLE_JOINTS).build()
     ini = render_ini_template("m", axes, payload["tools"])
     section = ini.split("[RS274NGC]", 1)[1].split("\n\n", 1)[0]
-    assert "RS274NGC_STARTUP_CODE = G64 P0.02 Q0.01" in section.splitlines()
+    assert "RS274NGC_STARTUP_CODE = G64 P0.05 Q0.02" in section.splitlines()
