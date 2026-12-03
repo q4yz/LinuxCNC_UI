@@ -36,6 +36,10 @@ a row); three columns starts off.
 | Camera | the camera stream |
 | Macros & NGC, M-Codes | run macros / user M-codes |
 
+The jog speed and the max speed are shown in **mm/s** or **mm/min**, as chosen under **Settings →
+Machine → Speed unit** (mm/s by default; each account its own). Display only: a G-code `F` word
+stays mm/min.
+
 Machine panels only appear while the machine backend is reachable (LinuxCNC running); the
 console always shows — it explains why the machine is offline.
 

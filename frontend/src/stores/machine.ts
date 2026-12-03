@@ -11,6 +11,8 @@ import {machineStateFacade} from "../facades/machineStateFacade";
 import {mcuFacade} from "../facades/mcuFacade";
 import {progressFacade} from "../facades/progressFacade";
 import {CommandResult} from "../entities/common/CommandResult";
+import {SpeedUnit, formatSpeed} from "../entities/common/Unit";
+import {speedUnit} from "../settings/definitions/units";
 import {reportCommandFailure, describeError} from "../core/error-format";
 
 // Axis index → letter mapping (matches ``gcodes.js`` conventions).
@@ -295,7 +297,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
         const result = await axisFacade.updateSettings(multiplier, absoluteSpeedLimit);
         if (result.ok) {
             consoleStore.success(
-                `Axis settings updated (${Math.round(multiplier * 100)}%, ${absoluteSpeedLimit} mm/min)`,
+                `Axis settings updated (${Math.round(multiplier * 100)}%, ${formatSpeed(absoluteSpeedLimit / 60, speedUnit.value ?? SpeedUnit.MM_PER_S)})`,
             );
         } else {
             reportCommandFailure("update axis settings", result);

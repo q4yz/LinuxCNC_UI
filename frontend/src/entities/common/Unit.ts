@@ -45,3 +45,38 @@ export function temperatureSymbol(unit: TemperatureUnit | string): string {
   if (unit === TemperatureUnit.FAHRENHEIT) return "°F";
   return "°C";
 }
+
+// Speed display unit. LinuxCNC reports speeds in mm/s (``stat`` and the
+// axis limits); the UI shows them in the unit the operator picked in
+// Settings → Machine → Speed unit.
+export const SpeedUnit = {
+  MM_PER_S: "mm/s",
+  MM_PER_MIN: "mm/min",
+} as const;
+export type SpeedUnit = (typeof SpeedUnit)[keyof typeof SpeedUnit];
+
+/** A speed in mm/s in ``unit`` (unrounded). */
+export function speedFromMmPerSec(mmPerSec: number, unit: SpeedUnit | string): number {
+  return unit === SpeedUnit.MM_PER_MIN ? mmPerSec * 60 : mmPerSec;
+}
+
+/** A speed typed in ``unit`` as mm/s. */
+export function speedToMmPerSec(value: number, unit: SpeedUnit | string): number {
+  return unit === SpeedUnit.MM_PER_MIN ? value / 60 : value;
+}
+
+/** ``mm/s`` / ``mm/min``. */
+export function speedSymbol(unit: SpeedUnit | string): string {
+  return unit === SpeedUnit.MM_PER_MIN ? "mm/min" : "mm/s";
+}
+
+/** A value already in ``unit``, with the digits that unit needs (no symbol). */
+export function formatSpeedValue(value: number, unit: SpeedUnit | string): string {
+  const digits = unit === SpeedUnit.MM_PER_MIN ? (value < 10 ? 1 : 0) : value < 10 ? 2 : 1;
+  return value.toFixed(digits);
+}
+
+/** A speed in mm/s as ``"12.5 mm/s"`` / ``"750 mm/min"``. */
+export function formatSpeed(mmPerSec: number, unit: SpeedUnit | string): string {
+  return `${formatSpeedValue(speedFromMmPerSec(mmPerSec, unit), unit)} ${speedSymbol(unit)}`;
+}

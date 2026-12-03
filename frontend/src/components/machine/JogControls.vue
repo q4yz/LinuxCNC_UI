@@ -10,6 +10,8 @@ import BaseRange from "../../ui/BaseRange.vue";
 import {BaseButton} from "../../ui/index.ts";
 import BaseCard from "../../ui/BaseCard.vue";
 import { useSharedValue } from '../../composables/useSharedValue'
+import { useSpeedUnit } from '../../settings/definitions/units'
+import { formatSpeed } from '../../entities/common/Unit'
 
 
 
@@ -53,6 +55,8 @@ watch([defaultJogVelocity, maxSliderPos], ([velocity, max]) => {
   sliderPos.value = clampSlider(Math.log10(velocity), max)
 }, { immediate: true })
 const jogSpeed = computed<number | null>(() => (sliderPos.value === null ? null : Math.pow(10, sliderPos.value)))
+// Shown in the chosen speed unit (Settings → Machine → Speed unit).
+const speedUnit = useSpeedUnit()
 
 // The jog speed every client shows (#128): sent as mm/s, so another
 // client clamps it to its own axis limit. A received speed counts as
@@ -303,7 +307,7 @@ onBeforeUnmount(() => {
     <div class="px-4 pt-4">
       <div class="flex justify-between items-end mb-2">
         <label class="block text-sm font-medium text-gray-300">
-          Jog Speed: <span class="font-mono text-blue-300">{{ jogSpeed === null ? '—' : jogSpeed < 10 ? jogSpeed.toFixed(2) : jogSpeed.toFixed(1) }} mm/s</span>
+          Jog Speed: <span class="font-mono text-blue-300">{{ jogSpeed === null ? '—' : formatSpeed(jogSpeed, speedUnit) }}</span>
         </label>
         <span class="text-[10px] text-gray-500">Use +/- to scale</span>
       </div>

@@ -47,7 +47,7 @@ test("the store refreshes speedOverride on the 1 Hz poll", () => {
 test("AxisSpeedControl shows the read-back, not local state", () => {
   const view = read("components/machine/AxisSpeedControl.vue");
   assert.match(view, /speedMultiplier = computed\(\(\) => speedOverride\.value\.feedOverridePercent\)/);
-  assert.match(view, /maxSpeed = computed\(\(\) => speedOverride\.value\.maxVelocityMmPerMin\)/);
+  assert.match(view, /const mmPerSec = speedOverride\.value\.maxVelocity\n/);
   assert.doesNotMatch(view, /ref<number \| null>\(null\)/);
   // Never invents the other value: refused while it is unknown.
   assert.match(view, /if \(multiplierPct === null \|\| limit === null\)/);

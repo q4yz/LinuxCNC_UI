@@ -10,6 +10,8 @@ import BaseRange from "../../ui/BaseRange.vue";
 import BaseCard from "../../ui/BaseCard.vue";
 import PrintTuningControls from "../print/PrintTuningControls.vue";
 import {SystemState, useMachineStore as useStateFacadeStore} from "../../stores/stateFacade";
+import {useSpeedUnit} from "../../settings/definitions/units";
+import {SpeedUnit, formatSpeedValue, speedFromMmPerSec, speedSymbol, speedToMmPerSec} from "../../entities/common/Unit";
 
 const store = useMachineStore()
 const consoleStore = useConsoleStore()
@@ -19,30 +21,49 @@ const { systemState } = storeToRefs(useStateFacadeStore())
 const isProgramActive = computed(() =>
     systemState.value === SystemState.RUNNING || systemState.value === SystemState.PAUSED)
 
-// Slider top = max of all axis velocity limits (mm/s → mm/min), the
-// machine's own [AXIS_*] MAX_VELOCITY. ``null`` until known — the
-// slider is disabled rather than sized from a guessed 5000 mm/min.
+// Max Speed is shown and set in the chosen speed unit (Settings →
+// Machine → Speed unit); the backend takes whole mm/min.
+const unit = useSpeedUnit()
+const unitSymbol = computed(() => speedSymbol(unit.value))
+const inMmPerMin = computed(() => unit.value === SpeedUnit.MM_PER_MIN)
+// mm/s: 0.5 mm/s (30 mm/min) steps; mm/min: 10 mm/min.
+const maxSpeedStep = computed(() => (inMmPerMin.value ? 10 : 0.5))
+// What still counts as the backend echoing a request (it rounds to 0.1 mm/min).
+const maxSpeedTolerance = computed(() => (inMmPerMin.value ? 1 : 1 / 60))
+
+// Slider top = max of all axis velocity limits, the machine's own
+// [AXIS_*] MAX_VELOCITY. ``null`` until known — the slider is disabled
+// rather than sized from a guessed speed.
 const maxSpeedLimit = computed<number | null>(() =>
-    maxAxisVelocity.value === null ? null : Math.round(maxAxisVelocity.value * 60))
+    maxAxisVelocity.value === null ? null : roundToStep(speedFromMmPerSec(maxAxisVelocity.value, unit.value)))
+
+function roundToStep(value: number): number {
+  const step = maxSpeedStep.value
+  return Math.round(value / step) * step
+}
 
 // Both sliders show what LinuxCNC actually applies — the base-thread
 // store's ``speedOverride`` (stat.feedrate / stat.max_velocity, 1 Hz).
 // ``null`` until reported. BaseRange keeps a requested value on screen
 // until this read-back echoes it, or reverts after its sync timeout.
 const speedMultiplier = computed(() => speedOverride.value.feedOverridePercent) // %
-const maxSpeed = computed(() => speedOverride.value.maxVelocityMmPerMin) // mm/min
+const maxSpeed = computed(() => {  // in the chosen unit
+  const mmPerSec = speedOverride.value.maxVelocity
+  return mmPerSec === null ? null : speedFromMmPerSec(mmPerSec, unit.value)
+})
 
 // ``/axis/settings`` takes both values in one call, so a change re-sends
 // the other one's *current backend* value. While that is unknown nothing
 // can be sent without inventing it — refuse loudly instead.
 async function applyAxisSettings(multiplierPct: number | null, limit: number | null, changed: string) {
+  // ``limit`` is in the chosen unit
   if (multiplierPct === null || limit === null) {
     const missing = multiplierPct === null ? 'Speed Multiplier' : 'Max Speed'
     consoleStore.warning(`${changed} not sent: ${missing} not reported by the backend yet — both are sent together`)
     return
   }
   // The endpoint takes whole mm/min; a read-back like 4199.4 would 422.
-  await store.updateAxisSettings(multiplierPct / 100, Math.round(limit))
+  await store.updateAxisSettings(multiplierPct / 100, Math.round(speedToMmPerSec(limit, unit.value) * 60))
 }
 
 function handleSpeedMultiplierChange(value: number) {
@@ -85,17 +106,17 @@ function handleMaxSpeedChange(value: number) {
       <BaseRange
           :model-value="maxSpeed"
           label="Max Speed"
-          :tolerance="1"
+          :tolerance="maxSpeedTolerance"
           @update:model-value="handleMaxSpeedChange"
           min="0"
           :max="maxSpeedLimit ?? undefined"
-          step="10"
+          :step="maxSpeedStep"
           :disabled="!isMachineOn || maxSpeedLimit === null"
       >
         <template #header="{ value }">
           <div class="flex justify-between items-end mb-2">
             <label class="text-sm font-semibold text-gray-300 uppercase tracking-wider">Max Speed</label>
-            <span class="font-mono text-lg text-blue-400 font-bold">{{ value ?? '—' }} mm/min</span>
+            <span class="font-mono text-lg text-blue-400 font-bold">{{ value === null ? '—' : formatSpeedValue(value, unit) }} {{ unitSymbol }}</span>
           </div>
         </template>
       </BaseRange>
