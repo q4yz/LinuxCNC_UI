@@ -21,7 +21,7 @@ from services.UiSettingsService import UiSettingsService, set_ui_settings_servic
 def rig(tmp_path):
     store = UserStore(tmp_path / "users.db")
     set_user_store(store)
-    shared = UiSettingsStore(tmp_path / "settings.json")
+    shared = UiSettingsStore(store)
     set_ui_settings_service(UiSettingsService(shared))
     auth_router._failures = auth_router._Failures()
     app = FastAPI(dependencies=[Depends(make_authorize(SYSTEM_ROUTES))])
@@ -54,13 +54,14 @@ def test_the_admin_sets_the_shared_set_users_add_their_own(rig):
     # everyone sees the admin's value
     for who in ("anna", "ben", "viewer", "agent"):
         assert values(rig, who)["values"]["probing.diameter"] == 6
-    # anna changes it for herself only: in the user database, not the shared file
+    # anna changes it for herself only; both scopes live in users.db
     assert c.put("/api/v1/settings/probing.diameter", json={"value": 3}, headers=h["anna"]).json()["value"] == 3
     assert values(rig, "anna")["values"]["probing.diameter"] == 3
     assert values(rig, "anna")["personal"] == ["probing.diameter"]
     assert c.get("/api/v1/settings/probing.diameter", headers=h["anna"]).json()["value"] == 3
     for who in ("ben", "viewer", "agent", "admin"):
         assert values(rig, who)["values"]["probing.diameter"] == 6
+    assert rig.store.settings("") == {"probing.diameter": 6}
     assert rig.shared.read_key("probing.diameter") == 6 and rig.store.settings("anna") == {"probing.diameter": 3}
     # reset: back to the admin's
     assert c.delete("/api/v1/settings/probing.diameter", headers=h["anna"]).status_code == 204

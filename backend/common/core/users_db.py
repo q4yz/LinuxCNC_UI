@@ -61,6 +61,10 @@ CREATE TABLE IF NOT EXISTS api_keys (
 """
 API_KEY_PREFIX = "lcu_"
 
+#: Reserved ``user_settings.name`` for shared (admin / machine-wide) UI settings.
+#: Empty string cannot collide with any account name (``NAME_PATTERN`` requires >= 1 char).
+SHARED_SETTINGS_OWNER = ""
+
 _SETTINGS_SCHEMA = """
 CREATE TABLE IF NOT EXISTS user_settings (
     name TEXT NOT NULL COLLATE NOCASE,
@@ -137,6 +141,25 @@ class UserStore:
         self._lock = threading.Lock()
         self._ready = False
 
+    def _migrate_legacy_settings(self, conn: sqlite3.Connection) -> None:
+        """One-time import of a legacy ``settings.json`` sibling into the shared
+        ``user_settings`` scope (``INSERT OR IGNORE`` so DB values win)."""
+        legacy = self.path.parent / "settings.json"
+        if legacy == self.path or not legacy.exists():
+            return
+        try:
+            data = json.loads(legacy.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return
+        if not isinstance(data, dict):
+            return
+        for key, value in data.items():
+            if isinstance(key, str):
+                conn.execute(
+                    "INSERT OR IGNORE INTO user_settings (name, key, value) VALUES (?, ?, ?)",
+                    (SHARED_SETTINGS_OWNER, key, json.dumps(value)),
+                )
+
     def _connect(self) -> sqlite3.Connection:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(self.path, timeout=5)
@@ -150,6 +173,7 @@ class UserStore:
                 # OR IGNORE: both backends may start on an empty database together
                 conn.execute("INSERT OR IGNORE INTO users (name, password_hash, role, created_at) VALUES (?, ?, ?, ?)",
                              (name, hash_password(password), role, time.time()))
+            self._migrate_legacy_settings(conn)
             conn.commit()
             try:
                 os.chmod(self.path, 0o600)
@@ -254,8 +278,15 @@ class UserStore:
         self._query("INSERT OR REPLACE INTO user_settings (name, key, value) VALUES (?, ?, ?)",
                     (name, key, json.dumps(value)))
 
-    def delete_setting(self, name: str, key: str) -> None:
-        self._query("DELETE FROM user_settings WHERE name = ? AND key = ?", (name, key))
+    def delete_setting(self, name: str, key: str) -> bool:
+        with self._lock:
+            conn = self._connect()
+            try:
+                cur = conn.execute("DELETE FROM user_settings WHERE name = ? AND key = ?", (name, key))
+                conn.commit()
+                return cur.rowcount > 0
+            finally:
+                conn.close()
 
     # -- API keys (a slicer's OctoPrint upload) ---------------------------- #
 
