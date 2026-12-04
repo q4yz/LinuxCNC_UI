@@ -10,6 +10,8 @@ import { filesFacade } from '../facades/filesFacade'
 import { WORK_COORDINATE_SYSTEMS } from '../config/gcodes'
 import { parseGcodeToolpath, workMoves } from '../parsers/gcodeParser'
 import { heightShade } from '../helpers/toolpathShading'
+import { formatSpeed } from '../entities/common/Unit'
+import { useSpeedUnit } from '../settings/definitions/units'
 import type { ParsedSegment } from '../parsers/gcodeParser'
 import { MacroButton } from '../ui'
 import { macroButtons } from '../settings/definitions/machine'
@@ -242,7 +244,9 @@ watch(defaultJogVelocity, (velocity) => {
   sliderPos.value = Math.min(MAX_JOG_SPEED, Math.max(-1, Math.log10(velocity)))
 }, { immediate: true })
 
-const jogSpeed = computed(() => Math.pow(10, sliderPos.value))
+const jogSpeed = computed(() => Math.pow(10, sliderPos.value))  // mm/s
+// shown in the chosen unit (Settings → Machine → Speed unit)
+const speedUnit = useSpeedUnit()
 
 const isPlanarView = computed(() =>
   cameraMode.value === 'top' ||
@@ -1167,8 +1171,8 @@ watch(showGrid, (visible) => {
           @keydown.prevent
           class="w-28 h-1.5 bg-gray-600 rounded-lg appearance-none cursor-pointer focus:outline-none"
         />
-        <span class="text-xs font-mono text-blue-300 w-16 text-right">
-          {{ jogSpeed < 10 ? jogSpeed.toFixed(2) : jogSpeed.toFixed(1) }} mm/s
+        <span class="text-xs font-mono text-blue-300 w-24 text-right">
+          {{ formatSpeed(jogSpeed, speedUnit) }}
         </span>
       </div>
     </div>
