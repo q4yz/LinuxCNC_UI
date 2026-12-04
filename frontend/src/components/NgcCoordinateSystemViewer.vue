@@ -5,9 +5,11 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { useMachineStore } from '../stores/machine'
 import { useBaseThreadStore } from '../stores/baseThread'
+import { SystemState, useMachineStore as useStateFacade } from '../stores/stateFacade'
 import { filesFacade } from '../facades/filesFacade'
 import { WORK_COORDINATE_SYSTEMS } from '../config/gcodes'
 import { parseGcodeToolpath, workMoves } from '../parsers/gcodeParser'
+import { heightShade } from '../helpers/toolpathShading'
 import type { ParsedSegment } from '../parsers/gcodeParser'
 import { MacroButton } from '../ui'
 import { macroButtons } from '../settings/definitions/machine'
@@ -125,6 +127,25 @@ const COLOR_CUT_B = 0xb6 / 255
 const COLOR_PENDING_R = 0x60 / 255
 const COLOR_PENDING_G = 0xa5 / 255
 const COLOR_PENDING_B = 0xfa / 255
+
+// Depth cues for the toolpath lines (one flat colour hid which line is
+// in front): each vertex is shaded by its height in the program (lower
+// layers darker), and the scene's fog — used by the toolpath material
+// only — fades lines away from the camera towards the background.
+const FOG_FAR_FADE = 0.5        // how much the farthest line fades (0 none, 1 gone)
+const BACKGROUND = '#1f2937'
+
+// The "Printed only" checkbox under the view buttons: only the part of
+// the program that already ran, else everything (pending and printed).
+const PRINTED_ONLY_KEY = 'ngcViewer.printedOnly'
+const readPrintedOnly = (): boolean => {
+  try { return localStorage.getItem(PRINTED_ONLY_KEY) === '1' } catch { return false }
+}
+const printedOnly = ref(readPrintedOnly())
+watch(printedOnly, (on) => {
+  try { localStorage.setItem(PRINTED_ONLY_KEY, on ? '1' : '0') } catch { /* private mode */ }
+  if (lastLoadedFilename) redrawToolpath()
+})
 
 const motionLine = computed<number>(() => {
   const n = Number(baseThreadProgress.value?.motionLine ?? -1);
@@ -351,7 +372,9 @@ const initThreeJS = () => {
   const height = container.value.clientHeight
 
   scene = new THREE.Scene()
-  scene.background = new THREE.Color('#1f2937')
+  scene.background = new THREE.Color(BACKGROUND)
+  // near / far follow the camera every frame (updateFog)
+  scene.fog = new THREE.Fog(BACKGROUND, 1, 1000)
 
   const cncSpace = new THREE.Group()
   cncSpace.rotation.x = -Math.PI / 2
@@ -414,6 +437,7 @@ const initThreeJS = () => {
   geometry.translate(0, 0, 10)
 
   const material = new THREE.MeshBasicMaterial({
+    fog: false,
     color: 0xef4444,
     wireframe: false,
     transparent: true,
@@ -616,7 +640,17 @@ const advanceCameraTween = () => {
 // Jog controls (on-screen pad + keyboard hotkeys)                         //
 // ---------------------------------------------------------------------- //
 
+// No jogging from here while a program runs (or is paused) or the machine
+// is busy (MDI, homing, a macro): the pad and the keys are locked.
+const { systemState } = storeToRefs(useStateFacade())
+const jogLocked = computed(() =>
+  systemState.value === SystemState.RUNNING ||
+  systemState.value === SystemState.PAUSED ||
+  systemState.value === SystemState.BUSY)
+watch(jogLocked, (locked) => { if (locked) stopAllJogging() })
+
 const jogStart = (axis: number, direction: number) => {
+  if (jogLocked.value) return
   if (!isFocused.value && !jogPadBindings.value.some(b => b.axis === axis)) return
   const velocity = direction * jogSpeed.value
   activeJogAxes.value = new Set([...activeJogAxes.value, axis])
@@ -738,7 +772,7 @@ const setMachineLimits = (limits: MachineLimits | null) => {
       'position',
       new THREE.Float32BufferAttribute([xMin, yMin, OUTLINE_Z, xMax, yMin, OUTLINE_Z, xMax, yMax, OUTLINE_Z, xMin, yMax, OUTLINE_Z], 3),
   )
-  const outlineMat = new THREE.LineBasicMaterial({ color: 0xef4444 })
+  const outlineMat = new THREE.LineBasicMaterial({ color: 0xef4444, fog: false })
   const outline = new THREE.LineLoop(outlineGeom, outlineMat)
   limitsGroup.add(outline)
 
@@ -763,7 +797,7 @@ const setMachineLimits = (limits: MachineLimits | null) => {
   }
 
   const gridGeometry = new THREE.BufferGeometry().setFromPoints(gridPoints)
-  const gridMaterial = new THREE.LineBasicMaterial({ color: 0x334155, depthWrite: false })
+  const gridMaterial = new THREE.LineBasicMaterial({ color: 0x334155, depthWrite: false, fog: false })
   const grid = new THREE.LineSegments(gridGeometry, gridMaterial)
   // Optional (Settings > 3D Viewer): the outline above stays visible
   // either way — this only hides the finer grid lines, both to give
@@ -825,11 +859,22 @@ const replaceToolpathMesh = (segments: ParsedSegment[], motion: number = motionL
   const runtimeG5x = props.applyWorkingOffset ? activeWcsOffset.value : [0, 0, 0]
   const runtimeG92 = props.applyWorkingOffset ? liveG92.value : [0, 0, 0]
 
+  // the program's height range, for the height shading
+  let zMin = Infinity, zMax = -Infinity
+  for (const seg of segments) {
+    zMin = Math.min(zMin, seg.from[2], seg.to[2])
+    zMax = Math.max(zMax, seg.from[2], seg.to[2])
+  }
+  const shade = (z: number): number => heightShade(z, zMin, zMax)
+
   const flat = new Float32Array(segments.length * 6)
   const colors = new Float32Array(segments.length * 6)
-  for (let i = 0; i < segments.length; i++) {
-    const seg = segments[i]
+  let count = 0
+  for (let k = 0; k < segments.length; k++) {
+    const seg = segments[k]
     const isCut = motion > 0 && seg.sourceLine < motion
+    if (printedOnly.value && !isCut) continue
+    const i = count++
     const r = isCut ? COLOR_CUT_R : COLOR_PENDING_R
     const g = isCut ? COLOR_CUT_G : COLOR_PENDING_G
     const b = isCut ? COLOR_CUT_B : COLOR_PENDING_B
@@ -852,14 +897,17 @@ const replaceToolpathMesh = (segments: ParsedSegment[], motion: number = motionL
     flat[base + 3] = seg.to[0] + dx
     flat[base + 4] = seg.to[1] + dy
     flat[base + 5] = seg.to[2] + dz
-    colors[base + 0] = r; colors[base + 1] = g; colors[base + 2] = b
-    colors[base + 3] = r; colors[base + 4] = g; colors[base + 5] = b
+    const s0 = shade(seg.from[2])
+    const s1 = shade(seg.to[2])
+    colors[base + 0] = r * s0; colors[base + 1] = g * s0; colors[base + 2] = b * s0
+    colors[base + 3] = r * s1; colors[base + 4] = g * s1; colors[base + 5] = b * s1
   }
 
   const geometry = new THREE.BufferGeometry()
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(flat, 3))
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
-  const material = new THREE.LineBasicMaterial({ vertexColors: true })
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(flat.subarray(0, count * 6), 3))
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors.subarray(0, count * 6), 3))
+  geometry.computeBoundingSphere()
+  const material = new THREE.LineBasicMaterial({ vertexColors: true, fog: true })
   toolpathLine = new THREE.LineSegments(geometry, material)
   if (scene) scene.children[0].add(toolpathLine)
   requestRender()
@@ -921,10 +969,30 @@ const updateWcsMarker = () => {
   for (const arm of arms) {
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute([ox, oy, oz, ox + arm.dx, oy + arm.dy, oz + arm.dz], 3))
-    const m = new THREE.LineBasicMaterial({ color: arm.color })
+    const m = new THREE.LineBasicMaterial({ color: arm.color, fog: false })
     wcsMarkerGroup.add(new THREE.LineSegments(g, m))
   }
   requestRender()
+}
+
+// The fog spans the toolpath as seen from the camera now: its nearest
+// point full colour, its farthest FOG_FAR_FADE towards the background.
+const fogCenter = new THREE.Vector3()
+const updateFog = () => {
+  const fog = scene?.fog
+  if (!(fog instanceof THREE.Fog) || !camera) return
+  const sphere = toolpathLine?.geometry.boundingSphere
+  if (!toolpathLine || !sphere || sphere.radius <= 0) {
+    fog.near = 1e9; fog.far = 1e9 + 1   // nothing to shade
+    return
+  }
+  fogCenter.copy(sphere.center).applyMatrix4(toolpathLine.matrixWorld)
+  const scale = toolpathLine.matrixWorld.getMaxScaleOnAxis()
+  const radius = sphere.radius * scale
+  const distance = camera.position.distanceTo(fogCenter)
+  fog.near = Math.max(0, distance - radius)
+  // the farthest point (distance + radius) at FOG_FAR_FADE of the way
+  fog.far = fog.near + (2 * radius) / FOG_FAR_FADE
 }
 
 const animate = () => {
@@ -949,6 +1017,7 @@ const animate = () => {
   if (!needsRender) return
   needsRender = false
   if (renderer && scene && camera) {
+    updateFog()
     // DIAGNOSTIC: the actual, ground-truth "the canvas redrew this
     // frame" signal — every requestRender() call above only sets a
     // flag; this is the one place that flag turns into real WebGL
@@ -1033,6 +1102,15 @@ watch(showGrid, (visible) => {
       >{{ m.label }}</button>
     </div>
 
+    <!-- Below the view buttons: printed part only, or everything -->
+    <label
+      class="absolute top-14 left-4 flex items-center gap-2 bg-gray-900/80 backdrop-blur border border-gray-700 rounded-lg px-2.5 py-1 text-xs text-gray-300 cursor-pointer select-none pointer-events-auto"
+      data-test="viewer-printed-only"
+    >
+      <input v-model="printedOnly" type="checkbox" tabindex="-1" class="h-3.5 w-3.5 accent-blue-500">
+      Printed only
+    </label>
+
     <!-- Direction buttons (bigger touch targets) -->
     <template v-if="isPlanarView">
       <button
@@ -1040,16 +1118,19 @@ watch(showGrid, (visible) => {
         :key="b.edge"
         type="button"
         tabindex="-1"
-        :title="`Jog ${b.label}`"
+        :title="jogLocked ? `Jog ${b.label}: locked while the machine is ${systemState.toLowerCase()}` : `Jog ${b.label}`"
         :aria-label="`Jog ${b.label}`"
+        :disabled="jogLocked"
         :class="[
           b.edge === 'top'    ? 'absolute top-6 left-1/2 -translate-x-1/2'
           : b.edge === 'bottom' ? 'absolute bottom-6 left-1/2 -translate-x-1/2'
           : b.edge === 'left'   ? 'absolute left-6 top-1/2 -translate-y-1/2'
           :                        'absolute right-6 top-1/2 -translate-y-1/2',
-          activeJogAxes.has(b.axis)
-            ? 'bg-blue-600 text-white'
-            : 'bg-gray-900/80 text-gray-200 hover:bg-gray-700',
+          jogLocked
+            ? 'bg-gray-900/60 text-gray-600 cursor-not-allowed opacity-60'
+            : activeJogAxes.has(b.axis)
+              ? 'bg-blue-600 text-white'
+              : 'bg-gray-900/80 text-gray-200 hover:bg-gray-700',
         ]"
         @mousedown.prevent="jogStart(b.axis, b.direction)"
         @touchstart.prevent="jogStart(b.axis, b.direction)"
