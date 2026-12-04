@@ -37,7 +37,8 @@ The board (a Remora board on SPI, Ethernet, a CAN node, a VFD). One `[mcu]`; mor
 #SPI_clk_div: 64
 #   Instead of SPI_freq: the bcm2835 clock divider (Pi 3 / 4).
 #PRU_base_freq: 40000
-#   The board's base thread in Hz; 20000 on a Manta M8P (STM32G0). Also the most steps
+#   The board's base thread in Hz; 20000 on a Manta M8P v1 (STM32G0), 40000 on the
+#   Manta M8P V2.0 (STM32H723) and an Octopus. Also the most steps
 #   per second a motor gets: at 20000 and 80 steps/mm a motor turns at most 250 mm/s.
 #step_rate:
 #   The most steps per second per motor, above PRU_base_freq, 10000 to 100000. Only for

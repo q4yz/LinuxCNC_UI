@@ -155,6 +155,27 @@ PRU_base_freq: 20000
 
 *(placeholder: the CB1's spidev `interface` and `reset_pin`)*
 
+**Manta M8P V2.0 (STM32H723) on a CM4 / Raspberry Pi**
+
+The V2.0 has its own firmware (Remora-m8p target `MANTA8_V2`, config sample
+`Firmware/ConfigSamples/BTT_Manta_M8P_V2`). The link is SPI4 on EXP2, wired with jumpers to the
+Pi's SPI0 (see {doc}`wiring`); its pins differ from the V1:
+
+```ini
+[mcu]
+connection: remora-spi
+board: BIGTREETECH MANTA M8P V2.0
+board_reset_pin: PE15
+SPI_clk_div: 64
+PRU_base_freq: 40000
+#step_rate: 80000
+```
+
+The H723 has the time for a 40 kHz base thread, and makes the steps on its step timer (TIM24):
+`step_rate` may go above `PRU_base_freq`. Motor pins: M1 step PE6 / dir PE5 / enable PC14,
+M2 PE2 / PE1 / PE4, M3 PB8 / PB7 / PE0, M4 PB4 / PB3 / PB6 (all eight: the README of the
+config sample). The firmware is not yet tested on hardware.
+
 **CPU temperature of the host**
 
 ```ini
