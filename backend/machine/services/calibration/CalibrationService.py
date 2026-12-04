@@ -71,6 +71,9 @@ class Calibration:
     inputs: List[Param] = field(default_factory=list)
     submit: Optional[Callable[[Mapping[str, float]], str]] = None
     figure: str = ""
+    #: Starts it instead of ``command`` / ``print_test`` (a guided flow of
+    #: its own; its buttons go through ``submit``).
+    run: Optional[Callable[[Mapping[str, float]], str]] = None
 
 
 def _home_command(axis: str) -> Callable[[Mapping[str, float]], str]:
@@ -242,7 +245,8 @@ class CalibrationService:
                         # is ``session`` (its buttons must stay usable)
                         running=calibrate.is_running,
                         values={"z_offset": (payload.get("probe") or {}).get("z_offset"),
-                                **calibrate.snapshot()}),
+                                **calibrate.snapshot(), "in_curve": _curve_active()}),
+            _probe_temp_curve(payload, probe),
         ]
         from mappers.machineconfig import heater_ini_section
 
@@ -287,7 +291,7 @@ class CalibrationService:
                 "last_tested": state.get("last"), "result": state.get("result"), "remind_at": remind,
                 "due": bool(remind and _due(remind)),
                 "params": [p.__dict__ for p in item.params], "values": item.values,
-                "guided": item.submit is not None, "figure": item.figure,
+                "guided": item.submit is not None and item.run is None, "figure": item.figure,
                 "inputs": [p.__dict__ for p in item.inputs],
             })
         return {"items": out, "due": sum(1 for i in out if i["due"] and i["available"])}
@@ -308,6 +312,8 @@ class CalibrationService:
             if (p.minimum is not None and value < p.minimum) or (p.maximum is not None and value > p.maximum):
                 raise BadRequestError(f"{p.name} {value:g} is outside {p.minimum:g} … {p.maximum:g}.")
             values[p.name] = value
+        if item.run is not None:
+            return item.run(values)
         if item.print_test is not None:
             return item.print_test(values)
         command = item.command(values)
@@ -358,6 +364,8 @@ class CalibrationService:
         store = calibration_file()
         if item.kind == "probe_z_offset":
             store.update({VALUES: {PROBE_Z_OFFSET: None, PROBE_Z_OFFSET_TEMPS: None}})
+        elif item.kind == "probe_temp_curve":
+            store.update({VALUES: {PROBE_Z_OFFSET_TEMPS: None}})
         elif item.kind == "pid":
             store.update({heater_ini_section(item.label): {"PID_KP": None, "PID_KI": None, "PID_KD": None}})
         elif item.kind == "input_shaper":
@@ -390,6 +398,35 @@ class CalibrationService:
         else:
             raise BadRequestError("This calibration saves no value to clear.")
         store.set_state(calibration_id, result="cleared — the profile's values from the next start")
+
+
+def _curve_active() -> bool:
+    from services.calibration.ProbeTempCurveService import get_probe_temp_curve_service
+
+    return get_probe_temp_curve_service().is_active()
+
+
+def _probe_temp_curve(payload: Mapping[str, Any], probe: bool) -> Calibration:
+    """start -> probe -> heat -> probe -> heat -> probe -> finished
+    (``ProbeTempCurveService``)."""
+    from services.calibration.ProbeTempCurveService import bed_heater, get_probe_temp_curve_service
+
+    curve = get_probe_temp_curve_service()
+    bed = bed_heater(payload)
+    bed_max = float((bed or {}).get("max_temp") or 120.0)
+
+    def run(p: Mapping[str, float]) -> str:
+        return curve.start(p["temp1"], p["temp2"], p["soak"])
+
+    return Calibration(
+        "probe_temp_curve", "probe_temp_curve", "", probe and bed is not None,
+        "Needs a [probe] and a heated bed with a sensor.",
+        params=[Param("temp1", 45, "°C", 30, bed_max - 5), Param("temp2", 55, "°C", 35, bed_max - 5),
+                Param("soak", 3, "min", 0, 30)],
+        running=curve.is_active,
+        values=curve.snapshot() if probe and bed is not None else {},
+        submit=curve.action, run=run,
+    )
 
 
 # -- guided calibrations: a test print, measured by hand ---------------------- #

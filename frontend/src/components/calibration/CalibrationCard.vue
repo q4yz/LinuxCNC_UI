@@ -60,7 +60,30 @@ const liveOffset = computed(() => {
 const nextThreshold = ref<number>(Number(props.item.values?.suggestion ?? props.item.values?.loaded ?? 100));
 watch(() => props.item.values?.suggestion, (v) => { if (typeof v === "number") nextThreshold.value = v; });
 
-const session = computed(() => props.item.kind === "probe_z_offset" && !!props.item.values?.session);
+// the paper test: on its own card, or as a step of the temperature curve
+// (then only there)
+const curve = computed(() => props.item.kind === "probe_temp_curve");
+const session = computed(() =>
+  (props.item.kind === "probe_z_offset" && !!props.item.values?.session && !props.item.values?.in_curve) ||
+  (curve.value && !!props.item.values?.session));
+/** The paper test's buttons wait while the machine moves. */
+const paperMoving = computed(() => (curve.value ? !!props.item.values?.moving : props.item.running));
+
+// the probe temperature curve: start → probe → heat → probe → heat → probe → finished
+const CURVE_STEPS = ["Start", "Probe (cold)", "Heat", "Probe", "Heat", "Probe", "Finished"];
+const curveStep = computed(() => Number(props.item.values?.step ?? 0));
+const curveTemp = (k: number): string => {
+  const temps = props.item.values?.temps as number[] | undefined;
+  if (k === 1) return "";
+  const t = temps?.[k < 4 ? 0 : 1];
+  return typeof t === "number" ? ` ${t} °C` : "";
+};
+const soakLeft = computed(() => {
+  const s = props.item.values?.soak_left;
+  if (typeof s !== "number") return "";
+  return `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+});
+const fmtC = (v: unknown): string => (typeof v === "number" ? `${v.toFixed(1)} °C` : "—");
 /** Paper test steps (mm): the nozzle starts at the probe's trigger height,
  *  a few mm above the bed — coarse to get close, fine for the paper. */
 const PAPER_STEPS = [-1, -0.5, -0.1, -0.01, 0.01, 0.1, 0.5, 1];
@@ -69,13 +92,14 @@ const fmtMm = (v: unknown, signed = false): string =>
 const startLabel = computed(() => {
   const busyNow = props.item.running || session.value;
   if (props.item.kind === "sensorless") return busyNow ? "Homing…" : `Home ${props.item.label}`;
+  if (curve.value) return busyNow ? "Running…" : "Start";
   if (busyNow) return props.item.guided ? "Printing…" : "Running…";
   return props.item.guided ? "Print test" : "Start";
 });
 
 const clearable = computed(() =>
   ["probe_z_offset", "pid", "input_shaper", "skew", "pressure_advance", "flow", "extruder_steps", "retraction",
-   "sensorless"].includes(props.item.kind),
+   "sensorless", "probe_temp_curve"].includes(props.item.kind),
 );
 const status = computed(() => {
   if (!props.item.available) return { text: "not on this machine", cls: "bg-gray-700 text-gray-400" };
@@ -92,6 +116,8 @@ const inUse = computed(() => {
       return `Kp ${fmt(v.kp)}  Ki ${fmt(v.ki)}  Kd ${fmt(v.kd)}${v.calibrated ? " (calibrated)" : " (profile)"}`;
     case "probe_z_offset":
       return `z_offset ${fmt(v.z_offset)} mm`;
+    case "probe_temp_curve":
+      return v.curve ? String(v.curve) : `${(v.points as unknown[] | undefined)?.length ?? 0} point(s) — no curve`;
     case "skew":
       return `factor ${fmt(v.factor, 6)}`;
     case "pressure_advance":
@@ -206,6 +232,41 @@ function saveReminder() {
 
       <p v-if="!item.available" class="rounded bg-gray-900/60 p-2 text-xs text-gray-400">{{ item.reason }}</p>
 
+      <section
+        v-if="curve && item.available && (item.values?.active || curveStep === 6)"
+        class="space-y-2 rounded border border-gray-700 bg-gray-900/40 p-2"
+        data-testid="calibration-curve-steps"
+      >
+        <ol class="space-y-0.5 text-xs">
+          <li v-for="(label, k) in CURVE_STEPS" :key="k" class="flex items-center gap-2"
+              :class="k === curveStep ? 'font-semibold text-blue-200' : k < curveStep ? 'text-gray-400' : 'text-gray-600'"
+              :data-testid="`calibration-curve-step-${k}`">
+            <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px]"
+                  :class="k === curveStep ? 'bg-blue-600 text-white' : k < curveStep ? 'bg-gray-600 text-gray-200' : 'bg-gray-800'">
+              {{ k < curveStep ? "✓" : k + 1 }}</span>
+            {{ label }}{{ k >= 2 && k <= 5 ? curveTemp(k) : "" }}
+          </li>
+        </ol>
+        <p v-if="curveStep === 2 || curveStep === 4" class="text-xs text-gray-300" data-testid="calibration-curve-heat">
+          <template v-if="item.values?.heating">Heating the bed: {{ fmtC(item.values?.bed_temp) }} → {{ fmtC(item.values?.target) }}</template>
+          <template v-else>Bed at {{ fmtC(item.values?.bed_temp) }} — the probe warms up, {{ soakLeft }} left</template>
+        </p>
+        <p v-if="curveStep === 6" class="font-mono text-xs text-gray-200" data-testid="calibration-curve-result">
+          {{ item.values?.curve ?? item.result }}
+        </p>
+        <div v-if="item.values?.active" class="flex flex-wrap gap-2">
+          <BaseButton v-if="[1, 3, 5].includes(curveStep) && !item.values?.session && !item.values?.moving && !item.values?.probing"
+                      size="sm" variant="primary" :disabled="busy" data-testid="calibration-curve-probe"
+                      title="Back to the start X / Y and probe: then the paper test"
+                      @click="emit('submit', { probe: 1 })">Probe</BaseButton>
+          <BaseButton v-if="(curveStep === 2 || curveStep === 4) && !item.values?.heating" size="sm" variant="secondary"
+                      :disabled="busy" data-testid="calibration-curve-skip" @click="emit('submit', { skip: 1 })">Skip wait</BaseButton>
+          <BaseButton size="sm" variant="danger" :disabled="busy" data-testid="calibration-curve-abort"
+                      title="End it, the bed off (the points taken stay)"
+                      @click="emit('submit', { abort: 1 })">Abort curve</BaseButton>
+        </div>
+      </section>
+
       <div v-if="session" class="space-y-2 rounded border border-blue-700/60 bg-blue-900/20 p-2" data-testid="calibration-paper-test">
         <p class="text-xs text-blue-100">
           The probe measured the bed; the nozzle is now over that spot<template v-if="item.values?.x_offset || item.values?.y_offset">
@@ -219,13 +280,13 @@ function saveReminder() {
         </dl>
         <div class="grid grid-cols-4 gap-1">
           <BaseButton v-for="dz in PAPER_STEPS" :key="dz" size="sm" :variant="dz < 0 ? 'primary' : 'secondary'"
-                      :disabled="busy || item.running"
+                      :disabled="busy || paperMoving"
                       :title="`Nozzle ${dz < 0 ? 'down' : 'up'} ${Math.abs(dz)} mm`"
                       :data-testid="`calibration-testz-${dz}`"
                       @click="emit('command', `TESTZ Z=${dz}`)">{{ dz > 0 ? "+" : "" }}{{ dz }}</BaseButton>
         </div>
         <div class="flex gap-2">
-          <BaseButton size="sm" variant="success" :disabled="busy || item.running" data-testid="calibration-accept"
+          <BaseButton size="sm" variant="success" :disabled="busy || paperMoving" data-testid="calibration-accept"
                       @click="emit('command', 'ACCEPT')">Accept {{ fmtMm(item.values?.offset_now) }}</BaseButton>
           <BaseButton size="sm" variant="danger" :disabled="busy" @click="emit('command', 'ABORT')">Abort</BaseButton>
         </div>

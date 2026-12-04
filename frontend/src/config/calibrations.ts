@@ -44,6 +44,19 @@ export const CALIBRATIONS: Record<string, CalibrationText> = {
     ],
     saves: "calibration.ini: used for probing at once; for homing Z on the probe at the next start.",
   },
+  probe_temp_curve: {
+    title: "Probe temperature curve",
+    benefit: "An inductive probe triggers at a slightly different height on a warm bed: the z_offset over the bed's temperature, so a mesh probed hot is right too.",
+    steps: [
+      "Bed cold, all axes homed, the nozzle clean and over the bed's middle.",
+      "Start: the bed goes off and the paper test begins at the cold bed — lower the nozzle until the paper drags, Accept.",
+      "Heat: the bed heats to the first temperature and is held there (soak) so the probe warms up too.",
+      "Probe: back to the same spot, the paper test again, Accept.",
+      "Heat and probe once more at the second temperature.",
+      "Finished: the bed goes off; the curve through the three points is used for probing from now on.",
+    ],
+    saves: "calibration.ini: PROBE_Z_OFFSET_TEMPS (the points); the bed mesh takes the z_offset of the bed's temperature.",
+  },
   pid: {
     title: "Heater PID",
     benefit: "Stable temperature: no overshoot when heating, no swinging while printing.",

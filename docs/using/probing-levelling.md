@@ -54,8 +54,25 @@ The **Calibration** tab's *Probe Z offset* card does the same with buttons.
 An inductive probe triggers at a slightly different height when it and the bed are warm — a
 few hundredths of a millimetre between a cold and a 60 °C bed, enough to spoil a first layer
 when the bed is probed hot. Every `ACCEPT` also keeps the bed's temperature at that moment as
-one point of a curve (`[CALIBRATION] PROBE_Z_OFFSET_TEMPS` in `calibration.ini`). Run the
-paper test at a few bed temperatures, e.g.:
+one point of a curve (`[CALIBRATION] PROBE_Z_OFFSET_TEMPS` in `calibration.ini`).
+
+The **Calibration** tab's *Probe temperature curve* card runs it as one guided sequence:
+
+**start → probe → heat → probe → heat → probe → finished**
+
+* **Start** (the bed cold, at least 10 °C below the first temperature; Z homed; the nozzle over
+  the bed's middle): the saved points are removed, the bed switched off, and the paper test
+  begins at the cold bed — the step buttons and *Accept* on the same card.
+* After each *Accept* the nozzle lifts 10 mm and the bed heats to the next temperature
+  (*temp1*, default 45 °C, then *temp2*, 55 °C) and is held there *soak* minutes (default 3) so
+  the probe warms up too. *Skip wait* ends the soak early.
+* **Probe**: back to the start position, the next paper test.
+* **Finished** after the third point: the bed goes off, the card shows the curve.
+
+*Abort curve*, an E-stop or the machine switched off, a lost bed reading or a bed that does
+not reach its temperature within 20 minutes end it with the bed off; the points taken stay.
+
+By hand it is the same — the paper test at a few bed temperatures, e.g.:
 
 1. cold bed (room temperature): `PROBE_CALIBRATE`, paper test, `ACCEPT`;
 2. bed at 45 °C, **held for a few minutes** (the probe hangs above the bed and warms up more

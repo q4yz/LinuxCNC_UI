@@ -51,7 +51,7 @@ def _item(listing, cid):
 def test_catalog_follows_the_machine(svc):
     listing = svc.listing()
     ids = [i["id"] for i in listing["items"]]
-    assert ids == ["bed_mesh", "z_tilt", "probe_accuracy", "probe_z_offset", "pid_heater_extruder", "pid_heater_bed",
+    assert ids == ["bed_mesh", "z_tilt", "probe_accuracy", "probe_z_offset", "probe_temp_curve", "pid_heater_extruder", "pid_heater_bed",
                    "input_shaper", "skew", "pressure_advance", "extruder_steps", "flow", "first_layer", "retraction"]
     assert _item(listing, "bed_mesh")["available"] and not _item(listing, "z_tilt")["available"]
     assert "z_tilt" in _item(listing, "z_tilt")["reason"]

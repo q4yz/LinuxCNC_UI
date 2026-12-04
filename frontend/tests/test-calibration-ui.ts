@@ -122,3 +122,13 @@ test("retraction and sensorless homing cards", () => {
   assert.match(view, /calibrationFacade\.submit\(item\.id, \{ threshold: value \}\)[\s\S]*machineLifecycleFacade\.stopMachine\(\)[\s\S]*machineLifecycleFacade\.startMachine\(\)/,
     "the threshold reaches the driver at the next LinuxCNC start");
 });
+
+test("probe temperature curve: start, probe, heat, probe, heat, probe, finished", () => {
+  assert.ok(CALIBRATIONS.probe_temp_curve?.steps.length);
+  const card = read("components/calibration/CalibrationCard.vue");
+  assert.match(card, /const CURVE_STEPS = \["Start", "Probe \(cold\)", "Heat", "Probe", "Heat", "Probe", "Finished"\]/);
+  assert.match(card, /data-testid="calibration-curve-steps"/);
+  for (const action of ["probe", "skip", "abort"]) assert.match(card, new RegExp(`emit\\('submit', \\{ ${action}: 1 \\}\\)`));
+  assert.match(card, /\(curve\.value && !!props\.item\.values\?\.session\)/, "the paper test inside the curve card");
+  assert.match(card, /!props\.item\.values\?\.in_curve/, "and not twice on the Probe Z offset card");
+});

@@ -88,6 +88,9 @@ class ProbeCalibrateService:
         self._worker: Optional[threading.Thread] = None
         self.session: Optional[Session] = None
         self.last_z_offset: Optional[float] = None
+        #: Counts the ACCEPTs that saved a z_offset (the guided temperature
+        #: curve waits for the next one).
+        self.accepted = 0
 
     # -- MDI ----------------------------------------------------------- #
 
@@ -239,6 +242,7 @@ class ProbeCalibrateService:
         payload = self._config.load_payload()
         bed_temp = bed_temperature(payload)
         curve = record_probe_z_offset(z_offset, bed_temp)
+        self.accepted += 1
         homes_on_probe = isinstance(payload.get("z_virtual_endstop"), dict)
         at = f" at bed {bed_temp:.1f} °C" if bed_temp is not None else ""
         console.log_event(

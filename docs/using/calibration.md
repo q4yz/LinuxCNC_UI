@@ -15,6 +15,7 @@ The **Calibration** tab has a card for each calibration the machine can run — 
 | Z tilt | `Z_TILT_ADJUST` | the Z motor offsets |
 | Probe accuracy | `PROBE_ACCURACY` | — (the result only) |
 | Probe Z offset | `PROBE_CALIBRATE`, then the paper test with the card's buttons; at several bed temperatures for an inductive probe's temperature curve ({doc}`probing-levelling`) | `[probe] z_offset` |
+| Probe temperature curve | Guided: start → probe (cold) → heat → probe → heat → probe → finished, the paper test at each point ({doc}`probing-levelling`) | `[CALIBRATION] PROBE_Z_OFFSET_TEMPS` |
 | Heater PID (per heater) | `PID_CALIBRATE` | `pid_Kp` / `pid_Ki` / `pid_Kd` |
 | Input shaper | `SHAPER_CALIBRATE` | the shaper type and frequency per axis |
 | Skew | a test print, then you measure it | the XY skew factor |
