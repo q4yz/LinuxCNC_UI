@@ -48,12 +48,19 @@ ALLOW_ACTIONS_KEY = "assistant.allow_actions"
 
 def actions_allowed() -> bool:
     """The operator lets the assistant ask to run actions (``assistant.allow_actions``)."""
+    from exceptions import NotFoundError
     from services.UiSettingsService import get_ui_settings_service
 
     try:
         return get_ui_settings_service().read(ALLOW_ACTIONS_KEY) is not False
-    except Exception:  # noqa: BLE001 - unset (404) or unreadable: the default (on)
+    except (NotFoundError, LookupError):
         return True
+    except Exception as exc:  # noqa: BLE001 - fail closed on unexpected settings error
+        logger.warning(
+            "MCP: failed to read %s (%s); defaulting to actions disallowed",
+            ALLOW_ACTIONS_KEY, exc,
+        )
+        return False
 #: How long a backend's tool list is reused before re-reading its schema (s).
 CATALOG_TTL = 5.0
 #: Longest tool result handed to the agent (characters).

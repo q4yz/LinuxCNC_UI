@@ -1,4 +1,4 @@
-"""The single UI settings document: store (system service) + reader (any process)."""
+"""The single UI settings store: SQLite users.db (shared + per-user) + reader."""
 from __future__ import annotations
 
 import json
@@ -12,11 +12,12 @@ from core.UiSettingsStore import (
     SettingValueTooLargeError,
     UiSettingsStore,
 )
+from core.users_db import SHARED_SETTINGS_OWNER, UserStore
 
 
 @pytest.fixture()
 def store(tmp_path):
-    return UiSettingsStore(tmp_path / "settings.json")
+    return UiSettingsStore(tmp_path / "users.db")
 
 
 def test_unset_store_is_empty_and_has_no_file(store):
@@ -25,11 +26,11 @@ def test_unset_store_is_empty_and_has_no_file(store):
     assert not store.path.exists()
 
 
-def test_round_trip_and_flat_json_on_disk(store):
+def test_round_trip_and_persists_in_users_db(store):
     assert store.write_key("temperature.unit", "kelvin") == "kelvin"
     store.write_key("dro.macro_buttons", [{"slot": "x", "macro": "zero_x"}])
 
-    assert json.loads(store.path.read_text(encoding="utf-8")) == {
+    assert UserStore(store.path).settings(SHARED_SETTINGS_OWNER) == {
         "dro.macro_buttons": [{"slot": "x", "macro": "zero_x"}],
         "temperature.unit": "kelvin",
     }
@@ -37,9 +38,16 @@ def test_round_trip_and_flat_json_on_disk(store):
     assert UiSettingsStore(store.path).read_key("temperature.unit") == "kelvin"
 
 
-def test_write_leaves_no_temp_files(store):
-    store.write_key("machine.estop_disables_power", True)
-    assert [p.name for p in store.path.parent.iterdir()] == ["settings.json"]
+def test_legacy_settings_json_migrates_into_db(tmp_path):
+    (tmp_path / "settings.json").write_text(
+        json.dumps({"temperature.unit": "fahrenheit", "camera.ip_camera_url": "http://legacy/cam"}),
+        encoding="utf-8",
+    )
+    db_store = UserStore(tmp_path / "users.db")
+    assert db_store.settings(SHARED_SETTINGS_OWNER) == {
+        "temperature.unit": "fahrenheit",
+        "camera.ip_camera_url": "http://legacy/cam",
+    }
 
 
 def test_delete_returns_to_unset(store):
@@ -65,8 +73,8 @@ def test_oversized_value_is_rejected(store):
 
 
 def test_corrupt_file_reads_as_empty(tmp_path):
-    path = tmp_path / "settings.json"
-    path.write_text("{not json", encoding="utf-8")
+    path = tmp_path / "users.db"
+    path.write_text("{not sqlite", encoding="utf-8")
     assert UiSettingsStore(path).read_all() == {}
     assert read_ui_setting("temperature.unit", "celsius", path=path) == "celsius"
 

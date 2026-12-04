@@ -114,7 +114,7 @@ type ModalMotion = 1 | 2 | 3 | null
 
 const PLANE_AXES: Record<Plane, { a: 'X' | 'Y' | 'Z'; b: 'X' | 'Y' | 'Z' }> = {
   G17: { a: 'X', b: 'Y' },
-  G18: { a: 'X', b: 'Z' },
+  G18: { a: 'Z', b: 'X' },
   G19: { a: 'Y', b: 'Z' },
 }
 
@@ -208,9 +208,6 @@ const parseToken = (token: string): Token | null => {
   if (!Number.isFinite(value)) return null
   return { letter, value }
 }
-
-const signOf = (n: number): number =>
-  n > 1e-12 ? 1 : n < -1e-12 ? -1 : 0
 
 interface ArcChord {
   from: Vec3
@@ -552,13 +549,16 @@ export const parseGcodeToolpath = (
       let center: Vec3
 
       if (hasR) {
-        // R-word: pick the centre on the side of the chord that
-        // matches the requested sweep direction.
+        // R-word: in the right-handed (a, b) plane, perp points 90° CCW
+        // (left) of start→end. For minor arcs (R > 0), G3 (CCW) centres
+        // to the left (+perp) and G2 (CW) to the right (-perp); major
+        // arcs (R < 0) pick the opposite centre. At exact 180° (h = 0),
+        // both centres coincide at the chord midpoint.
         const dx = endA - startA
         const dy = endB - startB
         const chordLen = Math.hypot(dx, dy)
         if (chordLen < 1e-9 || Math.abs(rValue) * 2 < chordLen - 1e-9) {
-          // Degenerate chord or R too small to span it.
+          // Degenerate chord (RS274 forbids R-word full circles) or R too small.
           push({
             from: [prevX, prevY, prevZ],
             to: [curX, curY, curZ],
@@ -577,47 +577,9 @@ export const parseGcodeToolpath = (
         // Perpendicular unit vector (rotated 90° CCW in the plane).
         const perpX = -dy / chordLen
         const perpY = dx / chordLen
-        const c1A = mx + perpX * h
-        const c1B = my + perpY * h
-        const c2A = mx - perpX * h
-        const c2B = my - perpY * h
-
-        const wantedSign = cw ? -1 : 1
-        const s1 = Math.atan2(endB - c1B, endA - c1A)
-              - Math.atan2(startB - c1B, startA - c1A)
-        const s2 = Math.atan2(endB - c2B, endA - c2A)
-              - Math.atan2(startB - c2B, startA - c2A)
-        // Normalise to (-π, π].
-        const norm = (s: number): number => {
-          let v = s
-          while (v <= -Math.PI) v += 2 * Math.PI
-          while (v > Math.PI) v -= 2 * Math.PI
-          return v
-        }
-        const n1 = norm(s1)
-        const n2 = norm(s2)
-        const m1 = signOf(n1) === wantedSign
-        const m2 = signOf(n2) === wantedSign
-        let chosenA: number
-        let chosenB: number
-        if (m1 && !m2) { chosenA = c1A; chosenB = c1B }
-        else if (m2 && !m1) { chosenA = c2A; chosenB = c2B }
-        else if (m1 && m2) {
-          // Both centres match (rare, only when sweep ≈ 0). Pick
-          // the smaller absolute sweep.
-          chosenA = Math.abs(n1) <= Math.abs(n2) ? c1A : c2A
-          chosenB = Math.abs(n1) <= Math.abs(n2) ? c1B : c2B
-        } else {
-          // Neither matches — fall back to a straight segment.
-          push({
-            from: [prevX, prevY, prevZ],
-            to: [curX, curY, curZ],
-            wcsIndex: activeWcs,
-            g92: effectiveG92,
-            sourceLine: i + 1,
-          }, isRapid, isPrinting)
-          continue
-        }
+        const side = (cw ? -1 : 1) * (rValue < 0 ? -1 : 1)
+        const chosenA = mx + perpX * h * side
+        const chosenB = my + perpY * h * side
 
         center = setAx(setAx(vec3(0, 0, 0), a, chosenA), b, chosenB)
         center = setAx(center, oop, axVal(start, oop))

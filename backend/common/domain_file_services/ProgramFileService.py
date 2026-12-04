@@ -158,7 +158,11 @@ class ProgramFileService(FileService):
             return False
         try:
             return HalAssembler(payload).velocity_extruder() is not None
-        except Exception:  # noqa: BLE001 - a machine that does not compile: as before
+        except Exception as exc:  # noqa: BLE001 - a machine that does not compile: as before
+            logger.warning(
+                "Velocity extrusion check failed; falling back to A-axis extrusion: %s",
+                exc,
+            )
             return False
 
     @staticmethod

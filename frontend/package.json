@@ -13,7 +13,8 @@
     "typecheck:vue": "vue-tsc --noEmit -p tsconfig.app.json",
     "typecheck:all": "vue-tsc --build",
     "postinstall": "node scripts/generate-api.mjs --install",
-    "test": "node --experimental-strip-types --import ./scripts/vue-test-loader-register.mjs --test \"tests/**/*.ts\" \"tests/**/*.mjs\""
+    "test": "node --experimental-strip-types --import ./scripts/vue-test-loader-register.mjs --test \"tests/*.ts\" \"tests/*.mjs\"",
+    "test:vitest": "vitest run"
   },
   "dependencies": {
     "@codemirror/lang-javascript": "^6.2.5",

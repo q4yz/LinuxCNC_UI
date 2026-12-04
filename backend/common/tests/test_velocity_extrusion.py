@@ -132,3 +132,16 @@ def test_merge_tolerance_zero_merges_nothing():
     src = "G90\nM83\nG1 X0 Y0\n" + "".join(f"G1 X{0.1 * (k + 1):.1f} Y0 E0.004\n" for k in range(20))
     assert convert(src, merge_tolerance=0).text.count("G1 X") == 21
     assert convert(src).text.count("G1 X") < 5
+
+
+def test_ve_drift_compensates_instead_of_spamming_m67():
+    # 50 short 1 mm moves with a 1 % downward drift: previously ve_drift stayed pinned
+    # at +0.005 mm after move 12 and emitted M67 on almost every remaining move.
+    src = "G90\nM83\nG1 X0 Y0\nG1 X1 Y0 E0.04\n" + "".join(
+        f"G1 X{k + 2} Y0 E{0.04 * (0.99 if k % 2 == 0 else 0.995):.5f}\n" for k in range(50)
+    )
+    out = _lines(src)
+    m67s = [l for l in out if l.startswith("M67") and _q(l) != 0.0]
+    assert len(m67s) < 10
+    slicer = sum(float(l.split("E")[1]) for l in src.splitlines() if " E" in l)
+    assert _extruded(out) == pytest.approx(slicer, abs=0.006)

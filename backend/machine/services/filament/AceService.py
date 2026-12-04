@@ -128,7 +128,8 @@ class AceService(HalPinService):
     def _read(pin: Any) -> Any:
         try:
             return pin.get_value()
-        except Exception:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("ACE: HAL read failed: %s", exc)
             return None
 
     # -- lifecycle ------------------------------------------------------- #
@@ -277,7 +278,8 @@ class AceService(HalPinService):
                 return None
             try:
                 return (self._sensor or self._default_sensor)(name)
-            except Exception:  # noqa: BLE001
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("ACE: sensor %r read failed: %s", name, exc)
                 return None
 
         return AceStateResponse(

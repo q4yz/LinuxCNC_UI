@@ -1,35 +1,34 @@
-"""The single UI settings store: one JSON document, flat ``{key: value}``.
+"""The single UI settings store: backed by SQLite (``core.users_db``).
 
-Owned by the system service (always running, also while the machine
-backend is down). The frontend owns every setting's type, default and
-validation (``frontend/src/settings``); this store only guarantees:
+Shared (admin / machine-wide) settings live in the ``user_settings`` table
+of ``users.db`` under :data:`core.users_db.SHARED_SETTINGS_OWNER` (``""``),
+alongside per-user personal settings. The frontend owns every setting's type,
+default and validation (``frontend/src/settings``); this module only guarantees:
 
-* keys are namespaced identifiers (``camera.ip_camera_url``) — never a
-  path, so a key can't escape the data directory;
+* keys are namespaced identifiers (``camera.ip_camera_url``);
 * values are JSON and bounded in size;
-* writes are atomic (``atomic_write_json``), so other processes reading
-  the file (``ui_settings_reader``) never see a partial document.
+* reads/writes are transactional via SQLite WAL, so other processes
+  (``ui_settings_reader``) see every saved value immediately.
 
-A key that was never written is simply *unset* — there are no backend
-defaults.
+A key that was never written is simply *unset* — there are no backend defaults.
 """
 from __future__ import annotations
 
 import json
 import logging
 import re
-import threading
+import sqlite3
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Union
 
-from core.atomic_json import atomic_write_json
+from core.users_db import SHARED_SETTINGS_OWNER, UserStore, get_user_store
 
 logger = logging.getLogger(__name__)
 
 #: ``<namespace>.<name>[.<more>]`` — lowercase, digits, underscores.
 KEY_PATTERN = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$")
 #: Upper bound for one serialized value — settings are small; this only
-#: stops a buggy client from bloating the shared document.
+#: stops a buggy client from bloating the database.
 MAX_VALUE_BYTES = 64 * 1024
 
 
@@ -49,76 +48,76 @@ def validate_key(key: str) -> str:
     return key
 
 
-class UiSettingsStore:
-    """Read/write access to the UI settings document for one process."""
+def validate_value(key: str, value: Any) -> Any:
+    """Ensure ``value`` is JSON-serializable and within :data:`MAX_VALUE_BYTES`."""
+    encoded = json.dumps(value)
+    if len(encoded.encode("utf-8")) > MAX_VALUE_BYTES:
+        raise SettingValueTooLargeError(
+            f"Setting {key!r} value exceeds {MAX_VALUE_BYTES} bytes"
+        )
+    return json.loads(encoded)
 
-    def __init__(self, path: Path) -> None:
-        self._path = Path(path)
-        self._cache: Optional[Dict[str, Any]] = None
-        self._lock = threading.Lock()
+
+class UiSettingsStore:
+    """Read/write access to one scope of UI settings in SQLite ``users.db``."""
+
+    def __init__(
+        self,
+        store_or_path: Union[UserStore, Path, str, None] = None,
+        owner: str = SHARED_SETTINGS_OWNER,
+    ) -> None:
+        if isinstance(store_or_path, UserStore):
+            self._user_store: Optional[UserStore] = store_or_path
+        elif store_or_path is not None:
+            self._user_store = UserStore(Path(store_or_path))
+        else:
+            self._user_store = None
+        self._owner = owner
+
+    @property
+    def _db(self) -> UserStore:
+        return self._user_store if self._user_store is not None else get_user_store()
 
     @property
     def path(self) -> Path:
-        return self._path
+        return self._db.path
 
-    def _load(self) -> Dict[str, Any]:
-        """Parse the file; a missing or corrupt file reads as empty."""
-        if not self._path.exists():
+    def read_all(self, owner: Optional[str] = None) -> Dict[str, Any]:
+        who = self._owner if owner is None else owner
+        if not self._db.path.exists():
             return {}
         try:
-            data = json.loads(self._path.read_text(encoding="utf-8"))
-        except (OSError, ValueError) as exc:
-            logger.warning("UI settings: %s unreadable (%s) — treating as empty", self._path, exc)
+            return dict(self._db.settings(who))
+        except (sqlite3.Error, OSError) as exc:
+            logger.warning("UI settings: %s unreadable (%s) — treating as empty", self._db.path, exc)
             return {}
-        if not isinstance(data, dict):
-            logger.warning("UI settings: %s is not a JSON object — treating as empty", self._path)
-            return {}
-        return data
 
-    def read_all(self) -> Dict[str, Any]:
-        with self._lock:
-            if self._cache is None:
-                self._cache = self._load()
-            return dict(self._cache)
-
-    def has_key(self, key: str) -> bool:
+    def has_key(self, key: str, owner: Optional[str] = None) -> bool:
         validate_key(key)
-        return key in self.read_all()
+        return key in self.read_all(owner)
 
-    def read_key(self, key: str, default: Any = None) -> Any:
+    def read_key(self, key: str, default: Any = None, owner: Optional[str] = None) -> Any:
         validate_key(key)
-        return self.read_all().get(key, default)
+        return self.read_all(owner).get(key, default)
 
-    def write_key(self, key: str, value: Any) -> Any:
+    def write_key(self, key: str, value: Any, owner: Optional[str] = None) -> Any:
         """Persist ``value`` under ``key``; returns the stored value."""
         validate_key(key)
-        encoded = json.dumps(value)
-        if len(encoded.encode("utf-8")) > MAX_VALUE_BYTES:
-            raise SettingValueTooLargeError(
-                f"Setting {key!r} value exceeds {MAX_VALUE_BYTES} bytes"
-            )
-        with self._lock:
-            data = self._load() if self._cache is None else dict(self._cache)
-            data[key] = json.loads(encoded)
-            atomic_write_json(self._path, data)
-            self._cache = data
-            return data[key]
+        normalized = validate_value(key, value)
+        who = self._owner if owner is None else owner
+        self._db.set_setting(who, key, normalized)
+        return normalized
 
-    def delete_key(self, key: str) -> bool:
-        """Remove ``key`` (back to the frontend default). True if it existed."""
+    def delete_key(self, key: str, owner: Optional[str] = None) -> bool:
+        """Remove ``key`` (back to the default). True if it existed."""
         validate_key(key)
-        with self._lock:
-            data = self._load() if self._cache is None else dict(self._cache)
-            if key not in data:
-                return False
-            del data[key]
-            atomic_write_json(self._path, data)
-            self._cache = data
-            return True
+        who = self._owner if owner is None else owner
+        if not self._db.path.exists():
+            return False
+        return self._db.delete_setting(who, key)
 
     def invalidate(self) -> None:
-        with self._lock:
-            self._cache = None
+        """No-op: SQLite reads are uncached."""
 
 
 __all__ = [
@@ -126,6 +125,7 @@ __all__ = [
     "InvalidSettingKeyError",
     "SettingValueTooLargeError",
     "validate_key",
+    "validate_value",
     "KEY_PATTERN",
     "MAX_VALUE_BYTES",
 ]

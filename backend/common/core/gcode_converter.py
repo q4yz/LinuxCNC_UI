@@ -80,18 +80,49 @@ LinuxCNC reads ``;`` as a comment.
 """
 from __future__ import annotations
 
-import math
-
-from core.path_merge import MERGE_TOLERANCE_MM, MergeResult, merge_short_moves
-from core.velocity_extrusion import VE_AOUT, VE_MARKER
-from models.machineconfig.HardwareJsonModels import FirmwareRetraction
-
 import json
 import re
 from dataclasses import dataclass, field
 from typing import Iterable, Sequence
 
+from core.gcode_extrusion import (
+    RATIO_DRIFT_MM,
+    RATIO_HYSTERESIS,
+    _E_WORD,
+    _extrude,
+    _path_length,
+    _retraction,
+    _ve_extrude,
+    _ve_line,
+    _ve_zero,
+)
+from core.gcode_headers import (
+    BOUNDS_MARKER,
+    FILAMENT_MARKER,
+    MAX_OBJECTS,
+    OBJECTS_MARKER,
+    PRESTART_MARKER,
+    PRESTART_STEPS,
+    _KLIPPER_NAME,
+    _LAYER_BOUNDARY,
+    _OBJECT_END_COMMENT,
+    _OBJECT_START_COMMENTS,
+    _WORD,
+    _commented,
+    _fmt,
+    _grow_bounds,
+    _object_marker,
+    _split_comment,
+    _words,
+    read_bounds,
+    read_filament,
+    read_objects,
+    read_prestart,
+)
 from core.led_color import encode, parse_set_led
+from core.path_merge import MERGE_TOLERANCE_MM, MergeResult, merge_short_moves
+from core.velocity_extrusion import VE_AOUT, VE_MARKER
+from models.machineconfig.HardwareJsonModels import FirmwareRetraction
 
 #: Marlin codes the machine INI remaps to its own subroutines.
 REMAPPED_MCODES = frozenset({104, 109, 140, 190, 106, 107})
@@ -110,30 +141,8 @@ _LINUXCNC_MCODES = frozenset(
 MAX_LINE = 252
 CUT_AT = MAX_LINE - 3
 
-#: The header line listing the file's objects, index = HAL pin number.
-OBJECTS_MARKER = "; LINUXCNC_UI_OBJECTS:"
-#: The header line with the area the print extrudes in (adaptive bed mesh).
-BOUNDS_MARKER = "; LINUXCNC_UI_BOUNDS:"
-#: The print's filament (mm, the extruding moves' sum): ``; LINUXCNC_UI_FILAMENT_MM: 1234.5``
-#: (the print statistics).
-FILAMENT_MARKER = "; LINUXCNC_UI_FILAMENT_MM:"
-
-#: Objects that can be excluded (``webgui.exclude-object-0`` ... ``-31``).
-MAX_OBJECTS = 32
-
-#: The header line listing what runs before the program (``read_prestart``).
-PRESTART_MARKER = "; LINUXCNC_UI_PRESTART:"
-#: Steps it may list, in the order they run.
-PRESTART_STEPS = ("home", "level")
-
-_WORD = re.compile(r"([A-Za-z])\s*([-+]?(?:\d+\.?\d*|\.\d+))")
 _MACRO_LINE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)(?:\s+(.*))?$")
 _NUMBER = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)")
-
-
-def _fmt(value: float) -> str:
-    text = f"{value:.5f}".rstrip("0").rstrip(".")
-    return "0" if text in ("", "-0") else text
 
 
 @dataclass
@@ -179,22 +188,6 @@ class _State:
     bounds: list[float] | None = None  # xmin, ymin, xmax, ymax of the extruding moves
     filament: float = 0.0  # mm of filament the printing moves extrude
 
-
-def _split_comment(line: str) -> tuple[str, str]:
-    """``(code, comment)``; the comment keeps its leading ``;``."""
-    index = line.find(";")
-    if index < 0:
-        return line, ""
-    return line[:index], line[index:]
-
-
-def _commented(code: str, reason: str, comment: str) -> str:
-    return f"; {code.strip()}  ; [{reason}]{(' ' + comment) if comment else ''}"
-
-
-def _words(code: str) -> list[tuple[str, str]]:
-    # upper-cased once: the letters come out upper case, the numbers unchanged
-    return _WORD.findall(code.upper())
 
 
 def convert(
@@ -322,111 +315,14 @@ def _limit_length(line: str) -> tuple[str, str | None]:
     return "; " + line[:CUT_AT - 2] + "...", f"longer than {MAX_LINE} characters: commented out"
 
 
-def read_objects(head: str) -> list[str]:
-    """The objects of a converted file (its header line), index = the
-    ``webgui.exclude-object-<index>`` pin; ``[]`` for any other file."""
-    for line in head.splitlines()[:5]:
-        if line.startswith(OBJECTS_MARKER):
-            try:
-                value = json.loads(line[len(OBJECTS_MARKER):])
-            except ValueError:
-                return []
-            return [str(v) for v in value] if isinstance(value, list) else []
-    return []
-
-
 _MOVE = re.compile(r"^\s*(?:N\d+\s*)?G0*[0-3](?![0-9.])", re.IGNORECASE)
 #: a modal move: axis / arc words without a G (the last G0-G3 still holds)
 _MODAL_MOVE = re.compile(r"^\s*(?:N\d+\s*)?[XYZAIJKR]\s*[-+.\d]", re.IGNORECASE)
-_LAYER_BOUNDARY = re.compile(
-    r"^\s*;\s*(?:LAYER_CHANGE|CHANGE_LAYER|LAYER:|MACHINE_END_GCODE_START|EXECUTABLE_BLOCK_END|END_PRINT|End of Gcode)",
-    re.IGNORECASE,
-)
-_OBJECT_START_COMMENTS = (
-    re.compile(r"^\s*;\s*printing object\s+(.+?)\s*$", re.IGNORECASE),
-    re.compile(r"^\s*;\s*OBJECT_ID:\s*(\S+)", re.IGNORECASE),
-    re.compile(r"^\s*;\s*MESH:(.+?)\s*$", re.IGNORECASE),  # Cura
-)
-_OBJECT_END_COMMENT = re.compile(r"^\s*;\s*(?:stop printing object|MESH:NONMESH\s*$)", re.IGNORECASE)
-_KLIPPER_NAME = re.compile(r"NAME\s*=\s*(\S+)", re.IGNORECASE)
 
 
 def _is_move(line: str) -> bool:
     code = _split_comment(line)[0]
     return bool(_MOVE.match(code) or _MODAL_MOVE.match(code))
-
-
-def _object_marker(raw: str, code: str | None = None) -> tuple[str | None, str | None]:
-    """``("start", name)``, ``("end", None)``, ``("define", None)`` (an
-    object marker line, not converted), ``("boundary", None)`` (a layer
-    change / the end G-code: ends an object block, the line stays) or
-    ``(None, None)``. ``code``: the line without its comment, if split."""
-    code = (_split_comment(raw)[0] if code is None else code).strip()
-    if code and code[0] in "Gg":
-        return None, None  # a move: the common case, no marker
-    upper = code.upper()
-    if upper.startswith("EXCLUDE_OBJECT_START"):
-        match = _KLIPPER_NAME.search(code)
-        return ("start", match.group(1)) if match else ("define", None)
-    if upper.startswith("EXCLUDE_OBJECT_END"):
-        return "end", None
-    if upper.startswith("EXCLUDE_OBJECT"):
-        return "define", None  # EXCLUDE_OBJECT_DEFINE, EXCLUDE_OBJECT NAME= (runtime)
-    m486 = re.match(r"^M0*486\b(.*)$", upper)
-    if m486:
-        value = dict(_words(code))
-        if "S" in value:
-            number = int(float(value["S"]))
-            return ("end", None) if number < 0 else ("start", str(number))
-        return "define", None  # M486 T<count>, A<name>
-    if code:
-        if upper.split()[0] in ("M2", "M02", "M30"):
-            return "boundary", None
-        return None, None
-    if _OBJECT_END_COMMENT.match(raw):
-        return "end", None
-    for pattern in _OBJECT_START_COMMENTS:
-        match = pattern.match(raw)
-        if match:
-            name = match.group(1).strip()
-            name = re.sub(r"\s+id:\s*\d+.*$", "", name, flags=re.IGNORECASE).strip() or name
-            return "start", name
-    if _LAYER_BOUNDARY.match(raw):
-        return "boundary", None
-    return None, None
-
-
-def read_filament(head: str) -> float | None:
-    """The print's filament in mm from the converted file's head
-    (:data:`FILAMENT_MARKER`), ``None`` without one."""
-    for line in head.splitlines():
-        if line.startswith(FILAMENT_MARKER):
-            try:
-                return float(line[len(FILAMENT_MARKER):].strip())
-            except ValueError:
-                return None
-    return None
-
-
-def read_bounds(head: str) -> tuple[float, float, float, float] | None:
-    """The area a converted file extrudes in, ``(xmin, ymin, xmax, ymax)``;
-    ``None`` for any other file."""
-    for line in head.splitlines()[:6]:
-        if line.startswith(BOUNDS_MARKER):
-            try:
-                x0, y0, x1, y1 = (float(v) for v in line[len(BOUNDS_MARKER):].split())
-            except ValueError:
-                return None
-            return x0, y0, x1, y1
-    return None
-
-
-def _grow_bounds(state: _State, x: float, y: float) -> None:
-    if state.bounds is None:
-        state.bounds = [x, y, x, y]
-    else:
-        b = state.bounds
-        b[0], b[1], b[2], b[3] = min(b[0], x), min(b[1], y), max(b[2], x), max(b[3], y)
 
 
 def _track_position(words: list[tuple[str, str]], move: bool, state: _State) -> None:
@@ -460,30 +356,6 @@ def _track_feed(words: list[tuple[str, str]], move: bool, state: _State) -> None
         state.feed = float(feed)
 
 
-def _retraction(stripped: str, state: _State, comment: str, unretract: bool) -> tuple[str, str | None]:
-    """A bare ``G10`` / ``G11``: the ``[firmware_retraction]`` move on A."""
-    config = state.retraction
-    length = config.retract_length if config is not None else 0.0
-    if config is None or length <= 0:
-        return _commented(stripped, "firmware retraction: no [firmware_retraction]", comment), \
-            f"{stripped!r}: no [firmware_retraction] retract_length"
-    if unretract != state.retracted:
-        return _commented(stripped, "already " + ("unretracted" if unretract else "retracted"), comment), None
-    if unretract:
-        delta = length + config.unretract_extra_length
-        speed = config.unretract_speed
-    else:
-        delta = -length
-        speed = config.retract_speed
-    state.retracted = not unretract
-    state.a_total += delta
-    state.a_used = True
-    a = delta if state.xyz_relative else state.a_total
-    line = _ve_zero(state) + f"G1 A{_fmt(a)} F{_fmt(speed * 60)}  ; [{stripped}: firmware retraction]" + (f" {comment}" if comment else "")
-    if state.feed is not None:
-        line += f"\nF{_fmt(state.feed)}  ; [the file's feed rate again]"
-    return line, None
-
 
 def _gcode_offset(stripped: str, comment: str) -> tuple[str, str | None]:
     """Klipper's ``SET_GCODE_OFFSET Z=`` / ``Z_ADJUST=`` -> ``M185``."""
@@ -494,14 +366,6 @@ def _gcode_offset(stripped: str, comment: str) -> tuple[str, str | None]:
         return f"M185 P{_fmt(float(params['Z']))} Q0" + (f"  {comment}" if comment else ""), None
     return _commented(stripped, "only Z / Z_ADJUST", comment), f"{stripped!r}: only Z / Z_ADJUST"
 
-
-def read_prestart(head: str) -> list[str]:
-    """The steps a converted file asks to run before it starts (its
-    first lines), ``[]`` for any other file."""
-    for line in head.splitlines()[:5]:
-        if line.startswith(PRESTART_MARKER):
-            return [s for s in line[len(PRESTART_MARKER):].split() if s in PRESTART_STEPS]
-    return []
 
 
 def _convert_line(raw: str, state: _State, macros: set[str],
@@ -534,6 +398,15 @@ def _tool_change(stripped: str, tool: str | None, state: _State, comment: str) -
             f"T{slot} commented out (no such slot)"
     state.uses_m600 = True
     return _ve_zero(state) + f"M640 P{slot}" + (f"  {comment}" if comment else ""), None
+
+
+#: A slicer's timelapse frame: Klipper's TIMELAPSE_TAKE_FRAME (OrcaSlicer /
+#: PrusaSlicer timelapse G-code), Marlin's M240, Bambu's M971 S11.
+TIMELAPSE_COMMAND = re.compile(r"^\s*(?:TIMELAPSE_TAKE_FRAME\b|M0*240(?![0-9.])|M0*971\s+S11\b)", re.IGNORECASE)
+#: It becomes a dwell this long (s) marked with TIMELAPSE_MARKER: the
+#: machine backend takes the frame while the head stands still.
+TIMELAPSE_DWELL_S = 1.0
+TIMELAPSE_MARKER = "[timelapse frame]"
 
 
 def _special_line(stripped: str, upper: str, state: _State, comment: str,
@@ -770,150 +643,6 @@ def _remapped(m: int, words: list[tuple[str, str]], comment: str) -> str:
     return " ".join(parts) + (f"  {comment}" if comment else "")
 
 
-_E_WORD = re.compile(r"[Ee]\s*[-+]?(?:\d+\.?\d*|\.\d+)")
-
-
-#: A slicer's timelapse frame: Klipper's TIMELAPSE_TAKE_FRAME (OrcaSlicer /
-#: PrusaSlicer timelapse G-code), Marlin's M240, Bambu's M971 S11.
-TIMELAPSE_COMMAND = re.compile(r"^\s*(?:TIMELAPSE_TAKE_FRAME\b|M0*240(?![0-9.])|M0*971\s+S11\b)", re.IGNORECASE)
-#: It becomes a dwell this long (s) marked with TIMELAPSE_MARKER: the
-#: machine backend takes the frame while the head stands still.
-TIMELAPSE_DWELL_S = 1.0
-TIMELAPSE_MARKER = "[timelapse frame]"
-
-
-#: Velocity extrusion: a new ratio within this share of LinuxCNC's current
-#: one writes no M67 ...
-RATIO_HYSTERESIS = 0.02
-#: ... while the filament this adds or misses stays within this (mm, over
-#: the whole file: 0.005 mm of 1.75 mm filament is 0.012 mm³).
-RATIO_DRIFT_MM = 0.005
-
-
-def _ve_line(q: float, why: str) -> str:
-    return f"M67 E{VE_AOUT} Q{_fmt(q)}  ; [velocity extrusion: {why}]"
-
-
-def _ve_zero(state: _State) -> str:
-    """``M67 E0 Q0`` and a newline when the ratio is not 0 yet (velocity
-    extrusion), else ``""`` — before every move that must not extrude:
-    a travel, a Z hop, an extruder-only A move (LinuxCNC's path speed is
-    then the A speed), M600 / a tool change, the end."""
-    if not state.ve or state.ve_q == 0.0:
-        return ""
-    state.ve_q = 0.0
-    return _ve_line(0.0, "no extrusion") + "\n"
-
-
-def _path_length(words: list[tuple[str, str]], state: _State, motion: int) -> float | None:
-    """The move's length along its path (mm, 3D — motion.current-vel is the
-    XYZ speed): a line's, or an arc's (radius × angle, helix with Z).
-    ``None`` when it is not known (an absolute move from an unknown position)."""
-    values = {k: float(v) for k, v in words if k in "XYZIJR"}
-    if state.xyz_relative:
-        sx = sy = sz = 0.0
-    else:
-        if state.x is None or state.y is None:
-            if "X" in values or "Y" in values or motion in (2, 3):
-                return None
-        sx, sy = state.x or 0.0, state.y or 0.0
-        sz = state.z if state.z is not None else 0.0
-        if "Z" in values and state.z is None:
-            return None
-    ex = sx + values["X"] if state.xyz_relative and "X" in values else values.get("X", sx)
-    ey = sy + values["Y"] if state.xyz_relative and "Y" in values else values.get("Y", sy)
-    ez = sz + values["Z"] if state.xyz_relative and "Z" in values else values.get("Z", sz)
-    dz = ez - sz
-    if motion not in (2, 3):
-        return math.sqrt((ex - sx) ** 2 + (ey - sy) ** 2 + dz ** 2)
-    if "R" in values:
-        r = values["R"]
-        chord = math.hypot(ex - sx, ey - sy)
-        if chord <= 0.0 or abs(r) * 2 < chord - 1e-9:
-            return None
-        half = math.asin(min(1.0, chord / (2 * abs(r))))
-        sweep = 2 * half if r > 0 else 2 * math.pi - 2 * half
-        return math.hypot(abs(r) * sweep, dz)
-    cx, cy = sx + values.get("I", 0.0), sy + values.get("J", 0.0)
-    r = math.hypot(sx - cx, sy - cy)
-    if r <= 0.0:
-        return None
-    a0 = math.atan2(sy - cy, sx - cx)
-    a1 = math.atan2(ey - cy, ex - cx)
-    sweep = (a0 - a1) if motion == 2 else (a1 - a0)  # G2 clockwise
-    sweep %= 2 * math.pi
-    if sweep <= 1e-12:
-        sweep = 2 * math.pi  # a full circle
-    return math.hypot(r * sweep, dz)
-
-
-def _extrude(code: str, words: list[tuple[str, str]], state: _State, comment: str) -> str:
-    values = dict(words)
-    e = float(values["E"])
-    delta = e if state.e_relative else e - state.e_position
-    state.e_position = state.e_position + delta if state.e_relative else e
-    prefix = ""
-    if state.ve:
-        moved = _ve_extrude(code, words, state, comment, delta)
-        if moved is not None:
-            return moved
-        prefix = _ve_zero(state)  # extruder-only: A, the ratio 0 first
-    state.a_total += delta
-    state.a_used = True
-    if delta > 0 and any(letter in "XYZ" for letter, _ in words):
-        state.filament += delta
-    if delta > 0 and any(letter in "XY" for letter, _ in words):
-        state.printing = True
-        # the area of the print: the move's start and end (absolute moves)
-        if not state.xyz_relative and state.x is not None and state.y is not None:
-            _grow_bounds(state, state.x, state.y)
-            _grow_bounds(state, float(values.get("X", state.x)), float(values.get("Y", state.y)))
-    a = delta if state.xyz_relative else state.a_total
-    converted = _E_WORD.sub(f"A{_fmt(a)}", code, count=1)
-    return prefix + converted.rstrip() + (f"  {comment}" if comment else "")
-
-
-def _ve_extrude(code: str, words: list[tuple[str, str]], state: _State, comment: str, delta: float) -> str | None:
-    """A move with X / Y / Z and E, velocity extrusion: the ratio (``M67``)
-    when it changes, then the move without ``E``; ``None`` for an
-    extruder-only move or one whose length is not known (it keeps ``A``)."""
-    letters = {letter for letter, _ in words}
-    gcodes = [int(float(v)) for letter, v in words if letter == "G" and float(v) in (0, 1, 2, 3)]
-    motion = gcodes[0] if gcodes else state.motion
-    if not (letters & {"X", "Y", "Z"} or (motion in (2, 3) and letters & {"I", "J", "R"})):
-        return None
-    length = _path_length(words, state, 2 if motion == 2 else 3 if motion == 3 else 1)
-    if length is None or length <= 1e-9:
-        return None
-    values = dict(words)
-    if delta > 0:
-        state.filament += delta
-    if delta > 0 and letters & {"X", "Y"}:
-        state.printing = True
-        if not state.xyz_relative and state.x is not None and state.y is not None:
-            _grow_bounds(state, state.x, state.y)
-            _grow_bounds(state, float(values.get("X", state.x)), float(values.get("Y", state.y)))
-    ratio = round(delta / length, 6)
-    prefix = ""
-    if ratio != state.ve_q:
-        # A ratio within RATIO_HYSTERESIS of LinuxCNC's is kept (most of a
-        # slicer's changes are its own rounding: one M67 less), as long as
-        # the filament it adds or misses stays within RATIO_DRIFT_MM over
-        # the whole file; otherwise the exact ratio, the drift unchanged.
-        drift = state.ve_drift + (state.ve_q - ratio) * length
-        if (state.ve_q != 0.0 and ratio != 0.0 and (ratio > 0) == (state.ve_q > 0)
-                and abs(state.ve_q - ratio) <= RATIO_HYSTERESIS * abs(ratio)
-                and abs(drift) <= RATIO_DRIFT_MM):
-            state.ve_drift = drift
-        else:
-            state.ve_q = ratio
-            prefix = _ve_line(ratio, "mm filament per mm") + "\n"
-    move = re.sub(r"\s{2,}", " ", _E_WORD.sub("", code, count=1)).strip()
-    if motion == 0:  # Marlin's G0 extrudes like G1; LinuxCNC's rapid never would
-        move = re.sub(r"(?i)\bG0*0(?![0-9.])", "G1", move, count=1)
-    return prefix + move + (f"  {comment}" if comment else "")
-
-
 def ngc_name(filename: str) -> str:
     """``part.gcode`` -> ``part.ngc`` (other names unchanged)."""
     lower = filename.lower()
@@ -928,6 +657,25 @@ def needs_conversion(filename: str) -> bool:
 
 
 __all__ = [
-    "convert_mdi", "read_bounds", "read_objects", "OBJECTS_MARKER", "MAX_OBJECTS", "PRESTART_MARKER", "PRESTART_STEPS", "REMAPPED_MCODES", "ConversionResult",
-    "convert", "needs_conversion", "ngc_name", "read_prestart",
+    "A_CLEAR_LINE",
+    "A_ZERO_LINE",
+    "BOUNDS_MARKER",
+    "ConversionResult",
+    "FILAMENT_MARKER",
+    "MAX_LINE",
+    "MAX_OBJECTS",
+    "OBJECTS_MARKER",
+    "PRESTART_MARKER",
+    "PRESTART_STEPS",
+    "RATIO_DRIFT_MM",
+    "RATIO_HYSTERESIS",
+    "REMAPPED_MCODES",
+    "convert",
+    "convert_mdi",
+    "needs_conversion",
+    "ngc_name",
+    "read_bounds",
+    "read_filament",
+    "read_objects",
+    "read_prestart",
 ]

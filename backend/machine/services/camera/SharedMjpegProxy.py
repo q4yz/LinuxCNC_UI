@@ -131,7 +131,7 @@ class SharedMjpegProxy:
         # ever produced. The first subscriber receives the start
         # error; subsequent subscribers see the cached error until the
         # proxy is dropped.
-        self._start_error: Optional[BaseException] = None
+        self._start_error: Optional[Exception] = None
 
         # Counters exposed for tests / diagnostics.
         self.upstream_read_count = 0  # number of ``aiter_bytes`` chunks read
@@ -201,18 +201,26 @@ class SharedMjpegProxy:
                 "SharedMjpegProxy: opened %s (content-type=%s)",
                 redact_url(clean_url), self.content_type,
             )
-        except (MjpegProxyError,) as exc:
+        except asyncio.CancelledError:
+            await self._tear_down()
+            self._evict_from_registry()
+            raise
+        except MjpegProxyError as exc:
             # Cached upstream-side errors (4xx/5xx) re-raise on
             # ``subscribe``. ``get_or_create`` itself does not raise
             # so the registry can decide whether to evict and retry.
             self._start_error = exc
             await self._tear_down()
-        except BaseException as exc:  # noqa: BLE001 - cache everything
+        except Exception as exc:  # noqa: BLE001 - cache transient start errors for subscribe()
             # httpx connect / timeout / network errors and any other
             # transient failure mode land here. Cache and let
             # ``subscribe`` re-raise so the caller can map to a 503
             # in the router. ``get_or_create`` itself returns a
             # proxy object whose subscription will surface the error.
+            logger.warning(
+                "SharedMjpegProxy: failed to open %s: %s",
+                redact_url(self.url), exc,
+            )
             self._start_error = exc
             await self._tear_down()
 
