@@ -42,6 +42,9 @@ _LOCK = threading.Lock()
 
 #: ``[CALIBRATION]`` keys.
 PROBE_Z_OFFSET = "PROBE_Z_OFFSET"
+#: ``"<bed °C>:<z_offset> ..."`` — the probe's z_offset over the bed
+#: temperature (``core.probe_temperature``), one point per PROBE_CALIBRATE.
+PROBE_Z_OFFSET_TEMPS = "PROBE_Z_OFFSET_TEMPS"
 PRESSURE_ADVANCE = "PRESSURE_ADVANCE"
 SHAPER_FREQ = "SHAPER_FREQ_{axis}"      # X / Y
 SHAPER_TYPE = "SHAPER_TYPE_{axis}"      # zv, mzv, zvd, ei
@@ -271,6 +274,12 @@ def overlay_payload(payload: Dict[str, Any], values: Mapping[str, str]) -> Dict[
     z_offset = number(PROBE_Z_OFFSET)
     if z_offset is not None and isinstance(out.get("probe"), dict):
         out["probe"]["z_offset"] = z_offset
+    if PROBE_Z_OFFSET_TEMPS in values and isinstance(out.get("probe"), dict):
+        from core.probe_temperature import parse_points
+
+        points = parse_points(values[PROBE_Z_OFFSET_TEMPS])
+        if points:
+            out["probe"]["z_offset_temps"] = [[t, z] for t, z in points]
     length = number(RETRACT_LENGTH)
     if length is not None and any(isinstance(t, dict) and t.get("type") == "extruder" for t in out.get("tools") or []):
         retraction = {**_RETRACTION_DEFAULTS, **(out.get("firmware_retraction") or {}), "retract_length": length}
@@ -378,6 +387,6 @@ def calibrate_board_configs(config_dir: Path, values: Mapping[str, str]) -> Dict
 __all__ = [
     "CALIBRATED_INI_NAME", "CalibrationFile", "FILE_NAME", "FLOW", "RETRACT_LENGTH", "RETRACT_SPEED", "STALL",
     "calibrate_board_configs", "patch_board_config", "INPUT_SHAPER_SECTION", "PRESSURE_ADVANCE",
-    "PROBE_Z_OFFSET", "SHAPER_FREQ", "SHAPER_TYPE", "SKEW_XY", "STATE", "VALUES", "calibrated_ini",
+    "PROBE_Z_OFFSET", "PROBE_Z_OFFSET_TEMPS", "SHAPER_FREQ", "SHAPER_TYPE", "SKEW_XY", "STATE", "VALUES", "calibrated_ini",
     "calibration_path", "ini_overrides", "merge_ini", "overlay_payload",
 ]

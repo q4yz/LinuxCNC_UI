@@ -282,6 +282,14 @@ def test_first_layer_into_the_probe_z_offset(guided):
     assert module.calibration_file().number("PROBE_Z_OFFSET") == 0.95
 
 
+def test_first_layer_moves_the_probe_temperature_curve(guided):
+    module.calibration_file().update({"CALIBRATION": {"PROBE_Z_OFFSET_TEMPS": "22.0:1.0000 55.0:1.0500"}})
+    guided.svc.start("first_layer", {"hotend": 210, "bed": 60})
+    guided.tuning.z_offset = 0.05
+    guided.svc.submit("first_layer", {})
+    assert module.calibration_file().values()["PROBE_Z_OFFSET_TEMPS"] == "22.0:0.9500 55.0:1.0000"
+
+
 def test_first_layer_into_z_home_offset(guided, monkeypatch):
     import services.machine.HardwareConfigService as hw
 

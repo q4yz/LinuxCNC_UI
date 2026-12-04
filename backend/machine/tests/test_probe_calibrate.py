@@ -200,3 +200,43 @@ def test_the_calibration_item_is_not_running_while_the_paper_test_waits():
     source = inspect.getsource(calibration)
     assert "running=calibrate.is_running," in source
     assert "**calibrate.snapshot()" in source
+
+
+def test_accept_at_bed_temperatures_builds_the_curve(rig, monkeypatch):
+    import services.calibration.CalibrationService as calibration
+
+    service = module.ProbeCalibrateService(Config())
+    for temp, offset in ((22.0, 1.70), (45.0, 1.74), (55.0, 1.76)):
+        monkeypatch.setattr(probing, "bed_temperature", lambda payload, t=temp: t)
+        service.start(rig.stat)
+        service.testz(rig.stat, -offset)
+        service.accept(rig.stat)
+    store = calibration.calibration_file()
+    assert store.values()["PROBE_Z_OFFSET_TEMPS"] == "22.0:1.7000 45.0:1.7400 55.0:1.7600"
+    assert store.number("PROBE_Z_OFFSET") == pytest.approx(1.76)
+    assert "at bed 55 °C; curve: parabola through 3 points" in store.state("probe_z_offset")["result"]
+    assert any("probe temperature curve" in text for _, text in rig.events)
+
+
+def test_probing_takes_the_z_offset_of_the_bed_temperature():
+    payload = {"probe": {"x_offset": 1.0, "y_offset": 2.0, "z_offset": 1.7,
+                         "z_offset_temps": [[20.0, 1.70], [60.0, 1.78]]}}
+    logged = []
+    offsets = probing.ProbeOffsets.at_bed_temperature(payload, 40.0, log=lambda text, warn: logged.append((text, warn)))
+    assert (offsets.x, offsets.y) == (1.0, 2.0) and offsets.z == pytest.approx(1.74)
+    assert logged == [("probe z_offset 1.740 mm at bed 40.0 °C.", False)]
+    hot = probing.ProbeOffsets.at_bed_temperature(payload, 100.0, log=lambda text, warn: logged.append((text, warn)))
+    assert hot.z == pytest.approx(1.86)
+    assert logged[-1][1] is True and "extrapolated 40 °C" in logged[-1][0]
+    # no curve / no reading: the plain z_offset
+    assert probing.ProbeOffsets.at_bed_temperature({"probe": {"z_offset": 1.7}}, 40.0).z == 1.7
+
+
+def test_bed_temperature_reads_the_beds_sensor(monkeypatch):
+    import hardware.Connection as connection
+
+    monkeypatch.setattr(connection, "read_hal_pin", lambda name: 48.5 if name == "thb-PV" else None)
+    payload = {"tools": [{"id": "e0", "type": "extruder", "sensor": "th0"},
+                         {"id": "bed", "type": "heated_bed", "sensor": "thb"}]}
+    assert probing.bed_temperature(payload) == 48.5
+    assert probing.bed_temperature({"tools": []}) is None

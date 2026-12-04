@@ -234,14 +234,28 @@ class ProbeCalibrateService:
             )
             return z_offset
         from services.calibration.CalibrationService import record_probe_z_offset
+        from services.motion.Probing import bed_temperature
 
-        record_probe_z_offset(z_offset)
-        homes_on_probe = isinstance(self._config.load_payload().get("z_virtual_endstop"), dict)
+        payload = self._config.load_payload()
+        bed_temp = bed_temperature(payload)
+        curve = record_probe_z_offset(z_offset, bed_temp)
+        homes_on_probe = isinstance(payload.get("z_virtual_endstop"), dict)
+        at = f" at bed {bed_temp:.1f} °C" if bed_temp is not None else ""
         console.log_event(
-            f"{COMMAND}: z_offset: {z_offset:.3f} — saved to calibration.ini, used for probing now"
+            f"{COMMAND}: z_offset: {z_offset:.3f}{at} — saved to calibration.ini, used for probing now"
             + ("; Z homing on the probe takes it at the next LinuxCNC start." if homes_on_probe else "."),
             level=LogLevel.INFO, source="CMD",
         )
+        if curve is not None:
+            console.log_event(
+                f"{COMMAND}: probe temperature curve: {curve}. The bed mesh takes the z_offset of the bed's "
+                "temperature from now on.", level=LogLevel.INFO, source="CMD",
+            )
+        elif bed_temp is not None:
+            console.log_event(
+                f"{COMMAND}: for a temperature curve, run it again at other bed temperatures (e.g. 45 and 55 °C, "
+                "the bed held there a few minutes so the probe warms up too).", level=LogLevel.DEBUG, source="CMD",
+            )
         return z_offset
 
     def snapshot(self) -> dict[str, Any]:

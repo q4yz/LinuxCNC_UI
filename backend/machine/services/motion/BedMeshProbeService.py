@@ -188,7 +188,11 @@ class BedMeshProbeService:
                 probe_mm_s=float(settings.get("probe_speed") or 5.0),
                 bottom=float(settings.get("probe_min_z") or 0.0),
                 progress=measured,
-                offsets=ProbeOffsets.from_payload(self._config.load_payload()),
+                offsets=ProbeOffsets.at_bed_temperature(
+                    self._config.load_payload(),
+                    log=lambda text, warn: console.log_event(f"{COMMAND}: {text}",
+                                                             level=LogLevel.WARNING if warn else LogLevel.INFO,
+                                                             source="CMD")),
                 settings=ProbeSettings.from_payload(self._config.load_payload()),
                 latch=ProbeLatch.from_payload(self._config.load_payload()),
             )

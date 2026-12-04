@@ -14,7 +14,9 @@ bed_mesh            (the mesh file, as before)       yes
 z_tilt              (the motor offsets, as before)   yes
 probe_accuracy      —                                —
 probe_z_offset      [CALIBRATION] PROBE_Z_OFFSET     probing; Z homing on the
-                                                     probe after a restart
+                    (+ PROBE_Z_OFFSET_TEMPS: one     probe after a restart;
+                    point per bed temperature)       the bed mesh by the bed's
+                                                     temperature (2+ points)
 pid_<heater>        [<HEATER>] PID_KP / KI / KD      PID-<heater>.KP … (halcmd)
 input_shaper        [CALIBRATION] SHAPER_FREQ_X …,   frequency; type (halcmd)
                     [INPUT_SHAPER] TYPE_X …
@@ -29,7 +31,7 @@ import subprocess
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Mapping, Optional
 
-from core.calibration_file import (FLOW, INPUT_SHAPER_SECTION, PRESSURE_ADVANCE, RETRACT_LENGTH, RETRACT_SPEED, STALL, PROBE_Z_OFFSET, SHAPER_FREQ, SHAPER_TYPE,
+from core.calibration_file import (FLOW, INPUT_SHAPER_SECTION, PRESSURE_ADVANCE, RETRACT_LENGTH, RETRACT_SPEED, STALL, PROBE_Z_OFFSET, PROBE_Z_OFFSET_TEMPS, SHAPER_FREQ, SHAPER_TYPE,
                                    SKEW_XY, VALUES, CalibrationFile, calibration_path)
 from exceptions import BadRequestError, ConflictError, NotFoundError
 from models.machineconfig.HardwareRecords import HardwareRecords
@@ -152,8 +154,22 @@ def record_pid(heater_id: str, kp: float, ki: float, kd: float) -> None:
         halcmd_setp(f"PID-{heater_id}.{pin}", f"{value:.4f}")
 
 
-def record_probe_z_offset(z_offset: float) -> None:
-    record("probe_z_offset", f"z_offset {z_offset:.3f} mm", {VALUES: {PROBE_Z_OFFSET: round(z_offset, 4)}})
+def record_probe_z_offset(z_offset: float, bed_temp: Optional[float] = None) -> Optional[str]:
+    """``z_offset`` saved; with the bed's temperature also a point of the
+    probe's temperature curve (``core.probe_temperature``). The curve
+    (its description) once it has two points, else ``None``."""
+    from core.probe_temperature import OffsetCurve, add_point, format_points, parse_points
+
+    values: Dict[str, Any] = {PROBE_Z_OFFSET: round(z_offset, 4)}
+    result = f"z_offset {z_offset:.3f} mm"
+    curve = None
+    if bed_temp is not None:
+        points = add_point(parse_points(calibration_file().values().get(PROBE_Z_OFFSET_TEMPS)), bed_temp, z_offset)
+        values[PROBE_Z_OFFSET_TEMPS] = format_points(points)
+        curve = OffsetCurve.fit(points)
+        result += f" at bed {bed_temp:.0f} °C" + (f"; curve: {curve.describe()}" if curve is not None else "")
+    record("probe_z_offset", result, {VALUES: values})
+    return curve.describe() if curve is not None else None
 
 
 def record_input_shaper(axis: str, kind: str, freq: float, vibrations: float) -> None:
@@ -341,7 +357,7 @@ class CalibrationService:
         item = self.find(calibration_id)
         store = calibration_file()
         if item.kind == "probe_z_offset":
-            store.update({VALUES: {PROBE_Z_OFFSET: None}})
+            store.update({VALUES: {PROBE_Z_OFFSET: None, PROBE_Z_OFFSET_TEMPS: None}})
         elif item.kind == "pid":
             store.update({heater_ini_section(item.label): {"PID_KP": None, "PID_KI": None, "PID_KD": None}})
         elif item.kind == "input_shaper":
@@ -681,8 +697,14 @@ def _more_guided(payload: Mapping[str, Any], heaters: List[Param], store: Calibr
             new = first_layer_result(current, live)
             if new <= 0:
                 raise BadRequestError(f"z_offset {new:g} would put the nozzle above the probe's trigger.")
+            from core.probe_temperature import format_points, parse_points, shift_points
+
+            first_layer_values: Dict[str, Any] = {PROBE_Z_OFFSET: new}
+            curve_points = parse_points(calibration_file().values().get(PROBE_Z_OFFSET_TEMPS))
+            if curve_points:  # the correction is a constant one: the whole temperature curve moves
+                first_layer_values[PROBE_Z_OFFSET_TEMPS] = format_points(shift_points(curve_points, new - current))
             record("first_layer", f"live Z {live:+.3f} → z_offset {current:.3f} → {new:.3f} mm",
-                   {VALUES: {PROBE_Z_OFFSET: new}})
+                   {VALUES: first_layer_values})
             record("probe_z_offset", f"z_offset {new:.3f} mm (first layer)")
             what = f"z_offset {new:.3f} mm"
         else:

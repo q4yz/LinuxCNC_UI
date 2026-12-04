@@ -49,6 +49,33 @@ The paper test, as in Klipper:
 
 The **Calibration** tab's *Probe Z offset* card does the same with buttons.
 
+### z_offset over the bed temperature (inductive probes)
+
+An inductive probe triggers at a slightly different height when it and the bed are warm — a
+few hundredths of a millimetre between a cold and a 60 °C bed, enough to spoil a first layer
+when the bed is probed hot. Every `ACCEPT` also keeps the bed's temperature at that moment as
+one point of a curve (`[CALIBRATION] PROBE_Z_OFFSET_TEMPS` in `calibration.ini`). Run the
+paper test at a few bed temperatures, e.g.:
+
+1. cold bed (room temperature): `PROBE_CALIBRATE`, paper test, `ACCEPT`;
+2. bed at 45 °C, **held for a few minutes** (the probe hangs above the bed and warms up more
+   slowly than the bed): the same again;
+3. bed at 55 °C (better: the temperature you print at): the same again.
+
+From two points on, the bed mesh (`BED_MESH_CALIBRATE`, `G29`, the adaptive mesh) takes the
+`z_offset` of the bed's temperature at the time: a straight line through two points, the
+best-fitting parabola through three or more. Past the measured temperatures the curve goes on
+straight; more than 15 °C past them the console warns — calibrate at that temperature too.
+A test repeated within 3 °C of an earlier point replaces it. The console logs the offset each
+mesh used.
+
+* The bed's temperature is read from the heated bed's sensor; without one (or without a
+  reading) the single `z_offset` is used.
+* When Z homes on the probe, the homed Z is off by the same drift; a mesh probed at that
+  temperature carries the difference, so mesh compensation corrects it.
+* The first-layer calibration moves the whole curve by its correction. **Clear** on the card
+  removes the curve with the `z_offset`.
+
 ## Z_TILT_ADJUST
 
 Levels several Z motors: probes `[z_tilt] points`, fits a plane and moves each Z motor by its

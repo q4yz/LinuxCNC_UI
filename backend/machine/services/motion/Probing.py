@@ -118,9 +118,61 @@ class ProbeOffsets:
         probe: Dict[str, Any] = payload.get("probe") if isinstance(payload.get("probe"), dict) else {}
         return cls(*(float(probe.get(k) or 0.0) for k in ("x_offset", "y_offset", "z_offset")))
 
+    @classmethod
+    def at_bed_temperature(cls, payload: Mapping[str, Any], bed_temp: Optional[float] = None,
+                           log: Optional[Callable[[str, bool], None]] = None) -> "ProbeOffsets":
+        """:meth:`from_payload` with ``z_offset`` from the probe's
+        temperature curve (``core.probe_temperature``) at the bed's
+        temperature now (``bed_temp``: read from HAL when ``None``).
+        Without a curve, or without a bed reading, the plain ``z_offset``.
+        ``log(text, warning)`` gets one line on what was used."""
+        from core.probe_temperature import EXTRAPOLATION_WARN_C, OffsetCurve
+
+        plain = cls.from_payload(payload)
+        probe: Dict[str, Any] = payload.get("probe") if isinstance(payload.get("probe"), dict) else {}
+        try:
+            points = [(float(t), float(z)) for t, z in probe.get("z_offset_temps") or []]
+        except (TypeError, ValueError):
+            points = []
+        curve = OffsetCurve.fit(points)
+        if curve is None:
+            return plain
+        temp = bed_temp if bed_temp is not None else bed_temperature(payload)
+        if temp is None:
+            if log is not None:
+                log(f"probe z_offset: no bed temperature to read — {plain.z:.3f} mm, not the temperature curve.",
+                    True)
+            return plain
+        z = curve.value(temp)
+        if log is not None:
+            outside = curve.outside_by(temp)
+            note = ""
+            if outside > 0:
+                note = (f" (extrapolated {outside:.0f} °C past the measured {curve.t_min:.0f} … {curve.t_max:.0f} °C"
+                        + (" — run PROBE_CALIBRATE at this temperature too" if outside > EXTRAPOLATION_WARN_C else "")
+                        + ")")
+            log(f"probe z_offset {z:.3f} mm at bed {temp:.1f} °C{note}.", outside > EXTRAPOLATION_WARN_C)
+        return cls(plain.x, plain.y, z)
+
 
 class ProbeError(RuntimeError):
     """Why probing stopped."""
+
+
+def bed_temperature(payload: Mapping[str, Any]) -> Optional[float]:
+    """The heated bed's temperature now (°C, its sensor's ``<id>-PV``
+    signal), or ``None`` (no heated bed, no sensor, HAL not readable)."""
+    from hardware.Connection import read_hal_pin
+
+    for tool in payload.get("tools") or []:
+        if isinstance(tool, dict) and tool.get("type") == "heated_bed" and tool.get("sensor"):
+            value = read_hal_pin(f"{tool['sensor']}-PV")
+            try:
+                temp = float(value) if value is not None else None
+            except (TypeError, ValueError):
+                return None
+            return temp if temp is not None and math.isfinite(temp) else None
+    return None
 
 
 @dataclass(frozen=True)
@@ -323,7 +375,7 @@ def probe_points(
 
 
 __all__ = [
-    "LATCH_SIGNAL", "LIMIT_MARGIN_MM", "PROBE_SIGNAL", "ProbeError", "ProbeLatch", "ProbeOffsets", "ProbeReading",
+    "LATCH_SIGNAL", "LIMIT_MARGIN_MM", "bed_temperature", "PROBE_SIGNAL", "ProbeError", "ProbeLatch", "ProbeOffsets", "ProbeReading",
     "ProbeSettings", "decode_latch", "mdi", "probe_distance", "probe_down", "probe_points", "probe_triggered",
     "wait_released",
 ]
