@@ -184,6 +184,7 @@ A homing routine: the Home buttons, `G28` and a program's start G-code run it.
 [homing_override]
 gcode:
 #   G-code lines (indented). G28 X / Y / Z home those axes; it runs unhomed.
+#   Z_TILT_ADJUST, BED_MESH_CALIBRATE [ADAPTIVE=1] and G29 (both) work too.
 #axes: xyz
 #   Axes whose home button runs it.
 ```

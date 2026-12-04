@@ -183,6 +183,10 @@ class HomingRoutineService:
                 reason = self._z_tilt(stat)
             elif step.kind == "bed_mesh":
                 reason = self._bed_mesh(stat, step.line)
+            elif step.kind == "level":
+                from services.motion.LevelingService import level
+
+                reason = level(stat)
             else:
                 reason = self._mdi(stat, step.line)
             if reason is not None:

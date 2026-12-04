@@ -163,3 +163,9 @@ def test_z_tilt_adjust_is_a_routine_step():
 def test_bed_mesh_calibrate_is_a_routine_step():
     steps = parse_homing_routine("G28\nBED_MESH_CALIBRATE PROFILE=pla\n")
     assert [s.kind for s in steps] == ["home", "bed_mesh"]
+
+
+def test_g29_is_a_routine_step():
+    """LinuxCNC has no G29: the routine levels itself (LevelingService)."""
+    steps = parse_homing_routine("G28\nG29\ng29 ; level\nG29.1\n")
+    assert [s.kind for s in steps] == ["home", "level", "level", "mdi"]

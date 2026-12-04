@@ -13,6 +13,8 @@ position":
   backend's ``ZTiltService``);
 * ``BED_MESH_CALIBRATE [PROFILE=x]`` — probe the bed mesh (``[bed_mesh]``,
   ``BedMeshProbeService``);
+* ``G29`` — both, like MDI ``G29`` (``LevelingService``; LinuxCNC itself
+  has no ``G29``);
 * any other line — sent to LinuxCNC as MDI, waiting until it finished.
 
 LinuxCNC itself cannot home from G-code (homing needs MANUAL mode, a
@@ -45,7 +47,8 @@ class HomingRoutineError(ValueError):
 
 @dataclass(frozen=True)
 class HomingStep:
-    """One step: ``home`` (``axes`` empty = every joint), ``z_tilt`` or ``mdi``."""
+    """One step: ``home`` (``axes`` empty = every joint), ``z_tilt``,
+    ``bed_mesh``, ``level`` (G29) or ``mdi``."""
 
     kind: str
     line: str
@@ -55,6 +58,13 @@ class HomingStep:
 def _is_g28(value: str) -> bool:
     try:
         return float(value) == 28.0
+    except ValueError:
+        return False
+
+
+def _is_g(words: list[tuple[str, str]], number: float) -> bool:
+    try:
+        return any(letter == "G" and float(value) == number for letter, value in words)
     except ValueError:
         return False
 
@@ -76,6 +86,9 @@ def parse_homing_routine(text: str) -> list[HomingStep]:
             steps.append(HomingStep(kind="bed_mesh", line=line))
             continue
         words = [(letter.upper(), value) for letter, value in _WORD.findall(code)]
+        if [letter for letter, _ in words if letter != "N"] == ["G"] and _is_g(words, 29.0):
+            steps.append(HomingStep(kind="level", line=line))
+            continue
         if not any(letter == "G" and _is_g28(value) for letter, value in words):
             steps.append(HomingStep(kind="mdi", line=line))
             continue
