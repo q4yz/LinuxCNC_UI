@@ -70,6 +70,9 @@ A `.gcode` upload is converted for LinuxCNC and stored as `.ngc`:
 | no `M2` / `M30` | `M2` appended |
 | a run of short printing moves (a curved wall as 0.1–0.3 mm lines) | merged into longer lines, below |
 
+Typed into a `.ngc` in the editor, `BED_MESH_CALIBRATE`, `Z_TILT_ADJUST` and `LINE_PURGE` are
+converted the same way when you save it.
+
 ### Short moves merged
 
 Slicers write curved walls as hundreds of very short lines (the model's mesh facets; arc fitting

@@ -77,6 +77,21 @@ class ProgramFileService(FileService):
             return stored
         return self._convert_and_store(filename, data, macro_names)
 
+    def write_file(self, filepath: str, content: str, overwrite: bool = True) -> None:
+        """A program saved from the editor: Klipper lines typed into a
+        ``.ngc`` (``BED_MESH_CALIBRATE``, ``Z_TILT_ADJUST``, ``LINE_PURGE``)
+        are made runnable first (``core.ngc_klipper``) — LinuxCNC refuses
+        them raw ("Bad character 'b' used")."""
+        if filepath.lower().endswith(".ngc"):
+            from core.ngc_klipper import fix_klipper_lines
+
+            payload = self._machine_payload()
+            content, notes = fix_klipper_lines(
+                content, HardwareRecords.adaptive_purge(payload) if payload else None, self._bed(payload))
+            for note in notes:
+                logger.info("%s: %s", filepath, note)
+        super().write_file(filepath, content, overwrite)
+
     def _convert_in_background(self, filename: str, data: bytes, macro_names: Optional[Iterable[str]]) -> None:
         stored = ngc_name(filename)
         started = time.monotonic()
