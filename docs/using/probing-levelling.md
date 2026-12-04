@@ -65,4 +65,7 @@ Probes the `[bed_mesh]` grid, saves the mesh and switches Z compensation on. The
 tab's *Bed mesh* card starts it; its *Details* show the meshes as heat maps.
 
 `G29` runs `Z_TILT_ADJUST`, then `BED_MESH_CALIBRATE`. A program's start G-code `G29` runs the
-same before the program.
+same before the program. Klipper start G-code works too: `Z_TILT_ADJUST` and
+`BED_MESH_CALIBRATE ADAPTIVE=1` in the start G-code run before the program, the mesh only over the
+print's area plus `[bed_mesh] adaptive_margin` (a fresh, local mesh for every print). After a
+`G29` a file's own `BED_MESH_CALIBRATE` is not run a second time.

@@ -25,8 +25,10 @@ MAX_OBJECTS = 32
 
 #: The header line listing what runs before the program (``read_prestart``).
 PRESTART_MARKER = "; LINUXCNC_UI_PRESTART:"
-#: Steps it may list, in the order they run.
-PRESTART_STEPS = ("home", "level")
+#: Steps it may list, in the order they run: ``home`` (G28), ``tilt``
+#: (Z_TILT_ADJUST), ``level`` (G29: Z_TILT_ADJUST then the mesh),
+#: ``mesh`` / ``adaptive_mesh`` (BED_MESH_CALIBRATE [ADAPTIVE=1]).
+PRESTART_STEPS = ("home", "tilt", "level", "mesh", "adaptive_mesh")
 
 _WORD = re.compile(r"([A-Za-z])\s*([-+]?(?:\d+\.?\d*|\.\d+))")
 

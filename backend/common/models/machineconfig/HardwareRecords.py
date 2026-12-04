@@ -26,6 +26,7 @@ from models.machineconfig.HardwareJsonModels import (
     Endstop,
     Estop,
     Fan,
+    AdaptivePurge,
     FilamentChange,
     Ace,
     FirmwareRetraction,
@@ -138,6 +139,10 @@ class HardwareRecords:
     @staticmethod
     def firmware_retraction(payload: Mapping[str, Any]) -> FirmwareRetraction | None:
         return HardwareRecords.one(payload, "firmware_retraction", FirmwareRetraction)
+
+    @staticmethod
+    def adaptive_purge(payload: Mapping[str, Any]) -> AdaptivePurge | None:
+        return HardwareRecords.one(payload, "adaptive_purge", AdaptivePurge)
 
     @staticmethod
     def filament_change(payload: Mapping[str, Any]) -> FilamentChange | None:

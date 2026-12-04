@@ -35,7 +35,10 @@ def rig(monkeypatch, tmp_path):
     import services.motion.LevelingService as leveling
     monkeypatch.setattr(homing_module, "get_homing_routine_service", lambda: homing)
 
-    def level(stat):
+    def level(stat, **kw):
+        if kw:
+            rec.calls.append(("level", kw))
+            return None
         if not z_tilt.configured:
             events.append("G29 skipped: this machine has no [z_tilt] and no [bed_mesh].")
             return None
@@ -70,6 +73,19 @@ def test_level_without_z_tilt_is_skipped(rig):
     _start(["home", "level"])
     assert "z_tilt" not in rig.calls and any(c[0] == "auto" for c in rig.calls if isinstance(c, tuple))
     assert any("no [z_tilt]" in e for e in rig.events)
+
+
+def test_klipper_probing_from_the_file(rig):
+    """Z_TILT_ADJUST / BED_MESH_CALIBRATE ADAPTIVE=1 in the start G-code."""
+    _start(["home", "tilt", "adaptive_mesh"])
+    assert rig.calls[:3] == ["home", ("level", {"mesh_too": False, "what": "Z_TILT_ADJUST"}),
+                             ("level", {"tilt": False, "adaptive": True, "what": "BED_MESH_CALIBRATE"})]
+    assert any(isinstance(c, tuple) and c[0] == "auto" for c in rig.calls)
+
+
+def test_g29_already_meshed(rig):
+    _start(["tilt", "level", "mesh"])
+    assert rig.calls[0] == "z_tilt" and not any(isinstance(c, tuple) and c[0] == "level" for c in rig.calls)
 
 
 def test_failed_homing_does_not_start_the_program(rig):

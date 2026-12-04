@@ -100,7 +100,9 @@ class ProgramFileService(FileService):
         result = convert(data.decode("utf-8", errors="replace"), names, self._led_names(payload),
                          self._part_fans(payload), retraction, tool_slots,
                          velocity_extrusion=self._velocity_extrusion(payload),
-                         merge_tolerance=self._merge_tolerance())
+                         merge_tolerance=self._merge_tolerance(),
+                         purge=HardwareRecords.adaptive_purge(payload) if payload else None,
+                         bed=self._bed(payload))
         stored = ngc_name(filename)
         target = self.safe_join(stored)
         if target.exists() and self._is_path_read_only(target):
@@ -114,6 +116,21 @@ class ProgramFileService(FileService):
         for note in result.notes[:50]:
             logger.info("  %s: %s", stored, note)
         return stored
+
+    @staticmethod
+    def _bed(payload: Optional[Dict[str, Any]]) -> Optional[tuple[float, float, float, float]]:
+        """The X / Y travel (xmin, ymin, xmax, ymax) the purge line stays in;
+        ``None`` without a machine or limits."""
+        limits: Dict[str, tuple[float, float]] = {}
+        for axis in (payload or {}).get("axes") or []:
+            if not isinstance(axis, dict) or axis.get("id") not in ("x", "y"):
+                continue
+            lo, hi = axis.get("position_min"), axis.get("position_max")
+            if isinstance(hi, (int, float)):
+                limits[axis["id"]] = (float(lo) if isinstance(lo, (int, float)) else 0.0, float(hi))
+        if len(limits) < 2:
+            return None
+        return limits["x"][0], limits["y"][0], limits["x"][1], limits["y"][1]
 
     @staticmethod
     def _merge_tolerance() -> float:

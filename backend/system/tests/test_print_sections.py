@@ -39,6 +39,22 @@ def test_filament_change_defaults_for_every_printer():
     assert _payload(MILL).get("filament_change") is None
 
 
+def test_adaptive_purge_defaults_for_every_printer():
+    assert _payload(PRINTER)["adaptive_purge"] == {
+        "purge_height": 0.8, "tip_distance": 0.0, "purge_margin": 10.0, "purge_amount": 30.0, "flow_rate": 12.0,
+    }
+    custom = _payload(PRINTER + "\n[adaptive_purge]\npurge_margin: 5\npurge_amount: 40\n")["adaptive_purge"]
+    assert custom["purge_margin"] == 5.0 and custom["purge_amount"] == 40.0
+    assert HardwareRecords.adaptive_purge(_payload(PRINTER)).flow_rate == 12.0
+    assert _payload(MILL).get("adaptive_purge") is None
+
+
+@pytest.mark.parametrize("bad", ["purge_amount: 0", "flow_rate: -2", "purge_height: high"])
+def test_bad_adaptive_purge_values(bad):
+    with pytest.raises(InvalidValueError):
+        MachineConfigParser().parse_string(PRINTER + f"\n[adaptive_purge]\n{bad}\n")
+
+
 @pytest.mark.parametrize("bad", ["retract_length: -1", "retract_speed: fast"])
 def test_bad_values(bad):
     with pytest.raises(InvalidValueError):

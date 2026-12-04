@@ -442,6 +442,19 @@ class FirmwareRetraction(BaseModel):
     unretract_speed: float = Field(10.0, gt=0)
 
 
+class AdaptivePurge(BaseModel):
+    """``[adaptive_purge]`` (mm, mm³/s): the purge line a file's
+    ``LINE_PURGE`` becomes (the G-code converter, KAMP's names)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    purge_height: float = Field(0.8, gt=0)
+    tip_distance: float = Field(0.0, ge=0)
+    purge_margin: float = Field(10.0, ge=0)
+    purge_amount: float = Field(30.0, gt=0)
+    flow_rate: float = Field(12.0, gt=0)
+
+
 class FilamentChange(BaseModel):
     """What ``M600`` does (mm, mm/s; ``park_x`` / ``park_y`` in machine
     coordinates)."""
@@ -858,6 +871,9 @@ class HardwareJson(BaseModel):
     skew_correction: "SkewCorrection | None" = None
     adxl345: "Adxl345 | None" = None
     filament_change: "FilamentChange | None" = None
+    # [adaptive_purge]: the G-code converter's LINE_PURGE (every machine
+    # with an extruder; the defaults without the section).
+    adaptive_purge: "AdaptivePurge | None" = None
     # [ace]: the ACE Pro filament unit (services/filament, M640).
     ace: "Ace | None" = None
 
@@ -1107,6 +1123,7 @@ HardwareJson.model_rebuild(force=True)
 __all__ = [
     "Adxl345",
     "Axis",
+    "AdaptivePurge",
     "FilamentChange",
     "Ace",
     "FirmwareRetraction",

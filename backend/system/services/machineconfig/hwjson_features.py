@@ -6,7 +6,7 @@ from typing import Any
 
 from core.homing_routine import homed_axes, parse_homing_routine
 from core.z_tilt import collinear
-from models.machineconfig import Extruder, FilamentChange, MachineConfigGraph
+from models.machineconfig import AdaptivePurge, Extruder, FilamentChange, MachineConfigGraph
 
 from .parser.errors import InvalidValueError
 from .parser.naming import derive_axis_letter
@@ -224,6 +224,18 @@ def _firmware_retraction_payload(graph: MachineConfigGraph) -> dict[str, Any] | 
     }
 
 
+def _adaptive_purge_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
+    """What a file's ``LINE_PURGE`` becomes (the G-code converter): every
+    machine with an extruder, ``[adaptive_purge]`` or the defaults."""
+    if not _has_extruder(graph):
+        return None
+    purge = graph.adaptive_purge or AdaptivePurge()
+    return {
+        "purge_height": purge.purge_height, "tip_distance": purge.tip_distance,
+        "purge_margin": purge.purge_margin, "purge_amount": purge.purge_amount, "flow_rate": purge.flow_rate,
+    }
+
+
 def _filament_change_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     """What ``M600`` does (``m600.ngc`` reads it from the INI): every
     machine with an extruder, ``[filament_change]`` or the defaults; the
@@ -362,7 +374,7 @@ def build_feature_fields(
     graph: MachineConfigGraph,
     axes_records: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Return the 17 feature/IO top-level keys in exact v2 payload order."""
+    """Return the 18 feature/IO top-level keys in exact v2 payload order."""
     return {
         "estop": _estop_payload(graph.estop),
         "probe": _probe_payload(graph.probe),
@@ -372,6 +384,7 @@ def build_feature_fields(
         "skew_correction": ({"xy_factor": graph.skew_xy_factor} if graph.skew_xy_factor is not None else None),
         "adxl345": _adxl345_payload(graph),
         "filament_change": _filament_change_payload(graph),
+        "adaptive_purge": _adaptive_purge_payload(graph),
         "ace": _ace_payload(graph),
         "z_tilt": _z_tilt_payload(graph, axes_records),
         "z_virtual_endstop": _z_virtual_endstop_payload(graph),

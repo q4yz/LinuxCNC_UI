@@ -155,16 +155,22 @@ def test_leveling_runs_what_the_machine_has(monkeypatch):
             return {} if self.configured else None
 
         def run(self, stat, *a, **k):
-            calls.append(self.name)
+            calls.append((self.name, k["adaptive"]) if "adaptive" in k else self.name)
 
     import services.motion.ZTiltService as z
     monkeypatch.setattr(z, "get_z_tilt_service", lambda: Svc("z_tilt", True))
     monkeypatch.setattr(module, "get_bed_mesh_probe_service", lambda: Svc("mesh", True))
     monkeypatch.setattr(leveling, "get_console_logger", lambda: type("C", (), {"log_event": lambda *a, **k: None})())
-    assert leveling.level(object()) is None and calls == ["z_tilt", "mesh"]
+    assert leveling.level(object()) is None and calls == ["z_tilt", ("mesh", False)]
+    calls.clear()
+    assert leveling.level(object(), mesh_too=False) is None and calls == ["z_tilt"]
+    calls.clear()
+    assert leveling.level(object(), tilt=False, adaptive=True) is None and calls == [("mesh", True)]
     monkeypatch.setattr(z, "get_z_tilt_service", lambda: Svc("z_tilt", False))
     calls.clear()
-    assert leveling.level(object()) is None and calls == ["mesh"]
+    assert leveling.level(object()) is None and calls == [("mesh", False)]
+    calls.clear()
+    assert leveling.level(object(), mesh_too=False) is None and calls == []
 
 
 def test_points_logged_under_debug_the_result_under_info(rig):

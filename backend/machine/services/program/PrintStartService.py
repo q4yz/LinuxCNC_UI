@@ -8,9 +8,12 @@ here, in order, on a worker thread, before the program starts:
 
 * ``home`` — the machine's ``[homing_override]`` routine, or every joint
   by ``HOME_SEQUENCE`` (``HomingRoutineService.run_blocking``);
+* ``tilt`` — the file's ``Z_TILT_ADJUST`` (``[z_tilt]``);
 * ``level`` — ``Z_TILT_ADJUST`` when the machine has ``[z_tilt]``, then
   ``BED_MESH_CALIBRATE`` when it has ``[bed_mesh]`` (``LevelingService``;
   a console note when it has neither);
+* ``mesh`` / ``adaptive_mesh`` — the file's ``BED_MESH_CALIBRATE``
+  (``ADAPTIVE=1``: only the print's area); not again after ``level``;
 
 then ``AUTO_RUN``. The first failure stops it before the program starts,
 logged in the console.
@@ -104,12 +107,20 @@ class PrintStartService:
             reason = get_homing_routine_service().run_blocking(stat)
             if reason is not None:
                 return f"homing: {reason}"
-        if "level" in steps:
-            from services.motion.LevelingService import level
+        from services.motion.LevelingService import level
 
+        if "tilt" in steps and "level" not in steps:
+            reason = level(stat, mesh_too=False, what="Z_TILT_ADJUST")
+            if reason is not None:
+                return f"Z_TILT_ADJUST (the file's): {reason}"
+        if "level" in steps:
             reason = level(stat)
             if reason is not None:
                 return f"leveling (the file's G29): {reason}"
+        elif "mesh" in steps or "adaptive_mesh" in steps:
+            reason = level(stat, tilt=False, adaptive="adaptive_mesh" in steps, what="BED_MESH_CALIBRATE")
+            if reason is not None:
+                return f"BED_MESH_CALIBRATE (the file's): {reason}"
         return None
 
 

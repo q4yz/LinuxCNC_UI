@@ -302,6 +302,36 @@ moves on the extruder.
 #unretract_speed: 10
 ```
 
+### [adaptive_purge]
+
+What a file's `LINE_PURGE` (KAMP; `ADAPTIVE_PURGE` works too) becomes: a purge line just in front
+of the print — `purge_margin` before its front edge (lowest Y), centred on it in X, inside the
+X / Y travel. Every machine with an extruder has it, with these defaults (KAMP's names and values).
+Files uploaded before a change keep their old line: upload again.
+
+```ini
+[adaptive_purge]
+#purge_height: 0.8
+#   Z of the line (mm).
+#tip_distance: 0
+#   mm of filament pushed first, before the line (the tip back to the nozzle).
+#purge_margin: 10
+#   mm between the line and the print.
+#purge_amount: 30
+#   mm of filament; the line is as long (shorter at the bed's edge, less filament).
+#flow_rate: 12
+#   mm³/s while purging (sets the speed).
+```
+
+Slicer start G-code, Klipper style:
+
+```text
+G28
+BED_MESH_CALIBRATE ADAPTIVE=1
+M109 S[nozzle_temperature_initial_layer]
+LINE_PURGE
+```
+
 ### [filament_change]
 
 What `M600` does (not Klipper's: there M600 is a macro). Every machine with an extruder gets

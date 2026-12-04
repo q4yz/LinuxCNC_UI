@@ -8,6 +8,7 @@ from pathlib import Path
 
 from machineconfig_schema import SectionKind, schema_for_section
 from models.machineconfig import (
+    AdaptivePurge,
     FilamentChange,
     FirmwareRetraction,
     MachineConfigGraph,
@@ -16,6 +17,7 @@ from models.machineconfig import (
 
 from .errors import (
     DuplicateMcuSectionError,
+    InvalidValueError,
     UnknownStepperError,
     UnsupportedSectionError,
     _wrap_configparser_error,
@@ -209,6 +211,12 @@ class MachineConfigParser(
                 graph.firmware_retraction = self._parse_float_section(section_name, section, FirmwareRetraction())
             elif section_schema.kind is SectionKind.FILAMENT_CHANGE:
                 graph.filament_change = self._parse_float_section(section_name, section, FilamentChange())
+            elif section_schema.kind is SectionKind.ADAPTIVE_PURGE:
+                purge = self._parse_float_section(section_name, section, AdaptivePurge())
+                for key in ("purge_height", "purge_amount", "flow_rate"):
+                    if getattr(purge, key) <= 0:
+                        raise InvalidValueError(section_name, key, str(getattr(purge, key)), "a number above 0")
+                graph.adaptive_purge = purge
             elif section_schema.kind is SectionKind.ACE:
                 graph.ace = self._parse_ace(section_name, section)
             elif section_schema.kind is SectionKind.OUTPUT_PIN:

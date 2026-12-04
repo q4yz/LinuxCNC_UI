@@ -54,6 +54,8 @@ A `.gcode` upload is converted for LinuxCNC and stored as `.ngc`:
 | `G4 S2` / `G4 P500` (ms) | `G4 P2` / `G4 P0.5` |
 | `M117 text` | `(MSG, text)` |
 | `G28` / `G29` in the start G-code | run before the program (homing routine, levelling) |
+| `Z_TILT_ADJUST`, `BED_MESH_CALIBRATE [ADAPTIVE=1]` in the start G-code | run before the program; `ADAPTIVE=1` probes only the print's area |
+| `LINE_PURGE` / `ADAPTIVE_PURGE` (KAMP) | a purge line just in front of the print (`[adaptive_purge]`, below) |
 | `G28 X` later (parking) | a move to the home position |
 | `start 60 215`, `PRINT_START BED=60 EXTRUDER=215` | `o<start> call [60] [215]` when `macros/start.ngc` exists |
 | `SET_LED …`, `M150 …` | the LED M-code |

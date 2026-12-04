@@ -68,6 +68,7 @@ class SectionKind(str, Enum):
     SKEW_CORRECTION = "skew_correction"
     ADXL345 = "adxl345"
     FILAMENT_CHANGE = "filament_change"
+    ADAPTIVE_PURGE = "adaptive_purge"
     ACE = "ace"
     HOMING_OVERRIDE = "homing_override"
     SAFE_Z_HOME = "safe_z_home"
@@ -265,6 +266,11 @@ FILAMENT_CHANGE_KEYS = frozenset({
     "park_x", "park_y", "z_lift", "unload_length", "unload_speed",
     "load_length", "load_speed", "purge_length", "purge_speed",
 })
+# KAMP's LINE_PURGE settings: the purge line the G-code converter writes in
+# front of the print for a file's LINE_PURGE / ADAPTIVE_PURGE.
+ADAPTIVE_PURGE_KEYS = frozenset({
+    "purge_height", "tip_distance", "purge_margin", "purge_amount", "flow_rate",
+})
 # Not Klipper core: the Anycubic ACE Pro filament unit (services/filament,
 # machine_config/m_codes/ace_change.ngc). The sensors are [input_pin] names.
 ACE_KEYS = frozenset({
@@ -451,6 +457,7 @@ SECTION_SCHEMAS: dict[SectionKind, frozenset[str]] = {
     SectionKind.SKEW_CORRECTION: SKEW_CORRECTION_KEYS,
     SectionKind.ADXL345: ADXL345_KEYS,
     SectionKind.FILAMENT_CHANGE: FILAMENT_CHANGE_KEYS,
+    SectionKind.ADAPTIVE_PURGE: ADAPTIVE_PURGE_KEYS,
     SectionKind.ACE: ACE_KEYS,
     SectionKind.HOMING_OVERRIDE: HOMING_OVERRIDE_KEYS,
     SectionKind.Z_TILT: Z_TILT_KEYS,
@@ -577,6 +584,9 @@ def schema_for_section(section: str) -> SectionSchema | None:
 
     if section == "filament_change":
         return SectionSchema(SectionKind.FILAMENT_CHANGE, FILAMENT_CHANGE_KEYS, "filament_change")
+
+    if section == "adaptive_purge":
+        return SectionSchema(SectionKind.ADAPTIVE_PURGE, ADAPTIVE_PURGE_KEYS, "adaptive_purge")
 
     if section == "ace":
         return SectionSchema(SectionKind.ACE, ACE_KEYS, "ace")

@@ -480,6 +480,18 @@ class FirmwareRetraction:
 
 
 @dataclass(slots=True)
+class AdaptivePurge:
+    """``[adaptive_purge]`` (KAMP's ``LINE_PURGE`` settings; mm, mm³/s): the
+    purge line the G-code converter writes for a file's ``LINE_PURGE``."""
+
+    purge_height: float = 0.8
+    tip_distance: float = 0.0
+    purge_margin: float = 10.0
+    purge_amount: float = 30.0
+    flow_rate: float = 12.0
+
+
+@dataclass(slots=True)
 class FilamentChange:
     """``[filament_change]`` (mm, mm/s): ``M600`` parks at ``park_x`` /
     ``park_y`` (machine coordinates; None: the X / Y minimum) ``z_lift``
@@ -739,6 +751,7 @@ class MachineConfigGraph:
     skew_xy_factor: float | None = None
     adxl345: Adxl345 | None = None
     filament_change: FilamentChange | None = None
+    adaptive_purge: AdaptivePurge | None = None
     ace: Ace | None = None
     # ``None`` without ``[homing_override]``: plain HOME_SEQUENCE homing.
     homing_override: HomingOverride | None = None

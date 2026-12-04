@@ -28,7 +28,13 @@ position"). Every uploaded ``.gcode`` file is converted line by line:
   later ``G28 X`` (parking in the end G-code) becomes a move to the home
   position, ``o<g28> call [1] [0] [0]`` (``machine_config/m_codes/g28.ngc``,
   the positions from the INI's ``[UI_HOME]``); a later ``G29`` is
-  commented out.
+  commented out. Klipper's ``Z_TILT_ADJUST`` and
+  ``BED_MESH_CALIBRATE [ADAPTIVE=1]`` in the start G-code are listed the
+  same way (``tilt``, ``mesh`` / ``adaptive_mesh``: only the print's
+  area, ``; LINUXCNC_UI_BOUNDS:``).
+* KAMP's ``LINE_PURGE`` (or ``ADAPTIVE_PURGE``) becomes a purge line just
+  in front of the print (``core.gcode_purge``, the machine's
+  ``[adaptive_purge]``).
 * Marlin's ``T<n>`` and every M-code LinuxCNC does not know are
   commented out with a note (LinuxCNC aborts the program on an unknown
   M-code).
@@ -96,6 +102,7 @@ from core.gcode_extrusion import (
     _ve_line,
     _ve_zero,
 )
+from core.gcode_purge import PURGE_COMMAND, PurgePoint, placeholder, placeholder_index, purge_lines
 from core.gcode_headers import (
     BOUNDS_MARKER,
     FILAMENT_MARKER,
@@ -122,7 +129,7 @@ from core.gcode_headers import (
 from core.led_color import encode, parse_set_led
 from core.path_merge import MERGE_TOLERANCE_MM, MergeResult, merge_short_moves
 from core.velocity_extrusion import VE_AOUT, VE_MARKER
-from models.machineconfig.HardwareJsonModels import FirmwareRetraction
+from models.machineconfig.HardwareJsonModels import AdaptivePurge, FirmwareRetraction
 
 #: Marlin codes the machine INI remaps to its own subroutines.
 REMAPPED_MCODES = frozenset({104, 109, 140, 190, 106, 107})
@@ -187,6 +194,7 @@ class _State:
     a_used: bool = False  # an A word was written
     bounds: list[float] | None = None  # xmin, ymin, xmax, ymax of the extruding moves
     filament: float = 0.0  # mm of filament the printing moves extrude
+    purges: list[PurgePoint] = field(default_factory=list)  # LINE_PURGE: filled in at the end
 
 
 
@@ -195,6 +203,7 @@ def convert(
     retraction: FirmwareRetraction | None = None, tool_slots: int | None = None,
     velocity_extrusion: bool = False, merge_moves: bool = True,
     merge_tolerance: float = MERGE_TOLERANCE_MM,
+    purge: AdaptivePurge | None = None, bed: tuple[float, float, float, float] | None = None,
 ) -> ConversionResult:
     """Convert a whole file (see the module docstring). ``led_names``:
     the machine's ``[neopixel]`` names, in declaration order;
@@ -205,7 +214,10 @@ def convert(
     ``velocity_extrusion``: printing moves as X / Y / Z only, the extrusion
     per mm of path as ``M67 E0 Q`` (``core.velocity_extrusion``);
     ``merge_moves``: runs of short printing moves merged into longer lines
-    within ``merge_tolerance`` mm (``core.path_merge``; 0: none)."""
+    within ``merge_tolerance`` mm (``core.path_merge``; 0: none);
+    ``purge``: the machine's ``[adaptive_purge]`` (``None``: KAMP's
+    defaults) and ``bed``: its X / Y travel (xmin, ymin, xmax, ymax) for
+    ``LINE_PURGE`` (``core.gcode_purge``)."""
     macros = {name.lower() for name in macro_names}
     state = _State(leds=[name.lower() for name in led_names], part_fans=part_fans, retraction=retraction,
                    tool_slots=tool_slots, ve=velocity_extrusion)
@@ -280,6 +292,17 @@ def convert(
         if note:
             notes.append(f"line {number}: {note}")
     close_block()
+    if state.purges:
+        # the print's area is known now: the purge lines in place
+        for i, line in enumerate(out):
+            index = placeholder_index(line)
+            if index is None:
+                continue
+            out[i], note = purge_lines(state.purges[index], purge or AdaptivePurge(), state.bounds, bed)
+            if note:
+                notes.append(note)
+            else:
+                state.a_used = True
     if not state.has_end:
         if state.ve and state.ve_q != 0.0:
             out.append(_ve_line(0.0, "the end: no extrusion"))
@@ -418,6 +441,14 @@ def _special_line(stripped: str, upper: str, state: _State, comment: str,
         # while the machine backend takes the frame (TimelapseService).
         return (_ve_zero(state) + f"G4 P{_fmt(TIMELAPSE_DWELL_S)}  ; {TIMELAPSE_MARKER} {stripped}"
                 + (f"  {comment}" if comment else "")), None
+    if PURGE_COMMAND.match(stripped) and upper.split()[0].lower() not in macros:
+        # KAMP's purge line: written once the print's area is known (convert)
+        state.purges.append(PurgePoint(source=stripped, a_total=state.a_total, xyz_relative=state.xyz_relative,
+                                       ve=state.ve, ve_q=state.ve_q, feed=state.feed, motion=state.motion))
+        return placeholder(len(state.purges) - 1), None
+    keyword = upper.split()[0]
+    if keyword in ("Z_TILT_ADJUST", "BED_MESH_CALIBRATE") and keyword.lower() not in macros:
+        return _prestart_probe(stripped, keyword, state, comment)
     if upper.startswith("ACE_CHANGE_TOOL"):
         tool = re.search(r"TOOL\s*=\s*(-?\d+)", stripped, re.IGNORECASE)
         return _tool_change(stripped, tool.group(1) if tool else None, state, comment)
@@ -534,6 +565,24 @@ def _home_or_level(stripped: str, words: list[tuple[str, str]], state: _State, c
     axes = {c for c in stripped.upper() if c in "XYZ"} or {"X", "Y", "Z"}
     flags = " ".join(f"[{int(a in axes)}]" for a in "XYZ")
     return f"o<g28> call {flags}  ; {stripped} -> to the home position" + (f" {comment}" if comment else ""), None
+
+
+def _prestart_probe(stripped: str, keyword: str, state: _State, comment: str) -> tuple[str, str | None]:
+    """Klipper's ``Z_TILT_ADJUST`` / ``BED_MESH_CALIBRATE [ADAPTIVE=1]`` in
+    the start G-code: run before the program, like ``G29``."""
+    if state.printing:
+        return _commented(stripped, "probing mid-program: not possible", comment), f"{stripped!r} commented out"
+    if keyword == "Z_TILT_ADJUST":
+        step, what = "tilt", "Z_TILT_ADJUST"
+    else:
+        adaptive = re.search(r"\bADAPTIVE\s*=\s*(\S+)", stripped, re.IGNORECASE)
+        if adaptive is not None and adaptive.group(1).lower() not in ("0", "false"):
+            step, what = "adaptive_mesh", "the bed mesh over the print's area"
+        else:
+            step, what = "mesh", "the bed mesh"
+    if step not in state.prestart:
+        state.prestart.append(step)
+    return _commented(stripped, f"runs before the program: {what}", comment), None
 
 
 def _led_call(color: int, chain: int, index: int, comment: str) -> str:
