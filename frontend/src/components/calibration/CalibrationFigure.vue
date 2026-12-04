@@ -4,6 +4,8 @@
 //    (front left) has the solid tab. Diagonals AC, BD and the side AD.
 //  * pressure_advance: the tower from the side, the height of the best
 //    corners measured from the bed.
+//  * all_in_one: the plate from above — the skew frame around the PA
+//    tower, the flow cube, the retraction pillars and the first-layer patch.
 defineProps<{ figure: string }>();
 </script>
 
@@ -33,6 +35,37 @@ defineProps<{ figure: string }>();
       <text x="112" y="62" fill="#60a5fa">AC</text>
       <text x="72" y="62" fill="#f59e0b">BD</text>
       <text x="4" y="84" fill="#34d399">AD</text>
+      <text x="82" y="168" fill="currentColor" opacity="0.7">front</text>
+    </g>
+  </svg>
+
+  <svg
+    v-else-if="figure === 'all_in_one'"
+    viewBox="0 0 200 170"
+    class="w-full max-w-[16rem] text-gray-300"
+    role="img"
+    aria-label="All-in-one plate from above: the skew frame A B C D around the pressure advance tower (back left), the flow cube (back right), the retraction pillars (front left) and the first-layer patch (front right)"
+    data-testid="calibration-figure-all_in_one"
+  >
+    <rect x="40" y="20" width="120" height="120" fill="none" stroke="currentColor" stroke-width="5" />
+    <rect x="45" y="121" width="14" height="14" fill="currentColor" opacity="0.6" />
+    <rect x="48.5" y="28.5" width="43" height="43" fill="none" stroke="#f59e0b" stroke-width="2" />
+    <rect x="115" y="35" width="30" height="30" fill="none" stroke="#60a5fa" stroke-width="2" />
+    <rect x="50" y="101" width="10" height="10" fill="#a78bfa" />
+    <rect x="80" y="101" width="10" height="10" fill="#a78bfa" />
+    <path d="M60 104 q10 6 20 0" stroke="#a78bfa" stroke-width="1" fill="none" stroke-dasharray="2 2" />
+    <rect x="118" y="98" width="24" height="24" fill="#34d399" opacity="0.7" />
+    <g font-size="13" font-weight="700" fill="currentColor">
+      <text x="30" y="160">A</text>
+      <text x="162" y="160">B</text>
+      <text x="162" y="14">C</text>
+      <text x="30" y="14">D</text>
+    </g>
+    <g font-size="9">
+      <text x="54" y="54" fill="#f59e0b">PA tower</text>
+      <text x="118" y="54" fill="#60a5fa">flow</text>
+      <text x="48" y="96" fill="#a78bfa">retraction</text>
+      <text x="113" y="94" fill="#34d399">1st layer</text>
       <text x="82" y="168" fill="currentColor" opacity="0.7">front</text>
     </g>
   </svg>

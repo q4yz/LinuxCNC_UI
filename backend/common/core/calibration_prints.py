@@ -9,6 +9,10 @@ NGC like any slicer file: heating, homing, ``E`` -> A, ``M186``).
   grows with the height (``SET_PRESSURE_ADVANCE`` every band): the
   height where the corners look best gives ``start + factor * height``.
 
+* :func:`all_in_one` — all of them on one plate (skew frame, first-layer
+  patch, flow cube, pressure advance tower, retraction pillars), the
+  pressure advance and the retraction ramped on their own object only.
+
 And the results: :func:`skew_result`, :func:`pa_result`.
 """
 from __future__ import annotations
@@ -90,6 +94,12 @@ class _Writer:
     retracted: bool = False
     retract_length: float = RETRACT
     retract_speed: float = RETRACT_SPEED
+    #: What the last retraction took back (the unretraction gives that back,
+    #: even when ``retract_length`` changed in between).
+    retracted_by: float = RETRACT
+    #: Lines for just before the next extrusion — after the travel to it,
+    #: before the unretraction (a pause there leaves no blob).
+    queued: List[str] = field(default_factory=list)
 
     def emit(self, line: str) -> None:
         self.lines.append(line)
@@ -101,7 +111,7 @@ class _Writer:
     def travel(self, x: float, y: float) -> None:
         if self.x is not None and math.hypot(x - self.x, y - (self.y or 0.0)) > 2.0 and not self.retracted:
             self.emit(f"G1 E-{self.retract_length:.3f} F{self.retract_speed * 60:g}")
-            self.retracted = True
+            self.retracted, self.retracted_by = True, self.retract_length
         self.emit(f"G0 X{x:.3f} Y{y:.3f} F{TRAVEL_SPEED * 60:g}")
         self.x, self.y = x, y
 
@@ -110,8 +120,11 @@ class _Writer:
         self.emit(f"G1 Z{z:.3f} F600")
 
     def extrude(self, x: float, y: float, speed: float, width: Optional[float] = None) -> None:
+        if self.queued:
+            self.lines += self.queued
+            self.queued = []
         if self.retracted:
-            self.emit(f"G1 E{self.retract_length:.3f} F{self.retract_speed * 60:g}")
+            self.emit(f"G1 E{self.retracted_by:.3f} F{self.retract_speed * 60:g}")
             self.retracted = False
         assert self.x is not None and self.y is not None
         length = math.hypot(x - self.x, y - self.y)
@@ -170,7 +183,7 @@ class _Writer:
         self.layer_z(s.layer)
         self.extrude(min(x0 + 80.0, s.x_max - BED_MARGIN / 2), y0, FIRST_LAYER_SPEED, width=s.width * 1.5)
         self.emit(f"G1 E-{self.retract_length:.3f} F{self.retract_speed * 60:g}")
-        self.retracted = True
+        self.retracted, self.retracted_by = True, self.retract_length
         self.layer_z(s.layer + 0.6)
 
     def end(self, extra: Optional[List[str]] = None) -> None:
@@ -410,6 +423,144 @@ def retraction_result(start: float, factor: float, height: float) -> float:
     return round(start + factor * height, 2)
 
 
-__all__ = ["PrintSettings", "extrude_test", "retraction_result", "retraction_tower", "first_layer_patches", "first_layer_result", "flow_cube", "flow_result",
+# --------------------------------------------------------------------------- #
+# All in one                                                                   #
+# --------------------------------------------------------------------------- #
+
+@dataclass(frozen=True)
+class AllInOneLayout:
+    """Where the parts of :func:`all_in_one` are (centres, sizes in mm)."""
+    frame: float
+    pa_centre: Tuple[float, float]
+    pa_size: float
+    cube_centre: Tuple[float, float]
+    cube_size: float
+    pillars: Tuple[Tuple[float, float], Tuple[float, float]]
+    pillar_size: float
+    patch_centre: Tuple[float, float]
+    patch_size: float
+
+    @classmethod
+    def for_settings(cls, s: PrintSettings, size: float) -> AllInOneLayout:
+        f = s.largest(size)
+        if f < 60:
+            raise ValueError(f"the bed has room for a {f:g} mm frame — the all-in-one print needs 60 mm")
+        cx, cy = s.centre
+        q = f / 4
+        return cls(
+            frame=f,
+            pa_centre=(cx - q, cy + q), pa_size=round(min(0.36 * f, f / 2 - 12), 1),  # back left
+            cube_centre=(cx + q, cy + q), cube_size=round(0.25 * f, 1),  # back right
+            pillars=((cx - q - f / 8, cy - q + 3), (cx - q + f / 8, cy - q + 3)), pillar_size=round(0.08 * f, 1),
+            patch_centre=(cx + q, cy - q), patch_size=round(0.2 * f, 1),  # front right
+        )
+
+
+def all_in_one(s: PrintSettings, size: float = 100.0, height: float = 30.0, *, pa_start: float = 0.0,
+               pa_factor: float = 0.005, pa_fixed: float = 0.0, pa_speed: float = 100.0,
+               retract_start: float = 0.0, retract_factor: float = 0.05, retract_speed: float = 35.0,
+               band: float = 1.0, frame_height: float = 3.0, cube_height: float = 10.0,
+               perimeters: int = 4) -> str:
+    """One plate for skew, first layer, flow, pressure advance and retraction:
+
+    * the skew frame (:func:`skew_square`, corners A B C D, the tab in A)
+      around everything, ``frame_height`` tall;
+    * a first-layer patch (front right): tune the live Z offset on it;
+    * a single-wall flow cube (back right), ``cube_height`` tall;
+    * a single-wall pressure advance tower (back left): pressure advance
+      ``pa_start + pa_factor · z`` **on the tower only**;
+    * two retraction pillars (front left): the travel between them
+      retracts ``retract_start + retract_factor · z`` at ``retract_speed``,
+      every other travel the normal :data:`RETRACT`.
+
+    Every other part prints at ``pa_fixed`` (the K in use): the pressure
+    advance switches (``SET_PRESSURE_ADVANCE`` -> ``M186``, synchronised
+    with the moves) before and after the tower on each layer.
+    """
+    lay = AllInOneLayout.for_settings(s, size)
+    cx, cy = s.centre
+    f, w = lay.frame, s.width
+    x0, y0, x1, y1 = cx - f / 2, cy - f / 2, cx + f / 2, cy + f / 2
+    tower_layers = max(5, round(height / s.layer))
+    frame_layers = max(3, round(frame_height / s.layer))
+    cube_layers = max(5, round(min(cube_height, height) / s.layer))
+    tab = min(12.0, f / 6)
+    out = _Writer(s)
+    out.start(f"all in one {f:g} mm: skew, first layer, flow, pressure advance {pa_start:g} + {pa_factor:g}/mm, "
+              f"retraction {retract_start:g} + {retract_factor:g} mm/mm at {retract_speed:g} mm/s")
+    pa_now = pa_fixed
+    out.emit(f"SET_PRESSURE_ADVANCE ADVANCE={pa_fixed:.4f}")
+
+    def set_pa(value: float) -> None:
+        nonlocal pa_now
+        # with the next extrusion: the nozzle has left the part it printed
+        # and is retracted while LinuxCNC stops for the M-code
+        if abs(value - pa_now) > 1e-6:
+            out.queued = [line for line in out.queued if not line.startswith("SET_PRESSURE_ADVANCE")]
+            out.queued.append(f"SET_PRESSURE_ADVANCE ADVANCE={value:.4f}")
+            pa_now = value
+
+    def square(centre: Tuple[float, float], side: float) -> Tuple[float, float, float, float]:
+        return centre[0] - side / 2, centre[1] - side / 2, centre[0] + side / 2, centre[1] + side / 2
+
+    for n in range(tower_layers):
+        z = s.layer * (n + 1)
+        first = n == 0
+        speed = FIRST_LAYER_SPEED if first else 40.0
+        out.emit(f"; layer {n + 1}/{tower_layers}")
+        if n == 1:
+            out.emit("M106 S255")
+        out.layer_z(z)
+        set_pa(pa_fixed)
+        if n < frame_layers:
+            out.emit("; skew frame")
+            for k in range(perimeters):  # outer first: its outer size is measured
+                inset = w / 2 + k * w
+                out.rectangle(x0 + inset, y0 + inset, x1 - inset, y1 - inset, speed)
+            inner = perimeters * w
+            out.fill(x0 + inner, y0 + inner, x0 + inner + tab, y0 + inner + tab, speed, along_x=n % 2 == 0)
+        if first:
+            out.emit("; first layer patch: tune the live Z offset here")
+            px0, py0, px1, py1 = square(lay.patch_centre, lay.patch_size)
+            out.rectangle(px0, py0, px1, py1, FIRST_LAYER_SPEED)
+            out.fill(px0 + w, py0 + w, px1 - w, py1 - w, FIRST_LAYER_SPEED, along_x=True)
+        if n < cube_layers:
+            out.emit("; flow cube")
+            cx0, cy0, cx1, cy1 = square(lay.cube_centre, lay.cube_size)
+            if first:
+                for k in range(4, 0, -1):
+                    d = k * w
+                    out.rectangle(cx0 - d, cy0 - d, cx1 + d, cy1 + d, FIRST_LAYER_SPEED)
+            out.rectangle(cx0, cy0, cx1, cy1, speed)
+        # the retraction pillars: the ramp on the travel between them only
+        ramp = RETRACT if first else max(0.0, retract_start + retract_factor * (int(z // band) * band))
+        out.emit(f"; retraction pillars, {ramp:.2f} mm between them")
+        order = lay.pillars if n % 2 == 0 else lay.pillars[::-1]
+        for k, centre in enumerate(order):
+            if k == 1:
+                out.retract_length, out.retract_speed = ramp, (RETRACT_SPEED if first else retract_speed)
+            qx0, qy0, qx1, qy1 = square(centre, lay.pillar_size)
+            for loop in range(3):
+                inset = w / 2 + loop * w
+                out.rectangle(qx0 + inset, qy0 + inset, qx1 - inset, qy1 - inset, speed)
+                if k == 1 and loop == 0:
+                    out.retract_length, out.retract_speed = RETRACT, RETRACT_SPEED
+        # the pressure advance tower: its own K
+        tx0, ty0, tx1, ty1 = square(lay.pa_centre, lay.pa_size)
+        if first:
+            out.emit("; pressure advance tower (brim)")
+            for k in range(3, 0, -1):
+                d = k * w
+                out.rectangle(tx0 - d, ty0 - d, tx1 + d, ty1 + d, FIRST_LAYER_SPEED)
+            out.rectangle(tx0, ty0, tx1, ty1, FIRST_LAYER_SPEED)
+            continue
+        out.emit("; pressure advance tower")
+        set_pa(pa_value(pa_start, pa_factor, int(z // band) * band))
+        out.rectangle(tx0, ty0, tx1, ty1, pa_speed)
+    out.end([f"SET_PRESSURE_ADVANCE ADVANCE={pa_fixed:.4f}"])
+    return "\n".join(out.lines) + "\n"
+
+
+__all__ = ["AllInOneLayout", "PrintSettings", "all_in_one", "extrude_test", "retraction_result", "retraction_tower", "first_layer_patches", "first_layer_result", "flow_cube", "flow_result",
            "steps_result", "pa_result", "pa_tower", "pa_value", "settings_from_payload", "skew_result",
            "skew_square"]

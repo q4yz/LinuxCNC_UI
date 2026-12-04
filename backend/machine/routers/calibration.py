@@ -19,6 +19,7 @@ class CalibrationParam(BaseModel):
     unit: str = ""
     minimum: Optional[float] = None
     maximum: Optional[float] = None
+    optional: bool = Field(False, description="A measurement that may stay empty.")
 
 
 class CalibrationItem(BaseModel):

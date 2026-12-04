@@ -84,7 +84,7 @@ test("guided calibrations: print a test, then measure it", () => {
   assert.match(card, /v-if="item\.guided && item\.available && item\.kind !== 'sensorless'"[\s\S]*:data-testid="`calibration-measure-\$\{item\.id\}`"/);
   assert.match(card, /<CalibrationFigure :figure="item\.figure \?\? ''"/);
   assert.match(card, /:data-testid="`calibration-input-\$\{item\.id\}-\$\{p\.name\}`"/);
-  assert.match(card, /:disabled="busy \|\| !measuredComplete \|\| \(item\.kind === 'first_layer' && item\.running\)"/,
+  assert.match(card, /:disabled="busy \|\| !measuredComplete \|\| \(\(item\.kind === 'first_layer' \|\| item\.kind === 'all_in_one'\) && item\.running\)"/,
     "all measurements before saving; the first layer once printed");
   assert.match(card, /item\.guided \? "Print test" : "Start"/);
   const view = read("views/CalibrationView.vue");
@@ -103,7 +103,7 @@ test("extruder steps, flow and first layer cards", () => {
     assert.match(read("components/calibration/CalibrationFigure.vue"), new RegExp(`data-testid="calibration-figure-${kind}"`));
   }
   const card = read("components/calibration/CalibrationCard.vue");
-  assert.match(card, /v-if="item\.kind === 'first_layer'"[\s\S]*data-testid="calibration-live-z"/);
+  assert.match(card, /v-if="item\.kind === 'first_layer' \|\| item\.kind === 'all_in_one'"[\s\S]*data-testid="calibration-live-z"/);
   assert.match(card, /emit\('liveZ', dz\)/);
   assert.match(card, /item\.inputs\?\.length \? "Calculate & save" : "Save live offset"/);
   const view = read("views/CalibrationView.vue");
@@ -131,4 +131,13 @@ test("probe temperature curve: start, probe, heat, probe, heat, probe, finished"
   for (const action of ["probe", "skip", "abort"]) assert.match(card, new RegExp(`emit\\('submit', \\{ ${action}: 1 \\}\\)`));
   assert.match(card, /\(curve\.value && !!props\.item\.values\?\.session\)/, "the paper test inside the curve card");
   assert.match(card, /!props\.item\.values\?\.in_curve/, "and not twice on the Probe Z offset card");
+});
+
+test("all-in-one print: optional measurements, the live Z, its figure", () => {
+  assert.ok(CALIBRATIONS.all_in_one?.steps.length);
+  const card = read("components/calibration/CalibrationCard.vue");
+  assert.match(card, /isOptional\(p\) \|\| filled\(p\.name\)/, "optional inputs may stay empty");
+  assert.match(card, /if \(filled\(p\.name\)\) values\[p\.name\]/, "only what was measured is sent");
+  assert.match(card, /item\.kind === 'first_layer' \|\| item\.kind === 'all_in_one'" class="space-y-1" data-testid="calibration-live-z"/);
+  assert.match(read("components/calibration/CalibrationFigure.vue"), /data-testid="calibration-figure-all_in_one"/);
 });

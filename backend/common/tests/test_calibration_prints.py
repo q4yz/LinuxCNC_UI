@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-from core.calibration_prints import (PrintSettings, pa_result, pa_tower, settings_from_payload, skew_result,
+from core.calibration_prints import (AllInOneLayout, PrintSettings, all_in_one, pa_result, pa_tower, settings_from_payload, skew_result,
                                      skew_square)
 from core.gcode_converter import convert
 
@@ -141,3 +141,45 @@ def test_retraction_tower_grows_the_retraction():
     assert total == pytest.approx(0.8, abs=1e-6)  # only the purge line's retraction is undone in here
     assert not any("unknown" in n.lower() for n in convert(text).notes)
     assert retraction_result(0.5, 0.1, 3.2) == 0.82
+
+
+@pytest.mark.parametrize("size", [60, 100, 150])
+def test_all_in_one_parts_fit_inside_the_frame_apart(size):
+    s = _settings()
+    lay = AllInOneLayout.for_settings(s, size)
+    cx, cy = s.centre
+    inner = lay.frame / 2 - 4 * s.width - 2 * s.width  # the frame's perimeters, a gap
+    brim = 4 * s.width
+    boxes = {
+        "pa": (lay.pa_centre, lay.pa_size / 2 + brim), "cube": (lay.cube_centre, lay.cube_size / 2 + brim),
+        "patch": (lay.patch_centre, lay.patch_size / 2),
+        "pillar1": (lay.pillars[0], lay.pillar_size / 2), "pillar2": (lay.pillars[1], lay.pillar_size / 2),
+        "tab": ((cx - inner + min(12.0, lay.frame / 6) / 2, cy - inner + min(12.0, lay.frame / 6) / 2),
+                min(12.0, lay.frame / 6) / 2),
+    }
+    for name, ((x, y), half) in boxes.items():
+        assert abs(x - cx) + 0 <= inner - half + 1e-6 and abs(y - cy) <= inner - half + 1e-6, name
+    names = list(boxes)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            (ax, ay), ah = boxes[a]
+            (bx, by), bh = boxes[b]
+            assert abs(ax - bx) >= ah + bh or abs(ay - by) >= ah + bh, (a, b)
+
+
+def test_all_in_one_switches_pressure_advance_per_object_and_converts():
+    text = all_in_one(_settings(), pa_start=0.0, pa_factor=0.005, pa_fixed=0.02, retract_start=0.5,
+                      retract_factor=0.1, retract_speed=30)
+    lines = text.splitlines()
+    layer = lines.index("; layer 41/100")  # z 12.3 mm
+    block = lines[layer:lines.index("; layer 42/100")]
+    pa = [line for line in block if line.startswith("SET_PRESSURE_ADVANCE")]
+    assert pa == ["SET_PRESSURE_ADVANCE ADVANCE=0.0200", "SET_PRESSURE_ADVANCE ADVANCE=0.0600"]
+    # each switch after a retracted travel, before the unretraction
+    for line in pa:
+        k = block.index(line)
+        assert block[k - 1].startswith("G0 ") and block[k + 1].startswith("G1 E") and "E-" not in block[k + 1]
+    assert "G1 E-1.700 F1800" in block  # 0.5 + 0.1 × 12 between the pillars only
+    assert sum(line.startswith("G1 E-") for line in block) >= 2
+    out = convert(text).text
+    assert "M186 P0.06" in out or "M186 P0.0600" in out

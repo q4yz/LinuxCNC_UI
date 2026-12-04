@@ -52,7 +52,7 @@ def test_catalog_follows_the_machine(svc):
     listing = svc.listing()
     ids = [i["id"] for i in listing["items"]]
     assert ids == ["bed_mesh", "z_tilt", "probe_accuracy", "probe_z_offset", "probe_temp_curve", "pid_heater_extruder", "pid_heater_bed",
-                   "input_shaper", "skew", "pressure_advance", "extruder_steps", "flow", "first_layer", "retraction"]
+                   "input_shaper", "skew", "pressure_advance", "extruder_steps", "flow", "first_layer", "retraction", "all_in_one"]
     assert _item(listing, "bed_mesh")["available"] and not _item(listing, "z_tilt")["available"]
     assert "z_tilt" in _item(listing, "z_tilt")["reason"]
     pid = _item(listing, "pid_heater_extruder")
@@ -343,3 +343,39 @@ def test_sensorless_halves_the_range(guided, monkeypatch):
         guided.svc.submit("sensorless_stepper_x", {"threshold": 300})
     guided.svc.clear("sensorless_stepper_x")
     assert "STALL_STEPPER_X" not in module.calibration_file().values()
+
+
+def test_all_in_one_prints_once_and_saves_through_the_other_cards(guided):
+    card = _item(guided.svc.listing(), "all_in_one")
+    assert card["guided"] and card["figure"] == "all_in_one"
+    assert [i["name"] for i in card["inputs"]] == ["ac", "bd", "ad", "wall", "pa_height", "retract_height"]
+    assert all(i["optional"] for i in card["inputs"])
+    guided.svc.start("all_in_one", {"hotend": 210, "bed": 60, "size": 100, "height": 30, "pa_start": 0,
+                                    "pa_factor": 0.005, "retract_start": 0.2, "retract_factor": 0.1,
+                                    "retract_speed": 40})
+    text = guided.prints["all_in_one"]
+    # the tower's own K, the others at the K in use (0.03), restored at the end
+    assert "SET_PRESSURE_ADVANCE ADVANCE=0.0600" in text and text.count("SET_PRESSURE_ADVANCE ADVANCE=0.0300") > 50
+    assert text.rstrip().splitlines()[-2:] == ["G28 X", "M2"]
+    assert "G1 E-1.000 F2400" in text  # 0.2 + 0.1 × 8 mm between the pillars
+
+    with pytest.raises(BadRequestError, match="at least one"):
+        guided.svc.submit("all_in_one", {})
+    with pytest.raises(BadRequestError, match="all three"):
+        guided.svc.submit("all_in_one", {"ac": 141.4})
+    result = guided.svc.submit("all_in_one", {"wall": 0.5, "pa_height": 12, "retract_height": 8})
+    assert "flow: flow 90 %" in result and "pressure advance: K 0.0600" in result
+    assert "retraction: retract 1 mm at 40 mm/s" in result
+    values = module.calibration_file().values()
+    assert values["FLOW"] == "90" and values["PRESSURE_ADVANCE"] == "0.06" and values["RETRACT_LENGTH"] == "1"
+    store = module.calibration_file()
+    assert store.state("flow")["last"] and store.state("pressure_advance")["last"] and store.state("retraction")["last"]
+    assert "saved flow, pressure advance, retraction" in store.state("all_in_one")["result"]
+
+
+def test_all_in_one_saves_what_it_can(guided):
+    guided.svc.start("all_in_one", {"hotend": 210, "bed": 60, "size": 100, "height": 30, "pa_start": 0,
+                                    "pa_factor": 0.005, "retract_start": 0, "retract_factor": 0.05,
+                                    "retract_speed": 35})
+    result = guided.svc.submit("all_in_one", {"wall": 0.45, "pa_height": 60})
+    assert "flow: flow" in result and "NOT saved — pressure advance: The tower is only 30 mm tall." in result

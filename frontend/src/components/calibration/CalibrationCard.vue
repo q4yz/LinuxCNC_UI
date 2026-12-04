@@ -42,14 +42,21 @@ watch(
 
 // guided calibrations: what was measured on the test print
 const measured = ref<Record<string, number | null>>({});
-const measuredComplete = computed(() =>
-  (props.item.inputs ?? []).every((p) => typeof measured.value[p.name] === "number" && !Number.isNaN(measured.value[p.name])),
-);
+// optional inputs (the all-in-one print): measure what you want
+const isOptional = (p: unknown): boolean => !!(p as { optional?: boolean }).optional;
+const filled = (name: string): boolean => typeof measured.value[name] === "number" && !Number.isNaN(measured.value[name]);
+const measuredComplete = computed(() => {
+  const inputs = props.item.inputs ?? [];
+  if (!inputs.every((p) => isOptional(p) || filled(p.name))) return false;
+  if (props.item.kind !== "all_in_one") return true;
+  return inputs.some((p) => filled(p.name)) || Math.abs(Number(props.item.values?.live_offset ?? 0)) >= 1e-4;
+});
 function submitMeasured() {
   const values: Record<string, number> = {};
-  for (const p of props.item.inputs ?? []) values[p.name] = Number(measured.value[p.name]);
+  for (const p of props.item.inputs ?? []) if (filled(p.name)) values[p.name] = Number(measured.value[p.name]);
   emit("submit", values);
 }
+const inputLabel = (name: string): string => name.replace(/_/g, " ");
 
 const liveOffset = computed(() => {
   const v = props.item.values?.live_offset;
@@ -297,7 +304,7 @@ function saveReminder() {
           Test print
         </h3>
         <label v-for="p in item.params" :key="p.name" class="flex items-center justify-between gap-2 text-xs text-gray-400">
-          <span class="capitalize">{{ p.name }}</span>
+          <span class="capitalize">{{ inputLabel(p.name) }}</span>
           <span class="flex items-center gap-1">
             <input
               v-model.number="params[p.name]"
@@ -376,7 +383,7 @@ function saveReminder() {
         <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-400">Measure the test print</h3>
         <CalibrationFigure :figure="item.figure ?? ''" class="mx-auto" />
         <label v-for="p in item.inputs" :key="p.name" class="flex items-center justify-between gap-2 text-xs text-gray-400">
-          <span class="uppercase">{{ p.name }}</span>
+          <span class="uppercase">{{ inputLabel(p.name) }}</span>
           <span class="flex items-center gap-1">
             <input
               v-model.number="measured[p.name]"
@@ -384,14 +391,14 @@ function saveReminder() {
               step="0.01"
               :min="p.minimum ?? undefined"
               :max="p.maximum ?? undefined"
-              :placeholder="String(p.default)"
+              :placeholder="isOptional(p) ? 'optional' : String(p.default)"
               class="w-24 rounded border border-gray-600 bg-gray-900 px-2 py-1 text-right font-mono text-gray-200"
               :data-testid="`calibration-input-${item.id}-${p.name}`"
             />
             <span class="w-6">{{ p.unit }}</span>
           </span>
         </label>
-        <div v-if="item.kind === 'first_layer'" class="space-y-1" data-testid="calibration-live-z">
+        <div v-if="item.kind === 'first_layer' || item.kind === 'all_in_one'" class="space-y-1" data-testid="calibration-live-z">
           <p class="text-xs text-gray-400">Live Z offset (+ = nozzle up): <span class="font-mono text-gray-200" data-testid="calibration-live-z-value">{{ liveOffset }} mm</span></p>
           <div class="grid grid-cols-5 gap-1">
             <BaseButton v-for="dz in [-0.05, -0.01, 0.01, 0.05]" :key="dz" size="sm" variant="secondary" :disabled="busy"
@@ -402,7 +409,7 @@ function saveReminder() {
         <BaseButton
           variant="success"
           size="sm"
-          :disabled="busy || !measuredComplete || (item.kind === 'first_layer' && item.running)"
+          :disabled="busy || !measuredComplete || ((item.kind === 'first_layer' || item.kind === 'all_in_one') && item.running)"
           :data-testid="`calibration-submit-${item.id}`"
           @click="submitMeasured"
         >{{ item.inputs?.length ? "Calculate & save" : "Save live offset" }}</BaseButton>

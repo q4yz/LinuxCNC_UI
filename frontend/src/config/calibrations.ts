@@ -44,6 +44,18 @@ export const CALIBRATIONS: Record<string, CalibrationText> = {
     ],
     saves: "calibration.ini: used for probing at once; for homing Z on the probe at the next start.",
   },
+  all_in_one: {
+    title: "All-in-one print",
+    benefit: "Skew, first layer, flow, pressure advance and retraction from one print — each result is saved as on its own card.",
+    steps: [
+      "Calibrate the extruder steps first (its own card: no print).",
+      "Print test: the skew frame around a pressure advance tower (back left), a flow cube (back right), two retraction pillars (front left) and a first-layer patch (front right). The pressure advance ramps on the tower only, the retraction only on the travel between the pillars.",
+      "During the first layer: tune the live Z offset on the patch until the lines just touch.",
+      "Afterwards measure what you want — every field is optional: the outer diagonals AC, BD and side AD of the frame, one wall of the flow cube, the height of the tower's sharpest corners, the height where the pillars stop stringing.",
+      "Calculate & save: each value goes to its calibration (skew, flow, pressure advance, retraction, first layer) as if printed alone; a value that does not fit is reported, the others are saved.",
+    ],
+    saves: "The keys of the single calibrations — SKEW_XY, FLOW, PRESSURE_ADVANCE, RETRACT_LENGTH / RETRACT_SPEED, z_offset or Z HOME_OFFSET.",
+  },
   probe_temp_curve: {
     title: "Probe temperature curve",
     benefit: "An inductive probe triggers at a slightly different height on a warm bed: the z_offset over the bed's temperature, so a mesh probed hot is right too.",

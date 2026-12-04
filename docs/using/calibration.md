@@ -24,6 +24,7 @@ The **Calibration** tab has a card for each calibration the machine can run — 
 | Flow | a test print, then you measure it | the flow % the machine starts with |
 | First layer | a test print you tune with the live Z offset | the probe's `z_offset`, or Z's home position |
 | Retraction | a test print, then you measure it | `[firmware_retraction]` length and speed |
+| All-in-one print | one test print for skew, first layer, flow, pressure advance and retraction; you measure what you want | the keys of those calibrations |
 | Sensorless homing (per axis) | homes the axis; you say how it went | the driver's StallGuard threshold |
 
 A card the machine cannot run (no probe, no accelerometer) says what is missing.
@@ -68,6 +69,17 @@ at once.
   are left: that length and speed become `[firmware_retraction]`. It is used for the `G10` /
   `G11` of files uploaded from then on — set the slicer to *firmware retraction* and upload
   earlier files again.
+- **All-in-one print** — all of the above but the extruder steps on one plate: the skew frame
+  (as above, 100 mm) around a pressure advance tower (back left), a flow cube (back right), two
+  retraction pillars (front left) and a first-layer patch (front right). The parameters are set
+  per object, not per layer: the pressure advance ramps on the tower only (every other part
+  prints with the K in use — the switch, `M186`, happens retracted after the travel to the
+  next part), the retraction ramps only on the travel between the pillars. Tune the live Z offset
+  on the patch during the first layer. Afterwards enter what you measured — every field is
+  optional — and **Calculate & save**: each value goes through its own calibration (the same
+  formulas, keys, results and *Last tested* as printed alone); one that does not fit is
+  reported and the others are still saved. The stringing is judged at the K in use: after a
+  large change of K the retraction may be worth a check.
 
 ## Sensorless homing
 

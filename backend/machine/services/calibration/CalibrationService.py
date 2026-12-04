@@ -51,6 +51,9 @@ class Param:
     unit: str = ""
     minimum: Optional[float] = None
     maximum: Optional[float] = None
+    #: A measurement that may stay empty (the all-in-one print: measure
+    #: what you want).
+    optional: bool = False
 
 
 @dataclass
@@ -337,6 +340,8 @@ class CalibrationService:
         values = {}
         for p in item.inputs:
             raw = measured.get(p.name)
+            if p.optional and raw in (None, ""):
+                continue
             try:
                 value = float(raw)
             except (TypeError, ValueError) as exc:
@@ -584,7 +589,9 @@ def guided_calibrations(payload: Mapping[str, Any]) -> List[Calibration]:
         print_test=print_pa, submit=submit_pa, figure="pressure_advance",
         inputs=[Param("height", 10, "mm", 0, 100)],
     )
-    return [skew, pa, *_more_guided(payload, heaters, store)]
+    more = _more_guided(payload, heaters, store)
+    by_id = {item.id: item for item in [skew, pa, *more]}
+    return [skew, pa, *more, _all_in_one(payload, heaters, store, by_id)]
 
 
 def ini_value(section: str, key: str) -> Optional[float]:
@@ -805,6 +812,93 @@ def _retraction(payload: Mapping[str, Any], heaters: List[Param], store: Calibra
         values={"length": current.retract_length if current else None, "speed": current.retract_speed if current else None},
         print_test=print_retraction, submit=submit_retraction, figure="retraction",
         inputs=[Param("height", 10, "mm", 0, 80)],
+    )
+
+
+ALL_IN_ONE = "all_in_one"
+
+
+def _all_in_one(payload: Mapping[str, Any], heaters: List[Param], store: CalibrationFile,
+                parts: Mapping[str, Calibration]) -> Calibration:
+    """One print for skew, first layer, flow, pressure advance and
+    retraction (``core.calibration_prints.all_in_one``). Printing stores
+    each part's print settings in that calibration's own state; each
+    measurement goes through that calibration's own ``submit`` — the
+    same keys, results and "last tested" as when printed alone."""
+    from core.calibration_prints import AllInOneLayout, all_in_one, settings_from_payload
+    from services.calibration.ShaperService import get_shaper_service
+    from services.program.PrintTuningService import get_print_tuning_service
+
+    tuning = get_print_tuning_service()
+    skew_ok = parts["skew"].available
+    printing = _printing(ALL_IN_ONE)
+
+    def print_all(p: Mapping[str, float]) -> str:
+        settings = settings_from_payload(payload, p["hotend"], p["bed"])
+        layout = AllInOneLayout.for_settings(settings, p["size"])
+        fixed = float(tuning.state("", 0).pressure_advance or 0.0)
+        text = all_in_one(settings, size=p["size"], height=p["height"], pa_start=p["pa_start"],
+                          pa_factor=p["pa_factor"], pa_fixed=fixed, retract_start=p["retract_start"],
+                          retract_factor=p["retract_factor"], retract_speed=p["retract_speed"])
+        skew_in_use = get_shaper_service().skew
+        message = start_test_print(ALL_IN_ONE, text)
+        store.set_state("skew", print_factor=f"{skew_in_use:.8f}", print_size=f"{layout.frame:g}")
+        store.set_state("pressure_advance", print_start=f"{p['pa_start']:g}", print_factor=f"{p['pa_factor']:g}",
+                        print_height=f"{p['height']:g}")
+        store.set_state("flow", print_flow=f"{tuning.flow:g}", print_width=f"{settings.width:g}")
+        store.set_state("retraction", print_start=f"{p['retract_start']:g}", print_factor=f"{p['retract_factor']:g}",
+                        print_height=f"{p['height']:g}", print_speed=f"{p['retract_speed']:g}")
+        return message
+
+    def submit_all(m: Mapping[str, float]) -> str:
+        if printing():
+            raise ConflictError("Measure once the print has finished.")
+        jobs: List[tuple[str, str, Dict[str, float]]] = []
+        skew_keys = [k for k in ("ac", "bd", "ad") if k in m]
+        if skew_keys:
+            if len(skew_keys) < 3:
+                raise BadRequestError("Skew needs all three: AC, BD and AD.")
+            jobs.append(("skew", "skew", {k: m[k] for k in ("ac", "bd", "ad")}))
+        if "wall" in m:
+            jobs.append(("flow", "flow", {"wall": m["wall"]}))
+        if "pa_height" in m:
+            jobs.append(("pressure advance", "pressure_advance", {"height": m["pa_height"]}))
+        if "retract_height" in m:
+            jobs.append(("retraction", "retraction", {"height": m["retract_height"]}))
+        if abs(tuning.z_offset) >= 1e-4:
+            jobs.append(("first layer", "first_layer", {}))
+        if not jobs:
+            raise BadRequestError("Enter at least one measurement (or tune the live Z offset on the patch).")
+        done: List[str] = []
+        failed: List[str] = []
+        for label, cid, values in jobs:
+            part = parts[cid]
+            if not part.available or part.submit is None:
+                failed.append(f"{label}: {part.reason or 'not on this machine'}")
+                continue
+            try:
+                done.append(f"{label}: {part.submit(values)}")
+            except (BadRequestError, ConflictError) as exc:
+                failed.append(f"{label}: {getattr(exc, 'detail', None) or exc}")
+        if not done:
+            raise BadRequestError(" · ".join(failed))
+        record(ALL_IN_ONE, f"saved {', '.join(line.split(':', 1)[0] for line in done)}"
+               + (f"; not saved: {', '.join(line.split(':', 1)[0] for line in failed)}" if failed else ""))
+        return "\n".join(done + [f"NOT saved — {line}" for line in failed])
+
+    inputs = [Param("ac", 141.42, "mm", 10, 400, optional=True), Param("bd", 141.42, "mm", 10, 400, optional=True),
+              Param("ad", 100, "mm", 10, 300, optional=True)] if skew_ok else []
+    inputs += [Param("wall", 0.45, "mm", 0.1, 2, optional=True), Param("pa_height", 10, "mm", 0, 100, optional=True),
+               Param("retract_height", 10, "mm", 0, 80, optional=True)]
+    return Calibration(
+        ALL_IN_ONE, ALL_IN_ONE, "", bool(_extruder(payload)), "The profile has no [extruder].",
+        params=heaters + [Param("size", 100, "mm", 60, 200), Param("height", 30, "mm", 10, 80),
+                          Param("pa_start", 0.0, "", 0, 1), Param("pa_factor", 0.005, "/mm", 0.0005, 0.05),
+                          Param("retract_start", 0.0, "mm", 0, 10), Param("retract_factor", 0.05, "/mm", 0.005, 0.5),
+                          Param("retract_speed", 35, "mm/s", 10, 120)],
+        running=printing,
+        values={"live_offset": tuning.z_offset, "skew": skew_ok},
+        print_test=print_all, submit=submit_all, figure=ALL_IN_ONE, inputs=inputs,
     )
 
 
