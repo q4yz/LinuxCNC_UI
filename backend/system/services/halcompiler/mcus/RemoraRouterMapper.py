@@ -117,6 +117,10 @@ class RemoraRouterMapper:
         can_status_bit = target.can_status_bit
         if can_status_bit is not None:
             faults.append("can-fault")
+        # a heater's min / max temperature or thermal runaway (the heater
+        # components' chain, HeaterHalMapper)
+        if target.heater_fault:
+            faults.append("heater-fault")
         if faults:
             # LinuxCNC may only run while the SPI link is up AND no fault
             # is present. `estop_latch` ANDs both (`ok-in` / `fault-in`)
@@ -126,9 +130,12 @@ class RemoraRouterMapper:
             # latch (order 1) sees the reset; two faults are ORed first
             # (or2 also order 1, emitted before the latch: a stable sort).
             fragment.loadrt.append("loadrt estop_latch")
-            if len(faults) > 1:
-                fragment.loadrt.append("loadrt or2 names=estop-fault-or")
-                fragment.addf.append(Addf("estop-fault-or", SERVO_THREAD, order=1))
+            # the faults ORed in a chain: estop-fault-or, estop-fault-or-2, ...
+            ors = [("estop-fault-or" if k == 0 else f"estop-fault-or-{k + 1}") for k in range(len(faults) - 1)]
+            if ors:
+                fragment.loadrt.append(f"loadrt or2 names={','.join(ors)}")
+                for name in ors:
+                    fragment.addf.append(Addf(name, SERVO_THREAD, order=1))
             fragment.addf.append(Addf("estop-latch.0", SERVO_THREAD, order=1))
             fragment.nets = [
                 "net user-enable-out <= iocontrol.0.user-enable-out => remora.SPI-enable",
@@ -137,12 +144,12 @@ class RemoraRouterMapper:
             ]
             if can_status_bit is not None:
                 fragment.nets.append(f"net can-fault <= remora.input.{can_status_bit:02d}.not")
-            if len(faults) > 1:
-                fragment.nets += [
-                    "net estop-fault => estop-fault-or.in0",
-                    "net can-fault => estop-fault-or.in1",
-                    "net estop-fault-any <= estop-fault-or.out => estop-latch.0.fault-in",
-                ]
+            if ors:
+                fragment.nets += [f"net {faults[0]} => {ors[0]}.in0", f"net {faults[1]} => {ors[0]}.in1"]
+                for k in range(1, len(ors)):
+                    fragment.nets += [f"net estop-fault-or-out-{k} <= {ors[k - 1]}.out => {ors[k]}.in0",
+                                      f"net {faults[k + 1]} => {ors[k]}.in1"]
+                fragment.nets.append(f"net estop-fault-any <= {ors[-1]}.out => estop-latch.0.fault-in")
             else:
                 fragment.nets.append(f"net {faults[0]} => estop-latch.0.fault-in")
             fragment.nets.append("net estop-ext <= estop-latch.0.ok-out => iocontrol.0.emc-enable-in")

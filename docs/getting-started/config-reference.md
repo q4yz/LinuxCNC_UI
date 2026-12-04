@@ -251,10 +251,34 @@ control:
 #pid_Kd:
 min_temp:
 max_temp:
-#   The highest target the heater accepts.
+#   The highest target the heater accepts. Also the safety range: a reading
+#   below min_temp (default 5, an open thermistor) or above max_temp (default
+#   300 / 130 for a bed) turns the heater off and E-stops the machine.
 #max_power: 1.0
 #   Duty ceiling, 0.0 … 1.0.
 ```
+
+#### Heater safety
+
+Every heater with a sensor goes through the `heater` HAL component (Remora-m8p
+`LinuxCNC/Components/Heater`; `scripts/install_hal_components.sh` installs it). It
+runs in the servo thread, so it acts even when the UI or the host stalls:
+
+* the heater heats only while the board answers and the machine is out of E-stop;
+* **min / max temperature**: a reading outside `min_temp` … `max_temp` (or none) is a
+  fault, also while the heater is off, from 2 s after the board link came up;
+* **thermal runaway** (the heater's following error, Klipper's `verify_heater`): every
+  second the temperature is more than 5 °C below the target adds the difference to a
+  sum; at 120 °C·s it is a fault — a thermistor or heater fallen out of its block, a
+  strong draught. Back within 5 °C clears the sum. While heating up the temperature
+  must rise 2 °C every 20 s (a bed: 60 s), else the sum decides ("not heating at the
+  expected rate": a broken heater, fuse or wire).
+
+A fault turns the heater output off at once and, through the faults of all heaters
+chained into the E-stop latch, puts the machine in E-stop; every heater target goes to
+0 and the console names the heater and the reason. The E-stop cannot be reset while a
+temperature is still out of range. On top of this the Remora firmware switches a
+heater's PWM off by itself when its own reading leaves the range.
 
 ### [heater_bed]
 

@@ -144,30 +144,24 @@ def test_addf_is_all_servo_thread_no_base_thread_at_all():
     assert not any(a.thread == "base-thread" for a in fragment.addf)
 
     # Order=1 tier: motion-command-handler/motion-controller (the
-    # `motion` fragment, always first into `combine()`), THEN each
-    # heater's gate (E-stop / link, then the thermal guard) and PID compute (declared bed-before-extruder, same as the
-    # component-fragment concatenation order) — before `remora.write`
-    # ever runs, matching the real thread-attachment block. No E-stop
-    # entry here: the UI half lives in `webgui_connections.hal` via
-    # `EstopWebguiMapper` and this fixture declares no physical
-    # `fault_pin`/`out_pin`, so `EstopHalMapper` contributes nothing.
+    # `motion` fragment, always first into `combine()`), the E-stop latch
+    # (the heaters' faults gate the enable), each heater's PID compute
+    # (declared bed-before-extruder); order 2: each heater's safety
+    # component (gates this period's loop output) — before `remora.write`.
     servo = [a.func for a in sorted(fragment.addf, key=lambda a: a.order)]
     assert servo == [
         "remora.read",
         "motion-command-handler",
         "motion-controller",
-        "heat-ok-heater_bed",
-        "temp-ok-heater_bed",  # the thermal guard (min_temp..max_temp)
-        "heat-safe-heater_bed",
+        "estop-latch.0",
         "PID-heater_bed.compute",
         "tune-ok-heater_bed",
         "tune-heater_bed",
-        "heat-ok-heater_extruder",
-        "temp-ok-heater_extruder",  # the thermal guard (min_temp..max_temp)
-        "heat-safe-heater_extruder",
         "PID-heater_extruder.compute",
         "tune-ok-heater_extruder",
         "tune-heater_extruder",
+        "heater-heater_bed",  # min / max temperature, thermal runaway
+        "heater-heater_extruder",
         "remora.update-freq",
         "remora.write",
     ]
@@ -354,9 +348,23 @@ def test_endstop_indices_are_unaffected_by_the_added_heaters(fragment):
 
 def test_pid_auto_is_wired_off_the_link_watchdog_and_the_estop(fragment):
     for heater in ("heater_bed", "heater_extruder"):
-        assert f"net remora-status => heat-ok-{heater}.in0" in fragment.nets
-        assert f"net user-enable-out => heat-ok-{heater}.in1" in fragment.nets
+        assert f"net remora-status => heater-{heater}.link-ok" in fragment.nets
+        assert f"net user-enable-out => heater-{heater}.enable" in fragment.nets
+        assert f"net {heater}-heat-ok <= heater-{heater}.heat-ok" in fragment.nets
         assert f"net {heater}-heat-ok => PID-{heater}.auto" in fragment.nets
+
+
+def test_heater_faults_are_chained_into_the_estop_latch(fragment):
+    """min / max temperature and thermal runaway of every heater -> one
+    E-stop input: LinuxCNC's enable drops, the latch holds until reset."""
+    assert "loadrt heater names=heater-heater_bed" in fragment.loadrt
+    assert "loadrt heater names=heater-heater_extruder" in fragment.loadrt
+    assert "net heater-fault-heater_bed <= heater-heater_bed.fault-out" in fragment.nets
+    assert "net heater-fault-heater_bed => heater-heater_extruder.fault-in" in fragment.nets
+    assert "net heater-fault <= heater-heater_extruder.fault-out" in fragment.nets
+    assert "net heater-fault => estop-latch.0.fault-in" in fragment.nets
+    assert "net remora-status <= remora.SPI-status => estop-latch.0.ok-in" in fragment.nets
+    assert "net estop-ext <= estop-latch.0.ok-out => iocontrol.0.emc-enable-in" in fragment.nets
 
 
 def test_heater_and_sensor_pins_never_become_hal_nets(fragment):

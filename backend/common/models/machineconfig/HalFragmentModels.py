@@ -140,6 +140,10 @@ class RouterMcu:
     can_status_bit: int | None = None
     #: The ``[estop] fault_pin`` is read through this MCU.
     estop_fault: bool = False
+    #: A heater's output is on this MCU: its ``heater`` components'
+    #: ``heater-fault`` gates LinuxCNC's enable (min / max temperature,
+    #: thermal runaway -> E-stop).
+    heater_fault: bool = False
     #: The spindle routed to this MCU (a VFD): its RPM range.
     spindle_min_rpm: float | None = None
     spindle_max_rpm: float | None = None

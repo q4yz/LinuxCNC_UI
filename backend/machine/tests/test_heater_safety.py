@@ -44,7 +44,7 @@ class Console:
 def _service(monkeypatch):
     heaters, console = Heaters(), Console()
     monkeypatch.setattr(safety_module, "get_console_logger", lambda: console)
-    return safety_module.HeaterSafetyService(heaters), heaters, console
+    return safety_module.HeaterSafetyService(heaters, heater_ids=[]), heaters, console
 
 
 def test_leaving_on_turns_the_heaters_off_once(monkeypatch):
@@ -95,3 +95,26 @@ def test_the_telemetry_loop_feeds_it():
 
     source = inspect.getsource(ServoThreadService.telemetry_loop)
     assert 'self.heater_safety.observe(int(getattr(stat, "task_state", 0) or 0))' in source
+
+
+def test_a_heater_fault_is_named_once(monkeypatch):
+    """The realtime heater component cut the heater and E-stopped; the
+    console says which heater and why — once per fault."""
+    console = Console()
+    monkeypatch.setattr(safety_module, "get_console_logger", lambda: console)
+    pins = {"heater-heater_bed.fault-code": 0, "heater-extruder.fault-code": 0}
+    service = safety_module.HeaterSafetyService(Heaters(), read_pin=pins.get, heater_ids=["heater_bed", "extruder"])
+    assert service.check_faults() == []
+    pins["heater-extruder.fault-code"] = 4
+    logged = service.check_faults()
+    assert len(logged) == 1 and "Heater extruder: thermal runaway" in logged[0] and "E-stop" in logged[0]
+    assert console.events[-1][1]["level"].value == "ERROR"
+    assert service.check_faults() == []                     # once
+    pins["heater-extruder.fault-code"] = 0
+    service.check_faults()
+    pins["heater-heater_bed.fault-code"] = 1
+    assert "below min_temp" in service.check_faults()[0]
+    # observe() runs it on every telemetry tick
+    pins["heater-extruder.fault-code"] = 2
+    service.observe(ON)
+    assert "above max_temp" in console.events[-1][0]

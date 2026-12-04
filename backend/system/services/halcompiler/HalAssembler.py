@@ -33,7 +33,7 @@ from .components.JointShapeHalMapper import JointShapeHalMapper
 from .components.InputPinHalMapper import InputPinHalMapper
 from .components.OutputPinHalMapper import OutputPinHalMapper
 from .components.FanHalMapper import FanHalMapper
-from .components.HeaterHalMapper import HeaterHalMapper
+from .components.HeaterHalMapper import HEATER_FAULT, HeaterHalMapper
 from .components.MotionSystemHalMapper import MotionSystemHalMapper
 from .components.ProbeHalMapper import ProbeHalMapper
 from .components.RemoraDriverFirmwareMapper import RemoraDriverFirmwareMapper
@@ -300,12 +300,18 @@ class HalAssembler:
         watermark loop and the sensor/fan wiring, never step/dir.
         """
         fragments: list[HalFragment] = []
+        guarded = self._guarded_heater_ids()
         for tool in self._tools:
             if tool.type not in ("extruder", "heated_bed"):
                 continue
             sensor = self._sensors_by_id.get(tool.sensor or "")
             fan = self._fans_by_id.get(tool.fan or "")
-            fragments.append(HeaterHalMapper.to_fragment(tool, sensor, fan))
+            # the heater faults' chain: each heater's fault-out into the
+            # next one's fault-in, the last one's is `heater-fault`
+            k = guarded.index(tool.id) if tool.id in guarded else -1
+            fault_in = f"heater-fault-{guarded[k - 1]}" if k > 0 else None
+            fault_out = HEATER_FAULT if k == len(guarded) - 1 else f"heater-fault-{tool.id}"
+            fragments.append(HeaterHalMapper.to_fragment(tool, sensor, fan, fault_in=fault_in, fault_out=fault_out))
             # An extruder's cold-extrusion guard (min_extrude_temp).
             joint = ExtruderGuardHalMapper.guarded_joint(tool, self._joints)
             if joint is not None:
@@ -633,6 +639,11 @@ class HalAssembler:
                 routes.append(router.route(mcu_requests))
         return bases, routes
 
+    def _guarded_heater_ids(self) -> list[str]:
+        """The heaters that get the ``heater`` safety component (a sensor)."""
+        return [tool.id for tool in self._tools if tool.type in ("extruder", "heated_bed")
+                and HeaterHalMapper.guarded(tool, self._sensors_by_id.get(tool.sensor or ""))]
+
     def _router_mcu(self, mcu: McuInfo, mcu_requests: list[PinRequest]) -> RouterMcu:
         """The MCU for its router's ``base_fragment``, with what the rest of
         the machine says about it.
@@ -656,6 +667,8 @@ class HalAssembler:
             mcu=mcu,
             can_status_bit=self._can_status_bit(mcu.id),
             estop_fault=any(request.signal == "estop-fault" for request in mcu_requests),
+            heater_fault=any(request.signal == f"{heater_id}-heater-SP" for request in mcu_requests
+                             for heater_id in self._guarded_heater_ids()),
             spindle_min_rpm=spindle.min_rpm if spindle else None,
             spindle_max_rpm=spindle.max_rpm if spindle else None,
         )

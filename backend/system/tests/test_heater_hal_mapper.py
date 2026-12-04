@@ -40,8 +40,11 @@ def test_pid_loop_matches_the_reference_machine_shape():
     assert "net heater_bed-SP => PID-heater_bed.SP" in fragment.nets
     assert "net bed-PV => PID-heater_bed.PV" in fragment.nets
     assert "net heater_bed-pid-CV PID-heater_bed.CV => tune-heater_bed.in0" in fragment.nets
-    assert "net heater_bed-heater-SP <= tune-heater_bed.out" in fragment.nets
+    assert "net heater_bed-loop-CV <= tune-heater_bed.out" in fragment.nets
     assert "net heater_bed-tune tune-ok-heater_bed.out => tune-heater_bed.sel" in fragment.nets
+    # the loop's output reaches the board only through the safety component
+    assert "net heater_bed-loop-CV => heater-heater_bed.cv-in" in fragment.nets
+    assert "net heater_bed-heater-SP <= heater-heater_bed.cv-out" in fragment.nets
 
 
 def test_pid_setp_block_references_the_ini_section_by_full_tool_id():
@@ -105,7 +108,8 @@ def test_watermark_loop_converts_the_comparator_bit_to_a_duty_float():
     assert "net heater_bed-heat-ok => heat-gate-heater_bed.in1" in fragment.nets
     assert "net heater_bed-heat-on heat-gate-heater_bed.out => conv-heater_bed.in" in fragment.nets
     assert "net heater_bed-heat-frac conv-heater_bed.out => duty-heater_bed.in" in fragment.nets
-    assert "net heater_bed-heater-SP <= duty-heater_bed.out" in fragment.nets
+    assert "net heater_bed-loop-CV <= duty-heater_bed.out" in fragment.nets
+    assert "net heater_bed-heater-SP <= heater-heater_bed.cv-out" in fragment.nets
     # The old direct bit->float link must be gone, not just supplemented.
     assert not any("comp-heater_bed.out" in n and "heater-SP" in n for n in fragment.nets)
 
@@ -168,14 +172,20 @@ def test_a_fan_referenced_but_not_resolved_is_skipped_not_crashed():
 
 
 def test_an_estop_or_a_dead_link_turns_every_heater_off():
-    """`heat-ok-<id>` = board answers AND machine out of E-stop; the PID
-    runs only while it holds (manual mode outputs 0)."""
+    """`<id>-heat-ok` (the heater component) = board answers AND machine
+    out of E-stop AND no fault; the PID runs only while it holds (manual
+    mode outputs 0); the component cuts its output too."""
     for control in ("pid", "watermark"):
         fragment = _heater_fragment({**BED, "control": control}, BED_SENSOR, None)
-        assert "loadrt and2 names=heat-ok-heater_bed" in fragment.loadrt
-        assert "net remora-status => heat-ok-heater_bed.in0" in fragment.nets
-        assert "net user-enable-out => heat-ok-heater_bed.in1" in fragment.nets
-        assert "net heater_bed-heat-ok <= heat-ok-heater_bed.out" in fragment.nets
+        assert "loadrt heater names=heater-heater_bed" in fragment.loadrt
+        assert "net remora-status => heater-heater_bed.link-ok" in fragment.nets
+        assert "net user-enable-out => heater-heater_bed.enable" in fragment.nets
+        assert "net heater_bed-heat-ok <= heater-heater_bed.heat-ok" in fragment.nets
+    # without a sensor: no component, the plain gate
+    fragment = _heater_fragment(BED, None, None)
+    assert "loadrt and2 names=heat-ok-heater_bed" in fragment.loadrt
+    assert "net heater_bed-heat-ok <= heat-ok-heater_bed.out" in fragment.nets
+    assert "net heater_bed-heater-SP <= tune-heater_bed.out" in fragment.nets
 
 
 def test_pid_tune_lines():
@@ -187,19 +197,28 @@ def test_pid_tune_lines():
     assert _pid_tune_lines({"id": "heater_bed", "control": "watermark"}) == []
 
 
-def test_thermal_range_wcomp_gates_heat_ok():
-    """With max_temp configured, heat-ok is gated by a realtime wcomp on PV
-    so over-temp or disconnected thermistor cuts PID, watermark, and PID_CALIBRATE."""
-    heater = {**BED, "min_temp": 10.0, "max_temp": 120.0}
+def test_min_max_temperature_and_runaway_check_in_the_heater_component():
+    """min_temp / max_temp and Klipper's verify_heater (check_gain_time 60 s
+    for a bed) on the component; it cuts PID, watermark and PID_CALIBRATE."""
+    heater = {**BED, "min_temp": 10.0, "max_temp": 120.0, "max_power": 0.6}
     fragment = _heater_fragment(heater, BED_SENSOR, None)
-    assert "loadrt wcomp names=temp-ok-heater_bed" in fragment.loadrt
-    assert "loadrt and2 names=heat-safe-heater_bed" in fragment.loadrt
-    assert "setp temp-ok-heater_bed.min 10" in fragment.setp
-    assert "setp temp-ok-heater_bed.max 120" in fragment.setp
-    assert "net bed-PV => temp-ok-heater_bed.in" in fragment.nets
-    assert "net heater_bed-link-ok heat-ok-heater_bed.out => heat-safe-heater_bed.in0" in fragment.nets
-    assert "net heater_bed-temp-ok temp-ok-heater_bed.out => heat-safe-heater_bed.in1" in fragment.nets
-    assert "net heater_bed-heat-ok <= heat-safe-heater_bed.out" in fragment.nets
+    assert "setp heater-heater_bed.min-temp 10" in fragment.setp
+    assert "setp heater-heater_bed.max-temp 120" in fragment.setp
+    assert "setp heater-heater_bed.max-cv 60" in fragment.setp
+    assert "setp heater-heater_bed.check-gain-time 60" in fragment.setp
+    assert "net bed-PV => heater-heater_bed.pv" in fragment.nets
+    assert "net heater_bed-SP => heater-heater_bed.sp" in fragment.nets
+    # alone: the end of the fault chain
+    assert "net heater-fault <= heater-heater_bed.fault-out" in fragment.nets
+    # without max_temp: a default, the check still runs
+    extruder = HeaterHalMapper.to_fragment(
+        Tool.model_validate({"id": "e0", "type": "extruder", "sensor": "t0", "heater_pin": "PA2"}),
+        TemperatureSensor.model_validate({"id": "t0", "pin": "PA1"}), None,
+        fault_in="heater-fault-heater_bed", fault_out="heater-fault-e0")
+    assert "setp heater-e0.max-temp 300" in extruder.setp and "setp heater-e0.min-temp 5" in extruder.setp
+    assert "setp heater-e0.check-gain-time 20" in extruder.setp
+    assert "net heater-fault-heater_bed => heater-e0.fault-in" in extruder.nets
+    assert "net heater-fault-e0 <= heater-e0.fault-out" in extruder.nets
 
 
 def test_firmware_pwm_gets_on_mcu_temp_limits():

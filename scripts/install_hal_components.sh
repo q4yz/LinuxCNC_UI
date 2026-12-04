@@ -38,7 +38,6 @@ USER_BIN_DIR="/usr/local/bin"
 # what machine.hal loadrt's (= the source's file name). Each source's
 # own folder is on halcompile's include path, so remora-spi.c's
 # `#include "bcm2835.c"` etc. resolve.
-# Not built: Heater/ (empty).
 declare -A SOURCES=(
     [remora-spi]="Remora-spi/remora-spi.c"
     [remora-eth-3.0]="Remora-eth/remora-eth-3.0.c"
@@ -48,6 +47,10 @@ declare -A SOURCES=(
     # HAL loads it for every extruder with a sensor and a joint:
     #   loadrt extruder names=extruder-<id>
     [extruder]="Extruder/extruder.comp"
+    # Every heater's safety: E-stop / link gate, min / max temperature and
+    # thermal runaway, faults chained into the E-stop latch:
+    #   loadrt heater names=heater-<id>,...
+    [heater]="Heater/heater.comp"
     # Input shaping / skew / resonance test on X and Y (Cartesian Remora,
     # [input_shaper] / [skew_correction] / [adxl345]):
     #   loadrt jointshape names=shape-j0,shape-j1
@@ -65,7 +68,7 @@ declare -A SOURCES=(
     #   loadusr -w remora-upload --sync [--spi-cs-pin PC10 -s 1000000] config_mcu.txt
     [remora-upload]="../Tools/remora-upload/remora-upload.c"
 )
-ALL=(remora-spi remora-eth-3.0 remora_lpc PIDcontroller extruder jointshape bedmesh nvmpg PRUencoder rpi-monitor remora-upload)
+ALL=(remora-spi remora-eth-3.0 remora_lpc PIDcontroller extruder heater jointshape bedmesh nvmpg PRUencoder rpi-monitor remora-upload)
 # LinuxCNC runs as the normal user, so `loadusr remora-upload` does too:
 # it needs the spidev node and — for a GPIO chip select (BTT CB1) — the
 # gpiochip nodes. Raspberry Pi OS already has both groups; reuse them.

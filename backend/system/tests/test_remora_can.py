@@ -306,3 +306,24 @@ def test_can_keys_belong_to_their_side(tmp_path):
     path.write_text(CFG.format(hub="canbus_uuid: 0e0d81e4210c", node="", estop=""), encoding="utf-8")
     with pytest.raises(InvalidValueError, match="canbus_uuid"):
         MachineConfigParser().parse(path)
+
+
+def test_three_faults_are_ored_in_a_chain():
+    """[estop] fault_pin, the CAN status bit and the heaters' faults: one
+    latch, the three ORed (or2 chain)."""
+    from models.machineconfig.HalFragmentModels import RouterMcu
+    from models.machineconfig.HardwareJsonModels import McuInfo
+    from services.halcompiler.mcus.RemoraRouterMapper import RemoraRouterMapper
+
+    mcu = McuInfo.model_validate({"id": "mcu", "connection": "remora-spi"})
+    fragment = RemoraRouterMapper.base_fragment(
+        RouterMcu(mcu=mcu, can_status_bit=7, estop_fault=True, heater_fault=True))
+    assert "loadrt or2 names=estop-fault-or,estop-fault-or-2" in fragment.loadrt
+    assert "net estop-fault => estop-fault-or.in0" in fragment.nets
+    assert "net can-fault => estop-fault-or.in1" in fragment.nets
+    assert "net estop-fault-or-out-1 <= estop-fault-or.out => estop-fault-or-2.in0" in fragment.nets
+    assert "net heater-fault => estop-fault-or-2.in1" in fragment.nets
+    assert "net estop-fault-any <= estop-fault-or-2.out => estop-latch.0.fault-in" in fragment.nets
+    only_heaters = RemoraRouterMapper.base_fragment(RouterMcu(mcu=mcu, heater_fault=True))
+    assert "net heater-fault => estop-latch.0.fault-in" in only_heaters.nets
+    assert not any("or2" in line for line in only_heaters.loadrt)

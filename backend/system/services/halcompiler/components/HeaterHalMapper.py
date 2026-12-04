@@ -35,6 +35,16 @@ from models.machineconfig.HalFragmentModels import (
 #: default. Not yet a `Tool` field, so every watermark heater gets it
 #: for now.
 _DEFAULT_HYSTERESIS = 2.0
+#: `max_temp` when the profile has none (Klipper requires one): the
+#: heater component's range check still runs.
+DEFAULT_MAX_TEMP = {"extruder": 300.0, "heated_bed": 130.0}
+#: `min_temp` when the profile has none: an open thermistor reads below.
+DEFAULT_MIN_TEMP = 5.0
+#: Klipper's verify_heater `check_gain_time`: a bed heats slower.
+CHECK_GAIN_TIME = {"extruder": 20.0, "heated_bed": 60.0}
+#: The heater faults' chain end: the Remora router puts it on the E-stop latch.
+HEATER_FAULT = "heater-fault"
+
 #: Duty-cycle ceiling the bit->float `scale` stage maps "on" to —
 #: `heater.md` § 1's documented default, matching the PID branch's own
 #: `CVmax` convention (0-100 %, not 0.0-1.0) so both control modes
@@ -46,20 +56,41 @@ class HeaterHalMapper:
     """PID or watermark control loop, sensor reading, optional fan export."""
 
     @staticmethod
+    def component(heater_id: str) -> str:
+        """The heater's ``heater`` safety component instance."""
+        return f"heater-{heater_id}"
+
+    @staticmethod
+    def guarded(heater: Tool, sensor: TemperatureSensor | None) -> bool:
+        """The heater gets the ``heater`` component (it needs a sensor)."""
+        return sensor is not None
+
+    @staticmethod
     def to_fragment(
         heater: Tool,
         sensor: TemperatureSensor | None,
         fan: Fan | None,
+        fault_in: str | None = None,
+        fault_out: str = HEATER_FAULT,
     ) -> HalFragment:
+        """``fault_in`` / ``fault_out``: the heater faults' chain — the
+        previous heater's signal and this one's (the last one's is
+        :data:`HEATER_FAULT`, the E-stop latch's fault input)."""
         fragment = HalFragment()
         heater_id = heater.id
         sensor_id = sensor.id if sensor else None
 
-        HeaterHalMapper._heat_ok(fragment, heater, heater_id, sensor_id)
-        if HeaterHalMapper.control(heater) == "watermark":
-            HeaterHalMapper._watermark_loop(fragment, heater, heater_id, sensor_id)
+        if HeaterHalMapper.guarded(heater, sensor):
+            assert sensor_id is not None
+            HeaterHalMapper._safety(fragment, heater, heater_id, sensor_id, fault_in, fault_out)
+            loop_out = f"{heater_id}-loop-CV"
         else:
-            HeaterHalMapper._pid_loop(fragment, heater_id, sensor_id)
+            HeaterHalMapper._heat_ok(fragment, heater_id)
+            loop_out = f"{heater_id}-heater-SP"
+        if HeaterHalMapper.control(heater) == "watermark":
+            HeaterHalMapper._watermark_loop(fragment, heater, heater_id, sensor_id, loop_out)
+        else:
+            HeaterHalMapper._pid_loop(fragment, heater_id, sensor_id, loop_out)
 
         HeaterHalMapper._request(fragment, heater.heater_pin, f"{heater_id}-heater-SP", PinRole.ANALOG_OUT, heater_id)
         if sensor is not None:
@@ -85,23 +116,57 @@ class HeaterHalMapper:
         """``pid`` (Klipper's default) or ``watermark``."""
         return (heater.control or "pid").strip().lower()
 
-    # -- E-stop & thermal range gate ----------------------------------------- #
+    # -- E-stop, min / max temperature, thermal runaway ------------------- #
 
     @staticmethod
-    def _heat_ok(
+    def _safety(
         fragment: HalFragment,
         heater: Tool,
         heater_id: str,
-        sensor_id: str | None,
+        sensor_id: str,
+        fault_in: str | None,
+        fault_out: str,
     ) -> None:
-        """``<id>-heat-ok``: the board answers (``remora-status``) AND the
-        machine is out of E-stop (``user-enable-out``) AND — whenever a
-        sensor and ``max_temp`` exist — the live temperature is inside
-        ``[min_temp, max_temp]`` (``wcomp``). Every loop (PID, watermark,
-        and ``PID_CALIBRATE``'s tune mux) heats only while it holds: an
-        E-stop, lost link, disconnected thermistor or over-temperature
-        cuts the heater to 0 % in realtime even if the host backend stalls.
-        """
+        """The ``heater`` component (Remora-m8p `LinuxCNC/Components/Heater/
+        heater.comp`) between the loop and the board's output: heats only
+        while the board answers (``remora-status``), the machine is out of
+        E-stop (``user-enable-out``) and there is no fault — a temperature
+        outside ``[min_temp, max_temp]`` (an open / shorted thermistor) or
+        a thermal runaway (Klipper's verify_heater: the temperature falls
+        away from the target, or does not rise while heating up). A fault
+        cuts the output in realtime and goes through the chain of all
+        heaters to the E-stop latch (``heater-fault``)."""
+        comp = HeaterHalMapper.component(heater_id)
+        kind = heater.type or "extruder"
+        min_temp = DEFAULT_MIN_TEMP if heater.min_temp is None else heater.min_temp
+        max_temp = heater.max_temp if heater.max_temp else DEFAULT_MAX_TEMP.get(kind, 300.0)
+        max_power = _DEFAULT_MAX_POWER * (1.0 if heater.max_power is None else heater.max_power)
+        fragment.loadrt.append(f"loadrt heater names={comp}")
+        # after the loops (order 1): this period's output, gated
+        fragment.addf.append(Addf(comp, SERVO_THREAD, order=2))
+        fragment.setp.extend([
+            f"setp {comp}.min-temp {min_temp:g}",
+            f"setp {comp}.max-temp {max_temp:g}",
+            f"setp {comp}.max-cv {max_power:g}",
+            f"setp {comp}.check-gain-time {CHECK_GAIN_TIME.get(kind, 20.0):g}",
+        ])
+        fragment.nets.extend([
+            f"net remora-status => {comp}.link-ok",
+            f"net user-enable-out => {comp}.enable",
+            f"net {sensor_id}-PV => {comp}.pv",
+            f"net {heater_id}-SP => {comp}.sp",
+            f"net {heater_id}-heat-ok <= {comp}.heat-ok",
+            f"net {heater_id}-loop-CV => {comp}.cv-in",
+            f"net {heater_id}-heater-SP <= {comp}.cv-out",
+        ])
+        if fault_in:
+            fragment.nets.append(f"net {fault_in} => {comp}.fault-in")
+        fragment.nets.append(f"net {fault_out} <= {comp}.fault-out")
+
+    @staticmethod
+    def _heat_ok(fragment: HalFragment, heater_id: str) -> None:
+        """No sensor (no ``heater`` component): ``<id>-heat-ok`` = the board
+        answers AND the machine is out of E-stop."""
         gate = f"heat-ok-{heater_id}"
         fragment.loadrt.append(f"loadrt and2 names={gate}")
         fragment.addf.append(Addf(gate, SERVO_THREAD, order=1))
@@ -109,39 +174,14 @@ class HeaterHalMapper:
             [
                 f"net remora-status => {gate}.in0",
                 f"net user-enable-out => {gate}.in1",
+                f"net {heater_id}-heat-ok <= {gate}.out",
             ]
         )
-        if sensor_id is not None and heater.max_temp is not None and heater.max_temp > 0:
-            temp_ok = f"temp-ok-{heater_id}"
-            safe_gate = f"heat-safe-{heater_id}"
-            min_temp = 5.0 if heater.min_temp is None else heater.min_temp
-            fragment.loadrt.extend([
-                f"loadrt wcomp names={temp_ok}",
-                f"loadrt and2 names={safe_gate}",
-            ])
-            fragment.addf.extend([
-                Addf(temp_ok, SERVO_THREAD, order=1),
-                Addf(safe_gate, SERVO_THREAD, order=1),
-            ])
-            fragment.setp.extend([
-                f"setp {temp_ok}.min {min_temp:g}",
-                f"setp {temp_ok}.max {heater.max_temp:g}",
-            ])
-            fragment.nets.extend(
-                [
-                    f"net {sensor_id}-PV => {temp_ok}.in",
-                    f"net {heater_id}-link-ok {gate}.out => {safe_gate}.in0",
-                    f"net {heater_id}-temp-ok {temp_ok}.out => {safe_gate}.in1",
-                    f"net {heater_id}-heat-ok <= {safe_gate}.out",
-                ]
-            )
-        else:
-            fragment.nets.append(f"net {heater_id}-heat-ok <= {gate}.out")
 
     # -- control loops ----------------------------------------------------- #
 
     @staticmethod
-    def _pid_loop(fragment: HalFragment, heater_id: str, sensor_id: str | None) -> None:
+    def _pid_loop(fragment: HalFragment, heater_id: str, sensor_id: str | None, loop_out: str) -> None:
         section = heater_ini_section(heater_id)
         pid = f"PID-{heater_id}"
 
@@ -161,7 +201,7 @@ class HeaterHalMapper:
         fragment.nets.append(f"net {heater_id}-pid-CV {pid}.CV => {mux}.in0")
         fragment.nets.append(f"net {heater_id}-heat-ok => {gate}.in1")
         fragment.nets.append(f"net {heater_id}-tune {gate}.out => {mux}.sel")
-        fragment.nets.append(f"net {heater_id}-heater-SP <= {mux}.out")
+        fragment.nets.append(f"net {loop_out} <= {mux}.out")
 
         fragment.setp.extend(
             [
@@ -179,7 +219,7 @@ class HeaterHalMapper:
 
     @staticmethod
     def _watermark_loop(
-        fragment: HalFragment, heater: Tool, heater_id: str, sensor_id: str | None
+        fragment: HalFragment, heater: Tool, heater_id: str, sensor_id: str | None, loop_out: str
     ) -> None:
         """`comp` alone is not enough here: its `.out` is a HAL **bit**
         (on/off), but `<id>-heater-SP` is routed straight into
@@ -227,7 +267,7 @@ class HeaterHalMapper:
         fragment.nets.append(f"net {heater_id}-heat-ok => {gate}.in1")
         fragment.nets.append(f"net {heater_id}-heat-on {gate}.out => {conv}.in")
         fragment.nets.append(f"net {heater_id}-heat-frac {conv}.out => {duty}.in")
-        fragment.nets.append(f"net {heater_id}-heater-SP <= {duty}.out")
+        fragment.nets.append(f"net {loop_out} <= {duty}.out")
 
     # -- shared -------------------------------------------------------------- #
 
@@ -253,4 +293,4 @@ class HeaterHalMapper:
         )
 
 
-__all__ = ["HeaterHalMapper"]
+__all__ = ["HEATER_FAULT", "HeaterHalMapper"]
