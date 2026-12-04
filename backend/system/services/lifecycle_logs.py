@@ -8,7 +8,7 @@ from __future__ import annotations
 import logging
 import os
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, TypeAlias
 
 from core.ui_log import LINUXCNC_PREFIX, UI_PREFIX
 from domain_file_services import paths
@@ -39,7 +39,7 @@ LOG_TAIL_MAX_BYTES = 512 * 1024
 CRASH_LOG_LINES = 30
 
 #: (header label, file, line tag function) of one section of the log.
-LogSource = tuple[str, Path, Callable[[str], str]]
+LogSource: TypeAlias = tuple[str, Path, Callable[[str], str]]
 
 
 def tag_linuxcnc_line(line: str) -> str:

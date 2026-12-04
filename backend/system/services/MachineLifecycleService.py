@@ -69,6 +69,7 @@ from exceptions import BadRequestError, ConflictError, NotFoundError
 
 from domain_file_services import get_machine_service, paths
 from services import lifecycle_logs as _logs
+from services.lifecycle_logs import LogSource as _LogSource
 from services import linuxcnc_process as _proc
 from services.RemoraBoardUploader import RemoraBoardUploader
 from services.linuxcnc_process import (
@@ -119,7 +120,6 @@ SessionState = Literal["stopped", "starting", "running", "stopping", "uploading"
 
 _tag_linuxcnc_line = _logs.tag_linuxcnc_line
 _tag_ui_line = _logs.tag_ui_line
-_LogSource = _logs.LogSource
 
 
 def _linuxcnc_sources() -> List[_LogSource]:
