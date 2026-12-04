@@ -103,3 +103,22 @@ def test_upload_and_start_exclude_each_other(configs, monkeypatch):
 
     monkeypatch.setattr(mls_module.RemoraBoardUploader, "upload", slow_upload)
     assert service.upload_to_board(configs / "config_mcu.txt") == "ok"
+
+
+def test_success_is_one_line_and_the_progress_is_dropped(configs, tool):
+    tool.result.stdout = ("Uploading firmware.bin as firmware.bin (2048 bytes, CRC 1234abcd)\n"
+                          + "".join(f"\r  {p:3d}%" for p in range(101))
+                          + "\nfirmware.bin written and verified on the SD card\n")
+    message = RemoraBoardUploader(tool="remora-upload").upload(configs / "firmware.bin")
+    assert "\n" not in message and message.startswith("Firmware uploaded to mcu")
+    assert uploader_module.compact_output(tool.result.stdout) == (
+        "Uploading firmware.bin as firmware.bin (2048 bytes, CRC 1234abcd)\n"
+        "firmware.bin written and verified on the SD card")
+
+
+def test_a_failed_upload_drops_the_progress_too(configs, tool):
+    tool.result.returncode = 1
+    tool.result.stdout = "".join(f"\r  {p:3d}%" for p in range(40)) + "\nupload failed at offset 4096: crc"
+    with pytest.raises(BadRequestError) as err:
+        RemoraBoardUploader(tool="remora-upload").upload(configs / "firmware.bin")
+    assert "%" not in str(err.value.detail) and "offset 4096" in str(err.value.detail)

@@ -78,14 +78,56 @@ const rowVirtualizer = useVirtualizer(computed(() => ({
   overscan: 12,
 })))
 
-// Auto-scroll to bottom on new message. Watching ``.length`` (not
-// ``messages`` with ``{ deep: true }``) means this only re-runs when
-// a row is actually added/removed instead of walking every message
-// object's fields on every mutation.
-watch(() => consoleStore.filteredMessages.length, async (length) => {
-  if (length === 0) return
+// Stay at the newest message. ``scrollToIndex`` alone lands short:
+// it works from the estimated row heights (wrapped rows are measured
+// taller only after they render) and leaves the container's bottom
+// padding out — so the last line sat just below the view. After the
+// virtualizer's jump, the container itself goes to its real bottom,
+// and again whenever the list's measured height grows while the view
+// was at the bottom (rows measured, the panel opened or resized).
+const atBottom = ref(true)
+const BOTTOM_SLACK_PX = 24
+
+function onScroll() {
+  const el = messageContainer.value
+  if (el) atBottom.value = el.scrollHeight - el.scrollTop - el.clientHeight <= BOTTOM_SLACK_PX
+}
+
+async function scrollToBottom() {
   await nextTick()
-  rowVirtualizer.value.scrollToIndex(length - 1, { align: 'end' })
+  const length = consoleStore.filteredMessages.length
+  if (length > 0) rowVirtualizer.value.scrollToIndex(length - 1, { align: 'end' })
+  const settle = () => {
+    const el = messageContainer.value
+    if (!el) return
+    el.scrollTop = el.scrollHeight
+    atBottom.value = true
+  }
+  settle()
+  requestAnimationFrame(() => { settle(); requestAnimationFrame(settle) })
+}
+
+// Auto-scroll on a new message. Watching ``.length`` (not ``messages``
+// with ``{ deep: true }``) means this only re-runs when a row is
+// actually added/removed instead of walking every message object's
+// fields on every mutation.
+watch(() => consoleStore.filteredMessages.length, (length) => {
+  if (length > 0) scrollToBottom()
+})
+// The panel shown (the container appears once the card is ready) or
+// another level chosen: start at the newest message, not the top.
+watch(messageContainer, (el) => { if (el) scrollToBottom() })
+watch(() => consoleStore.filterLevel, () => scrollToBottom())
+// Rows measured taller than estimated: keep the bottom in view.
+watch(() => rowVirtualizer.value.getTotalSize(), () => {
+  if (atBottom.value) scrollToBottom()
+})
+let resizeObserver: ResizeObserver | null = null
+watch(messageContainer, (el, old) => {
+  if (old) resizeObserver?.unobserve(old)
+  if (!el || typeof ResizeObserver === 'undefined') return
+  resizeObserver ??= new ResizeObserver(() => { if (atBottom.value) scrollToBottom() })
+  resizeObserver.observe(el)
 })
 
 const submitCommand = async () => {
@@ -228,6 +270,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
   document.removeEventListener('mousedown', handleDocumentMouseDown)
 })
 
@@ -272,7 +315,7 @@ const getMessageClass = (type: string) => {
       <!-- Message Area — virtualized: only the rows near the viewport
            are ever mounted, so the DOM cost stays flat no matter how
            long the session's console history grows. -->
-      <div ref="messageContainer" class="flex-1 min-h-0 p-4 overflow-y-auto font-mono text-sm">
+      <div ref="messageContainer" class="flex-1 min-h-0 p-4 overflow-y-auto font-mono text-sm" @scroll.passive="onScroll">
         <div v-if="consoleStore.filteredMessages.length === 0" class="text-gray-600 italic">
           <span v-if="consoleStore.messages.length === 0">Console ready...</span>
           <span v-else>No messages at the {{ filterLevel }} level.</span>

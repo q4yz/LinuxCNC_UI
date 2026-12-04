@@ -276,7 +276,8 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
 
     if (outcome.result.ok) {
       consoleStore.success(
-        `Generated machine templates for ${outcome.machine ?? profilePath}.`,
+        `Successfully generated the HAL / INI files for ${outcome.machine ?? profilePath}.`,
+        { popup: true, title: "Generate" },
       );
       await loadMachinesTree();
       return { status: "ok", machine: outcome.machine, existing: [] };

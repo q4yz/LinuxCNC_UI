@@ -12,6 +12,7 @@ lifecycle lock so a start cannot race it.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import shutil
@@ -28,6 +29,16 @@ from services.halcompiler.mcus.RemoraRouterMapper import RemoraRouterMapper
 UPLOAD_TIMEOUT_S = 300.0
 _CONFIG_FILE = re.compile(r"^config_(?P<mcu>[A-Za-z0-9_.-]+)\.txt$")
 FIRMWARE_FILE = "firmware.bin"
+#: remora-upload's progress (``\r  42%``): one line per percent in the output.
+_PROGRESS = re.compile(r"^\s*\d{1,3}%\s*$")
+
+logger = logging.getLogger("backend.services.RemoraBoardUploader")
+
+
+def compact_output(output: str) -> str:
+    """The tool's output without its progress lines (``\r`` / ``42%``)."""
+    lines = [line.rstrip() for line in re.split(r"[\r\n]+", output)]
+    return "\n".join(line for line in lines if line.strip() and not _PROGRESS.match(line))
 
 
 def is_board_file(name: str) -> bool:
@@ -40,7 +51,8 @@ class RemoraBoardUploader:
         self._tool = tool or os.environ.get("REMORA_UPLOAD_TOOL") or shutil.which("remora-upload")
 
     def upload(self, file: Path) -> str:
-        """Upload ``file`` to its machine's board; returns the tool's output."""
+        """Upload ``file`` to its machine's board; a one-line result (the
+        tool's output, without its progress, goes to the log)."""
         if not file.is_file():
             raise NotFoundError(f"{file.name} not found")
         if not is_board_file(file.name):
@@ -58,10 +70,13 @@ class RemoraBoardUploader:
             done = subprocess.run(command, capture_output=True, text=True, timeout=UPLOAD_TIMEOUT_S)
         except (OSError, subprocess.SubprocessError) as exc:
             raise BadRequestError(f"remora-upload failed: {exc}") from exc
-        output = (done.stdout + done.stderr).strip()
+        output = compact_output(done.stdout + done.stderr)
         if done.returncode != 0:
             raise BadRequestError(f"Upload of {file.name} failed (exit {done.returncode}):\n{output}")
-        return output
+        logger.info("remora-upload %s:\n%s", file.name, output)
+        if target == FIRMWARE_FILE:
+            return f"Firmware uploaded to {mcu.id}: the board reboots and flashes it (about 15 s)."
+        return f"{file.name} uploaded to {mcu.id} as config.txt: the board reboots with it."
 
     @staticmethod
     def _board(file: Path) -> McuInfo:

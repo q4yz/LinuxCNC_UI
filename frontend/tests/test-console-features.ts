@@ -480,3 +480,11 @@ test("suggestions offer the UI's own commands under their Klipper names", async 
   assert.deepEqual(labels("POWER"), []);
   assert.ok(!labels("ESTOP").includes("ESTOP"));
 });
+
+test("the console opens at the newest message, not a scroll short of it", () => {
+  const text = readText(consolePanelPath);
+  assert.match(text, /el\.scrollTop = el\.scrollHeight/, "the container goes to its real bottom");
+  assert.match(text, /watch\(messageContainer, \(el\) => \{ if \(el\) scrollToBottom\(\) \}\)/, "on show");
+  assert.match(text, /watch\(\(\) => rowVirtualizer\.value\.getTotalSize\(\)/, "after the rows are measured");
+  assert.match(text, /@scroll\.passive="onScroll"/);
+});
