@@ -19,11 +19,13 @@
 /// <reference lib="webworker" />
 
 import type { ParsedSegment } from "../parsers/gcodeParser";
+import { heightShade } from "../helpers/toolpathShading";
 
 // Same palette `ToolpathViewer.vue` already used (pending = blue) —
 // this preview never distinguishes already-cut segments (no live
 // telemetry / motionLine involved, it's a static file preview), so
-// every segment gets the one color.
+// every segment gets the one color, shaded by height
+// (helpers/toolpathShading) so the layers stand apart.
 const COLOR_PENDING_R = 0x60 / 255;
 const COLOR_PENDING_G = 0xa5 / 255;
 const COLOR_PENDING_B = 0xfa / 255;
@@ -88,12 +90,19 @@ self.onmessage = (e: MessageEvent<ToolpathWorkerRequest>) => {
     positions[o + 4] = t1;
     positions[o + 5] = t2;
 
-    colors[o] = COLOR_PENDING_R;
-    colors[o + 1] = COLOR_PENDING_G;
-    colors[o + 2] = COLOR_PENDING_B;
-    colors[o + 3] = COLOR_PENDING_R;
-    colors[o + 4] = COLOR_PENDING_G;
-    colors[o + 5] = COLOR_PENDING_B;
+  }
+
+  // second pass: the height range is known only now
+  for (let i = 0; i < count; i++) {
+    const o = i * 6;
+    const s0 = heightShade(positions[o + 2], minZ, maxZ);
+    const s1 = heightShade(positions[o + 5], minZ, maxZ);
+    colors[o] = COLOR_PENDING_R * s0;
+    colors[o + 1] = COLOR_PENDING_G * s0;
+    colors[o + 2] = COLOR_PENDING_B * s0;
+    colors[o + 3] = COLOR_PENDING_R * s1;
+    colors[o + 4] = COLOR_PENDING_G * s1;
+    colors[o + 5] = COLOR_PENDING_B * s1;
   }
 
   const bounds: ToolpathWorkerBounds = { minX, minY, minZ, maxX, maxY, maxZ };

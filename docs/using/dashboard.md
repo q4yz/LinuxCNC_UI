@@ -40,6 +40,15 @@ The jog speed and the max speed are shown in **mm/s** or **mm/min**, as chosen u
 Machine → Speed unit** (mm/s by default; each account its own). Display only: a G-code `F` word
 stays mm/min.
 
+**The 3D toolpath viewer:**
+- **Lines:** the program's lines are shaded by height (lower layers darker) and fade with
+  distance from the camera, so near and far lines and the layers stand apart. Printed lines are
+  pink, pending ones blue.
+- **Printed only:** the checkbox under the view buttons (Default / Top / Front / …) shows only
+  the part that already ran; off, the whole program.
+- **Jog buttons:** in the flat views, the viewer's jog buttons and keys are locked while a
+  program runs or is paused, or the machine is busy (MDI, homing, a macro).
+
 Machine panels only appear while the machine backend is reachable (LinuxCNC running); the
 console always shows — it explains why the machine is offline.
 
