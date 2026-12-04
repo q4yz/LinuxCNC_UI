@@ -185,3 +185,41 @@ def test_pid_tune_lines():
     assert "net heater_bed-tune-enable webgui.tune-heater_bed-enable => tune-ok-heater_bed.in0" in lines
     assert "net heater_bed-tune-duty webgui.tune-heater_bed-duty => tune-heater_bed.in1" in lines
     assert _pid_tune_lines({"id": "heater_bed", "control": "watermark"}) == []
+
+
+def test_thermal_range_wcomp_gates_heat_ok():
+    """With max_temp configured, heat-ok is gated by a realtime wcomp on PV
+    so over-temp or disconnected thermistor cuts PID, watermark, and PID_CALIBRATE."""
+    heater = {**BED, "min_temp": 10.0, "max_temp": 120.0}
+    fragment = _heater_fragment(heater, BED_SENSOR, None)
+    assert "loadrt wcomp names=temp-ok-heater_bed" in fragment.loadrt
+    assert "loadrt and2 names=heat-safe-heater_bed" in fragment.loadrt
+    assert "setp temp-ok-heater_bed.min 10" in fragment.setp
+    assert "setp temp-ok-heater_bed.max 120" in fragment.setp
+    assert "net bed-PV => temp-ok-heater_bed.in" in fragment.nets
+    assert "net heater_bed-link-ok heat-ok-heater_bed.out => heat-safe-heater_bed.in0" in fragment.nets
+    assert "net heater_bed-temp-ok temp-ok-heater_bed.out => heat-safe-heater_bed.in1" in fragment.nets
+    assert "net heater_bed-heat-ok <= heat-safe-heater_bed.out" in fragment.nets
+
+
+def test_firmware_pwm_gets_on_mcu_temp_limits():
+    """HalAssembler stamps Temp PV[i], Min Temp, and Max Temp onto heater PWM
+    modules so Remora-OS6 enforces a hard on-MCU thermal cutoff."""
+    import json
+    from MachineConfigParser import MachineConfigParser
+    from services.halcompiler.HalAssembler import HalAssembler
+    from services.machineconfig.hardware_json_generator import build_hardware_json
+
+    cfg = open("tests/fixtures/profiles/full_klipper.cfg").read()
+    payload = build_hardware_json(MachineConfigParser().parse_string(cfg), "m")
+    fragment = HalAssembler(payload).assemble()
+    config = json.loads(fragment.files["config_mcu.txt"])
+    modules = config["Modules"]
+    temp_by_owner = {m["Comment"]: m["PV[i]"] for m in modules if m.get("Type") == "Temperature"}
+    heater_pwms = [m for m in modules if m.get("Type") == "PWM" and m.get("Comment") in ("heater_extruder", "heater_bed")]
+    assert heater_pwms
+    for pwm in heater_pwms:
+        assert "Temp PV[i]" in pwm and pwm["Temp PV[i]"] in temp_by_owner.values()
+        assert pwm["Max Temp"] > 0
+        assert pwm["Min Temp"] >= 0
+
