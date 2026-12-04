@@ -277,16 +277,45 @@ test("R-word arc with invalid radius falls back to a straight segment", () => {
   assert.deepEqual(segs[1].to, [10, 10, 0]);
 });
 
-test("G18 (XZ plane) arc uses I and K as in-plane offsets", () => {
-  // Centre at (10, 0, 0) via I=10 K=0, end at (10, 0, -10). A
-  // quarter-circle CCW in the XZ plane.
-  const segs = parseGcodeToolpath("G18\nG3 X10 Z-10 I10 K0");
-  assert.ok(segs.length > 1);
-  assert.ok(closeTo(segs[segs.length - 1].to[0], 10));
-  assert.ok(closeTo(segs[segs.length - 1].to[2], -10));
-  // The arc should dip into negative Z.
-  const minZ = segs.reduce((m, s) => Math.min(m, s.to[2]), 0);
-  assert.ok(minZ < 0, "G18 arc should dip into negative Z");
+test("G18 (XZ plane) arc follows RS274/NGC right-handed Z×X=+Y basis", () => {
+  // In G18, normal is +Y so right-handed basis is (a=Z, b=X).
+  // From (0,0,0) around centre (10,0,0) via I=10 K=0:
+  //   start - centre = (Z=0, X=-10) at -π/2 in (Z, X).
+  //   G2 (CW, -90°) sweeps to (-10, 0) in (Z, X) -> X=10, Z=-10 (staying in X∈[0,10], Z∈[-10,0]).
+  const cwSegs = parseGcodeToolpath("G18\nG2 X10 Z-10 I10 K0");
+  assert.ok(cwSegs.length > 1, "G18 G2 must emit multiple chords");
+  assert.ok(closeTo(cwSegs[cwSegs.length - 1].to[0], 10));
+  assert.ok(closeTo(cwSegs[cwSegs.length - 1].to[2], -10));
+  for (const s of cwSegs) {
+    assert.ok(closeTo(s.to[1], 0), "Y stays 0 in G18");
+    assert.ok(closeTo(Math.hypot(s.to[0] - 10, s.to[2]), 10, 1e-3));
+    assert.ok(s.to[0] >= -1e-6 && s.to[0] <= 10 + 1e-6, `G18 G2 X=${s.to[0]} in [0,10]`);
+    assert.ok(s.to[2] >= -10 - 1e-6 && s.to[2] <= 1e-6, `G18 G2 Z=${s.to[2]} in [-10,0]`);
+  }
+
+  //   G3 (CCW, +90°) sweeps to (+10, 0) in (Z, X) -> X=10, Z=+10 (staying in X∈[0,10], Z∈[0,10]).
+  const ccwSegs = parseGcodeToolpath("G18\nG3 X10 Z10 I10 K0");
+  assert.ok(ccwSegs.length > 1, "G18 G3 must emit multiple chords");
+  assert.ok(closeTo(ccwSegs[ccwSegs.length - 1].to[0], 10));
+  assert.ok(closeTo(ccwSegs[ccwSegs.length - 1].to[2], 10));
+  for (const s of ccwSegs) {
+    assert.ok(closeTo(s.to[1], 0), "Y stays 0 in G18");
+    assert.ok(closeTo(Math.hypot(s.to[0] - 10, s.to[2]), 10, 1e-3));
+    assert.ok(s.to[0] >= -1e-6 && s.to[0] <= 10 + 1e-6, `G18 G3 X=${s.to[0]} in [0,10]`);
+    assert.ok(s.to[2] >= -1e-6 && s.to[2] <= 10 + 1e-6, `G18 G3 Z=${s.to[2]} in [0,10]`);
+  }
+
+  // Real Fusion 360 lead-in from nc_files/1001.ngc:26-27:
+  // 90° CCW lead-in from (303.9, -0.4) to (303.3, -1.0) around (303.3, -0.4), R=0.6.
+  const leadIn = parseGcodeToolpath(
+    "G1 X303.9 Z-0.4\nG18 G3 X303.3 Z-1. I-0.6 K0.",
+  ).filter((s) => s.sourceLine === 2);
+  assert.ok(leadIn.length > 1);
+  for (const s of leadIn) {
+    assert.ok(closeTo(Math.hypot(s.to[0] - 303.3, s.to[2] - -0.4), 0.6, 1e-3));
+    assert.ok(s.to[0] >= 303.3 - 1e-6 && s.to[0] <= 303.9 + 1e-6, "no 270° X loop");
+    assert.ok(s.to[2] >= -1.0 - 1e-6 && s.to[2] <= -0.4 + 1e-6, "no 270° Z loop");
+  }
 });
 
 test("helical G17 arc interpolates Z linearly from start to end", () => {
@@ -304,16 +333,22 @@ test("helical G17 arc interpolates Z linearly from start to end", () => {
 });
 
 test("G90.1 absolute arc centre: I/J are absolute, not offset from start", () => {
-  // G90.1 → I/J are the absolute coordinates of the centre, not the
-  // offsets from start. With start at (0, 0), G90.1 I10 J0 gives the
-  // same centre as G91.1 I10 J0 here (since start.x = 0). But
-  // G90.1 I0 J10 with start at (0, 0) places the centre at (0, 10)
-  // (NOT at start + (0, 10) = (0, 10)).
-  const segs = parseGcodeToolpath("G90.1\nG3 X10 Y0 I0 J10");
+  // Start at non-origin (20, 20) so G90.1 (centre at (10, 20), R=10)
+  // differs materially from G91.1 (centre at (30, 40), R=√500).
+  const segs = parseGcodeToolpath(
+    "G1 X20 Y20\nG90.1\nG3 X10 Y30 I10 J20",
+  ).filter((s) => s.sourceLine === 3);
   assert.ok(segs.length > 1);
-  // The arc should bulge in the +Y direction (centre at +Y).
-  const maxY = segs.reduce((m, s) => Math.max(m, s.to[1]), 0);
-  assert.ok(maxY > 0, "G90.1 arc should bulge in +Y");
+  assert.ok(closeTo(segs[segs.length - 1].to[0], 10));
+  assert.ok(closeTo(segs[segs.length - 1].to[1], 30));
+  for (const s of segs) {
+    assert.ok(
+      closeTo(Math.hypot(s.to[0] - 10, s.to[1] - 20), 10, 1e-3),
+      `point (${s.to[0]}, ${s.to[1]}) should lie on R=10 circle around absolute (10, 20)`,
+    );
+    assert.ok(s.to[0] >= 10 - 1e-6 && s.to[0] <= 20 + 1e-6);
+    assert.ok(s.to[1] >= 20 - 1e-6 && s.to[1] <= 30 + 1e-6);
+  }
 });
 
 test("G91.1 incremental arc centre: I/J are offsets from start (default)", () => {
@@ -453,4 +488,160 @@ test("small arcs stay round: chords stray at most 0.01 mm", () => {
     assert.ok(sag <= 0.0101, `sagitta ${sag}`);
   }
   assert.ok(segs.every((s) => s.to[1] >= -1e-9), "G2 from left to right with the centre between: over the top");
+});
+
+test("R < 0 selects the major arc (> 180°) for both G2 and G3", () => {
+  const h = Math.sqrt(75); // sqrt(10^2 - 5^2)
+  const expectedMajorLen = 10 * (5 * Math.PI / 3); // 300° of R=10 ≈ 52.36 mm
+
+  // G3 X10 Y0 R-10 from (0,0): 300° CCW major arc around (5, -√75).
+  const g3 = parseGcodeToolpath("G3 X10 Y0 R-10");
+  assert.ok(g3.length > 10, "major arc must emit many chords");
+  const g3Len = g3.reduce((sum, s) => sum + Math.hypot(s.to[0] - s.from[0], s.to[1] - s.from[1]), 0);
+  assert.ok(Math.abs(g3Len - expectedMajorLen) < 0.2, `G3 R-10 arc length ${g3Len} ≈ ${expectedMajorLen}`);
+  const g3MinY = g3.reduce((m, s) => Math.min(m, s.to[1]), Infinity);
+  assert.ok(g3MinY < -18, `G3 R-10 major arc should dip below -18, got ${g3MinY}`);
+  for (const s of g3) {
+    assert.ok(closeTo(Math.hypot(s.to[0] - 5, s.to[1] + h), 10, 1e-3));
+  }
+
+  // G2 X10 Y0 R-10 from (0,0): 300° CW major arc around (5, +√75).
+  const g2 = parseGcodeToolpath("G2 X10 Y0 R-10");
+  assert.ok(g2.length > 10, "major arc must emit many chords");
+  const g2Len = g2.reduce((sum, s) => sum + Math.hypot(s.to[0] - s.from[0], s.to[1] - s.from[1]), 0);
+  assert.ok(Math.abs(g2Len - expectedMajorLen) < 0.2, `G2 R-10 arc length ${g2Len} ≈ ${expectedMajorLen}`);
+  const g2MaxY = g2.reduce((m, s) => Math.max(m, s.to[1]), -Infinity);
+  assert.ok(g2MaxY > 18, `G2 R-10 major arc should rise above +18, got ${g2MaxY}`);
+  for (const s of g2) {
+    assert.ok(closeTo(Math.hypot(s.to[0] - 5, s.to[1] - h), 10, 1e-3));
+  }
+});
+
+test("exact 180° R-word semicircles emit curved arcs (not straight chords) for G2 and G3", () => {
+  for (const rStr of ["R5", "R-5"]) {
+    // G2 CW semicircle from (0,0) to (10,0) around (5,0): passes through (5, +5).
+    const g2 = parseGcodeToolpath(`G2 X10 Y0 ${rStr}`);
+    assert.ok(g2.length > 5, `G2 ${rStr} 180° must emit multiple chords, got ${g2.length}`);
+    const g2MaxY = g2.reduce((m, s) => Math.max(m, s.to[1]), -Infinity);
+    const g2MinY = g2.reduce((m, s) => Math.min(m, s.to[1]), Infinity);
+    assert.ok(closeTo(g2MaxY, 5, 0.05), `G2 ${rStr} apex near +5, got ${g2MaxY}`);
+    assert.ok(g2MinY >= -1e-6, `G2 ${rStr} stays in Y >= 0`);
+    for (const s of g2) {
+      assert.ok(closeTo(Math.hypot(s.to[0] - 5, s.to[1]), 5, 1e-3));
+    }
+
+    // G3 CCW semicircle from (0,0) to (10,0) around (5,0): passes through (5, -5).
+    const g3 = parseGcodeToolpath(`G3 X10 Y0 ${rStr}`);
+    assert.ok(g3.length > 5, `G3 ${rStr} 180° must emit multiple chords, got ${g3.length}`);
+    const g3MinY = g3.reduce((m, s) => Math.min(m, s.to[1]), Infinity);
+    const g3MaxY = g3.reduce((m, s) => Math.max(m, s.to[1]), -Infinity);
+    assert.ok(closeTo(g3MinY, -5, 0.05), `G3 ${rStr} apex near -5, got ${g3MinY}`);
+    assert.ok(g3MaxY <= 1e-6, `G3 ${rStr} stays in Y <= 0`);
+    for (const s of g3) {
+      assert.ok(closeTo(Math.hypot(s.to[0] - 5, s.to[1]), 5, 1e-3));
+    }
+  }
+});
+
+test("G19 (YZ plane) CW and CCW arcs use J/K offsets and keep X constant", () => {
+  // G19 basis is (a=Y, b=Z), normal +X.
+  // From (0,0,0) around (0,10,0) via J=10 K=0:
+  //   G2 (CW) to (0,10,10) stays in Y∈[0,10], Z∈[0,10].
+  const cw = parseGcodeToolpath("G19\nG2 Y10 Z10 J10 K0");
+  assert.ok(cw.length > 1);
+  assert.ok(closeTo(cw[cw.length - 1].to[1], 10));
+  assert.ok(closeTo(cw[cw.length - 1].to[2], 10));
+  for (const s of cw) {
+    assert.ok(closeTo(s.to[0], 0), "X stays 0 in G19");
+    assert.ok(closeTo(Math.hypot(s.to[1] - 10, s.to[2]), 10, 1e-3));
+    assert.ok(s.to[1] >= -1e-6 && s.to[1] <= 10 + 1e-6);
+    assert.ok(s.to[2] >= -1e-6 && s.to[2] <= 10 + 1e-6);
+  }
+
+  //   G3 (CCW) to (0,10,-10) stays in Y∈[0,10], Z∈[-10,0].
+  const ccw = parseGcodeToolpath("G19\nG3 Y10 Z-10 J10 K0");
+  assert.ok(ccw.length > 1);
+  assert.ok(closeTo(ccw[ccw.length - 1].to[1], 10));
+  assert.ok(closeTo(ccw[ccw.length - 1].to[2], -10));
+  for (const s of ccw) {
+    assert.ok(closeTo(s.to[0], 0), "X stays 0 in G19");
+    assert.ok(closeTo(Math.hypot(s.to[1] - 10, s.to[2]), 10, 1e-3));
+    assert.ok(s.to[1] >= -1e-6 && s.to[1] <= 10 + 1e-6);
+    assert.ok(s.to[2] >= -10 - 1e-6 && s.to[2] <= 1e-6);
+  }
+});
+
+test("G91 incremental mode G2/G3 arcs offset target from current position", () => {
+  // Start at (10,10), G91 incremental target (+10,+10) -> (20,20),
+  // incremental centre I=0 J=10 -> (10,20), R=10, 90° CCW quarter-circle.
+  const segs = parseGcodeToolpath("G1 X10 Y10\nG91\nG3 X10 Y10 I0 J10").filter(
+    (s) => s.sourceLine === 3,
+  );
+  assert.ok(segs.length > 1);
+  assert.ok(closeTo(segs[0].from[0], 10));
+  assert.ok(closeTo(segs[0].from[1], 10));
+  assert.ok(closeTo(segs[segs.length - 1].to[0], 20));
+  assert.ok(closeTo(segs[segs.length - 1].to[1], 20));
+  for (const s of segs) {
+    assert.ok(closeTo(Math.hypot(s.to[0] - 10, s.to[1] - 20), 10, 1e-3));
+    assert.ok(s.to[0] >= 10 - 1e-6 && s.to[0] <= 20 + 1e-6);
+    assert.ok(s.to[1] >= 10 - 1e-6 && s.to[1] <= 20 + 1e-6);
+  }
+});
+
+test("modal G2/G3 stickiness continues arcing on subsequent coordinate lines", () => {
+  // Line 2: G2 CW quarter-circle (0,0) -> (10,10) around (10,0).
+  // Line 3: omits G2, stays modal G2 CW quarter-circle (10,10) -> (20,0) around (10,0).
+  const all = parseGcodeToolpath("G1 X0 Y0\nG2 X10 Y10 I10 J0\nX20 Y0 I0 J-10");
+  const arc2 = all.filter((s) => s.sourceLine === 3);
+  assert.ok(arc2.length > 1, "second line without G2 must remain a modal G2 arc");
+  assert.ok(closeTo(arc2[0].from[0], 10));
+  assert.ok(closeTo(arc2[0].from[1], 10));
+  assert.ok(closeTo(arc2[arc2.length - 1].to[0], 20));
+  assert.ok(closeTo(arc2[arc2.length - 1].to[1], 0));
+  for (const s of arc2) {
+    assert.ok(closeTo(Math.hypot(s.to[0] - 10, s.to[1]), 10, 1e-3));
+    assert.ok(s.to[1] >= -1e-6, "modal G2 second quarter stays in Y >= 0");
+  }
+});
+
+test("path_merge.py velocity-extrusion G2/G3 arcs maintain radius, sagitta, and travel flags", () => {
+  const src = [
+    "G1 X0 Y0 F9000",                                                    // 1 travel
+    "M67 E0 Q0.039812  ; [velocity extrusion: mm filament per mm]",      // 2
+    "G2 X10.00000 Y10.00000 I10.00000 J0.00000 F3000",                   // 3 print CW around (10,0)
+    "G3 X20.00000 Y20.00000 I0.00000 J10.00000",                         // 4 print CCW around (10,20)
+    "M67 E0 Q0  ; [velocity extrusion: no extrusion]",                   // 5
+    "G1 X30 Y20 F9000",                                                  // 6 travel
+  ].join("\n");
+  const all = parseGcodeToolpath(src);
+  const travel1 = all.filter((s) => s.sourceLine === 1);
+  const arc1 = all.filter((s) => s.sourceLine === 3);
+  const arc2 = all.filter((s) => s.sourceLine === 4);
+  const travel2 = all.filter((s) => s.sourceLine === 6);
+
+  assert.equal(travel1.length, 1);
+  assert.equal(travel1[0].travel, true);
+  assert.equal(travel2.length, 1);
+  assert.equal(travel2[0].travel, true);
+
+  assert.ok(arc1.length > 5);
+  for (const s of arc1) {
+    assert.equal(s.travel, false, "M67 E0 Q>0 G2 chord must be printing");
+    assert.ok(closeTo(Math.hypot(s.to[0] - 10, s.to[1]), 10, 1e-3));
+    const mx = (s.from[0] + s.to[0]) / 2;
+    const my = (s.from[1] + s.to[1]) / 2;
+    const sag = 10 - Math.hypot(mx - 10, my);
+    assert.ok(sag <= 0.0101, `arc1 sagitta ${sag} <= 0.0101`);
+  }
+
+  assert.ok(arc2.length > 5);
+  for (const s of arc2) {
+    assert.equal(s.travel, false, "M67 E0 Q>0 G3 chord must be printing");
+    assert.ok(closeTo(Math.hypot(s.to[0] - 10, s.to[1] - 20), 10, 1e-3));
+    const mx = (s.from[0] + s.to[0]) / 2;
+    const my = (s.from[1] + s.to[1]) / 2;
+    const sag = 10 - Math.hypot(mx - 10, my - 20);
+    assert.ok(sag <= 0.0101, `arc2 sagitta ${sag} <= 0.0101`);
+  }
 });

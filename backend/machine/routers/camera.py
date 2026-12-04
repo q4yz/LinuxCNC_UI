@@ -101,7 +101,7 @@ def _safe_host(url: str) -> str:
     """Return a short, display-safe host portion of a URL."""
     try:
         host = urlparse(url).hostname or url
-    except Exception:  # noqa: BLE001
+    except ValueError:
         return url[:48]
     return host[:48] if host else url[:48]
 

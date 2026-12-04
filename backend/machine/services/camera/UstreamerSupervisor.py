@@ -477,12 +477,15 @@ class UstreamerSupervisor:
                 proc.terminate()
                 try:
                     proc.wait(timeout=2.0)
-                except Exception:  # noqa: BLE001 - wait timeout path
+                except subprocess.TimeoutExpired:
                     proc.kill()
                     try:
                         proc.wait(timeout=1.0)
-                    except Exception:  # noqa: BLE001
-                        pass
+                    except (subprocess.TimeoutExpired, OSError) as exc:
+                        logger.debug(
+                            "UstreamerSupervisor: wait after kill failed for id=%s: %s",
+                            camera_id, exc,
+                        )
             except Exception as exc:  # noqa: BLE001 - best-effort cleanup
                 logger.debug(
                     "UstreamerSupervisor: terminate raised %s", exc

@@ -1,5 +1,7 @@
 from typing import Any, Optional, List
 
+from pydantic import ValidationError
+
 from dtos.ServoThreadState import ServoThreadStateDTO
 from dtos.LinuxCNCError import LinuxCNCError
 from models.ServoThreadStateResponse import ServoThreadStateResponse
@@ -38,7 +40,7 @@ class ServoThreadStateMapper:
                 try:
                     normalized.append(LinuxCNCError(**entry))
                     continue
-                except Exception:
+                except (TypeError, ValueError, ValidationError):
                     # Fall through to the string fallback if the dict
                     # shape is unexpected so the loop never breaks.
                     pass

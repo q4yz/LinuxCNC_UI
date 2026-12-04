@@ -173,7 +173,8 @@ class TimelapseService:
         if rec is None and job is not None:
             try:
                 enabled = self._enabled()
-            except Exception:  # noqa: BLE001
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("TimelapseService: failed to read enabled setting: %s", exc)
                 enabled = False
             if enabled:
                 rec = self._rec = self._begin(job)

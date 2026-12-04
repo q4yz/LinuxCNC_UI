@@ -84,11 +84,15 @@ class SlicerUploadService:
 
     @staticmethod
     def _setting_on(key: str) -> bool:
+        from exceptions import NotFoundError
         from services.UiSettingsService import get_ui_settings_service
 
         try:
             return get_ui_settings_service().read(key) is True
-        except Exception:  # noqa: BLE001 - unset (404) or unreadable: off
+        except (NotFoundError, LookupError):
+            return False
+        except Exception as exc:  # noqa: BLE001 - fail closed on unexpected settings error
+            logger.warning("Failed to read %s (%s); treating as disabled", key, exc)
             return False
 
     def start_allowed(self) -> bool:

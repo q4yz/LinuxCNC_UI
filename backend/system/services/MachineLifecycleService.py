@@ -68,44 +68,40 @@ from core.ui_log import LINUXCNC_PREFIX, UI_PREFIX
 from exceptions import BadRequestError, ConflictError, NotFoundError
 
 from domain_file_services import get_machine_service, paths
+from services import lifecycle_logs as _logs
+from services import linuxcnc_process as _proc
 from services.RemoraBoardUploader import RemoraBoardUploader
+from services.linuxcnc_process import (
+    PROCESS_PATTERNS,
+    SessionOwner,
+    _ERROR_DIALOG,
+    _ERROR_DIALOG_EXIT_SECONDS,
+    _PGREP_PATTERN,
+    cmdline as _cmdline,
+    error_dialog_pids,
+    is_ui_ini as _is_ui_ini,
+    is_zombie as _is_zombie,
+)
 
 logger = logging.getLogger("backend.system.machine_lifecycle")
 
-#: LinuxCNC session process names — mirrors the guard in
-#: ``scripts/update.sh`` (linuxcnc/emc) plus the background daemons a
-#: session spawns (milltask, linuxcncsvr).
-PROCESS_PATTERNS: tuple[str, ...] = ("linuxcnc", "emc", "milltask", "linuxcncsvr")
-
 #: Console log for started LinuxCNC sessions (repository root).
-_REPO_ROOT = Path(__file__).resolve().parents[3]
-_CONSOLE_LOG = _REPO_ROOT / "logs" / "linuxcnc_console.log"
+_REPO_ROOT = _logs.REPO_ROOT
+_CONSOLE_LOG = _logs.DEFAULT_CONSOLE_LOG
 
 #: LinuxCNC's own launcher redirects its stdout/stderr to these two
-#: files under the user's home directory the moment it decides it's
-#: not talking to an interactive terminal — which is exactly our
-#: case, since we spawn it detached. When that redirect fires it
-#: happens *inside* the child, downstream of our own
-#: ``stdout=log_handle`` on ``Popen`` — our tee never sees a single
-#: byte, no matter the buffering, because the child re-pointed its
-#: own fds elsewhere before printing anything. These paths are
-#: LinuxCNC's documented behaviour, not configurable by us; read them
-#: alongside our own tee so a crash is visible regardless of which
-#: path it actually took.
-_HOME_PRINT_LOG = Path.home() / "linuxcnc_print.txt"
-_HOME_DEBUG_LOG = Path.home() / "linuxcnc_debug.txt"
+#: files under the user's home directory when detached.
+_HOME_PRINT_LOG = _logs.DEFAULT_HOME_PRINT_LOG
+_HOME_DEBUG_LOG = _logs.DEFAULT_HOME_DEBUG_LOG
 
 #: The system service's own application log (``core.ui_log``).
-_UI_SYSTEM_LOG = paths.UI_SYSTEM_LOG_FILE
+_UI_SYSTEM_LOG = _logs.DEFAULT_UI_SYSTEM_LOG
 
-#: Bytes read from the tail of each log source per request — caps
-#: memory when a log has accumulated many sessions' worth of output.
-_LOG_TAIL_MAX_BYTES = 512 * 1024
+#: Bytes read from the tail of each log source per request.
+_LOG_TAIL_MAX_BYTES = _logs.LOG_TAIL_MAX_BYTES
 
-#: Lines of console-log tail folded into the crash error message so
-#: an immediate failure (bad INI, realtime error, ...) is visible in
-#: the UI without a separate log request.
-_CRASH_LOG_LINES = 30
+#: Lines of console-log tail folded into the crash error message.
+_CRASH_LOG_LINES = _logs.CRASH_LOG_LINES
 
 #: Persisted default-machine selection, stored as
 #: ``machine_config/default_machine.json`` (sibling of ``machines/``).
@@ -119,194 +115,44 @@ _START_WAITS_FOR_STOP_SECONDS = 2 * _STOP_GRACE_SECONDS + 5.0
 #: Grace per signal for the leftovers of a session whose launcher exited.
 _LEFTOVER_GRACE_SECONDS = 2.0
 
-
-#: One ``pgrep -x`` pattern for every session process name (``-x``
-#: anchors the whole alternation, so ``emc`` never matches ``emcsvr``).
-_PGREP_PATTERN = "|".join(PROCESS_PATTERNS)
-
 SessionState = Literal["stopped", "starting", "running", "stopping", "uploading"]
 
+_tag_linuxcnc_line = _logs.tag_linuxcnc_line
+_tag_ui_line = _logs.tag_ui_line
+_LogSource = _logs.LogSource
 
-def _tag_linuxcnc_line(line: str) -> str:
-    """``LinuxCNC: `` in front of a LinuxCNC log line the UI did not
-    tag itself (``UI: ``, ``core.ui_log``); blank lines stay blank."""
-    if not line.strip() or line.startswith(UI_PREFIX):
-        return line
-    return LINUXCNC_PREFIX + line
-
-
-def _tag_ui_line(line: str) -> str:
-    """``UI: `` in front of a line of the UI's own log file."""
-    return f"{UI_PREFIX}{line}" if line.strip() else line
-
-
-#: (header label, file, line tag function) of one section of the log.
-_LogSource = tuple[str, Path, Callable[[str], str]]
 
 def _linuxcnc_sources() -> List[_LogSource]:
-    """LinuxCNC's output: three files, because we don't control which
-    one gets the error text (see :meth:`MachineLifecycleService.console_log`)."""
-    return [
-        ("logs/linuxcnc_console.log (this UI's own tee)", _CONSOLE_LOG, _tag_linuxcnc_line),
-        ("~/linuxcnc_print.txt (LinuxCNC's stdout)", _HOME_PRINT_LOG, _tag_linuxcnc_line),
-        ("~/linuxcnc_debug.txt (LinuxCNC's debug/error log)", _HOME_DEBUG_LOG, _tag_linuxcnc_line),
-    ]
-
-
-def _is_zombie(pid: int) -> bool:
-    """``True`` for an exited-but-unreaped process.
-
-    ``pgrep`` lists zombies too. A LinuxCNC that quit or crashed stays a
-    zombie named ``linuxcnc`` until its parent reaps it, and reporting
-    it as "running" made the UI wait forever and ``stop()`` escalate to
-    SIGKILL against a process that no longer exists. Reads the state
-    field of ``/proc/<pid>/stat``; without ``/proc`` nothing is a zombie.
-    """
-    try:
-        stat = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return False
-    # ``pid (comm) S ...`` — comm may contain spaces/parens, so split
-    # after the *last* closing parenthesis.
-    rest = stat.rpartition(")")[2].split()
-    return bool(rest) and rest[0] == "Z"
-
-
-SessionOwner = Literal["ui", "external"]
-
-
-def _cmdline(pid: int) -> List[str]:
-    """``/proc/<pid>/cmdline`` split into arguments; ``[]`` when unreadable."""
-    try:
-        raw = Path(f"/proc/{pid}/cmdline").read_bytes()
-    except OSError:
-        return []
-    return [arg.decode("utf-8", errors="replace") for arg in raw.split(b"\0") if arg]
+    """LinuxCNC's output: three files, resolved from module globals at call time."""
+    return _logs.linuxcnc_sources(_CONSOLE_LOG, _HOME_PRINT_LOG, _HOME_DEBUG_LOG)
 
 
 def running_inis(pids: List[int]) -> List[str]:
-    """The INI files the given session processes were started with.
-
-    ``linuxcnc [-r] <ini>`` carries it as an argument, ``milltask`` /
-    ``linuxcncsvr`` as ``-ini <ini>`` — every ``*.ini`` argument counts.
-    """
-    inis = {
-        arg
-        for pid in pids
-        for arg in _cmdline(pid)
-        if arg.lower().endswith(".ini")
-    }
-    return sorted(inis)
-
-
-def _is_ui_ini(ini: str) -> bool:
-    """An INI under ``machine_config/machines/`` — a machine generated for
-    this UI, whose session loads the ``webgui`` machine backend
-    (``postgui_call_list.hal``). Call-time path lookup so tests can
-    repoint ``MACHINES_DIR``."""
-    from domain_file_services.paths import MACHINES_DIR
-
-    try:
-        Path(ini).resolve().relative_to(Path(MACHINES_DIR).resolve())
-    except (ValueError, OSError):
-        return False
-    return True
+    """The INI files the given session processes were started with."""
+    return _proc.running_inis(pids, read_cmdline=_cmdline)
 
 
 def session_owner(pids: List[int]) -> Optional[SessionOwner]:
-    """Who runs the LinuxCNC session: ``ui`` (one of this UI's machine
-    INIs), ``external`` (any other INI — LinuxCNC started from another
-    desktop / terminal / config, with no machine backend for this UI),
-    ``None`` when nothing runs.
-
-    Decided by the INI, not by "did this service start it", so it
-    survives a system-service restart. A session whose INI cannot be
-    read counts as ``external``: the UI cannot talk to it either way.
-    """
-    if not pids:
-        return None
-    inis = running_inis(pids)
-    return "ui" if inis and all(_is_ui_ini(ini) for ini in inis) else "external"
+    """Who runs the LinuxCNC session: ``ui``, ``external``, or ``None``."""
+    return _proc.session_owner(
+        pids,
+        get_running_inis=running_inis,
+        check_ui_ini=_is_ui_ini,
+    )
 
 
 def linuxcnc_pids() -> List[int]:
-    """Return the pids of every live LinuxCNC session process.
-
-    One ``pgrep -x`` call for all :data:`PROCESS_PATTERNS` (no
-    privileges needed); zombies are dropped (see :func:`_is_zombie`).
-    When ``pgrep`` is unavailable (non-Linux dev machine) the probe
-    reports "not running" instead of failing.
-    """
-    try:
-        result = subprocess.run(
-            ["pgrep", "-x", _PGREP_PATTERN],
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=5,
-        )
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        return []
-    if result.returncode != 0:
-        return []
-    pids = {int(line) for line in result.stdout.split() if line.isdigit()}
-    return sorted(pid for pid in pids if not _is_zombie(pid))
-
-
-#: The Tk dialog LinuxCNC's launcher shows a failed session in
-#: (``ErrorCheck`` in ``/usr/bin/linuxcnc``): with ``DISPLAY`` set and no
-#: tty — exactly how this service starts it — a start that fails (a HAL
-#: file error, ``remora-upload --sync`` without a reply from the board)
-#: opens it on the machine's screen and the launcher waits until someone
-#: closes it. Until then the session counted as "running" (the launcher
-#: is still a live ``linuxcnc`` process), start() refused with "already
-#: running" and stop() ended in SIGKILL (bash defers SIGINT / SIGTERM
-#: while it waits for the dialog). The error text is in the console log.
-_ERROR_DIALOG = "show_errors.tcl"
-_ERROR_DIALOG_EXIT_SECONDS = 3.0
-
-
-def error_dialog_pids() -> List[int]:
-    """Pids of LinuxCNC's failed-session dialog (``[]`` when none / no ``pgrep``)."""
-    try:
-        result = subprocess.run(
-            ["pgrep", "-f", _ERROR_DIALOG],
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=5,
-        )
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        return []
-    if result.returncode != 0:
-        return []
-    return sorted({int(line) for line in result.stdout.split() if line.isdigit()})
+    """Return the pids of every live LinuxCNC session process."""
+    return _proc.linuxcnc_pids(check_zombie=_is_zombie)
 
 
 def close_error_dialogs() -> bool:
-    """Close the failed-session dialog so the launcher exits; ``True``
-    when one was open. Waits briefly for the launcher to finish, then
-    the session reads as stopped."""
-    dialogs = error_dialog_pids()
-    if not dialogs:
-        return False
-    logger.warning(
-        "LinuxCNC failed to start and its launcher waits on the error dialog (pids %s): "
-        "closing it, the error is in %s.",
-        dialogs,
-        _CONSOLE_LOG,
+    """Close the failed-session dialog so the launcher exits."""
+    return _proc.close_error_dialogs(
+        get_dialog_pids=error_dialog_pids,
+        get_linuxcnc_pids=linuxcnc_pids,
+        console_log=_CONSOLE_LOG,
     )
-    for pid in dialogs:
-        try:
-            os.kill(pid, signal.SIGTERM)
-        except ProcessLookupError:
-            pass
-        except OSError as exc:
-            logger.warning("closing the LinuxCNC error dialog (pid %s) failed: %s", pid, exc)
-    deadline = time.monotonic() + _ERROR_DIALOG_EXIT_SECONDS
-    while linuxcnc_pids() and time.monotonic() < deadline:
-        time.sleep(0.1)
-    return True
 
 
 class MachineLifecycleService:
@@ -434,21 +280,8 @@ class MachineLifecycleService:
         return ini
 
     def _read_log_tail(self, path: Path) -> Optional[str]:
-        """Last ``_LOG_TAIL_MAX_BYTES`` bytes of ``path`` (seeking from
-        the end so a log grown across many sessions is never loaded
-        into memory in full), or ``None`` when it doesn't exist."""
-        if not path.is_file():
-            return None
-        try:
-            with open(path, "rb") as fh:
-                fh.seek(0, os.SEEK_END)
-                size = fh.tell()
-                fh.seek(max(0, size - _LOG_TAIL_MAX_BYTES))
-                raw = fh.read()
-            return raw.decode("utf-8", errors="replace")
-        except OSError as exc:
-            logger.warning("Could not read log %s: %s", path, exc)
-            return None
+        """Last ``_LOG_TAIL_MAX_BYTES`` bytes of ``path``, or ``None`` when absent."""
+        return _logs.read_log_tail(path, max_bytes=_LOG_TAIL_MAX_BYTES)
 
     def console_log(self, lines: int = 200) -> Dict[str, Any]:
         """Tail of every known LinuxCNC log, merged.
@@ -482,21 +315,7 @@ class MachineLifecycleService:
         """The last ``lines`` lines of every source that exists (each
         through its tag function), under a header naming it; ``path``
         is the first source."""
-        sections: List[str] = []
-        any_exists = False
-        for label, path, tag in sources:
-            text = self._read_log_tail(path)
-            if text is None:
-                continue
-            any_exists = True
-            tail_lines = [tag(line) for line in text.splitlines()[-max(1, lines):]] if text else []
-            sections.append(f"--- {label} ---\n" + ("\n".join(tail_lines) or "(empty)"))
-
-        return {
-            "path": str(sources[0][1]),
-            "exists": any_exists,
-            "log": "\n\n".join(sections),
-        }
+        return _logs.merged_tail(sources, lines, reader=self._read_log_tail)
 
     def status(self) -> Dict[str, Any]:
         ini = self.default_ini()

@@ -19,11 +19,18 @@ AUTOSTART_KEY = "machine.autostart"
 
 
 def autostart_enabled() -> bool:
+    from exceptions import NotFoundError
     from services.UiSettingsService import get_ui_settings_service
 
     try:
         return get_ui_settings_service().read(AUTOSTART_KEY) is not False
-    except Exception:  # noqa: BLE001 - unset (404): on by default
+    except (NotFoundError, LookupError):
+        return True
+    except Exception as exc:  # noqa: BLE001 - unexpected settings error: keep default (on)
+        logger.warning(
+            "Failed to read %s (%s); defaulting to autostart enabled",
+            AUTOSTART_KEY, exc,
+        )
         return True
 
 

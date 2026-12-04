@@ -75,6 +75,10 @@ jobs:
         working-directory: ./frontend
         run: npm run test
 
+      - name: Run Frontend Vitest Suite
+        working-directory: ./frontend
+        run: npm run test:vitest
+
       - name: Build Vite App
         working-directory: ./frontend
         run: npm run build

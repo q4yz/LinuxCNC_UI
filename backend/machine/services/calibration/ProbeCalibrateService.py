@@ -261,8 +261,8 @@ class ProbeCalibrateService:
             stat.poll()
             nozzle_z = self._checks._commanded_z(stat)
             out.update(nozzle_z=round(nozzle_z, 4), offset_now=round(session.z_offset(nozzle_z), 4))
-        except Exception:  # noqa: BLE001 - the card shows what it has
-            pass
+        except Exception as exc:  # noqa: BLE001 - the card shows what it has
+            logger.debug("ProbeCalibrateService.snapshot stat read failed: %s", exc)
         return out
 
     def abort(self) -> None:

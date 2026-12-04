@@ -308,7 +308,8 @@ class StateService(HalPinService):
             task_state = getattr(stat, "task_state", 0)
             estop = getattr(stat, "estop", 0)
             interp_state = getattr(stat, "interp_state", 0)
-        except Exception:  # noqa: BLE001 - defensive, see docstring
+        except Exception as exc:  # noqa: BLE001 - defensive, see docstring
+            logger.debug("StateService.get_state poll failed: %s", exc)
             return MachineState.OFFLINE
 
         if estop == 1 or task_state == getattr(linuxcnc, "STATE_ESTOP", 1):
@@ -361,7 +362,8 @@ class StateService(HalPinService):
                 file=_loaded_file(stat),
                 homed=list(getattr(stat, "homed", [0, 0, 0]))
             )
-        except Exception:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("StateService.get_state_snapshot failed: %s", exc)
             return StateSnapshotResponse(**empty_defaults)
 
     def get_machine_stat(self):

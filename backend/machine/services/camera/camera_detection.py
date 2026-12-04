@@ -238,7 +238,8 @@ def _stable_links() -> Dict[str, str]:
     for folder in _STABLE_LINK_DIRS:
         try:
             entries = sorted(glob.glob(os.path.join(folder, "*")))
-        except Exception:  # noqa: BLE001 - glob can be sandboxed
+        except OSError as exc:
+            logger.debug("glob(%s) failed: %s", folder, exc)
             continue
         for link in entries:
             links.setdefault(os.path.realpath(link), link)
