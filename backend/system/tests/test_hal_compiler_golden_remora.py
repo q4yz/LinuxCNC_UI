@@ -145,7 +145,7 @@ def test_addf_is_all_servo_thread_no_base_thread_at_all():
 
     # Order=1 tier: motion-command-handler/motion-controller (the
     # `motion` fragment, always first into `combine()`), THEN each
-    # heater's PID compute (declared bed-before-extruder, same as the
+    # heater's gate (E-stop / link, then the thermal guard) and PID compute (declared bed-before-extruder, same as the
     # component-fragment concatenation order) — before `remora.write`
     # ever runs, matching the real thread-attachment block. No E-stop
     # entry here: the UI half lives in `webgui_connections.hal` via
@@ -157,10 +157,14 @@ def test_addf_is_all_servo_thread_no_base_thread_at_all():
         "motion-command-handler",
         "motion-controller",
         "heat-ok-heater_bed",
+        "temp-ok-heater_bed",  # the thermal guard (min_temp..max_temp)
+        "heat-safe-heater_bed",
         "PID-heater_bed.compute",
         "tune-ok-heater_bed",
         "tune-heater_bed",
         "heat-ok-heater_extruder",
+        "temp-ok-heater_extruder",  # the thermal guard (min_temp..max_temp)
+        "heat-safe-heater_extruder",
         "PID-heater_extruder.compute",
         "tune-ok-heater_extruder",
         "tune-heater_extruder",
