@@ -513,6 +513,7 @@ class HalAssembler:
 
         for mcu_id, modules in by_mcu.items():
             mcu = self._mcus_by_id.get(mcu_id)
+            modules = self._with_heater_temp_limits(modules)
             config = RemoraFirmwareConfigMapper.to_config(mcu, modules)
             if mcu is not None and mcu_id in hubs:
                 config["CAN"] = RemoraCanMapper.can_block(
@@ -529,6 +530,39 @@ class HalAssembler:
                     script = RemoraRouterMapper.config_sync_script(mcu, config_file)
                     if script is not None:
                         fragment.files[RemoraRouterMapper.sync_script_name(config_file)] = script
+
+    def _with_heater_temp_limits(self, modules: list[dict[str, object]]) -> list[dict[str, object]]:
+        """Stamp ``Temp PV[i]``, ``Min Temp``, and ``Max Temp`` onto every
+        heater ``PWM`` module whose paired ``Temperature`` module lives on
+        the same MCU so Remora-OS6 enforces a hard on-MCU thermal cutoff."""
+        temp_pv = {
+            str(m["Comment"]): m["PV[i]"]
+            for m in modules
+            if m.get("Type") == "Temperature" and "Comment" in m and "PV[i]" in m
+        }
+        if not temp_pv:
+            return modules
+        enriched: list[dict[str, object]] = []
+        for module in modules:
+            if module.get("Type") == "PWM":
+                tool = self._tools_by_id.get(str(module.get("Comment") or ""))
+                if (
+                    tool is not None
+                    and tool.type in ("extruder", "heated_bed")
+                    and tool.sensor
+                    and tool.sensor in temp_pv
+                    and tool.max_temp is not None
+                    and tool.max_temp > 0
+                ):
+                    min_temp = 5.0 if tool.min_temp is None else tool.min_temp
+                    module = {
+                        **module,
+                        "Temp PV[i]": temp_pv[tool.sensor],
+                        "Min Temp": min_temp,
+                        "Max Temp": tool.max_temp,
+                    }
+            enriched.append(module)
+        return enriched
 
     # -- pass 2: routing --------------------------------------------------- #
 

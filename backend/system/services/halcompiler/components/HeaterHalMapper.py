@@ -55,7 +55,7 @@ class HeaterHalMapper:
         heater_id = heater.id
         sensor_id = sensor.id if sensor else None
 
-        HeaterHalMapper._heat_ok(fragment, heater_id)
+        HeaterHalMapper._heat_ok(fragment, heater, heater_id, sensor_id)
         if HeaterHalMapper.control(heater) == "watermark":
             HeaterHalMapper._watermark_loop(fragment, heater, heater_id, sensor_id)
         else:
@@ -85,14 +85,22 @@ class HeaterHalMapper:
         """``pid`` (Klipper's default) or ``watermark``."""
         return (heater.control or "pid").strip().lower()
 
-    # -- E-stop gate --------------------------------------------------------- #
+    # -- E-stop & thermal range gate ----------------------------------------- #
 
     @staticmethod
-    def _heat_ok(fragment: HalFragment, heater_id: str) -> None:
+    def _heat_ok(
+        fragment: HalFragment,
+        heater: Tool,
+        heater_id: str,
+        sensor_id: str | None,
+    ) -> None:
         """``<id>-heat-ok``: the board answers (``remora-status``) AND the
-        machine is out of E-stop (``user-enable-out``, the Remora base
-        fragment's ``iocontrol.0.user-enable-out`` signal). Both loops
-        heat only while it is high — an E-stop turns every heater off.
+        machine is out of E-stop (``user-enable-out``) AND — whenever a
+        sensor and ``max_temp`` exist — the live temperature is inside
+        ``[min_temp, max_temp]`` (``wcomp``). Every loop (PID, watermark,
+        and ``PID_CALIBRATE``'s tune mux) heats only while it holds: an
+        E-stop, lost link, disconnected thermistor or over-temperature
+        cuts the heater to 0 % in realtime even if the host backend stalls.
         """
         gate = f"heat-ok-{heater_id}"
         fragment.loadrt.append(f"loadrt and2 names={gate}")
@@ -101,9 +109,34 @@ class HeaterHalMapper:
             [
                 f"net remora-status => {gate}.in0",
                 f"net user-enable-out => {gate}.in1",
-                f"net {heater_id}-heat-ok <= {gate}.out",
             ]
         )
+        if sensor_id is not None and heater.max_temp is not None and heater.max_temp > 0:
+            temp_ok = f"temp-ok-{heater_id}"
+            safe_gate = f"heat-safe-{heater_id}"
+            min_temp = 5.0 if heater.min_temp is None else heater.min_temp
+            fragment.loadrt.extend([
+                f"loadrt wcomp names={temp_ok}",
+                f"loadrt and2 names={safe_gate}",
+            ])
+            fragment.addf.extend([
+                Addf(temp_ok, SERVO_THREAD, order=1),
+                Addf(safe_gate, SERVO_THREAD, order=1),
+            ])
+            fragment.setp.extend([
+                f"setp {temp_ok}.min {min_temp:g}",
+                f"setp {temp_ok}.max {heater.max_temp:g}",
+            ])
+            fragment.nets.extend(
+                [
+                    f"net {sensor_id}-PV => {temp_ok}.in",
+                    f"net {heater_id}-link-ok {gate}.out => {safe_gate}.in0",
+                    f"net {heater_id}-temp-ok {temp_ok}.out => {safe_gate}.in1",
+                    f"net {heater_id}-heat-ok <= {safe_gate}.out",
+                ]
+            )
+        else:
+            fragment.nets.append(f"net {heater_id}-heat-ok <= {gate}.out")
 
     # -- control loops ----------------------------------------------------- #
 
