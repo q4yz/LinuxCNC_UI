@@ -356,3 +356,18 @@ def test_an_object_whose_moves_all_follow_an_m67_is_still_wrapped():
     src = ("G90\nM83\nG1 X0 Y0\nEXCLUDE_OBJECT_START NAME=box\nG1 X10 Y0 E0.5 F1500\n"
            "EXCLUDE_OBJECT_END NAME=box\n")
     assert "o<exclude_1> if" in convert(src, velocity_extrusion=True, merge_moves=False).text
+
+
+@pytest.mark.parametrize("command", ["TIMELAPSE_TAKE_FRAME", "M240", "M971 S11 C10 O0"])
+def test_a_slicer_timelapse_frame_becomes_a_marked_dwell(command):
+    from core.gcode_converter import TIMELAPSE_MARKER
+
+    lines = convert(f"G90\nG1 X1 Y1\n{command}\nG1 X2 Y2\n").text.splitlines()
+    dwell = next(l for l in lines if TIMELAPSE_MARKER in l)
+    assert dwell.startswith("G4 P1  ") and command in dwell
+
+
+def test_other_m971_and_a_timelapse_macro_are_left_alone():
+    assert "[timelapse frame]" not in convert("M971 S5\n").text
+    out = convert("TIMELAPSE_TAKE_FRAME\n", macro_names=["timelapse_take_frame"]).text
+    assert "o<timelapse_take_frame> call" in out

@@ -539,6 +539,12 @@ def _tool_change(stripped: str, tool: str | None, state: _State, comment: str) -
 def _special_line(stripped: str, upper: str, state: _State, comment: str,
                   macros: set[str]) -> tuple[str, str | None] | None:
     """Klipper keywords, a macro call, M117 — ``None`` for anything else."""
+    if TIMELAPSE_COMMAND.match(stripped) and "timelapse_take_frame" not in macros:
+        # The slicer's own timelapse frame (its layer change already moved
+        # the head where it wants it): a dwell, so the head stands still
+        # while the machine backend takes the frame (TimelapseService).
+        return (_ve_zero(state) + f"G4 P{_fmt(TIMELAPSE_DWELL_S)}  ; {TIMELAPSE_MARKER} {stripped}"
+                + (f"  {comment}" if comment else "")), None
     if upper.startswith("ACE_CHANGE_TOOL"):
         tool = re.search(r"TOOL\s*=\s*(-?\d+)", stripped, re.IGNORECASE)
         return _tool_change(stripped, tool.group(1) if tool else None, state, comment)
@@ -765,6 +771,15 @@ def _remapped(m: int, words: list[tuple[str, str]], comment: str) -> str:
 
 
 _E_WORD = re.compile(r"[Ee]\s*[-+]?(?:\d+\.?\d*|\.\d+)")
+
+
+#: A slicer's timelapse frame: Klipper's TIMELAPSE_TAKE_FRAME (OrcaSlicer /
+#: PrusaSlicer timelapse G-code), Marlin's M240, Bambu's M971 S11.
+TIMELAPSE_COMMAND = re.compile(r"^\s*(?:TIMELAPSE_TAKE_FRAME\b|M0*240(?![0-9.])|M0*971\s+S11\b)", re.IGNORECASE)
+#: It becomes a dwell this long (s) marked with TIMELAPSE_MARKER: the
+#: machine backend takes the frame while the head stands still.
+TIMELAPSE_DWELL_S = 1.0
+TIMELAPSE_MARKER = "[timelapse frame]"
 
 
 #: Velocity extrusion: a new ratio within this share of LinuxCNC's current

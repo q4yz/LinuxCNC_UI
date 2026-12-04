@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from services.camera.TimelapseService import TimelapseService, cut_jpeg, layer_lines
+from services.camera.TimelapseService import FramePoint, TimelapseService, cut_jpeg, layer_lines, slicer_frames
 from services.program.JobHistory import JobHistory
 from services.program.JobTracker import JobTracker
 
@@ -22,8 +22,9 @@ class Clock:
         return self.t
 
 
-def _stat(interp=IDLE, line=0, estop=0, task_state=ON):
-    return SimpleNamespace(interp_state=interp, motion_line=line, estop=estop, task_state=task_state)
+def _stat(interp=IDLE, line=0, estop=0, task_state=ON, vel=0.0):
+    return SimpleNamespace(interp_state=interp, motion_line=line, estop=estop, task_state=task_state,
+                           current_vel=vel)
 
 
 def _program(tmp_path, lines=100, filament=None, layers=()):
@@ -168,6 +169,7 @@ def test_a_frame_per_layer_then_the_list(tmp_path, monkeypatch):
     asyncio.run(run())
     items = service.list()
     assert len(items) == 1 and items[0]["frames"] == 3 and items[0]["layers"] == 3
+    assert items[0]["mode"] == "layer" and items[0]["saved"] is False
     assert items[0]["recording"] is False and items[0]["video"] is False
     tid = items[0]["id"]
     assert service.frame(tid, 1) is not None and service.frame(tid, 4) is None
@@ -201,3 +203,107 @@ def test_off_or_no_camera_records_nothing(tmp_path, monkeypatch):
     assert off.list() == [] and cam.list() == []
     meta_files = list((tmp_path / "cam").glob("*/meta.json"))
     assert meta_files == []  # the empty recording was removed
+
+
+async def _jpeg():
+    return b"\xff\xd8frame\xff\xd9"
+
+
+def test_slicer_frames_are_found_and_merged(tmp_path):
+    path = tmp_path / "p.ngc"
+    path.write_text("G1 X1\nG1 X2\nG4 P1  ; [timelapse frame] TIMELAPSE_TAKE_FRAME\n"
+                    "G4 P1  ; [timelapse frame] M240\n;LAYER_CHANGE\nG1 X3\n"
+                    "; M971 S11 C10 O0  ; [not a LinuxCNC M-code]\nG1 X4\n")
+    assert slicer_frames(str(path)) == [FramePoint(3, 2), FramePoint(7, 6)]
+
+
+def test_a_slicer_frame_is_taken_while_the_head_stands_at_it(tmp_path, monkeypatch):
+    import services.program.JobTracker as tracker_mod
+
+    tracker, _, _, _ = _tracker()
+    monkeypatch.setattr(tracker_mod, "_tracker", tracker)
+    program = tmp_path / "part.ngc"
+    program.write_text("\n".join(["G1 X0"] * 9 + ["G0 X100 Y100", "G4 P1  ; [timelapse frame] M240"]
+                                  + ["G1 X1"] * 20) + "\n")
+    clock = Clock(0.0)
+    grabs = []
+
+    async def grab():
+        grabs.append(clock.t)
+        return await _jpeg()
+
+    service = TimelapseService(tmp_path / "tl", grabber=grab, enabled=lambda: True, clock=clock)
+
+    async def run():
+        tracker.start("part.ngc", str(program))
+        tracker.view(_stat(READING, 10, vel=80.0), False)   # parking move to line 10
+        await service.tick()
+        assert grabs == []
+        tracker.view(_stat(READING, 10, vel=0.0), False)    # arrived, the dwell
+        await service.tick()
+        assert grabs == []                                   # standing, not long enough yet
+        clock.t += 0.2
+        await service.tick()
+        assert len(grabs) == 1                               # the frame
+        tracker.view(_stat(READING, 25, vel=50.0), False)
+        await service.tick()
+        assert len(grabs) == 1                               # one frame per slicer frame
+
+    monkeypatch.setattr("shutil.which", lambda name: None)
+    asyncio.run(run())
+    assert service._rec is not None and service._rec.mode == "slicer"
+
+
+def test_no_layers_a_frame_every_30_s(tmp_path, monkeypatch):
+    import services.program.JobTracker as tracker_mod
+
+    tracker, _, _, _ = _tracker()
+    monkeypatch.setattr(tracker_mod, "_tracker", tracker)
+    clock = Clock(0.0)
+    grabs = []
+
+    async def grab():
+        grabs.append(clock.t)
+        return await _jpeg()
+
+    service = TimelapseService(tmp_path / "tl", grabber=grab, enabled=lambda: True, clock=clock)
+
+    async def run():
+        tracker.start("part.ngc", _program(tmp_path))
+        for t in (0, 10, 29, 30, 45, 61):
+            clock.t = t
+            await service.tick()
+
+    asyncio.run(run())
+    assert grabs == [0, 30, 61]
+
+
+def test_the_last_three_are_kept_and_saved_ones_stay(tmp_path, monkeypatch):
+    import services.program.JobTracker as tracker_mod
+
+    tracker, _, wall, _ = _tracker()
+    monkeypatch.setattr(tracker_mod, "_tracker", tracker)
+    monkeypatch.setattr("shutil.which", lambda name: None)
+    service = TimelapseService(tmp_path / "tl", grabber=_jpeg, enabled=lambda: True)
+    program = _program(tmp_path)
+
+    async def one_print(name: str) -> str:
+        wall.t += 3600
+        tracker.start(name, program)
+        await service.tick()
+        tracker.stop()
+        await service.tick()
+        return next(m["id"] for m in service.list() if m["file"] == name)
+
+    async def run():
+        first = await one_print("p1.ngc")
+        assert service.save(first)
+        for n in range(2, 6):
+            await one_print(f"p{n}.ngc")
+
+    asyncio.run(run())
+    items = service.list()
+    recent = [m["file"] for m in items if not m["saved"]]
+    assert recent == ["p5.ngc", "p4.ngc", "p3.ngc"]          # newest first; p2 dropped
+    assert [m["file"] for m in items if m["saved"]] == ["p1.ngc"]
+    assert not service.save("nope")

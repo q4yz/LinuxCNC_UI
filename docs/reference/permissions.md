@@ -65,6 +65,7 @@ For now every web user is **admin** (there are no logins yet).
 | DELETE | `/api/v1/jobs` | `files.write` | confirm |
 | DELETE | `/api/v1/jobs/{job_id}` | `files.write` | confirm |
 | DELETE | `/api/v1/timelapse/{timelapse_id}` | `files.write` | confirm |
+| POST | `/api/v1/timelapse/{timelapse_id}/save` | `files.write` | confirm |
 | GET | `/api/v1/hal/layout` | `hal.read` | yes |
 | GET | `/api/v1/hal/pins` | `hal.read` | yes |
 | POST | `/api/v1/hal/pins/values` | `hal.read` | yes |

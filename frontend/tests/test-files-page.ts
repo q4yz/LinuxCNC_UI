@@ -38,3 +38,16 @@ test("durations and filament read like a person would write them", () => {
   assert.equal(formatFilament(12345), "12.3 m");
   assert.equal(formatFilament(250000), "250 m");
 });
+
+test("timelapse: the last prints on top (newest first, empty slots), the saved below", () => {
+  const panel = readFileSync(new URL("../src/components/files/TimelapsePanel.vue", import.meta.url), "utf-8");
+  assert.match(panel, /items\.value\.filter\(\(i\) => !i\.saved\)\.slice\(0, recentLimit\.value\)/);
+  assert.match(panel, /items\.value\.filter\(\(i\) => i\.saved\)/);
+  const recentAt = panel.indexOf('data-test="timelapse-recent"');
+  const savedAt = panel.indexOf('data-test="timelapse-saved"');
+  assert.ok(recentAt > 0 && savedAt > recentAt);
+  assert.match(panel, /<hr class="border-gray-700">/);
+  assert.match(panel, /data-test="timelapse-save"/);
+  assert.match(panel, /timelapseFacade\.save\(item\.id\)/);
+  assert.match(panel, /v-for="n in emptySlots"/);
+});

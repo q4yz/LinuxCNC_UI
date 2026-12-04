@@ -49,12 +49,16 @@ class Timelapse(BaseModel):
     fps: int = 30
     video: bool = Field(False, description="An MP4 was rendered (ffmpeg installed).")
     recording: bool = Field(False, description="The print is still running.")
+    saved: bool = Field(False, description="Kept: not one of the last prints a new print drops.")
+    mode: str = Field("layer", description="When frames were taken: slicer (its timelapse frames), "
+                                           "layer (each layer change) or interval (every 30 s).")
 
 
 class TimelapseList(BaseModel):
     enabled: bool = Field(..., description="UI setting timelapse.enabled: record every print.")
     ffmpeg: bool = Field(..., description="ffmpeg is installed: finished timelapses get an MP4.")
-    timelapses: list[Timelapse]
+    recent_limit: int = Field(3, description="How many of the last prints are kept unsaved.")
+    timelapses: list[Timelapse] = Field(..., description="Newest first, recent and saved.")
 
 
 __all__ = ["JobHistoryResponse", "JobRecord", "JobResultCounts", "JobTotals", "Timelapse", "TimelapseList"]

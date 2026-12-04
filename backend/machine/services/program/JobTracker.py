@@ -42,6 +42,8 @@ class Job:
     started_at: float  # wall clock (time.time())
     total_lines: int = 0
     max_line: int = 0  # the furthest line motion has executed
+    motion_line: int = 0  # the line motion executes now (stat.motion_line)
+    velocity: float = 0.0  # the tool's speed now (stat.current_vel, units/s)
 
     @property
     def progress(self) -> float:
@@ -128,7 +130,9 @@ class JobTracker:
             if job is None or stat is None:
                 return False, None
             try:
-                job.max_line = max(job.max_line, int(getattr(stat, "motion_line", 0) or 0))
+                job.motion_line = int(getattr(stat, "motion_line", 0) or 0)
+                job.max_line = max(job.max_line, job.motion_line)
+                job.velocity = abs(float(getattr(stat, "current_vel", 0.0) or 0.0))
             except (TypeError, ValueError):
                 pass
             if getattr(stat, "estop", 0) or getattr(stat, "task_state", 0) != getattr(linuxcnc, "STATE_ON", 4):

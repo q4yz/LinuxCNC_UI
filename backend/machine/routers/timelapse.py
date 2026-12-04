@@ -1,5 +1,6 @@
-"""``/api/v1/timelapse`` — the prints' timelapses: list, frames, video, delete
-(``TimelapseService``). Recording is the UI setting ``timelapse.enabled``."""
+"""``/api/v1/timelapse`` — the prints' timelapses: list, frames, video, save,
+delete (``TimelapseService``). Recording is the UI setting
+``timelapse.enabled`` (on by default)."""
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException
@@ -18,6 +19,7 @@ def list_timelapses() -> TimelapseList:
     return TimelapseList(
         enabled=bool(TimelapseService._setting_enabled()),
         ffmpeg=service.ffmpeg_available(),
+        recent_limit=service.RECENT,
         timelapses=[Timelapse.model_validate(meta) for meta in service.list()],
     )
 
@@ -40,6 +42,14 @@ def get_video(timelapse_id: str) -> FileResponse:
     if path is None:
         raise HTTPException(status_code=404, detail="No video for this timelapse.")
     return FileResponse(path, media_type="video/mp4", filename=f"{timelapse_id}.mp4")
+
+
+@router.post("/{timelapse_id}/save", status_code=204, operation_id="saveTimelapse",
+             summary="Keep a timelapse (a new print no longer drops it)",
+             responses={404: {"description": "No such timelapse."}})
+def save_timelapse(timelapse_id: str) -> None:
+    if not get_timelapse_service().save(timelapse_id):
+        raise HTTPException(status_code=404, detail="No such timelapse.")
 
 
 @router.delete("/{timelapse_id}", status_code=204, operation_id="deleteTimelapse", summary="Delete a timelapse",

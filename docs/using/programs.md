@@ -119,18 +119,25 @@ the smooth motion.
 
 ## Timelapse
 
-With **Record every print** on (Files → Timelapse; the machine-wide setting `timelapse.enabled`),
-every print is recorded with the default camera (Settings → Camera):
+Every print is recorded with the default camera (Settings → Camera), unless **Record every
+print** (Files → Timelapse; the machine-wide setting `timelapse.enabled`) is switched off. A
+frame is taken:
 
-- **one frame per layer**: when the machine reaches the slicer's layer change (`;LAYER_CHANGE`,
-  `; CHANGE_LAYER`, `;LAYER:<n>`, kept in the converted file); a file without them gets a frame
-  every 10 s. A last frame shows the finished part;
-- when the print ends, **ffmpeg** (`sudo apt install ffmpeg`) renders an MP4 at 30 frames/s,
-  which plays on the page and can be downloaded. Without ffmpeg the page plays the frames
-  themselves.
+- **at the slicer's own timelapse frames** when the file has them (`TIMELAPSE_TAKE_FRAME`,
+  `M240`, Bambu's `M971 S11`): the converter turns each into a 1 s dwell (`G4 P1`, marked
+  `[timelapse frame]`) and the frame is taken while the head stands there — where the slicer's
+  layer-change G-code put it;
+- else **at every layer change** (`;LAYER_CHANGE`, `; CHANGE_LAYER`, `;LAYER:<n>`): the head
+  is not moved, the frame shows the print as it is;
+- else (a file with neither) **every 30 s**;
 
-The recordings live in `backend/data/timelapse/<date>-<file>/`. A print without a camera
-records nothing.
+and one last frame of the finished part. When the print ends, **ffmpeg** (`sudo apt install
+ffmpeg`) renders an MP4 at 30 frames/s; without it the page plays the frames themselves.
+
+The tab shows the **last three prints** on top, newest first: a new print drops the oldest of
+them. **Save** (the disk icon) keeps one: it moves to the **Saved** list below and stays until
+it is deleted. The recordings live in `backend/data/timelapse/<date>-<file>/`. A print without
+a camera records nothing.
 
 ## Statistics
 

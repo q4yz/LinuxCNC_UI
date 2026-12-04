@@ -1,17 +1,26 @@
-"""Timelapse: one camera frame per layer of a print, then a video.
+"""Timelapse: camera frames of every print, then a video.
 
-On (UI setting ``timelapse.enabled``), every job the
-:class:`~services.program.JobTracker.JobTracker` runs is recorded:
+On (UI setting ``timelapse.enabled``, on unless switched off), every job
+the :class:`~services.program.JobTracker.JobTracker` runs is recorded. A
+frame is taken:
 
-* the layers are the slicer's layer-change comments, which the converter
-  keeps in the ``.ngc`` (``;LAYER_CHANGE``, ``; CHANGE_LAYER``,
-  ``;LAYER:<n>``); a frame is taken when motion reaches each one. A file
-  without them gets a frame every :attr:`TimelapseService.INTERVAL_S`;
-* a frame is one JPEG cut from the default camera's MJPEG stream (the
-  same fan-out the browser's live view uses);
-* when the job ends, ``ffmpeg`` (when installed) renders ``timelapse.mp4``
-  at :attr:`TimelapseService.FPS`. Without it the frames still play in
-  the browser.
+* **slicer** — at the slicer's own timelapse frames, when the file has
+  them (``TIMELAPSE_TAKE_FRAME``, ``M240``, Bambu's ``M971 S11``): the
+  converter turned each into a short dwell marked ``[timelapse frame]``
+  and the frame is taken while the head stands there (its layer-change
+  G-code put it where the slicer wants it);
+* **layer** — else at every layer change (``;LAYER_CHANGE``,
+  ``; CHANGE_LAYER``, ``;LAYER:<n>``, kept by the converter), without
+  moving the head;
+* **interval** — a file without either: every :attr:`INTERVAL_S`;
+
+plus one last frame of the finished part. A frame is one JPEG cut from
+the default camera's MJPEG stream (the fan-out the browser's live view
+uses); ``ffmpeg`` (when installed) renders ``timelapse.mp4`` at
+:attr:`FPS` once the print ended.
+
+The last :attr:`RECENT` prints' timelapses are kept on their own: a new
+print drops the oldest. A **saved** one is kept until it is deleted.
 
 Each print is a folder in ``data/timelapse/<id>/``: ``frame_00001.jpg``...,
 ``meta.json`` and ``timelapse.mp4``.
@@ -36,6 +45,13 @@ SETTING_ENABLED = "timelapse.enabled"
 VIDEO_NAME = "timelapse.mp4"
 META_NAME = "meta.json"
 _LAYER = re.compile(r"^\s*;\s*(?:LAYER_CHANGE|CHANGE_LAYER|LAYER:\s*-?\d+)\s*$", re.IGNORECASE)
+#: a slicer timelapse frame in a converted file: the converter's marked
+#: dwell, a macro call of that name, or (a file converted before) the
+#: commented-out command
+_SLICER_FRAME = re.compile(
+    r"\[timelapse frame\]|o<timelapse_take_frame>|^\s*;\s*(?:TIMELAPSE_TAKE_FRAME|M0*240(?![0-9.])|M0*971\s+S11)",
+    re.IGNORECASE)
+_MOTION = re.compile(r"^\s*(?:N\d+\s*)?(?:G0*[0-3](?![0-9.])|[XYZIJK]\s*[-+.\d])", re.IGNORECASE)
 _ID = re.compile(r"^[A-Za-z0-9_.-]+$")
 _SOI, _EOI = b"\xff\xd8", b"\xff\xd9"
 
@@ -55,6 +71,34 @@ def layer_lines(path: Optional[str]) -> List[int]:
     except OSError:
         return []
     return lines
+
+
+@dataclass(frozen=True)
+class FramePoint:
+    """A slicer timelapse frame: its line, and ``arm``, the last motion
+    line before it — the move that brings the head where the frame is."""
+    line: int
+    arm: int
+
+
+def slicer_frames(path: Optional[str]) -> List[FramePoint]:
+    """The file's slicer timelapse frames (1-based lines); several with no
+    move between them are one."""
+    if not path:
+        return []
+    points: List[FramePoint] = []
+    last_motion = 0
+    try:
+        with open(path, "r", encoding="utf-8", errors="ignore") as fp:
+            for number, line in enumerate(fp, start=1):
+                if _SLICER_FRAME.search(line):
+                    if not points or points[-1].arm != last_motion:
+                        points.append(FramePoint(number, last_motion))
+                elif _MOTION.match(line):
+                    last_motion = number
+    except OSError:
+        return []
+    return points
 
 
 def cut_jpeg(buffer: bytes) -> Optional[bytes]:
@@ -105,10 +149,17 @@ class _Recording:
     job: Job
     folder: Path
     layers: List[int]
+    points: List[FramePoint] = field(default_factory=list)
     next_layer: int = 0
+    next_point: int = 0
+    rest_since: Optional[float] = None  # the head at rest at the next point's arm
     frames: int = 0
     last_frame_at: float = 0.0
     meta: Dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def mode(self) -> str:
+        return "slicer" if self.points else "layer" if self.layers else "interval"
 
 
 def _safe_stem(file: str) -> str:
@@ -117,10 +168,16 @@ def _safe_stem(file: str) -> str:
 
 
 class TimelapseService:
-    POLL_S = 0.5
+    POLL_S = 0.2
     #: A file without layer comments: a frame this often (s).
-    INTERVAL_S = 10.0
+    INTERVAL_S = 30.0
     FPS = 30
+    #: The last prints kept without being saved.
+    RECENT = 3
+    #: Slicer frames: the head counts as standing (units/s) ...
+    REST_VELOCITY = 0.5
+    #: ... once it stood this long (s); the dwell is 1 s.
+    REST_S = 0.15
 
     def __init__(self, root: Path, grabber: FrameGrabber = grab_frame,
                  enabled: Optional[Callable[[], bool]] = None,
@@ -137,7 +194,7 @@ class TimelapseService:
     def _setting_enabled() -> bool:
         from core.ui_settings_reader import read_ui_setting
 
-        return bool(read_ui_setting(SETTING_ENABLED, False))
+        return bool(read_ui_setting(SETTING_ENABLED, True))
 
     # -- the loop ---------------------------------------------------------
 
@@ -183,25 +240,64 @@ class TimelapseService:
     # -- one recording ----------------------------------------------------
 
     def _begin(self, job: Job) -> _Recording:
+        self._drop_old_recent()
         stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(job.started_at))
         folder = self.root / f"{stamp}-{_safe_stem(job.file)}"
         folder.mkdir(parents=True, exist_ok=True)
-        rec = _Recording(job=job, folder=folder, layers=layer_lines(job.path))
+        rec = _Recording(job=job, folder=folder, layers=layer_lines(job.path), points=slicer_frames(job.path))
         rec.meta = {"id": folder.name, "file": job.file, "started_at": job.started_at, "ended_at": None,
-                    "frames": 0, "layers": len(rec.layers), "fps": self.FPS, "video": False, "recording": True}
+                    "frames": 0, "layers": len(rec.layers), "fps": self.FPS, "video": False, "recording": True,
+                    "saved": False, "mode": rec.mode}
         self._write_meta(rec)
-        logger.info("timelapse: recording %s (%d layers)", job.file, len(rec.layers))
+        logger.info("timelapse: recording %s (%s: %d layers, %d slicer frames)",
+                    job.file, rec.mode, len(rec.layers), len(rec.points))
         return rec
+
+    def _drop_old_recent(self) -> None:
+        """Room for the new print: the unsaved timelapses beyond the newest
+        RECENT - 1 go."""
+        recent = [m for m in self.list() if not m.get("saved") and not m.get("recording")]
+        for meta in recent[self.RECENT - 1:]:
+            folder = self.folder(str(meta["id"]))
+            if folder is not None:
+                shutil.rmtree(folder, ignore_errors=True)
+                logger.info("timelapse: dropped %s (more than %d recent)", meta["id"], self.RECENT)
+
+    def _due(self, rec: _Recording, now: float) -> bool:
+        """A frame now? Advances past the layer / slicer frame it takes."""
+        job = rec.job
+        if rec.points:
+            if rec.next_point >= len(rec.points):
+                return False
+            point = rec.points[rec.next_point]
+            if job.max_line > point.line:
+                due = True  # already past it (a short dwell between two polls)
+            elif job.motion_line >= point.arm and job.velocity <= self.REST_VELOCITY:
+                if rec.rest_since is None:
+                    rec.rest_since = now
+                due = now - rec.rest_since >= self.REST_S
+            else:
+                rec.rest_since = None
+                due = False
+            if due:
+                # this one, and any the head ran past meanwhile: one frame
+                rec.rest_since = None
+                rec.next_point += 1
+                while rec.next_point < len(rec.points) and job.max_line > rec.points[rec.next_point].line:
+                    rec.next_point += 1
+            return due
+        if rec.layers:
+            line = job.max_line
+            if rec.next_layer >= len(rec.layers) or line < rec.layers[rec.next_layer]:
+                return False
+            while rec.next_layer < len(rec.layers) and line >= rec.layers[rec.next_layer]:
+                rec.next_layer += 1
+            return True
+        return not rec.frames or now - rec.last_frame_at >= self.INTERVAL_S
 
     async def _maybe_capture(self, rec: _Recording) -> None:
         now = self._clock()
-        if rec.layers:
-            line = rec.job.max_line
-            if rec.next_layer >= len(rec.layers) or line < rec.layers[rec.next_layer]:
-                return
-            while rec.next_layer < len(rec.layers) and line >= rec.layers[rec.next_layer]:
-                rec.next_layer += 1
-        elif rec.frames and now - rec.last_frame_at < self.INTERVAL_S:
+        if not self._due(rec, now):
             return
         rec.last_frame_at = now
         frame = await self._grab()
@@ -292,6 +388,17 @@ class TimelapseService:
         path = folder / VIDEO_NAME if folder is not None else None
         return path if path is not None and path.is_file() else None
 
+    def save(self, timelapse_id: str) -> bool:
+        """Keep it: a saved timelapse is no longer one of the RECENT that a
+        new print drops."""
+        folder = self.folder(timelapse_id)
+        if folder is None or self._read_meta(folder) is None:
+            return False
+        self._update_meta(folder, saved=True, saved_at=self._clock())
+        if self._rec is not None and self._rec.folder == folder:
+            self._rec.meta.update(saved=True, saved_at=self._clock())
+        return True
+
     def delete(self, timelapse_id: str) -> bool:
         folder = self.folder(timelapse_id)
         if folder is None:
@@ -318,4 +425,4 @@ def get_timelapse_service() -> TimelapseService:
     return _service
 
 
-__all__ = ["TimelapseService", "cut_jpeg", "get_timelapse_service", "layer_lines"]
+__all__ = ["FramePoint", "TimelapseService", "cut_jpeg", "get_timelapse_service", "layer_lines", "slicer_frames"]
