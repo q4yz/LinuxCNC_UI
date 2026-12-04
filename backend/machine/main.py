@@ -71,6 +71,7 @@ from routers import (
     calibration as calibration_router,
     jobs as jobs_router,
     timelapse as timelapse_router,
+    mcode as mcode_router,
     mcu as mcu_router,
     program as program_router,
     state as state_router,
@@ -336,6 +337,8 @@ for _router in _MODULE_ROUTERS:
 # Macros execution (the CRUD half lives in the system service).
 app.include_router(macro_start_router.router)
 
+# User M-codes (M104-M190, M180-M186).
+app.include_router(mcode_router.router)
 # MCU actions (reset). The MCU list rides on the base-thread snapshot.
 app.include_router(mcu_router.router)
 app.include_router(bed_mesh_router.router)
