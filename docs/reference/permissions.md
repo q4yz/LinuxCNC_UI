@@ -86,7 +86,6 @@ For now every web user is **admin** (there are no logins yet).
 | POST | `/api/v1/modules/machine_state/state` | `machine.power` | confirm |
 | POST | `/api/v1/modules/program/run_powered` | `machine.power` | confirm |
 | GET | `/` | `machine.read` | yes |
-| GET | `/api/v1/ace` | `machine.read` | yes |
 | GET | `/api/v1/base-thread/snapshot` | `machine.read` | yes |
 | GET | `/api/v1/bedmesh/calibrate` | `machine.read` | yes |
 | GET | `/api/v1/bedmesh/enable` | `machine.read` | yes |
@@ -97,7 +96,6 @@ For now every web user is **admin** (there are no logins yet).
 | GET | `/api/v1/modules/io` | `machine.read` | yes |
 | GET | `/api/v1/modules/machine_state/state` | `machine.read` | yes |
 | GET | `/api/v1/modules/tools/spindle/{tool_id}` | `machine.read` | yes |
-| GET | `/api/v1/print-tuning` | `machine.read` | yes |
 | GET | `/api/v1/ztilt/status` | `machine.read` | yes |
 | GET | `/ws/_schema/telemetry` | `machine.read` | yes |
 | WS | `/ws/telemetry` | `machine.read` | yes |

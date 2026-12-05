@@ -195,6 +195,7 @@ def test_snapshot_default_mode_returns_all_fields(
         "speed_override",
         "io",
         "leds",
+        "print_tuning",  # "ace" only with an ACE Pro
     }
 
 
@@ -223,6 +224,7 @@ def test_snapshot_mode_all_equivalent_to_default(
         "speed_override",
         "io",
         "leds",
+        "print_tuning",  # "ace" only with an ACE Pro
     }
 
 
@@ -268,3 +270,32 @@ def test_snapshot_carries_io_and_leds_so_the_dashboard_needs_no_own_polls(
     assert isinstance(body["leds"], list)
     static = client.get("/api/v1/base-thread/snapshot?mode=static").json()
     assert "io" not in static and "leds" not in static
+
+
+def test_snapshot_carries_print_tuning_and_the_ace(
+    tmp_data_root, clean_env, monkeypatch, tmp_path
+):
+    """No ``GET /api/v1/print-tuning`` / ``GET /api/v1/ace`` any more: the
+    snapshot's base tier carries both (the ACE only when configured)."""
+    _point_hardware_config_at(monkeypatch, tmp_path)
+    _reset_mock_program_state()
+    _reset_line_count_cache()
+    import services.filament.AceService as ace_module
+    from models.AceModels import AceStateResponse
+
+    class Ace:
+        configured = True
+
+        def state(self):
+            return AceStateResponse(configured=self.configured, connected=True)
+
+    ace = Ace()
+    monkeypatch.setattr(ace_module, "get_ace_service", lambda: ace)
+    client = TestClient(_bare_base_thread_app(tmp_data_root))
+    body = client.get("/api/v1/base-thread/snapshot?mode=base").json()
+    assert {"z_offset", "flow", "objects"} <= set(body["print_tuning"])
+    assert body["ace"]["configured"] and body["ace"]["connected"]
+    static = client.get("/api/v1/base-thread/snapshot?mode=static").json()
+    assert "print_tuning" not in static and "ace" not in static
+    ace.configured = False
+    assert "ace" not in client.get("/api/v1/base-thread/snapshot?mode=base").json()

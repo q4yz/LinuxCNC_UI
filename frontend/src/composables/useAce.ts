@@ -1,60 +1,36 @@
-// The ACE Pro's state for every card that shows it: polled every second
-// while at least one is mounted (a tool change moves through its steps
-// quickly), one shared state. Actions report failures to the console.
-import { onBeforeUnmount, onMounted, ref } from "vue";
+// The ACE Pro's state for every card that shows it: part of the 1 Hz
+// base-thread snapshot (``ace``, no endpoint of its own to poll), one shared
+// state. An action's answer is shown at once, without waiting for the
+// next snapshot. Actions report failures to the console.
+import { computed, ref } from "vue";
 
 import { describeErrorOr } from "../core/error-format";
 import { aceFacade, type AceState } from "../facades/aceFacade";
+import { useBaseThreadStore } from "../stores/baseThread";
 import { useConsoleStore } from "../stores/console";
 
-const POLL_MS = 1000;
-
-const state = ref<AceState | null>(null);
 const busy = ref(false);
-let users = 0;
-let timer: ReturnType<typeof setInterval> | null = null;
-
-async function refresh(): Promise<void> {
-  try {
-    state.value = await aceFacade.get();
-  } catch {
-    // backend unreachable: keep the last state, the next poll tries again
-  }
-}
-
-async function run(what: string, action: () => Promise<AceState>): Promise<boolean> {
-  busy.value = true;
-  try {
-    state.value = await action();
-    return true;
-  } catch (error) {
-    useConsoleStore().error(`ACE ${what}: ${describeErrorOr(error)}`, { popup: true });
-    return false;
-  } finally {
-    busy.value = false;
-  }
-}
 
 export function useAce() {
-  onMounted(() => {
-    users += 1;
-    if (users === 1) {
-      void refresh();
-      timer = setInterval(() => void refresh(), POLL_MS);
+  const store = useBaseThreadStore();
+  const state = computed<AceState | null>(() => store.ace);
+
+  async function run(what: string, action: () => Promise<AceState>): Promise<boolean> {
+    busy.value = true;
+    try {
+      store.applyAce(await action());
+      return true;
+    } catch (error) {
+      useConsoleStore().error(`ACE ${what}: ${describeErrorOr(error)}`, { popup: true });
+      return false;
+    } finally {
+      busy.value = false;
     }
-  });
-  onBeforeUnmount(() => {
-    users -= 1;
-    if (users === 0 && timer !== null) {
-      clearInterval(timer);
-      timer = null;
-    }
-  });
+  }
 
   return {
     state,
     busy,
-    refresh,
     load: (slot: number) => run(`load T${slot}`, () => aceFacade.change(slot)),
     unload: () => run("unload", () => aceFacade.change(-1)),
     feed: (index: number, length: number, speed: number) =>

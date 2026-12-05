@@ -23,7 +23,7 @@ import { useMachineOnline } from "../composables/useMachineOnline";
 
 // Entity imports for state typing and re-exporting
 import { ReadingSet } from "../entities/temperature/ReadingSet";
-import type { IoState, Led } from "../../generated/api";
+import type { AceStateResponse, IoState, Led, PrintTuningState } from "../../generated/api";
 import { EMPTY_IO } from "../entities/baseThread/Snapshot";
 import { ToolList } from "../entities/tools/ToolList";
 import { ProgramProgress } from "../entities/progress/ProgramProgress";
@@ -57,6 +57,9 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
   // I/O and LED cards: part of the 1 Hz snapshot (no polls of their own).
   const io = shallowRef<IoState>(EMPTY_IO);
   const leds = shallowRef<Led[]>([]);
+  // Print tuning and the ACE Pro: part of the 1 Hz snapshot as well.
+  const printTuning = shallowRef<PrintTuningState | null>(null);
+  const ace = shallowRef<AceStateResponse | null>(null);
 
   // Legacy wire shape (kept for migration window)
   const sensors = ref<Record<string, any>>({});
@@ -131,6 +134,14 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
     leds.value = list;
   }
 
+  function applyPrintTuning(state: PrintTuningState): void {
+    printTuning.value = state;
+  }
+
+  function applyAce(state: AceStateResponse): void {
+    ace.value = state.configured ? state : null;
+  }
+
   async function refresh(): Promise<void> {
     try {
       // The baseThreadFacade handles all data extraction and mappers now
@@ -146,6 +157,8 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
       speedOverride.value = snapshot.speedOverride;
       io.value = snapshot.io;
       leds.value = snapshot.leds;
+      printTuning.value = snapshot.printTuning;
+      ace.value = snapshot.ace;
 
       timestamp.value = snapshot.timestamp;
       connectionStatus.value = "connected";
@@ -228,6 +241,11 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
       clearInterval(pollHandle);
       pollHandle = null;
     }
+    // the backend is down: it may come back with another config, so the
+    // static tier is fetched again (and the poll asks for everything until then)
+    staticAxesLoaded = false;
+    staticAxesLoadPromise = null;
+    baseThreadFacade.resetStatic();
     connectionStatus.value = "disconnected";
   }
 
@@ -244,6 +262,8 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
     speedOverride,
     io,
     leds,
+    printTuning,
+    ace,
     sensors,
     tools,
     timestamp,
@@ -256,6 +276,8 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
     refresh,
     applyIo,
     applyLeds,
+    applyPrintTuning,
+    applyAce,
     start,
     stop,
   };

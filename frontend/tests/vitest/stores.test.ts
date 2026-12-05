@@ -34,6 +34,7 @@ const storeMocks = vi.hoisted(() => ({
   baseThreadFacade: {
     fetchSnapshot: vi.fn(),
     fetchStatic: vi.fn(),
+    resetStatic: vi.fn(),
   },
   checkMachineOnline: vi.fn(),
   macrosFacade: {

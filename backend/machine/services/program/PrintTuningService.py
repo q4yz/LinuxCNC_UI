@@ -259,6 +259,20 @@ class PrintTuningService(HalPinService):
 _SERVICE: Optional[PrintTuningService] = None
 
 
+def loaded_program_line() -> Tuple[str, int]:
+    """The loaded program's path and the line it is at (``"", 0`` when
+    LinuxCNC is not running)."""
+    from hardware import get_stat_channel
+    from services.program.loaded_program import loaded_file
+
+    stat = get_stat_channel()
+    if stat is None:
+        return "", 0
+    stat.poll()
+    line = int(getattr(stat, "motion_line", 0) or getattr(stat, "current_line", 0) or 0)
+    return loaded_file(stat), line
+
+
 def get_print_tuning_service() -> PrintTuningService:
     global _SERVICE
     if _SERVICE is None:
@@ -266,4 +280,4 @@ def get_print_tuning_service() -> PrintTuningService:
     return _SERVICE
 
 
-__all__ = ["PrintTuningService", "Progress", "get_print_tuning_service", "m73_index", "progress_at"]
+__all__ = ["PrintTuningService", "Progress", "get_print_tuning_service", "loaded_program_line", "m73_index", "progress_at"]

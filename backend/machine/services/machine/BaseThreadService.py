@@ -8,7 +8,9 @@ from mappers.axis.AxisMapper import AxisMapper
 from mappers.axis.SpeedOverrideMapper import SpeedOverrideMapper
 from models.AxisModels import AxisStateResponse
 from mappers.mcu.McuMapper import McuMapper
+from models.AceModels import AceStateResponse
 from models.IoModels import IoState
+from models.PrintTuningModels import PrintTuningState
 from models.LedModels import Led
 from models.McuModels import McuStateResponse
 from services.machine.McuService import get_mcu_service
@@ -67,6 +69,9 @@ class BaseThreadSnapshotService:
         # dashboard needs no polls of its own (base / all tiers).
         io = self._io_state() if include_progress else None
         leds = self._led_state() if include_progress else None
+        # print tuning and the ACE Pro: live, no endpoints of their own to poll
+        print_tuning = self._print_tuning_state() if include_progress else None
+        ace = self._ace_state() if include_progress else None
 
         elapsed_ms = (time.monotonic() - started) * 1000.0
         logger.info(
@@ -85,6 +90,8 @@ class BaseThreadSnapshotService:
             speed_override=speed_override,
             io=io,
             leds=leds,
+            print_tuning=print_tuning,
+            ace=ace,
         )
 
         # --- WRAPPERS ---
@@ -181,6 +188,29 @@ class BaseThreadSnapshotService:
         except Exception as exc:  # noqa: BLE001
             logger.warning("base_thread.snapshot: led state failed: %s", exc)
             return None
+
+    @staticmethod
+    def _print_tuning_state() -> Optional[PrintTuningState]:
+        from mappers.print_tuning.PrintTuningMapper import PrintTuningMapper
+        from services.program.PrintTuningService import get_print_tuning_service, loaded_program_line
+
+        try:
+            path, line = loaded_program_line()
+            return PrintTuningMapper.to_response(get_print_tuning_service().state(path, line))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("base_thread.snapshot: print tuning state failed: %s", exc)
+            return None
+
+    @staticmethod
+    def _ace_state() -> Optional[AceStateResponse]:
+        from services.filament.AceService import get_ace_service
+
+        try:
+            state = get_ace_service().state()
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("base_thread.snapshot: ACE state failed: %s", exc)
+            return None
+        return state if state.configured else None
 
     def _mcu_state(self, mode: ResponseTier) -> Dict[str, McuStateResponse]:
         out = {}

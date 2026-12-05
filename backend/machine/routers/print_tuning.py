@@ -1,37 +1,21 @@
-"""``/api/v1/print-tuning`` — the live Z offset, flow, excluded objects and
-the slicer's progress of the loaded print (``PrintTuningService``)."""
+"""``/api/v1/print-tuning`` — set the live Z offset, flow, pressure advance
+and excluded objects of the loaded print (``PrintTuningService``). The
+state itself is part of the base-thread snapshot (``print_tuning``); each
+action answers with it too."""
 from __future__ import annotations
 
 from fastapi import APIRouter
 
-from hardware import get_stat_channel
 from mappers.print_tuning.PrintTuningMapper import PrintTuningMapper
 from models.PrintTuningModels import ObjectExclusion, PrintTuningState, PrintTuningUpdate
-from services.program.PrintTuningService import get_print_tuning_service
+from services.program.PrintTuningService import get_print_tuning_service, loaded_program_line
 
 router = APIRouter(prefix="/api/v1/print-tuning", tags=["print-tuning"])
 
 
-def _loaded() -> tuple[str, int]:
-    stat = get_stat_channel()
-    if stat is None:
-        return "", 0
-    stat.poll()
-    line = int(getattr(stat, "motion_line", 0) or getattr(stat, "current_line", 0) or 0)
-    from services.program.loaded_program import loaded_file
-
-    return loaded_file(stat), line
-
-
 def _state() -> PrintTuningState:
-    path, line = _loaded()
+    path, line = loaded_program_line()
     return PrintTuningMapper.to_response(get_print_tuning_service().state(path, line))
-
-
-@router.get("", response_model=PrintTuningState, operation_id="getPrintTuning",
-            summary="Live Z offset, flow, objects and the slicer's progress")
-def get_tuning() -> PrintTuningState:
-    return _state()
 
 
 @router.put("", response_model=PrintTuningState, operation_id="setPrintTuning",
@@ -54,6 +38,6 @@ def set_tuning(payload: PrintTuningUpdate) -> PrintTuningState:
             summary="Exclude an object of the loaded print (or include it again)",
             responses={400: {"description": "No such object."}})
 def set_object(index: int, payload: ObjectExclusion) -> PrintTuningState:
-    path, _ = _loaded()
+    path, _ = loaded_program_line()
     get_print_tuning_service().set_excluded(index, payload.excluded, path)
     return _state()

@@ -116,7 +116,6 @@ MACHINE_ROUTES: Mapping[tuple[str, str], Permission] = {
     ("GET", "/api/v1/bedmesh/enable"): P.MACHINE_READ,
     ("GET", "/api/v1/bedmesh/calibrate"): P.MACHINE_READ,
     ("GET", "/api/v1/ztilt/status"): P.MACHINE_READ,
-    ("GET", "/api/v1/print-tuning"): P.MACHINE_READ,
     ("GET", "/api/v1/calibration"): P.MACHINE_READ,
     ("GET", "/api/v1/modules/camera/devices"): P.CAMERA_VIEW,
     ("GET", "/api/v1/modules/camera/usb"): P.CAMERA_VIEW,
@@ -161,7 +160,6 @@ MACHINE_ROUTES: Mapping[tuple[str, str], Permission] = {
     ("PUT", "/api/v1/calibration/{calibration_id}/reminder"): P.CALIBRATION_MANAGE,
     ("DELETE", "/api/v1/calibration/{calibration_id}/values"): P.CALIBRATION_MANAGE,
     # The ACE Pro: a tool change moves the machine; feeding / drying is the unit
-    ("GET", "/api/v1/ace"): P.MACHINE_READ,
     ("POST", "/api/v1/ace/change"): P.MACHINE_MOTION,
     ("POST", "/api/v1/ace/slots/{index}/feed"): P.HEATERS,
     ("POST", "/api/v1/ace/slots/{index}/unwind"): P.HEATERS,
