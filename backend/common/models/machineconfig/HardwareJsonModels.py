@@ -293,19 +293,35 @@ class Fan(BaseModel):
     only: ``heater`` resolves into ``tools[].id`` (the heater this
     fan follows), ``heater_temp`` is the reading (°C) that turns it
     on, ``fan_speed`` the 0.0-1.0 speed it runs at once triggered.
+    ``kind: "controller"`` ([controller_fan]) runs while the motors are
+    enabled, ``kind: "temperature"`` ([temperature_fan]) follows its own
+    sensor — both HAL-managed like ``heater``, never commandable.
     """
 
     model_config = ConfigDict(extra="forbid")
 
     id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     pin: str
-    kind: Literal["part", "heater"] = "part"
+    kind: Literal["part", "heater", "controller", "temperature"] = "part"
     max_power: float | None = None
     shutdown_speed: float | None = None
     # ---- kind: "heater" only ---------------------------------------- #
     heater: str | None = None
     heater_temp: float | None = None
+    # ---- kind: "heater" / "controller": the speed when on --------- #
     fan_speed: float | None = None
+    # ---- kind: "controller" ([controller_fan]): idle_speed for
+    # idle_timeout s after the motors were disabled ------------------ #
+    idle_speed: float | None = None
+    idle_timeout: float | None = None
+    # ---- kind: "temperature" ([temperature_fan], control: watermark):
+    # max_speed above target_temp + max_delta, min_speed below
+    # target_temp - max_delta; sensor: temperature_sensors[].id ------- #
+    sensor: str | None = None
+    target_temp: float | None = None
+    max_delta: float | None = None
+    min_speed: float | None = None
+    max_speed: float | None = None
 
 
 class Estop(BaseModel):

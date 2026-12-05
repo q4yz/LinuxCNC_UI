@@ -17,6 +17,7 @@ from models.machineconfig import (
 
 from .errors import (
     DuplicateMcuSectionError,
+    DuplicateTemperatureSensorError,
     InvalidValueError,
     UnknownStepperError,
     UnsupportedSectionError,
@@ -182,6 +183,19 @@ class MachineConfigParser(
             elif section_schema.kind is SectionKind.HEATER_FAN:
                 heater_fan = self._parse_heater_fan(section_name, section)
                 graph.heater_fans[heater_fan.name] = heater_fan
+            elif section_schema.kind is SectionKind.CONTROLLER_FAN:
+                controller_fan = self._parse_controller_fan(section_name, section)
+                graph.controller_fans[controller_fan.name] = controller_fan
+            elif section_schema.kind is SectionKind.TEMPERATURE_FAN:
+                temperature_fan, fan_sensor = self._parse_temperature_fan(
+                    section_name, section_schema.object_name, section
+                )
+                if fan_sensor.name in graph.temperature_sensors:
+                    raise DuplicateTemperatureSensorError(
+                        f"temperature_sensor {fan_sensor.name}", section_name, fan_sensor.name
+                    )
+                graph.temperature_fans[temperature_fan.name] = temperature_fan
+                graph.temperature_sensors[fan_sensor.name] = fan_sensor
             elif section_schema.kind is SectionKind.DUPLICATE_PIN_OVERRIDE:
                 graph.duplicate_pin_overrides = self._parse_duplicate_pin_override(
                     section_name, section
@@ -227,6 +241,8 @@ class MachineConfigParser(
                 graph.input_pins[input_pin.name] = input_pin
             elif section_schema.kind is SectionKind.TEMPERATURE_SENSOR:
                 sensor = self._parse_temperature_sensor(section_name, section_schema.object_name, section)
+                if sensor.name in graph.temperature_sensors:  # a [temperature_fan]'s own
+                    raise DuplicateTemperatureSensorError(f"temperature_fan {sensor.name}", section_name, sensor.name)
                 graph.temperature_sensors[sensor.name] = sensor
             elif section_schema.kind is SectionKind.TOOL_LENGTH_SENSOR:
                 graph.tool_length_sensor = ToolLengthSensor(

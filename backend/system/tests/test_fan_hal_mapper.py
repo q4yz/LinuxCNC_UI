@@ -123,3 +123,26 @@ def test_heater_fan_whose_heater_has_no_sensor_is_an_honest_gap():
     )
     assert fragment.requests == []
     assert fragment.nets == []
+
+
+def test_controller_fan_runs_with_the_motors_then_idles():
+    fragment = _fan_fragment({"id": "cf", "pin": "PE6", "kind": "controller", "fan_speed": 1.0,
+                              "idle_speed": 0.5, "idle_timeout": 30}, {}, {})
+    assert "loadrt timedelay names=idle-cf" in fragment.loadrt
+    assert "setp idle-cf.off-delay 30" in fragment.setp
+    assert "setp sum-cf.gain0 50" in fragment.setp and "setp sum-cf.gain1 50" in fragment.setp
+    assert "net cf-motors motion.motion-enabled => idle-cf.in conv-cf.in" in fragment.nets
+    assert "net cf-SP <= sum-cf.out" in fragment.nets
+    [request] = fragment.requests
+    assert request.signal == "cf-SP" and request.pin.pin_id == "PE6"
+
+
+def test_temperature_fan_is_a_watermark_on_its_own_sensor():
+    fan = {"id": "tf", "pin": "PE0", "kind": "temperature", "sensor": "host", "target_temp": 50,
+           "max_delta": 3, "min_speed": 0.2, "max_speed": 1.0}
+    fragment = _fan_fragment(fan, {}, {"host": {"id": "host", "pin": "rpi-monitor.cpu-temp",
+                                                "type": "temperature_host"}})
+    assert "setp comp-tf.in0 50" in fragment.setp and "setp comp-tf.hyst 6" in fragment.setp
+    assert "setp scale-tf.gain 80" in fragment.setp and "setp scale-tf.offset 20" in fragment.setp
+    assert "net host-PV => comp-tf.in1" in fragment.nets and "net tf-SP <= scale-tf.out" in fragment.nets
+    assert _fan_fragment(fan, {}, {}).nets == []  # no such sensor: nothing wired

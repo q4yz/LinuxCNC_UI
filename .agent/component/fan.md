@@ -64,6 +64,8 @@ fan.
 |---|---|---|---|
 | `[fan]` / `[fan_generic ...]` | `part` | G-code / the UI slider | Cools the printed part. Freely commandable. |
 | `[heater_fan <name>]` | `heater` | the referenced heater's reading | Hot-end/heatbreak cooling. Runs whenever the block is hot — including after an estop (it reads the *reading*, not the setpoint, which drops to 0 immediately). Never operator-commandable. |
+| `[controller_fan <name>]` | `controller` | `motion.motion-enabled` | Stepper-driver cooling: `fan_speed` while the motors are enabled, `idle_speed` (default `fan_speed`) for `idle_timeout` s (default 30) after, then off. `stepper` / `heater` accepted, not used (LinuxCNC enables every joint at once). Never operator-commandable. |
+| `[temperature_fan <name>]` | `temperature` | its own sensor (`temperature_sensors[]` id `<name>`, made from the section's `sensor_type` / `sensor_pin` / `thermal_zone`) | Watermark: `max_speed` above `target_temp + max_delta`, `min_speed` below `target_temp - max_delta`; `control: pid` runs as a watermark. Never operator-commandable. |
 
 A heater's own `heater_pin` also gets an *auto-derived* `kind: "part"`
 placeholder fan sharing that exact pin — real hardware fact (one
@@ -149,9 +151,29 @@ net <id>-on-frac => scale-<id>.in
 net <id>-SP      <= scale-<id>.out
 
 # ------------------------------------------------------------------
+# kind: controller — the motors on, then idle for idle_timeout s
+# ------------------------------------------------------------------
+loadrt timedelay names=idle-<id>
+setp idle-<id>.off-delay <idle_timeout>
+net <id>-motors motion.motion-enabled => idle-<id>.in conv-<id>.in
+net <id>-idle <= idle-<id>.out => conv-<id>-idle.in
+# sum2: on * (fan_speed - idle_speed) + idle * idle_speed (percent)
+net <id>-SP <= sum-<id>.out
+
+# ------------------------------------------------------------------
+# kind: temperature — a watermark on the fan's own sensor
+# ------------------------------------------------------------------
+loadrt comp names=comp-<id>
+setp comp-<id>.in0  <target_temp>
+setp comp-<id>.hyst <2 * max_delta>   # on > target + delta, off < target - delta
+net <sensor>-PV => comp-<id>.in1
+# conv_bit_float, scale: gain (max_speed - min_speed) * 100, offset min_speed * 100
+net <id>-SP <= scale-<id>.out
+
+# ------------------------------------------------------------------
 # HARDWARE-AGNOSTIC SIGNAL EXPORT
 # ------------------------------------------------------------------
-# Both kinds emit the same PinRequest shape (ANALOG_OUT, signal
+# Every kind emits the same PinRequest shape (ANALOG_OUT, signal
 # "<id>-SP") — the MCU router doesn't know or care which kind wrote
 # the signal, only that it needs a physical pin.
 ```

@@ -12,6 +12,8 @@ from models.machineconfig import (
     Fan,
     Heater,
     HeaterFan,
+    ControllerFan,
+    TemperatureFan,
     InputPin,
     Neopixel,
     OutputPin,
@@ -363,6 +365,80 @@ class IoSectionsMixin:
             heater_temp=self._optional_float(section_name, section, "heater_temp"),
             fan_speed=self._optional_float(section_name, section, "fan_speed"),
         )
+
+    def _speed(self, section_name: str, section: configparser.SectionProxy, key: str,
+               default: float | None) -> float | None:
+        value = self._optional_float(section_name, section, key)
+        if value is None:
+            return default
+        if not 0.0 <= value <= 1.0:
+            raise InvalidValueError(section_name, key, f"{value:g}", "0.0 ... 1.0")
+        return value
+
+    def _parse_controller_fan(
+        self,
+        section_name: str,
+        section: configparser.SectionProxy,
+    ) -> ControllerFan:
+        """``[controller_fan <name>]``: ``fan_speed`` while the motors are
+        enabled, ``idle_speed`` (default ``fan_speed``) ``idle_timeout`` s
+        (default 30) after, then off."""
+        self._log_ignored_fan_keys(section_name, section)
+        for key in ("stepper", "heater"):
+            if key in section:
+                logger.info("[%s] %s: LinuxCNC enables every motor at once — the fan runs while the "
+                            "machine is on", section_name, key)
+        fan_speed = self._speed(section_name, section, "fan_speed", 1.0)
+        assert fan_speed is not None
+        idle_timeout = self._optional_float(section_name, section, "idle_timeout")
+        if idle_timeout is not None and idle_timeout < 0:
+            raise InvalidValueError(section_name, "idle_timeout", f"{idle_timeout:g}", "seconds, 0 or above")
+        return ControllerFan(
+            name=derive_fan_name(section_name),
+            pin=self._required_string(section_name, section, "pin"),
+            max_power=self._optional_float(section_name, section, "max_power"),
+            shutdown_speed=self._optional_float(section_name, section, "shutdown_speed"),
+            fan_speed=fan_speed,
+            idle_speed=self._speed(section_name, section, "idle_speed", None),
+            idle_timeout=30.0 if idle_timeout is None else idle_timeout,
+        )
+
+    def _parse_temperature_fan(
+        self,
+        section_name: str,
+        name: str,
+        section: configparser.SectionProxy,
+    ) -> tuple[TemperatureFan, TemperatureSensorConfig]:
+        """``[temperature_fan <name>]``: the fan and the sensor it reads
+        (a ``[temperature_sensor <name>]`` of its own: in the plot too)."""
+        self._log_ignored_fan_keys(section_name, section)
+        control = (self._optional_string(section, "control") or "watermark").strip().lower()
+        if control not in ("watermark", "pid"):
+            raise InvalidValueError(section_name, "control", control, "watermark or pid")
+        if control == "pid":
+            logger.warning("[%s] control: pid — runs as a watermark (on / off around target_temp)", section_name)
+        sensor = self._parse_temperature_sensor(section_name, name, section)
+        target = self._optional_float(section_name, section, "target_temp")
+        max_delta = self._optional_float(section_name, section, "max_delta")
+        if max_delta is not None and max_delta < 0:
+            raise InvalidValueError(section_name, "max_delta", f"{max_delta:g}", "°C, 0 or above")
+        min_speed = self._speed(section_name, section, "min_speed", 0.3)
+        max_speed = self._speed(section_name, section, "max_speed", 1.0)
+        assert min_speed is not None and max_speed is not None
+        if min_speed > max_speed:
+            raise InvalidValueError(section_name, "min_speed", f"{min_speed:g}", f"at most max_speed ({max_speed:g})")
+        fan = TemperatureFan(
+            name=derive_fan_name(section_name),
+            pin=self._required_string(section_name, section, "pin"),
+            max_power=self._optional_float(section_name, section, "max_power"),
+            shutdown_speed=self._optional_float(section_name, section, "shutdown_speed"),
+            sensor=sensor.name,
+            target_temp=40.0 if target is None else target,
+            max_delta=2.0 if max_delta is None else max_delta,
+            min_speed=min_speed,
+            max_speed=max_speed,
+        )
+        return fan, sensor
 
     @staticmethod
     def _log_ignored_fan_keys(

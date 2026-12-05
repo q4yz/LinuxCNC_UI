@@ -58,6 +58,8 @@ class SectionKind(str, Enum):
     TMC2209 = "tmc2209"
     FAN = "fan"
     HEATER_FAN = "heater_fan"
+    CONTROLLER_FAN = "controller_fan"
+    TEMPERATURE_FAN = "temperature_fan"
     DUPLICATE_PIN_OVERRIDE = "duplicate_pin_override"
     ESTOP = "estop"
     PROBE = "probe"
@@ -362,6 +364,31 @@ HEATER_FAN_KEYS = (
     frozenset({"pin", "max_power", "shutdown_speed", "heater", "heater_temp", "fan_speed"})
     | FAN_IGNORED_KEYS
 )
+# ``[controller_fan <name>]``: runs while the motors are enabled, then
+# ``idle_speed`` for ``idle_timeout`` s. LinuxCNC enables every joint at
+# once (machine on), so ``stepper`` (which ones) and ``heater`` (Klipper:
+# also while that heater is on) are accepted but not used.
+CONTROLLER_FAN_IGNORED_KEYS = frozenset({"stepper", "heater"})
+CONTROLLER_FAN_KEYS = (
+    frozenset({"pin", "max_power", "shutdown_speed", "fan_speed", "idle_speed", "idle_timeout"})
+    | FAN_IGNORED_KEYS
+    | CONTROLLER_FAN_IGNORED_KEYS
+)
+# ``[temperature_fan <name>]``: a fan switched by its own sensor
+# (``control: watermark``). The sensor keys are a [temperature_sensor]'s;
+# ``min_temp`` / ``max_temp`` (the sensor's range), ``gcode_id`` and the
+# PID keys (``control: pid`` runs as a watermark) are accepted, not used.
+TEMPERATURE_FAN_IGNORED_KEYS = frozenset(
+    {"min_temp", "max_temp", "gcode_id", "pid_kp", "pid_ki", "pid_kd", "pid_deriv_time", "smooth_time"}
+)
+TEMPERATURE_FAN_KEYS = (
+    frozenset({
+        "pin", "max_power", "shutdown_speed", "sensor_type", "sensor_pin", "thermal_zone",
+        "target_temp", "control", "max_delta", "min_speed", "max_speed",
+    })
+    | FAN_IGNORED_KEYS
+    | TEMPERATURE_FAN_IGNORED_KEYS
+)
 
 # MCU sections accept the transport / board / serial keywords.
 # ``connection`` is the single source of truth for how the HAL
@@ -447,6 +474,8 @@ SECTION_SCHEMAS: dict[SectionKind, frozenset[str]] = {
     SectionKind.TMC2209: TMC2209_KEYS,
     SectionKind.FAN: FAN_KEYS,
     SectionKind.HEATER_FAN: HEATER_FAN_KEYS,
+    SectionKind.CONTROLLER_FAN: CONTROLLER_FAN_KEYS,
+    SectionKind.TEMPERATURE_FAN: TEMPERATURE_FAN_KEYS,
     SectionKind.DUPLICATE_PIN_OVERRIDE: DUPLICATE_PIN_OVERRIDE_KEYS,
     SectionKind.ESTOP: ESTOP_KEYS,
     SectionKind.PROBE: PROBE_KEYS,
@@ -507,6 +536,10 @@ _FAN_SECTION = re.compile(
 _HEATER_FAN_SECTION = re.compile(
     r"^heater_fan(?:\s+(?P<name>[A-Za-z0-9_.-]+))?$"
 )
+# [controller_fan driver_fan] -> id "controller_fan_driver_fan";
+# [temperature_fan host_fan]  -> id "temperature_fan_host_fan" (its sensor: "host_fan")
+_CONTROLLER_FAN_SECTION = re.compile(r"^controller_fan(?:\s+(?P<name>[A-Za-z0-9_.-]+))?$")
+_TEMPERATURE_FAN_SECTION = re.compile(r"^temperature_fan\s+(?P<name>[A-Za-z0-9_.-]+)$")
 # Digital spindle sections mirror the fan naming pattern:
 #   [spindle]            -> bare (canonical id = "spindle_digital")
 #   [spindle test]       -> named instance, id = "spindle_digital_test"
@@ -684,6 +717,12 @@ def schema_for_section(section: str) -> SectionSchema | None:
             SectionKind.SPINDLE_ANALOG, SPINDLE_ANALOG_KEYS, "spindle_analog"
         )
 
+    if _CONTROLLER_FAN_SECTION.fullmatch(section):
+        return SectionSchema(SectionKind.CONTROLLER_FAN, CONTROLLER_FAN_KEYS, section)
+    temperature_fan_match = _TEMPERATURE_FAN_SECTION.fullmatch(section)
+    if temperature_fan_match:
+        return SectionSchema(SectionKind.TEMPERATURE_FAN, TEMPERATURE_FAN_KEYS, temperature_fan_match.group("name"))
+
     heater_fan_match = _HEATER_FAN_SECTION.fullmatch(section)
     if heater_fan_match:
         return SectionSchema(
@@ -723,6 +762,8 @@ __all__ = [
     "FAN_KEYS",
     "FAN_IGNORED_KEYS",
     "HEATER_FAN_KEYS",
+    "CONTROLLER_FAN_KEYS",
+    "TEMPERATURE_FAN_KEYS",
     "HEATER_KEYS",
     "MCU_KEYS",
     "PRINTER_IGNORED_KEYS",

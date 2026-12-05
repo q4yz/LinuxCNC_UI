@@ -628,6 +628,12 @@ class MachineValidator:
                 )
 
         for fan in self._records("fans"):
+            if fan.get("kind") == "temperature" and str(fan.get("sensor")) not in sensors:
+                self._error(
+                    "E_UNKNOWN_REF",
+                    f"sensor {fan.get('sensor')!r} is not declared in temperature_sensors[].",
+                    str(fan.get("id", "?")),
+                )
             if fan.get("kind") != "heater":
                 continue
             owner = str(fan.get("id", "?"))

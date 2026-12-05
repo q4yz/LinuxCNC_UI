@@ -108,3 +108,53 @@ def test_heater_fan_omits_unset_optional_fields():
     assert "shutdown_speed" not in fan
     # heater always has a value (Klipper's own default, "extruder").
     assert fan["heater"] == "heater_extruder"
+
+
+# -- [controller_fan] / [temperature_fan] ------------------------------- #
+
+def test_controller_fan_as_klipper_writes_it():
+    fans = _fans_by_id(_BASE_HEATER + """
+[controller_fan driver_fan]
+pin: PE6
+stepper: stepper_x, stepper_y, stepper_z, stepper_z1, stepper_z2
+idle_timeout: 30
+fan_speed: 1.0
+""")
+    assert fans["controller_fan_driver_fan"] == {
+        "id": "controller_fan_driver_fan", "pin": "PE6", "kind": "controller",
+        "fan_speed": 1.0, "idle_speed": 1.0, "idle_timeout": 30.0,
+    }
+
+
+def test_temperature_fan_with_its_own_host_sensor():
+    graph = MachineConfigParser().parse_string(_BASE_HEATER + """
+[temperature_fan host_fan]
+pin: PE0
+sensor_type: temperature_host
+thermal_zone: 2
+target_temp: 50
+control: watermark
+max_delta: 3
+min_speed: 0
+max_speed: 1.0
+""")
+    payload = build_hardware_json(graph, "test")
+    fan = next(f for f in payload["fans"] if f["id"] == "temperature_fan_host_fan")
+    assert fan == {"id": "temperature_fan_host_fan", "pin": "PE0", "kind": "temperature", "sensor": "host_fan",
+                   "target_temp": 50.0, "max_delta": 3.0, "min_speed": 0.0, "max_speed": 1.0}
+    sensor = next(s for s in payload["temperature_sensors"] if s["id"] == "host_fan")
+    assert sensor["type"] == "temperature_host" and sensor["thermal_zone"] == 2
+
+
+def test_temperature_fan_rejects_bad_values_and_a_taken_sensor_name():
+    import pytest
+
+    base = _BASE_HEATER + "\n[temperature_fan t]\npin: PE0\nsensor_type: temperature_host\n"
+    with pytest.raises(Exception, match="min_speed"):
+        MachineConfigParser().parse_string(base + "min_speed: 0.8\nmax_speed: 0.5\n")
+    with pytest.raises(Exception, match="control"):
+        MachineConfigParser().parse_string(base + "control: bang\n")
+    with pytest.raises(Exception, match="same temperature sensor 't'"):
+        MachineConfigParser().parse_string(base + "\n[temperature_sensor t]\nsensor_type: temperature_mcu\n")
+    # control: pid runs as a watermark
+    assert MachineConfigParser().parse_string(base + "control: pid\npid_kp: 1\n").temperature_fans

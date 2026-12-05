@@ -535,6 +535,48 @@ pin:
 #shutdown_speed: 0
 ```
 
+### [controller_fan]
+
+Runs while the motors are enabled (the stepper drivers' cooling), then
+`idle_speed` for `idle_timeout` seconds after they were disabled, then off;
+not commandable. LinuxCNC enables every motor at once (machine on), so
+`stepper:` and `heater:` are accepted but not used.
+
+```ini
+[controller_fan driver_fan]
+pin:
+#fan_speed: 1.0
+#idle_speed:
+#   Default: fan_speed.
+#idle_timeout: 30
+#max_power: 1.0
+#stepper:
+#heater:
+```
+
+### [temperature_fan]
+
+A fan switched by its own temperature sensor — the sensor is a
+`[temperature_sensor <name>]` of its own (in the temperature plot): full
+`max_speed` above `target_temp + max_delta`, `min_speed` below
+`target_temp - max_delta`. `control: pid` runs as a watermark too.
+
+```ini
+[temperature_fan host_fan]
+pin:
+sensor_type:
+#   temperature_host (with thermal_zone), temperature_mcu, a thermistor
+#   (with sensor_pin) or hal.
+#sensor_pin:
+#thermal_zone:
+#target_temp: 40.0
+#control: watermark
+#max_delta: 2.0
+#min_speed: 0.3
+#max_speed: 1.0
+#max_power: 1.0
+```
+
 ### [neopixel]
 
 ```ini

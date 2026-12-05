@@ -247,6 +247,37 @@ def _heater_fan_payload(heater_fan_section: str, heater_fan) -> dict[str, Any]:
     return payload
 
 
+def _common_fan_fields(payload: dict[str, Any], fan) -> dict[str, Any]:
+    if fan.max_power is not None:
+        payload["max_power"] = round(float(fan.max_power), 4)
+    if fan.shutdown_speed is not None:
+        payload["shutdown_speed"] = round(float(fan.shutdown_speed), 4)
+    return payload
+
+
+def _controller_fan_payload(fan) -> dict[str, Any]:
+    """``[controller_fan <name>]`` -> ``kind: "controller"``: runs while
+    the motors are enabled (`.agent/component/fan.md`)."""
+    payload: dict[str, Any] = {
+        "id": fan.name, "pin": fan.pin, "kind": "controller",
+        "fan_speed": round(float(fan.fan_speed), 4),
+        "idle_speed": round(float(fan.fan_speed if fan.idle_speed is None else fan.idle_speed), 4),
+        "idle_timeout": round(float(fan.idle_timeout), 4),
+    }
+    return _common_fan_fields(payload, fan)
+
+
+def _temperature_fan_payload(fan) -> dict[str, Any]:
+    """``[temperature_fan <name>]`` -> ``kind: "temperature"``: switched by
+    its own sensor (``temperature_sensors[]`` id ``<name>``)."""
+    payload: dict[str, Any] = {
+        "id": fan.name, "pin": fan.pin, "kind": "temperature", "sensor": fan.sensor,
+        "target_temp": round(float(fan.target_temp), 4), "max_delta": round(float(fan.max_delta), 4),
+        "min_speed": round(float(fan.min_speed), 4), "max_speed": round(float(fan.max_speed), 4),
+    }
+    return _common_fan_fields(payload, fan)
+
+
 def build_tools_and_fans(graph: MachineConfigGraph) -> ToolsAssembly:
     """Assemble ``tools[]``, ``temperature_sensors[]``, ``fans[]``, and auto pin overrides."""
     # Tool records — one per Klipper heater-shaped section plus one
@@ -306,6 +337,11 @@ def build_tools_and_fans(graph: MachineConfigGraph) -> ToolsAssembly:
     # never get referenced by a tool the way a "part" fan is.
     for heater_fan_section, heater_fan in graph.heater_fans.items():
         fan_records.append(_heater_fan_payload(heater_fan_section, heater_fan))
+    # [controller_fan] / [temperature_fan]: HAL-managed as well
+    for controller_fan in graph.controller_fans.values():
+        fan_records.append(_controller_fan_payload(controller_fan))
+    for temperature_fan in graph.temperature_fans.values():
+        fan_records.append(_temperature_fan_payload(temperature_fan))
 
     return ToolsAssembly(
         tools=tool_records,

@@ -314,6 +314,47 @@ class HeaterFan:
 
 
 @dataclass(slots=True)
+class ControllerFan:
+    """Klipper's ``[controller_fan <name>]``: a fan that runs while the
+    motors are enabled (the stepper drivers' cooling), ``fan_speed``
+    then, ``idle_speed`` for ``idle_timeout`` s after they were disabled,
+    then off (`.agent/component/fan.md` § "kind: controller").
+
+    LinuxCNC enables every joint together (machine on), so ``stepper``
+    and ``heater`` are accepted and not used."""
+
+    name: str = ""
+    pin: str | None = None
+    max_power: float | None = None
+    shutdown_speed: float | None = None
+    fan_speed: float = 1.0
+    idle_speed: float | None = None  # None: fan_speed
+    idle_timeout: float = 30.0
+
+
+@dataclass(slots=True)
+class TemperatureFan:
+    """Klipper's ``[temperature_fan <name>]``: a fan switched by its own
+    temperature sensor (``control: watermark``) — ``max_speed`` from
+    ``target_temp + max_delta`` up, ``min_speed`` from ``target_temp -
+    max_delta`` down (`.agent/component/fan.md` § "kind: temperature").
+
+    ``sensor`` is the id of the ``temperature_sensors[]`` record the
+    parser makes from the section's own ``sensor_type`` / ``sensor_pin``
+    / ``thermal_zone`` (the section's name: shown in the temperature plot)."""
+
+    name: str = ""
+    pin: str | None = None
+    max_power: float | None = None
+    shutdown_speed: float | None = None
+    sensor: str = ""
+    target_temp: float = 40.0
+    max_delta: float = 2.0
+    min_speed: float = 0.3
+    max_speed: float = 1.0
+
+
+@dataclass(slots=True)
 class Estop:
     """The machine's single E-stop component (`.agent/component/estop.md`).
 
@@ -782,6 +823,8 @@ class MachineConfigGraph:
     tmc2209s: dict[str, TMC2209] = field(default_factory=dict)
     fans: dict[str, Fan] = field(default_factory=dict)
     heater_fans: dict[str, HeaterFan] = field(default_factory=dict)
+    controller_fans: dict[str, ControllerFan] = field(default_factory=dict)
+    temperature_fans: dict[str, TemperatureFan] = field(default_factory=dict)
     # Multiple MCUs. The key is the section's object name
     # (``"mcu"`` for the bare ``[mcu]`` form, ``"a"`` for ``[mcu a]``).
     mcus: dict[str, MCU] = field(default_factory=dict)
@@ -848,6 +891,8 @@ __all__ = [
     "Fan",
     "Heater",
     "HeaterFan",
+    "ControllerFan",
+    "TemperatureFan",
     "MachineConfig",
     "MachineConfigGraph",
     "MCU",
