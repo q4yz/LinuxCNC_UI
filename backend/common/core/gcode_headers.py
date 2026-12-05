@@ -29,6 +29,10 @@ PRESTART_MARKER = "; LINUXCNC_UI_PRESTART:"
 #: (Z_TILT_ADJUST), ``level`` (G29: Z_TILT_ADJUST then the mesh),
 #: ``mesh`` / ``adaptive_mesh`` (BED_MESH_CALIBRATE [ADAPTIVE=1]).
 PRESTART_STEPS = ("home", "tilt", "level", "mesh", "adaptive_mesh")
+#: ``bed=<°C>``: the start G-code's bed temperature (M140 / M190 before
+#: its probing), reached before the bed is probed — a mesh of the hot bed.
+PRESTART_BED = "bed="
+_BED_STEP = re.compile(r"^bed=\d+(?:\.\d+)?$")
 
 _WORD = re.compile(r"([A-Za-z])\s*([-+]?(?:\d+\.?\d*|\.\d+))")
 
@@ -158,8 +162,16 @@ def read_prestart(head: str) -> list[str]:
     first lines), ``[]`` for any other file."""
     for line in head.splitlines()[:5]:
         if line.startswith(PRESTART_MARKER):
-            return [s for s in line[len(PRESTART_MARKER):].split() if s in PRESTART_STEPS]
+            return [s for s in line[len(PRESTART_MARKER):].split() if s in PRESTART_STEPS or _BED_STEP.match(s)]
     return []
+
+
+def prestart_bed(steps: list[str]) -> float | None:
+    """The bed temperature ``steps`` heat to before probing, or ``None``."""
+    for step in steps:
+        if _BED_STEP.match(step):
+            return float(step[len(PRESTART_BED):])
+    return None
 
 
 __all__ = [
@@ -168,7 +180,9 @@ __all__ = [
     "MAX_OBJECTS",
     "OBJECTS_MARKER",
     "PRESTART_MARKER",
+    "PRESTART_BED",
     "PRESTART_STEPS",
+    "prestart_bed",
     "read_bounds",
     "read_filament",
     "read_objects",

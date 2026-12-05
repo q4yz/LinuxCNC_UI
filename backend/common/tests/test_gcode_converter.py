@@ -64,8 +64,9 @@ def test_commented_out(code):
 
 def test_start_gcode_g28_g29_run_before_the_program():
     out = lines("M190 S60\nG28\nG29\nG1 Z0.3\nG1 X0 Y20 E0.5\n")
-    assert out[0] == "; LINUXCNC_UI_PRESTART: home level"
-    assert read_prestart("\n".join(out)) == ["home", "level"]
+    # the bed's M190 came first: it is hot before G29 probes it
+    assert out[0] == "; LINUXCNC_UI_PRESTART: home level bed=60"
+    assert read_prestart("\n".join(out)) == ["home", "level", "bed=60"]
     assert out[2].startswith("; G28") and "homing routine" in out[2]
     assert out[3].startswith("; G29") and "Z_TILT_ADJUST" in out[3]
 

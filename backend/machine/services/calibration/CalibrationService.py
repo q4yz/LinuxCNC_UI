@@ -499,7 +499,12 @@ def start_test_print(name: str, gcode: str) -> str:
     files = ProgramFileService()
     stored = files.save_upload(f"{TEST_PRINT_DIR}/{name}.gcode", gcode.encode("utf-8"))
     service = get_program_lifecycle_service()
-    service.load_program(str(files.resolve_program_path(stored)))
+    target = str(files.resolve_program_path(stored))
+    if str(getattr(stat, "file", "") or "") == target:
+        # the same file again (rewritten): a different one in between, so
+        # stat.file changes and the preview reads the new toolpath
+        service.load_program(str(files.ensure_empty_program()))
+    service.load_program(target)
     service.start_program()
     return f"test print {stored}"
 

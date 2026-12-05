@@ -34,8 +34,18 @@ def _xy(lines, extruding=True):
 def test_settings_from_the_profile():
     s = _settings()
     assert (s.nozzle, s.filament, s.layer, s.width, s.centre) == (0.4, 1.75, 0.3, 0.45, (117.5, 117.5))
+    assert not s.mesh
     with pytest.raises(ValueError, match="X / Y"):
         settings_from_payload({}, 210, 60)
+
+
+def test_with_a_bed_mesh_the_test_prints_probe_their_area_on_the_hot_bed():
+    s = settings_from_payload({**PAYLOAD, "bed_mesh": {}, "probe": {"pin": "PB7"}}, 210, 60)
+    assert s.mesh
+    lines = skew_square(s).splitlines()
+    assert lines.index("BED_MESH_CALIBRATE ADAPTIVE=1") == lines.index("M190 S60") + 1
+    assert convert("\n".join(lines)).text.splitlines()[0] == "; LINUXCNC_UI_PRESTART: home adaptive_mesh bed=60"
+    assert "BED_MESH_CALIBRATE" not in skew_square(_settings())
 
 
 def test_skew_square_is_the_size_asked_and_converts():

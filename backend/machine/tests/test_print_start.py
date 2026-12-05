@@ -125,3 +125,41 @@ def test_mdi_g28_runs_the_homing(monkeypatch):
     assert StateService._ui_command("G28 X")
     assert started[-1] == [("X",)]  # no routine: home X directly
     assert not StateService._ui_command("G28.1") and not StateService._ui_command("G0 X1")
+
+
+def test_the_bed_heats_before_probing(rig, monkeypatch):
+    """``bed=60``: the start G-code's bed temperature, reached before the
+    mesh (a mesh of the hot bed)."""
+    monkeypatch.setattr(module, "heat_bed", lambda stat, t: rig.calls.append(("bed", t)))
+    _start(["home", "adaptive_mesh", "bed=60"])
+    assert rig.calls[:3] == ["home", ("bed", 60.0),
+                             ("level", {"tilt": False, "adaptive": True, "what": "BED_MESH_CALIBRATE"})]
+    rig.calls.clear()
+    _start(["home", "bed=60"])  # nothing probed: the program heats
+    assert ("bed", 60.0) not in rig.calls
+
+
+def test_heat_bed_waits_and_gives_up():
+    class Stat:
+        estop = False
+        def poll(self): pass
+
+    temps, targets, now = iter([20.0, 40.0, 58.5]), [], [0.0]
+    sleep = lambda s: now.__setitem__(0, now[0] + s)  # noqa: E731
+    stat = Stat()
+    assert module.heat_bed(stat, 60, read=lambda: next(temps), set_target=targets.append,
+                           clock=lambda: now[0], sleep=sleep) is None
+    assert targets == [60] and now[0] == 2.0
+    reason = module.heat_bed(stat, 60, read=lambda: 30.0, set_target=targets.append,
+                             clock=lambda: now[0], sleep=sleep, timeout=5)
+    assert "did not reach 60" in reason
+    stat.estop = True
+    assert module.heat_bed(stat, 60, read=lambda: 30.0, set_target=targets.append,
+                           clock=lambda: now[0], sleep=sleep) == "E-stop"
+    assert module.heat_bed(stat, 60, read=lambda: None, set_target=targets.append) is None
+
+
+def test_the_bed_temperature_before_probing_is_in_the_header():
+    text = convert("M140 S55\nG28\nM190 S60\nBED_MESH_CALIBRATE ADAPTIVE=1\nG1 X1 Y1 E1 F600\nM140 S70\n").text
+    assert text.splitlines()[0] == "; LINUXCNC_UI_PRESTART: home adaptive_mesh bed=60"
+    assert convert("M190 S60\nG28\nG1 X1 Y1 E1\n").text.splitlines()[0] == "; LINUXCNC_UI_PRESTART: home"

@@ -43,6 +43,9 @@ class PrintSettings:
     y_min: float = 0.0
     y_max: float = 200.0
     z_max: float = 200.0
+    #: ``[bed_mesh]`` and ``[probe]``: the start G-code probes the print's
+    #: area (``BED_MESH_CALIBRATE ADAPTIVE=1``, on the hot bed).
+    mesh: bool = False
 
     @property
     def layer(self) -> float:
@@ -81,6 +84,8 @@ def settings_from_payload(payload: Mapping[str, Any], hotend: float, bed: float)
         filament=float(extruder.get("filament_diameter") or 1.75),
         x_min=limits["x"][0], x_max=limits["x"][1], y_min=limits["y"][0], y_max=limits["y"][1],
         z_max=limits.get("z", (0.0, 200.0))[1],
+        mesh=isinstance(payload.get("bed_mesh"), dict) and isinstance(payload.get("probe"), dict)
+        and bool(payload["probe"].get("pin")),
     )
 
 
@@ -171,6 +176,9 @@ class _Writer:
             f"M104 S{s.hotend:g}",
             "G28",
             f"M190 S{s.bed:g}",
+            # the print's area on the hot bed (runs before the program, the
+            # bed heated first): the first layer sticks wherever it lies
+            *(["BED_MESH_CALIBRATE ADAPTIVE=1"] if s.mesh else []),
             f"M109 S{s.hotend:g}",
             "G90",
             "M83",
