@@ -19,7 +19,6 @@ const TEMPERATURE_ID = "temperature";
 
 // Chart is locked to a fixed 30 s window of 1 s ticks.
 const WINDOW_SECONDS = 30;
-const DEFAULT_POLL_MS = 1_000;
 
 // Purple fallback color
 const FALLBACK_COLOR = "#A855F7";
@@ -75,7 +74,6 @@ export const useTemperatureStore = defineStore(
         const sensors: Ref<Record<string, ChartSensorShape>> = ref({});
         const history: Ref<HistoryPoint[]> = ref([]);
         const windowMs = ref(WINDOW_SECONDS * 1000);
-        const pollMs = ref(DEFAULT_POLL_MS);
         // Display unit + colours are central UI settings
         // (``settings/definitions/temperature``); their defaults apply
         // until the stored values arrive.
@@ -85,10 +83,6 @@ export const useTemperatureStore = defineStore(
             ...DEFAULT_SENSOR_COLORS,
             ...(sensorColorsSetting.value ?? {}),
         }));
-
-        // --- non-reactive handles ------------------------------------- //
-        let pollHandle: ReturnType<typeof setInterval> | null = null;
-        let running = false;
 
         // --- helpers -------------------------------------------------- //
 
@@ -149,21 +143,6 @@ export const useTemperatureStore = defineStore(
             history.value = history.value.filter((p) => p.timestamp >= cutoff);
         }
 
-        function start() {
-            if (running) return;
-            running = true;
-            snapshot();
-            pollHandle = setInterval(snapshot, pollMs.value);
-        }
-
-        function stop() {
-            running = false;
-            if (pollHandle !== null) {
-                clearInterval(pollHandle);
-                pollHandle = null;
-            }
-        }
-
         function ingest(readings: ReadingSet) {
             if (!readings || typeof readings.forEach !== "function") return;
             sensors.value = readingsToChartShape(readings);
@@ -185,36 +164,34 @@ export const useTemperatureStore = defineStore(
         const baseThread = useBaseThreadStore();
         ingest(baseThread.readings);
 
+        // One history point per arriving snapshot (a new ``readings`` set
+        // each poll), whether or not a chart is shown: every chart reads
+        // the same history, none starts or stops it — a second chart (the
+        // Running page, a floating window, a panel moved by the layout)
+        // that unmounted used to stop the sampling for all of them.
         const stopReadingsWatch = watch(
             () => baseThread.readings,
-            (next) => {
-                if (next && typeof next.forEach === "function") {
-                    ingest(next);
-                }
+            (next, previous) => {
+                if (!next || typeof next.forEach !== "function") return;
+                ingest(next);
+                if (next !== previous && Object.keys(sensors.value).length > 0) snapshot();
             },
-            { immediate: true, deep: true },
+            { immediate: true },
         );
 
-
         onScopeDispose(() => {
-            stop();
-            if (stopReadingsWatch) {
-                stopReadingsWatch();
-            }
+            stopReadingsWatch();
         });
 
         return {
             sensors,
             history,
             windowMs,
-            pollMs,
             unit,
             visibleSensors,
             sensorColors,
             ingest,
             snapshot,
-            start,
-            stop,
             refreshSensors,
             displayTemp,
             setUnit,

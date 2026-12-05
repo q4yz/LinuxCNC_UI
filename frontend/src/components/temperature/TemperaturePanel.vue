@@ -2,7 +2,7 @@
 // Temperature panel — chart + per-row controls for every
 // controllable heater and every read-only sensor.
 
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useTemperatureStore } from '../../stores/temperatureStore'
 import {HeaterControlRequest} from "../../entities/tools/Heater";
@@ -16,7 +16,7 @@ import BaseInput from '../../ui/BaseInput.vue'
 const store = useTemperatureStore()
 
 // Redraw cadence for the chart's "now" cursor. The underlying
-// samples only land at 1 Hz (temperatureStore's own poll), but
+// samples only land at 1 Hz (one per base-thread snapshot), but
 // ticking currentTime faster than that lets the smoothstep
 // interpolation below animate the curve between samples instead of
 // jumping once a second. 10 Hz looks smooth to the eye while
@@ -28,20 +28,28 @@ const CHART_TICK_MS = 100
 const currentTime = ref<number>(Date.now())
 let tickHandle: ReturnType<typeof setInterval> | null = null
 
-onMounted(() => {
-  store.start()
+// The history is recorded by the store from every snapshot, shown or
+// not; this component only moves the "now" cursor. It keeps moving while
+// the page scrolls (it used to pause until the scroll settled, which only
+// looked frozen), and stops while a kept-alive page is hidden (Settings
+// open): no redraws nobody sees, and back at once on return.
+function startTick(): void {
   currentTime.value = Date.now()
-  // The chart keeps moving while the page scrolls (it used to pause
-  // until the scroll settled, which only looked frozen).
+  if (tickHandle !== null) return
   tickHandle = setInterval(() => {
     currentTime.value = Date.now()
   }, CHART_TICK_MS)
-})
+}
 
-onBeforeUnmount(() => {
-  store.stop()
+function stopTick(): void {
   if (tickHandle !== null) clearInterval(tickHandle)
-})
+  tickHandle = null
+}
+
+onMounted(startTick)
+onActivated(startTick)
+onDeactivated(stopTick)
+onBeforeUnmount(stopTick)
 
 const {
   history,
