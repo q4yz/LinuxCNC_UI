@@ -52,7 +52,10 @@ first runs, on a worker, in order:
    every joint by `HOME_SEQUENCE` without one;
 2. `level` — `Z_TILT_ADJUST` (`z_tilt.md`) when the machine has
    `[z_tilt]`, then `BED_MESH_CALIBRATE` (`bed_mesh.md` § 5) when it has
-   `[bed_mesh]`; a console note when it has neither;
+   `[bed_mesh]`; a console note when it has neither (`tilt`, `mesh`,
+   `adaptive_mesh`: the file's `Z_TILT_ADJUST` / `BED_MESH_CALIBRATE`);
+3. `bed=<°C>` — the start G-code's M140 / M190 before its probing: the
+   bed is heated to it before any probing (a mesh of the hot bed);
 
 then starts the program (`AUTO_RUN`). The first failure stops it before
 the program runs, logged in the console. "Run from line" skips them.

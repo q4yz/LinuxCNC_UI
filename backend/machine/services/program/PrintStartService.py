@@ -14,6 +14,8 @@ here, in order, on a worker thread, before the program starts:
   a console note when it has neither);
 * ``mesh`` / ``adaptive_mesh`` — the file's ``BED_MESH_CALIBRATE``
   (``ADAPTIVE=1``: only the print's area); not again after ``level``;
+* ``bed=<°C>`` — the start G-code's bed temperature: reached before any
+  probing (a mesh of the hot bed, as in Klipper's start G-code);
 
 then ``AUTO_RUN``. The first failure stops it before the program starts,
 logged in the console.
@@ -22,10 +24,12 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 from pathlib import Path
-from typing import List, Optional
+from typing import Any, Callable, List, Optional
 
 from core.gcode_converter import read_prestart
+from core.gcode_headers import prestart_bed
 from exceptions import BaseAPIException, ConflictError
 from hardware import get_stat_channel, linuxcnc
 from hardware.Connection import execute_sync_cmd
@@ -35,6 +39,10 @@ logger = logging.getLogger("backend.services.program.PrintStartService")
 
 #: Enough of the file's start for the header line.
 HEAD_BYTES = 4096
+#: The bed is "at temperature" this close below its target (°C).
+BED_TOLERANCE_C = 2.0
+#: Longest wait for the bed before probing (s).
+BED_TIMEOUT_S = 20 * 60.0
 
 
 def prestart_steps(path: str) -> List[str]:
@@ -109,6 +117,11 @@ class PrintStartService:
                 return f"homing: {reason}"
         from services.motion.LevelingService import level
 
+        bed = prestart_bed(steps)
+        if bed is not None and set(steps) & {"tilt", "level", "mesh", "adaptive_mesh"}:
+            reason = heat_bed(stat, bed)
+            if reason is not None:
+                return f"heating the bed before probing: {reason}"
         if "tilt" in steps and "level" not in steps:
             reason = level(stat, mesh_too=False, what="Z_TILT_ADJUST")
             if reason is not None:
@@ -124,6 +137,46 @@ class PrintStartService:
         return None
 
 
+def heat_bed(stat: Any, target: float, *, read: Optional[Callable[[], Optional[float]]] = None,
+             set_target: Optional[Callable[[float], None]] = None,
+             clock: Callable[[], float] = time.monotonic, sleep: Callable[[float], None] = time.sleep,
+             timeout: float = BED_TIMEOUT_S) -> Optional[str]:
+    """Heat the bed to ``target`` and wait for it (the program's own M190
+    then finds it hot); ``None`` when it is there, else the reason."""
+    if read is None or set_target is None:
+        from services.calibration.ProbeTempCurveService import _bed_temperature, _set_bed, bed_heater
+        from services.machine.HardwareConfigService import HardwareConfigService
+
+        payload = HardwareConfigService().load_payload()
+        if bed_heater(payload) is None:
+            return None  # no heated bed: nothing to wait for
+        if read is None:
+            read = lambda: _bed_temperature(payload)  # noqa: E731
+        if set_target is None:
+            set_target = lambda t: _set_bed(payload, t)  # noqa: E731
+    try:
+        set_target(target)
+    except BaseAPIException as exc:
+        return str(exc.detail)
+    get_console_logger().log_event(f"Print start: heating the bed to {target:g} °C before probing.",
+                                   level=LogLevel.INFO, source="CMD")
+    until = clock() + timeout
+    while True:
+        temp = read()
+        if temp is None:
+            get_console_logger().log_event("Print start: the bed's temperature cannot be read; probing it as it is.",
+                                           level=LogLevel.WARNING, source="CMD")
+            return None
+        if temp >= target - BED_TOLERANCE_C:
+            return None
+        stat.poll()
+        if getattr(stat, "estop", False):
+            return "E-stop"
+        if clock() >= until:
+            return f"the bed did not reach {target:g} °C in {timeout / 60:g} min (at {temp:.0f} °C)"
+        sleep(1.0)
+
+
 _SERVICE: Optional[PrintStartService] = None
 
 
@@ -134,4 +187,4 @@ def get_print_start_service() -> PrintStartService:
     return _SERVICE
 
 
-__all__ = ["PrintStartService", "get_print_start_service", "prestart_steps"]
+__all__ = ["PrintStartService", "get_print_start_service", "heat_bed", "prestart_steps"]

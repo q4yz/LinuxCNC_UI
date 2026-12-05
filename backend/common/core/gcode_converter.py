@@ -109,6 +109,7 @@ from core.gcode_headers import (
     MAX_OBJECTS,
     OBJECTS_MARKER,
     PRESTART_MARKER,
+    PRESTART_BED,
     PRESTART_STEPS,
     _KLIPPER_NAME,
     _LAYER_BOUNDARY,
@@ -172,6 +173,7 @@ class _State:
     a_total: float = 0.0     # the absolute A written so far
     has_end: bool = False
     printing: bool = False   # an extruding move was seen: start G-code is over
+    bed: float = 0.0  # the start G-code's last M140 / M190 S (°C)
     prestart: list[str] = field(default_factory=list)
     leds: list[str] = field(default_factory=list)
     part_fans: int | None = None  # None: not known, every fan line kept
@@ -324,6 +326,8 @@ def convert(
         out.insert(0, A_CLEAR_LINE)
     if state.prestart:
         steps = [s for s in PRESTART_STEPS if s in state.prestart]
+        if state.bed > 0 and set(steps) & {"tilt", "level", "mesh", "adaptive_mesh"}:
+            steps.append(f"{PRESTART_BED}{_fmt(state.bed)}")  # probe the hot bed
         out.insert(0, f"{PRESTART_MARKER} {' '.join(steps)}")
     return ConversionResult(text="\n".join(out) + "\n", notes=notes)
 
@@ -508,6 +512,8 @@ def _convert_words(raw: str, code: str, stripped: str, comment: str, state: _Sta
 
     if mcodes:
         m = int(mcodes[0])
+        if m in (140, 190) and not state.printing and "S" in letters:
+            state.bed = max(0.0, float(dict(words)["S"]))
         if m == 82:
             state.e_relative = False
             return _commented(stripped, "absolute E: handled by the converter", comment), None

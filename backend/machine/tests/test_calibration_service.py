@@ -241,6 +241,10 @@ def test_start_test_print_converts_loads_and_starts(monkeypatch, tmp_path):
     ngc = tmp_path / "calibration" / "skew_square.ngc"
     assert "LINUXCNC_UI_PRESTART" in ngc.read_text() and " A1" in ngc.read_text()
     assert calls == [("load", str(ngc)), ("start",)]
+    # the same test print again: another file in between (the preview reloads)
+    stat.file, calls[:] = str(ngc), []
+    module.start_test_print("skew_square", "G28\nG1 X20 Y10 E1 F600\n")
+    assert calls == [("load", str(tmp_path / "EmptyProgram.ngc")), ("load", str(ngc)), ("start",)]
     stat.estop = True
     with pytest.raises(BadRequestError, match="E-stop"):
         module.start_test_print("skew_square", "G1 X1\n")

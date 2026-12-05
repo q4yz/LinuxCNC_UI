@@ -9,6 +9,7 @@ import { SystemState, useMachineStore as useStateFacade } from '../stores/stateF
 import { filesFacade } from '../facades/filesFacade'
 import { WORK_COORDINATE_SYSTEMS } from '../config/gcodes'
 import { parseGcodeToolpath, workMoves } from '../parsers/gcodeParser'
+import { programRelativePath } from '../composables/useLoadedProgram'
 import { heightShade } from '../helpers/toolpathShading'
 import { formatSpeed } from '../entities/common/Unit'
 import { useSpeedUnit } from '../settings/definitions/units'
@@ -495,8 +496,12 @@ const setupWatchers = () => {
   // traversal (negligible for 9 numbers, but pointless all the same).
   watch(() => store.status.position, updateToolheadPosition)
   watch(() => store.status.file, async (newFile) => {
-    if (typeof newFile === 'string' && newFile.length > 0) await loadProgramToolpath(newFile)
-    else clearToolpath()
+    if (typeof newFile === 'string' && newFile.length > 0) {
+      // a file loaded again may have been rewritten (a test print is
+      // generated anew each time): read it, not the cached parse
+      parsedCache.delete(programRelativePath(newFile))
+      await loadProgramToolpath(newFile)
+    } else clearToolpath()
   })
   watch(() => baseThreadProgress.value?.motionLine, (line) => {
     // DIAGNOSTIC: source-tagged so it's obvious which watcher asked
@@ -814,7 +819,9 @@ const setMachineLimits = (limits: MachineLimits | null) => {
 
 const loadProgramToolpath = async (filename: string) => {
   if (!scene || !filename) return
-  const basename = String(filename).split(/[\\/]/).pop()
+  // the path under nc_files/ (a test print is calibration/<name>.ngc):
+  // the base name alone read a top-level file — or nothing
+  const basename = programRelativePath(String(filename))
   if (!basename) return
   // DIAGNOSTIC: fires once per distinct loaded/switched program —
   // should never repeat for the same filename without an intervening

@@ -34,7 +34,9 @@ A card the machine cannot run (no probe, no accelerometer) says what is missing.
 Skew, pressure advance, extruder steps, flow and first layer cannot measure themselves. **Print test** generates a test object from the profile
 (the bed's size and centre, the nozzle and filament diameter, the temperatures on the card),
 converts it like an uploaded slicer file into `nc_files/calibration/` and starts it — it heats,
-homes and prints; it asks first. Then measure the print, enter the values under *Measure the
+homes and prints; it asks first. With `[bed_mesh]` and `[probe]` it also heats the bed and
+probes a bed mesh over the print's area first (`BED_MESH_CALIBRATE ADAPTIVE=1`), so the first
+layer sticks wherever it lies. The 3D view shows the test print's toolpath. Then measure the print, enter the values under *Measure the
 test print* (the drawing shows where) and **Calculate & save**: the result is saved and active
 at once.
 
