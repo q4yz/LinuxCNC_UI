@@ -22,6 +22,11 @@ class BaseThreadSnapshotResponse(BaseModel):
     fields the caller didn't ask for (see ``?mode=`` in
     :mod:`routers.base_thread`). ``timestamp`` is always populated
     — it identifies the snapshot itself, not a sub-stream.
+
+    The base tier (``?mode=base``, the UI's 1 Hz poll) carries live values
+    only: no ``id`` / ``type`` (the dict keys and the static tier have
+    them), no limits, no axis entries, every heater once (``sensors``; not
+    again as a tool or an extruder's ``heater``).
     """
 
     progress: Optional[ProgramProgressResponse] = Field(
@@ -64,7 +69,10 @@ class BaseThreadSnapshotResponse(BaseModel):
     )
     io: Optional[IoState] = Field(
         default=None,
-        description="Fans, [output_pin] outputs and [input_pin] inputs. Only in the base/all tiers.",
+        description=(
+            "Fans, [output_pin] outputs and [input_pin] inputs: the static tier has the rows (an "
+            "output's pwm / scale), the base tier their values."
+        ),
     )
     leds: Optional[List[Led]] = Field(
         default=None,

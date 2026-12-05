@@ -20,8 +20,9 @@ class SpindleDigitalCommand(BaseModel):
 
 
 class SpindleDigitalStateResponse(BaseModel):
-    type: str = "spindle_digital"
-    id: str = Field(...)
+    # ``type`` / ``id``: static (left out of the base tier)
+    type: Optional[str] = "spindle_digital"
+    id: Optional[str] = None
     target_rpm: Optional[float] = Field(0.0)
     actual_rpm: Optional[float] = Field(0.0)
     is_connected: Optional[bool] = Field(False)

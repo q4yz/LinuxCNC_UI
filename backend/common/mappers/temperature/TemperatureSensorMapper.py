@@ -1,6 +1,6 @@
 from typing import Dict, Any
 
-from core.field_masking import ResponseTier, include_base
+from core.field_masking import ResponseTier, include_base, include_static
 from dtos.pins.HalPin import HalDataType
 from dtos.pins.ReadOnlyDynamicHalPin import ReadOnlyDynamicHalPin
 from dtos.sensors.TemperatureDto import TemperaturePin, TemperatureStateDto
@@ -46,5 +46,5 @@ class TemperatureSensorMapper:
     @classmethod
     def to_response(cls, dto: TemperatureStateDto, r : ResponseTier = ResponseTier.ALL) -> TemperatureStateResponse:
         """Reads the HAL pins and translates them into the runtime State DTO."""
-        return TemperatureStateResponse(id = dto.id,
+        return TemperatureStateResponse(type=include_static("sensor", r), id=include_static(dto.id, r),
             actual = include_base(dto.actual_temperature , r) )

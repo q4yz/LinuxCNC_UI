@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, Iterable
 
+from core.field_masking import ResponseTier, include_static
 from dtos.fans.FanDto import FanPins
 from dtos.io.IoDto import (
     IoFanDTO,
@@ -71,11 +72,15 @@ class IoMapper:
         )
 
     @staticmethod
-    def to_response(dto: IoStateDTO) -> IoState:
+    def to_response(dto: IoStateDTO, r: ResponseTier = ResponseTier.ALL) -> IoState:
+        """``r``: the base tier leaves an output's ``pwm`` / ``scale`` out
+        (the profile's, in the static tier), the static tier the values."""
+        live = r != ResponseTier.STATIC
         return IoState(
-            fans=[IoFan(id=f.id, value=f.value) for f in dto.fans],
-            outputs=[IoOutput(id=o.id, pwm=o.pwm, scale=o.scale, value=o.value) for o in dto.outputs],
-            inputs=[IoInput(id=i.id, value=i.value) for i in dto.inputs],
+            fans=[IoFan(id=f.id, value=f.value if live else None) for f in dto.fans],
+            outputs=[IoOutput(id=o.id, pwm=include_static(o.pwm, r), scale=include_static(o.scale, r),
+                              value=o.value if live else None) for o in dto.outputs],
+            inputs=[IoInput(id=i.id, value=i.value if live else None) for i in dto.inputs],
         )
 
 

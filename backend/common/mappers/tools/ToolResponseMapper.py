@@ -31,6 +31,10 @@ class ToolResponseMapper:
             return SpindleDigitalMapper.to_response(state_dto, mode)
 
         if type_name == "HeaterStateDTO":
+            # the base tier has every heater's live values once, in the
+            # snapshot's sensors: not again as a tool
+            if mode == ResponseTier.BASE:
+                return None
             return HeaterMapper.to_response(state_dto, mode)
 
         if type_name == "ExtruderStateDTO":

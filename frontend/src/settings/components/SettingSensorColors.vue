@@ -2,7 +2,10 @@
 // Editor for the per-sensor colour map. One swatch row per sensor the
 // dashboard currently reports. Saves on ``change`` (picker closed), not
 // on every ``input`` tick, so dragging through the palette is one save.
-import { computed } from "vue";
+// The colour being picked is a local draft until it is saved: the sensor
+// list re-renders with every 1 Hz snapshot, and binding the stored colour
+// alone set the open picker back to it each second.
+import { computed, reactive } from "vue";
 import { storeToRefs } from "pinia";
 import { useTemperatureStore } from "../../stores/temperatureStore";
 import type { SensorColorsSetting } from "../types/SensorColorsSetting";
@@ -15,11 +18,25 @@ const { sensors } = storeToRefs(temperatureStore);
 const SENSOR_NAME = /^[a-z][a-z0-9_-]{0,40}$/;
 const sensorNames = computed(() => Object.keys(sensors.value || {}).filter((n) => SENSOR_NAME.test(n)));
 
-const colorOf = (name: string) => temperatureStore.colorFor(name);
+const drafts = reactive<Record<string, string>>({});
 
-function onChange(name: string, event: Event) {
+const colorOf = (name: string) => drafts[name] ?? temperatureStore.colorFor(name);
+
+function onInput(name: string, event: Event) {
   const hex = (event.target as HTMLInputElement | null)?.value;
-  if (hex) void props.setting.setColor(name, hex);
+  if (hex) drafts[name] = hex;
+}
+
+async function onChange(name: string, event: Event) {
+  const hex = (event.target as HTMLInputElement | null)?.value;
+  if (!hex) return;
+  drafts[name] = hex;
+  try {
+    await props.setting.setColor(name, hex);
+  } finally {
+    // saved (the stored colour is this one) or failed (back to the stored one)
+    if (drafts[name] === hex) delete drafts[name];
+  }
 }
 </script>
 
@@ -48,6 +65,7 @@ function onChange(name: string, event: Event) {
               class="w-10 h-8 bg-gray-900 border border-gray-600 rounded cursor-pointer"
               :aria-label="`${name} colour`"
               :data-testid="`setting-${setting.key}-${name}`"
+              @input="(e) => onInput(name, e)"
               @change="(e) => onChange(name, e)"
           >
           <span class="text-xs text-gray-400 font-mono">{{ colorOf(name) }}</span>

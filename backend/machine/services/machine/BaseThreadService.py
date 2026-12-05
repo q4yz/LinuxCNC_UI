@@ -55,7 +55,8 @@ class BaseThreadSnapshotService:
         # We fetch them every time, but pass the `mode` down so the mappers can strip out the irrelevant fields.
         sensors = self._sensors_snapshot(mode)
         tools = self._tools_snapshot(mode)
-        axis = self._axis_state(mode)
+        # every axis field is static: nothing to send on the 1 Hz tier
+        axis = self._axis_state(mode) if mode != ResponseTier.BASE else None
         # MCUs are purely static config — nothing to send on the 1 Hz tier.
         mcus = self._mcu_state(mode) if mode != ResponseTier.BASE else None
         # Live override values — nothing to send on the static tier.
@@ -67,7 +68,7 @@ class BaseThreadSnapshotService:
 
         # Fans / output / input pins and LED colours: live, so the
         # dashboard needs no polls of its own (base / all tiers).
-        io = self._io_state() if include_progress else None
+        io = self._io_state(mode)
         leds = self._led_state() if include_progress else None
         # print tuning and the ACE Pro: live, no endpoints of their own to poll
         print_tuning = self._print_tuning_state() if include_progress else None
@@ -127,9 +128,10 @@ class BaseThreadSnapshotService:
             # Pass the mode down to the factory!
             response_model: ToolStateResponseModel = ToolResponseMapper.to_response(state, mode)
             if response_model is not None:
-                out[response_model.id] = response_model
+                # keyed by the state's id: the base tier leaves the response's out
+                out[str(state.id)] = response_model
 
-        if not out:
+        if not states:
             logger.warning(
                 "base_thread.snapshot: tools overlay is empty — check hardware.json "
                 "tools[] and the spindle pin subscriptions"
@@ -148,7 +150,7 @@ class BaseThreadSnapshotService:
             # Pass the mode down to the factory!
             response_model = TemperatureResponseMapper.to_response(state, mode)
             if response_model is not None:
-                out[response_model.id] = response_model
+                out[str(state.id)] = response_model
 
         if not out:
             logger.warning(
@@ -168,12 +170,12 @@ class BaseThreadSnapshotService:
 
 
     @staticmethod
-    def _io_state() -> Optional[IoState]:
+    def _io_state(mode: ResponseTier = ResponseTier.ALL) -> Optional[IoState]:
         from mappers.io.IoMapper import IoMapper
         from services.io.IoService import get_io_service
 
         try:
-            return IoMapper.to_response(get_io_service().state())
+            return IoMapper.to_response(get_io_service().state(), mode)
         except Exception as exc:  # noqa: BLE001 - one block must not cost the snapshot
             logger.warning("base_thread.snapshot: io state failed: %s", exc)
             return None

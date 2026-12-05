@@ -76,7 +76,8 @@ class HeaterMapper:
     @classmethod
     def to_response(cls, dto: HeaterStateDTO, r : ResponseTier = ResponseTier.ALL) -> HeaterStateResponse:
         return HeaterStateResponse(
-            id=dto.id,
+            type=include_static("heater", r),
+            id=include_static(dto.id, r),
             target= include_base(dto.target_temperature, r),
             actual=include_base(dto.actual_temperature, r),
             min_temp=include_static( dto.min_temp, r),

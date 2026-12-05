@@ -3,8 +3,10 @@
 //
 // Partial mode: the static tier (limits, joint numbers, MCUs, heater
 // min / max …) is fetched once (``fetchStatic``); after it the 1 Hz poll
-// asks for the base tier only (``?mode=base``: the live values) and the
-// cached static fields are merged in per sensor / tool. Until the static
+// asks for the base tier only (``?mode=base``: the live values, no ids,
+// types, limits or heaters twice) and the cached static fields are merged
+// back in per sensor / tool / I/O row; a heater's live values come from
+// ``sensors``. Until the static
 // tier has arrived — or when it failed — the poll asks for everything.
 
 import { BaseThreadService } from "../../generated/api/services/BaseThreadService";
@@ -20,18 +22,54 @@ function isObject(value: unknown): value is Wire {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
-/** ``live``'s entries, each over the static entry of the same id; ids
- * only the static tier has are kept (their live values: absent). */
+/** ``live`` over ``fixed``, objects merged key by key (a nested heater
+ * keeps its static limits under its live values); anything else: live. */
+function deepMerge(fixed: unknown, live: unknown): unknown {
+  if (live === undefined) return fixed;
+  if (!isObject(fixed) || !isObject(live)) return live;
+  const out: Wire = { ...fixed };
+  for (const [key, value] of Object.entries(live)) out[key] = deepMerge(fixed[key], value);
+  return out;
+}
+
+/** Keyed records (sensors, tools): every id of either tier, each the
+ * static entry with the live one over it. */
 function mergeById(fixed: unknown, live: unknown): unknown {
   if (!isObject(fixed)) return live;
   if (!isObject(live)) return fixed;
   const out: Wire = {};
-  for (const [id, entry] of Object.entries(live)) {
-    const base = fixed[id];
-    out[id] = isObject(base) && isObject(entry) ? { ...base, ...entry } : entry;
-  }
+  for (const [id, entry] of Object.entries(live)) out[id] = deepMerge(fixed[id], entry);
   for (const [id, entry] of Object.entries(fixed)) {
     if (!(id in out)) out[id] = entry;
+  }
+  return out;
+}
+
+/** A list of ``{id, ...}`` rows (the I/O card's): the live rows in their
+ * order, each over the static row of the same id. */
+function mergeRows(fixed: unknown, live: unknown): unknown {
+  if (!Array.isArray(live)) return fixed;
+  if (!Array.isArray(fixed)) return live;
+  const byId = new Map(fixed.filter(isObject).map((row) => [row.id, row]));
+  return live.map((row) => (isObject(row) ? deepMerge(byId.get(row.id), row) : row));
+}
+
+/** The base tier lists each heater's live values once, in ``sensors``: a
+ * heater tool and an extruder's heater get them from there. */
+function withHeaterReadings(tools: unknown, sensors: unknown): unknown {
+  if (!isObject(tools) || !isObject(sensors)) return tools;
+  const out: Wire = {};
+  for (const [id, tool] of Object.entries(tools)) {
+    if (!isObject(tool)) {
+      out[id] = tool;
+    } else if (tool.type === "heater") {
+      out[id] = deepMerge(tool, sensors[id]);
+    } else if (isObject(tool.heater)) {
+      const heaterId = typeof tool.heater.id === "string" ? tool.heater.id : id;
+      out[id] = { ...tool, heater: deepMerge(tool.heater, sensors[heaterId]) };
+    } else {
+      out[id] = tool;
+    }
   }
   return out;
 }
@@ -39,12 +77,21 @@ function mergeById(fixed: unknown, live: unknown): unknown {
 /** A base-tier payload with the static tier's fields in it — what
  * ``?mode=all`` returns, without asking for the static fields each second. */
 export function mergeTiers(fixed: Wire, live: Wire): Wire {
+  const sensors = mergeById(fixed.sensors, live.sensors);
+  const io = isObject(fixed.io) && isObject(live.io)
+    ? {
+        fans: mergeRows(fixed.io.fans, live.io.fans),
+        outputs: mergeRows(fixed.io.outputs, live.io.outputs),
+        inputs: mergeRows(fixed.io.inputs, live.io.inputs),
+      }
+    : live.io;
   return {
     ...live,
-    sensors: mergeById(fixed.sensors, live.sensors),
-    tools: mergeById(fixed.tools, live.tools),
+    sensors,
+    tools: withHeaterReadings(mergeById(fixed.tools, live.tools), sensors),
     axis: live.axis ?? fixed.axis,
     mcus: live.mcus ?? fixed.mcus,
+    io,
   };
 }
 

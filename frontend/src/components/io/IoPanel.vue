@@ -22,8 +22,8 @@ const isEmpty = computed(
   () => !io.value.fans?.length && !io.value.outputs?.length && !io.value.inputs?.length,
 );
 
-function shown(id: string, value: number): number {
-  return dragging.value[id] ?? value;
+function shown(id: string, value: number | null | undefined): number {
+  return dragging.value[id] ?? value ?? 0;
 }
 
 function onDrag(id: string, event: Event) {
@@ -82,14 +82,14 @@ function label(id: string): string {
         <label v-else class="flex cursor-pointer items-center justify-between text-sm">
           <span class="capitalize text-gray-200">{{ label(out.id) }}</span>
           <button
-            type="button" role="switch" :aria-checked="out.value > 0"
+            type="button" role="switch" :aria-checked="(out.value ?? 0) > 0"
             class="relative h-6 w-11 rounded-full transition-colors"
-            :class="out.value > 0 ? 'bg-green-600' : 'bg-gray-600'"
-            @click="send(out.id, out.value > 0 ? 0 : 1)"
+            :class="(out.value ?? 0) > 0 ? 'bg-green-600' : 'bg-gray-600'"
+            @click="send(out.id, (out.value ?? 0) > 0 ? 0 : 1)"
           >
             <span
               class="absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all"
-              :class="out.value > 0 ? 'left-5' : 'left-0.5'"
+              :class="(out.value ?? 0) > 0 ? 'left-5' : 'left-0.5'"
             ></span>
           </button>
         </label>

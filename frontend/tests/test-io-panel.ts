@@ -27,7 +27,7 @@ test("fans and PWM outputs are sliders, switched outputs toggles, inputs lamps",
   const panel = read("components/io/IoPanel.vue");
   assert.match(panel, /v-for="fan in io\.fans"[\s\S]*?type="range" min="0" max="100"/, "fan: 0 ... 100 %");
   assert.match(panel, /v-if="out\.pwm"[\s\S]*?type="range" min="0" :max="out\.scale \?\? 1"/, "PWM: 0 ... scale");
-  assert.match(panel, /role="switch"[\s\S]*?@click="send\(out\.id, out\.value > 0 \? 0 : 1\)"/, "switch: toggle");
+  assert.match(panel, /role="switch"[\s\S]*?@click="send\(out\.id, \(out\.value \?\? 0\) > 0 \? 0 : 1\)"/, "switch: toggle");
   assert.match(panel, /v-for="inp in io\.inputs"/);
   // A slider is sent on release, and polling does not fight the drag.
   assert.match(panel, /@input="onDrag\(fan\.id, \$event\)"\s*@change="send\(fan\.id/);
