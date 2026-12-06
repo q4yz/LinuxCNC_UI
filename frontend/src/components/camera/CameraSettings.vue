@@ -73,150 +73,134 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="space-y-8">
-    <section class="space-y-3">
-      <header class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p class="text-xs text-gray-400">
-            Detected cameras plus every IP camera you configured before.
-          </p>
-        </div>
-        <BaseButton
-          variant="secondary"
-          size="sm"
-          :loading="devicesLoading"
-          @click="store.fetchDevices()"
-        >
-          {{ devicesLoading ? "Refreshing..." : "Refresh Devices" }}
-        </BaseButton>
-      </header>
+  <div class="space-y-2">
+    <div class="flex items-center justify-end">
+      <BaseButton
+        variant="secondary"
+        size="sm"
+        :loading="devicesLoading"
+        @click="store.fetchDevices()"
+      >
+        {{ devicesLoading ? "Refreshing..." : "Refresh Devices" }}
+      </BaseButton>
+    </div>
 
-      <p v-if="devicesError" class="text-xs text-red-300" role="alert">
-        {{ devicesError }}
+    <p v-if="devicesError" class="text-xs text-red-300" role="alert">
+      {{ devicesError }}
+    </p>
+
+    <div
+      v-if="!devicesLoading && devices.length === 0"
+      class="py-3 text-center text-xs text-gray-500"
+    >
+      <p v-if="streamMessage" class="font-semibold text-amber-300">
+        Camera unavailable: <span class="font-normal text-gray-300">{{ streamMessage }}</span>
       </p>
+      <p v-else>
+        No cameras detected.
+      </p>
+    </div>
 
-      <div
-        v-if="!devicesLoading && devices.length === 0"
-        class="rounded border border-dashed border-gray-700 bg-gray-900/40 p-6 text-center text-sm text-gray-500"
+    <div
+      v-else-if="!preferencesHydrated"
+      class="py-3 text-center text-xs text-gray-500"
+      aria-busy="true"
+    >
+      Loading preferences…
+    </div>
+
+    <ul v-else class="divide-y divide-gray-700/50">
+      <li
+        v-for="(device, index) in devices"
+        :key="device.id"
+        class="py-2.5"
       >
-        <p v-if="streamMessage" class="font-semibold text-amber-300">
-          Camera unavailable
-        </p>
-        <p v-if="streamMessage" class="mt-2 text-xs text-gray-300">
-          {{ streamMessage }}
-        </p>
-        <p v-else>
-          No cameras were detected. Connect a USB camera or save an IP camera URL above.
-        </p>
-      </div>
-
-      <div
-        v-else-if="!preferencesHydrated"
-        class="rounded border border-dashed border-gray-700 bg-gray-900/40 p-6 text-center text-sm text-gray-500"
-        aria-busy="true"
-      >
-        Loading preferences…
-      </div>
-
-      <ul v-else class="space-y-3">
-        <li
-          v-for="(device, index) in devices"
-          :key="device.id"
-          class="rounded-lg border border-gray-700 bg-gray-800/50 p-4"
-        >
-          <div class="flex flex-col gap-4 lg:flex-row lg:items-end">
-            <div class="min-w-0 flex-1">
-              <div class="mb-2 flex flex-wrap items-center gap-2">
-                <span class="truncate text-sm font-semibold text-gray-100">
-                  {{ device.name }}
-                </span>
-                <span class="rounded bg-gray-700 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-300">
-                  {{ device.source }}
-                </span>
-              </div>
-              <p class="mb-3 truncate font-mono text-xs text-gray-500" :title="device.id">
-                {{ device.id }}
-              </p>
-              <label :for="`camera-custom-name-${index}`" class="block text-xs font-medium text-gray-400">
-                Custom name
-              </label>
-              <BaseInput
-                :id="`camera-custom-name-${index}`"
-                type="text"
-                :model-value="preferenceFor(device.id).customName"
-                placeholder="Use hardware name"
-                class="mt-1 w-full"
-                @update:model-value="(v) => store.updatePreference(device.id, 'customName', String(v ?? ''))"
-              />
+        <div class="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+          <div class="min-w-0 flex-1">
+            <div class="mb-1 flex flex-wrap items-center gap-1.5">
+              <span class="truncate text-sm font-medium text-gray-100" :title="device.id">
+                {{ device.name }}
+              </span>
+              <span class="rounded bg-gray-700/80 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-300">
+                {{ device.source }}
+              </span>
             </div>
-
-            <div class="flex flex-wrap items-center gap-5 pb-2 lg:shrink-0">
-              <!-- Rotation chip row. Four buttons (0° / 90° / 180° /
-                   270°) render the canonical quarter-turn angles;
-                   the active one uses the page's blue accent so the
-                   current state is obvious at a glance. Each click
-                   routes through ``updatePreference(id, 'rotate',
-                   value)`` so the serialised write chain still
-                   serialises rapid clicks in order. -->
-              <div
-                class="flex items-center gap-1 rounded border border-gray-700 bg-gray-900 p-1"
-                role="radiogroup"
-                :aria-label="`Rotate camera ${device.name}`"
-              >
-                <button
-                  v-for="angle in ROTATE_OPTIONS"
-                  :key="angle"
-                  type="button"
-                  role="radio"
-                  :aria-checked="preferenceFor(device.id).rotate === angle"
-                  :class="[
-                    'rounded px-2 py-1 text-xs font-semibold transition-colors',
-                    preferenceFor(device.id).rotate === angle
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-700 text-gray-200 hover:bg-gray-600',
-                  ]"
-                  @click="updateRotatePreference(device.id, angle)"
-                >
-                  {{ angle }}°
-                </button>
-              </div>
-              <label class="flex cursor-pointer select-none items-center gap-2 text-sm text-gray-200">
-                <input
-                  type="checkbox"
-                  :checked="preferenceFor(device.id).mirror"
-                  class="h-5 w-5 rounded border-gray-600 bg-gray-900 text-blue-500 focus:ring-blue-500"
-                  @change="updateBooleanPreference(device.id, 'mirror', $event)"
-                >
-                Mirror
-              </label>
-              <label class="flex cursor-pointer select-none items-center gap-2 text-sm text-gray-200">
-                <input
-                  type="checkbox"
-                  :checked="preferenceFor(device.id).hidden"
-                  class="h-5 w-5 rounded border-gray-600 bg-gray-900 text-blue-500 focus:ring-blue-500"
-                  @change="updateBooleanPreference(device.id, 'hidden', $event)"
-                >
-                Hide from cycle
-              </label>
-            </div>
-
-            <!-- Remove button: only IP cameras are user-removable from
-                 this surface; USB cameras come and go with the host
-                 hardware. The action clears the URL and drops the
-                 preference row so the persisted settings stay clean. -->
-            <div v-if="device.source === 'ip'" class="flex shrink-0">
-              <BaseButton
-                variant="danger"
-                size="sm"
-                :title="`Remove ${device.id}`"
-                @click="confirmRemove(device)"
-              >
-                Remove
-              </BaseButton>
-            </div>
+            <BaseInput
+              :id="`camera-custom-name-${index}`"
+              type="text"
+              :model-value="preferenceFor(device.id).customName"
+              placeholder="Custom name (optional)"
+              class="w-full"
+              @update:model-value="(v) => store.updatePreference(device.id, 'customName', String(v ?? ''))"
+            />
           </div>
-        </li>
-      </ul>
-    </section>
+
+          <div class="flex flex-wrap items-center gap-3 lg:shrink-0">
+            <!-- Rotation chip row. Four buttons (0° / 90° / 180° /
+                 270°) render the canonical quarter-turn angles;
+                 the active one uses the page's blue accent so the
+                 current state is obvious at a glance. Each click
+                 routes through ``updatePreference(id, 'rotate',
+                 value)`` so the serialised write chain still
+                 serialises rapid clicks in order. -->
+            <div
+              class="flex items-center gap-0.5 rounded border border-gray-700 bg-gray-900 p-0.5"
+              role="radiogroup"
+              :aria-label="`Rotate camera ${device.name}`"
+            >
+              <button
+                v-for="angle in ROTATE_OPTIONS"
+                :key="angle"
+                type="button"
+                role="radio"
+                :aria-checked="preferenceFor(device.id).rotate === angle"
+                :class="[
+                  'rounded px-2 py-0.5 text-xs font-semibold transition-colors',
+                  preferenceFor(device.id).rotate === angle
+                    ? 'bg-blue-600 text-white'
+                    : 'text-gray-300 hover:bg-gray-700',
+                ]"
+                @click="updateRotatePreference(device.id, angle)"
+              >
+                {{ angle }}°
+              </button>
+            </div>
+            <label class="flex cursor-pointer select-none items-center gap-1.5 text-xs text-gray-200">
+              <input
+                type="checkbox"
+                :checked="preferenceFor(device.id).mirror"
+                class="h-4 w-4 rounded border-gray-600 bg-gray-900 text-blue-500 focus:ring-blue-500"
+                @change="updateBooleanPreference(device.id, 'mirror', $event)"
+              >
+              Mirror
+            </label>
+            <label class="flex cursor-pointer select-none items-center gap-1.5 text-xs text-gray-200">
+              <input
+                type="checkbox"
+                :checked="preferenceFor(device.id).hidden"
+                class="h-4 w-4 rounded border-gray-600 bg-gray-900 text-blue-500 focus:ring-blue-500"
+                @change="updateBooleanPreference(device.id, 'hidden', $event)"
+              >
+              Hide from cycle
+            </label>
+          </div>
+
+          <!-- Remove button: only IP cameras are user-removable from
+               this surface; USB cameras come and go with the host
+               hardware. The action clears the URL and drops the
+               preference row so the persisted settings stay clean. -->
+          <div v-if="device.source === 'ip'" class="flex shrink-0">
+            <BaseButton
+              variant="danger"
+              size="sm"
+              :title="`Remove ${device.id}`"
+              @click="confirmRemove(device)"
+            >
+              Remove
+            </BaseButton>
+          </div>
+        </div>
+      </li>
+    </ul>
   </div>
 </template>

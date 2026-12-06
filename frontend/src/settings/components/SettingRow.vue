@@ -11,6 +11,7 @@
 import { computed, onMounted } from "vue";
 import type { BaseSetting } from "../core/BaseSetting";
 import { useAuthStore } from "../../stores/authStore";
+import HelpTooltip from "../../ui/HelpTooltip.vue";
 
 const props = defineProps<{ setting: BaseSetting<unknown> }>();
 const auth = useAuthStore();
@@ -34,36 +35,38 @@ onMounted(() => {
 
 <template>
   <div
-      class="flex gap-4 rounded bg-gray-900/60 border border-gray-700 px-4 py-3"
-      :class="setting.wide ? 'flex-col' : 'flex-wrap items-center justify-between'"
+      class="flex gap-3"
+      :class="setting.wide ? 'flex-col py-2.5' : 'flex-wrap items-center justify-between py-2'"
   >
-    <div class="min-w-0 flex-1">
-      <div class="text-sm font-medium text-gray-200">
-        {{ setting.label }}
-        <span
-            v-if="setting.critical"
-            class="ml-2 rounded border border-amber-700 px-1 text-[10px] uppercase tracking-wider text-amber-300"
-            title="Read fresh from the backend every time — other parts of the system depend on it"
-        >live</span>
-        <span
-            v-if="personal"
-            class="ml-2 rounded border border-sky-700 px-1 text-[10px] uppercase tracking-wider text-sky-300"
-            title="Your own value — the others still see the admin's"
-            :data-testid="`setting-personal-${setting.key}`"
-        >yours</span>
-        <span
-            v-else-if="isAdmin && setting.isStored"
-            class="ml-2 rounded border border-gray-600 px-1 text-[10px] uppercase tracking-wider text-gray-400"
-            title="Your values are the shared set: viewers and the agent see them, users start from them"
-        >shared</span>
-      </div>
-      <p v-if="setting.description" class="mt-0.5 text-xs text-gray-400">{{ setting.description }}</p>
-      <p class="mt-0.5 font-mono text-[10px] text-gray-500">{{ setting.key }}</p>
-      <p
+    <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+      <span class="text-sm font-medium text-gray-200">{{ setting.label }}</span>
+      <HelpTooltip
+          v-if="setting.description"
+          :text="setting.description"
+          :label="`About ${setting.label}`"
+      />
+      <span
+          v-if="setting.critical"
+          class="rounded border border-amber-700/80 px-1 text-[10px] uppercase tracking-wider text-amber-300"
+          title="Read fresh from the backend every time — other parts of the system depend on it"
+      >live</span>
+      <span
+          v-if="personal"
+          class="rounded border border-sky-700/80 px-1 text-[10px] uppercase tracking-wider text-sky-300"
+          title="Your own value — the others still see the admin's"
+          :data-testid="`setting-personal-${setting.key}`"
+      >yours</span>
+      <span
+          v-else-if="isAdmin && setting.isStored"
+          class="rounded border border-gray-600 px-1 text-[10px] uppercase tracking-wider text-gray-400"
+          title="Your values are the shared set: viewers and the agent see them, users start from them"
+      >shared</span>
+      <span
           v-if="readOnlyNote"
-          class="mt-0.5 text-[11px] text-amber-300/80"
+          class="rounded border border-amber-700/60 px-1 text-[10px] text-amber-300/80"
+          :title="readOnlyNote"
           :data-testid="`setting-readonly-${setting.key}`"
-      >{{ readOnlyNote }}</p>
+      >read-only</span>
     </div>
     <div class="flex gap-2" :class="setting.wide ? 'w-full flex-col items-stretch' : 'items-center'">
       <fieldset :disabled="!editable" class="contents" :class="editable ? '' : 'opacity-60'">

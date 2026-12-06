@@ -42,34 +42,29 @@ async function onChange(name: string, event: Event) {
 
 <template>
   <div class="w-full">
-    <p v-if="sensorNames.length === 0" class="text-sm text-gray-500 italic">
-      No sensors reported yet — open the dashboard to populate the sensor list.
+    <p v-if="sensorNames.length === 0" class="text-xs text-gray-500 italic">
+      No sensors reported yet.
     </p>
-    <ul v-else class="divide-y divide-gray-700 rounded border border-gray-700 overflow-hidden">
+    <ul v-else class="flex flex-wrap gap-x-4 gap-y-1.5">
       <li
           v-for="name in sensorNames"
           :key="name"
-          class="flex items-center justify-between gap-6 px-3 py-2 bg-gray-800/50"
+          class="flex items-center gap-2 py-0.5"
       >
-        <div class="flex items-center space-x-3">
-          <span
-              class="inline-block w-4 h-4 rounded-full border border-gray-600"
-              :style="{ backgroundColor: colorOf(name) }"
-          ></span>
-          <span class="font-mono text-sm text-gray-100 uppercase">{{ name }}</span>
-        </div>
-        <label class="flex items-center space-x-2">
-          <input
-              type="color"
-              :value="colorOf(name)"
-              class="w-10 h-8 bg-gray-900 border border-gray-600 rounded cursor-pointer"
-              :aria-label="`${name} colour`"
-              :data-testid="`setting-${setting.key}-${name}`"
-              @input="(e) => onInput(name, e)"
-              @change="(e) => onChange(name, e)"
-          >
-          <span class="text-xs text-gray-400 font-mono">{{ colorOf(name) }}</span>
-        </label>
+        <span
+            class="inline-block h-3 w-3 rounded-full border border-gray-600"
+            :style="{ backgroundColor: colorOf(name) }"
+        ></span>
+        <span class="font-mono text-xs text-gray-200 uppercase">{{ name }}</span>
+        <input
+            type="color"
+            :value="colorOf(name)"
+            class="h-6 w-8 cursor-pointer rounded border border-gray-600 bg-gray-900"
+            :aria-label="`${name} colour`"
+            :data-testid="`setting-${setting.key}-${name}`"
+            @input="(e) => onInput(name, e)"
+            @change="(e) => onChange(name, e)"
+        >
       </li>
     </ul>
   </div>

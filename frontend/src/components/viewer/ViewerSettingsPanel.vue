@@ -16,39 +16,30 @@
 
 import { useRenderQuality } from '../../composables/useRenderQuality'
 import { useViewerGridSetting } from '../../composables/useViewerGridSetting'
+import HelpTooltip from '../../ui/HelpTooltip.vue'
 
 const { quality, setQuality } = useRenderQuality()
 const { showGrid, setShowGrid } = useViewerGridSetting()
+
+const QUALITY_HELP =
+  "Controls the 3D toolpath viewer's WebGL renderer. High uses antialiasing, full pixel density, and full resolution. Low disables antialiasing, caps pixel density at 1x, and renders at half resolution (~1/4 pixel-fill cost for weaker displays). Antialiasing applies next time the viewer mounts; resolution applies immediately."
+const GRID_HELP =
+  "Reference grid drawn across the machine's travel envelope in the 3D toolpath viewer. Turning it off reduces per-frame work; the red boundary outline stays either way."
 </script>
 
 <template>
-  <div class="space-y-6">
-    <section class="space-y-2">
-      <header>
-        <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-300">
-          Render quality
-        </h3>
-        <p class="text-xs text-gray-400 mt-1">
-          Controls the 3D toolpath viewer's WebGL renderer. High uses
-          antialiasing, your display's full pixel density, and full
-          drawing-buffer resolution — nicer edges, more work per frame.
-          Low disables antialiasing, caps the pixel density at 1x, and
-          renders internally at half resolution (the browser scales it
-          back up to fill the same on-screen size) — trading a little
-          visual sharpness for a render that's roughly a quarter the
-          pixel-fill cost, which matters most on a weak/GPU-less
-          display since this viewer's canvas fills most of the screen.
-          Antialiasing only takes effect after the viewer is next
-          mounted (it's fixed when the WebGL context is created); the
-          pixel-density and resolution changes both apply immediately.
-        </p>
-      </header>
-      <div class="flex items-center gap-1 bg-gray-900 border border-gray-700 rounded-lg p-1 w-fit" role="radiogroup" aria-label="Render quality">
+  <div class="divide-y divide-gray-700/50">
+    <div class="flex flex-wrap items-center justify-between gap-3 py-2">
+      <div class="flex items-center gap-1.5">
+        <span class="text-sm font-medium text-gray-200">Render quality</span>
+        <HelpTooltip :text="QUALITY_HELP" label="About render quality" />
+      </div>
+      <div class="flex items-center gap-1 rounded border border-gray-700 bg-gray-900 p-0.5 w-fit" role="radiogroup" aria-label="Render quality">
         <button
           type="button"
           role="radio"
           :aria-checked="quality === 'high'"
-          class="px-3 py-1.5 text-sm rounded transition-colors"
+          class="px-2.5 py-1 text-xs font-medium rounded transition-colors"
           :class="quality === 'high' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-gray-200'"
           @click="setQuality('high')"
         >
@@ -58,36 +49,28 @@ const { showGrid, setShowGrid } = useViewerGridSetting()
           type="button"
           role="radio"
           :aria-checked="quality === 'low'"
-          class="px-3 py-1.5 text-sm rounded transition-colors"
+          class="px-2.5 py-1 text-xs font-medium rounded transition-colors"
           :class="quality === 'low' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-gray-200'"
           @click="setQuality('low')"
         >
           Low
         </button>
       </div>
-    </section>
+    </div>
 
-    <section class="space-y-2">
-      <header>
-        <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-300">
-          Machine limits grid
-        </h3>
-        <p class="text-xs text-gray-400 mt-1">
-          The reference grid drawn across the machine's travel envelope
-          in the 3D toolpath viewer. Turning it off removes one more
-          thing the viewer has to redraw every frame — the red
-          boundary outline stays either way.
-        </p>
-      </header>
+    <div class="flex flex-wrap items-center justify-between gap-3 py-2">
+      <div class="flex items-center gap-1.5">
+        <span class="text-sm font-medium text-gray-200">Machine limits grid</span>
+        <HelpTooltip :text="GRID_HELP" label="About machine limits grid" />
+      </div>
       <label class="flex cursor-pointer select-none items-center gap-2 text-sm text-gray-200">
         <input
           type="checkbox"
           :checked="showGrid"
-          class="h-5 w-5 rounded border-gray-600 bg-gray-900 text-blue-500 focus:ring-blue-500"
+          class="h-4 w-4 rounded border-gray-600 bg-gray-900 text-blue-500 focus:ring-blue-500"
           @change="setShowGrid(($event.target as HTMLInputElement).checked)"
         >
-        Show grid
       </label>
-    </section>
+    </div>
   </div>
 </template>

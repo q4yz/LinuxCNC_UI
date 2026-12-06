@@ -340,8 +340,8 @@ function optionsFor(row: MacroButtonRow | null | undefined): { value: string; la
 </script>
 
 <template>
-  <div class="space-y-3">
-    <p class="text-xs text-gray-400">{{ description }}</p>
+  <div class="space-y-2">
+    <p v-if="description" class="text-xs text-gray-400">{{ description }}</p>
 
     <p
       v-if="macroLoadError"
@@ -352,42 +352,42 @@ function optionsFor(row: MacroButtonRow | null | undefined): { value: string; la
     </p>
 
     <div
-      class="overflow-hidden rounded border border-gray-700 bg-gray-900/40"
+      class="overflow-x-auto"
       data-test="macro-button-editor"
     >
       <table class="w-full text-sm text-gray-200">
-        <thead class="bg-gray-800/80 text-left text-xs uppercase tracking-wider text-gray-400">
+        <thead class="border-b border-gray-700 text-left text-[11px] uppercase tracking-wider text-gray-400">
           <tr>
-            <th class="px-3 py-2">Slot</th>
-            <th class="px-3 py-2">Enable</th>
-            <th class="px-3 py-2">Name</th>
-            <th class="px-3 py-2">Icon</th>
-            <th class="px-3 py-2">Kind</th>
-            <th class="px-3 py-2">Macro / component / output</th>
+            <th class="px-2 py-1.5">Slot</th>
+            <th class="px-2 py-1.5">Enable</th>
+            <th class="px-2 py-1.5">Name</th>
+            <th class="px-2 py-1.5">Icon</th>
+            <th class="px-2 py-1.5">Kind</th>
+            <th class="px-2 py-1.5">Macro / component / output</th>
           </tr>
         </thead>
         <tbody>
           <tr
             v-for="slot in slots"
             :key="slot.id"
-            class="border-t border-gray-800"
+            class="border-t border-gray-700/50"
             :data-test="`macro-button-row-${slot.id}`"
           >
-            <td class="px-3 py-2 align-top font-mono text-xs text-gray-400">
+            <td class="px-2 py-1.5 align-middle font-mono text-xs text-gray-400">
               {{ slot.label || slot.id }}
               <p
                 v-if="problemsFor(slot).missingLabel || problemsFor(slot).missingAction"
-                class="mt-1 font-sans text-[11px] text-red-400"
+                class="mt-0.5 font-sans text-[11px] text-red-400"
                 role="alert"
                 :data-test="`macro-button-problem-${slot.id}`"
               >
                 Hidden: needs {{ [problemsFor(slot).missingLabel ? 'a label' : '', problemsFor(slot).missingAction ? 'an action' : ''].filter(Boolean).join(' and ') }}
               </p>
             </td>
-            <td class="px-3 py-2 align-top">
+            <td class="px-2 py-1.5 align-middle">
               <input
                 type="checkbox"
-                class="h-5 w-5 rounded border-gray-600 bg-gray-900 text-blue-500 focus:ring-blue-500"
+                class="h-4 w-4 rounded border-gray-600 bg-gray-900 text-blue-500 focus:ring-blue-500"
                 :checked="descriptorFor(slot)?.enabled ?? false"
                 :data-test="`macro-button-enable-${slot.id}`"
                 @change="
@@ -400,7 +400,7 @@ function optionsFor(row: MacroButtonRow | null | undefined): { value: string; la
                 "
               />
             </td>
-            <td class="px-3 py-2 align-top">
+            <td class="px-2 py-1.5 align-middle">
               <input
                 type="text"
                 :value="descriptorFor(slot)?.name ?? ''"
@@ -429,7 +429,7 @@ function optionsFor(row: MacroButtonRow | null | undefined): { value: string; la
                 "
               />
             </td>
-            <td class="px-3 py-2 align-top">
+            <td class="px-2 py-1.5 align-middle">
               <input
                 type="text"
                 :value="descriptorFor(slot)?.icon ?? ''"
@@ -454,7 +454,7 @@ function optionsFor(row: MacroButtonRow | null | undefined): { value: string; la
                 "
               />
             </td>
-            <td class="px-3 py-2 align-top">
+            <td class="px-2 py-1.5 align-middle">
               <select
                 :value="descriptorFor(slot)?.macroKind ?? 'ngc'"
                 class="rounded border border-gray-600 bg-gray-900 px-2 py-1 text-xs text-gray-100 focus:border-blue-500 focus:outline-none"
@@ -471,7 +471,7 @@ function optionsFor(row: MacroButtonRow | null | undefined): { value: string; la
                 <option v-for="kind in KINDS" :key="kind.value" :value="kind.value">{{ kind.label }}</option>
               </select>
             </td>
-            <td class="px-3 py-2 align-top">
+            <td class="px-2 py-1.5 align-middle">
               <select
                 :value="descriptorFor(slot)?.macroName ?? ''"
                 :aria-invalid="problemsFor(slot).missingAction"

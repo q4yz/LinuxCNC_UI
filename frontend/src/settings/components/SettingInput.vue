@@ -57,7 +57,7 @@ function onChange(event: Event) {
         :aria-busy="isPending"
         :title="isSynced ? undefined : `${setting.label}: waiting for backend value`"
         :data-testid="`setting-${setting.key}`"
-        class="bg-gray-900 border border-gray-600 rounded px-3 py-2 text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        class="bg-gray-900 border border-gray-600 rounded px-2.5 py-1 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         :class="{ 'animate-pulse cursor-wait': isPending, 'border-dashed': !isSynced }"
         @input="draft = ($event.target as HTMLInputElement).value"
         @change="onChange"

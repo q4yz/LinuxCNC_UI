@@ -12,7 +12,7 @@
 //    panel may be added more than once.
 // Every change saves.
 import { computed, onBeforeUnmount, ref } from "vue";
-import { Icon } from "../../ui";
+import { HelpTooltip, Icon } from "../../ui";
 import {
   COLUMN_COUNTS, GRID, PANELS, addPanel, minPageWidth, moveItem, panelDef, removeItem, resizeColumn, setEnabled,
   type ColumnCount, type PageLayout, type PanelItem,
@@ -30,6 +30,12 @@ const active = ref<ColumnCount>(2);
 const layout = computed(() => value.value.layouts[active.value - 1]);
 const layouts = (n: ColumnCount) => value.value.layouts[n - 1];
 const label = (n: ColumnCount) => (n === 1 ? "1 column" : `${n} columns`);
+const layoutHelp = computed(() => {
+  const status = layout.value.enabled
+    ? (active.value === 1 ? "Used when no wider layout fits." : `Used from about ${minPageWidth(value.value, active.value)} px page width.`)
+    : `Off — the page does not use it${active.value > 1 ? " (a narrower layout, or its columns wrap)" : ""}.`;
+  return `${status} Drag panels to order and place them; drop one on the bin to remove it.`;
+});
 
 function toggle(n: ColumnCount) {
   save(setEnabled(value.value, n, !value.value.layouts[n - 1].enabled));
@@ -134,36 +140,36 @@ const dropHere = (column: number, index: number) =>
 </script>
 
 <template>
-  <div class="relative w-full space-y-3 pb-16" :data-testid="`setting-${setting.key}`">
+  <div class="relative w-full space-y-2 pb-12" :data-testid="`setting-${setting.key}`">
     <!-- the three layouts: pick one to edit, switch each on / off -->
     <div class="flex flex-wrap items-center gap-2" role="tablist">
       <div
           v-for="n in COLUMN_COUNTS"
           :key="n"
-          class="flex items-center overflow-hidden rounded border text-sm"
-          :class="active === n ? 'border-blue-500 bg-blue-600/20' : 'border-gray-600 bg-gray-800'"
+          class="flex items-center overflow-hidden rounded border text-xs"
+          :class="active === n ? 'border-blue-500 bg-blue-600/20' : 'border-gray-600 bg-gray-900/60'"
       >
         <button
             type="button"
             role="tab"
-            class="flex items-center gap-2 px-3 py-1.5"
+            class="flex items-center gap-1.5 px-2.5 py-1"
             :class="[active === n ? 'text-white' : 'text-gray-300 hover:text-white', layouts(n).enabled ? '' : 'opacity-50']"
             :aria-selected="active === n"
             :data-testid="`layout-tab-${setting.page}-${n}`"
             @click="active = n"
         >
-          <span class="flex h-4 gap-0.5" aria-hidden="true">
-            <span v-for="c in n" :key="c" class="w-1.5 rounded-sm bg-current" />
+          <span class="flex h-3.5 gap-0.5" aria-hidden="true">
+            <span v-for="c in n" :key="c" class="w-1 rounded-sm bg-current" />
           </span>
           {{ label(n) }}
         </button>
         <label
-            class="flex cursor-pointer items-center border-l border-gray-600 px-2 py-1.5"
+            class="flex cursor-pointer items-center border-l border-gray-600 px-2 py-1"
             :title="lastOn(n) ? 'The last layout on stays on' : layouts(n).enabled ? 'On: the page may use it' : 'Off: never used'"
         >
           <input
               type="checkbox"
-              class="h-4 w-4 accent-blue-500"
+              class="h-3.5 w-3.5 accent-blue-500"
               :checked="layouts(n).enabled"
               :disabled="lastOn(n)"
               :aria-label="`Use the ${label(n)} layout`"
@@ -172,55 +178,49 @@ const dropHere = (column: number, index: number) =>
           />
         </label>
       </div>
+      <HelpTooltip :text="layoutHelp" label="About this layout" />
     </div>
-    <p class="text-xs text-gray-500">
-      <template v-if="layout.enabled">
-        {{ active === 1 ? "Used when no wider layout fits." : `Used from about ${minPageWidth(value, active)} px page width.` }}
-      </template>
-      <template v-else>Off — the page does not use it{{ active > 1 ? " (a narrower layout, or its columns wrap)" : "" }}.</template>
-      Drag panels to order and place them; drop one on the bin to remove it.
-    </p>
 
     <!-- the columns, 12 segments wide -->
-    <div class="grid gap-3" :style="{ gridTemplateColumns: `repeat(${GRID}, minmax(0, 1fr))` }">
+    <div class="grid gap-2" :style="{ gridTemplateColumns: `repeat(${GRID}, minmax(0, 1fr))` }">
       <section
           v-for="(column, c) in layout.columns"
           :key="`${active}-${c}`"
-          class="flex min-h-[8rem] flex-col rounded border bg-gray-900/40 p-2"
-          :class="dragging && target !== 'bin' && target?.column === c ? 'border-blue-500' : 'border-gray-700'"
+          class="flex min-h-[6rem] flex-col rounded border bg-gray-900/30 p-2"
+          :class="dragging && target !== 'bin' && target?.column === c ? 'border-blue-500' : 'border-gray-700/70'"
           :style="{ gridColumn: `span ${layout.widths[c]} / span ${layout.widths[c]}` }"
           data-layout-column
           :data-column="c"
           :data-testid="`layout-column-${setting.page}-${active}-${c}`"
       >
-        <header class="mb-2 flex items-center justify-between gap-1 text-xs text-gray-400">
+        <header class="mb-1.5 flex items-center justify-between gap-1 text-[11px] text-gray-400">
           <span class="font-semibold uppercase tracking-wider">Column {{ c + 1 }}</span>
           <span v-if="active > 1" class="flex items-center gap-1">
-            <button type="button" class="rounded bg-gray-700 px-1.5 leading-5 hover:bg-gray-600 disabled:opacity-40"
+            <button type="button" class="rounded bg-gray-700 px-1.5 leading-4 hover:bg-gray-600 disabled:opacity-40"
                     :disabled="layout.widths[c] <= 1" :aria-label="`Column ${c + 1} narrower`"
                     @click="save(resizeColumn(value, active, c, -1))">−</button>
-            <span class="w-9 text-center font-mono" :data-testid="`layout-width-${setting.page}-${active}-${c}`">{{ layout.widths[c] }}/{{ GRID }}</span>
-            <button type="button" class="rounded bg-gray-700 px-1.5 leading-5 hover:bg-gray-600 disabled:opacity-40"
+            <span class="w-8 text-center font-mono" :data-testid="`layout-width-${setting.page}-${active}-${c}`">{{ layout.widths[c] }}/{{ GRID }}</span>
+            <button type="button" class="rounded bg-gray-700 px-1.5 leading-4 hover:bg-gray-600 disabled:opacity-40"
                     :disabled="layout.widths[c === active - 1 ? c - 1 : c + 1] <= 1" :aria-label="`Column ${c + 1} wider`"
                     @click="save(resizeColumn(value, active, c, 1))">+</button>
           </span>
         </header>
-        <ul class="flex flex-1 flex-col gap-1.5">
+        <ul class="flex flex-1 flex-col gap-1">
           <template v-for="(item, k) in shown(column)" :key="item.uid">
             <li v-if="dropHere(c, k)" class="h-1 rounded bg-blue-500" aria-hidden="true" />
             <li
-                class="flex cursor-grab select-none items-center gap-2 rounded border border-gray-600 bg-gray-800 px-2 py-2 text-sm text-gray-200 hover:border-gray-500"
+                class="flex cursor-grab select-none items-center gap-1.5 rounded border border-gray-700 bg-gray-800/80 px-2 py-1.5 text-xs text-gray-200 hover:border-gray-500"
                 data-layout-item
                 :data-uid="item.uid"
                 :data-testid="`layout-item-${setting.page}-${item.panel}`"
                 @pointerdown="onPointerDown(item, $event)"
             >
-              <span data-drag-handle class="touch-none px-1 text-gray-500" aria-hidden="true">⠿</span>
+              <span data-drag-handle class="touch-none px-0.5 text-gray-500" aria-hidden="true">⠿</span>
               <span class="min-w-0 flex-1 truncate">{{ panelDef(item.panel)?.label ?? item.panel }}</span>
             </li>
           </template>
           <li v-if="dropHere(c, shown(column).length)" class="h-1 rounded bg-blue-500" aria-hidden="true" />
-          <li v-if="!shown(column).length" class="flex flex-1 items-center justify-center rounded border border-dashed border-gray-700 py-4 text-xs text-gray-500">
+          <li v-if="!shown(column).length" class="flex flex-1 items-center justify-center rounded border border-dashed border-gray-700 py-3 text-xs text-gray-500">
             {{ dragging ? "Drop here" : "Empty" }}
           </li>
         </ul>
