@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0007
+title: One lock for start/stop/switch; a second request gets 409
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: MachineLifecycleService._exclusive
+symbolKind: method
+reason: "FastAPI runs these sync handlers in a thread pool, so two clicks or two browsers ran concurrently: two start() calls both saw not running and launched two LinuxCNC sessions."
+whyThisWorkedBest: A non-blocking lock answers a concurrent request at once with a 409 naming the running transition, and status() reports starting/stopping meanwhile so the UI can say what is happening.
+alternativesRejected:
+  - "No lock: duplicate sessions."
+  - "Making every request wait for the lock: a stop can take 20 s."
+lessonsLearned: []
+invariants:
+  - A start that arrives during a stop waits for it (up to 2 x stop grace + 5 s) instead of a 409 - the UI's stop-then-start after a failed start.
+  - Any other overlap raises ConflictError immediately.
+tags:
+  - lifecycle
+  - concurrency
+linkedIssueId: null
+createdAt: 2026-12-06T23:09:57.981Z
+updatedAt: 2026-12-06T23:10:05.714Z
+anchorHashes:
+  backend/system/services/MachineLifecycleService.py#file:INT-0007: sha256:48baf3b129551359

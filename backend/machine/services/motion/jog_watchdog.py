@@ -36,6 +36,7 @@ DEFAULT_WATCHDOG_TIMEOUT_MS = WATCHDOG_TIMEOUT_MS
 
 
 _task: "Optional[asyncio.Task[None]]" = None
+# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
 async def _loop() -> None:
     """Body of the watchdog task.
 

@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0008
+title: Launch with linuxcnc -r and stdbuf so crash output reaches our log
+status: ACTIVE
+language: python
+layer: service
+symbolName: MachineLifecycleService._build_command
+symbolKind: method
+reason: "A detached session has no tty, so LinuxCNC redirected its stdout/stderr to ~/linuxcnc_print.txt and ~/linuxcnc_debug.txt: a crash was visible on the machine's monitor but our console log stayed empty."
+whyThisWorkedBest: -r keeps output on the fds we gave Popen (tee'd to logs/linuxcnc_console.log), and stdbuf -oL -eL forces line buffering so a hard abort does not lose buffered output.
+alternativesRejected:
+  - "Plain linuxcnc <ini>: output vanishes into the two home-directory files."
+lessonsLearned: []
+invariants:
+  - The default command is linuxcnc -r <ini>; LINUXCNC_START_COMMAND with an {ini} placeholder overrides it.
+  - console_log() still reads the two home-directory files, for an override without -r.
+tags:
+  - lifecycle
+  - logging
+linkedIssueId: null
+createdAt: 2026-12-06T23:09:58.294Z
+updatedAt: 2026-12-06T23:10:06.179Z
+anchorHashes:
+  backend/system/services/MachineLifecycleService.py#file:INT-0008: sha256:48baf3b129551359

@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0005
+title: Events are copied per publish; state.* repeats are dropped
+status: ACTIVE
+language: python
+layer: core
+symbolName: EventBus.publish
+symbolKind: method
+reason: Modules (temperature, VFD, spindle) talk through the bus without importing each other; a subscriber that mutates a payload must not change what the others see, and high-rate publishers must not flood subscribers.
+whyThisWorkedBest: Re-creating the Pydantic model from model_dump() per publish gives each fan-out a fresh copy, and caching the last payload of a state.* topic turns an unchanged value into a no-op. The two rules are independent.
+alternativesRejected:
+  - "A by-reference pub/sub channel (prototyped as backend.core.telemetry.bus): removed as orphan code; a high-frequency telemetry stream should be a new module, not this bus."
+lessonsLearned: []
+invariants:
+  - "Payloads are by value: no subscriber can affect another's payload."
+  - Only topics starting with state. are deduplicated against the last value.
+  - A failing subscriber cannot take the bus down (each call goes through _safe_invoke).
+tags:
+  - events
+linkedIssueId: null
+createdAt: 2026-12-06T23:09:57.346Z
+updatedAt: 2026-12-06T23:10:04.771Z
+anchorHashes:
+  backend/common/core/EventBus.py#file:INT-0005: sha256:4e4f17d6b82bba93

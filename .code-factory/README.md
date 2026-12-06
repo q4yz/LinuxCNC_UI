@@ -16,6 +16,12 @@ or around a block: `// #region @intent:INT-0002 …` … `// #endregion @intent:
 | INT-0001 | `frontend/src/helpers/printedLine.ts` — 3D view's printed line |
 | INT-0002 | `frontend/src/facades/baseThreadFacade.ts` — snapshot tiers |
 | INT-0003 | `frontend/src/agent/describeAction.ts` — assistant action sentences |
+| INT-0004 | `backend/machine/services/motion/jog_watchdog.py` — 500 ms jog keep-alive watchdog |
+| INT-0005 | `backend/common/core/EventBus.py` — by-value publish, `state.*` de-duplication |
+| INT-0006 | `backend/machine/services/camera/SharedMjpegProxy.py` — one camera connection per URL |
+| INT-0007 | `backend/system/services/MachineLifecycleService.py` — start/stop/switch lock |
+| INT-0008 | `backend/system/services/MachineLifecycleService.py` — `linuxcnc -r` launch command |
+| INT-0009 | `backend/system/services/halcompiler/HalAssembler.py` — fragment join and order |
 
 ## Test (CI)
 

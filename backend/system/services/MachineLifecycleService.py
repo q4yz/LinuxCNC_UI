@@ -179,6 +179,7 @@ class MachineLifecycleService:
     def _launcher_exited(self) -> bool:
         return self._process is not None and self._process.poll() is not None
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     @contextmanager
     def _exclusive(self, transition: SessionState) -> Iterator[None]:
         # A start right after a stop (the UI's "stop" after a failed
@@ -535,6 +536,7 @@ class MachineLifecycleService:
             logger.info("Calibration: StallGuard thresholds %s",
                         ", ".join(f"{j} {v}" for j, v in sorted(applied.items())))
 
+    # @intent:INT-0008 Launch with linuxcnc -r and stdbuf so crash output reaches our log
     def _build_command(self, ini: Path) -> List[str]:
         """Resolve the launch command (``LINUXCNC_START_COMMAND`` override).
 

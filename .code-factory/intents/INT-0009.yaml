@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0009
+title: Mappers return HalFragment DTOs; only the assembler joins and orders them
+status: ACTIVE
+language: python
+layer: service
+symbolName: HalAssembler
+symbolKind: class
+reason: The HAL compiler had to finish the missing row of the existing pipeline (parse_config -> MachineConfigGraph -> hardware.json / ini) in the same shape, with global concerns (pin join, endstop de-duplication, fragment order) in one place.
+whyThisWorkedBest: "Each component or MCU has its own small mapper returning a structured HalFragment (loadrt/addf/setp/nets/requests/files), so the assembler can reorder and sidecar files ride along. Two passes: components emit hardware-agnostic signals and PinRequests, MCU router mappers bind them to physical pins."
+alternativesRejected:
+  - "Mappers emitting raw HAL text: the assembler could not reorder or join it."
+  - A new emitter/orchestrator design instead of the project's entity + mapper layering.
+lessonsLearned: []
+invariants:
+  - "The assembler trusts its input: validate_machine runs first and must report zero errors."
+  - It coordinates and does not decide content; what one component emits stays in its mapper.
+  - Fragment order follows .agent/component/README.md section 4.
+  - It lives in backend/system and imports nothing from backend/machine.
+tags:
+  - hal-compiler
+linkedIssueId: null
+createdAt: 2026-12-06T23:09:58.623Z
+updatedAt: 2026-12-06T23:10:06.658Z
+anchorHashes:
+  backend/system/services/halcompiler/HalAssembler.py#file:INT-0009: sha256:bf1ae01cd6cf84e8

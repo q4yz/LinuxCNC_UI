@@ -76,6 +76,7 @@ class UnsupportedMcuError(NotImplementedError):
     """A pin needs an MCU connection type this compiler doesn't route yet."""
 
 
+# @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
 class HalAssembler:
     """Compiles one machine's ``hardware.json`` payload into a :class:`HalFragment`."""
 
