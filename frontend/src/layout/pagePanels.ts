@@ -56,8 +56,7 @@ export const PANELS: readonly PanelDef[] = Object.freeze([
   { id: "probe", label: "Probing", gate: "Probing" },
   { id: "tools", label: "Tools", gate: "Tools" },
   { id: "temperature", label: "Temperatures", gate: "Temperature" },
-  { id: "io", label: "I/O", gate: "I/O" },
-  { id: "leds", label: "LEDs", gate: "LEDs" },
+  { id: "io", label: "I/O & LEDs", gate: "I/O" },
   { id: "ace", label: "ACE Pro (filament)", gate: "ACE" },
   { id: "job", label: "Job status", gate: "Job status" },
   { id: "axis_speed", label: "Tuning (speed, Z offset, flow)", gate: "Tuning" },
@@ -66,6 +65,9 @@ export const PANELS: readonly PanelDef[] = Object.freeze([
   { id: "macros", label: "Macros & NGC", gate: "Macros" },
   { id: "mcodes", label: "M-Codes", gate: "M-Codes" },
 ]);
+
+/** The former LED card's id (merged into "io"). */
+const LEGACY_LEDS = "leds";
 
 export const PANEL_IDS: readonly string[] = Object.freeze(PANELS.map((p) => p.id));
 
@@ -95,7 +97,7 @@ function pageLayout(one: string[], two: [string[], string[], [number, number]],
   };
 }
 
-const DASH_LEFT = ["machine", "dro", "jog", "probe", "tools", "temperature", "io", "leds"];
+const DASH_LEFT = ["machine", "dro", "jog", "probe", "tools", "temperature", "io"];
 const DASH_RIGHT = ["job", "console", "camera"];
 
 /** What each page showed before (two columns), one column = both in a row,
@@ -104,7 +106,7 @@ export const DEFAULT_LAYOUTS: Readonly<Record<PageId, PageLayout>> = Object.free
   dashboard: pageLayout(
     [...DASH_LEFT, ...DASH_RIGHT],
     [DASH_LEFT, DASH_RIGHT, [4, 8]],
-    [["machine", "dro", "jog", "probe"], ["job", "console", "camera"], ["tools", "temperature", "io", "leds"], [3, 6, 3]],
+    [["machine", "dro", "jog", "probe"], ["job", "console", "camera"], ["tools", "temperature", "io"], [3, 6, 3]],
   ),
   running: pageLayout(
     ["job", "axis_speed", "tools", "ace"],
@@ -142,12 +144,24 @@ export function normaliseLayout(raw: unknown, fallback: PageLayout): PageLayout 
     const given = (source.layouts as unknown[])[k];
     const base = fallback.layouts[k];
     const entry = given && typeof given === "object" ? (given as Record<string, unknown>) : {};
+    const panelOf = (item: unknown): string | null => {
+      const record = item && typeof item === "object" ? (item as Record<string, unknown>) : null;
+      return typeof record?.panel === "string" ? record.panel : typeof item === "string" ? item : null;
+    };
+    // the LED card is part of the I/O card now: a layout with LEDs but no
+    // I/O gets the I/O card in the LEDs' place
+    const givenItems = Array.isArray(entry.columns) ? (entry.columns as unknown[]).flatMap((c) => (Array.isArray(c) ? c : [])) : [];
+    let ledsBecomeIo = !givenItems.some((i) => panelOf(i) === "io");
     const columns = Array.from({ length: n }, (_, c) => {
       const list = Array.isArray(entry.columns) && Array.isArray(entry.columns[c]) ? (entry.columns[c] as unknown[]) : [];
       const out: PanelItem[] = [];
       for (const item of list) {
         const record = item && typeof item === "object" ? (item as Record<string, unknown>) : null;
-        const panel = typeof record?.panel === "string" ? record.panel : typeof item === "string" ? item : null;
+        let panel = panelOf(item);
+        if (panel === LEGACY_LEDS && ledsBecomeIo) {
+          panel = "io";
+          ledsBecomeIo = false;
+        }
         if (!panel || !PANEL_IDS.includes(panel)) continue;
         let uid = typeof record?.uid === "string" && record.uid ? record.uid : newUid();
         if (seen.has(`${k}:${uid}`)) uid = newUid();

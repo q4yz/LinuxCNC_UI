@@ -28,10 +28,11 @@ finished (``MacroExecutionService._wait_until_idle``).
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 import math
 import time
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
+from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Sequence
 
 from hardware import dispatch_mdi
 from services.program.MacroExecutionService import MacroExecutionService
@@ -121,12 +122,12 @@ class ProbeOffsets:
     @classmethod
     def at_bed_temperature(cls, payload: Mapping[str, Any], bed_temp: Optional[float] = None,
                            log: Optional[Callable[[str, bool], None]] = None) -> "ProbeOffsets":
-        """:meth:`from_payload` with ``z_offset`` from the probe's
-        temperature curve (``core.probe_temperature``) at the bed's
+        """:meth:`from_payload` with ``z_offset`` adjusted by the probe's
+        relative temperature curve (``core.probe_temperature``) at the bed's
         temperature now (``bed_temp``: read from HAL when ``None``).
         Without a curve, or without a bed reading, the plain ``z_offset``.
         ``log(text, warning)`` gets one line on what was used."""
-        from core.probe_temperature import EXTRAPOLATION_WARN_C, OffsetCurve
+        from core.probe_temperature import EXTRAPOLATION_WARN_C, OffsetCurve, to_relative
 
         plain = cls.from_payload(payload)
         probe: Dict[str, Any] = payload.get("probe") if isinstance(payload.get("probe"), dict) else {}
@@ -134,6 +135,7 @@ class ProbeOffsets:
             points = [(float(t), float(z)) for t, z in probe.get("z_offset_temps") or []]
         except (TypeError, ValueError):
             points = []
+        points = to_relative(points, plain.z)
         curve = OffsetCurve.fit(points)
         if curve is None:
             return plain
@@ -143,7 +145,8 @@ class ProbeOffsets:
                 log(f"probe z_offset: no bed temperature to read — {plain.z:.3f} mm, not the temperature curve.",
                     True)
             return plain
-        z = curve.value(temp)
+        delta = curve.value(temp)
+        z = plain.z + delta
         if log is not None:
             outside = curve.outside_by(temp)
             note = ""
@@ -151,7 +154,8 @@ class ProbeOffsets:
                 note = (f" (extrapolated {outside:.0f} °C past the measured {curve.t_min:.0f} … {curve.t_max:.0f} °C"
                         + (" — run PROBE_CALIBRATE at this temperature too" if outside > EXTRAPOLATION_WARN_C else "")
                         + ")")
-            log(f"probe z_offset {z:.3f} mm at bed {temp:.1f} °C{note}.", outside > EXTRAPOLATION_WARN_C)
+            log(f"probe z_offset {z:.3f} mm (base {plain.z:.3f}, temp {delta:+.3f} at bed {temp:.1f} °C){note}.",
+                outside > EXTRAPOLATION_WARN_C)
         return cls(plain.x, plain.y, z)
 
 
@@ -374,8 +378,53 @@ def probe_points(
     return heights
 
 
+#: LinuxCNC's actual applied Z external offset (mm, from ``webgui.z-offset``).
+EOFFSET_PIN = "axis.z.eoffset"
+#: How long Z's external offset may take to ramp back to 0 (s).
+EOFFSET_SETTLE_S = 10.0
+
+
+def wait_eoffset(target: float = 0.0, timeout: float = EOFFSET_SETTLE_S) -> None:
+    """Wait until LinuxCNC's applied Z external offset (``axis.z.eoffset``)
+    has ramped to ``target`` (returns at once when the HAL pin cannot be read)."""
+    from hardware.Connection import read_hal_pin
+
+    deadline = time.monotonic() + timeout
+    while True:
+        value = read_hal_pin(EOFFSET_PIN)
+        if value is None or abs(float(value) - target) < 1e-4:
+            return
+        if time.monotonic() >= deadline:
+            raise ProbeError(f"live Z offset did not settle to {target:g} mm (still {float(value):+.3f} mm).")
+        time.sleep(0.05)
+
+
+@contextmanager
+def suspend_live_z_offset() -> Iterator[float]:
+    """Temporarily set the live Z offset (``webgui.z-offset``) to 0 while
+    probing so it never shifts the measured heights, then restore it.
+    Yields the saved offset (0.0 when none was active)."""
+    from services.program.PrintTuningService import get_print_tuning_service
+
+    tuning = get_print_tuning_service()
+    saved = float(tuning.z_offset)
+    if abs(saved) > 1e-6:
+        tuning.set_z_offset(0.0)
+        try:
+            wait_eoffset(0.0)
+        except Exception:
+            tuning.set_z_offset(saved)
+            raise
+    try:
+        yield saved
+    finally:
+        if abs(saved) > 1e-6:
+            tuning.set_z_offset(saved)
+
+
 __all__ = [
-    "LATCH_SIGNAL", "LIMIT_MARGIN_MM", "bed_temperature", "PROBE_SIGNAL", "ProbeError", "ProbeLatch", "ProbeOffsets", "ProbeReading",
-    "ProbeSettings", "decode_latch", "mdi", "probe_distance", "probe_down", "probe_points", "probe_triggered",
+    "EOFFSET_PIN", "EOFFSET_SETTLE_S", "LATCH_SIGNAL", "LIMIT_MARGIN_MM", "bed_temperature", "PROBE_SIGNAL",
+    "ProbeError", "ProbeLatch", "ProbeOffsets", "ProbeReading", "ProbeSettings", "decode_latch", "mdi",
+    "probe_distance", "probe_down", "probe_points", "probe_triggered", "suspend_live_z_offset", "wait_eoffset",
     "wait_released",
 ]

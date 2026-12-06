@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // I/O card: a slider per [fan] (0 ... 100 %) and per PWM [output_pin]
 // (0 ... its scale), a toggle per switched [output_pin], a lamp per
-// [input_pin]. The state comes with the base-thread snapshot
+// [input_pin], and below them the [neopixel] LEDs (LedControls). The state comes with the base-thread snapshot
 // (``stores/baseThread`` ``io``), so inputs and values set elsewhere
 // (G-code, another client) show up; a slider is only sent on release.
 import { computed, ref } from "vue";
@@ -9,21 +9,21 @@ import { storeToRefs } from "pinia";
 import { ioFacade } from "../../facades/ioFacade";
 import useBaseThreadStore from "../../stores/baseThread";
 import BaseCard from "../../ui/BaseCard.vue";
+import LedControls from "./LedControls.vue";
 import { describeError } from "../../core/error-format";
 import { useConsoleStore } from "../../stores/console";
 
 const consoleStore = useConsoleStore();
 const baseThread = useBaseThreadStore();
-const { io } = storeToRefs(baseThread);
+const { io, leds } = storeToRefs(baseThread);
 // the slider being dragged keeps its local value until it is released
 const dragging = ref<Record<string, number>>({});
 
-const isEmpty = computed(
-  () => !io.value.fans?.length && !io.value.outputs?.length && !io.value.inputs?.length,
-);
+const hasIo = computed(() => Boolean(io.value.fans?.length || io.value.outputs?.length || io.value.inputs?.length));
+const isEmpty = computed(() => !hasIo.value && !leds.value.length);
 
-function shown(id: string, value: number): number {
-  return dragging.value[id] ?? value;
+function shown(id: string, value: number | null | undefined): number {
+  return dragging.value[id] ?? value ?? 0;
 }
 
 function onDrag(id: string, event: Event) {
@@ -47,10 +47,10 @@ function label(id: string): string {
 </script>
 
 <template>
-  <BaseCard title="I/O" data-testid="io-panel">
+  <BaseCard :title="leds.length ? 'I/O & LEDs' : 'I/O'" data-testid="io-panel">
     <div class="space-y-4 p-4">
       <p v-if="isEmpty" class="text-center text-sm text-gray-500">
-        No fans, output pins or input pins in this machine's profile.
+        No fans, output pins, input pins or LEDs in this machine's profile.
       </p>
 
       <div v-for="fan in io.fans" :key="fan.id" class="space-y-1" :data-testid="`io-fan-${fan.id}`">
@@ -82,14 +82,14 @@ function label(id: string): string {
         <label v-else class="flex cursor-pointer items-center justify-between text-sm">
           <span class="capitalize text-gray-200">{{ label(out.id) }}</span>
           <button
-            type="button" role="switch" :aria-checked="out.value > 0"
+            type="button" role="switch" :aria-checked="(out.value ?? 0) > 0"
             class="relative h-6 w-11 rounded-full transition-colors"
-            :class="out.value > 0 ? 'bg-green-600' : 'bg-gray-600'"
-            @click="send(out.id, out.value > 0 ? 0 : 1)"
+            :class="(out.value ?? 0) > 0 ? 'bg-green-600' : 'bg-gray-600'"
+            @click="send(out.id, (out.value ?? 0) > 0 ? 0 : 1)"
           >
             <span
               class="absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all"
-              :class="out.value > 0 ? 'left-5' : 'left-0.5'"
+              :class="(out.value ?? 0) > 0 ? 'left-5' : 'left-0.5'"
             ></span>
           </button>
         </label>
@@ -101,6 +101,11 @@ function label(id: string): string {
           {{ inp.value ? "on" : "off" }}
           <span class="h-3 w-3 rounded-full" :class="inp.value ? 'bg-green-400 ring-2 ring-green-400/40' : 'bg-gray-600'"></span>
         </span>
+      </div>
+
+      <div v-if="leds.length" :class="hasIo ? 'border-t border-gray-700 pt-4' : ''">
+        <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">LEDs</h3>
+        <LedControls />
       </div>
     </div>
   </BaseCard>

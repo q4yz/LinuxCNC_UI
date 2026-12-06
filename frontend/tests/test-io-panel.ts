@@ -17,7 +17,7 @@ test("the state comes with the snapshot; only setting is its own request", () =>
   const facade = read("facades/ioFacade.ts");
   assert.doesNotMatch(facade, /getIoState/);
   const panel = read("components/io/IoPanel.vue");
-  assert.match(panel, /const \{ io \} = storeToRefs\(baseThread\)/);
+  assert.match(panel, /const \{ io, leds \} = storeToRefs\(baseThread\)/);
   assert.match(panel, /baseThread\.applyIo\(await ioFacade\.set\(id, value\)\)/);
   assert.doesNotMatch(panel, /setInterval/);
   assert.match(facade, /ModulesIoService\.setIoValue\(id, \{ value \}\)/);
@@ -27,7 +27,7 @@ test("fans and PWM outputs are sliders, switched outputs toggles, inputs lamps",
   const panel = read("components/io/IoPanel.vue");
   assert.match(panel, /v-for="fan in io\.fans"[\s\S]*?type="range" min="0" max="100"/, "fan: 0 ... 100 %");
   assert.match(panel, /v-if="out\.pwm"[\s\S]*?type="range" min="0" :max="out\.scale \?\? 1"/, "PWM: 0 ... scale");
-  assert.match(panel, /role="switch"[\s\S]*?@click="send\(out\.id, out\.value > 0 \? 0 : 1\)"/, "switch: toggle");
+  assert.match(panel, /role="switch"[\s\S]*?@click="send\(out\.id, \(out\.value \?\? 0\) > 0 \? 0 : 1\)"/, "switch: toggle");
   assert.match(panel, /v-for="inp in io\.inputs"/);
   // A slider is sent on release, and polling does not fight the drag.
   assert.match(panel, /@input="onDrag\(fan\.id, \$event\)"\s*@change="send\(fan\.id/);
@@ -37,5 +37,5 @@ test("fans and PWM outputs are sliders, switched outputs toggles, inputs lamps",
 test("the card is on the dashboard behind the machine gate", () => {
   // a page-layout panel (on the dashboard by default), behind MachineGate
   assert.match(read("layout/panelComponents.ts"), /  io: IoPanel,/);
-  assert.match(read("layout/pagePanels.ts"), /\{ id: "io", label: "I\/O", gate: "I\/O" \}/);
+  assert.match(read("layout/pagePanels.ts"), /{ id: "io", label: "I\/O & LEDs", gate: "I\/O" }/);
 });

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// LED card: a colour picker per segment of every [neopixel] chain
+// The I/O card's LED section: a colour picker per segment of every [neopixel] chain
 // (`.agent/component/neopixel.md`), and "off" per chain. The colours
 // come with the base-thread snapshot (``stores/baseThread`` ``leds``),
 // so a SET_LED / M150 from G-code shows up; a colour is sent when the
@@ -11,7 +11,6 @@
 import { ref } from "vue";
 import { storeToRefs } from "pinia";
 import { colorToHex, hexToColor, ledsFacade } from "../../facades/ledsFacade";
-import BaseCard from "../../ui/BaseCard.vue";
 import { describeError } from "../../core/error-format";
 import { useConsoleStore } from "../../stores/console";
 import useBaseThreadStore from "../../stores/baseThread";
@@ -62,8 +61,7 @@ function range(first: number, count: number): string {
 </script>
 
 <template>
-  <BaseCard v-if="leds.length" title="LEDs" data-testid="led-panel">
-    <div class="space-y-4 p-4">
+  <div v-if="leds.length" class="space-y-4" data-testid="led-panel">
       <div v-for="led in leds" :key="led.id" class="space-y-2" :data-testid="`led-${led.id}`">
         <div class="flex items-center justify-between text-sm">
           <span class="capitalize text-gray-200">{{ label(led.id) }}</span>
@@ -89,7 +87,6 @@ function range(first: number, count: number): string {
             <span v-if="led.segments.length > 1">{{ range(seg.first, seg.count) }}</span>
           </label>
         </div>
-      </div>
     </div>
-  </BaseCard>
+  </div>
 </template>

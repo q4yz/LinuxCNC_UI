@@ -81,7 +81,7 @@ test("the toolpath-rebuild watchers log their source and payload before deciding
   const text = read();
   assert.match(
     text,
-    /watch\(\(\) => baseThreadProgress\.value\?\.motionLine, \(line\) => \{[\s\S]{0,200}console\.log\(['"]\[NgcViewer] motionLine watch fired/,
+    /watch\(motionLine, \(line\) => \{[\s\S]{0,200}console\.log\(['"]\[NgcViewer] motionLine watch fired/,
     "the motionLine watch must log on every fire, before the lastLoadedFilename guard",
   );
   assert.match(

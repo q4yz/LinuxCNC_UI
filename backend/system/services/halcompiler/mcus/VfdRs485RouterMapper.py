@@ -21,6 +21,7 @@ from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragme
 #: doesn't exist on a real vfdmod build; the RPM command pin lives
 #: under `vfdmod.spindle.*` alongside `rpm-out`, not `vfdmod.control.*`
 #: with `run-forward`/`run-reverse`).
+# @intent:INT-0011 VFD pin_ids map to vfdmod pins verified on a real machine
 _PIN_MAP: dict[str, tuple[str, str]] = {
     "run-forward": ("vfdmod.control.run-forward", "out"),
     "run-reverse": ("vfdmod.control.run-reverse", "out"),

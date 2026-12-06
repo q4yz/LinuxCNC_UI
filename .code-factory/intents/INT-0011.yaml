@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0011
+title: VFD pin_ids map to vfdmod pins verified on a real machine
+status: ACTIVE
+language: python
+layer: mapper
+symbolName: _PIN_MAP
+symbolKind: file
+reason: For a VFD on RS485 the pin_id is a logical drive function (run-forward, rpm-out, ...), not a GPIO number, so the router needs a fixed table to the real vfdmod pins.
+whyThisWorkedBest: The table was checked against machine_config/example/PrintNC-WEBGUI/webgui_connections.hal, a working machine's own wiring, so the generated HAL uses pins that exist.
+alternativesRejected:
+  - "The earlier unverified table: rpm-in was vfdmod.control.rpm-in, which does not exist on a real vfdmod build."
+  - "Allocating an index per input the way RemoraRouterMapper does: a VFD has fixed functions, not numbered pins."
+lessonsLearned:
+  - RPM pins live under vfdmod.spindle.*, next to rpm-out; only run-forward/run-reverse are under vfdmod.control.*.
+invariants:
+  - Every entry is checked against a real machine's HAL before it changes.
+  - "The VFD MCU is class C: one peripheral, never motion."
+tags:
+  - hal-compiler
+  - spindle
+linkedIssueId: null
+createdAt: 2026-12-06T23:14:33.562Z
+updatedAt: 2026-12-06T23:14:36.238Z
+anchorHashes:
+  backend/system/services/halcompiler/mcus/VfdRs485RouterMapper.py#file:INT-0011: sha256:796b9273caf06e5e

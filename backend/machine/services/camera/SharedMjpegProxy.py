@@ -77,6 +77,7 @@ _IDLE_TTL_SECONDS = 2.0
 _IDLE_TICK_SECONDS = 0.1
 
 
+# @intent:INT-0006 One upstream camera connection, fanned out to every viewer
 class SharedMjpegProxy:
     """One upstream MJPEG connection; many downstream iterators.
 

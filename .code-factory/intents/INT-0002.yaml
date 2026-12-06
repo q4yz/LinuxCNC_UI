@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0002
+title: "Base-thread snapshot: static tier once, a lean base tier at 1 Hz merged into it"
+status: ACTIVE
+language: typescript
+framework: vue
+layer: facade
+symbolName: mergeTiers
+symbolKind: function
+reason: ?mode=all repeated ids, types, limits, axis entries and every heater three times in each 1 Hz poll.
+whyThisWorkedBest: The static tier is fetched once per backend session and cached; mergeTiers rebuilds the full shape, so the stores and components did not change.
+alternativesRejected:
+  - "Keep mode=all: the payload is small, but each poll carried redundant data the mappers already know how to drop."
+lessonsLearned:
+  - "Key base-tier dicts by the state's id, not the response's: the base response leaves id out (a None key was a 500)."
+invariants:
+  - Without a cached static tier the poll asks for mode=all; resetStatic() runs when the backend restarts.
+  - Heaters come only in sensors in the base tier; withHeaterReadings fills the heater tools and an extruder's heater from them.
+tags:
+  - snapshot
+  - performance
+linkedIssueId: null
+createdAt: 2026-12-06T22:36:41.207Z
+updatedAt: 2026-12-06T22:36:50.251Z
+anchorHashes:
+  frontend/src/facades/baseThreadFacade.ts#file:INT-0002: sha256:f0a53c2e37e2e0b7

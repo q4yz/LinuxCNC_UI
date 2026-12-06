@@ -6,7 +6,7 @@
 > `E_LED_*`, machine backend `LedService` + `/api/v1/leds`, `SET_LED` in
 > MDI and `.py` macros (`m.mdi`), uploads: `SET_LED` / `M150` -> `M183`
 > (`core.gcode_converter`, helper `machine_config/m_codes/M183`), the
-> dashboard's LED card (`LedPanel.vue`). Firmware: Remora-m8p `main`,
+> dashboard's I/O card, its LEDs section (`LedControls.vue`). Firmware: Remora-m8p `main`,
 > `modules/rgb` (WS2812 / SK6812 on a timer channel + DMA, hub and CAN
 > nodes, STM32G0). Tests: `backend/system/tests/test_neopixel.py`,
 > `backend/machine/tests/test_leds.py`, `backend/common/tests/test_led_color.py`,
@@ -71,7 +71,7 @@ net sb_leds-rgb1 <= webgui.led-sb_leds-1
 
 ## 4. RUNTIME
 
-* **Dashboard:** the LED card, a colour picker per segment, "Off" per chain.
+* **Dashboard:** the I/O card's LEDs section, a colour picker per segment, "Off" per chain.
 * **MDI / `.py` macros (`m.mdi`):** Klipper's
   `SET_LED LED=sb_leds RED=1 GREEN=0.5 BLUE=0 WHITE=0 INDEX=2`
   (`TRANSMIT` / `SYNC` accepted, every change is sent at once).

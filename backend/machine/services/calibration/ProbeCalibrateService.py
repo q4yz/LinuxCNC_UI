@@ -33,6 +33,7 @@ from services.motion.Probing import (
     ProbeSettings,
     mdi,
     probe_down,
+    wait_eoffset,
 )
 
 logger = logging.getLogger("backend.services.calibration.ProbeCalibrateService")
@@ -54,6 +55,8 @@ class Session:
     #: Machine Z (nozzle) when the probe triggered.
     trigger_z: float
     offsets: ProbeOffsets
+    #: Whether bed mesh compensation was on before the test (restored on ACCEPT/ABORT).
+    was_mesh_on: bool = False
 
     def z_offset(self, nozzle_z: float) -> float:
         return self.trigger_z - nozzle_z
@@ -166,11 +169,15 @@ class ProbeCalibrateService:
         payload = self._config.load_payload()
         offsets = ProbeOffsets.from_payload(payload)
         bottom = self._checks._probe_bottom()
+        self._reset_live_z_offset(console)
+        self._clear_work_z_offset(stat, console)
+        was_mesh_on = self._compensation_off(console)
         stat.poll()
         start_z = self._checks._commanded_z(stat)
         if start_z <= bottom + LIMIT_MARGIN_MM:
+            if was_mesh_on:
+                self._compensation_on()
             raise ProbeCalibrateError(f"Z{start_z:g} is not above the lowest Z{bottom:g} — move Z up first.")
-        self._compensation_off(console)
         try:
             trigger_z = probe_down(stat, start_z, bottom, speed, settings=ProbeSettings.from_payload(payload),
                                    latch=ProbeLatch.from_payload(payload)).z
@@ -183,13 +190,15 @@ class ProbeCalibrateService:
                 mdi(stat, "G90")
             mdi(stat, f"G53 G0 Z{trigger_z:.4f}")
         except ProbeError as exc:
+            if was_mesh_on:
+                self._compensation_on()
             raise ProbeCalibrateError(str(exc)) from exc
         finally:
             try:
                 mdi(stat, "G90")
             except ProbeError:
                 pass
-        self.session = Session(trigger_z, offsets)
+        self.session = Session(trigger_z, offsets, was_mesh_on=was_mesh_on)
         console.log_event(
             f"{COMMAND}: the probe triggered at Z {trigger_z:.4f}; the nozzle is over that spot at the same height. "
             "Lower it with the Z jog or TESTZ Z=-0.1 until a sheet of paper just drags, then ACCEPT (ABORT cancels).",
@@ -230,25 +239,59 @@ class ProbeCalibrateService:
         self.last_z_offset = z_offset
         console = get_console_logger()
         if z_offset <= 0:
+            if session.was_mesh_on:
+                self._compensation_on()
             console.log_event(
                 f"{COMMAND}: the nozzle (Z {nozzle_z:.4f}) is not below the trigger height (Z "
                 f"{session.trigger_z:.4f}): z_offset {z_offset:.4f} — the nozzle must touch the bed after the probe.",
                 level=LogLevel.ERROR, source="CMD",
             )
             return z_offset
+        from core.bed_mesh_file import shift_active_mesh
+        from domain_file_services import paths
         from services.calibration.CalibrationService import record_probe_z_offset
+        from services.motion.BedMeshLoader import get_bed_mesh_loader
         from services.motion.Probing import bed_temperature
 
         payload = self._config.load_payload()
+        old_z_offset = float((payload.get("probe") or {}).get("z_offset") or 0.0)
         bed_temp = bed_temperature(payload)
         curve = record_probe_z_offset(z_offset, bed_temp)
+        self._reset_live_z_offset(console)
+        mesh_cfg = payload.get("bed_mesh")
+        absolute_mesh = isinstance(mesh_cfg, dict) and not mesh_cfg.get("zero_reference_position")
+        mesh_shifted = False
+        if absolute_mesh:
+            mesh_shifted = shift_active_mesh(paths.BED_MESHES_DIR, paths.ACTIVE_BED_MESH_FILE,
+                                             old_z_offset - z_offset)
+            if mesh_shifted:
+                try:
+                    get_bed_mesh_loader().check_once()
+                except Exception as exc:  # noqa: BLE001
+                    logger.debug("ProbeCalibrateService: bed mesh reload skipped: %s", exc)
+        if session.was_mesh_on or mesh_shifted:
+            self._compensation_on()
         self.accepted += 1
         homes_on_probe = isinstance(payload.get("z_virtual_endstop"), dict)
         at = f" at bed {bed_temp:.1f} °C" if bed_temp is not None else ""
+        if mesh_shifted:
+            note = (f" (Z reads {nozzle_z:+.3f} until LinuxCNC restarts; active bed mesh already compensates for printing now)"
+                    if homes_on_probe and abs(nozzle_z) > 1e-3 else "")
+            tail = f" — saved to calibration.ini, active bed mesh updated, ready to print{note}."
+            level = LogLevel.INFO
+        elif homes_on_probe and not absolute_mesh:
+            tail = (f" — saved to calibration.ini; restart LinuxCNC and re-home Z before printing so Z homing uses the "
+                    f"new z_offset (currently off by {nozzle_z:+.3f} mm).")
+            level = LogLevel.WARNING if abs(nozzle_z) > 1e-3 else LogLevel.INFO
+        elif homes_on_probe:
+            tail = " — saved to calibration.ini, used for probing now; run Bed Mesh or restart LinuxCNC so Z homing picks it up."
+            level = LogLevel.INFO
+        else:
+            tail = " — saved to calibration.ini, used for probing now."
+            level = LogLevel.INFO
         console.log_event(
-            f"{COMMAND}: z_offset: {z_offset:.3f}{at} — saved to calibration.ini, used for probing now"
-            + ("; Z homing on the probe takes it at the next LinuxCNC start." if homes_on_probe else "."),
-            level=LogLevel.INFO, source="CMD",
+            f"{COMMAND}: z_offset: {z_offset:.3f}{at}{tail}",
+            level=level, source="CMD",
         )
         if curve is not None:
             console.log_event(
@@ -284,7 +327,10 @@ class ProbeCalibrateService:
         return out
 
     def abort(self) -> None:
+        session = self.session
         self.session = None
+        if session is not None and session.was_mesh_on:
+            self._compensation_on()
         get_console_logger().log_event(f"{COMMAND} aborted: no z_offset taken.", level=LogLevel.INFO, source="CMD")
 
     # -- helpers ------------------------------------------------------- #
@@ -295,22 +341,79 @@ class ProbeCalibrateService:
             raise ProbeCalibrateError(f"no {COMMAND} is running.")
         return session
 
-    def _compensation_off(self, console: Any) -> None:
-        if not self._config.load_payload().get("bed_mesh"):
+    @staticmethod
+    def _clear_work_z_offset(stat: Any, console: Any) -> None:
+        """Clear any stale G54..G59.3 or G92 Z work offset: ``PROBE_CALIBRATE``
+        and ``BED_MESH_CALIBRATE`` work in machine coordinates while prints run
+        in G54, so a leftover Z touch-off silently shifts every print."""
+        stat.poll()
+        g5x = getattr(stat, "g5x_offset", None)
+        if g5x is not None and len(g5x) > 2 and abs(float(g5x[2])) > 1e-4:
+            old_g5x = float(g5x[2])
+            try:
+                mdi(stat, "G10 L2 P0 Z0")
+            except ProbeError as exc:
+                raise ProbeCalibrateError(str(exc)) from exc
+            console.log_event(
+                f"{COMMAND}: cleared Z work offset (G54..G59.3 was {old_g5x:+.3f} mm) so Z=0 matches the bed.",
+                level=LogLevel.WARNING, source="CMD",
+            )
+        g92 = getattr(stat, "g92_offset", None)
+        if g92 is not None and len(g92) > 2 and abs(float(g92[2])) > 1e-4:
+            old_g92 = float(g92[2])
+            try:
+                mdi(stat, "G92.1")
+            except ProbeError as exc:
+                raise ProbeCalibrateError(str(exc)) from exc
+            console.log_event(
+                f"{COMMAND}: cleared G92 Z offset ({old_g92:+.3f} mm) so Z=0 matches the bed.",
+                level=LogLevel.WARNING, source="CMD",
+            )
+
+    @staticmethod
+    def _reset_live_z_offset(console: Any) -> None:
+        """Reset any tuned live Z offset (babystepping) to 0 so calibration
+        starts clean and the old live offset is never left on top of the new
+        probe z_offset."""
+        from services.program.PrintTuningService import get_print_tuning_service
+
+        tuning = get_print_tuning_service()
+        old = float(tuning.z_offset)
+        if abs(old) <= 1e-6:
             return
+        tuning.set_z_offset(0.0)
+        try:
+            wait_eoffset(0.0)
+        except ProbeError as exc:
+            raise ProbeCalibrateError(str(exc)) from exc
+        console.log_event(f"{COMMAND}: live Z offset ({old:+.3f} mm) reset to 0 for calibration.",
+                          level=LogLevel.INFO, source="CMD")
+
+    def _compensation_off(self, console: Any) -> bool:
+        if not self._config.load_payload().get("bed_mesh"):
+            return False
         from services.motion.BedMeshProbeService import BedMeshError, BedMeshProbeService
         from services.motion.BedMeshService import get_bed_mesh_service
 
         compensation = get_bed_mesh_service()
         if not compensation.is_enabled():
-            return
+            return False
         compensation.set_enabled(False)
         try:
             BedMeshProbeService._wait_offset_zero()
         except BedMeshError as exc:
+            compensation.set_enabled(True)
             raise ProbeCalibrateError(str(exc)) from exc
         console.log_event(f"{COMMAND}: bed mesh compensation switched off for the test.", level=LogLevel.DEBUG,
                           source="CMD")
+        return True
+
+    def _compensation_on(self) -> None:
+        if not self._config.load_payload().get("bed_mesh"):
+            return
+        from services.motion.BedMeshService import get_bed_mesh_service
+
+        get_bed_mesh_service().set_enabled(True)
 
 
 _SERVICE: Optional[ProbeCalibrateService] = None

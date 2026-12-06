@@ -1,7 +1,8 @@
 """``/api/v1/ace`` — the ACE Pro filament unit (``services.filament.AceService``).
 
 A tool change goes through MDI (``M640 P<slot>``) so the motion half —
-park, cut, purge — runs too; the other commands talk to the unit only."""
+park, cut, purge — runs too; the other commands talk to the unit only. The unit's state is part of the
+base-thread snapshot (``ace``); each command answers with it too."""
 from __future__ import annotations
 
 from core import ace_contract
@@ -19,12 +20,6 @@ from services.filament.AceService import get_ace_service
 router = APIRouter(prefix="/api/v1/ace", tags=["ace"])
 
 _INDEX = Path(..., ge=0, le=3, description="The slot, 0-3.")
-
-
-@router.get("", response_model=AceStateResponse, operation_id="getAceState",
-            summary="The ACE: link, slots, dryer, loaded slot, sensors")
-def get_state() -> AceStateResponse:
-    return get_ace_service().state()
 
 
 @router.post("/change", response_model=AceStateResponse, operation_id="aceChangeTool",

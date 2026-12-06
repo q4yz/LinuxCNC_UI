@@ -62,7 +62,7 @@ function openPassword(): void {
   <div class="relative border-t border-gray-700" data-testid="account-menu">
     <button
       type="button"
-      class="flex w-full items-center px-4 py-3 text-left outline-none transition-colors hover:bg-gray-700"
+      class="flex w-full items-center px-4 py-3 text-left [@media(max-height:760px)]:py-2 outline-none transition-colors hover:bg-gray-700"
       :class="[
         collapsed ? 'justify-center' : 'justify-start',
         auth.defaultPassword ? 'text-amber-300' : auth.authenticated ? 'text-gray-200' : 'text-gray-400',

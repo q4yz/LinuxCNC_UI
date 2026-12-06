@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0001
+title: "3D view: the printed (pink) toolpath only moves forward while a program runs"
+status: ACTIVE
+language: typescript
+framework: vue
+layer: ui
+symbolName: nextPrintedLine
+symbolKind: function
+reason: LinuxCNC's motion_line reads 0, or a line of a called sub-program, while no move of the main file runs (user M-codes, waits, O-word calls); painted as is, the whole toolpath flipped blue and back to pink each poll.
+whyThisWorkedBest: A pure state step (previous printed line + new progress reading) is testable without a machine, keeps the viewer a plain consumer, and needs no backend change.
+alternativesRejected:
+  - "Fall back to current_line when motion_line is 0: the interpreter reads ahead, so the pink part would jump forward and back."
+  - "Fix it in the backend: other consumers (progress bar, print tuning) want the raw value."
+lessonsLearned:
+  - motion_line is not monotonic on a real machine; the mock never shows it.
+invariants:
+  - While interp is READING/PAUSED/WAITING the printed line never decreases; a reading of 0 or past the file's end is ignored.
+  - A new run, another file or no file starts over; after a run the last printed line is kept.
+tags:
+  - gcode-viewer
+  - linuxcnc
+linkedIssueId: null
+createdAt: 2026-12-06T22:36:41.069Z
+updatedAt: 2026-12-06T22:36:50.059Z
+anchorHashes:
+  frontend/src/helpers/printedLine.ts#file:INT-0001: sha256:b2ac45e443ac6679

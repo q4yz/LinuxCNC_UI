@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0014
+title: One shared command channel; one lock over each whole dispatch round-trip
+status: ACTIVE
+language: python
+layer: hardware
+symbolName: _cmd_lock
+symbolKind: file
+reason: wait_complete() tracks one in-flight command per channel object, so two threads dispatching on the shared command channel could each see the other's completion.
+whyThisWorkedBest: LinuxCNC task processes one command at a time anyway, and dispatching is operator-paced, so one lock held for the whole round-trip (including execute_gcode's MDI mode-switch preamble) costs nothing and keeps a mode switch from interleaving with another dispatch.
+alternativesRejected:
+  - "A command channel per thread like stat/error_channel: it would still need its own lock around dispatch + wait_complete."
+  - "Locking only wait_complete: a mode switch could interleave with another call's dispatch."
+lessonsLearned: []
+invariants:
+  - "The lock is not reentrant: only execute_gcode and execute_sync_cmd take it, exactly once; helpers never do."
+  - stat and error_channel stay thread-local and lock-free.
+tags:
+  - hardware
+  - concurrency
+linkedIssueId: null
+createdAt: 2026-12-06T23:14:34.495Z
+updatedAt: 2026-12-06T23:14:37.650Z
+anchorHashes:
+  backend/common/hardware/Connection/channel_cmd.py#file:INT-0014: sha256:cb9e1d0826942784

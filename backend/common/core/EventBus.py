@@ -100,6 +100,7 @@ class EventBus:
         except ValueError:
             return False
 
+    # @intent:INT-0005 Events are copied per publish; state.* repeats are dropped
     async def publish(self, topic: str, payload: Any) -> None:
         """Publish an event to all subscribers of ``topic``.
 

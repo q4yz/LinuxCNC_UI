@@ -16,10 +16,12 @@ from datetime import datetime, timezone
 from typing import Dict, List, Optional, Union
 
 from models.BaseThreadStateResponse import BaseThreadSnapshotResponse
+from models.AceModels import AceStateResponse
 from models.AxisModels import AxisStateResponse, SpeedOverrideResponse
 from models.IoModels import IoState
 from models.LedModels import Led
 from models.McuModels import McuStateResponse
+from models.PrintTuningModels import PrintTuningState
 from models.program.ProgramModels import ProgramProgressResponse
 from models.TemperatureStateResponse import TemperatureStateResponse
 from mappers.tools.ToolResponseMapper import ToolStateResponseModel
@@ -49,6 +51,8 @@ class BaseThreadSnapshotMapper:
         speed_override: Optional[SpeedOverrideResponse] = None,
         io: Optional[IoState] = None,
         leds: Optional[List[Led]] = None,
+        print_tuning: Optional[PrintTuningState] = None,
+        ace: Optional[AceStateResponse] = None,
     ) -> BaseThreadSnapshotResponse:
         """Return a snapshot whose ``None`` sub-snapshots will be
         stripped by the route's ``response_model_exclude_none=True``.
@@ -62,5 +66,7 @@ class BaseThreadSnapshotMapper:
             speed_override=speed_override,
             io=io,
             leds=leds,
+            print_tuning=print_tuning,
+            ace=ace,
             timestamp=_utc_timestamp(),
         )

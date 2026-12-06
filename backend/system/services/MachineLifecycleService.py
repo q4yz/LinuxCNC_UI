@@ -179,6 +179,7 @@ class MachineLifecycleService:
     def _launcher_exited(self) -> bool:
         return self._process is not None and self._process.poll() is not None
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     @contextmanager
     def _exclusive(self, transition: SessionState) -> Iterator[None]:
         # A start right after a stop (the UI's "stop" after a failed
@@ -478,19 +479,41 @@ class MachineLifecycleService:
         """``machine.ini`` with ``calibration.ini``'s results merged in
         (``machine.calibrated.ini`` next to it), or ``ini`` itself. A broken
         calibration file never stops the machine: then the profile's values."""
-        from core.calibration_file import calibrated_ini
+        from core.bed_mesh_file import shift_active_mesh
+        from core.calibration_file import CALIBRATED_INI_NAME, calibrated_ini, z_home_offset
+        from domain_file_services import paths
 
         try:
             payload = json.loads((ini.parent / "hardware.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             payload = {}
+        payload_dict = payload if isinstance(payload, dict) else {}
+        prev_ini = ini.parent / CALIBRATED_INI_NAME
+        prev_z_home: Optional[float] = None
         try:
-            path, keys = calibrated_ini(ini, payload if isinstance(payload, dict) else {})
+            prev_z_home = z_home_offset((prev_ini if prev_ini.exists() else ini).read_text(encoding="utf-8"),
+                                        payload_dict)
+        except OSError:
+            prev_z_home = None
+        try:
+            path, keys = calibrated_ini(ini, payload_dict)
         except (OSError, ValueError, UnicodeError) as exc:
             logger.warning("calibration.ini not applied: %s", exc)
             return ini
         if keys:
             logger.info("Calibration overrides %s: %s", path.name, ", ".join(keys))
+        if prev_z_home is not None and isinstance(payload_dict.get("z_virtual_endstop"), dict):
+            mesh_cfg = payload_dict.get("bed_mesh")
+            if isinstance(mesh_cfg, dict) and not mesh_cfg.get("zero_reference_position"):
+                try:
+                    new_z_home = z_home_offset(path.read_text(encoding="utf-8"), payload_dict)
+                except OSError:
+                    new_z_home = None
+                if new_z_home is not None and abs(new_z_home - prev_z_home) > 1e-6:
+                    delta = new_z_home - prev_z_home
+                    if shift_active_mesh(paths.BED_MESHES_DIR, paths.ACTIVE_BED_MESH_FILE, delta):
+                        logger.info("Calibration: shifted active bed mesh by %+.3f mm to match new Z HOME_OFFSET",
+                                    delta)
         MachineLifecycleService._calibrate_boards(ini.parent)
         return path
 
@@ -513,6 +536,7 @@ class MachineLifecycleService:
             logger.info("Calibration: StallGuard thresholds %s",
                         ", ".join(f"{j} {v}" for j, v in sorted(applied.items())))
 
+    # @intent:INT-0008 Launch with linuxcnc -r and stdbuf so crash output reaches our log
     def _build_command(self, ini: Path) -> List[str]:
         """Resolve the launch command (``LINUXCNC_START_COMMAND`` override).
 

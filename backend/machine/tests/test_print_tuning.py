@@ -106,7 +106,7 @@ def test_router(monkeypatch, service, tmp_path):
     path = tmp_path / "print.ngc"
     path.write_text(PRINT)
     monkeypatch.setattr(router_module, "get_print_tuning_service", lambda: service)
-    monkeypatch.setattr(router_module, "_loaded", lambda: (str(path), 9))
+    monkeypatch.setattr(router_module, "loaded_program_line", lambda: (str(path), 9))
     app = FastAPI()
     app.include_router(router_module.router)
     client = TestClient(app)
@@ -115,6 +115,8 @@ def test_router(monkeypatch, service, tmp_path):
     body = client.put("/api/v1/print-tuning/objects/0", json={"excluded": True}).json()
     assert body["objects"][0] == {"index": 0, "name": "box", "excluded": True}
     assert client.put("/api/v1/print-tuning", json={"flow": 1}).status_code == 400
+    # the state is read from the base-thread snapshot, not from here
+    assert client.get("/api/v1/print-tuning").status_code == 405
 
 
 def test_pressure_advance(service, monkeypatch):

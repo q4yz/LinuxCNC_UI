@@ -11,6 +11,7 @@ import { WORK_COORDINATE_SYSTEMS } from '../config/gcodes'
 import { parseGcodeToolpath, workMoves } from '../parsers/gcodeParser'
 import { programRelativePath } from '../composables/useLoadedProgram'
 import { heightShade } from '../helpers/toolpathShading'
+import { NO_PRINTED_LINE, nextPrintedLine, type PrintedLine } from '../helpers/printedLine'
 import { formatSpeed } from '../entities/common/Unit'
 import { useSpeedUnit } from '../settings/definitions/units'
 import type { ParsedSegment } from '../parsers/gcodeParser'
@@ -150,10 +151,17 @@ watch(printedOnly, (on) => {
   if (lastLoadedFilename) redrawToolpath()
 })
 
-const motionLine = computed<number>(() => {
-  const n = Number(baseThreadProgress.value?.motionLine ?? -1);
-  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : -1;
-});
+// The printed (pink) part: only forward while a program runs — LinuxCNC's
+// motion_line reads 0 during M-codes, waits and sub-programs, which
+// flipped the whole toolpath blue and back (helpers/printedLine.ts).
+const printed = ref<PrintedLine>(NO_PRINTED_LINE)
+watch(baseThreadProgress, (p) => {
+  if (!p) return
+  printed.value = nextPrintedLine(printed.value, {
+    file: p.file, motionLine: p.motionLine, totalLines: p.totalLines, interpState: p.interpState,
+  })
+}, { immediate: true })
+const motionLine = computed<number>(() => (printed.value.line > 0 ? printed.value.line : -1))
 
 const container = ref<HTMLDivElement | null>(null)
 
@@ -503,7 +511,7 @@ const setupWatchers = () => {
       await loadProgramToolpath(newFile)
     } else clearToolpath()
   })
-  watch(() => baseThreadProgress.value?.motionLine, (line) => {
+  watch(motionLine, (line) => {
     // DIAGNOSTIC: source-tagged so it's obvious which watcher asked
     // for the rebuild below, not just that one happened.
     console.log('[NgcViewer] motionLine watch fired ->', line)

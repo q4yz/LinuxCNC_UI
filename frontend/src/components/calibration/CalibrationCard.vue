@@ -104,6 +104,10 @@ const startLabel = computed(() => {
   return props.item.guided ? "Print test" : "Start";
 });
 
+/** A guided card with the measuring part: two columns side by side (the
+ * page scrolls sideways anyway), so the card is not taller than a screen. */
+const measuring = computed(() => Boolean(props.item.guided && props.item.available && props.item.kind !== "sensorless"));
+
 const clearable = computed(() =>
   ["probe_z_offset", "pid", "input_shaper", "skew", "pressure_advance", "flow", "extruder_steps", "retraction",
    "sensorless", "probe_temp_curve"].includes(props.item.kind),
@@ -161,8 +165,8 @@ function saveReminder() {
   <BaseCard
     :title="title"
     :stagger="false"
-    class="flex w-80 max-w-[calc(100vw-6rem)] shrink-0 snap-start flex-col"
-    :class="item.due && item.available ? 'ring-1 ring-amber-500/70' : ''"
+    class="flex max-w-[calc(100vw-6rem)] shrink-0 snap-start flex-col"
+    :class="[measuring ? 'w-[42rem]' : 'w-80', item.due && item.available ? 'ring-1 ring-amber-500/70' : '']"
     :data-testid="`calibration-card-${item.id}`"
   >
     <template #header-actions>
@@ -171,7 +175,8 @@ function saveReminder() {
       </span>
     </template>
 
-    <div class="flex h-full flex-col gap-3 p-4 text-sm">
+    <div class="h-full p-4 text-sm [@media(max-height:760px)]:p-3" :class="measuring ? 'grid gap-4 md:grid-cols-2' : 'flex'">
+    <div class="flex min-w-0 flex-1 flex-col gap-3 [@media(max-height:760px)]:gap-2">
       <dl class="grid grid-cols-[6.5rem_1fr] gap-x-2 gap-y-1">
         <dt class="text-gray-500">Last tested</dt>
         <dd class="text-gray-200" :title="item.last_tested ?? ''" data-testid="calibration-last">
@@ -303,8 +308,9 @@ function saveReminder() {
         <h3 v-if="item.guided && item.params?.length" class="text-xs font-semibold uppercase tracking-wider text-gray-400">
           Test print
         </h3>
-        <label v-for="p in item.params" :key="p.name" class="flex items-center justify-between gap-2 text-xs text-gray-400">
-          <span class="capitalize">{{ inputLabel(p.name) }}</span>
+        <div class="grid grid-cols-2 gap-x-3 gap-y-1.5">
+        <label v-for="p in item.params" :key="p.name" class="flex min-w-0 flex-col gap-0.5 text-xs text-gray-400">
+          <span class="truncate capitalize">{{ inputLabel(p.name) }}</span>
           <span class="flex items-center gap-1">
             <input
               v-model.number="params[p.name]"
@@ -312,12 +318,13 @@ function saveReminder() {
               step="any"
               :min="p.minimum ?? undefined"
               :max="p.maximum ?? undefined"
-              class="w-20 rounded border border-gray-600 bg-gray-900 px-2 py-1 text-right font-mono text-gray-200"
+              class="w-full min-w-0 rounded border border-gray-600 bg-gray-900 px-2 py-1 text-right font-mono text-gray-200"
               :data-testid="`calibration-param-${item.id}-${p.name}`"
             />
-            <span class="w-6">{{ p.unit }}</span>
+            <span class="w-8 shrink-0">{{ p.unit }}</span>
           </span>
         </label>
+        </div>
         <div class="flex flex-wrap gap-2">
           <BaseButton
             variant="primary"
@@ -375,9 +382,11 @@ function saveReminder() {
         </BaseButton>
       </section>
 
+    </div>
+
       <section
-        v-if="item.guided && item.available && item.kind !== 'sensorless'"
-        class="mt-1 space-y-2 rounded border border-gray-700 bg-gray-900/40 p-2"
+        v-if="measuring"
+        class="space-y-2 self-start rounded border border-gray-700 bg-gray-900/40 p-2"
         :data-testid="`calibration-measure-${item.id}`"
       >
         <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-400">Measure the test print</h3>

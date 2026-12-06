@@ -307,3 +307,36 @@ def test_the_last_three_are_kept_and_saved_ones_stay(tmp_path, monkeypatch):
     assert recent == ["p5.ngc", "p4.ngc", "p3.ngc"]          # newest first; p2 dropped
     assert [m["file"] for m in items if m["saved"]] == ["p1.ngc"]
     assert not service.save("nope")
+
+
+def test_grab_frame_falls_back_to_detected_camera_when_no_default(monkeypatch):
+    from routers import camera as camera_router
+    from services.camera import TimelapseService as tl_mod
+    from services.camera import camera_detection
+    from services.camera.SharedMjpegProxy import MjpegFanout
+
+    monkeypatch.setattr(camera_router._supervisor, "read_default_device_id", lambda: None)
+    monkeypatch.setattr(camera_router._supervisor, "read_ip_camera_url", lambda: "http://cam.local/stream")
+    monkeypatch.setattr(
+        camera_detection, "detect_usb_cameras",
+        lambda: [SimpleNamespace(id="/dev/video0", name="USB Cam", index=0)],
+    )
+    tried = []
+    released = []
+
+    async def fake_chunks():
+        yield b"--boundary\r\nContent-Type: image/jpeg\r\n\r\n\xff\xd8hello\xff\xd9\r\n"
+
+    async def fake_subscribe(camera_id):
+        tried.append(camera_id)
+        if camera_id == "/dev/video0":
+            raise RuntimeError("usb busy")
+        return "multipart/x-mixed-replace", fake_chunks(), object(), camera_id
+
+    monkeypatch.setattr(camera_router, "_subscribe_camera", fake_subscribe)
+    monkeypatch.setattr(MjpegFanout, "release", classmethod(lambda cls, url, sub: released.append(url)))
+
+    frame = asyncio.run(tl_mod.grab_frame(timeout=1.0))
+    assert tried == ["/dev/video0", "http://cam.local/stream"]
+    assert frame == b"\xff\xd8hello\xff\xd9"
+    assert released == ["http://cam.local/stream"]

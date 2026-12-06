@@ -157,7 +157,8 @@ def test_rest_routes(tmp_path, monkeypatch):
     app = FastAPI(lifespan=lifespan)
     app.include_router(ace_router.router)
     with TestClient(app) as client:
-        state = client.get("/api/v1/ace").json()
+        assert client.get("/api/v1/ace").status_code == 404  # the state: the base-thread snapshot
+        state = service.state().model_dump()
         assert state["configured"] and state["connected"] and len(state["slots"]) == 4
         assert state["current_slot"] == NO_SLOT and state["slots"][1]["color"] == [255, 0, 0]
         assert client.post("/api/v1/ace/change", json={"slot": 1}).status_code == 200

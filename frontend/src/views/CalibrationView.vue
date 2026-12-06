@@ -180,7 +180,7 @@ onBeforeUnmount(() => {
 
   <div
     ref="scroller"
-    class="flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto pb-4"
+    class="flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto pb-4 [@media(max-height:760px)]:pb-2"
     data-testid="calibration-scroller"
     @scroll.passive="scheduleEstopCheck"
   >

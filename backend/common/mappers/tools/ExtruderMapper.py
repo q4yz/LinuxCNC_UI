@@ -1,6 +1,6 @@
 from typing import Dict, Any, TYPE_CHECKING
 
-from core.field_masking import ResponseTier, include_base
+from core.field_masking import ResponseTier, include_base, include_static
 from dtos.pins.HalPin import  HalDataType
 from dtos.pins.ReadWriteDynamicHalPin import ReadWriteDynamicHalPin
 from dtos.tools.ExtruderDto import ExtruderPins, ExtruderStateDTO, ExtruderSettingsDTO
@@ -56,7 +56,9 @@ class ExtruderMapper:
     @classmethod
     def to_response(cls, dto, r : ResponseTier = ResponseTier.ALL) -> ExtruderStateResponse:
         return ExtruderStateResponse(
-            id=dto.id,
-            heater=HeaterMapper.to_response(dto.heater, r),
+            type=include_static("extruder", r),
+            id=include_static(dto.id, r),
+            # the heater's live values are the snapshot's sensors[<id>]
+            heater=include_static(HeaterMapper.to_response(dto.heater, r), r),
             position=include_base(getattr(dto, "position", 0.0), r)
         )

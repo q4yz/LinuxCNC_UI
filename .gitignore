@@ -225,3 +225,7 @@ img/
 # Sphinx build output
 docs/_build/
 /backend/data/timelapse/
+
+# Code-Factory intent tool (vendored source) build output
+.code-factory/tool/dist/
+.code-factory/tool/dist-test/

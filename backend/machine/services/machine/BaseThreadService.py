@@ -8,7 +8,9 @@ from mappers.axis.AxisMapper import AxisMapper
 from mappers.axis.SpeedOverrideMapper import SpeedOverrideMapper
 from models.AxisModels import AxisStateResponse
 from mappers.mcu.McuMapper import McuMapper
+from models.AceModels import AceStateResponse
 from models.IoModels import IoState
+from models.PrintTuningModels import PrintTuningState
 from models.LedModels import Led
 from models.McuModels import McuStateResponse
 from services.machine.McuService import get_mcu_service
@@ -53,7 +55,8 @@ class BaseThreadSnapshotService:
         # We fetch them every time, but pass the `mode` down so the mappers can strip out the irrelevant fields.
         sensors = self._sensors_snapshot(mode)
         tools = self._tools_snapshot(mode)
-        axis = self._axis_state(mode)
+        # every axis field is static: nothing to send on the 1 Hz tier
+        axis = self._axis_state(mode) if mode != ResponseTier.BASE else None
         # MCUs are purely static config — nothing to send on the 1 Hz tier.
         mcus = self._mcu_state(mode) if mode != ResponseTier.BASE else None
         # Live override values — nothing to send on the static tier.
@@ -65,8 +68,11 @@ class BaseThreadSnapshotService:
 
         # Fans / output / input pins and LED colours: live, so the
         # dashboard needs no polls of its own (base / all tiers).
-        io = self._io_state() if include_progress else None
+        io = self._io_state(mode)
         leds = self._led_state() if include_progress else None
+        # print tuning and the ACE Pro: live, no endpoints of their own to poll
+        print_tuning = self._print_tuning_state() if include_progress else None
+        ace = self._ace_state() if include_progress else None
 
         elapsed_ms = (time.monotonic() - started) * 1000.0
         logger.info(
@@ -85,6 +91,8 @@ class BaseThreadSnapshotService:
             speed_override=speed_override,
             io=io,
             leds=leds,
+            print_tuning=print_tuning,
+            ace=ace,
         )
 
         # --- WRAPPERS ---
@@ -120,9 +128,10 @@ class BaseThreadSnapshotService:
             # Pass the mode down to the factory!
             response_model: ToolStateResponseModel = ToolResponseMapper.to_response(state, mode)
             if response_model is not None:
-                out[response_model.id] = response_model
+                # keyed by the state's id: the base tier leaves the response's out
+                out[str(state.id)] = response_model
 
-        if not out:
+        if not states:
             logger.warning(
                 "base_thread.snapshot: tools overlay is empty — check hardware.json "
                 "tools[] and the spindle pin subscriptions"
@@ -141,7 +150,7 @@ class BaseThreadSnapshotService:
             # Pass the mode down to the factory!
             response_model = TemperatureResponseMapper.to_response(state, mode)
             if response_model is not None:
-                out[response_model.id] = response_model
+                out[str(state.id)] = response_model
 
         if not out:
             logger.warning(
@@ -161,12 +170,12 @@ class BaseThreadSnapshotService:
 
 
     @staticmethod
-    def _io_state() -> Optional[IoState]:
+    def _io_state(mode: ResponseTier = ResponseTier.ALL) -> Optional[IoState]:
         from mappers.io.IoMapper import IoMapper
         from services.io.IoService import get_io_service
 
         try:
-            return IoMapper.to_response(get_io_service().state())
+            return IoMapper.to_response(get_io_service().state(), mode)
         except Exception as exc:  # noqa: BLE001 - one block must not cost the snapshot
             logger.warning("base_thread.snapshot: io state failed: %s", exc)
             return None
@@ -181,6 +190,29 @@ class BaseThreadSnapshotService:
         except Exception as exc:  # noqa: BLE001
             logger.warning("base_thread.snapshot: led state failed: %s", exc)
             return None
+
+    @staticmethod
+    def _print_tuning_state() -> Optional[PrintTuningState]:
+        from mappers.print_tuning.PrintTuningMapper import PrintTuningMapper
+        from services.program.PrintTuningService import get_print_tuning_service, loaded_program_line
+
+        try:
+            path, line = loaded_program_line()
+            return PrintTuningMapper.to_response(get_print_tuning_service().state(path, line))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("base_thread.snapshot: print tuning state failed: %s", exc)
+            return None
+
+    @staticmethod
+    def _ace_state() -> Optional[AceStateResponse]:
+        from services.filament.AceService import get_ace_service
+
+        try:
+            state = get_ace_service().state()
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("base_thread.snapshot: ACE state failed: %s", exc)
+            return None
+        return state if state.configured else None
 
     def _mcu_state(self, mode: ResponseTier) -> Dict[str, McuStateResponse]:
         out = {}

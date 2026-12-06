@@ -105,7 +105,8 @@ class SpindleDigitalMapper:
             state_str = "stop"
 
         return SpindleDigitalStateResponse(
-            id=dto.id,
+            type=include_static("spindle_digital", r),
+            id=include_static(dto.id, r),
             target_rpm= include_base(dto.target_rpm ,r),
             actual_rpm=include_base(dto.actual_rpm,r),
             is_connected=include_base(dto.is_connected,r),

@@ -12,14 +12,14 @@ const read = (p: string) => readFileSync(resolve(here, "../src", p), "utf8");
 
 test("the facade calls the print-tuning endpoints", () => {
   const facade = read("facades/printTuningFacade.ts");
-  assert.match(facade, /PrintTuningService\.getPrintTuning\(\)/);
+  assert.doesNotMatch(facade, /getPrintTuning/, "the state comes with the base-thread snapshot");
   assert.match(facade, /setPrintTuning\(\{ z_adjust: delta \}\)/);
   assert.match(facade, /setPrintTuning\(\{ z_offset: value \}\)/);
   assert.match(facade, /setPrintTuning\(\{ flow: percent \}\)/);
   assert.match(facade, /setObjectExcluded\(index, \{ excluded \}\)/);
 });
 
-test("Z offset / flow / PA on the Tuning card, objects on the Programs card, one shared poll", () => {
+test("Z offset / flow / PA on the Tuning card, objects on the Programs card, state from the snapshot", () => {
   const tuning = read("components/machine/AxisSpeedControl.vue");
   assert.match(tuning, /<BaseCard title="Tuning"/);
   assert.match(tuning, /<PrintTuningControls v-if="isProgramActive" \/>/, "only while a program runs / is paused");
@@ -30,11 +30,11 @@ test("Z offset / flow / PA on the Tuning card, objects on the Programs card, one
   const card = read("components/ActivePrintWidget.vue");
   assert.doesNotMatch(card, /print-tuning-z|print-tuning-flow/, "no tuning controls on the Programs card");
 
-  // One poll for both cards (ref-counted), stopped when neither is shown.
+  // No poll of its own: the base-thread snapshot's print_tuning.
   const shared = read("composables/usePrintTuning.ts");
-  assert.match(shared, /const POLL_MS = 2000;/);
-  assert.match(shared, /if \(users === 1\)/);
-  assert.match(shared, /clearInterval\(timer\)/);
+  assert.match(shared, /store\.printTuning/);
+  assert.match(shared, /store\.applyPrintTuning\(await action\(\)\)/);
+  assert.doesNotMatch(shared, /setInterval/);
 });
 
 test("Programs card: state in the header, the program's thumbnail, the slicer's estimate first", () => {

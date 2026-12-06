@@ -2,10 +2,12 @@ from typing import Union, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
+from models.AceModels import AceStateResponse
 from models.AxisModels import AxisStateResponse, SpeedOverrideResponse
 from models.IoModels import IoState
 from models.LedModels import Led
 from models.McuModels import McuStateResponse
+from models.PrintTuningModels import PrintTuningState
 from models.program.ProgramModels import ProgramProgressResponse
 from models.TemperatureStateResponse import TemperatureStateResponse
 from mappers.tools.ToolResponseMapper import ToolStateResponseModel
@@ -20,6 +22,11 @@ class BaseThreadSnapshotResponse(BaseModel):
     fields the caller didn't ask for (see ``?mode=`` in
     :mod:`routers.base_thread`). ``timestamp`` is always populated
     — it identifies the snapshot itself, not a sub-stream.
+
+    The base tier (``?mode=base``, the UI's 1 Hz poll) carries live values
+    only: no ``id`` / ``type`` (the dict keys and the static tier have
+    them), no limits, no axis entries, every heater once (``sensors``; not
+    again as a tool or an extruder's ``heater``).
     """
 
     progress: Optional[ProgramProgressResponse] = Field(
@@ -62,9 +69,26 @@ class BaseThreadSnapshotResponse(BaseModel):
     )
     io: Optional[IoState] = Field(
         default=None,
-        description="Fans, [output_pin] outputs and [input_pin] inputs. Only in the base/all tiers.",
+        description=(
+            "Fans, [output_pin] outputs and [input_pin] inputs: the static tier has the rows (an "
+            "output's pwm / scale), the base tier their values."
+        ),
     )
     leds: Optional[List[Led]] = Field(
         default=None,
         description="[neopixel] chains and their segment colours. Only in the base/all tiers.",
+    )
+    print_tuning: Optional[PrintTuningState] = Field(
+        default=None,
+        description=(
+            "The loaded print's live Z offset, flow, pressure advance, objects and the slicer's "
+            "progress. Only in the base/all tiers (the actions: /api/v1/print-tuning)."
+        ),
+    )
+    ace: Optional[AceStateResponse] = Field(
+        default=None,
+        description=(
+            "The ACE Pro filament unit; omitted when the machine has none. Only in the base/all "
+            "tiers (the actions: /api/v1/ace)."
+        ),
     )

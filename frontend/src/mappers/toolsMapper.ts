@@ -107,7 +107,7 @@ export function toToolList(
 
 export function toSpindleState(wire: SpindleDigitalStateResponse): SpindleState {
   return new SpindleState({
-    id: wire.id,
+    id: wire.id ?? "",
     direction: toSpindleDirection(wire.state),
     // Preserve ``null`` semantics: an unconnected / not-yet-streamed
     // pin must surface as ``null`` so the UI can disable the slider
@@ -137,7 +137,7 @@ export function toSpindleAnalogState(wire: AnalogSpindleWire): SpindleAnalogStat
 
 export function toExtruderState(wire: ExtruderStateResponse): Extruder {
   return new Extruder({
-    id: wire.id,
+    id: wire.id ?? "",
     position: Number(wire.position) || 0,
     // A nested heater without its own ``id`` inherits the extruder's
     // — it's the same physical tool, and every headerless nested

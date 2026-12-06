@@ -42,3 +42,8 @@
 - Make the smallest change that solves the requested concern; do not mix in unrelated refactors or generated build output.
 - Validate external input, return actionable API errors, and never weaken emergency-stop, jog-watchdog, file-path, or hardware-fallback safeguards.
 - There is a real, substantial pytest suite (three separate suites — see above) and a frontend `node --test` suite. `vue-tsc --build` (`npm run typecheck`) gates the frontend, and `mypy` (`backend/mypy.ini`, run once per app) gates the backend for the bare-`dict`/generic rule specifically — see [.agent/TEST.md](.agent/TEST.md). Neither gate is `--strict`: mypy's `disable_error_code` list defers pre-existing type debt unrelated to that rule, and there is still no lint banning TypeScript's explicit `any` (code review only). See the technical-debt list in [.agent/HANDOFF.md](.agent/HANDOFF.md) § 2. Run every command in [.agent/TEST.md](.agent/TEST.md) before handoff.
+
+## Intent DB (Code-Factory)
+
+- Decisions behind code live in [.code-factory/intents/](.code-factory/intents/) and are linked from the code with `// @intent:INT-xxxx <title>` above a function (or a `#region @intent:INT-xxxx … #endregion` block). Before changing anchored code, read its record (reason, rejected alternatives, invariants); keep the invariants or update the record. See [.code-factory/README.md](.code-factory/README.md).
+- `node --test .code-factory/intent.test.mjs` (in CI) fails on an anchor without a record or an unclosed region.

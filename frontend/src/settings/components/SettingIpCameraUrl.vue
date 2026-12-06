@@ -52,10 +52,10 @@ async function save() {
           :disabled="!setting.isLoaded || saving"
           :title="setting.isLoaded ? undefined : `${setting.label}: loading from the backend`"
           :data-testid="`setting-${setting.key}`"
-          class="min-w-0 flex-1 bg-gray-900 border border-gray-600 rounded px-3 py-2 text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
+          class="min-w-0 flex-1 bg-gray-900 border border-gray-600 rounded px-2.5 py-1 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
           @input="draft = ($event.target as HTMLInputElement).value"
       />
-      <BaseButton type="submit" variant="primary" :loading="saving" :disabled="!setting.isLoaded">
+      <BaseButton type="submit" variant="primary" size="sm" :loading="saving" :disabled="!setting.isLoaded">
         Save URL
       </BaseButton>
     </div>

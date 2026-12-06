@@ -32,7 +32,14 @@ class ExtruderCommand(BaseModel):
 
 class ExtruderStateResponse(BaseModel):
     """Extruder response containing a fully composed heater state."""
-    type: str = "extruder"
-    id: str = Field(...)
-    heater: HeaterStateResponse = Field(..., description="The embedded heater state.")
+    # ``type`` / ``id``: static (left out of the base tier)
+    type: Optional[str] = "extruder"
+    id: Optional[str] = None
+    heater: Optional[HeaterStateResponse] = Field(
+        None,
+        description=(
+            "The embedded heater (its id and limits). Not in the base tier: its live "
+            "values are the snapshot's sensors[<heater id>]."
+        ),
+    )
     position: Optional[float] = Field(0.0)

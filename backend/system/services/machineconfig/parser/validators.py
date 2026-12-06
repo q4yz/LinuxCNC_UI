@@ -395,6 +395,8 @@ class ValidatorsMixin:
             ValidatorsMixin._validate_pin_mcu(
                 section_name, "pin", heater_fan.pin, declared
             )
+        for section_name, other_fan in (*graph.controller_fans.items(), *graph.temperature_fans.items()):
+            ValidatorsMixin._validate_pin_mcu(section_name, "pin", other_fan.pin, declared)
         if graph.estop is not None:
             for attr in ("fault_pin", "out_pin"):
                 ValidatorsMixin._validate_pin_mcu(

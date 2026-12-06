@@ -29,7 +29,14 @@ from hardware.Connection import MachineState, read_hal_pin
 from services.motion.BedMeshService import get_bed_mesh_service
 from services.machine.ConsoleLogger import LogLevel, get_console_logger
 from services.machine.HardwareConfigService import HardwareConfigService
-from services.motion.Probing import ProbeError, ProbeLatch, ProbeOffsets, ProbeSettings, probe_points
+from services.motion.Probing import (
+    ProbeError,
+    ProbeLatch,
+    ProbeOffsets,
+    ProbeSettings,
+    probe_points,
+    suspend_live_z_offset,
+)
 
 logger = logging.getLogger("backend.services.motion.BedMeshProbeService")
 
@@ -181,21 +188,27 @@ class BedMeshProbeService:
                 compensation.set_enabled(True)
             raise
         try:
-            heights = probe_points(
-                stat, points,
-                safe_z=float(settings.get("horizontal_move_z") or 5.0),
-                travel_mm_s=float(settings.get("speed") or 50.0),
-                probe_mm_s=float(settings.get("probe_speed") or 5.0),
-                bottom=float(settings.get("probe_min_z") or 0.0),
-                progress=measured,
-                offsets=ProbeOffsets.at_bed_temperature(
-                    self._config.load_payload(),
-                    log=lambda text, warn: console.log_event(f"{COMMAND}: {text}",
-                                                             level=LogLevel.WARNING if warn else LogLevel.INFO,
-                                                             source="CMD")),
-                settings=ProbeSettings.from_payload(self._config.load_payload()),
-                latch=ProbeLatch.from_payload(self._config.load_payload()),
-            )
+            with suspend_live_z_offset() as saved_live_z:
+                if abs(saved_live_z) > 1e-6:
+                    console.log_event(
+                        f"{COMMAND}: live Z offset ({saved_live_z:+.3f} mm) suspended while probing.",
+                        level=LogLevel.DEBUG, source="CMD",
+                    )
+                heights = probe_points(
+                    stat, points,
+                    safe_z=float(settings.get("horizontal_move_z") or 5.0),
+                    travel_mm_s=float(settings.get("speed") or 50.0),
+                    probe_mm_s=float(settings.get("probe_speed") or 5.0),
+                    bottom=float(settings.get("probe_min_z") or 0.0),
+                    progress=measured,
+                    offsets=ProbeOffsets.at_bed_temperature(
+                        self._config.load_payload(),
+                        log=lambda text, warn: console.log_event(f"{COMMAND}: {text}",
+                                                                 level=LogLevel.WARNING if warn else LogLevel.INFO,
+                                                                 source="CMD")),
+                    settings=ProbeSettings.from_payload(self._config.load_payload()),
+                    latch=ProbeLatch.from_payload(self._config.load_payload()),
+                )
         except ProbeError as exc:
             if was_on:
                 compensation.set_enabled(True)
@@ -218,7 +231,23 @@ class BedMeshProbeService:
                 level=LogLevel.DEBUG, source="CMD",
             )
         write_mesh(profile, xs, ys, z, paths.BED_MESHES_DIR, paths.ACTIVE_BED_MESH_FILE)
+        try:
+            from services.motion.BedMeshLoader import get_bed_mesh_loader
+
+            get_bed_mesh_loader().check_once()
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("BedMeshProbeService: immediate mesh load skipped: %s", exc)
         compensation.set_enabled(True)  # reloads the active mesh
+        g5x = getattr(stat, "g5x_offset", None)
+        g92 = getattr(stat, "g92_offset", None)
+        work_z = ((float(g5x[2]) if g5x is not None and len(g5x) > 2 else 0.0)
+                  + (float(g92[2]) if g92 is not None and len(g92) > 2 else 0.0))
+        if abs(work_z) > 1e-4:
+            console.log_event(
+                f"{COMMAND}: active Z work offset ({work_z:+.3f} mm) will shift prints relative to the bed "
+                "— run G10 L2 P0 Z0 (or PROBE_CALIBRATE) to clear it.",
+                level=LogLevel.WARNING, source="CMD",
+            )
         flat = [v for row in z for v in row]
         from services.calibration.CalibrationService import record
 

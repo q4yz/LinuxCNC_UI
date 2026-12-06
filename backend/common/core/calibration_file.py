@@ -192,6 +192,22 @@ def _ini_values(text: str) -> Dict[str, Dict[str, str]]:
     return values
 
 
+def z_home_offset(ini_text: str, payload: Mapping[str, Any]) -> Optional[float]:
+    """The first Z joint's ``HOME_OFFSET`` from ``ini_text``, or ``None``."""
+    values = _ini_values(ini_text)
+    for axis in payload.get("axes") or []:
+        if str(axis.get("id", "")).lower() != "z":
+            continue
+        for number in axis.get("joint_numbers") or []:
+            raw = values.get(f"JOINT_{int(number)}", {}).get("HOME_OFFSET")
+            if raw is not None:
+                try:
+                    return float(raw)
+                except ValueError:
+                    return None
+    return None
+
+
 def merge_ini(machine_ini: str, overrides: Mapping[str, Mapping[str, str]]) -> str:
     """``machine_ini`` with ``overrides`` applied line by line: a key's
     first line in its section gets the new value (later duplicates such as
@@ -388,5 +404,5 @@ __all__ = [
     "CALIBRATED_INI_NAME", "CalibrationFile", "FILE_NAME", "FLOW", "RETRACT_LENGTH", "RETRACT_SPEED", "STALL",
     "calibrate_board_configs", "patch_board_config", "INPUT_SHAPER_SECTION", "PRESSURE_ADVANCE",
     "PROBE_Z_OFFSET", "PROBE_Z_OFFSET_TEMPS", "SHAPER_FREQ", "SHAPER_TYPE", "SKEW_XY", "STATE", "VALUES", "calibrated_ini",
-    "calibration_path", "ini_overrides", "merge_ini", "overlay_payload",
+    "calibration_path", "ini_overrides", "merge_ini", "overlay_payload", "z_home_offset",
 ]

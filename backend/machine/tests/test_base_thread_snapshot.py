@@ -195,6 +195,7 @@ def test_snapshot_default_mode_returns_all_fields(
         "speed_override",
         "io",
         "leds",
+        "print_tuning",  # "ace" only with an ACE Pro
     }
 
 
@@ -223,6 +224,7 @@ def test_snapshot_mode_all_equivalent_to_default(
         "speed_override",
         "io",
         "leds",
+        "print_tuning",  # "ace" only with an ACE Pro
     }
 
 
@@ -267,4 +269,73 @@ def test_snapshot_carries_io_and_leds_so_the_dashboard_needs_no_own_polls(
     assert set(body["io"]) >= {"fans", "outputs", "inputs"}
     assert isinstance(body["leds"], list)
     static = client.get("/api/v1/base-thread/snapshot?mode=static").json()
-    assert "io" not in static and "leds" not in static
+    # the static tier: the I/O rows (ids, an output's pwm / scale), no values
+    assert "leds" not in static and set(static["io"]) >= {"fans", "outputs", "inputs"}
+
+
+def test_the_base_tier_carries_only_live_values(
+    tmp_data_root, clean_env, monkeypatch, tmp_path
+):
+    """No ids / types (the keys and the static tier have them), no axis
+    entries (all static), a heater's values once (sensors), not again in
+    tools; the static tier has what the base tier leaves out."""
+    _point_hardware_config_at(monkeypatch, tmp_path)
+    _reset_mock_program_state()
+    _reset_line_count_cache()
+    from dtos.sensors.TemperatureDto import TemperatureStateDto
+    from dtos.tools.ExtruderDto import ExtruderStateDTO
+    from dtos.tools.HeaterDto import HeaterStateDTO
+    from services.machine.BaseThreadService import get_base_thread_service
+
+    hotend = HeaterStateDTO(id="extruder", target_temperature=210, actual_temperature=205, max_temp=280)
+    bed = HeaterStateDTO(id="heater_bed", target_temperature=60, actual_temperature=59, max_temp=120)
+    service = get_base_thread_service()
+    monkeypatch.setattr(service.temperature_service, "get_states",
+                        lambda: [hotend, bed, TemperatureStateDto(id="host", actual_temperature=48)])
+    monkeypatch.setattr(service.tool_service, "get_states",
+                        lambda: [ExtruderStateDTO(id="extruder", heater=hotend, position=1.5), bed])
+    client = TestClient(_bare_base_thread_app(tmp_data_root))
+    base = client.get("/api/v1/base-thread/snapshot?mode=base").json()
+    assert base["sensors"] == {"extruder": {"target": 210, "actual": 205}, "heater_bed": {"target": 60, "actual": 59},
+                               "host": {"actual": 48}}
+    assert base["tools"] == {"extruder": {"position": 1.5}}
+    assert "axis" not in base
+    for sensor in base["sensors"].values():
+        assert "id" not in sensor and "type" not in sensor and "min_temp" not in sensor
+    for tool in base.get("tools", {}).values():
+        assert "id" not in tool and "type" not in tool and "heater" not in tool
+    static = client.get("/api/v1/base-thread/snapshot?mode=static").json()
+    for sid, sensor in static["sensors"].items():
+        assert sensor["id"] == sid and "type" in sensor and "actual" not in sensor
+    full = client.get("/api/v1/base-thread/snapshot").json()
+    for sid, sensor in full["sensors"].items():
+        assert sensor["id"] == sid and "actual" in sensor
+
+
+def test_snapshot_carries_print_tuning_and_the_ace(
+    tmp_data_root, clean_env, monkeypatch, tmp_path
+):
+    """No ``GET /api/v1/print-tuning`` / ``GET /api/v1/ace`` any more: the
+    snapshot's base tier carries both (the ACE only when configured)."""
+    _point_hardware_config_at(monkeypatch, tmp_path)
+    _reset_mock_program_state()
+    _reset_line_count_cache()
+    import services.filament.AceService as ace_module
+    from models.AceModels import AceStateResponse
+
+    class Ace:
+        configured = True
+
+        def state(self):
+            return AceStateResponse(configured=self.configured, connected=True)
+
+    ace = Ace()
+    monkeypatch.setattr(ace_module, "get_ace_service", lambda: ace)
+    client = TestClient(_bare_base_thread_app(tmp_data_root))
+    body = client.get("/api/v1/base-thread/snapshot?mode=base").json()
+    assert {"z_offset", "flow", "objects"} <= set(body["print_tuning"])
+    assert body["ace"]["configured"] and body["ace"]["connected"]
+    static = client.get("/api/v1/base-thread/snapshot?mode=static").json()
+    assert "print_tuning" not in static and "ace" not in static
+    ace.configured = False
+    assert "ace" not in client.get("/api/v1/base-thread/snapshot?mode=base").json()

@@ -1,15 +1,16 @@
 <script setup lang="ts">
 // Settings view — generated from the central settings registry.
 //
-// Every setting defined in ``settings/definitions/*`` appears here under
-// its category, rendered with its own editor (``setting.component``) —
-// no hand-written panel per module. Settings are stored by the system
-// service (``/api/v1/settings``), so this page works while the machine
-// backend is offline; only editors that need machine data (the camera
-// device list) gate themselves.
+// Every setting defined in ``settings/definitions/*`` appears here,
+// grouped into a compact set of tabs and rendered with its own editor
+// (``setting.component``) — no hand-written panel per module. Settings
+// are stored by the system service (``/api/v1/settings``), so this page
+// works while the machine backend is offline; only editors that need
+// machine data (the camera device list) gate themselves.
 //
-// The "3D Viewer" tab is the exception: those are per-browser display
-// preferences (localStorage), deliberately not shared between clients.
+// The "3D Viewer" section inside Interface is the exception: those are
+// per-browser display preferences (localStorage), deliberately not
+// shared between clients.
 //
 // Only the active tab is mounted (``v-if``), so critical settings are
 // read fresh only when their tab is opened.
@@ -19,46 +20,81 @@ import { settingsRegistry } from "../settings";
 import SettingRow from "../settings/components/SettingRow.vue";
 import ViewerSettingsPanel from "../components/viewer/ViewerSettingsPanel.vue";
 import UsersPanel from "../components/account/UsersPanel.vue";
+import HelpTooltip from "../ui/HelpTooltip.vue";
 import { useAuthStore } from "../stores/authStore";
 
-const VIEWER_TAB = "3D Viewer";
+const INTERFACE_TAB = "Interface";
 // Accounts (#131): admins.
 const USERS_TAB = "Users";
 const auth = useAuthStore();
-// Preferred tab order; categories not listed follow alphabetically.
-const CATEGORY_ORDER = ["Machine", "Page layout", "Macro Buttons", "Temperature", "Camera"];
 
+interface TabGroup {
+  id: string;
+  categories: string[];
+  includeViewer?: boolean;
+}
+
+// Consolidate registry categories into fewer top-level tabs; any
+// category not listed here still appears automatically as its own tab.
+const TAB_GROUPS: TabGroup[] = [
+  { id: "Machine", categories: ["Machine", "Temperature", "Probing", "Slicer"] },
+  { id: INTERFACE_TAB, categories: ["Page layout", "Macro Buttons"], includeViewer: true },
+  { id: "Camera", categories: ["Camera"] },
+  { id: "Assistant", categories: ["Assistant"] },
+];
+
+const groupedCategories = new Set(TAB_GROUPS.flatMap((g) => g.categories));
 const { categories, fetched } = settingsRegistry;
 
 const tabs = computed(() => {
-  const names = Object.keys(categories.value).sort((a, b) => {
-    const ia = CATEGORY_ORDER.indexOf(a);
-    const ib = CATEGORY_ORDER.indexOf(b);
-    if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-    return a.localeCompare(b);
-  });
-  return [...names, VIEWER_TAB, ...(auth.authenticated && auth.can("users.manage") ? [USERS_TAB] : [])];
+  const available = Object.keys(categories.value);
+  const grouped = TAB_GROUPS
+    .filter((g) => g.includeViewer || g.categories.some((c) => (categories.value[c]?.length ?? 0) > 0))
+    .map((g) => g.id);
+  const extras = available
+    .filter((c) => !groupedCategories.has(c))
+    .sort((a, b) => a.localeCompare(b));
+  return [...grouped, ...extras, ...(auth.authenticated && auth.can("users.manage") ? [USERS_TAB] : [])];
 });
 
 const activeTab = ref<string>("");
 watch(
     tabs,
     (list) => {
-      if (!list.includes(activeTab.value)) activeTab.value = list[0] ?? VIEWER_TAB;
+      if (!list.includes(activeTab.value)) activeTab.value = list[0] ?? INTERFACE_TAB;
     },
     { immediate: true },
 );
 
-const activeSettings = computed(() => categories.value[activeTab.value] ?? []);
+const activeGroup = computed(() => TAB_GROUPS.find((g) => g.id === activeTab.value) ?? null);
+const showViewerSection = computed(() => activeGroup.value?.includeViewer === true);
+
+const activeSections = computed(() => {
+  const group = activeGroup.value;
+  const names = group
+    ? group.categories.filter((c) => (categories.value[c]?.length ?? 0) > 0)
+    : (categories.value[activeTab.value]?.length ? [activeTab.value] : []);
+  return names.map((name) => ({ name, settings: categories.value[name] ?? [] }));
+});
+
+const showSectionHeadings = computed(
+  () => activeSections.value.length + (showViewerSection.value ? 1 : 0) > 1,
+);
 
 const activeClasses = "bg-blue-600 text-white border-b-2 border-blue-400";
-const inactiveClasses = "text-gray-400 hover:bg-gray-700 hover:text-gray-200 border-b-2 border-transparent";
+const inactiveClasses = "text-gray-400 hover:bg-gray-700/70 hover:text-gray-200 border-b-2 border-transparent";
 </script>
 
 <template>
-  <div class="space-y-6">
-    <header class="flex items-baseline justify-between">
-      <h1 class="text-2xl font-bold">Settings</h1>
+  <div class="space-y-3">
+    <header class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <h1 class="text-xl font-bold">Settings</h1>
+        <HelpTooltip
+            text="Machine settings are stored on the machine (/api/v1/settings) and shared by every browser."
+            label="About settings storage"
+        />
+      </div>
       <button
           v-if="!fetched"
           type="button"
@@ -71,14 +107,14 @@ const inactiveClasses = "text-gray-400 hover:bg-gray-700 hover:text-gray-200 bor
       </button>
     </header>
 
-    <div class="bg-gray-800 rounded-lg overflow-hidden">
+    <div class="rounded-lg border border-gray-700/70 bg-gray-800/80">
       <nav class="flex flex-wrap border-b border-gray-700" role="tablist">
         <button
             v-for="tab in tabs"
             :key="tab"
             type="button"
             role="tab"
-            class="px-4 py-3 text-sm font-medium transition-colors"
+            class="px-3.5 py-2 text-sm font-medium transition-colors"
             :class="activeTab === tab ? activeClasses : inactiveClasses"
             :aria-selected="activeTab === tab"
             :data-testid="`settings-tab-${tab}`"
@@ -88,20 +124,33 @@ const inactiveClasses = "text-gray-400 hover:bg-gray-700 hover:text-gray-200 bor
         </button>
       </nav>
 
-      <div v-if="activeTab === VIEWER_TAB" class="p-6" role="tabpanel">
-        <ViewerSettingsPanel />
-        <p class="mt-4 text-xs text-gray-500">Stored in this browser only (not shared with other clients).</p>
-      </div>
-
-      <div v-else-if="activeTab === USERS_TAB" class="p-6" role="tabpanel">
+      <div v-if="activeTab === USERS_TAB" class="px-4 py-3" role="tabpanel">
         <UsersPanel />
       </div>
 
-      <div v-else class="p-6 space-y-3" role="tabpanel">
-        <SettingRow v-for="setting in activeSettings" :key="setting.key" :setting="setting" />
-        <p class="pt-2 text-xs text-gray-500">
-          Stored on the machine (<code>/api/v1/settings</code>) and shared by every browser.
-        </p>
+      <div v-else :key="activeTab" class="px-4 py-3 space-y-5" role="tabpanel">
+        <section v-if="showViewerSection">
+          <div class="mb-1 flex items-center gap-1.5">
+            <h2 class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">3D Viewer</h2>
+            <HelpTooltip
+                text="Stored in this browser only (not shared with other clients)."
+                label="About 3D Viewer settings"
+            />
+          </div>
+          <ViewerSettingsPanel />
+        </section>
+
+        <section v-for="section in activeSections" :key="section.name">
+          <h2
+              v-if="showSectionHeadings"
+              class="mb-1 text-[11px] font-semibold uppercase tracking-wider text-gray-400"
+          >
+            {{ section.name }}
+          </h2>
+          <div class="divide-y divide-gray-700/50">
+            <SettingRow v-for="setting in section.settings" :key="setting.key" :setting="setting" />
+          </div>
+        </section>
       </div>
     </div>
   </div>

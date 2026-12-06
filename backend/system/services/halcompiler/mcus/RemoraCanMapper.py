@@ -116,7 +116,8 @@ class RemoraCanMapper:
         """A node ``"PWM"`` module with its ``"Period us"`` and its
         ``"Safe Duty"`` — the duty after boot, while LinuxCNC is gone and
         when the node loses the hub: 0 for a heater and a part fan, 100
-        for a hotend fan (``kind: heater``), which must keep cooling.
+        for a hotend fan (``kind: heater``) and a driver / temperature fan
+        (``controller`` / ``temperature``), which must keep cooling.
         Any other module passes through unchanged.
         """
         if module.get("Type") != "PWM":
@@ -126,7 +127,7 @@ class RemoraCanMapper:
             period, safe_duty = HEATER_PERIOD_US, 0
         else:
             fan = fans_by_id.get(owner)
-            hotend_fan = fan is not None and fan.kind == "heater"
+            hotend_fan = fan is not None and fan.kind in ("heater", "controller", "temperature")
             period, safe_duty = FAN_PERIOD_US, 100 if hotend_fan else 0
         # an [output_pin]'s own cycle_time is already on the module
         return {**module, "Period us": module.get("Period us", period), "Safe Duty": safe_duty}

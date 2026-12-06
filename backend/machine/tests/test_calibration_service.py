@@ -164,6 +164,10 @@ def guided(svc, monkeypatch):
         def set_flow(self, f):
             applied["flow"] = f
 
+        def set_z_offset(self, z):
+            self.z_offset = z
+            applied["z_offset"] = z
+
     tuning_service = Tuning()
     monkeypatch.setattr(tuning, "get_print_tuning_service", lambda: tuning_service)
     prints = {}
@@ -275,7 +279,15 @@ def test_flow(guided):
         guided.svc.submit("flow", {"wall": 0.9})
 
 
-def test_first_layer_into_the_probe_z_offset(guided):
+def test_first_layer_into_the_probe_z_offset(guided, monkeypatch, tmp_path):
+    from core.bed_mesh_file import write_mesh
+    from domain_file_services import paths
+
+    monkeypatch.setattr(paths, "BED_MESHES_DIR", tmp_path / "bed_meshes")
+    monkeypatch.setattr(paths, "ACTIVE_BED_MESH_FILE", tmp_path / "bed_mesh_active.txt")
+    write_mesh("default", [0.0, 100.0], [0.0, 100.0], [[0.1, 0.2], [0.3, 0.4]],
+               paths.BED_MESHES_DIR, paths.ACTIVE_BED_MESH_FILE)
+
     assert module.first_layer_target(PAYLOAD) == "probe"  # a mesh with absolute heights
     guided.svc.start("first_layer", {"hotend": 210, "bed": 60})
     assert guided.prints["first_layer"].count("; patch ") == 5
@@ -284,14 +296,33 @@ def test_first_layer_into_the_probe_z_offset(guided):
     guided.tuning.z_offset = 0.05  # the nozzle had to go up
     assert "z_offset 0.950 mm saved" in guided.svc.submit("first_layer", {})
     assert module.calibration_file().number("PROBE_Z_OFFSET") == 0.95
+    assert guided.tuning.z_offset == 0.0  # live Z reset so it is not double-applied
+    active_lines = paths.ACTIVE_BED_MESH_FILE.read_text().splitlines()
+    assert active_lines[1] == "0 0 0.1500"  # shifted by +0.05 (current - new)
 
 
 def test_first_layer_moves_the_probe_temperature_curve(guided):
-    module.calibration_file().update({"CALIBRATION": {"PROBE_Z_OFFSET_TEMPS": "22.0:1.0000 55.0:1.0500"}})
+    # Relative curve stays zeroed at PROBE_Z_OFFSET (so shifting PROBE_Z_OFFSET shifts the whole curve)
+    module.calibration_file().update({"CALIBRATION": {"PROBE_Z_OFFSET_TEMPS": "22.0:0.0000 55.0:0.0500"}})
     guided.svc.start("first_layer", {"hotend": 210, "bed": 60})
     guided.tuning.z_offset = 0.05
     guided.svc.submit("first_layer", {})
-    assert module.calibration_file().values()["PROBE_Z_OFFSET_TEMPS"] == "22.0:0.9500 55.0:1.0000"
+    assert module.calibration_file().number("PROBE_Z_OFFSET") == 0.95
+    assert module.calibration_file().values()["PROBE_Z_OFFSET_TEMPS"] == "22.0:0.0000 55.0:0.0500"
+    assert guided.tuning.z_offset == 0.0
+
+
+def test_record_probe_z_offset_rezeros_existing_curve_after_nozzle_change(guided):
+    # Existing 2-point curve: +0.05 mm between 22 °C and 55 °C
+    module.calibration_file().update({"CALIBRATION": {
+        "PROBE_Z_OFFSET": "1.0000",
+        "PROBE_Z_OFFSET_TEMPS": "22.0:0.0000 55.0:0.0500",
+    }})
+    # After a nozzle change, z_offset jumps by +1.2 mm at 55 °C -> keeps the +0.05 mm curve shape, zeroed at 55 °C
+    curve = module.record_probe_z_offset(2.20, 55.0)
+    assert curve is not None
+    assert module.calibration_file().number("PROBE_Z_OFFSET") == pytest.approx(2.20)
+    assert module.calibration_file().values()["PROBE_Z_OFFSET_TEMPS"] == "22.0:-0.0500 55.0:0.0000"
 
 
 def test_first_layer_into_z_home_offset(guided, monkeypatch):
