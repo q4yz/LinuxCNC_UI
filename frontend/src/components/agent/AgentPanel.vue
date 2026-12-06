@@ -44,8 +44,14 @@ watch(open, (isOpen) => {
   if (!isOpen) return;
   measureTop();
   scrollToEnd();
-  void nextTick(() => input.value?.focus());
+  // Not on a touchscreen: focusing would pop up the on-screen keyboard,
+  // which shrinks the page (and the sidebar) before anything is typed.
+  if (!touchOnly()) void nextTick(() => input.value?.focus());
 });
+
+function touchOnly(): boolean {
+  return typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+}
 watch(() => messages.value.map((m) => m.text.length).join(), scrollToEnd);
 
 function onKeydown(event: KeyboardEvent): void {

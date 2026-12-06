@@ -83,14 +83,16 @@ startPolling();
       </button>
     </div>
 
-    <!-- Navigation Links -->
-    <nav class="flex-1 py-4 space-y-2 overflow-y-auto overflow-x-hidden">
+    <!-- Navigation Links. On a short screen (a 7" panel, a tablet with its
+         keyboard up) the rows are packed tighter, so every tab fits without
+         the list scrolling. -->
+    <nav class="flex-1 py-4 space-y-2 overflow-y-auto overflow-x-hidden [@media(max-height:760px)]:py-2 [@media(max-height:760px)]:space-y-1">
       <button
         v-for="item in navItems"
         :key="item.id"
         :disabled="isDisabled(item)"
         @click="navigate(item.id)"
-        class="w-full flex items-center px-4 py-3 transition-colors outline-none border-r-4"
+        class="w-full flex items-center px-4 py-3 [@media(max-height:760px)]:py-1.5 transition-colors outline-none border-r-4"
         :class="[
           isDisabled(item)
             ? 'text-gray-600 cursor-not-allowed opacity-40 bg-gray-800 border-transparent'
