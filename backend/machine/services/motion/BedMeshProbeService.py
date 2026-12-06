@@ -231,7 +231,23 @@ class BedMeshProbeService:
                 level=LogLevel.DEBUG, source="CMD",
             )
         write_mesh(profile, xs, ys, z, paths.BED_MESHES_DIR, paths.ACTIVE_BED_MESH_FILE)
+        try:
+            from services.motion.BedMeshLoader import get_bed_mesh_loader
+
+            get_bed_mesh_loader().check_once()
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("BedMeshProbeService: immediate mesh load skipped: %s", exc)
         compensation.set_enabled(True)  # reloads the active mesh
+        g5x = getattr(stat, "g5x_offset", None)
+        g92 = getattr(stat, "g92_offset", None)
+        work_z = ((float(g5x[2]) if g5x is not None and len(g5x) > 2 else 0.0)
+                  + (float(g92[2]) if g92 is not None and len(g92) > 2 else 0.0))
+        if abs(work_z) > 1e-4:
+            console.log_event(
+                f"{COMMAND}: active Z work offset ({work_z:+.3f} mm) will shift prints relative to the bed "
+                "— run G10 L2 P0 Z0 (or PROBE_CALIBRATE) to clear it.",
+                level=LogLevel.WARNING, source="CMD",
+            )
         flat = [v for row in z for v in row]
         from services.calibration.CalibrationService import record
 

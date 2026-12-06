@@ -170,6 +170,7 @@ class ProbeCalibrateService:
         offsets = ProbeOffsets.from_payload(payload)
         bottom = self._checks._probe_bottom()
         self._reset_live_z_offset(console)
+        self._clear_work_z_offset(stat, console)
         was_mesh_on = self._compensation_off(console)
         stat.poll()
         start_z = self._checks._commanded_z(stat)
@@ -249,6 +250,7 @@ class ProbeCalibrateService:
         from core.bed_mesh_file import shift_active_mesh
         from domain_file_services import paths
         from services.calibration.CalibrationService import record_probe_z_offset
+        from services.motion.BedMeshLoader import get_bed_mesh_loader
         from services.motion.Probing import bed_temperature
 
         payload = self._config.load_payload()
@@ -257,24 +259,39 @@ class ProbeCalibrateService:
         curve = record_probe_z_offset(z_offset, bed_temp)
         self._reset_live_z_offset(console)
         mesh_cfg = payload.get("bed_mesh")
+        absolute_mesh = isinstance(mesh_cfg, dict) and not mesh_cfg.get("zero_reference_position")
         mesh_shifted = False
-        if isinstance(mesh_cfg, dict) and not mesh_cfg.get("zero_reference_position"):
+        if absolute_mesh:
             mesh_shifted = shift_active_mesh(paths.BED_MESHES_DIR, paths.ACTIVE_BED_MESH_FILE,
                                              old_z_offset - z_offset)
+            if mesh_shifted:
+                try:
+                    get_bed_mesh_loader().check_once()
+                except Exception as exc:  # noqa: BLE001
+                    logger.debug("ProbeCalibrateService: bed mesh reload skipped: %s", exc)
         if session.was_mesh_on or mesh_shifted:
             self._compensation_on()
         self.accepted += 1
         homes_on_probe = isinstance(payload.get("z_virtual_endstop"), dict)
         at = f" at bed {bed_temp:.1f} °C" if bed_temp is not None else ""
         if mesh_shifted:
-            tail = " — saved to calibration.ini, active bed mesh updated, ready to print."
+            note = (f" (Z reads {nozzle_z:+.3f} until LinuxCNC restarts; active bed mesh already compensates for printing now)"
+                    if homes_on_probe and abs(nozzle_z) > 1e-3 else "")
+            tail = f" — saved to calibration.ini, active bed mesh updated, ready to print{note}."
+            level = LogLevel.INFO
+        elif homes_on_probe and not absolute_mesh:
+            tail = (f" — saved to calibration.ini; restart LinuxCNC and re-home Z before printing so Z homing uses the "
+                    f"new z_offset (currently off by {nozzle_z:+.3f} mm).")
+            level = LogLevel.WARNING if abs(nozzle_z) > 1e-3 else LogLevel.INFO
         elif homes_on_probe:
             tail = " — saved to calibration.ini, used for probing now; run Bed Mesh or restart LinuxCNC so Z homing picks it up."
+            level = LogLevel.INFO
         else:
             tail = " — saved to calibration.ini, used for probing now."
+            level = LogLevel.INFO
         console.log_event(
             f"{COMMAND}: z_offset: {z_offset:.3f}{at}{tail}",
-            level=LogLevel.INFO, source="CMD",
+            level=level, source="CMD",
         )
         if curve is not None:
             console.log_event(
@@ -323,6 +340,35 @@ class ProbeCalibrateService:
         if session is None:
             raise ProbeCalibrateError(f"no {COMMAND} is running.")
         return session
+
+    @staticmethod
+    def _clear_work_z_offset(stat: Any, console: Any) -> None:
+        """Clear any stale G54..G59.3 or G92 Z work offset: ``PROBE_CALIBRATE``
+        and ``BED_MESH_CALIBRATE`` work in machine coordinates while prints run
+        in G54, so a leftover Z touch-off silently shifts every print."""
+        stat.poll()
+        g5x = getattr(stat, "g5x_offset", None)
+        if g5x is not None and len(g5x) > 2 and abs(float(g5x[2])) > 1e-4:
+            old_g5x = float(g5x[2])
+            try:
+                mdi(stat, "G10 L2 P0 Z0")
+            except ProbeError as exc:
+                raise ProbeCalibrateError(str(exc)) from exc
+            console.log_event(
+                f"{COMMAND}: cleared Z work offset (G54..G59.3 was {old_g5x:+.3f} mm) so Z=0 matches the bed.",
+                level=LogLevel.WARNING, source="CMD",
+            )
+        g92 = getattr(stat, "g92_offset", None)
+        if g92 is not None and len(g92) > 2 and abs(float(g92[2])) > 1e-4:
+            old_g92 = float(g92[2])
+            try:
+                mdi(stat, "G92.1")
+            except ProbeError as exc:
+                raise ProbeCalibrateError(str(exc)) from exc
+            console.log_event(
+                f"{COMMAND}: cleared G92 Z offset ({old_g92:+.3f} mm) so Z=0 matches the bed.",
+                level=LogLevel.WARNING, source="CMD",
+            )
 
     @staticmethod
     def _reset_live_z_offset(console: Any) -> None:

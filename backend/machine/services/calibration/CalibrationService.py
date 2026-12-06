@@ -814,6 +814,13 @@ def _more_guided(payload: Mapping[str, Any], heaters: List[Param], store: Calibr
             mesh_shifted = False
             if isinstance(mesh_cfg, dict) and not mesh_cfg.get("zero_reference_position"):
                 mesh_shifted = shift_active_mesh(paths.BED_MESHES_DIR, paths.ACTIVE_BED_MESH_FILE, current - new)
+                if mesh_shifted:
+                    try:
+                        from services.motion.BedMeshLoader import get_bed_mesh_loader
+
+                        get_bed_mesh_loader().check_once()
+                    except Exception as exc:  # noqa: BLE001
+                        logger.debug("CalibrationService: bed mesh reload skipped: %s", exc)
             tuning.set_z_offset(0.0)
             what = f"z_offset {new:.3f} mm"
             if mesh_shifted:

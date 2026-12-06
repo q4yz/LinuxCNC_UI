@@ -335,3 +335,14 @@ def test_probe_calibrate_abort_restores_bed_mesh(rig, monkeypatch):
     assert comp.on is False
     service.abort()
     assert comp.on is True
+
+
+def test_probe_calibrate_clears_stale_work_z_offsets(rig):
+    rig.stat.g5x_offset = [0.0, 0.0, -0.3, 0.0]
+    rig.stat.g92_offset = [0.0, 0.0, 0.05, 0.0]
+    service = module.ProbeCalibrateService(Config())
+    service.start(rig.stat)
+    assert "G10 L2 P0 Z0" in rig.lines
+    assert "G92.1" in rig.lines
+    assert any("cleared Z work offset" in msg for lvl, msg in rig.events if lvl == "WARNING")
+    assert any("cleared G92 Z offset" in msg for lvl, msg in rig.events if lvl == "WARNING")
