@@ -24,8 +24,12 @@ test("routed and in the sidebar, with the due badge", () => {
 
 test("the cards scroll sideways and snap", () => {
   const view = read("views/CalibrationView.vue");
-  assert.match(view, /class="flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto pb-4"/);
-  assert.match(read("components/calibration/CalibrationCard.vue"), /w-80 max-w-\[calc\(100vw-6rem\)\] shrink-0 snap-start/);
+  assert.match(view, /class="flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto pb-4 /);
+  const card = read("components/calibration/CalibrationCard.vue");
+  assert.match(card, /max-w-\[calc\(100vw-6rem\)\] shrink-0 snap-start/);
+  // not taller than a screen: a guided card is wider, its measuring part a second column
+  assert.match(card, /measuring \? 'w-\[42rem\]' : 'w-80'/);
+  assert.match(card, /measuring \? 'grid gap-4 md:grid-cols-2' : 'flex'/);
   assert.match(view, /el\.scrollBy\(\{ left: direction \* \(\(card\?\.offsetWidth \?\? 320\) \+ 16\)/);
 });
 
@@ -81,7 +85,8 @@ test("dates", () => {
 
 test("guided calibrations: print a test, then measure it", () => {
   const card = read("components/calibration/CalibrationCard.vue");
-  assert.match(card, /v-if="item\.guided && item\.available && item\.kind !== 'sensorless'"[\s\S]*:data-testid="`calibration-measure-\$\{item\.id\}`"/);
+  assert.match(card, /const measuring = computed\(\(\) => Boolean\(props\.item\.guided && props\.item\.available && props\.item\.kind !== "sensorless"\)\)/);
+  assert.match(card, /v-if="measuring"[\s\S]*:data-testid="`calibration-measure-\$\{item\.id\}`"/);
   assert.match(card, /<CalibrationFigure :figure="item\.figure \?\? ''"/);
   assert.match(card, /:data-testid="`calibration-input-\$\{item\.id\}-\$\{p\.name\}`"/);
   assert.match(card, /:disabled="busy \|\| !measuredComplete \|\| \(\(item\.kind === 'first_layer' \|\| item\.kind === 'all_in_one'\) && item\.running\)"/,
