@@ -350,7 +350,10 @@ onBeforeUnmount(() => {
               class="max-h-[70vh] w-full bg-black"
           />
           <template v-else>
-            <img :src="frameSrc" :alt="`Frame ${frame}`" class="max-h-[70vh] w-full bg-black object-contain">
+            <img v-if="open.frames > 0" :src="frameSrc" :alt="`Frame ${frame}`" class="max-h-[70vh] w-full bg-black object-contain">
+            <div v-else class="flex aspect-video w-full items-center justify-center bg-black text-sm text-gray-500">
+              Waiting for the first frame…
+            </div>
             <div class="flex flex-wrap items-center gap-3">
               <BaseButton variant="secondary" size="sm" :disabled="open.frames < 2" @click="playing ? stopPlayback() : play()">
                 <Icon :name="playing ? 'pause' : 'play'" class="mr-1" /> {{ playing ? 'Pause' : 'Play' }}

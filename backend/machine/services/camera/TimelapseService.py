@@ -112,16 +112,51 @@ def cut_jpeg(buffer: bytes) -> Optional[bytes]:
     return buffer[start:end + 2]
 
 
+def _candidate_camera_ids() -> List[str]:
+    """Camera IDs to try for timelapse capture: the configured default first,
+    then any detected USB camera, then any configured IP camera URL (mirrors
+    how the frontend CameraViewer picks the first available camera when
+    ``camera.default_device_id`` has not been saved explicitly)."""
+    from routers import camera as camera_router
+    from services.camera.camera_detection import detect_usb_cameras
+
+    candidates: List[str] = []
+    default_id = camera_router._supervisor.read_default_device_id()
+    if default_id:
+        candidates.append(default_id)
+    try:
+        for dev in detect_usb_cameras():
+            if dev.id and dev.id not in candidates:
+                candidates.append(dev.id)
+    except Exception as exc:  # noqa: BLE001 - best-effort detection
+        logger.debug("timelapse: USB camera scan failed (%s)", exc)
+    ip_url = camera_router._supervisor.read_ip_camera_url()
+    if ip_url and ip_url not in candidates:
+        candidates.append(ip_url)
+    return candidates
+
+
 async def grab_frame(timeout: float = 4.0) -> Optional[bytes]:
-    """One JPEG from the default camera, ``None`` when there is none."""
+    """One JPEG from the default (or first available) camera, ``None`` when
+    there is none."""
     from routers import camera as camera_router
     from services.camera.SharedMjpegProxy import MjpegFanout
 
-    camera_id = camera_router._supervisor.read_default_device_id()
-    try:
-        _, iterator, sub, fanout_url = await camera_router._subscribe_camera(camera_id)
-    except Exception as exc:  # noqa: BLE001 - no camera: no frame
-        logger.debug("timelapse: no camera (%s)", exc)
+    candidates = _candidate_camera_ids()
+    if not candidates:
+        logger.warning("timelapse: no camera found (set a default camera or connect a USB / IP camera)")
+        return None
+    iterator = sub = fanout_url = None
+    last_error: Optional[Exception] = None
+    for camera_id in candidates:
+        try:
+            _, iterator, sub, fanout_url = await camera_router._subscribe_camera(camera_id)
+            break
+        except Exception as exc:  # noqa: BLE001 - try next available camera
+            last_error = exc
+            logger.debug("timelapse: camera %s unavailable (%s)", camera_id, exc)
+    if iterator is None or sub is None or fanout_url is None:
+        logger.warning("timelapse: could not open any camera (%s)", last_error)
         return None
     buffer = b""
     try:
@@ -138,7 +173,7 @@ async def grab_frame(timeout: float = 4.0) -> Optional[bytes]:
 
         return await asyncio.wait_for(read(), timeout)
     except (asyncio.TimeoutError, Exception) as exc:  # noqa: BLE001
-        logger.debug("timelapse: frame failed (%s)", exc)
+        logger.warning("timelapse: frame capture failed (%s)", exc)
         return None
     finally:
         MjpegFanout.release(fanout_url, sub)
