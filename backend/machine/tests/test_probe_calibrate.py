@@ -212,22 +212,39 @@ def test_accept_at_bed_temperatures_builds_the_curve(rig, monkeypatch):
         service.testz(rig.stat, -offset)
         service.accept(rig.stat)
     store = calibration.calibration_file()
-    assert store.values()["PROBE_Z_OFFSET_TEMPS"] == "22.0:1.7000 45.0:1.7400 55.0:1.7600"
+    # Curve is stored as relative offsets zeroed at the last PROBE_Z_OFFSET temp (55 °C)
+    assert store.values()["PROBE_Z_OFFSET_TEMPS"] == "22.0:-0.0600 45.0:-0.0200 55.0:0.0000"
     assert store.number("PROBE_Z_OFFSET") == pytest.approx(1.76)
     assert "at bed 55 °C; curve: parabola through 3 points" in store.state("probe_z_offset")["result"]
     assert any("probe temperature curve" in text for _, text in rig.events)
 
+    # Nozzle change: a single PROBE_CALIBRATE at 22 °C with z_offset=2.90 keeps the curve
+    # shape and re-zeros it at 22 °C so the curve never needs to be re-measured
+    monkeypatch.setattr(probing, "bed_temperature", lambda payload: 22.0)
+    service.start(rig.stat)
+    service.testz(rig.stat, -2.90)
+    service.accept(rig.stat)
+    assert store.number("PROBE_Z_OFFSET") == pytest.approx(2.90)
+    assert store.values()["PROBE_Z_OFFSET_TEMPS"] == "22.0:0.0000 45.0:0.0400 55.0:0.0600"
+    payload = {"probe": {"z_offset": 2.90, "z_offset_temps": [[22.0, 0.0], [45.0, 0.04], [55.0, 0.06]]}}
+    assert probing.ProbeOffsets.at_bed_temperature(payload, 22.0).z == pytest.approx(2.90)
+    assert probing.ProbeOffsets.at_bed_temperature(payload, 45.0).z == pytest.approx(2.94)
+    assert probing.ProbeOffsets.at_bed_temperature(payload, 55.0).z == pytest.approx(2.96)
+
 
 def test_probing_takes_the_z_offset_of_the_bed_temperature():
     payload = {"probe": {"x_offset": 1.0, "y_offset": 2.0, "z_offset": 1.7,
-                         "z_offset_temps": [[20.0, 1.70], [60.0, 1.78]]}}
+                         "z_offset_temps": [[20.0, 0.0], [60.0, 0.08]]}}
     logged = []
     offsets = probing.ProbeOffsets.at_bed_temperature(payload, 40.0, log=lambda text, warn: logged.append((text, warn)))
     assert (offsets.x, offsets.y) == (1.0, 2.0) and offsets.z == pytest.approx(1.74)
-    assert logged == [("probe z_offset 1.740 mm at bed 40.0 °C.", False)]
+    assert logged == [("probe z_offset 1.740 mm (base 1.700, temp +0.040 at bed 40.0 °C).", False)]
     hot = probing.ProbeOffsets.at_bed_temperature(payload, 100.0, log=lambda text, warn: logged.append((text, warn)))
     assert hot.z == pytest.approx(1.86)
     assert logged[-1][1] is True and "extrapolated 40 °C" in logged[-1][0]
+    # legacy absolute z_offset_temps still works seamlessly
+    legacy = {"probe": {"z_offset": 1.7, "z_offset_temps": [[20.0, 1.70], [60.0, 1.78]]}}
+    assert probing.ProbeOffsets.at_bed_temperature(legacy, 40.0).z == pytest.approx(1.74)
     # no curve / no reading: the plain z_offset
     assert probing.ProbeOffsets.at_bed_temperature({"probe": {"z_offset": 1.7}}, 40.0).z == 1.7
 
@@ -240,3 +257,81 @@ def test_bed_temperature_reads_the_beds_sensor(monkeypatch):
                          {"id": "bed", "type": "heated_bed", "sensor": "thb"}]}
     assert probing.bed_temperature(payload) == 48.5
     assert probing.bed_temperature({"tools": []}) is None
+
+
+def test_probe_calibrate_resets_live_z_offset_and_updates_active_mesh(rig, monkeypatch, tmp_path):
+    from core.bed_mesh_file import write_mesh
+    from domain_file_services import paths
+    import services.motion.BedMeshProbeService as mesh_probe
+    import services.motion.BedMeshService as mesh_svc
+    import services.program.PrintTuningService as tuning_mod
+
+    tuning = tuning_mod.PrintTuningService()
+    tuning.set_z_offset(-0.8)  # stale tuned live Z offset before calibration
+    monkeypatch.setattr(tuning_mod, "get_print_tuning_service", lambda: tuning)
+
+    class Comp:
+        def __init__(self):
+            self.on = True
+            self.history = []
+
+        def is_enabled(self):
+            return self.on
+
+        def set_enabled(self, on):
+            self.on = on
+            self.history.append(on)
+            return on
+
+    comp = Comp()
+    monkeypatch.setattr(mesh_svc, "get_bed_mesh_service", lambda: comp)
+    monkeypatch.setattr(mesh_probe.BedMeshProbeService, "_wait_offset_zero", staticmethod(lambda: None))
+    monkeypatch.setattr(paths, "BED_MESHES_DIR", tmp_path / "bed_meshes")
+    monkeypatch.setattr(paths, "ACTIVE_BED_MESH_FILE", tmp_path / "bed_mesh_active.txt")
+    # Mesh probed with old z_offset=0.5 (bed at 0.00 in old coords)
+    write_mesh("default", [0.0, 100.0], [0.0, 100.0], [[0.0, 0.05], [-0.05, 0.0]],
+               paths.BED_MESHES_DIR, paths.ACTIVE_BED_MESH_FILE)
+
+    config = Config({"pin": "PB6", "x_offset": 0.0, "y_offset": 0.0, "z_offset": 0.5, "second_speed": 0})
+    config.payload["bed_mesh"] = {"mesh_min": [0, 0], "mesh_max": [100, 100]}
+    service = module.ProbeCalibrateService(config)
+
+    service.start(rig.stat)
+    assert tuning.z_offset == 0.0  # live Z reset before probing
+    assert comp.on is False  # mesh switched off for paper test
+    assert any("live Z offset (-0.800 mm) reset to 0" in msg for _, msg in rig.events)
+
+    service.testz(rig.stat, -1.7)
+    assert service.accept(rig.stat) == pytest.approx(1.7)
+    assert tuning.z_offset == 0.0
+    assert comp.on is True  # re-enabled after ACCEPT
+    # Active mesh shifted by old_z_offset (0.5) - new_z_offset (1.7) = -1.2 mm
+    lines = paths.ACTIVE_BED_MESH_FILE.read_text().splitlines()
+    assert lines[1] == "0 0 -1.2000"
+    assert lines[2] == "100 0 -1.1500"
+
+
+def test_probe_calibrate_abort_restores_bed_mesh(rig, monkeypatch):
+    import services.motion.BedMeshProbeService as mesh_probe
+    import services.motion.BedMeshService as mesh_svc
+
+    class Comp:
+        on = True
+
+        def is_enabled(self):
+            return self.on
+
+        def set_enabled(self, on):
+            self.on = on
+            return on
+
+    comp = Comp()
+    monkeypatch.setattr(mesh_svc, "get_bed_mesh_service", lambda: comp)
+    monkeypatch.setattr(mesh_probe.BedMeshProbeService, "_wait_offset_zero", staticmethod(lambda: None))
+    config = Config()
+    config.payload["bed_mesh"] = {"mesh_min": [0, 0], "mesh_max": [100, 100]}
+    service = module.ProbeCalibrateService(config)
+    service.start(rig.stat)
+    assert comp.on is False
+    service.abort()
+    assert comp.on is True

@@ -29,7 +29,14 @@ from hardware.Connection import MachineState, read_hal_pin
 from services.motion.BedMeshService import get_bed_mesh_service
 from services.machine.ConsoleLogger import LogLevel, get_console_logger
 from services.machine.HardwareConfigService import HardwareConfigService
-from services.motion.Probing import ProbeError, ProbeLatch, ProbeOffsets, ProbeSettings, probe_points
+from services.motion.Probing import (
+    ProbeError,
+    ProbeLatch,
+    ProbeOffsets,
+    ProbeSettings,
+    probe_points,
+    suspend_live_z_offset,
+)
 
 logger = logging.getLogger("backend.services.motion.BedMeshProbeService")
 
@@ -181,21 +188,27 @@ class BedMeshProbeService:
                 compensation.set_enabled(True)
             raise
         try:
-            heights = probe_points(
-                stat, points,
-                safe_z=float(settings.get("horizontal_move_z") or 5.0),
-                travel_mm_s=float(settings.get("speed") or 50.0),
-                probe_mm_s=float(settings.get("probe_speed") or 5.0),
-                bottom=float(settings.get("probe_min_z") or 0.0),
-                progress=measured,
-                offsets=ProbeOffsets.at_bed_temperature(
-                    self._config.load_payload(),
-                    log=lambda text, warn: console.log_event(f"{COMMAND}: {text}",
-                                                             level=LogLevel.WARNING if warn else LogLevel.INFO,
-                                                             source="CMD")),
-                settings=ProbeSettings.from_payload(self._config.load_payload()),
-                latch=ProbeLatch.from_payload(self._config.load_payload()),
-            )
+            with suspend_live_z_offset() as saved_live_z:
+                if abs(saved_live_z) > 1e-6:
+                    console.log_event(
+                        f"{COMMAND}: live Z offset ({saved_live_z:+.3f} mm) suspended while probing.",
+                        level=LogLevel.DEBUG, source="CMD",
+                    )
+                heights = probe_points(
+                    stat, points,
+                    safe_z=float(settings.get("horizontal_move_z") or 5.0),
+                    travel_mm_s=float(settings.get("speed") or 50.0),
+                    probe_mm_s=float(settings.get("probe_speed") or 5.0),
+                    bottom=float(settings.get("probe_min_z") or 0.0),
+                    progress=measured,
+                    offsets=ProbeOffsets.at_bed_temperature(
+                        self._config.load_payload(),
+                        log=lambda text, warn: console.log_event(f"{COMMAND}: {text}",
+                                                                 level=LogLevel.WARNING if warn else LogLevel.INFO,
+                                                                 source="CMD")),
+                    settings=ProbeSettings.from_payload(self._config.load_payload()),
+                    latch=ProbeLatch.from_payload(self._config.load_payload()),
+                )
         except ProbeError as exc:
             if was_on:
                 compensation.set_enabled(True)

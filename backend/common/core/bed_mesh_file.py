@@ -37,4 +37,56 @@ def write_mesh(
     return path
 
 
-__all__ = ["ACTIVE_HEADER", "format_grid", "write_mesh"]
+def shift_mesh_file(path: Path, delta: float) -> bool:
+    """Add ``delta`` (mm) to every Z height in a mesh file (preserving
+    comments / ``# mesh:`` header). Returns ``True`` when shifted."""
+    if abs(delta) < 1e-6 or not path.exists():
+        return False
+    lines = path.read_text(encoding="utf-8").splitlines()
+    out: list[str] = []
+    shifted = False
+    for line in lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            out.append(line)
+            continue
+        parts = stripped.split()
+        if len(parts) != 3:
+            out.append(line)
+            continue
+        try:
+            z = float(parts[2]) + delta
+        except ValueError:
+            out.append(line)
+            continue
+        out.append(f"{parts[0]} {parts[1]} {z:.4f}")
+        shifted = True
+    if not shifted:
+        return False
+    tmp = path.with_suffix(".txt.tmp")
+    tmp.write_text("\n".join(out) + "\n", encoding="utf-8")
+    tmp.replace(path)
+    return True
+
+
+def shift_active_mesh(meshes_dir: Path, active_file: Path, delta: float) -> bool:
+    """Shift ``bed_mesh_active.txt`` (and its named copy in ``bed_meshes/``,
+    when present) by ``delta`` mm. Returns ``True`` when shifted."""
+    if abs(delta) < 1e-6 or not active_file.exists():
+        return False
+    try:
+        first_line = active_file.read_text(encoding="utf-8").splitlines()[0]
+    except (OSError, IndexError):
+        first_line = ""
+    if not shift_mesh_file(active_file, delta):
+        return False
+    if first_line.startswith(ACTIVE_HEADER):
+        name = first_line[len(ACTIVE_HEADER):].strip()
+        if name and "/" not in name and "\\" not in name and ".." not in name:
+            named = meshes_dir / f"{name}.txt"
+            if named.exists():
+                shift_mesh_file(named, delta)
+    return True
+
+
+__all__ = ["ACTIVE_HEADER", "format_grid", "shift_active_mesh", "shift_mesh_file", "write_mesh"]

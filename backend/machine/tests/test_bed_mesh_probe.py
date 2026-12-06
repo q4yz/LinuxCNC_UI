@@ -206,3 +206,29 @@ def test_adaptive_without_bounds_probes_the_whole_mesh(rig):
     module.BedMeshProbeService(Config(MESH)).run(rig.stat, adaptive=True)
     assert [l for l in rig.lines if l.startswith("G53 G1")][0] == "G53 G1 X10.0000 Y20.0000 F6000.0"
     assert any("whole mesh" in e for e in rig.events)
+
+
+def test_live_z_offset_is_suspended_during_bed_mesh_probing(rig, monkeypatch):
+    import services.program.PrintTuningService as tuning_mod
+
+    tuning = tuning_mod.PrintTuningService()
+    tuning.set_z_offset(-0.45)
+    monkeypatch.setattr(tuning_mod, "get_print_tuning_service", lambda: tuning)
+
+    seen_during_probe = []
+    orig_probe = module.probe_points
+
+    def spy_probe(*args, **kwargs):
+        seen_during_probe.append(tuning.z_offset)
+        return orig_probe(*args, **kwargs)
+
+    monkeypatch.setattr(module, "probe_points", spy_probe)
+    module.BedMeshProbeService(Config(MESH)).run(rig.stat, "pla")
+    assert seen_during_probe == [0.0]  # live Z suspended while probing
+    assert tuning.z_offset == -0.45  # restored after probing
+
+    # Also restored on probe failure
+    rig.stat.probe_tripped = False
+    with pytest.raises(module.BedMeshError):
+        module.BedMeshProbeService(Config(MESH)).run(rig.stat, "pla")
+    assert tuning.z_offset == -0.45
