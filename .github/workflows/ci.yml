@@ -79,6 +79,11 @@ jobs:
         working-directory: ./frontend
         run: npm run test:vitest
 
+      # Code-Factory Intent DB: every @intent anchor and #region block must
+      # point at a record in .code-factory/intents/ (zero-dependency test)
+      - name: Intent Tests
+        run: node --test .code-factory/intent.test.mjs
+
       - name: Build Vite App
         working-directory: ./frontend
         run: npm run build

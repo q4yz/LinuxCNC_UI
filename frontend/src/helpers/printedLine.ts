@@ -39,6 +39,7 @@ function usable(reading: ProgressReading): number {
   return raw;
 }
 
+// @intent:INT-0001 The printed part only moves forward while a program runs
 /** The next printed line from the previous one and a new progress reading. */
 export function nextPrintedLine(previous: PrintedLine, reading: ProgressReading): PrintedLine {
   const running = RUNNING.includes(reading.interpState);

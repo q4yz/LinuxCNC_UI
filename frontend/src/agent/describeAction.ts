@@ -152,6 +152,7 @@ function plain(value: unknown): string {
   return typeof value === "number" ? fmt(value) : str(value);
 }
 
+// @intent:INT-0003 One short sentence per action, never the request JSON
 /** The action as one short sentence. */
 export function describeAction(confirmation: Pick<AgentConfirmation, "method" | "path" | "summary" | "arguments">): string {
   const args: Args = isObject(confirmation.arguments) ? confirmation.arguments : {};

@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0003
+title: "Assistant action cards: one short sentence, the raw request under Details"
+status: ACTIVE
+language: typescript
+framework: vue
+layer: ui
+symbolName: describeAction
+symbolKind: function
+reason: An operator approving a machine action read the endpoint's JSON request; they need to know at a glance what will happen ("Home all axes").
+whyThisWorkedBest: A rule per common endpoint gives exact wording; any other action falls back to its OpenAPI summary with the arguments in words, so a new endpoint is never shown as JSON.
+alternativesRejected:
+  - "Have the backend write the sentence: the confirmation carries the OpenAPI summary already, and wording is UI."
+lessonsLearned: []
+invariants:
+  - The card never shows the arguments as JSON unless Details is open.
+tags:
+  - assistant
+  - mcp
+linkedIssueId: null
+createdAt: 2026-12-06T22:36:41.341Z
+updatedAt: 2026-12-06T22:36:50.434Z
+anchorHashes:
+  frontend/src/agent/describeAction.ts#file:INT-0003: sha256:3c6dc61fbc26ff52

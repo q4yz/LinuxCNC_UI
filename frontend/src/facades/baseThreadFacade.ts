@@ -74,6 +74,7 @@ function withHeaterReadings(tools: unknown, sensors: unknown): unknown {
   return out;
 }
 
+// @intent:INT-0002 Static tier once, the lean base tier merged into it
 /** A base-tier payload with the static tier's fields in it — what
  * ``?mode=all`` returns, without asking for the static fields each second. */
 export function mergeTiers(fixed: Wire, live: Wire): Wire {
