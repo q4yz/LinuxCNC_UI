@@ -68,14 +68,40 @@ def add_point(points: Sequence[Point], temp: float, z_offset: float) -> list[Poi
 
 
 def shift_points(points: Sequence[Point], delta: float) -> list[Point]:
-    """Every point moved by ``delta`` mm (a first-layer correction is a
-    constant one: it moves the whole curve)."""
+    """Every point moved by ``delta`` mm."""
     return [(t, z + delta) for t, z in points]
+
+
+def is_legacy_absolute(points: Sequence[Point], base_z: float) -> bool:
+    """Old ``calibration.ini`` files stored full ``z_offset`` values instead of
+    relative thermal offsets zeroed at ``PROBE_Z_OFFSET``. Recognize them so
+    existing installations upgrade smoothly."""
+    if not points or base_z <= 0.3:
+        return False
+    return all(z > 0.3 and abs(z - base_z) < abs(z) for _, z in points)
+
+
+def to_relative(points: Sequence[Point], base_z: float) -> list[Point]:
+    """Ensure ``points`` are relative offsets from ``base_z`` (converts legacy
+    absolute points by subtracting ``base_z``; relative points pass through)."""
+    if is_legacy_absolute(points, base_z):
+        return shift_points(points, -base_z)
+    return list(points)
+
+
+def zero_at(points: Sequence[Point], temp: float) -> list[Point]:
+    """Shift ``points`` so the fitted curve evaluates to 0 at ``temp`` °C
+    (preserving the probe's thermal drift shape while anchoring it to the
+    temperature where ``PROBE_Z_OFFSET`` was calibrated)."""
+    curve = OffsetCurve.fit(points)
+    if curve is None:
+        return [(t, 0.0) for t, _ in points]
+    return shift_points(points, -curve.value(temp))
 
 
 @dataclass(frozen=True)
 class OffsetCurve:
-    """``z_offset = a + b·(T - t0) + c·(T - t0)²`` over ``[t_min, t_max]``."""
+    """``delta_z = a + b·(T - t0) + c·(T - t0)²`` over ``[t_min, t_max]``."""
     a: float
     b: float
     c: float
@@ -114,7 +140,7 @@ class OffsetCurve:
         return self.b + 2.0 * self.c * (t - self.t0)
 
     def value(self, temp: float) -> float:
-        """``z_offset`` at ``temp`` °C (straight on past the ends)."""
+        """Offset at ``temp`` °C (straight on past the ends)."""
         if temp < self.t_min:
             return self._poly(self.t_min) + self._slope(self.t_min) * (temp - self.t_min)
         if temp > self.t_max:
@@ -128,8 +154,8 @@ class OffsetCurve:
     def describe(self) -> str:
         lo, hi = self.value(self.t_min), self.value(self.t_max)
         kind = "parabola" if self.points >= 3 else "line"
-        return (f"{kind} through {self.points} points, {self.t_min:.0f} °C: {lo:.3f} mm … "
-                f"{self.t_max:.0f} °C: {hi:.3f} mm")
+        return (f"{kind} through {self.points} points, {self.t_min:.0f} °C: {lo:+.3f} mm … "
+                f"{self.t_max:.0f} °C: {hi:+.3f} mm")
 
 
 def _least_squares(xs: Sequence[float], ys: Sequence[float], degree: int) -> list[float] | None:
@@ -152,5 +178,5 @@ def _least_squares(xs: Sequence[float], ys: Sequence[float], degree: int) -> lis
 
 __all__ = [
     "EXTRAPOLATION_WARN_C", "MAX_POINTS", "MERGE_WITHIN_C", "MIN_SPREAD_C", "OffsetCurve", "Point", "add_point",
-    "format_points", "parse_points", "shift_points",
+    "format_points", "is_legacy_absolute", "parse_points", "shift_points", "to_relative", "zero_at",
 ]

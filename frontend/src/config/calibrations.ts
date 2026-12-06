@@ -38,11 +38,11 @@ export const CALIBRATIONS: Record<string, CalibrationText> = {
     benefit: "The right nozzle height for the first layer: how far the nozzle is below the probe's trigger.",
     steps: [
       "Home all axes, clean the nozzle.",
-      "Start: the probe measures the bed, lifts, and the nozzle moves over the spot the probe touched (by the probe's X / Y offset) at the trigger height.",
+      "Start: resets any tuned live Z offset to 0, switches bed mesh off for the test, probes the bed, lifts, and moves the nozzle over the probed spot at the trigger height.",
       "Put a sheet of paper under the nozzle and lower it with the buttons (−1 mm to get close, −0.01 for the paper) until the paper just drags.",
-      "Accept saves the z_offset shown (the trigger height minus the nozzle's).",
+      "Accept saves the z_offset shown, updates the active bed mesh right away, and re-enables compensation — ready to print.",
     ],
-    saves: "calibration.ini: used for probing at once; for homing Z on the probe at the next start.",
+    saves: "calibration.ini: applied to probing and the active bed mesh right away; Z homing on the probe updates at the next start.",
   },
   all_in_one: {
     title: "All-in-one print",
@@ -67,7 +67,7 @@ export const CALIBRATIONS: Record<string, CalibrationText> = {
       "Heat and probe once more at the second temperature.",
       "Finished: the bed goes off; the curve through the three points is used for probing from now on.",
     ],
-    saves: "calibration.ini: PROBE_Z_OFFSET_TEMPS (the points); the bed mesh takes the z_offset of the bed's temperature.",
+    saves: "calibration.ini: PROBE_Z_OFFSET_TEMPS (small relative offsets, zeroed at PROBE_Z_OFFSET's temperature — kept across nozzle changes).",
   },
   pid: {
     title: "Heater PID",
@@ -132,7 +132,7 @@ export const CALIBRATIONS: Record<string, CalibrationText> = {
       "Check the corner patches: big differences mean the bed mesh / Z tilt needs redoing.",
       "Once the print has finished, save: the live offset goes into the Z offset.",
     ],
-    saves: "calibration.ini: the probe's z_offset (or Z's home position without a probe); from the next start.",
+    saves: "calibration.ini: updates probe z_offset (and active bed mesh) and resets live Z to 0 right away; Z home without a probe applies at the next start.",
   },
   retraction: {
     title: "Retraction",

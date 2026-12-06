@@ -31,7 +31,14 @@ from hardware import get_stat_channel
 from hardware.Connection import MachineState, read_hal_pin
 from services.machine.ConsoleLogger import LogLevel, get_console_logger
 from services.machine.HardwareConfigService import HardwareConfigService
-from services.motion.Probing import ProbeError, ProbeLatch, ProbeOffsets, ProbeSettings, probe_points
+from services.motion.Probing import (
+    ProbeError,
+    ProbeLatch,
+    ProbeOffsets,
+    ProbeSettings,
+    probe_points,
+    suspend_live_z_offset,
+)
 from services.HalPinService import HalPinService
 
 logger = logging.getLogger("backend.services.motion.ZTiltService")
@@ -144,42 +151,76 @@ class ZTiltService(HalPinService):
             )
             return offsets
 
-        for attempt in range(1, retries + 2):
-            heights = self._probe_all(stat, settings, points, attempt, offsets)
-            spread = max(heights) - min(heights)
-            self.last_result = {"round": attempt, "heights": heights, "spread": spread}
-            console.log_event(
-                f"{COMMAND} round {attempt}: heights {', '.join(f'{h:.4f}' for h in heights)} "
-                f"(spread {spread:.4f} mm).",
-                level=LogLevel.DEBUG, source="CMD",
-            )
-            if retries and spread <= tolerance:
-                return done(attempt, spread)
-            if previous is not None and spread > previous * GROWING_FACTOR + tolerance:
-                raise ZTiltError(
-                    f"the spread grew from {previous:.4f} to {spread:.4f} mm — do z_positions match "
-                    "[stepper_z], [stepper_z1], ... in that order?"
-                )
-            if retries and attempt == retries + 1:
-                raise ZTiltError(f"still {spread:.4f} mm apart after {retries} retries (tolerance {tolerance:g}).")
-            adjust = motor_adjustments(points, heights, pivots)
-            targets = [current + delta for current, delta in zip(self.offsets(), adjust)]
-            if any(abs(t) > max_adjust for t in targets):
-                raise ZTiltError(
-                    f"a correction of {max(abs(t) for t in targets):.3f} mm is beyond max_adjust "
-                    f"({max_adjust:g} mm) — check the probe and z_positions."
-                )
-            console.log_event(
-                f"{COMMAND} round {attempt}: adjust "
-                + ", ".join(f"motor {k} {d:+.4f}" for k, d in enumerate(adjust))
-                + " mm -> offsets " + ", ".join(f"{t:+.4f}" for t in targets) + " mm.",
-                level=LogLevel.DEBUG, source="CMD",
-            )
-            self._apply(targets)
-            previous = spread
-        return done(retries + 1, previous if previous is not None else 0.0)
+        was_mesh_on = self._compensation_off(console)
+        try:
+            with suspend_live_z_offset() as saved_live_z:
+                if abs(saved_live_z) > 1e-6:
+                    console.log_event(
+                        f"{COMMAND}: live Z offset ({saved_live_z:+.3f} mm) suspended while probing.",
+                        level=LogLevel.DEBUG, source="CMD",
+                    )
+                for attempt in range(1, retries + 2):
+                    heights = self._probe_all(stat, settings, points, attempt, offsets)
+                    spread = max(heights) - min(heights)
+                    self.last_result = {"round": attempt, "heights": heights, "spread": spread}
+                    console.log_event(
+                        f"{COMMAND} round {attempt}: heights {', '.join(f'{h:.4f}' for h in heights)} "
+                        f"(spread {spread:.4f} mm).",
+                        level=LogLevel.DEBUG, source="CMD",
+                    )
+                    if retries and spread <= tolerance:
+                        return done(attempt, spread)
+                    if previous is not None and spread > previous * GROWING_FACTOR + tolerance:
+                        raise ZTiltError(
+                            f"the spread grew from {previous:.4f} to {spread:.4f} mm — do z_positions match "
+                            "[stepper_z], [stepper_z1], ... in that order?"
+                        )
+                    if retries and attempt == retries + 1:
+                        raise ZTiltError(f"still {spread:.4f} mm apart after {retries} retries (tolerance {tolerance:g}).")
+                    adjust = motor_adjustments(points, heights, pivots)
+                    targets = [current + delta for current, delta in zip(self.offsets(), adjust)]
+                    if any(abs(t) > max_adjust for t in targets):
+                        raise ZTiltError(
+                            f"a correction of {max(abs(t) for t in targets):.3f} mm is beyond max_adjust "
+                            f"({max_adjust:g} mm) — check the probe and z_positions."
+                        )
+                    console.log_event(
+                        f"{COMMAND} round {attempt}: adjust "
+                        + ", ".join(f"motor {k} {d:+.4f}" for k, d in enumerate(adjust))
+                        + " mm -> offsets " + ", ".join(f"{t:+.4f}" for t in targets) + " mm.",
+                        level=LogLevel.DEBUG, source="CMD",
+                    )
+                    self._apply(targets)
+                    previous = spread
+                return done(retries + 1, previous if previous is not None else 0.0)
+        except ProbeError as exc:
+            raise ZTiltError(str(exc)) from exc
+        finally:
+            if was_mesh_on:
+                from services.motion.BedMeshService import get_bed_mesh_service
+
+                get_bed_mesh_service().set_enabled(True)
 
     # -- steps ------------------------------------------------------------ #
+
+    def _compensation_off(self, console: Any) -> bool:
+        if not self._config.load_payload().get("bed_mesh"):
+            return False
+        from services.motion.BedMeshProbeService import BedMeshError, BedMeshProbeService
+        from services.motion.BedMeshService import get_bed_mesh_service
+
+        compensation = get_bed_mesh_service()
+        if not compensation.is_enabled():
+            return False
+        compensation.set_enabled(False)
+        try:
+            BedMeshProbeService._wait_offset_zero()
+        except BedMeshError as exc:
+            compensation.set_enabled(True)
+            raise ZTiltError(str(exc)) from exc
+        console.log_event(f"{COMMAND}: bed mesh compensation switched off while probing.", level=LogLevel.DEBUG,
+                          source="CMD")
+        return True
 
     def _require_settings(self) -> Dict[str, Any]:
         settings = self.settings()

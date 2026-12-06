@@ -41,7 +41,7 @@ class Calibrate:
         self.session = object()
 
     def accept(self, z_offset):
-        calibration.record_probe_z_offset(z_offset, self.rig.bed)
+        calibration.record_probe_z_offset(z_offset, self.rig.bed, record_curve=True)
         self.session = None
         self.accepted += 1
 
