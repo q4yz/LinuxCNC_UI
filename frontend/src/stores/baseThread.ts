@@ -54,7 +54,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
   // Live feed override (100 %) + absolute speed cap, as LinuxCNC applies
   // them — refreshed by the 1 Hz poll. All-null until the first snapshot.
   const speedOverride = shallowRef<SpeedOverride>(new SpeedOverride());
-  // I/O and LED cards: part of the 1 Hz snapshot (no polls of their own).
+  // The I/O card (fans, pins, LEDs): part of the 1 Hz snapshot (no polls of their own).
   const io = shallowRef<IoState>(EMPTY_IO);
   const leds = shallowRef<Led[]>([]);
   // Print tuning and the ACE Pro: part of the 1 Hz snapshot as well.

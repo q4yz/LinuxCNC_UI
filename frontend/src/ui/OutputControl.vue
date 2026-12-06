@@ -2,7 +2,7 @@
 // A macro button of kind "output": its icon and name, then the control the
 // output takes — a toggle (switched [output_pin]), a slider (PWM pin, fan)
 // or a colour picker ([neopixel] chain) — set straight away (a slider on
-// release, a colour when the picker closes), like the I/O and LED cards.
+// release, a colour when the picker closes), like the I/O card.
 // The value shown is the machine's (base-thread snapshot), so a change
 // from G-code or another client shows up.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";

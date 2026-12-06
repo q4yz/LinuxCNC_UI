@@ -23,7 +23,7 @@ const panels = (col: Item[]) => col.map((i) => i.panel);
 
 test("defaults: two columns as before, one column = both in a row, three columns off", () => {
   const dash = DEFAULT_LAYOUTS.dashboard.layouts;
-  assert.deepEqual(panels(dash[1].columns[0]), ["machine", "dro", "jog", "probe", "tools", "temperature", "io", "leds"]);
+  assert.deepEqual(panels(dash[1].columns[0]), ["machine", "dro", "jog", "probe", "tools", "temperature", "io"]);
   assert.deepEqual(panels(dash[1].columns[1]), ["job", "console", "camera"]);
   assert.deepEqual(dash[1].widths, [4, 8]);
   assert.deepEqual(panels(dash[0].columns[0]), [...panels(dash[1].columns[0]), ...panels(dash[1].columns[1])]);
@@ -159,4 +159,19 @@ test("BaseCard shifts its header or a title-less card's first row, re-measured o
   assert.match(helper, /document\.addEventListener\("scroll", scheduleEstopCheck, \{ capture: true, passive: true \}\)/);
   assert.match(helper, /window\.addEventListener\("resize", scheduleEstopCheck\)/);
   assert.match(read("components/EStopHeader.vue"), /<div data-estop-overlay class="fixed top-0 right-0/);
+});
+
+test("a stored layout with the former LED card: the I/O card in its place, unless it has one", () => {
+  const stored = (columns: string[][]) => ({
+    version: 2,
+    layouts: [
+      { enabled: true, widths: [12], columns: [columns.flat()] },
+      { enabled: false, widths: [4, 8], columns: [[], []] },
+      { enabled: false, widths: [3, 6, 3], columns: [[], [], []] },
+    ],
+  });
+  const panelsOf = (raw: unknown) =>
+    normaliseLayout(raw, DEFAULT_LAYOUTS.dashboard)!.layouts[0].columns[0].map((i: { panel: string }) => i.panel);
+  assert.deepEqual(panelsOf(stored([["dro", "leds"]])), ["dro", "io"]);
+  assert.deepEqual(panelsOf(stored([["io", "dro", "leds"]])), ["io", "dro"]);
 });

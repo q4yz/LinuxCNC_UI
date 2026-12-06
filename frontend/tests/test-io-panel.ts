@@ -17,7 +17,7 @@ test("the state comes with the snapshot; only setting is its own request", () =>
   const facade = read("facades/ioFacade.ts");
   assert.doesNotMatch(facade, /getIoState/);
   const panel = read("components/io/IoPanel.vue");
-  assert.match(panel, /const \{ io \} = storeToRefs\(baseThread\)/);
+  assert.match(panel, /const \{ io, leds \} = storeToRefs\(baseThread\)/);
   assert.match(panel, /baseThread\.applyIo\(await ioFacade\.set\(id, value\)\)/);
   assert.doesNotMatch(panel, /setInterval/);
   assert.match(facade, /ModulesIoService\.setIoValue\(id, \{ value \}\)/);
@@ -37,5 +37,5 @@ test("fans and PWM outputs are sliders, switched outputs toggles, inputs lamps",
 test("the card is on the dashboard behind the machine gate", () => {
   // a page-layout panel (on the dashboard by default), behind MachineGate
   assert.match(read("layout/panelComponents.ts"), /  io: IoPanel,/);
-  assert.match(read("layout/pagePanels.ts"), /\{ id: "io", label: "I\/O", gate: "I\/O" \}/);
+  assert.match(read("layout/pagePanels.ts"), /{ id: "io", label: "I\/O & LEDs", gate: "I\/O" }/);
 });

@@ -32,7 +32,7 @@ export class Snapshot {
   readonly speedOverride: SpeedOverride;
   /** Fans, [output_pin]s, [input_pin]s — the I/O card. */
   readonly io: IoState;
-  /** [neopixel] chains — the LED card. */
+  /** [neopixel] chains — the I/O card's LEDs. */
   readonly leds: Led[];
   /** The loaded print's live Z offset, flow, PA, objects, slicer progress. */
   readonly printTuning: PrintTuningState | null;
