@@ -28,17 +28,23 @@ was reviewed) as a warning.
 node --test .code-factory/intent.test.mjs
 ```
 
-## Tooling (q4yz/Code-Factory, `codeFactory/intent`)
+## Tooling (vendored in [tool/](tool/))
+
+The source of Code-Factory's intent tool lives in this repo, copied from
+q4yz/Code-Factory `codeFactory/intent` at commit `ffe9c64`. Build it once per checkout
+(`dist/` is not committed):
 
 ```bash
-cd Code-Factory/codeFactory/intent && npm install && npm run build
-node dist/cli.js create /path/to/LinuxCNC_UI --title "…" --reason "…" --why "…" --invariant "…"
-node dist/cli.js scan /path/to/LinuxCNC_UI            # anchors, broken refs, drift
-node dist/cli.js ack-drift INT-0001 /path/to/LinuxCNC_UI   # after reviewing a change
+cd .code-factory/tool && npm ci && npm run build && cd ../..
+node .code-factory/tool/dist/cli.js create . --title "…" --reason "…" --why "…" --invariant "…"
+node .code-factory/tool/dist/cli.js scan .                # anchors, broken refs, drift
+node .code-factory/tool/dist/cli.js ack-drift INT-0001 .  # after reviewing a change
+node .code-factory/tool/dist/cli.js export-test .         # regenerate intent.test.mjs
 ```
 
-MCP server for Claude Code / Cursor (`intent_for_file`, `intent_create`, `intent_search`, …):
+MCP server for Claude Code (`intent_for_file`, `intent_create`, `intent_search`, …):
+[`.mcp.json`](../.mcp.json) at the repo root registers `code-factory-intent`. Claude Code
+asks you to approve it once; it needs the build above.
 
-```bash
-claude mcp add code-factory-intent -- node /ABS/PATH/Code-Factory/codeFactory/intent/dist/cli.js mcp /ABS/PATH/LinuxCNC_UI
-```
+To take a newer Code-Factory version, copy `codeFactory/intent` over `tool/` again
+(without `node_modules/` and `dist/`) and update the commit above.

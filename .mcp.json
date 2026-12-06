@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "code-factory-intent": {
+      "command": "node",
+      "args": [".code-factory/tool/dist/cli.js", "mcp", "."]
+    }
+  }
+}

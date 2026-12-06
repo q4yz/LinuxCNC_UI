@@ -1,0 +1,33 @@
+{
+  "name": "@code-factory/intent",
+  "version": "0.1.0",
+  "description": "Standalone CLI and MCP server for Code-Factory Intent DB — git-tracked code-to-rationale memory and intent invariant tests.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "cf-intent": "dist/cli.js",
+    "code-factory-intent": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:test": "tsc -p tsconfig.test.json",
+    "mcp": "node dist/cli.js mcp",
+    "start": "node dist/cli.js mcp",
+    "cli": "node dist/cli.js",
+    "intent:test": "node dist/cli.js test",
+    "test": "npm run build && npm run build:test && node --test dist-test/test/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.0",
+    "yaml": "^2.7.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
