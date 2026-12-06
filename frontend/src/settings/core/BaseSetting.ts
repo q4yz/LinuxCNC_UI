@@ -89,6 +89,11 @@ export abstract class BaseSetting<T> {
     return false;
   }
 
+  /** The value's unit, shown in the row's unit column ("" for none). */
+  get unit(): string {
+    return "";
+  }
+
   /** The editor component the Settings view renders (gets ``:setting``). */
   abstract get component(): Component;
 

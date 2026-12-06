@@ -23,6 +23,10 @@ const editable = computed(() => canWrite.value && (isAdmin.value || !props.setti
 /** A user's own value (a reset brings back the admin's). */
 const personal = computed(() => !isAdmin.value && props.setting.isPersonal);
 const showReset = computed(() => editable.value && (isAdmin.value ? props.setting.isStored : personal.value));
+const resetLabel = computed(() => (personal.value ? "use the admin's" : "reset"));
+const resetTitle = computed(() =>
+  personal.value ? "Drop your own value — the admin's applies again" : `Reset to default (${JSON.stringify(props.setting.defaultValue)})`,
+);
 const readOnlyNote = computed(() => {
   if (editable.value) return "";
   return canWrite.value ? "Set by the admin for everyone" : "Log in to change it";
@@ -68,21 +72,40 @@ onMounted(() => {
           :data-testid="`setting-readonly-${setting.key}`"
       >read-only</span>
     </div>
-    <div class="flex gap-2" :class="setting.wide ? 'w-full flex-col items-stretch' : 'items-center'">
+    <!-- a big editor: below the label, the reset under it -->
+    <div v-if="setting.wide" class="flex w-full flex-col items-stretch gap-2">
       <fieldset :disabled="!editable" class="contents" :class="editable ? '' : 'opacity-60'">
         <component :is="setting.component" :setting="setting" />
       </fieldset>
       <button
           v-if="showReset"
           type="button"
-          class="text-xs text-gray-400 hover:text-gray-200 underline"
-          :class="setting.wide ? 'self-start' : ''"
-          :title="personal ? 'Drop your own value — the admin\'s applies again' : `Reset to default (${JSON.stringify(setting.defaultValue)})`"
+          class="self-start text-xs text-gray-400 hover:text-gray-200 underline"
+          :title="resetTitle"
           :data-testid="`setting-reset-${setting.key}`"
           @click="setting.reset()"
-      >
-        {{ personal ? "use the admin's" : "reset" }}
-      </button>
+      >{{ resetLabel }}</button>
+    </div>
+    <!-- three columns, the same widths in every row: value | unit | reset -->
+    <div
+        v-else
+        class="ml-auto grid grid-cols-[auto_3rem_6rem] items-center gap-x-3"
+        :data-testid="`setting-columns-${setting.key}`"
+    >
+      <fieldset :disabled="!editable" class="justify-self-end" :class="editable ? '' : 'opacity-60'">
+        <component :is="setting.component" :setting="setting" />
+      </fieldset>
+      <span class="text-xs text-gray-400">{{ setting.unit }}</span>
+      <span>
+        <button
+            v-if="showReset"
+            type="button"
+            class="whitespace-nowrap text-xs text-gray-400 hover:text-gray-200 underline"
+            :title="resetTitle"
+            :data-testid="`setting-reset-${setting.key}`"
+            @click="setting.reset()"
+        >{{ resetLabel }}</button>
+      </span>
     </div>
   </div>
 </template>

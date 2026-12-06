@@ -41,31 +41,29 @@ async function onChange(name: string, event: Event) {
 </script>
 
 <template>
-  <div class="w-full">
-    <p v-if="sensorNames.length === 0" class="text-xs text-gray-500 italic">
-      No sensors reported yet.
-    </p>
-    <ul v-else class="flex flex-wrap gap-x-4 gap-y-1.5">
-      <li
-          v-for="name in sensorNames"
-          :key="name"
-          class="flex items-center gap-2 py-0.5"
-      >
+  <p v-if="sensorNames.length === 0" class="text-xs text-gray-500 italic">
+    No sensors reported yet.
+  </p>
+  <!-- one sensor per line: its name, then its swatch in the value column -->
+  <ul v-else class="grid grid-cols-[auto_auto] items-center gap-x-3 gap-y-1.5" data-testid="sensor-color-list">
+    <li v-for="name in sensorNames" :key="name" class="contents">
+      <span class="flex items-center justify-end gap-2">
         <span
-            class="inline-block h-3 w-3 rounded-full border border-gray-600"
+            class="inline-block h-3 w-3 shrink-0 rounded-full border border-gray-600"
             :style="{ backgroundColor: colorOf(name) }"
         ></span>
         <span class="font-mono text-xs text-gray-200 uppercase">{{ name }}</span>
-        <input
-            type="color"
-            :value="colorOf(name)"
-            class="h-6 w-8 cursor-pointer rounded border border-gray-600 bg-gray-900"
-            :aria-label="`${name} colour`"
-            :data-testid="`setting-${setting.key}-${name}`"
-            @input="(e) => onInput(name, e)"
-            @change="(e) => onChange(name, e)"
-        >
-      </li>
-    </ul>
-  </div>
+      </span>
+      <input
+          type="color"
+          :value="colorOf(name)"
+          class="h-6 w-8 cursor-pointer rounded border border-gray-600 bg-gray-900"
+          :aria-label="`${name} colour`"
+          :title="colorOf(name)"
+          :data-testid="`setting-${setting.key}-${name}`"
+          @input="(e) => onInput(name, e)"
+          @change="(e) => onChange(name, e)"
+      >
+    </li>
+  </ul>
 </template>
