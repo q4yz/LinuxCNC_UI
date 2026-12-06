@@ -110,7 +110,7 @@ onBeforeUnmount(cleanupListeners);
         ref="tooltipRef"
         role="tooltip"
         data-testid="help-tooltip-content"
-        class="pointer-events-none fixed z-50 max-w-xs rounded-md border border-gray-600 bg-gray-900/95 px-2.5 py-1.5 text-xs leading-relaxed text-gray-200 shadow-lg"
+        class="pointer-events-none fixed z-50 max-w-xs rounded-md border border-gray-600 bg-gray-900/95 px-2.5 py-1.5 text-xs leading-relaxed text-gray-200"
         :style="{ top: `${coords.top}px`, left: `${coords.left}px` }"
       >
         {{ props.text }}

@@ -37,6 +37,10 @@ export class NumberSetting extends BaseSetting<number> {
     return this.config as NumberBounds;
   }
 
+  get unit(): string {
+    return this.bounds.unit ?? "";
+  }
+
   validate(raw: unknown): number | undefined {
     const value = typeof raw === "number" ? raw : typeof raw === "string" && raw.trim() !== "" ? Number(raw) : NaN;
     if (!Number.isFinite(value)) return undefined;

@@ -15,6 +15,5 @@ const parseNumber = (raw: string) => (raw.trim() === "" ? undefined : Number(raw
       :min="setting.bounds.min"
       :max="setting.bounds.max"
       :step="setting.bounds.step"
-      :unit="setting.bounds.unit"
   />
 </template>
