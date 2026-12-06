@@ -22,6 +22,12 @@ or around a block: `// #region @intent:INT-0002 …` … `// #endregion @intent:
 | INT-0007 | `backend/system/services/MachineLifecycleService.py` — start/stop/switch lock |
 | INT-0008 | `backend/system/services/MachineLifecycleService.py` — `linuxcnc -r` launch command |
 | INT-0009 | `backend/system/services/halcompiler/HalAssembler.py` — fragment join and order |
+| INT-0010 | `backend/system/services/halcompiler/components/StepperHalMapper.py` — per-joint home switches |
+| INT-0011 | `backend/system/services/halcompiler/mcus/VfdRs485RouterMapper.py` — verified vfdmod pin table |
+| INT-0012 | `backend/system/services/halcompiler/MachineValidator.py` — all findings at once, raw dict |
+| INT-0013 | `backend/common/core/auth.py` — one permission table, fail closed |
+| INT-0014 | `backend/common/hardware/Connection/channel_cmd.py` — command dispatch lock |
+| INT-0015 | `backend/common/hardware/Connection/__init__.py` — `Connection` package name |
 
 ## Test (CI)
 

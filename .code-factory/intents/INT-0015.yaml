@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0015
+title: The package is named Connection (capital C) to match every import on Linux
+status: ACTIVE
+language: python
+layer: hardware
+symbolName: hardware.Connection
+symbolKind: file
+reason: The monolithic hardware/Connection.py was split into core, channel_stat, channel_error and channel_cmd, and every call site imports hardware.Connection.
+whyThisWorkedBest: Linux, the deployment target, resolves imports case-sensitively. Keeping the directory name Connection and re-exporting the whole old flat surface meant no caller had to change.
+alternativesRejected:
+  - "A lowercase hardware/connection package: it works on Windows/macOS and fails every import on the Pi."
+lessonsLearned:
+  - Case-insensitive dev file systems hide import-name bugs that only show on the machine.
+invariants:
+  - "The four modules depend one way: core <- channel_stat <- channel_error / channel_cmd."
+  - __init__ re-exports the full original surface, including names tests import (_LazyChannel, _cmd_ch, INITIAL_BACKOFF_S).
+tags:
+  - hardware
+linkedIssueId: null
+createdAt: 2026-12-06T23:14:34.811Z
+updatedAt: 2026-12-06T23:14:38.117Z
+anchorHashes:
+  backend/common/hardware/Connection/__init__.py#file:INT-0015: sha256:dfce3a34ac796fa8

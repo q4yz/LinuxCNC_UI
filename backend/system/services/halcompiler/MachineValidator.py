@@ -65,6 +65,7 @@ MAX_CAN_NODE_SENSORS = 4
 MAX_CAN_NODE_PWM = 4
 
 
+# @intent:INT-0012 Validation reports every finding at once, from the raw dict
 class MachineValidator:
     """Collects diagnostics for one ``hardware.json`` payload."""
 

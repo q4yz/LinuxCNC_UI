@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0012
+title: Validation reports every finding at once, from the raw dict
+status: ACTIVE
+language: python
+layer: service
+symbolName: MachineValidator
+symbolKind: class
+reason: The compiler needs a gate before it writes anything, and an operator fixing a hand-edited hardware.json should see all its problems, not one per run.
+whyThisWorkedBest: "Nothing is raised: every rule adds a Diagnostic, so a config with six problems reports six. It reads the plain dict on purpose, because a hand-edited file may not survive strict Pydantic validation and is exactly the case worth checking."
+alternativesRejected:
+  - "Validating through the Pydantic model: a broken file would fail before the rules could explain it."
+  - "Raising on the first error: one fix per run."
+lessonsLearned: []
+invariants:
+  - The validator never emits HAL; HalAssembler runs only on a payload with zero errors.
+  - duplicate_pin_overrides only silences the pin-conflict check; every other rule still runs.
+  - This plain dict is a deliberate exception to the no-bare-dict rule in .agent/AGENT.md.
+tags:
+  - hal-compiler
+  - validation
+linkedIssueId: null
+createdAt: 2026-12-06T23:14:33.871Z
+updatedAt: 2026-12-06T23:14:36.716Z
+anchorHashes:
+  backend/system/services/halcompiler/MachineValidator.py#file:INT-0012: sha256:6b2d69c00b210dcb

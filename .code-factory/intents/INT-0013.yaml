@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0013
+title: Every route is authorized from one table; unknown routes fail closed
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: make_authorize
+symbolKind: function
+reason: Both backends need one place that decides who may call a route, the same table drives the generated permissions doc, and the assistant must only reach the routes its role allows.
+whyThisWorkedBest: "authorize is an app-wide dependency that looks the route up in core.permissions and checks the caller's role. A CONFIRM permission (the agent's machine actions) passes only with the operator's approval of that exact request: method, path, query and body."
+alternativesRejected:
+  - "Per-route checks in each router: a forgotten check would leave a route open."
+lessonsLearned: []
+invariants:
+  - A route missing from the table is refused for every role except admin.
+  - CONFIRM passes only when the approval header verifies against this exact request.
+  - WebSocket refusals close with 1008; HTTP refusals are 403.
+tags:
+  - security
+  - auth
+linkedIssueId: null
+createdAt: 2026-12-06T23:14:34.185Z
+updatedAt: 2026-12-06T23:14:37.178Z
+anchorHashes:
+  backend/common/core/auth.py#file:INT-0013: sha256:7edf1704fb465c50

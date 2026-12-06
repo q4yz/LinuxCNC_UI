@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0010
+title: Home switches are wired per joint; the signal is named after the endstop
+status: ACTIVE
+language: python
+layer: mapper
+symbolName: StepperHalMapper
+symbolKind: class
+reason: Wiring one home switch per axis left a gantry's second switch unwired. LinuxCNC squares a gantry with independent switches per joint, so a blinded motor caused a position error in the latch phase.
+whyThisWorkedBest: "Each joint uses its own endstop and falls back to its axis's endstop, so single-joint axes behave as before. Naming the signal <endstop_id>-sw makes axes or joints that share one physical switch (PrintNC X and Z on home-xz) produce the same signal: one writer, several readers."
+alternativesRejected:
+  - "One switch per axis: the second gantry switch stayed unwired."
+  - "Signals named after the axis: two axes sharing a switch became two writers on one physical pin."
+lessonsLearned:
+  - A real HAL bug came from resolving the switch per axis; gantry homing needs one switch per joint.
+invariants:
+  - A joint's own endstop wins; without one it uses the axis's endstop.
+  - The assembler, not this mapper, de-duplicates the repeated PinRequest for a shared switch.
+  - Class A (software stepgen) only; class B/C need their own mapper.
+tags:
+  - hal-compiler
+  - homing
+linkedIssueId: null
+createdAt: 2026-12-06T23:14:33.249Z
+updatedAt: 2026-12-06T23:14:35.763Z
+anchorHashes:
+  backend/system/services/halcompiler/components/StepperHalMapper.py#file:INT-0010: sha256:e30a63894bfcc57f

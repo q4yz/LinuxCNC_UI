@@ -100,6 +100,7 @@ def route_key(connection: HTTPConnection) -> tuple[str, str] | None:
     return method, path
 
 
+# @intent:INT-0013 Every route is authorized from one table; unknown routes fail closed
 def make_authorize(routes: Mapping[tuple[str, str], Permission]) -> Callable[[HTTPConnection], Awaitable[User]]:
     """The dependency for one backend's route table."""
 

@@ -48,6 +48,7 @@ _DIRHOLD_NS = 39000
 _DIRSETUP_NS = 39000
 
 
+# @intent:INT-0010 Home switches are wired per joint; the signal is named after the endstop
 class StepperHalMapper:
     """Per-axis HAL: stepgen config, position loop, step/dir/enable, home."""
 
