@@ -1,12 +1,11 @@
 <script setup lang="ts">
 // One row of the generated Settings view: label, help text, the
-// setting's own editor (``setting.component``) and a reset-to-default
-// button. Critical settings are read fresh every time the row mounts —
+// setting's own editor (``setting.component``) and its unit, in two
+// columns of the same widths on every row. Critical settings are read fresh every time the row mounts —
 // they are never trusted from the session cache.
 //
 // Who changes what: the admin's values are the shared set (viewers and
-// the agent see only those); a user's changes are their own, and their
-// "reset" brings back the admin's value. Machine-wide settings (read by
+// the agent see only those); a user's changes are their own. Machine-wide settings (read by
 // the backends) only an admin changes.
 import { computed, onMounted } from "vue";
 import type { BaseSetting } from "../core/BaseSetting";
@@ -20,13 +19,8 @@ const isAdmin = computed(() => auth.can("config.write"));
 const canWrite = computed(() => auth.can("settings.write"));
 /** This login may change the setting. */
 const editable = computed(() => canWrite.value && (isAdmin.value || !props.setting.isMachine));
-/** A user's own value (a reset brings back the admin's). */
+/** A user's own value (the others still see the admin's). */
 const personal = computed(() => !isAdmin.value && props.setting.isPersonal);
-const showReset = computed(() => editable.value && (isAdmin.value ? props.setting.isStored : personal.value));
-const resetLabel = computed(() => (personal.value ? "use the admin's" : "reset"));
-const resetTitle = computed(() =>
-  personal.value ? "Drop your own value — the admin's applies again" : `Reset to default (${JSON.stringify(props.setting.defaultValue)})`,
-);
 const readOnlyNote = computed(() => {
   if (editable.value) return "";
   return canWrite.value ? "Set by the admin for everyone" : "Log in to change it";
@@ -72,40 +66,22 @@ onMounted(() => {
           :data-testid="`setting-readonly-${setting.key}`"
       >read-only</span>
     </div>
-    <!-- a big editor: below the label, the reset under it -->
+    <!-- a big editor: below the label -->
     <div v-if="setting.wide" class="flex w-full flex-col items-stretch gap-2">
       <fieldset :disabled="!editable" class="contents" :class="editable ? '' : 'opacity-60'">
         <component :is="setting.component" :setting="setting" />
       </fieldset>
-      <button
-          v-if="showReset"
-          type="button"
-          class="self-start text-xs text-gray-400 hover:text-gray-200 underline"
-          :title="resetTitle"
-          :data-testid="`setting-reset-${setting.key}`"
-          @click="setting.reset()"
-      >{{ resetLabel }}</button>
     </div>
-    <!-- three columns, the same widths in every row: value | unit | reset -->
+    <!-- two columns, the same widths in every row: value | unit -->
     <div
         v-else
-        class="ml-auto grid grid-cols-[auto_3rem_6rem] items-center gap-x-3"
+        class="ml-auto grid grid-cols-[auto_3rem] items-center gap-x-3"
         :data-testid="`setting-columns-${setting.key}`"
     >
       <fieldset :disabled="!editable" class="justify-self-end" :class="editable ? '' : 'opacity-60'">
         <component :is="setting.component" :setting="setting" />
       </fieldset>
       <span class="text-xs text-gray-400">{{ setting.unit }}</span>
-      <span>
-        <button
-            v-if="showReset"
-            type="button"
-            class="whitespace-nowrap text-xs text-gray-400 hover:text-gray-200 underline"
-            :title="resetTitle"
-            :data-testid="`setting-reset-${setting.key}`"
-            @click="setting.reset()"
-        >{{ resetLabel }}</button>
-      </span>
     </div>
   </div>
 </template>
