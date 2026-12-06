@@ -160,22 +160,25 @@ def record_pid(heater_id: str, kp: float, ki: float, kd: float) -> None:
         halcmd_setp(f"PID-{heater_id}.{pin}", f"{value:.4f}")
 
 
-#: Real probe thermal drift across bed temperatures is a few hundredths of a
-#: mm; a jump larger than this means the nozzle or probe moved.
-MAX_THERMAL_JUMP_MM = 0.5
-#: A 3rd point deviating from a 2-point line by more than this is a nozzle/probe
-#: change rather than parabola curvature: keep the existing curve and re-zero it.
-MAX_CURVATURE_MM = 0.15
+def record_probe_z_offset(
+    z_offset: float,
+    bed_temp: Optional[float] = None,
+    *,
+    record_curve: Optional[bool] = None,
+) -> Optional[str]:
+    """Save ``PROBE_Z_OFFSET``.
 
-
-def record_probe_z_offset(z_offset: float, bed_temp: Optional[float] = None) -> Optional[str]:
-    """``z_offset`` saved; with the bed's temperature also keeps the probe's
-    relative temperature curve (``core.probe_temperature``) zeroed at
-    ``bed_temp``. Once a curve exists, a standalone ``PROBE_CALIBRATE`` (e.g.
-    after a nozzle change) preserves the curve's shape and re-zeros it at
-    ``bed_temp`` so the curve never has to be re-measured."""
+    * When ``record_curve`` is ``True`` (the guided *Probe temperature curve*
+      wizard is running), add ``(bed_temp, z_offset)`` to
+      ``PROBE_Z_OFFSET_TEMPS``, stored as small relative offsets zeroed at
+      ``bed_temp``.
+    * On a normal standalone ``PROBE_CALIBRATE`` (``record_curve=False``):
+      - if a valid curve already exists (2+ points), preserve its shape and
+        re-zero it at ``bed_temp`` (so it survives nozzle changes);
+      - if no valid curve exists, never silently invent one from two unrelated
+        calibrations at different bed temperatures.
+    """
     from core.probe_temperature import (
-        MERGE_WITHIN_C,
         OffsetCurve,
         add_point,
         format_points,
@@ -190,28 +193,25 @@ def record_probe_z_offset(z_offset: float, bed_temp: Optional[float] = None) -> 
     result = f"z_offset {z_offset:.3f} mm"
     curve = None
     if bed_temp is not None:
+        building_curve = _curve_active() if record_curve is None else bool(record_curve)
         raw_existing = parse_points(store.get(PROBE_Z_OFFSET_TEMPS))
         existing = to_relative(raw_existing, old_z) if old_z is not None else raw_existing
         existing_curve = OffsetCurve.fit(existing)
-        building_curve = _curve_active()
-        rezero_existing = False
-        if existing_curve is not None and not building_curve:
-            near_existing = any(abs(t - bed_temp) <= MERGE_WITHIN_C for t, _ in existing)
-            expected = (old_z + existing_curve.value(bed_temp)) if old_z is not None else z_offset
-            big_jump = abs(z_offset - expected) > MAX_CURVATURE_MM
-            rezero_existing = len(existing) >= 3 or near_existing or big_jump
-        if rezero_existing:
-            points = zero_at(existing, bed_temp)
-        elif existing and old_z is not None:
-            if not building_curve and abs(z_offset - old_z) > MAX_THERMAL_JUMP_MM:
-                points = [(float(bed_temp), 0.0)]
-            else:
+        if building_curve:
+            if existing and old_z is not None:
                 abs_points = add_point([(t, old_z + dz) for t, dz in existing], bed_temp, z_offset)
                 points = [(t, z - z_offset) for t, z in abs_points]
-        else:
-            points = [(float(bed_temp), 0.0)]
-        values[PROBE_Z_OFFSET_TEMPS] = format_points(points)
-        curve = OffsetCurve.fit(points)
+            else:
+                points = [(float(bed_temp), 0.0)]
+            values[PROBE_Z_OFFSET_TEMPS] = format_points(points)
+            curve = OffsetCurve.fit(points)
+        elif existing_curve is not None:
+            points = zero_at(existing, bed_temp)
+            values[PROBE_Z_OFFSET_TEMPS] = format_points(points)
+            curve = OffsetCurve.fit(points)
+        elif raw_existing:
+            # Clean up any leftover single-point entry so it cannot form a bogus curve later.
+            values[PROBE_Z_OFFSET_TEMPS] = None
         result += f" at bed {bed_temp:.0f} °C" + (f"; curve: {curve.describe()}" if curve is not None else "")
     record("probe_z_offset", result, {VALUES: values})
     return curve.describe() if curve is not None else None

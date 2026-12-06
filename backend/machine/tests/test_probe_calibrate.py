@@ -202,9 +202,27 @@ def test_the_calibration_item_is_not_running_while_the_paper_test_waits():
     assert "**calibrate.snapshot()" in source
 
 
+def test_standalone_probe_calibrate_never_invents_a_temp_curve(rig, monkeypatch):
+    """Two normal PROBE_CALIBRATE runs at different bed temps (e.g. 50.5 °C -> 3.60,
+    then 31.0 °C -> 3.24) must NOT silently build a bogus +0.36 mm temp curve."""
+    import services.calibration.CalibrationService as calibration
+
+    service = module.ProbeCalibrateService(Config())
+    for temp, offset in ((50.5, 3.60), (31.0, 3.24)):
+        monkeypatch.setattr(probing, "bed_temperature", lambda payload, t=temp: t)
+        service.start(rig.stat)
+        service.testz(rig.stat, -offset)
+        service.accept(rig.stat)
+    store = calibration.calibration_file()
+    assert store.number("PROBE_Z_OFFSET") == pytest.approx(3.24)
+    assert "PROBE_Z_OFFSET_TEMPS" not in store.values()
+
+
 def test_accept_at_bed_temperatures_builds_the_curve(rig, monkeypatch):
     import services.calibration.CalibrationService as calibration
 
+    # Guided Probe temperature curve wizard active -> records points into PROBE_Z_OFFSET_TEMPS
+    monkeypatch.setattr(calibration, "_curve_active", lambda: True)
     service = module.ProbeCalibrateService(Config())
     for temp, offset in ((22.0, 1.70), (45.0, 1.74), (55.0, 1.76)):
         monkeypatch.setattr(probing, "bed_temperature", lambda payload, t=temp: t)
@@ -218,8 +236,9 @@ def test_accept_at_bed_temperatures_builds_the_curve(rig, monkeypatch):
     assert "at bed 55 °C; curve: parabola through 3 points" in store.state("probe_z_offset")["result"]
     assert any("probe temperature curve" in text for _, text in rig.events)
 
-    # Nozzle change: a single PROBE_CALIBRATE at 22 °C with z_offset=2.90 keeps the curve
-    # shape and re-zeros it at 22 °C so the curve never needs to be re-measured
+    # Nozzle change (normal PROBE_CALIBRATE, wizard NOT active): a single PROBE_CALIBRATE at 22 °C
+    # with z_offset=2.90 keeps the curve shape and re-zeros it at 22 °C
+    monkeypatch.setattr(calibration, "_curve_active", lambda: False)
     monkeypatch.setattr(probing, "bed_temperature", lambda payload: 22.0)
     service.start(rig.stat)
     service.testz(rig.stat, -2.90)
