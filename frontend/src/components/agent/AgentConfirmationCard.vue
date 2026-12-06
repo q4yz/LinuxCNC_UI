@@ -1,11 +1,13 @@
 <script setup lang="ts">
-// One action the assistant wants to run: what it is, the exact request,
-// and Approve / Deny. Decided ones (kept ~30 s by the backend) show their
+// One action the assistant wants to run: what it is in one sentence
+// ("Home all axes"), the exact request folded under "Details", and
+// Approve / Deny. Decided ones (kept ~30 s by the backend) show their
 // outcome instead of the buttons.
 
 import { computed, ref } from "vue";
 
 import type { AgentConfirmation } from "../../facades/agentConfirmationsFacade";
+import { describeAction } from "../../agent/describeAction";
 
 const props = defineProps<{
   confirmation: AgentConfirmation;
@@ -21,6 +23,8 @@ const showReason = ref(false);
 
 const secondsLeft = computed(() => Math.max(0, Math.ceil((props.confirmation.expires - props.now) / 1000)));
 const pending = computed(() => props.confirmation.decision === "pending");
+const sentence = computed(() => describeAction(props.confirmation));
+const showDetails = ref(false);
 const args = computed(() => {
   const value = props.confirmation.arguments;
   return value && Object.keys(value).length > 0 ? JSON.stringify(value, null, 2) : "";
@@ -51,19 +55,29 @@ function deny(): void {
         <div class="text-xs font-semibold uppercase tracking-wide" :class="pending ? 'text-amber-400' : 'text-gray-400'">
           The assistant wants to
         </div>
-        <div class="font-medium text-gray-100">{{ confirmation.summary }}</div>
+        <div class="font-medium text-gray-100" data-testid="agent-confirmation-text">{{ sentence }}</div>
       </div>
       <span v-if="pending" class="shrink-0 font-mono text-xs text-amber-300" title="Expires unanswered">{{ secondsLeft }} s</span>
     </div>
 
-    <div class="mt-2 break-all font-mono text-xs text-gray-300">
-      <span class="font-semibold">{{ confirmation.method }}</span> {{ confirmation.path }}
+    <button
+      type="button"
+      class="mt-1 text-[11px] text-gray-500 hover:text-gray-300"
+      data-testid="agent-confirmation-details-toggle"
+      @click="showDetails = !showDetails"
+    >
+      {{ showDetails ? "Hide details" : "Details" }}
+    </button>
+    <div v-if="showDetails" data-testid="agent-confirmation-details">
+      <div class="mt-1 break-all font-mono text-xs text-gray-300">
+        <span class="font-semibold">{{ confirmation.method }}</span> {{ confirmation.path }}
+      </div>
+      <pre
+        v-if="args"
+        class="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-all rounded bg-gray-950 p-2 font-mono text-xs text-gray-200"
+      >{{ args }}</pre>
+      <div class="mt-1 text-[11px] text-gray-500">needs {{ confirmation.permission }}</div>
     </div>
-    <pre
-      v-if="args"
-      class="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-all rounded bg-gray-950 p-2 font-mono text-xs text-gray-200"
-    >{{ args }}</pre>
-    <div class="mt-1 text-[11px] text-gray-500">needs {{ confirmation.permission }}</div>
 
     <template v-if="pending">
       <input
