@@ -38,6 +38,7 @@ const {status} = storeToRefs(machineStore);
 const probeMode = ref<ProbeMode>("inside");
 const isOutside = computed(() => probeMode.value === "outside");
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function toggleProbeMode() {
   probeMode.value = probeMode.value === "inside" ? "outside" : "inside";
 }
@@ -46,6 +47,7 @@ const WCS_OPTIONS = ["G54", "G55", "G56", "G57", "G58", "G59"] as const;
 type WcsCode = (typeof WCS_OPTIONS)[number];
 
 /** Active WCS name, or ``null`` until telemetry has reported it. */
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function activeWcsName(): string | null {
   return WORK_COORDINATE_SYSTEMS.find((s) => s.index === status.value.g5xIndex)?.name ?? null;
 }
@@ -66,6 +68,7 @@ watch(
     {immediate: true},
 );
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function selectTargetWcs(code: WcsCode) {
   targetWcsTouched.value = true;
   targetWcs.value = code;
@@ -78,6 +81,7 @@ function selectTargetWcs(code: WcsCode) {
 // per-operator convenience, so storage failures are simply ignored.
 const LAST_VALUES_KEY = "probing.lastValues";
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function loadLastValues(): Record<string, number> {
   try {
     const raw = window.localStorage.getItem(LAST_VALUES_KEY);
@@ -90,6 +94,7 @@ function loadLastValues(): Record<string, number> {
 
 const lastValues = ref<Record<string, number>>(loadLastValues());
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function rememberValues(values: Record<string, number>) {
   lastValues.value = {...lastValues.value, ...values};
   try {
@@ -108,11 +113,13 @@ const dialogTitle = computed(() =>
     pendingCycle.value ? probeCycleTitle(pendingCycle.value, probeMode.value) : "",
 );
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function triggerCycle(cycle: ProbeCycle) {
   pendingCycle.value = cycle;
   dialogOpen.value = true;
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function runProbe(values: Record<string, number>) {
   const cycle = pendingCycle.value;
   if (!cycle) return;
@@ -170,6 +177,7 @@ const CORNER_DOT_OFFSET = 20;
 type Pt = { x: number; y: number };
 type Ring = { tl: Pt; tm: Pt; tr: Pt; ml: Pt; mr: Pt; bl: Pt; bm: Pt; br: Pt };
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function ringPoints(half: number): Ring {
   const c = CENTER;
   return {
@@ -202,6 +210,7 @@ const CORNER_IDS: CornerId[] = ["tl", "tr", "bl", "br"];
 // horizontal, one purely vertical — never a diagonal), shortened by
 // ARROW_GAP so the arrowhead lands just short of the dot instead of
 // disappearing underneath it.
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function cornerDotPair(corner: CornerId, ring: Ring): { a: Pt; b: Pt } {
   const p = ring[corner];
   const dx = corner === "tl" || corner === "bl" ? CORNER_DOT_OFFSET : -CORNER_DOT_OFFSET;
@@ -211,6 +220,7 @@ function cornerDotPair(corner: CornerId, ring: Ring): { a: Pt; b: Pt } {
 
 const ARROW_GAP = 6;
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function shrinkToward(from: Pt, to: Pt, gap: number): Pt {
   const dx = to.x - from.x;
   const dy = to.y - from.y;

@@ -42,6 +42,7 @@ const dragging = ref<number | null>(null);
 const picking = ref<string | null>(null);
 const busy = ref(false);
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 async function setValue(value: number) {
   const [, id] = parts.value;
   busy.value = true;
@@ -55,6 +56,7 @@ async function setValue(value: number) {
   }
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 async function setColor(hex: string) {
   const [, id] = parts.value;
   try {
@@ -83,6 +85,7 @@ const widths = new WeakMap<Element, number>();
 /** The row the control sits in: the side-by-side (flex row) boxes around
  * it, up to the first box that stacks its children — a neighbouring row's
  * overflow (further up) is not this one's. */
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function ancestors(): HTMLElement[] {
   const out: HTMLElement[] = [];
   let el = root.value?.parentElement ?? null;
@@ -96,8 +99,10 @@ function ancestors(): HTMLElement[] {
   return out;
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 const overflowing = () => ancestors().some((el) => el.scrollWidth - el.clientWidth > 1);
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 async function fit() {
   if (!root.value) return;
   if (fitting) {
@@ -118,6 +123,7 @@ async function fit() {
     }
   }
 }
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 const refit = () => void fit();
 
 onMounted(() => {

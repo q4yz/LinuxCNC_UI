@@ -33,6 +33,7 @@ let tickHandle: ReturnType<typeof setInterval> | null = null
 // the page scrolls (it used to pause until the scroll settled, which only
 // looked frozen), and stops while a kept-alive page is hidden (Settings
 // open): no redraws nobody sees, and back at once on return.
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function startTick(): void {
   currentTime.value = Date.now()
   if (tickHandle !== null) return
@@ -41,6 +42,7 @@ function startTick(): void {
   }, CHART_TICK_MS)
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function stopTick(): void {
   if (tickHandle !== null) clearInterval(tickHandle)
   tickHandle = null
@@ -60,6 +62,7 @@ const {
 
 const inputTemps = ref<Record<string, string | number>>({})
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function postTarget(toolId: string, target: number) {
   // Routes through the updated store action using the HeaterControlRequest DTO
   const request: HeaterControlRequest = new HeaterControlRequest({ toolId, target })
@@ -70,6 +73,7 @@ async function postTarget(toolId: string, target: number) {
   return result
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const setTemp = async (name: string) => {
   const raw = inputTemps.value[name]
   // typed in the display unit (Settings -> Temperature); the backend takes °C
@@ -81,6 +85,7 @@ const setTemp = async (name: string) => {
   }
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const turnOff = async (name: string) => {
   inputTemps.value[name] = ''
   try {
@@ -90,6 +95,7 @@ const turnOff = async (name: string) => {
   }
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const turnOffAll = async () => {
   const promises: Promise<void>[] = []
   for (const [name, data] of Object.entries(sensors.value)) {
@@ -100,10 +106,12 @@ const turnOffAll = async () => {
   await Promise.all(promises)
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function smoothstep(u: number): number {
   return u * u * (3 - 2 * u)
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function roundTo(value: number, decimals: number): number {
   if (!Number.isFinite(value)) return 0
   const factor = Math.pow(10, decimals)
@@ -117,6 +125,7 @@ const WINDOW_SECONDS = 30
 // instead of as inline closures inside ``chartOptions`` — at 10 Hz
 // that avoids allocating a fresh closure (and capturing
 // ``unitLabel``) on every single tick for no behavioural gain.
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function unitLabelFor(unit: TemperatureUnit): string {
   return temperatureSymbol(unit)
 }
@@ -124,20 +133,24 @@ function unitLabelFor(unit: TemperatureUnit): string {
 // The series data is already in the display unit (``round`` in
 // chartOptions converts each sample once): the axis labels and the
 // tooltip only format it. Converting again doubled K (300 K -> 573 K).
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function yAxisLabelFormatter(value: number | string): string {
   const num = Number(value)
   if (!Number.isFinite(num)) return ''
   return `${roundTo(num, 2).toFixed(2)} ${unitLabelFor(store.unit)}`
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function tooltipValueFormatter(value: number | string): string {
   const num = Number(value)
   if (!Number.isFinite(num)) return ''
   return `${roundTo(num, 2).toFixed(2)} ${unitLabelFor(store.unit)}`
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function xAxisLabelFormatter(value: number | string): string {
   const d = new Date(value)
+  // @intent:INT-0106 Machine cards show store state and send commands through facades
   const pad = (n: number) => n.toString().padStart(2, '0')
   return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
 }
@@ -155,6 +168,7 @@ const chartOptions = computed(() => {
   Object.keys(temps).forEach((sensorName) => {
     if (visibility[sensorName] === false) return
     const color = store.colorFor(sensorName)
+    // @intent:INT-0106 Machine cards show store state and send commands through facades
     const round = (v: number) => roundTo(celsiusTo(v, store.unit), 2)
 
     const actualSamples: { ts: number; val: number }[] = []
@@ -273,6 +287,7 @@ const chartOptions = computed(() => {
   }
 })
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const fmtTemp = (v: number | null | undefined) => store.displayTemp(v).toFixed(2)
 </script>
 

@@ -28,6 +28,7 @@ const currentIndex = computed(() =>
   STEPS.value.findIndex((step) => step.phase === status.value?.phase),
 )
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 function stepState(index: number): 'done' | 'current' | 'pending' {
   if (currentIndex.value < 0) return 'pending'
   if (index < currentIndex.value) return 'done'

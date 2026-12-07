@@ -22,6 +22,7 @@ const machineConfigStore = useMachineConfigStore()
 // Used by the explorers to request an edit. Pushes the
 // ``/editor?source=<source>&name=<path>`` URL; EditorView's
 // ``watch`` detects the route change and loads the file.
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 function openEditor(source: string, path: string) {
   openInEditor({ source, name: path })
 }

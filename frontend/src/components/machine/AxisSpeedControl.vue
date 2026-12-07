@@ -37,6 +37,7 @@ const maxSpeedTolerance = computed(() => (inMmPerMin.value ? 1 : 1 / 60))
 const maxSpeedLimit = computed<number | null>(() =>
     maxAxisVelocity.value === null ? null : roundToStep(speedFromMmPerSec(maxAxisVelocity.value, unit.value)))
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function roundToStep(value: number): number {
   const step = maxSpeedStep.value
   return Math.round(value / step) * step
@@ -55,6 +56,7 @@ const maxSpeed = computed(() => {  // in the chosen unit
 // ``/axis/settings`` takes both values in one call, so a change re-sends
 // the other one's *current backend* value. While that is unknown nothing
 // can be sent without inventing it — refuse loudly instead.
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function applyAxisSettings(multiplierPct: number | null, limit: number | null, changed: string) {
   // ``limit`` is in the chosen unit
   if (multiplierPct === null || limit === null) {
@@ -66,10 +68,12 @@ async function applyAxisSettings(multiplierPct: number | null, limit: number | n
   await store.updateAxisSettings(multiplierPct / 100, Math.round(speedToMmPerSec(limit, unit.value) * 60))
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function handleSpeedMultiplierChange(value: number) {
   void applyAxisSettings(value, maxSpeed.value, 'Speed Multiplier')
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function handleMaxSpeedChange(value: number) {
   void applyAxisSettings(speedMultiplier.value, value, 'Max Speed')
 }

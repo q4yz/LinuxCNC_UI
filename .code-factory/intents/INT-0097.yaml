@@ -18,8 +18,26 @@ tags:
   - scope
 linkedIssueId: null
 createdAt: 2026-12-07T20:27:54.000Z
-updatedAt: 2026-12-07T20:28:03.128Z
+updatedAt: 2026-12-07T20:37:40.396Z
 anchorHashes:
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0097:removeChannel: sha256:76f8c0f293259001
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0097:shift: sha256:348eb928a53e633f
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0097:rescale: sha256:69cc2432d585e067
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0097:fitChannel: sha256:856284904b8a3864
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0097:fitAll: sha256:4caadd729f9735fa
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0097:stepTime: sha256:7e2b967e51856bd3
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0097:toggleRun: sha256:fb5d185d0835d8d0
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0097:armSingle: sha256:a8380324e3570339
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0097:yOf: sha256:8b17df376b3fb24a
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0097:drawGrid: sha256:66c5640119e22b3d
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0097:drawTrace: sha256:b47e780c1c0c8364
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0097:xOf: sha256:db6716346431d993
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0097:flush: sha256:c1625d1daac683fe
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0097:drawMarkers: sha256:40087c446f67c0d1
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0097:draw: sha256:30029ef70009a14f
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0097:valueAt: sha256:c51338edb5651eaf
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0097:updateReadout: sha256:aaf07b0cd3211227
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0097:onPointerMove: sha256:638efbdbd1b3a77c
   frontend/src/components/debug/scope/ScopeBuffer.ts#method:INT-0097:reset: sha256:17b98b6babebfe1b
   frontend/src/components/debug/scope/ScopeBuffer.ts#method:INT-0097:append: sha256:d2b0952875a562f1
   frontend/src/components/debug/scope/ScopeBuffer.ts#method:INT-0097:trim: sha256:6f088a38fdc412b5

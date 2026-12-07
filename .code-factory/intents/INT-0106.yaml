@@ -1,0 +1,153 @@
+schemaVersion: 1
+id: INT-0106
+title: Machine cards show store state and send commands through facades
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: cards
+symbolKind: module
+reason: Jogging, DRO, tools, temperatures, IO, LEDs, the ACE, probing, calibration, bed mesh, cameras and print tuning each need a card usable on the dashboard, its own page or a floating panel.
+whyThisWorkedBest: A card reads its state from stores and composables (the 10 Hz telemetry, the 1 Hz snapshot) and sends commands through facades; pure logic sits in a sibling .ts helper that node tests load, so the card stays thin and placeable anywhere.
+alternativesRejected:
+  - "Cards polling the backend themselves: duplicated requests and cards disagreeing."
+lessonsLearned: []
+invariants:
+  - Cards do not call the generated client directly.
+tags:
+  - vue
+  - cards
+linkedIssueId: null
+createdAt: 2026-12-07T20:37:36.000Z
+updatedAt: 2026-12-07T20:37:41.778Z
+anchorHashes:
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0106:fetchFiles: sha256:44fdfa5281428981
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0106:isLoadedFile: sha256:1a9239d9703db29a
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0106:formatRemaining: sha256:1e505128b4d743c5
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0106:loadFile: sha256:52989b091ea7ba94
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0106:startLoadedProgram: sha256:479d2ef6d7a5148a
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0106:unloadProgram: sha256:b1f78b6db963f8f1
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0106:pausePrint: sha256:e7cd29e17a3a290e
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0106:resumePrint: sha256:50b34ae32d590086
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0106:pauseInspectAction: sha256:986f750aeb450440
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0106:stopPrint: sha256:58fb2bc4aa172063
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0106:toPx: sha256:e72500f4bd53ec23
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0106:toBed: sha256:3939f07242992ee0
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0106:spotInfo: sha256:940bb3c985695780
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0106:eventSpot: sha256:d8e8af996988dc85
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0106:onClick: sha256:66ae555e8e5c21a7
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0106:onMove: sha256:d4477d14920cdae2
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0106:fmt: sha256:8c2af7d8847f2aac
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0106:onInput: sha256:aee8f6f888681762
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0106:buildImage: sha256:1a8bae7196b281b1
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0106:draw: sha256:6c17b8421210ef74
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0106:redraw: sha256:53cb74f0d9b88eea
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0106:isOptional: sha256:31b7e6478f4cb8b6
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0106:filled: sha256:d1c79268c935d63f
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0106:submitMeasured: sha256:07e4e7f8add60e19
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0106:inputLabel: sha256:741f85b60f7211b2
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0106:curveTemp: sha256:356fe09e80dbe191
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0106:fmtC: sha256:3b34c54bc9d169f9
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0106:fmtMm: sha256:162e472d36ca1713
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0106:fmt: sha256:599cfbfc3dddba96
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0106:setPreset: sha256:f72751a5fb585eac
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0106:saveReminder: sha256:3a13824c2fac5c99
+  frontend/src/components/camera/CameraSettings.vue#method:INT-0106:preferenceFor: sha256:280a2be7b2e24aab
+  frontend/src/components/camera/CameraSettings.vue#method:INT-0106:updateBooleanPreference: sha256:1a32eef2081b2cd9
+  frontend/src/components/camera/CameraSettings.vue#method:INT-0106:updateRotatePreference: sha256:bf50ee01dc82933b
+  frontend/src/components/camera/CameraSettings.vue#method:INT-0106:confirmRemove: sha256:8dd0756328fd50f3
+  frontend/src/components/camera/CameraViewer.vue#method:INT-0106:releaseStream: sha256:586499679ca71311
+  frontend/src/components/camera/CameraViewer.vue#method:INT-0106:streamUrlFor: sha256:099100a35049b5ed
+  frontend/src/components/camera/CameraViewer.vue#method:INT-0106:openStream: sha256:f00fab3b6b51088a
+  frontend/src/components/camera/CameraViewer.vue#method:INT-0106:scheduleStreamOpen: sha256:000f7bdf59c75335
+  frontend/src/components/camera/CameraViewer.vue#method:INT-0106:handleStreamError: sha256:e7bb16b3dc854bb6
+  frontend/src/components/camera/CameraViewer.vue#method:INT-0106:handleStreamLoad: sha256:89841ce0578adaa7
+  frontend/src/components/debug/hal-pins/PinTreeItem.vue#method:INT-0106:onFolderClick: sha256:e174a4ade1792c13
+  frontend/src/components/debug/HalPinStatePanel.vue#method:INT-0106:matchesSearch: sha256:f6bb1bf0925b6931
+  frontend/src/components/debug/HalPinStatePanel.vue#method:INT-0106:walk: sha256:2f039f0b1e47ec7b
+  frontend/src/components/debug/HalPinStatePanel.vue#method:INT-0106:toggleFolder: sha256:fea6b3c69ee5469d
+  frontend/src/components/debug/HalPinStatePanel.vue#method:INT-0106:toggleScope: sha256:28bd8ecee1af04d0
+  frontend/src/components/debug/HalPinStatePanel.vue#method:INT-0106:refreshValues: sha256:ae293b5a039994f8
+  frontend/src/components/debug/HalPinStatePanel.vue#method:INT-0106:load: sha256:4397289ad6edc09d
+  frontend/src/components/debug/HalPinStatePanel.vue#method:INT-0106:pollLoop: sha256:2d300ee171a0c93e
+  frontend/src/components/debug/HalPinStatePanel.vue#method:INT-0106:onVisibilityChange: sha256:879bc76bee0682ac
+  frontend/src/components/filament/AcePanel.vue#method:INT-0106:sensorClass: sha256:7685570c2027ea67
+  frontend/src/components/filament/AcePanel.vue#method:INT-0106:sensorText: sha256:a1175fff00a054dc
+  frontend/src/components/filament/AcePanel.vue#method:INT-0106:applyCorrection: sha256:0846c557e74a96aa
+  frontend/src/components/io/IoPanel.vue#method:INT-0106:shown: sha256:94010293faf14d8a
+  frontend/src/components/io/IoPanel.vue#method:INT-0106:onDrag: sha256:0d43f53af61a7a2b
+  frontend/src/components/io/IoPanel.vue#method:INT-0106:send: sha256:ccb69de481d1e791
+  frontend/src/components/io/IoPanel.vue#method:INT-0106:label: sha256:cfac06749e3bee8d
+  frontend/src/components/io/LedControls.vue#method:INT-0106:key: sha256:4981a61e733d03b3
+  frontend/src/components/io/LedControls.vue#method:INT-0106:shown: sha256:8248c6219957eee0
+  frontend/src/components/io/LedControls.vue#method:INT-0106:onInput: sha256:72a7a6b99e5500cc
+  frontend/src/components/io/LedControls.vue#method:INT-0106:pick: sha256:4cfdac67843aa3b3
+  frontend/src/components/io/LedControls.vue#method:INT-0106:off: sha256:4b8d499780e34b8f
+  frontend/src/components/io/LedControls.vue#method:INT-0106:label: sha256:cfac06749e3bee8d
+  frontend/src/components/io/LedControls.vue#method:INT-0106:range: sha256:5ae7d4caa28971e4
+  frontend/src/components/machine/AxisSpeedControl.vue#method:INT-0106:roundToStep: sha256:4cd03aeaa423eb2e
+  frontend/src/components/machine/AxisSpeedControl.vue#method:INT-0106:applyAxisSettings: sha256:a357bf7f161560fe
+  frontend/src/components/machine/AxisSpeedControl.vue#method:INT-0106:handleSpeedMultiplierChange: sha256:2667eac6842b9e98
+  frontend/src/components/machine/AxisSpeedControl.vue#method:INT-0106:handleMaxSpeedChange: sha256:7387ee1c125ef02c
+  frontend/src/components/machine/DroPanel.vue#method:INT-0106:openSetPosition: sha256:5fcc0ece801a0dd2
+  frontend/src/components/machine/DroPanel.vue#method:INT-0106:closeSetPosition: sha256:ea42e0a05b773fe0
+  frontend/src/components/machine/DroPanel.vue#method:INT-0106:applySetPosition: sha256:e7f3c64a4a867b6b
+  frontend/src/components/machine/DroPanel.vue#method:INT-0106:selectWcs: sha256:38c308c3b58de0d6
+  frontend/src/components/machine/JogControls.vue#method:INT-0106:clampSlider: sha256:409b48ae0ade25b7
+  frontend/src/components/machine/JogControls.vue#method:INT-0106:setSliderPos: sha256:735b3324c6a27eff
+  frontend/src/components/machine/JogControls.vue#method:INT-0106:nudgeSlider: sha256:6fad5818c7a0df4f
+  frontend/src/components/machine/JogControls.vue#method:INT-0106:focusEl: sha256:349c3d1cd54e8b0d
+  frontend/src/components/machine/JogControls.vue#method:INT-0106:isTypingInField: sha256:7fc5e281eb8ef0ea
+  frontend/src/components/machine/JogControls.vue#method:INT-0106:activate: sha256:ebc6c979b9f8cff8
+  frontend/src/components/machine/JogControls.vue#method:INT-0106:focusAndActivate: sha256:1b9d049a8054ea36
+  frontend/src/components/machine/JogControls.vue#method:INT-0106:deactivate: sha256:0148b04fb7c414d0
+  frontend/src/components/machine/JogControls.vue#method:INT-0106:handleFocusOut: sha256:749674d59a8ffec5
+  frontend/src/components/machine/JogControls.vue#method:INT-0106:startJog: sha256:f219ebdea2ff6aa5
+  frontend/src/components/machine/JogControls.vue#method:INT-0106:pressJog: sha256:100faca1de13cec2
+  frontend/src/components/machine/JogControls.vue#method:INT-0106:stopJog: sha256:1b5b1c912eeb02be
+  frontend/src/components/machine/JogControls.vue#method:INT-0106:stopAllJogging: sha256:144dbc70effdb207
+  frontend/src/components/machine/JogControls.vue#method:INT-0106:handleKeyDown: sha256:c194ad77e87a3e41
+  frontend/src/components/machine/JogControls.vue#method:INT-0106:handleKeyUp: sha256:b7245c740d945a2d
+  frontend/src/components/machine/JogControls.vue#method:INT-0106:handleWindowBlur: sha256:e10c5ab99e13c477
+  frontend/src/components/print/PrintTuningControls.vue#method:INT-0106:applyFlow: sha256:0d9cdd0160f81d55
+  frontend/src/components/print/PrintTuningControls.vue#method:INT-0106:applyPressureAdvance: sha256:f257efa0b323158d
+  frontend/src/components/probing/ProbeParamsDialog.vue#method:INT-0106:parsed: sha256:10c805dc409c4b4a
+  frontend/src/components/probing/ProbeParamsDialog.vue#method:INT-0106:close: sha256:4146f40580fd00db
+  frontend/src/components/probing/ProbeParamsDialog.vue#method:INT-0106:run: sha256:aa5714950c5b2e93
+  frontend/src/components/probing/ProbingPanel.vue#method:INT-0106:toggleProbeMode: sha256:87648a0bad18abd5
+  frontend/src/components/probing/ProbingPanel.vue#method:INT-0106:activeWcsName: sha256:5bd6b7d855602c43
+  frontend/src/components/probing/ProbingPanel.vue#method:INT-0106:selectTargetWcs: sha256:60e99c5ee6c28f1d
+  frontend/src/components/probing/ProbingPanel.vue#method:INT-0106:loadLastValues: sha256:3fb8bf82db1c2424
+  frontend/src/components/probing/ProbingPanel.vue#method:INT-0106:rememberValues: sha256:4fb9b4cbef54dcbe
+  frontend/src/components/probing/ProbingPanel.vue#method:INT-0106:triggerCycle: sha256:8c1806000620c87a
+  frontend/src/components/probing/ProbingPanel.vue#method:INT-0106:runProbe: sha256:3a99504b75d98848
+  frontend/src/components/probing/ProbingPanel.vue#method:INT-0106:ringPoints: sha256:090fe222dee5085d
+  frontend/src/components/probing/ProbingPanel.vue#method:INT-0106:cornerDotPair: sha256:bec245bef7230f6c
+  frontend/src/components/probing/ProbingPanel.vue#method:INT-0106:shrinkToward: sha256:a492472767f3406e
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0106:startTick: sha256:00be7bbc19b45ad0
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0106:stopTick: sha256:1a99bfc0db5b651a
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0106:postTarget: sha256:39bcc38b9f7e39e3
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0106:setTemp: sha256:613dda8bdcdea96e
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0106:turnOff: sha256:89c29caecd21a74a
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0106:turnOffAll: sha256:af892534234c561c
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0106:smoothstep: sha256:32db3116fb4a566a
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0106:roundTo: sha256:9ba0ec6d577c1dcd
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0106:unitLabelFor: sha256:f1899d13720d47cd
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0106:yAxisLabelFormatter: sha256:ece69f519b80dcba
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0106:tooltipValueFormatter: sha256:4a306ca8488496ed
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0106:xAxisLabelFormatter: sha256:2014d7c256bbd48b
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0106:pad: sha256:5e5ac8f7653554b1
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0106:round: sha256:6d46f25444766464
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0106:fmtTemp: sha256:55e09b87fc17c57b
+  frontend/src/components/tools/AnalogSpindleCard.vue#method:INT-0106:seedFromTool: sha256:2a947959c73cdecc
+  frontend/src/components/tools/AnalogSpindleCard.vue#method:INT-0106:onSliderChange: sha256:937919184536565d
+  frontend/src/components/tools/AnalogSpindleCard.vue#method:INT-0106:stopSpindle: sha256:f583de74ff44e9f4
+  frontend/src/components/tools/ExtruderCard.vue#method:INT-0106:seedFromTool: sha256:e78c62866e509335
+  frontend/src/components/tools/ExtruderCard.vue#method:INT-0106:distanceFor: sha256:2201e882aca35876
+  frontend/src/components/tools/ExtruderCard.vue#method:INT-0106:handleExtruder: sha256:3b9edbc00fc4e6ef
+  frontend/src/components/tools/HeaterControls.vue#method:INT-0106:applyTemp: sha256:c1e9e2f2d21f17ac
+  frontend/src/components/tools/HeaterControls.vue#method:INT-0106:turnOff: sha256:142884a812209750
+  frontend/src/components/tools/SpindleCard.vue#method:INT-0106:handleSpindle: sha256:95e6b74347afe858
+  frontend/src/components/tools/ToolPanel.vue#method:INT-0106:heaterOf: sha256:90521b6b4aae3dcd
+  frontend/src/components/tools/ToolPanel.vue#method:INT-0106:reading: sha256:7463e3002049b938
+  frontend/src/components/tools/ToolPanel.vue#method:INT-0106:dotClass: sha256:2feb8796a8b43eb3

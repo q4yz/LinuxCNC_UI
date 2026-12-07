@@ -15,6 +15,7 @@ let intervalId: ReturnType<typeof setInterval> | null = null
 
 // Pretty JSON, but an array of plain values (numbers, strings, ...) on one
 // line: "homed": [0, 0, 0] instead of one line per entry.
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 function formatState(value: unknown): string {
   // An array holding no object / array: join its lines (JSON strings never
   // contain a raw newline, so this only removes the layout whitespace).
@@ -24,6 +25,7 @@ function formatState(value: unknown): string {
   )
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 function snapshot() {
   const s = servo.status
   throttledState.value = {

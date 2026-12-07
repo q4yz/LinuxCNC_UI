@@ -35,6 +35,7 @@ const OUTCOME: Record<string, string> = {
   expired: "Expired, nothing was done",
 };
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 function deny(): void {
   if (!showReason.value) {
     showReason.value = true;

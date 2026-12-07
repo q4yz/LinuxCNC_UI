@@ -79,10 +79,16 @@ jobs:
         working-directory: ./frontend
         run: npm run test:vitest
 
-      # Code-Factory Intent DB: every @intent anchor and #region block must
-      # point at a record in .code-factory/intents/ (zero-dependency test)
+      # Code-Factory Intent DB (zero-dependency test), strict: every @intent
+      # anchor points at a record in .code-factory/intents/ and sits above one
+      # method; every method outside .code-factory/intentignore has one; a
+      # changed method needs `ack-drift` after review; no record is unused.
       - name: Intent Tests
         run: node --test .code-factory/intent.test.mjs
+        env:
+          INTENT_REQUIRE_METHODS: "true"
+          INTENT_STRICT_DRIFT: "true"
+          INTENT_STRICT_ORPHANS: "true"
 
       - name: Build Vite App
         working-directory: ./frontend

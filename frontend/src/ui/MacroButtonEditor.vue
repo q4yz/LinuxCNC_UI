@@ -60,6 +60,7 @@ const KINDS: { value: Kind; label: string }[] = [
   { value: "component", label: "UI component" },
   { value: "output", label: "Output pin" },
 ];
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 const asKind = (raw: unknown): Kind =>
   (raw === "py" || raw === "component" || raw === "output" ? raw : "ngc");
 // kind "output": the machine's outputs from its live state (the I/O and LED
@@ -128,6 +129,7 @@ const ngcEntries = ref<string[]>([]);
 const pyEntries = ref<string[]>([]);
 const macroLoadError = ref("");
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 async function loadMacroOptions() {
   macroLoadError.value = "";
   try {
@@ -211,6 +213,7 @@ onMounted(() => {
   loadMacroOptions();
 });
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function emptyDescriptor(slot: string): MacroButtonRow {
   return {
     slot,
@@ -223,6 +226,7 @@ function emptyDescriptor(slot: string): MacroButtonRow {
 }
 
 /** ``"probe.ngc"`` → ``"probe"`` for kind ``ngc``; other names unchanged. */
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function stripExtension(name: string, kind: string): string {
   const suffix = `.${kind}`;
   return name.endsWith(suffix) ? name.slice(0, -suffix.length) : name;
@@ -233,6 +237,7 @@ function stripExtension(name: string, kind: string): string {
  * empty row for any slot the host declared that the parent has
  * not yet configured.
  */
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function normaliseDraft(
   payload: MacroButtonDescriptor[],
   slots: MacroButtonSlotDef[],
@@ -259,37 +264,44 @@ function normaliseDraft(
   });
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function markDirty(slot: string) {
   dirty.value = new Set([...dirty.value, slot]);
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function commitRow(row: MacroButtonRow) {
   // stays dirty until the stored value comes back equal (see the watch)
   markDirty(row.slot);
   emit("update:modelValue", draft.value.map((r) => ({ ...r })));
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function sameRow(row: MacroButtonRow, stored: MacroButtonDescriptor): boolean {
   return (["enabled", "name", "icon", "macroKind", "macroName"] as const).every(
     (key) => (row[key] ?? "") === (stored[key] ?? ""),
   );
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function onToggleEnabled(row: MacroButtonRow) {
   markDirty(row.slot);
   commitRow(row);
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function onChangeName(row: MacroButtonRow) {
   markDirty(row.slot);
   commitRow(row);
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function onChangeIcon(row: MacroButtonRow) {
   markDirty(row.slot);
   commitRow(row);
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function onChangeKind(row: MacroButtonRow) {
   markDirty(row.slot);
   // Switching kind invalidates the macroName so the dropdown
@@ -298,6 +310,7 @@ function onChangeKind(row: MacroButtonRow) {
   commitRow(row);
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function onChangeMacro(row: MacroButtonRow) {
   markDirty(row.slot);
   // ``<select>`` with a v-model emits per change; we treat
@@ -308,6 +321,7 @@ function onChangeMacro(row: MacroButtonRow) {
 // An enabled row without a label or an action is flagged red and not
 // shown on its surface (#126); a disabled row is not flagged.
 const NO_PROBLEMS: MacroButtonProblems = { missingLabel: false, missingAction: false };
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function problemsFor(slot: MacroButtonSlotDef): MacroButtonProblems {
   const row = descriptorFor(slot);
   return row?.enabled ? macroButtonProblems(row) : NO_PROBLEMS;
@@ -315,6 +329,7 @@ function problemsFor(slot: MacroButtonSlotDef): MacroButtonProblems {
 const INVALID = "border-red-500 bg-red-950/40";
 const VALID = "border-gray-600 bg-gray-900";
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function descriptorFor(slot: MacroButtonSlotDef): MacroButtonRow | undefined {
   return draft.value.find((r) => r.slot === slot.id);
 }
@@ -324,6 +339,7 @@ function descriptorFor(slot: MacroButtonSlotDef): MacroButtonRow | undefined {
 // keep-the-label-prefix decision: the dropdown is short enough
 // that an inline ``kind`` qualifier saves the operator a second
 // read against the kind picker.
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function optionsFor(row: MacroButtonRow | null | undefined): { value: string; label: string }[] {
   if (row?.macroKind === "component") return componentOptions;
   if (row?.macroKind === "output") {

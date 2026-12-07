@@ -99,6 +99,7 @@ const hasValidTarget = computed(() => currentSource.value !== '' && currentName.
 
 // --- Loading ----------------------------------------------------- //
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function loadFromRoute() {
   if (!hasValidTarget.value) return
 
@@ -166,6 +167,7 @@ watch(
 
 // --- Save / Close handlers -------------------------------------- //
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function promptUnsavedClose() {
   // Read-only sources cannot have dirty content, so we never
   // prompt for them — ``Editor.vue`` disables editing when
@@ -182,6 +184,7 @@ async function promptUnsavedClose() {
   })
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function saveEditor() {
   if (!hasValidTarget.value){
     consoleStore.error(`Has no valid target: ${hasValidTarget.value}`, { popup: true })
@@ -197,11 +200,13 @@ async function saveEditor() {
   }
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function saveAndCloseEditor() {
   await saveEditor()
   closeEditor()
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function confirmClose() {
   if (await promptUnsavedClose()) closeEditor()
 }
@@ -212,6 +217,7 @@ async function confirmClose() {
 // there is nothing behind us, so fall back to the surface that owns
 // the file kind: programs land on the programs dashboard, everything
 // else on the machineconfig surface.
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 function closeEditor() {
   editorContent.value = ''
   editorStore.close()
@@ -221,6 +227,7 @@ function closeEditor() {
 
 // Mirror local edits into the store so ``saveFile`` uses the
 // latest content.
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 function handleEditorUpdate(value: string) {
   editorContent.value = value
   editorStore.content = value
@@ -234,6 +241,7 @@ function handleEditorUpdate(value: string) {
 // regardless of focus (CodeMirror, header button, anywhere inside
 // the overlay). ``isDirty`` and ``readOnly`` short-circuit so we
 // never persist noise.
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 function onSaveShortcut(event: KeyboardEvent) {
   const isSaveChord = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's'
   if (!isSaveChord) return

@@ -9,6 +9,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { IntentRepository } from '../src/intent-repository.js';
 import { IntentScanner } from '../src/intent-scanner.js';
+import { vueScriptLines } from '../src/method-extractor.js';
 import { parseIntentIgnore } from '../src/intent-ignore.js';
 import { runIntentTests } from '../src/intent-tester.js';
 import { IntentSearchService } from '../src/search-index.js';
@@ -362,6 +363,52 @@ describe('Code-Factory Intent DB — Scanner, Repository & Tester', () => {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   });
+
+  it('reads a .vue file as TypeScript inside its <script> blocks only', () => {
+    const vue = [
+      '<template>',
+      '  <button @click="save()">Save</button>',
+      '</template>',
+      '',
+      '<script setup lang="ts">',
+      "import { ref } from 'vue';",
+      '// @intent:INT-0001 Saving the form',
+      'function save(): void {',
+      '  count.value++;',
+      '}',
+      'const reset = () => {',
+      '  count.value = 0;',
+      '};',
+      '</script>',
+      '',
+      '<style scoped>',
+      '  .row(a) {',
+      '  }',
+      '</style>',
+    ];
+    assert.deepEqual(vueScriptLines(vue).map((l, i) => (l ? i + 1 : 0)).filter(Boolean), [6, 7, 8, 9, 10, 11, 12, 13]);
+    const tmp = makeTempRepo();
+    try {
+      const repo = new IntentRepository();
+      repo.save(tmp, { id: 'INT-0001', title: 'Saving the form', language: 'typescript' });
+      fs.mkdirSync(path.join(tmp, 'src'), { recursive: true });
+      fs.writeFileSync(path.join(tmp, 'src', 'Form.vue'), vue.join('\n'), 'utf8');
+
+      // save() is covered; reset (line 11) is not; template and style lines are never methods
+      const result = runIntentTests(tmp, { requireMethodIntent: true });
+      const methods = result.results.find((r) => r.type === 'INTENT_METHOD_COVERAGE');
+      assert.deepEqual(methods?.failures.map((f) => [f.filePath, f.lineNumber]), [['src/Form.vue', 11]]);
+
+      fs.writeFileSync(
+        path.join(tmp, 'src', 'Form.vue'),
+        vue.map((l) => (l === 'const reset = () => {' ? '// @intent:INT-0001 Saving the form\n' + l : l)).join('\n'),
+        'utf8'
+      );
+      assert.equal(runIntentTests(tmp, { requireMethodIntent: true }).passed, true);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('Code-Factory Intent Embedding Search & Same-Language Merge Discovery', () => {
@@ -579,6 +626,26 @@ describe('Code-Factory Intent CLI', () => {
         env: cleanEnv,
         encoding: 'utf8',
       });
+
+      // a .vue component: only its <script> block is code; an uncovered function fails
+      fs.writeFileSync(
+        path.join(tmp, 'src', 'Card.vue'),
+        ['<template>', '  <p>{{ label() }}</p>', '</template>', '<script setup lang="ts">', 'function label(): string {', "  return 'x';", '}', '</script>'].join('\n'),
+        'utf8'
+      );
+      let vueCode = 0;
+      try {
+        execFileSync(process.execPath, ['--test', exportedTest], { cwd: tmp, env: cleanEnv, encoding: 'utf8' });
+      } catch (err: unknown) {
+        vueCode = (err as { status?: number }).status ?? 0;
+      }
+      assert.equal(vueCode, 1, 'Expected an uncovered function in a .vue <script> block to fail');
+      fs.writeFileSync(
+        path.join(tmp, 'src', 'Card.vue'),
+        ['<template>', '  <p>{{ label() }}</p>', '</template>', '<script setup lang="ts">', '// @intent:INT-0001 Calculate discount', 'function label(): string {', "  return 'x';", '}', '</script>'].join('\n'),
+        'utf8'
+      );
+      execFileSync(process.execPath, ['--test', exportedTest], { cwd: tmp, env: cleanEnv, encoding: 'utf8' });
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

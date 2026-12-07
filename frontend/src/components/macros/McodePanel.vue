@@ -38,10 +38,12 @@ onMounted(async () => {
   await store.loadList(MACRO_KIND.MCODE);
 });
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function onRefresh(): Promise<void> {
   await store.loadList(MACRO_KIND.MCODE);
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function onDelete(name: string): Promise<void> {
   await store.deleteMacro(MACRO_KIND.MCODE, name);
 }

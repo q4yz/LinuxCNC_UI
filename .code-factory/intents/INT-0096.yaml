@@ -18,7 +18,7 @@ tags:
   - settings
 linkedIssueId: null
 createdAt: 2026-12-07T20:27:54.000Z
-updatedAt: 2026-12-07T20:28:02.633Z
+updatedAt: 2026-12-07T20:37:38.894Z
 anchorHashes:
   frontend/src/layout/pagePanels.ts#method:INT-0096:panelDef: sha256:f4645c519e329371
   frontend/src/layout/pagePanels.ts#method:INT-0096:newUid: sha256:e56d478c9d2cf014
@@ -37,6 +37,33 @@ anchorHashes:
   frontend/src/layout/pagePanels.ts#method:INT-0096:setEnabled: sha256:56fd16c611d181e5
   frontend/src/layout/pagePanels.ts#method:INT-0096:chooseLayout: sha256:1b02b6a348d39096
   frontend/src/layout/pagePanels.ts#method:INT-0096:minPageWidth: sha256:9f229cc7b181984a
+  frontend/src/settings/components/SettingAssistantChat.vue#method:INT-0096:load: sha256:8be5cee48b750f32
+  frontend/src/settings/components/SettingAssistantChat.vue#method:INT-0096:save: sha256:7cf6f1a9ee528bb1
+  frontend/src/settings/components/SettingAssistantChat.vue#method:INT-0096:saveKey: sha256:62c6d7b57acd7319
+  frontend/src/settings/components/SettingAssistantConnection.vue#method:INT-0096:refresh: sha256:fa60d75fd7e985e4
+  frontend/src/settings/components/SettingAssistantConnection.vue#method:INT-0096:copy: sha256:0929a1545281e996
+  frontend/src/settings/components/SettingInput.vue#method:INT-0096:onChange: sha256:42b549d0ed95b770
+  frontend/src/settings/components/SettingIpCameraUrl.vue#method:INT-0096:save: sha256:18b6c7e6b1cffb69
+  frontend/src/settings/components/SettingMacroButtons.vue#method:INT-0096:onUpdate: sha256:3fb4ce49b168d409
+  frontend/src/settings/components/SettingNumber.vue#method:INT-0096:parseNumber: sha256:886d1842cd7b232d
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0096:save: sha256:2543f7f513002367
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0096:layouts: sha256:7ede64cdf22da658
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0096:label: sha256:e916e3f4df0118d1
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0096:toggle: sha256:3967e9f67dfed062
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0096:lastOn: sha256:7360d360a11869b5
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0096:add: sha256:eebc3a17cf8dc277
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0096:onPointerDown: sha256:e8c172ebe2a2c518
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0096:onPointerMove: sha256:28011f3da024f172
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0096:hitTest: sha256:fdd70bb7f23fa7f0
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0096:onPointerUp: sha256:b5c30461ab880fa4
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0096:cancel: sha256:336ef2b6f63b6124
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0096:shown: sha256:b6efa15f06ab6eca
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0096:dropHere: sha256:277bdacb6f277570
+  frontend/src/settings/components/SettingSelect.vue#method:INT-0096:onUpdate: sha256:67851326a2a548db
+  frontend/src/settings/components/SettingSensorColors.vue#method:INT-0096:colorOf: sha256:4bafa825a88e6160
+  frontend/src/settings/components/SettingSensorColors.vue#method:INT-0096:onInput: sha256:e80b23148b3e47a4
+  frontend/src/settings/components/SettingSensorColors.vue#method:INT-0096:onChange: sha256:ec8ea79e93c3c486
+  frontend/src/settings/components/SettingText.vue#method:INT-0096:parseText: sha256:eb692a1296192696
   frontend/src/settings/core/BaseSetting.ts#method:INT-0096:fmt: sha256:23aac41f92d5fb5f
   frontend/src/settings/core/BaseSetting.ts#method:INT-0096:signature: sha256:e9447a9fdd331677
   frontend/src/settings/core/BaseSetting.ts#method:INT-0096:hydrate: sha256:a59c3bc7b6a396ee

@@ -22,13 +22,16 @@ import type { PageLayoutSetting } from "../types/PageLayoutSetting";
 const props = defineProps<{ setting: PageLayoutSetting }>();
 
 const value = computed<PageLayout>(() => props.setting.value ?? props.setting.defaultValue);
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 const save = (next: PageLayout) => {
   if (next !== value.value) void props.setting.save(next);
 };
 
 const active = ref<ColumnCount>(2);
 const layout = computed(() => value.value.layouts[active.value - 1]);
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 const layouts = (n: ColumnCount) => value.value.layouts[n - 1];
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 const label = (n: ColumnCount) => (n === 1 ? "1 column" : `${n} columns`);
 const layoutHelp = computed(() => {
   const status = layout.value.enabled
@@ -37,14 +40,17 @@ const layoutHelp = computed(() => {
   return `${status} Drag panels to order and place them; drop one on the bin to remove it.`;
 });
 
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 function toggle(n: ColumnCount) {
   save(setEnabled(value.value, n, !value.value.layouts[n - 1].enabled));
 }
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 const lastOn = (n: ColumnCount) =>
   value.value.layouts[n - 1].enabled && value.value.layouts.filter((l) => l.enabled).length === 1;
 
 // -- adding ------------------------------------------------------------------ //
 const pickerOpen = ref(false);
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 function add(panel: string) {
   save(addPanel(value.value, active.value, panel));
   pickerOpen.value = false;
@@ -66,6 +72,7 @@ const drag = ref<Drag | null>(null);
 const target = ref<{ column: number; index: number } | "bin" | null>(null);
 const DRAG_THRESHOLD = 6;
 
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 function onPointerDown(item: PanelItem, event: PointerEvent) {
   if (event.button !== 0) return;
   const handle = (event.target as HTMLElement).closest("[data-drag-handle]");
@@ -80,6 +87,7 @@ function onPointerDown(item: PanelItem, event: PointerEvent) {
   window.addEventListener("pointercancel", cancel);
 }
 
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 function onPointerMove(event: PointerEvent) {
   const d = drag.value;
   if (!d || event.pointerId !== d.pointerId) return;
@@ -91,6 +99,7 @@ function onPointerMove(event: PointerEvent) {
   target.value = hitTest(event.clientX, event.clientY, d.item.uid);
 }
 
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 function hitTest(x: number, y: number, uid: string): { column: number; index: number } | "bin" | null {
   const element = document.elementFromPoint(x, y) as HTMLElement | null;
   if (!element) return null;
@@ -111,6 +120,7 @@ function hitTest(x: number, y: number, uid: string): { column: number; index: nu
   return { column: Number(column.dataset.column), index };
 }
 
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 function onPointerUp(event: PointerEvent) {
   const d = drag.value;
   if (!d || event.pointerId !== d.pointerId) return;
@@ -120,6 +130,7 @@ function onPointerUp(event: PointerEvent) {
   else if (where) save(moveItem(value.value, active.value, d.item.uid, where.column, where.index));
 }
 
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 function cancel() {
   drag.value = null;
   target.value = null;
@@ -131,9 +142,11 @@ onBeforeUnmount(cancel);
 
 const dragging = computed(() => drag.value?.started === true);
 /** The column's cards as shown while dragging: the dragged one taken out. */
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 function shown(column: PanelItem[]): PanelItem[] {
   return dragging.value ? column.filter((i) => i.uid !== drag.value?.item.uid) : column;
 }
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 const dropHere = (column: number, index: number) =>
   dragging.value && target.value !== null && target.value !== "bin" &&
   target.value.column === column && target.value.index === index;

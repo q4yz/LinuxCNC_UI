@@ -19,8 +19,10 @@ const hovered = ref(false);
 const pinned = ref(false);
 const coords = ref({ top: 0, left: 0 });
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 const open = () => hovered.value || pinned.value;
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function updatePosition(): void {
   const el = triggerRef.value;
   if (!el || typeof window === "undefined") return;
@@ -42,15 +44,18 @@ function updatePosition(): void {
   coords.value = { top, left };
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function showHover(): void {
   hovered.value = true;
   void nextTick(updatePosition);
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function hideHover(): void {
   hovered.value = false;
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function togglePin(): void {
   pinned.value = !pinned.value;
   if (pinned.value) {
@@ -62,6 +67,7 @@ function togglePin(): void {
   }
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function onOutsidePointer(event: PointerEvent): void {
   const target = event.target as Node | null;
   if (triggerRef.value?.contains(target) || tooltipRef.value?.contains(target)) return;
@@ -70,6 +76,7 @@ function onOutsidePointer(event: PointerEvent): void {
   cleanupListeners();
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function onKeyDown(event: KeyboardEvent): void {
   if (event.key === "Escape") {
     pinned.value = false;
@@ -78,6 +85,7 @@ function onKeyDown(event: KeyboardEvent): void {
   }
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function cleanupListeners(): void {
   if (typeof window === "undefined") return;
   window.removeEventListener("pointerdown", onOutsidePointer, true);

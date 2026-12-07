@@ -68,21 +68,25 @@ watch(
 );
 
 
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 function removeChannel(pin: string): void {
   pins.value = pins.value.filter((p) => p !== pin);
 }
 
 // A manual change wins over the delayed first auto-fit.
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 function shift(pin: string, divs: number): void {
   autoScaled.add(pin);
   settings[pin].offset = Math.round((settings[pin].offset + divs) * 100) / 100;
 }
 
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 function rescale(pin: string, direction: 1 | -1): void {
   autoScaled.add(pin);
   settings[pin].scale = stepScale(settings[pin].scale, direction);
 }
 
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 function fitChannel(pin: string): void {
   autoScaled.add(pin);
   const view = displayed.value ?? lastWindow;
@@ -94,21 +98,25 @@ function fitChannel(pin: string): void {
   if (fit) Object.assign(settings[pin], fit);
 }
 
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 function fitAll(): void {
   for (const pin of pins.value) fitChannel(pin);
 }
 
 // --- time base / run state ---------------------------------------------- //
 
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 function stepTime(direction: 1 | -1): void {
   timePerDiv.value = Math.min(TIME_PER_DIV_MAX, Math.max(TIME_PER_DIV_MIN, stepScale(timePerDiv.value, direction)));
 }
 
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 function toggleRun(): void {
   running.value = !running.value;
   singleArmed.value = false;
 }
 
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 function armSingle(): void {
   if (trigger.mode === "off") trigger.mode = "normal";
   singleArmed.value = true;
@@ -127,11 +135,13 @@ let frameHandle = 0;
 
 const span = computed(() => timePerDiv.value * X_DIVS);
 
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 function yOf(value: number, channel: ChannelSettings, height: number): number {
   const divPx = height / Y_DIVS;
   return height / 2 - (value / channel.scale + channel.offset) * divPx;
 }
 
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 function drawGrid(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   ctx.fillStyle = "#030712";
   ctx.fillRect(0, 0, w, h);
@@ -154,6 +164,7 @@ function drawGrid(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   }
 }
 
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 function drawTrace(
   ctx: CanvasRenderingContext2D,
   w: number,
@@ -165,6 +176,7 @@ function drawTrace(
   const times = buffer.times;
   const from = Math.max(0, lowerBound(times, view.start) - 1);
   const to = Math.min(times.length, lowerBound(times, view.end) + 1);
+  // @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
   const xOf = (t: number) => ((t - view.start) / (view.end - view.start)) * w;
   ctx.strokeStyle = channel.color;
   ctx.lineWidth = 1.5;
@@ -175,6 +187,7 @@ function drawTrace(
   let column = -1;
   let colMin = 0;
   let colMax = 0;
+  // @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
   const flush = () => {
     if (column < 0) return;
     const yMin = yOf(colMin, channel, h);
@@ -215,6 +228,7 @@ function drawTrace(
   ctx.stroke();
 }
 
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 function drawMarkers(ctx: CanvasRenderingContext2D, w: number, h: number, view: WindowState): void {
   const source = settings[trigger.source];
   if (trigger.mode !== "off" && source) {
@@ -259,6 +273,7 @@ function drawMarkers(ctx: CanvasRenderingContext2D, w: number, h: number, view: 
   }
 }
 
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 function draw(): void {
   frameHandle = requestAnimationFrame(draw);
   const el = canvas.value;
@@ -323,12 +338,14 @@ const readout = reactive<{ rate: number; missed: number; latest: Record<string, 
 });
 let readoutTimer: ReturnType<typeof setInterval> | null = null;
 
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 function valueAt(pin: string, time: number): number | null {
   const times = buffer.times;
   const i = Math.min(lowerBound(times, time), times.length - 1);
   return i >= 0 ? buffer.values(pin)[i] ?? null : null;
 }
 
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 function updateReadout(): void {
   readout.rate = buffer.effectiveRate();
   readout.missed = buffer.missed;
@@ -351,6 +368,7 @@ function updateReadout(): void {
   }
 }
 
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 function onPointerMove(event: PointerEvent): void {
   const el = canvas.value;
   if (!el) return;

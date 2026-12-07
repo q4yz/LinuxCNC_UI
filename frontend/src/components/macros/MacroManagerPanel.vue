@@ -81,6 +81,7 @@ const macroCards = computed<MacroCard[]>(() =>
 // modal. Issue #132 moves the editor to ``EditorView`` only; we
 // push ``/editor?source=macros&name=<displayedFilename>`` here and
 // let the universal editor handle the read/write surface.
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function openInEditorView(kind: MacroKind, name: string): void {
   const displayedName = `${name}.${kind}`;
   openInEditor({
@@ -90,6 +91,7 @@ function openInEditorView(kind: MacroKind, name: string): void {
   });
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function deleteMacro(kind: MacroKind, name: string): Promise<void> {
   const display =
     `${name}.${kind}`;
@@ -108,6 +110,7 @@ async function deleteMacro(kind: MacroKind, name: string): Promise<void> {
   }
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function startCreate(): void {
   createName.value = "";
   createKind.value = MACRO_KIND.NGC;
@@ -115,6 +118,7 @@ function startCreate(): void {
   createOpen.value = true;
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function commitCreate(): Promise<void> {
   createError.value = "";
   const name = createName.value.trim();

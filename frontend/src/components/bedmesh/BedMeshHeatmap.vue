@@ -54,6 +54,7 @@ const layout = computed(() => {
 });
 
 // bed mm <-> CSS pixels on the canvas
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function toPx(x: number, y: number): [number, number] {
   const { pw, ph } = layout.value;
   const fx = (x - xMin.value) / (xMax.value - xMin.value || 1);
@@ -61,6 +62,7 @@ function toPx(x: number, y: number): [number, number] {
   return [PAD.left + fx * pw, PAD.top + ph - fy * ph];
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function toBed(px: number, py: number): [number, number] {
   const { pw, ph } = layout.value;
   return [
@@ -73,6 +75,7 @@ function toBed(px: number, py: number): [number, number] {
 const picked = ref<{ x: number; y: number } | null>(null);
 const hover = ref<{ x: number; y: number } | null>(null);
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function spotInfo(spot: { x: number; y: number } | null) {
   if (!spot) return null;
   const point = nearestPoint(props.grid, spot.x, spot.y);
@@ -88,6 +91,7 @@ function spotInfo(spot: { x: number; y: number } | null) {
 const pickedInfo = computed(() => spotInfo(picked.value));
 const hoverInfo = computed(() => spotInfo(hover.value));
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function eventSpot(event: MouseEvent): { x: number; y: number } | null {
   const el = canvas.value;
   if (!el) return null;
@@ -100,19 +104,23 @@ function eventSpot(event: MouseEvent): { x: number; y: number } | null {
   return { x, y };
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function onClick(event: MouseEvent) {
   const spot = eventSpot(event);
   if (spot) picked.value = spot;
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function onMove(event: MouseEvent) {
   hover.value = eventSpot(event);
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function fmt(v: number, digits = 3): string {
   return (v >= 0 ? "+" : "") + v.toFixed(digits);
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function onInput(event: Event) {
   const info = pickedInfo.value;
   const value = Number((event.target as HTMLInputElement).value);
@@ -124,6 +132,7 @@ function onInput(event: Event) {
 // The heat image, recomputed only when the mesh or the size changes (not on a click).
 let heatImage: HTMLCanvasElement | null = null;
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function buildImage() {
   if (!props.grid.xs.length || !props.grid.ys.length) {
     heatImage = null;
@@ -157,6 +166,7 @@ function buildImage() {
   heatImage = off;
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function draw() {
   const el = canvas.value;
   if (!el || !heatImage) return;
@@ -245,6 +255,7 @@ function draw() {
 }
 
 let frame = 0;
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function redraw() {
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(draw);

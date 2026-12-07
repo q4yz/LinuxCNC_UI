@@ -48,12 +48,14 @@ const marker = computed(() => {
   return f === null ? null : f * 100;
 });
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function applyTemp() {
   const t = clampTarget(inputTemp.value, props.heater);
   inputTemp.value = t;
   await toolStore.sendToolTarget(props.toolId, t);
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function turnOff() {
   inputTemp.value = 0;
   await toolStore.sendToolTarget(props.toolId, 0);

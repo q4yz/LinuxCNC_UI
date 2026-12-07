@@ -30,10 +30,12 @@ const input = ref<HTMLTextAreaElement | null>(null);
 /** The panel starts below the E-stop box. */
 const top = ref(0);
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 function measureTop(): void {
   top.value = Math.ceil(estopBox()?.bottom ?? 0);
 }
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 function scrollToEnd(): void {
   void nextTick(() => {
     if (list.value) list.value.scrollTop = list.value.scrollHeight;
@@ -49,11 +51,13 @@ watch(open, (isOpen) => {
   if (!touchOnly()) void nextTick(() => input.value?.focus());
 });
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 function touchOnly(): boolean {
   return typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
 }
 watch(() => messages.value.map((m) => m.text.length).join(), scrollToEnd);
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
     event.preventDefault();
@@ -61,10 +65,12 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 function onWindowKey(event: KeyboardEvent): void {
   if (event.key === "Escape" && open.value) agent.toggle(false);
 }
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 function time(iso: string): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });

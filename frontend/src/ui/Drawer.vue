@@ -74,11 +74,13 @@ const initialTranslateClasses = computed(() =>
   props.side === "left" ? "-translate-x-full" : "translate-x-full",
 );
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function onBackdropClick() {
   if (!props.closeOnBackdrop) return;
   emitClose();
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function onKeydown(event: KeyboardEvent) {
   if (!props.closeOnEsc) return;
   if (event.key === "Escape" && props.open) {
@@ -86,6 +88,7 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function emitClose() {
   emit("update:open", false);
   emit("close");

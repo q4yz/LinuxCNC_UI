@@ -33,6 +33,7 @@ const ROLES_SUMMARY = computed(() =>
   roles.value.map((r) => `${r}: ${ROLE_HELP[r] ?? r}`).join(" · "),
 );
 
+// @intent:INT-0094 The client keeps the session token and hides what the role may not open
 async function load(): Promise<void> {
   try {
     const list = await authFacade.listUsers();
@@ -46,6 +47,7 @@ async function load(): Promise<void> {
 
 onMounted(load);
 
+// @intent:INT-0094 The client keeps the session token and hides what the role may not open
 async function run(what: string, action: () => Promise<unknown>): Promise<void> {
   busy.value = true;
   try {
@@ -60,6 +62,7 @@ async function run(what: string, action: () => Promise<unknown>): Promise<void> 
   }
 }
 
+// @intent:INT-0094 The client keeps the session token and hides what the role may not open
 function add(): void {
   const name = newName.value.trim();
   void run(`User '${name}' added`, async () => {
@@ -69,16 +72,19 @@ function add(): void {
   });
 }
 
+// @intent:INT-0094 The client keeps the session token and hides what the role may not open
 function setRole(user: UserResponse, role: string): void {
   void run(`'${user.name}' is ${role} now`, () => authFacade.updateUser(user.name, { role }));
 }
 
+// @intent:INT-0094 The client keeps the session token and hides what the role may not open
 function resetPassword(user: UserResponse): void {
   const password = window.prompt(`New password for '${user.name}' (their sessions end):`);
   if (!password) return;
   void run(`Password of '${user.name}' changed`, () => authFacade.updateUser(user.name, { password }));
 }
 
+// @intent:INT-0094 The client keeps the session token and hides what the role may not open
 function remove(user: UserResponse): void {
   if (!window.confirm(`Delete the account '${user.name}'?`)) return;
   void run(`User '${user.name}' deleted`, () => authFacade.deleteUser(user.name));

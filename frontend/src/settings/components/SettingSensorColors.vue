@@ -20,13 +20,16 @@ const sensorNames = computed(() => Object.keys(sensors.value || {}).filter((n) =
 
 const drafts = reactive<Record<string, string>>({});
 
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 const colorOf = (name: string) => drafts[name] ?? temperatureStore.colorFor(name);
 
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 function onInput(name: string, event: Event) {
   const hex = (event.target as HTMLInputElement | null)?.value;
   if (hex) drafts[name] = hex;
 }
 
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 async function onChange(name: string, event: Event) {
   const hex = (event.target as HTMLInputElement | null)?.value;
   if (!hex) return;

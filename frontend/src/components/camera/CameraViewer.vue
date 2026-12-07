@@ -97,6 +97,7 @@ let streamTimer: ReturnType<typeof setTimeout> | null = null;
 let retryCount = 0;
 
 /** Drop the current ``<img>`` — the browser cancels the socket. */
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function releaseStream(): void {
   if (streamTimer) {
     clearTimeout(streamTimer);
@@ -111,11 +112,13 @@ function releaseStream(): void {
 }
 
 /** Build the same-origin stream URL with a cache-buster. */
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function streamUrlFor(cameraId: string): string {
   return `/api/v1/modules/camera/stream?id=${encodeURIComponent(cameraId)}&t=${Date.now()}`;
 }
 
 /** Mount the new ``<img>`` (assumes ``releaseStream`` already ran). */
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function openStream(): void {
   const cameraId = activeCameraId.value;
   if (!cameraId) return;
@@ -123,6 +126,7 @@ function openStream(): void {
 }
 
 /** Grace delay, then open — never opens while a timer is pending. */
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function scheduleStreamOpen(delayMs: number = STREAM_CONNECT_DELAY_MS): void {
   if (streamTimer) clearTimeout(streamTimer);
   if (!activeCameraId.value) return;
@@ -139,6 +143,7 @@ function scheduleStreamOpen(delayMs: number = STREAM_CONNECT_DELAY_MS): void {
  * actionable text the backend logged, not a generic broken-image
  * hint from /status.
  */
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function handleStreamError(): void {
 
   if (!streamUrl.value) return;
@@ -161,6 +166,7 @@ function handleStreamError(): void {
 }
 
 /** Reset the backoff counter when the stream succeeds. */
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function handleStreamLoad(): void {
   retryCount = 0;
 }

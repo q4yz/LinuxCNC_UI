@@ -77,20 +77,24 @@ const props = defineProps({
 
 const emit = defineEmits(["update:open", "confirm", "cancel"]);
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function close() {
   emit("update:open", false);
   emit("cancel");
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function confirm() {
   emit("update:open", false);
   emit("confirm");
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function onBackdropClick() {
   if (props.closeOnBackdrop) close();
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function onKeydown(event: KeyboardEvent) {
   if (!props.open) return;
   if (event.key === "Escape" && props.closeOnEsc) close();

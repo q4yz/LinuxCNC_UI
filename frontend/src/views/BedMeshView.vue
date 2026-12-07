@@ -34,6 +34,7 @@ const newSpec = ref<BedMeshDefaults | null>(null);
 
 const shown = computed(() => draft.value ?? selected.value);
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function run<T>(action: string, call: () => Promise<T>): Promise<T | undefined> {
   busy.value = true;
   try {
@@ -46,6 +47,7 @@ async function run<T>(action: string, call: () => Promise<T>): Promise<T | undef
   }
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function refresh() {
   const listing = await run("listing meshes", bedMeshFacade.list);
   if (!listing) return;
@@ -55,12 +57,14 @@ async function refresh() {
   if (!selected.value && names.value.length) await select(active.value ?? names.value[0]);
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function select(name: string) {
   draft.value = null;
   const grid = await run(`reading ${name}`, () => bedMeshFacade.read(name));
   if (grid) selected.value = grid;
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function activate(name: string) {
   const listing = await run(`activating ${name}`, () => bedMeshFacade.activate(name));
   if (!listing) return;
@@ -72,6 +76,7 @@ async function activate(name: string) {
   );
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function remove(name: string) {
   const ok = await useConfirm({
     title: "Delete bed mesh",
@@ -84,14 +89,17 @@ async function remove(name: string) {
   if (await run(`deleting ${name}`, () => bedMeshFacade.remove(name))) await refresh();
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 function startEdit() {
   if (selected.value) draft.value = JSON.parse(JSON.stringify(selected.value));
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 function setCell(row: number, col: number, value: number) {
   if (draft.value) draft.value.z[row][col] = value;
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function saveEdit() {
   if (!draft.value) return;
   const saved = await run(`saving ${draft.value.name}`, () => bedMeshFacade.save(draft.value!));
@@ -101,12 +109,14 @@ async function saveEdit() {
   consoleStore.success(`Bed mesh ${saved.name} saved.`);
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function openCreate() {
   newName.value = "";
   newSpec.value = (await run("reading the grid defaults", bedMeshFacade.defaults)) ?? null;
   createOpen.value = newSpec.value !== null;
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function create() {
   if (!newSpec.value || !newName.value.trim()) return;
   const grid = await run("creating the mesh", () =>
@@ -118,6 +128,7 @@ async function create() {
   await select(grid.name);
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function loadCompensation() {
   try {
     compensation.value = await bedMeshFacade.isEnabled();
@@ -126,12 +137,14 @@ async function loadCompensation() {
   }
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function toggleCompensation() {
   if (compensation.value === null) return;
   const result = await run("switching compensation", () => bedMeshFacade.setEnabled(!compensation.value));
   if (result !== undefined) compensation.value = result;
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function probe() {
   const profile = probeProfile.value.trim() || "default";
   const running = await run("starting the probe", () => bedMeshFacade.calibrate(profile));

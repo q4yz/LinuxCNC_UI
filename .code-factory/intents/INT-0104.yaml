@@ -1,0 +1,66 @@
+schemaVersion: 1
+id: INT-0104
+title: The 3D viewers render a parsed toolpath; the passive one has no stores or network
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: ToolpathViewer
+symbolKind: module
+reason: The dashboard shows the machine's live position over the loaded program, and file dialogs need a preview of any file.
+whyThisWorkedBest: The coordinate viewer adds machine state, limits and jog keys around a shared rendering core; ToolpathViewer is that core alone (props in, pixels out), so a preview never pulls in machine stores, telemetry or key bindings.
+alternativesRejected:
+  - "One viewer with flags for preview mode: previews dragged in stores and global key listeners."
+lessonsLearned: []
+invariants:
+  - ToolpathViewer imports no Pinia store and opens no network connection.
+tags:
+  - vue
+  - 3d
+  - gcode
+linkedIssueId: null
+createdAt: 2026-12-07T20:37:36.000Z
+updatedAt: 2026-12-07T20:37:40.844Z
+anchorHashes:
+  frontend/src/components/GCodeViewer.vue#method:INT-0104:cleanMaterial: sha256:1ded69e4bbaa3dfc
+  frontend/src/components/GCodeViewer.vue#method:INT-0104:initThreeJS: sha256:656a5be514dd3083
+  frontend/src/components/GCodeViewer.vue#method:INT-0104:updateToolheadPosition: sha256:ce2553628ca155a7
+  frontend/src/components/GCodeViewer.vue#method:INT-0104:setupWatchers: sha256:0bb2257afad144d0
+  frontend/src/components/GCodeViewer.vue#method:INT-0104:animate: sha256:af55d0657cd503e6
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:readPrintedOnly: sha256:826353ea4e8c9887
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:requestRender: sha256:c899a76cb3795366
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:formatOffset: sha256:f6741652f485ed6b
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:fmt: sha256:dad5e9811c649617
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:cleanMaterial: sha256:f5eade4154bb5bdb
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:initThreeJS: sha256:4ac51bceead6de36
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:updateToolheadPosition: sha256:a56265f4a371e046
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:setupWatchers: sha256:d668bba7423929a8
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:easeInOutCubic: sha256:17c5cad0e22c6cc3
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:setCameraMode: sha256:56bfe1e4e1aa9ca5
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:advanceCameraTween: sha256:483b4d636e95f3e4
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:jogStart: sha256:e650b31f0a00d34d
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:jogStop: sha256:b1af50dd58af789c
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:stopAllJogging: sha256:dc47579fcf87e65c
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:isTypingInField: sha256:b0350b90d88f4a54
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:handleKeyDown: sha256:3ecc855a4a26319d
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:handleKeyUp: sha256:f4e261bbc4291173
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:handleWindowBlur: sha256:053b254ec7afa9f1
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:onFocusOut: sha256:1a553e33139c15c0
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:setMachineLimits: sha256:64deea6f4bdc4679
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:loadProgramToolpath: sha256:bf1ebd88d5b678d7
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:redrawToolpath: sha256:96c4648d8c53140c
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:replaceToolpathMesh: sha256:24aad1da0f8a94d8
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:shade: sha256:50bc51453debe930
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:clearToolpathMesh: sha256:f3c2045492ae9b88
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:clearToolpath: sha256:7721410b2c3e4383
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:updateWcsMarker: sha256:5c23944cee44f597
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:updateFog: sha256:156a247691d26da1
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0104:animate: sha256:ca60a19587b65b0e
+  frontend/src/components/ToolpathViewer.vue#method:INT-0104:requestRender: sha256:60ec6d307e295484
+  frontend/src/components/ToolpathViewer.vue#method:INT-0104:initScene: sha256:933c60af8f365334
+  frontend/src/components/ToolpathViewer.vue#method:INT-0104:renderLoop: sha256:9a8384f34d933d71
+  frontend/src/components/ToolpathViewer.vue#method:INT-0104:clearToolpath: sha256:f7d0690ed7d48f5b
+  frontend/src/components/ToolpathViewer.vue#method:INT-0104:fitToBounds: sha256:ab86e96e4fd483df
+  frontend/src/components/ToolpathViewer.vue#method:INT-0104:frameOrigin: sha256:e49c456cebbdba03
+  frontend/src/components/ToolpathViewer.vue#method:INT-0104:requestWorkerRender: sha256:7dd3475912984123
+  frontend/src/components/ToolpathViewer.vue#method:INT-0104:handleWorkerMessage: sha256:17ceecff4230c4d2

@@ -81,6 +81,7 @@ const stateBadge = computed(() => {
   return { text, cls: "bg-gray-950 text-gray-100 border border-gray-600", title: String(value) };
 });
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function onFolderClick() {
   if (props.node.kind === "folder") emit("toggle", props.node.path);
 }

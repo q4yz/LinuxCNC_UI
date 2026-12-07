@@ -25,11 +25,13 @@ const zLabel = computed(() => {
   return `${z >= 0 ? "+" : ""}${z.toFixed(3)} mm`;
 });
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function applyFlow(): void {
   const percent = Number(flowInput.value);
   if (Number.isFinite(percent)) void setFlow(percent);
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function applyPressureAdvance(): void {
   const k = Number(paInput.value);
   if (Number.isFinite(k)) void setPressureAdvance(k);

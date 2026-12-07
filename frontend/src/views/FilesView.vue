@@ -20,6 +20,7 @@ const emit = defineEmits(['edit']);
 
 // ``...args`` keeps the four-argument inner-emit signature so
 // ``mode="profile"`` survives the trip up to App.vue.
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 function handleEdit(...args: unknown[]) {
   emit('edit', ...args);
 }
@@ -39,6 +40,7 @@ const tab = computed<TabId>(() => {
   return TABS.find((t) => t.id === wanted)?.id ?? 'programs';
 });
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 function select(id: TabId) {
   if (id === tab.value) return;
   void router.replace({ query: { ...route.query, tab: id === 'programs' ? undefined : id } });

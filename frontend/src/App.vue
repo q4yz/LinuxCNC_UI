@@ -81,6 +81,7 @@ const CONNECT_SETTLE_MS = 750
 
 let connectTimer: number | null = null
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 function startMachineTraffic(): void {
   // Idempotent per design (poll handle guard, singleton socket
   // service) — safe to call repeatedly as online flaps.
@@ -88,6 +89,7 @@ function startMachineTraffic(): void {
   servoThreadFacade.connect()
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 function stopMachineTraffic(): void {
   if (connectTimer !== null) {
     window.clearTimeout(connectTimer)

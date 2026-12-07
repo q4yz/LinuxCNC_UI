@@ -43,6 +43,7 @@ watch(
     {immediate: true},
 );
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function parsed(field: ProbeField): number | null {
   const raw = draft[field.key];
   const value = typeof raw === "number" ? raw : Number.parseFloat(String(raw));
@@ -53,10 +54,12 @@ function parsed(field: ProbeField): number | null {
 
 const isValid = computed(() => props.fields.every((f) => parsed(f) !== null));
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function close() {
   emit("update:open", false);
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function run() {
   if (!isValid.value) return;
   const values: Record<string, number> = {};

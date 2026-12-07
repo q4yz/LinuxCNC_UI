@@ -37,6 +37,7 @@ const EXTRUDER_DISTANCE_OPTIONS = Object.freeze([0.1, 1, 10, 50, 100]);
 const setSpeed = ref(0);
 const distanceIndex = ref(2);
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function seedFromTool() {
   setSpeed.value = 300;
   distanceIndex.value = 2;
@@ -54,10 +55,12 @@ const { publish: publishDistance } = useSharedValue(() => `extruder.${props.tool
     ? (v as number) : undefined),
 });
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function distanceFor() {
   return EXTRUDER_DISTANCE_OPTIONS[distanceIndex.value];
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function handleExtruder(action: "extrude" | "retract") {
   toolStore.sendExtruderCommand(
     props.tool.id,

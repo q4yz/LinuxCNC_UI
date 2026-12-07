@@ -73,6 +73,7 @@ const editorExtensions = computed(() => {
 
 // Forward CodeMirror's update event directly to the parent. No
 // local state, no debouncing — the parent controls cadence.
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function forwardUpdate(value: string) {
   emit('update:modelValue', value)
 }

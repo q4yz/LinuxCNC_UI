@@ -37,6 +37,7 @@ const isStoppingMachine = ref(false)
 // ~/linuxcnc_debug.txt) and the system service's logs/ui_system.log,
 // every line tagged "LinuxCNC: " / "UI: " — the editor filters by
 // that tag (helpers/logFilter.ts). A start failure opens it automatically.
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 function openConsoleLog() {
   void openInEditor({
     source: EDITOR_SOURCES.MACHINE_LOG,
@@ -45,6 +46,7 @@ function openConsoleLog() {
   })
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 const fetchVersion = async () => {
   const result = await systemFacade.fetchVersion()
   if (result instanceof CommandResult) {
@@ -78,12 +80,14 @@ const UPDATE_CONFIRM: Record<UpdateMode, string> = {
 const releases = ref<ReleaseListResponse | null>(null)
 const selectedTag = ref('')
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 async function loadReleases() {
   releases.value = await systemFacade.listReleases()
   const list = releases.value?.releases ?? []
   if (!selectedTag.value) selectedTag.value = list.find((r) => r.installable)?.tag ?? ''
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 function releaseLabel(release: ReleaseInfo): string {
   const notes = [
     release.tag === releases.value?.current_tag ? 'current' : '',
@@ -94,6 +98,7 @@ function releaseLabel(release: ReleaseInfo): string {
   return notes.length ? `${release.tag} · ${notes.join(' · ')}` : release.tag
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 async function installSelected() {
   const tag = selectedTag.value
   if (!tag) return
@@ -106,6 +111,7 @@ async function installSelected() {
   await updateStore.start('release', tag)
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 const updateSystem = async (mode: UpdateMode) => {
   if (!confirm(UPDATE_CONFIRM[mode])) return
 
@@ -114,6 +120,7 @@ const updateSystem = async (mode: UpdateMode) => {
   await updateStore.start(mode)
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 async function refreshMachineStatus() {
   try {
     machineStatus.value = await machineLifecycleFacade.getStatus()
@@ -124,6 +131,7 @@ async function refreshMachineStatus() {
   }
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 async function startDefaultMachine() {
   if (isStartingMachine.value) return
   isStartingMachine.value = true
@@ -151,6 +159,7 @@ async function startDefaultMachine() {
   }
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 async function stopMachine() {
   if (isStoppingMachine.value) return
   isStoppingMachine.value = true

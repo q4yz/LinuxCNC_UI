@@ -1,0 +1,82 @@
+schemaVersion: 1
+id: INT-0103
+title: Base UI primitives give every form the same look and optimistic backend sync
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: ui
+symbolKind: module
+reason: Checkboxes, ranges, menus, drawers, tooltips, drop zones and macro buttons appear on every page and must behave the same.
+whyThisWorkedBest: Small primitives in src/ui with typed props; controls bound to a backend value use the shared useBackendSync state machine (optimistic value, revert on error), so every form handles latency and failure the same way.
+alternativesRejected:
+  - "Per-card inputs: inconsistent styling and error handling."
+lessonsLearned: []
+invariants: []
+tags:
+  - vue
+  - ui
+linkedIssueId: null
+createdAt: 2026-12-07T20:37:36.000Z
+updatedAt: 2026-12-07T20:37:38.430Z
+anchorHashes:
+  frontend/src/ui/ActionMenu.vue#method:INT-0103:place: sha256:affbab5705e166e6
+  frontend/src/ui/ActionMenu.vue#method:INT-0103:onOutside: sha256:522d7fb3b113cb63
+  frontend/src/ui/ActionMenu.vue#method:INT-0103:onKey: sha256:d72e53ea26571db9
+  frontend/src/ui/ActionMenu.vue#method:INT-0103:listen: sha256:2238ab11ddb99b9d
+  frontend/src/ui/ActionMenu.vue#method:INT-0103:toggle: sha256:4f901d54c60a0515
+  frontend/src/ui/ActionMenu.vue#method:INT-0103:close: sha256:1ecc628c7a3f2be5
+  frontend/src/ui/ActionMenu.vue#method:INT-0103:choose: sha256:12e0a3568025e222
+  frontend/src/ui/BaseCard.vue#method:INT-0103:topRow: sha256:713072004d1a5988
+  frontend/src/ui/BaseCard.vue#method:INT-0103:measureEstop: sha256:0fb8c9613f0e9c24
+  frontend/src/ui/BaseCheckbox.vue#method:INT-0103:toggle: sha256:b653bf194f209795
+  frontend/src/ui/BaseRange.vue#method:INT-0103:readValue: sha256:360c0c4a77f9392e
+  frontend/src/ui/BaseRange.vue#method:INT-0103:onInput: sha256:3b559b3afee6ca0a
+  frontend/src/ui/BaseRange.vue#method:INT-0103:onChange: sha256:b02a304836cea5f2
+  frontend/src/ui/Confirm.vue#method:INT-0103:close: sha256:2ce4c0ec1bb79262
+  frontend/src/ui/Confirm.vue#method:INT-0103:confirm: sha256:27fa50322d22430a
+  frontend/src/ui/Confirm.vue#method:INT-0103:onBackdropClick: sha256:33249f03c3c12f90
+  frontend/src/ui/Confirm.vue#method:INT-0103:onKeydown: sha256:70174295015ca37b
+  frontend/src/ui/Drawer.vue#method:INT-0103:onBackdropClick: sha256:02a7f139193d7964
+  frontend/src/ui/Drawer.vue#method:INT-0103:onKeydown: sha256:5c65677922167ce2
+  frontend/src/ui/Drawer.vue#method:INT-0103:emitClose: sha256:406150179d0711f6
+  frontend/src/ui/FileDropZone.vue#method:INT-0103:carriesFiles: sha256:fa1cf5e474454cef
+  frontend/src/ui/FileDropZone.vue#method:INT-0103:matchesAccept: sha256:2713546c9d8b8289
+  frontend/src/ui/FileDropZone.vue#method:INT-0103:deliver: sha256:52c8777fe4318339
+  frontend/src/ui/FileDropZone.vue#method:INT-0103:onDragEnter: sha256:955bfbd7a9308fb7
+  frontend/src/ui/FileDropZone.vue#method:INT-0103:onDragOver: sha256:1dea651d6f6372da
+  frontend/src/ui/FileDropZone.vue#method:INT-0103:onDragLeave: sha256:ed6b6d046c8a4f01
+  frontend/src/ui/FileDropZone.vue#method:INT-0103:onDrop: sha256:2ee075609cb65831
+  frontend/src/ui/FileDropZone.vue#method:INT-0103:openPicker: sha256:e90680bfef75a490
+  frontend/src/ui/FileDropZone.vue#method:INT-0103:onPicked: sha256:548ebaf2aab6c3ab
+  frontend/src/ui/HelpTooltip.vue#method:INT-0103:open: sha256:290861d3f293bcba
+  frontend/src/ui/HelpTooltip.vue#method:INT-0103:updatePosition: sha256:073f032b66b8d183
+  frontend/src/ui/HelpTooltip.vue#method:INT-0103:showHover: sha256:ab99db1180780479
+  frontend/src/ui/HelpTooltip.vue#method:INT-0103:hideHover: sha256:9c4c61b8ba1a67d0
+  frontend/src/ui/HelpTooltip.vue#method:INT-0103:togglePin: sha256:17fd3235c60cb812
+  frontend/src/ui/HelpTooltip.vue#method:INT-0103:onOutsidePointer: sha256:f65352968c1b9791
+  frontend/src/ui/HelpTooltip.vue#method:INT-0103:onKeyDown: sha256:cc07d8d33ec845c5
+  frontend/src/ui/HelpTooltip.vue#method:INT-0103:cleanupListeners: sha256:ee885776b4d4fd0f
+  frontend/src/ui/MacroButton.vue#method:INT-0103:onClick: sha256:ba53e13e1a62a186
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0103:asKind: sha256:699eb31908ae68aa
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0103:loadMacroOptions: sha256:348606c976e9bcb6
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0103:emptyDescriptor: sha256:714cd08e35406a7f
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0103:stripExtension: sha256:54a17fe595347031
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0103:normaliseDraft: sha256:80f9d0c5c442ae4d
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0103:markDirty: sha256:5153d05be0c8187d
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0103:commitRow: sha256:182ad0fbe4872db4
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0103:sameRow: sha256:a880f41eafad8b99
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0103:onToggleEnabled: sha256:1e2f7f9080eeee23
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0103:onChangeName: sha256:e8a94b1ce56cb0aa
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0103:onChangeIcon: sha256:5c427df54af2ff0b
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0103:onChangeKind: sha256:e0e44d4b0a4fd3c0
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0103:onChangeMacro: sha256:2c82dd8a79ee2e7a
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0103:problemsFor: sha256:c12bea47ea6d1211
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0103:descriptorFor: sha256:311b9ca1cb6c2ce9
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0103:optionsFor: sha256:1e58a8299068db97
+  frontend/src/ui/OutputControl.vue#method:INT-0103:setValue: sha256:4b080beee6c8a5d9
+  frontend/src/ui/OutputControl.vue#method:INT-0103:setColor: sha256:c4668ee327d439a2
+  frontend/src/ui/OutputControl.vue#method:INT-0103:ancestors: sha256:3bd13410ab802fed
+  frontend/src/ui/OutputControl.vue#method:INT-0103:overflowing: sha256:7113b262a64d5bc3
+  frontend/src/ui/OutputControl.vue#method:INT-0103:fit: sha256:40f698c3dc077e13
+  frontend/src/ui/OutputControl.vue#method:INT-0103:refit: sha256:3e2b92021cb17677

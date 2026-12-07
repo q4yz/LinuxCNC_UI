@@ -62,6 +62,7 @@ onBeforeUnmount(() => {
   }
 })
 
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 const cleanMaterial = (material: THREE.Material) => {
   material.dispose()
   // dispose textures
@@ -73,6 +74,7 @@ const cleanMaterial = (material: THREE.Material) => {
   }
 }
 
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 const initThreeJS = () => {
   if (!container.value) return
   const el = container.value
@@ -159,6 +161,7 @@ const initThreeJS = () => {
   resizeObserver.observe(el)
 }
 
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 const updateToolheadPosition = () => {
   if (!toolheadGroup) return
   
@@ -173,6 +176,7 @@ const updateToolheadPosition = () => {
   // toolheadMesh.position.set(x, z, -y)
 }
 
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 const setupWatchers = () => {
   // Watch the reactive array deeply
   watch(() => store.status.position, () => {
@@ -180,6 +184,7 @@ const setupWatchers = () => {
   }, { deep: true })
 }
 
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 const animate = () => {
   animationFrameId = requestAnimationFrame(animate)
   if (!controls || !renderer || !scene || !camera) return

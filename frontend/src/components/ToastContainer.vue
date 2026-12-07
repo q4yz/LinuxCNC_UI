@@ -24,6 +24,7 @@ const toastStore = useToastStore();
 // work but loses ordering on insertion / iteration.
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 function scheduleDismiss(toast: Toast) {
   // ``durationMs === null`` means "persist until the operator
   // closes the toast". ``0`` / negative / non-finite are
@@ -81,6 +82,7 @@ const visibleToasts = computed(() =>
   toastStore.toasts.filter((toast) => TOAST_TYPES.includes(toast.type)),
 );
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 function styleFor(type: string) {
   // ``TOAST_TYPE_STYLES`` always carries an entry for every type,
   // but a future rename should not silently drop the border. Fall
@@ -91,6 +93,7 @@ function styleFor(type: string) {
   );
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 function onClose(id: string) {
   toastStore.dismiss(id);
 }

@@ -27,6 +27,7 @@ const button = ref<HTMLButtonElement | null>(null);
 const menu = ref<HTMLElement | null>(null);
 const position = ref<{ top: number; right: number }>({ top: 0, right: 0 });
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function place(): void {
   const rect = button.value?.getBoundingClientRect();
   if (!rect) return;
@@ -36,16 +37,19 @@ function place(): void {
   position.value = { top, right: Math.max(8, window.innerWidth - rect.right) };
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function onOutside(event: PointerEvent): void {
   const target = event.target as Node | null;
   if (target && (menu.value?.contains(target) || button.value?.contains(target))) return;
   close();
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function onKey(event: KeyboardEvent): void {
   if (event.key === "Escape") close();
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function listen(on: boolean): void {
   const method = on ? "addEventListener" : "removeEventListener";
   document[method]("pointerdown", onOutside as EventListener, true);
@@ -54,6 +58,7 @@ function listen(on: boolean): void {
   window[method]("resize", close);
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 async function toggle(): Promise<void> {
   if (open.value) {
     close();
@@ -65,12 +70,14 @@ async function toggle(): Promise<void> {
   place();
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function close(): void {
   if (!open.value) return;
   open.value = false;
   listen(false);
 }
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 function choose(item: ActionMenuItem): void {
   if (item.disabled) return;
   close();

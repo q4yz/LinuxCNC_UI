@@ -21,16 +21,20 @@ const { leds } = storeToRefs(baseThread);
 
 /** ``"<led>:<first>"`` -> the colour being picked there. */
 const editing = ref<Record<string, string>>({});
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const key = (id: string, first: number) => `${id}:${first}`;
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function shown(id: string, first: number, color: { red: number; green: number; blue: number }): string {
   return editing.value[key(id, first)] ?? colorToHex(color);
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function onInput(id: string, first: number, event: Event) {
   editing.value = { ...editing.value, [key(id, first)]: (event.target as HTMLInputElement).value };
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function pick(id: string, first: number, event: Event) {
   const hex = (event.target as HTMLInputElement).value;
   try {
@@ -43,6 +47,7 @@ async function pick(id: string, first: number, event: Event) {
   }
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function off(id: string) {
   try {
     baseThread.applyLeds(await ledsFacade.set(id, { red: 0, green: 0, blue: 0 }));
@@ -51,10 +56,12 @@ async function off(id: string) {
   }
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function label(id: string): string {
   return id.replace(/_/g, " ");
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function range(first: number, count: number): string {
   return count > 1 ? `LEDs ${first}–${first + count - 1}` : `LED ${first}`;
 }

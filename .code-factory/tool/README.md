@@ -213,7 +213,10 @@ By default, search runs zero-infra with a local vector index (`.code-factory/int
 
 ## Code Anchor Syntax
 
-Supported across `.ts`, `.tsx`, `.js`, `.jsx`, `.py`, `.java`, `.cs`, `.go`, `.rs`, `.kt`, `.html`, `.css`, `.scss`:
+Supported across `.ts`, `.tsx`, `.js`, `.jsx`, `.py`, `.java`, `.cs`, `.go`, `.rs`, `.kt`, `.vue`, `.html`, `.css`, `.scss`.
+A `.vue` single-file component is read as TypeScript inside its `<script>` / `<script setup>`
+blocks only (the `<script>` tag on a line of its own); template and style lines are never
+methods, and the anchor is a `//` comment inside the script block:
 
 - **Method-level intent (`@intent:ID`)** — works like an annotation placed directly above **one single method or function**. Its SHA-256 drift hash and line span cover **only that method's code block**, never the whole file.
 - **File-level intent (`@intent-file:ID`)** — explicit opt-in marker when an intent intentionally applies to an entire file.

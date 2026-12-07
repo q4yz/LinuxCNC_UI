@@ -61,12 +61,14 @@ let currentJobId = 0;
 // moved, the mesh was rebuilt, or the container resized — not every
 // animation frame unconditionally.
 let needsRender = true;
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 function requestRender(): void {
   needsRender = true;
 }
 
 const { rendererOptions, pixelRatioFor } = useRenderQuality();
 
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 function initScene(): void {
   const container = containerEl.value;
   if (!container || renderer) return;
@@ -105,6 +107,7 @@ function initScene(): void {
   renderLoop();
 }
 
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 function renderLoop(): void {
   if (!renderer || !scene || !camera || !controls) return;
   controls.update();
@@ -117,6 +120,7 @@ function renderLoop(): void {
 
 // --- toolpath mesh ---------------------------------------------------------
 
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 function clearToolpath(): void {
   if (!scene || !toolpathMesh) return;
   scene.remove(toolpathMesh);
@@ -129,6 +133,7 @@ function clearToolpath(): void {
 // Z− (top-down, so X reads right and Y reads up like the slicer
 // preview) with a slight tilt for depth perception. No base grid —
 // the toolpath speaks for itself.
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 function fitToBounds(bounds: ToolpathWorkerBounds): void {
   if (!scene || !camera || !controls) return;
 
@@ -157,6 +162,7 @@ function fitToBounds(bounds: ToolpathWorkerBounds): void {
 // synchronous version used, skipped entirely by the worker path
 // below (no job is posted for an empty array) so it has to be
 // handled here instead.
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 function frameOrigin(): void {
   if (!scene || !camera || !controls) return;
   const span = 10;
@@ -166,6 +172,7 @@ function frameOrigin(): void {
   controls.update();
 }
 
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 function requestWorkerRender(): void {
   if (!worker || props.segments.length === 0) {
     clearToolpath();
@@ -183,6 +190,7 @@ function requestWorkerRender(): void {
   });
 }
 
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 function handleWorkerMessage(e: MessageEvent<ToolpathWorkerResponse>): void {
   const { jobId, positions, colors, bounds } = e.data;
 

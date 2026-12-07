@@ -1,0 +1,66 @@
+schemaVersion: 1
+id: INT-0101
+title: The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: App
+symbolKind: module
+reason: Some controls must be on screen whatever page is open (E-stop, console, toasts, update progress, floating panels), and the sidebar shows only what the role may open.
+whyThisWorkedBest: App.vue and a few shell components render them once around the router view; they read shared stores, so every page sees the same state without mounting them again.
+alternativesRejected:
+  - "Each view embedding its own E-stop and console: duplicated state and missing controls on some pages."
+lessonsLearned: []
+invariants:
+  - The E-stop control is on every page.
+tags:
+  - vue
+  - layout
+linkedIssueId: null
+createdAt: 2026-12-07T20:37:36.000Z
+updatedAt: 2026-12-07T20:37:37.334Z
+anchorHashes:
+  frontend/src/App.vue#method:INT-0101:startMachineTraffic: sha256:d1bf6af876e2cf1e
+  frontend/src/App.vue#method:INT-0101:stopMachineTraffic: sha256:416be95f67b7d921
+  frontend/src/components/AppSidebar.vue#method:INT-0101:isDisabled: sha256:7ab403f7f4ab9280
+  frontend/src/components/AppSidebar.vue#method:INT-0101:navigate: sha256:f93d840e79d8e56a
+  frontend/src/components/AppSidebar.vue#method:INT-0101:permissionOf: sha256:50c5213582470bcd
+  frontend/src/components/ConsolePanel.vue#method:INT-0101:onScroll: sha256:53b8cb11aac1bb20
+  frontend/src/components/ConsolePanel.vue#method:INT-0101:scrollToBottom: sha256:707bd87c0b46fcd2
+  frontend/src/components/ConsolePanel.vue#method:INT-0101:settle: sha256:27bd5445096837e5
+  frontend/src/components/ConsolePanel.vue#method:INT-0101:submitCommand: sha256:3dd72af73e661fe5
+  frontend/src/components/ConsolePanel.vue#method:INT-0101:onInput: sha256:709c0bd876c187af
+  frontend/src/components/ConsolePanel.vue#method:INT-0101:onFocus: sha256:80fc6c64f4f1b528
+  frontend/src/components/ConsolePanel.vue#method:INT-0101:onBlur: sha256:6b63c42d4fb5dbcf
+  frontend/src/components/ConsolePanel.vue#method:INT-0101:selectSuggestion: sha256:752ff4327bd51ae9
+  frontend/src/components/ConsolePanel.vue#method:INT-0101:moveSuggestion: sha256:81c48378effc085f
+  frontend/src/components/ConsolePanel.vue#method:INT-0101:onKeyDown: sha256:f0209180a68bb417
+  frontend/src/components/ConsolePanel.vue#method:INT-0101:historyUp: sha256:060042e40e35d75d
+  frontend/src/components/ConsolePanel.vue#method:INT-0101:historyDown: sha256:54d47207f3dd36de
+  frontend/src/components/ConsolePanel.vue#method:INT-0101:handleDocumentMouseDown: sha256:cfa6330441f14764
+  frontend/src/components/ConsolePanel.vue#method:INT-0101:getMessageClass: sha256:2a62c52d87ceeb43
+  frontend/src/components/DebugPanel.vue#method:INT-0101:formatState: sha256:43e643387b5121ef
+  frontend/src/components/DebugPanel.vue#method:INT-0101:snapshot: sha256:8507b2a6ff0cda0d
+  frontend/src/components/EStopHeader.vue#method:INT-0101:pressEStop: sha256:a6ee4c743191f03c
+  frontend/src/components/FloatingPanelHost.vue#method:INT-0101:startDrag: sha256:d751dfaecaaa961c
+  frontend/src/components/FloatingPanelHost.vue#method:INT-0101:onMove: sha256:3b2ab4d148b73fc4
+  frontend/src/components/FloatingPanelHost.vue#method:INT-0101:stop: sha256:8e4d7cf51cee82f2
+  frontend/src/components/FloatingPanelHost.vue#method:INT-0101:chromeFor: sha256:4f6936c0fba6b1b1
+  frontend/src/components/FloatingPanelHost.vue#method:INT-0101:setup: sha256:8b1d4e4e69d4a020
+  frontend/src/components/HttpsBanner.vue#method:INT-0101:onDismiss: sha256:e3d2b3d27d4e18dc
+  frontend/src/components/ModalConfirm.vue#method:INT-0101:reject: sha256:2b39b83011e3584c
+  frontend/src/components/ModalConfirm.vue#method:INT-0101:onKeydown: sha256:23b6f474ca43908b
+  frontend/src/components/ToastContainer.vue#method:INT-0101:scheduleDismiss: sha256:6f27d45c7486b18d
+  frontend/src/components/ToastContainer.vue#method:INT-0101:styleFor: sha256:41e12bddd4ac89c8
+  frontend/src/components/ToastContainer.vue#method:INT-0101:onClose: sha256:7b3ec069938bb267
+  frontend/src/components/UpdateManager.vue#method:INT-0101:openConsoleLog: sha256:60b20730c461898d
+  frontend/src/components/UpdateManager.vue#method:INT-0101:fetchVersion: sha256:dc118a6907b368c3
+  frontend/src/components/UpdateManager.vue#method:INT-0101:loadReleases: sha256:d05e6ae8685cba71
+  frontend/src/components/UpdateManager.vue#method:INT-0101:releaseLabel: sha256:865eb0a9af71008f
+  frontend/src/components/UpdateManager.vue#method:INT-0101:installSelected: sha256:762c697893bbdf69
+  frontend/src/components/UpdateManager.vue#method:INT-0101:updateSystem: sha256:f328dd3469517570
+  frontend/src/components/UpdateManager.vue#method:INT-0101:refreshMachineStatus: sha256:61ec3495d43b6280
+  frontend/src/components/UpdateManager.vue#method:INT-0101:startDefaultMachine: sha256:09e10405952a4acb
+  frontend/src/components/UpdateManager.vue#method:INT-0101:stopMachine: sha256:f04521294b43d486
+  frontend/src/components/UpdateOverlay.vue#method:INT-0101:stepState: sha256:fa4d5cbf020300ac

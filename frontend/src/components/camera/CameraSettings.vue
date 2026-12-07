@@ -22,6 +22,7 @@ const {
   streamMessage,
 } = storeToRefs(store);
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function preferenceFor(id: string) {
   return cameraPreferences.value[id] ?? defaultPreferenceForActive();
 }
@@ -34,6 +35,7 @@ function preferenceFor(id: string) {
 // schema stay in sync.
 const ROTATE_OPTIONS: readonly number[] = [0, 90, 180, 270];
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function updateBooleanPreference(
   id: string,
   key: EditablePreferenceKey,
@@ -43,6 +45,7 @@ function updateBooleanPreference(
   store.updatePreference(id, key, target.checked);
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function updateRotatePreference(id: string, value: number): void {
   store.updatePreference(id, "rotate", value);
 }
@@ -53,6 +56,7 @@ function updateRotatePreference(id: string, value: number): void {
  * round-trip, so the persisted settings never orphan the removed
  * camera's custom name.
  */
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function confirmRemove(device: CameraDevice | null | undefined): Promise<void> {
   if (!device || device.source !== "ip") return;
   const shouldRemove = await useConfirm({

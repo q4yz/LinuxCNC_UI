@@ -1,0 +1,58 @@
+schemaVersion: 1
+id: INT-0102
+title: Views compose panels for one page and keep page-level state only
+status: ACTIVE
+language: typescript
+framework: vue
+layer: view
+symbolName: views
+symbolKind: module
+reason: Pages (dashboard, files, editor, calibration, bed mesh, config) combine many cards and need routing, unsaved-changes and permission handling.
+whyThisWorkedBest: A view arranges panels (from the page layout setting where the page has one) and owns only page state such as the open file or the selected tab; the cards hold their own logic and reach the backend through stores, composables and facades.
+alternativesRejected:
+  - "Big page components with the cards' logic inline: not reusable on the dashboard or in floating panels."
+lessonsLearned: []
+invariants: []
+tags:
+  - vue
+  - views
+linkedIssueId: null
+createdAt: 2026-12-07T20:37:36.000Z
+updatedAt: 2026-12-07T20:37:37.908Z
+anchorHashes:
+  frontend/src/views/BedMeshView.vue#method:INT-0102:run: sha256:0d55c291333e0b02
+  frontend/src/views/BedMeshView.vue#method:INT-0102:refresh: sha256:130e7e9de5c3b9ab
+  frontend/src/views/BedMeshView.vue#method:INT-0102:select: sha256:2dc3334e67ad6e88
+  frontend/src/views/BedMeshView.vue#method:INT-0102:activate: sha256:8353a44dd8a53ed9
+  frontend/src/views/BedMeshView.vue#method:INT-0102:remove: sha256:30d2444ec5d44dbd
+  frontend/src/views/BedMeshView.vue#method:INT-0102:startEdit: sha256:5a2194eb38174594
+  frontend/src/views/BedMeshView.vue#method:INT-0102:setCell: sha256:2064c3fa3fb9b3c7
+  frontend/src/views/BedMeshView.vue#method:INT-0102:saveEdit: sha256:4be369830447c019
+  frontend/src/views/BedMeshView.vue#method:INT-0102:openCreate: sha256:038f2f3bf29c7d67
+  frontend/src/views/BedMeshView.vue#method:INT-0102:create: sha256:ff0dc8356c737956
+  frontend/src/views/BedMeshView.vue#method:INT-0102:loadCompensation: sha256:5d2a93813c592b93
+  frontend/src/views/BedMeshView.vue#method:INT-0102:toggleCompensation: sha256:4ce98a59dfd07363
+  frontend/src/views/BedMeshView.vue#method:INT-0102:probe: sha256:edb1641088430256
+  frontend/src/views/CalibrationView.vue#method:INT-0102:apply: sha256:5eef07414cd208fa
+  frontend/src/views/CalibrationView.vue#method:INT-0102:refresh: sha256:9954fe12c9e349b7
+  frontend/src/views/CalibrationView.vue#method:INT-0102:act: sha256:0a00af974e370a0e
+  frontend/src/views/CalibrationView.vue#method:INT-0102:start: sha256:528d5489279afe28
+  frontend/src/views/CalibrationView.vue#method:INT-0102:reminder: sha256:e8dbd8c2f899bc85
+  frontend/src/views/CalibrationView.vue#method:INT-0102:clear: sha256:87cb8963c1e1eca7
+  frontend/src/views/CalibrationView.vue#method:INT-0102:submit: sha256:6cd62fd08d1b3c32
+  frontend/src/views/CalibrationView.vue#method:INT-0102:liveZ: sha256:6c7a1719b67e1aae
+  frontend/src/views/CalibrationView.vue#method:INT-0102:threshold: sha256:41e9e731a0d4fdd9
+  frontend/src/views/CalibrationView.vue#method:INT-0102:command: sha256:c43b0fa90920ea51
+  frontend/src/views/CalibrationView.vue#method:INT-0102:scrollBy: sha256:693fcc8c45794b23
+  frontend/src/views/CalibrationView.vue#method:INT-0102:onKey: sha256:60e9923f4b809c11
+  frontend/src/views/ConfigView.vue#method:INT-0102:openEditor: sha256:de2bab2b6d2a293e
+  frontend/src/views/EditorView.vue#method:INT-0102:loadFromRoute: sha256:3d15f97f2a431550
+  frontend/src/views/EditorView.vue#method:INT-0102:promptUnsavedClose: sha256:62ace295c99b52ed
+  frontend/src/views/EditorView.vue#method:INT-0102:saveEditor: sha256:973e3d1cc7bf1177
+  frontend/src/views/EditorView.vue#method:INT-0102:saveAndCloseEditor: sha256:f911dc5bffcb79b1
+  frontend/src/views/EditorView.vue#method:INT-0102:confirmClose: sha256:0aeca12d0c921c2b
+  frontend/src/views/EditorView.vue#method:INT-0102:closeEditor: sha256:c54e445789a61471
+  frontend/src/views/EditorView.vue#method:INT-0102:handleEditorUpdate: sha256:7507ddc744b857e4
+  frontend/src/views/EditorView.vue#method:INT-0102:onSaveShortcut: sha256:239473f6df40420a
+  frontend/src/views/FilesView.vue#method:INT-0102:handleEdit: sha256:e0008b58c05f7e0c
+  frontend/src/views/FilesView.vue#method:INT-0102:select: sha256:1ecb6809e8d23932

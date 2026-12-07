@@ -52,6 +52,7 @@ const files = shallowRef<FileEntry[]>([]);
 const isLoadingList = ref<boolean>(false);
 const loadError = ref<string | null>(null);
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function fetchFiles() {
   isLoadingList.value = true;
   loadError.value = null;
@@ -98,6 +99,7 @@ const isRunning = computed(() => systemState.value === SystemState.RUNNING);
 // in project folders), so "loaded" is matched by path, not base name.
 const { loadedPathAmong, loadedRelativePath } = useLoadedProgram();
 const loadedPath = computed(() => loadedPathAmong(files.value.filter((f) => f.isFile).map((f) => f.path)));
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const isLoadedFile = (path: string): boolean => loadedPath.value === path;
 
 // --- Print-in-flight state ----------------------------------------------
@@ -194,6 +196,7 @@ const progressLine = computed(() => {
   return parts.join(" · ");
 });
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const formatRemaining = (ms: number): string => {
   const totalSec = Math.round(ms / 1000);
   const h = Math.floor(totalSec / 3600);
@@ -231,6 +234,7 @@ const printableFiles = computed<FileEntry[]>(() => {
       .slice(0, 3);
 });
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function loadFile(filename: string) {
   if (!filename) return;
 
@@ -265,6 +269,7 @@ async function loadFile(filename: string) {
   }
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function startLoadedProgram() {
   if (systemState.value !== SystemState.LOADED) {
     consoleStore.error(`[ActivePrintWidget] Ignored start: Machine is ${systemState.value}, not Loaded.`);
@@ -275,12 +280,14 @@ async function startLoadedProgram() {
   if (result.failed) reportCommandFailure("start program", result);
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function unloadProgram() {
   consoleStore.debug("[ActivePrintWidget] Unloading program...");
   const result = await progressFacade.unloadProgram();
   if (result.failed) reportCommandFailure("unload program", result);
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function pausePrint() {
   if (systemState.value !== SystemState.RUNNING) {
     consoleStore.error("[ActivePrintWidget] Ignored pause request: Machine is not running.");
@@ -292,6 +299,7 @@ async function pausePrint() {
   if (result.failed) reportCommandFailure("pause program", result);
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function resumePrint() {
   if (systemState.value !== SystemState.PAUSED) {
     consoleStore.error("[ActivePrintWidget] Ignored resume request: Machine is not paused.");
@@ -325,6 +333,7 @@ watch(isPaused, (paused) => {
   if (!paused) isInspecting.value = false;
 });
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function pauseInspectAction() {
   if (systemState.value !== SystemState.PAUSED) {
     consoleStore.error("[ActivePrintWidget] Ignored pause & inspect request: Machine is not paused.");
@@ -340,6 +349,7 @@ async function pauseInspectAction() {
   }
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function stopPrint() {
   if (systemState.value !== SystemState.RUNNING && systemState.value !== SystemState.PAUSED) {
     consoleStore.error("[ActivePrintWidget] Ignored stop request: No active program to stop.");

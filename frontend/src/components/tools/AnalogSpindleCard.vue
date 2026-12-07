@@ -28,6 +28,7 @@ const toolStore = useToolStore();
 // slider in a sensible position when no setpoint has been set.
 const setSpeed = ref(0);
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function seedFromTool() {
   const t = props.tool || {};
   setSpeed.value =
@@ -56,6 +57,7 @@ const maxRpm = computed(() => props.tool?.max_rpm ?? 24000);
 const isRunning = computed(() => setSpeed.value > 0);
 
 // Send the command when the user releases the slider knob.
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function onSliderChange() {
   dragging.value = false;
   if (setSpeed.value > 0) {
@@ -70,6 +72,7 @@ function onSliderChange() {
 }
 
 // Force speed to 0 and send the stop command.
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function stopSpindle() {
   setSpeed.value = 0;
   toolStore.sendSpindleCommand(props.tool.id, "stop", 0);

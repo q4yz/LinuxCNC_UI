@@ -30,6 +30,7 @@ const jogBlocked = computed(() => systemState.value === SystemState.RUNNING)
 // without axis limits).
 const maxSliderPos = computed<number | null>(() =>
     maxAxisVelocity.value === null ? null : Math.log10(maxAxisVelocity.value))
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const clampSlider = (pos: number, max: number) => Math.min(max, Math.max(-1, pos))
 
 // Locally tracked axes that currently have an active continuous jog.
@@ -73,6 +74,7 @@ watch(sharedJogSpeed, (velocity) => {
 // The jog speed is local UI state — nothing reads it back from the
 // backend — so a slider change is confirmed by assigning it here
 // (the "wire the optimistic value in" half of BaseRange's contract).
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const setSliderPos = (value: number) => {
   if (maxSliderPos.value === null) return
   sliderTouched.value = true
@@ -82,6 +84,7 @@ const setSliderPos = (value: number) => {
 }
 
 // +/- keys: scale from the current speed; nothing to scale while unsynced.
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const nudgeSlider = (delta: number) => {
   if (sliderPos.value === null) {
     consoleStore.warning('Jog speed: not synced from the backend yet — +/- ignored')
@@ -94,6 +97,7 @@ const containerRef = ref<ComponentPublicInstance | null>(null)
 const isActive = ref(false)
 
 // The card is a component instance; the focusable element lives on ``$el``.
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const focusEl = (): HTMLElement | null => {
   const inst = containerRef.value
   if (!inst) return null
@@ -126,6 +130,7 @@ const SCROLL_KEYS = [
   'Numpad8', 'Numpad2', 'Numpad4', 'Numpad6', 'Numpad9', 'Numpad3'
 ]
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const isTypingInField = () => {
   const element = document.activeElement as HTMLElement | null
   return Boolean(
@@ -137,17 +142,20 @@ const isTypingInField = () => {
 }
 
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const activate = () => {
   if (!isActive.value) {
     isActive.value = true
   }
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const focusAndActivate = () => {
   focusEl()?.focus()
   activate()
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const deactivate = () => {
   if (isActive.value) {
     isActive.value = false
@@ -155,6 +163,7 @@ const deactivate = () => {
   }
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const handleFocusOut = (event: FocusEvent) => {
   const el = focusEl()
   if (el && !el.contains(event.relatedTarget as Node | null)) {
@@ -162,6 +171,7 @@ const handleFocusOut = (event: FocusEvent) => {
   }
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const startJog = async (axis: number, direction: number) => {
   if (jogSpeed.value === null) {
     consoleStore.warning('Jog refused: jog speed not synced from the backend yet')
@@ -175,6 +185,7 @@ const startJog = async (axis: number, direction: number) => {
 // A jog button: the first press on an inactive card only highlights it
 // (focus + Active), only a press on the active card jogs. ``disabled``
 // alone is not enough: Chrome still fires pointerdown on a disabled button.
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const pressJog = (axis: number, direction: number) => {
   if (!isActive.value) {
     focusAndActivate()
@@ -187,12 +198,14 @@ const pressJog = (axis: number, direction: number) => {
   void startJog(axis, direction)
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const stopJog = async (axis: number) => {
   if (!activeJogAxes.value.has(axis)) return
   activeJogAxes.value.delete(axis)
   await machineStore.jogStop(axis)
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const stopAllJogging = async () => {
   const axes = Array.from(activeJogAxes.value)
   activeJogAxes.value.clear()
@@ -202,6 +215,7 @@ const stopAllJogging = async () => {
   }
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const handleKeyDown = (event: KeyboardEvent) => {
   if (isTypingInField()) return
 
@@ -249,6 +263,7 @@ const handleKeyDown = (event: KeyboardEvent) => {
   void startJog(binding.axis, binding.direction)
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const handleKeyUp = (event: KeyboardEvent) => {
   if (!keysHeldForJog.value.has(event.code)) return
   keysHeldForJog.value.delete(event.code)
@@ -260,6 +275,7 @@ const handleKeyUp = (event: KeyboardEvent) => {
   void stopJog(binding.axis)
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 const handleWindowBlur = () => {
   deactivate()
 }

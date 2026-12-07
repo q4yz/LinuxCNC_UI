@@ -66,6 +66,7 @@ onMounted(async () => {
   ]);
 });
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function onRun(name: string, kind: MacroKind = MACRO_KIND.NGC): Promise<void> {
   runningName.value = name;
   try {
@@ -84,6 +85,7 @@ async function onRun(name: string, kind: MacroKind = MACRO_KIND.NGC): Promise<vo
   }
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function parseCounterPayload(raw: string | null | undefined): MacroRunCounters {
   if (!raw) return { staticDispatched: 0, pythonSkipped: 0 };
   try {
@@ -97,6 +99,7 @@ function parseCounterPayload(raw: string | null | undefined): MacroRunCounters {
   }
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function onRefresh(): Promise<unknown> {
   return Promise.all([
     store.loadList(MACRO_KIND.NGC),
@@ -104,6 +107,7 @@ function onRefresh(): Promise<unknown> {
   ]);
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function formatResult(entry: MacroLastRunResult | null): string {
   if (!entry) return "";
   const pythonNote = entry.pythonSkipped

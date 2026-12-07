@@ -17,6 +17,7 @@ const saving = ref(false);
 const message = ref("");
 const error = ref("");
 
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 async function save() {
   const url = shown.value.trim();
   error.value = props.setting.problem(url) ?? "";

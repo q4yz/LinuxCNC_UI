@@ -60,14 +60,17 @@ const setPositionModal = ref<{visible: boolean; axis: number | null; axisName: s
 const speedMultiplier = ref(100) // 100%
 const maxSpeed = ref(1000) // mm/min or unit/min
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function openSetPosition(axis: number, axisName: string, currentValue: number) {
   setPositionModal.value = {visible: true, axis, axisName, value: String(currentValue)}
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function closeSetPosition() {
   setPositionModal.value = {visible: false, axis: null, axisName: '', value: ''}
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function applySetPosition() {
   const {axis, value} = setPositionModal.value
   if (axis === null) return
@@ -80,6 +83,7 @@ async function applySetPosition() {
 // The select shows the backend's ``g5x_index`` (telemetry) and only
 // *requests* a change; BaseSelect keeps the requested WCS on screen
 // until telemetry echoes it back, or reverts after its sync timeout.
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function selectWcs(index: string | number) {
   const system = WORK_COORDINATE_SYSTEMS.find(s => s.index === Number(index))
   if (system) {

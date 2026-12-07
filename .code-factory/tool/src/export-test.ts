@@ -87,7 +87,7 @@ const EXT_TO_LANG = {
   '.ts': 'typescript', '.tsx': 'typescript',
   '.js': 'javascript', '.jsx': 'javascript', '.mjs': 'javascript', '.cjs': 'javascript',
   '.py': 'python', '.java': 'java', '.cs': 'csharp',
-  '.go': 'go', '.rs': 'rust', '.kt': 'kotlin',
+  '.go': 'go', '.rs': 'rust', '.kt': 'kotlin', '.vue': 'vue',
 };
 
 const SCANNABLE_EXTS = new Set([...Object.keys(EXT_TO_LANG), '.html', '.css', '.scss']);
@@ -261,7 +261,21 @@ function findPythonBlockEnd(lines, startIndex) {
   return lastBodyLine + 1;
 }
 
+// A .vue file: only its <script> blocks are code (other lines blanked, numbers kept).
+function vueScriptLines(lines) {
+  let inScript = false;
+  return lines.map((line) => {
+    if (!inScript) {
+      if (/^\\s*<script\\b[^>]*>\\s*$/i.test(line)) inScript = true;
+      return '';
+    }
+    if (/^\\s*<\\/script>/i.test(line)) { inScript = false; return ''; }
+    return line;
+  });
+}
+
 function extractMethods(lang, lines) {
+  if (lang === 'vue') return extractMethods('typescript', vueScriptLines(lines));
   const found = [];
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];

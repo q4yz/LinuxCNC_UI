@@ -49,6 +49,7 @@ const noSelection = new Set<string>();
 const { pins: scopePins } = storeToRefs(useHalScopeStore());
 const scopeIds = computed(() => new Set(scopePins.value));
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function matchesSearch(pin: HalPin, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
@@ -73,6 +74,7 @@ const trueCount = computed(() => visiblePins.value.filter((p) => values.value[p.
 /** Pins actually rendered: every ancestor folder open. */
 const shownPinIds = computed(() => {
   const ids: string[] = [];
+  // @intent:INT-0106 Machine cards show store state and send commands through facades
   const walk = (nodes: PinTreeNode[]) => {
     for (const node of nodes) {
       if (node.kind === "pin") ids.push(node.pin.id);
@@ -83,6 +85,7 @@ const shownPinIds = computed(() => {
   return ids;
 });
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function toggleFolder(path: string) {
   const next = new Set(expanded.value);
   if (next.has(path)) next.delete(path);
@@ -90,6 +93,7 @@ function toggleFolder(path: string) {
   expanded.value = next;
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function toggleScope(pin: HalPin): void {
   if (scopeIds.value.has(pin.id)) {
     scopePins.value = scopePins.value.filter((id) => id !== pin.id);
@@ -102,6 +106,7 @@ function toggleScope(pin: HalPin): void {
   scopePins.value = [...scopePins.value, pin.id];
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function refreshValues(): Promise<void> {
   const ids = shownPinIds.value;
   const result = await halFacade.readPinValues(ids);
@@ -115,6 +120,7 @@ async function refreshValues(): Promise<void> {
   readAt.value = result.read_at;
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function load(): Promise<void> {
   loading.value = true;
   error.value = "";
@@ -142,12 +148,14 @@ const polling = computed(() => live.value && inView.value && tabVisible.value &&
 let pollTimer: ReturnType<typeof setTimeout> | null = null;
 let observer: IntersectionObserver | null = null;
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function pollLoop(): Promise<void> {
   pollTimer = null;
   if (polling.value && !loading.value) await refreshValues();
   pollTimer = setTimeout(pollLoop, POLL_MS);
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function onVisibilityChange(): void {
   tabVisible.value = document.visibilityState !== "hidden";
 }

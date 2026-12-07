@@ -40,6 +40,7 @@ const startingPath = ref<string | null>(null);
 const settingMainPath = ref<string | null>(null);
 
 /** Root-level folders are machine folders. */
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function isMachineFolder(entry: FileEntry): boolean {
   return entry.kind === "folder" && !entry.parent;
 }
@@ -52,10 +53,12 @@ function isMachineFolder(entry: FileEntry): boolean {
 // ─────────────────────────────────────────────────────────────────
 const uploadingPath = ref<string | null>(null);
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function isBoardFile(entry: FileEntry): boolean {
   return entry.kind === "file" && (entry.name === "firmware.bin" || /^config_[A-Za-z0-9_.-]+\.txt$/.test(entry.name));
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function uploadToBoard(entry: FileEntry): Promise<void> {
   const firmware = entry.name === "firmware.bin";
   const question = firmware
@@ -70,6 +73,7 @@ async function uploadToBoard(entry: FileEntry): Promise<void> {
   }
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function refreshLifecycleStatus(): Promise<void> {
   try {
     const status = await machineLifecycleFacade.getStatus();
@@ -80,10 +84,12 @@ async function refreshLifecycleStatus(): Promise<void> {
   }
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function lifecycleError(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function startMachine(entry: FileEntry): Promise<void> {
   if (startingPath.value !== null) return;
   // The backend refuses (409) while any LinuxCNC session runs — its
@@ -119,6 +125,7 @@ async function startMachine(entry: FileEntry): Promise<void> {
   }
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function selectAsMain(entry: FileEntry): Promise<void> {
   if (settingMainPath.value !== null) return;
 
@@ -158,20 +165,25 @@ const entries = computed(() =>
 
 const breadcrumbs = computed(() => currentDirectory.value.split("/").filter(Boolean));
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function joinPath(directory: string, name: string) {
   return [directory, name].filter(Boolean).join("/");
 }
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function navigate(entry: FileEntry) {
   if (entry.kind === "folder") currentDirectory.value = entry.path;
   else editFile(entry);
 }
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function goBack() {
   const parts = breadcrumbs.value.slice(0, -1);
   currentDirectory.value = parts.join("/");
 }
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function goToCrumb(index: number) {
   currentDirectory.value = breadcrumbs.value.slice(0, index + 1).join("/");
 }
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function editFile(entry: FileEntry) {
   if (entry.kind === "file") {
     const content = await store.readMachineContent(entry.path);
@@ -179,6 +191,7 @@ async function editFile(entry: FileEntry) {
     emit("edit", entry.path, false, "machines", content);
   }
 }
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function onCreate() {
   const name = newEntryName.value.trim();
   if (!name) return;
@@ -196,6 +209,7 @@ const COMMON_ITEMS: ActionMenuItem[] = [
   { key: "delete", label: "Delete", danger: true, separated: true },
 ];
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function menuItems(entry: FileEntry): ActionMenuItem[] {
   if (entry.isFolder) {
     const lifecycle: ActionMenuItem[] = isMachineFolder(entry)
@@ -212,6 +226,7 @@ function menuItems(entry: FileEntry): ActionMenuItem[] {
   ];
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function onMenu(entry: FileEntry, key: string): Promise<void> {
   if (key === "open") navigate(entry);
   else if (key === "edit") await editFile(entry);
@@ -222,11 +237,13 @@ async function onMenu(entry: FileEntry, key: string): Promise<void> {
   else if (key === "delete") await deleteEntry(entry);
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function copyEntry(entry: FileEntry) {
   const taken = new Set(machinesTree.value.entries.map((e) => e.path));
   const destination = window.prompt(`Copy ${entry.path} to`, suggestCopyPath(entry.path, taken))?.trim();
   if (destination && destination !== entry.path) await store.copyMachine(entry.path, destination);
 }
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function moveEntry(entry: FileEntry) {
   const destination = window.prompt(`Move / rename ${entry.path} to`, entry.path)?.trim();
   if (destination && destination !== entry.path) await store.renameMachine(entry.path, destination);
@@ -247,6 +264,7 @@ const drag = useEntryDragDrop({
 });
 const parentDirectory = computed(() => breadcrumbs.value.slice(0, -1).join("/"));
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function deleteEntry(entry: FileEntry) {
   const isDefault = isMachineFolder(entry) && defaultMachine.value === entry.name;
   const { confirmed, recursive } = await confirmDelete(
@@ -258,9 +276,11 @@ async function deleteEntry(entry: FileEntry) {
   await store.deleteMachine(entry.path, recursive);
   if (isDefault) void refreshLifecycleStatus();
 }
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function uploadFiles(files: File[]) {
   await store.uploadMachines(currentDirectory.value, files);
 }
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function downloadMachineFile(entry: FileEntry) {
   const content = await store.readMachineContent(entry.path);
   if (content !== null) downloadText(entry.name, content);

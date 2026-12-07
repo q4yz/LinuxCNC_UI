@@ -35,6 +35,7 @@ const { displayValue, isPending, isSynced, commit } = useBackendSync<boolean>({
 
 const isChecked = computed(() => displayValue.value === true)
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 const toggle = (event: Event) => {
   event.preventDefault()
   if (props.disabled || isPending.value) return

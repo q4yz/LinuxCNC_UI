@@ -34,20 +34,25 @@ const entries = computed(() =>
 
 const breadcrumbs = computed(() => currentDirectory.value.split("/").filter(Boolean));
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function joinPath(directory: string, name: string) {
   return [directory, name].filter(Boolean).join("/");
 }
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function navigate(entry: FileEntry) {
   if (entry.kind === "folder") currentDirectory.value = entry.path;
   else store.selectProfile(entry.path);
 }
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function goBack() {
   const parts = breadcrumbs.value.slice(0, -1);
   currentDirectory.value = parts.join("/");
 }
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function goToCrumb(index: number) {
   currentDirectory.value = breadcrumbs.value.slice(0, index + 1).join("/");
 }
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function editFile(entry: FileEntry) {
   if (entry.kind === "file") {
     store.selectProfile(entry.path);
@@ -60,6 +65,7 @@ async function editFile(entry: FileEntry) {
     emit("edit", entry.path, false, "profile", content);
   }
 }
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function onGenerate(entry: FileEntry) {
   store.selectProfile(entry.path);
   const outcome = await store.generateMachine(entry.path);
@@ -74,9 +80,11 @@ async function onGenerate(entry: FileEntry) {
     if (override) await store.generateMachine(entry.path, { confirmOverride: true });
   }
 }
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function problemsOf(entry: FileEntry): string[] {
   return generateProblems.value[entry.path] ?? [];
 }
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function onCreate() {
   const name = newEntryName.value.trim();
   if (!name) return;
@@ -88,10 +96,12 @@ async function onCreate() {
 }
 // --- "⋮" menu ---------------------------------------------------------- //
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function isProfileCfg(entry: FileEntry): boolean {
   return entry.isFile && entry.name.toLowerCase().endsWith(".cfg");
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function menuItems(entry: FileEntry): ActionMenuItem[] {
   if (entry.isFolder) {
     return [
@@ -110,6 +120,7 @@ function menuItems(entry: FileEntry): ActionMenuItem[] {
   ];
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function onMenu(entry: FileEntry, key: string): Promise<void> {
   if (key === "open") navigate(entry);
   else if (key === "edit") await editFile(entry);
@@ -119,11 +130,13 @@ async function onMenu(entry: FileEntry, key: string): Promise<void> {
   else if (key === "delete") await deleteEntry(entry);
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function copyEntry(entry: FileEntry) {
   const taken = new Set(profilesTree.value.entries.map((e) => e.path));
   const destination = window.prompt(`Copy ${entry.path} to`, suggestCopyPath(entry.path, taken))?.trim();
   if (destination && destination !== entry.path) await store.copyProfile(entry.path, destination);
 }
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function moveEntry(entry: FileEntry) {
   const destination = window.prompt(`Move / rename ${entry.path} to`, entry.path)?.trim();
   if (destination && destination !== entry.path) await store.renameProfile(entry.path, destination);
@@ -140,13 +153,16 @@ const drag = useEntryDragDrop({
 });
 const parentDirectory = computed(() => breadcrumbs.value.slice(0, -1).join("/"));
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function deleteEntry(entry: FileEntry) {
   const { confirmed, recursive } = await confirmDelete(entry, profilesTree.value.entries);
   if (confirmed) await store.deleteProfile(entry.path, recursive);
 }
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function uploadFiles(files: File[]) {
   await store.uploadProfiles(currentDirectory.value, files);
 }
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function downloadProfile(entry: FileEntry) {
   const content = await store.readProfileContent(entry.path);
   if (content !== null) downloadText(entry.name, content);

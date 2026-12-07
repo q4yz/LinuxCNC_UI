@@ -18,7 +18,7 @@ tags:
   - assistant
 linkedIssueId: null
 createdAt: 2026-12-07T20:27:54.000Z
-updatedAt: 2026-12-07T20:28:02.034Z
+updatedAt: 2026-12-07T20:37:39.915Z
 anchorHashes:
   frontend/src/agent/agentChat.ts#method:INT-0095:send: sha256:e0539bdb438c37d7
   frontend/src/agent/agentChat.ts#method:INT-0095:setAgentTransport: sha256:bedf077c2c690b1b
@@ -40,6 +40,13 @@ anchorHashes:
   frontend/src/agent/backendTransport.ts#method:INT-0095:send: sha256:11b99de4072cd2a2
   frontend/src/agent/backendTransport.ts#method:INT-0095:show: sha256:4dbbbaab29f016ff
   frontend/src/agent/backendTransport.ts#method:INT-0095:reset: sha256:0c262bc01166c751
+  frontend/src/components/agent/AgentConfirmationCard.vue#method:INT-0095:deny: sha256:3f1cd5a41f54ebbf
+  frontend/src/components/agent/AgentPanel.vue#method:INT-0095:measureTop: sha256:7d22fa05758c7be7
+  frontend/src/components/agent/AgentPanel.vue#method:INT-0095:scrollToEnd: sha256:ca2df2d9a013f4e3
+  frontend/src/components/agent/AgentPanel.vue#method:INT-0095:touchOnly: sha256:e95bd43c167735a4
+  frontend/src/components/agent/AgentPanel.vue#method:INT-0095:onKeydown: sha256:0e1faff619e03f96
+  frontend/src/components/agent/AgentPanel.vue#method:INT-0095:onWindowKey: sha256:97b9f81f6e04bb96
+  frontend/src/components/agent/AgentPanel.vue#method:INT-0095:time: sha256:f21cee6bfae82456
   frontend/src/facades/agentConfirmationsFacade.ts#method:INT-0095:toConfirmation: sha256:7b5ebaa0f5b64fe7
   frontend/src/facades/agentConfirmationsFacade.ts#method:INT-0095:list: sha256:fcd21b234fab3114
   frontend/src/facades/agentConfirmationsFacade.ts#method:INT-0095:decide: sha256:2d23bcbb4dccbe70

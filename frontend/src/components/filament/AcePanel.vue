@@ -67,11 +67,13 @@ const currentText = computed(() => {
   return `T${current.value}`;
 });
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function sensorClass(value: boolean | null | undefined): string {
   if (value === null || value === undefined) return "bg-gray-700 text-gray-400";
   return value ? "bg-green-700 text-green-100" : "bg-gray-700 text-gray-300";
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function sensorText(value: boolean | null | undefined): string {
   if (value === null || value === undefined) return "?";
   return value ? "filament" : "empty";
@@ -79,6 +81,7 @@ function sensorText(value: boolean | null | undefined): string {
 
 // -- correcting the loaded slot after handling filament by hand -- //
 const correction = ref<number>(NO_SLOT);
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function applyCorrection() {
   await ace.setCurrent(correction.value);
 }

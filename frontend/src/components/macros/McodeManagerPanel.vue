@@ -42,6 +42,7 @@ const sorted = computed<MacroEntry[]>(() =>
   [...mcodeFiles.value].sort((a, b) => a.name.localeCompare(b.name)),
 );
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function openEditor(name: string): void {
   // The universal editor handles the M-code body via
   // ``source='m_codes'`` — the store dispatches to
@@ -49,6 +50,7 @@ function openEditor(name: string): void {
   openInEditor({ source: "m_codes", name });
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function deleteMacro(name: string): Promise<void> {
   const shouldDelete = await useConfirm({
     title: `Delete ${name}`,
@@ -63,12 +65,14 @@ async function deleteMacro(name: string): Promise<void> {
   }
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function startCreate(): void {
   createName.value = "";
   createError.value = "";
   createOpen.value = true;
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function commitCreate(): Promise<void> {
   createError.value = "";
   const name = createName.value.trim();

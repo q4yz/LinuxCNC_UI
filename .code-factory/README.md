@@ -62,21 +62,27 @@ python3 .code-factory/annotate.py add INT-0017 backend/common/core/users_db.py
 node .code-factory/tool/dist/cli.js ack-drift INT-0017 .     # record the drift hashes
 ```
 
-Every method outside `intentignore` is covered (INT-0017..INT-0100 are the module
-records), so the strict checks pass today. To make them CI failures, set them on the
-"Intent Tests" step of `.github/workflows/ci.yml`:
+Every method outside `intentignore` is covered, `.vue` components included (their
+`<script setup>` blocks; INT-0017..INT-0106 are the module records), and CI runs the
+test strictly ("Intent Tests" in `.github/workflows/ci.yml`):
 
 ```yaml
-      - name: Intent Tests
-        run: node --test .code-factory/intent.test.mjs
         env:
           INTENT_REQUIRE_METHODS: "true"   # every method needs an @intent anchor
           INTENT_STRICT_DRIFT: "true"      # a changed method needs ack-drift after review
           INTENT_STRICT_ORPHANS: "true"    # every record is referenced by code
 ```
 
-With strict drift, any change to an anchored method needs
-`node .code-factory/tool/dist/cli.js ack-drift <ID> .` (after checking the record still holds).
+So a change to an anchored method fails CI until its record is checked and the hash
+recorded again:
+
+```bash
+INTENT_REQUIRE_METHODS=true INTENT_STRICT_DRIFT=true INTENT_STRICT_ORPHANS=true node --test .code-factory/intent.test.mjs
+node .code-factory/tool/dist/cli.js ack-drift INT-0042 .   # after checking the record still holds
+```
+
+A new method needs an anchor: `python3 .code-factory/annotate.py add INT-xxxx FILE`
+(an existing record) or a new record.
 
 `annotate.py add` puts `# @intent:ID <record title>` above each uncovered method of
 the files (above its Python decorators), taking the list from the strict test itself.
@@ -84,7 +90,7 @@ the files (above its Python decorators), taking the list from the strict test it
 ## Tooling (vendored in [tool/](tool/))
 
 The source of Code-Factory's intent tool lives in this repo, copied from
-q4yz/Code-Factory `codeFactory/intent` at commit `495a9f6`. Build it once per checkout
+q4yz/Code-Factory `codeFactory/intent` at commit `71ce865`. Build it once per checkout
 (`dist/` is not committed):
 
 ```bash

@@ -172,6 +172,7 @@ const resolvedTitle = computed(() => {
 
 const floating = useFloatingPanels();
 
+// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
 async function onClick() {
   if (!props.descriptor) return;
   if (isDisabled.value) return;

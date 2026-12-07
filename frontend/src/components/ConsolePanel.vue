@@ -88,15 +88,18 @@ const rowVirtualizer = useVirtualizer(computed(() => ({
 const atBottom = ref(true)
 const BOTTOM_SLACK_PX = 24
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 function onScroll() {
   const el = messageContainer.value
   if (el) atBottom.value = el.scrollHeight - el.scrollTop - el.clientHeight <= BOTTOM_SLACK_PX
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 async function scrollToBottom() {
   await nextTick()
   const length = consoleStore.filteredMessages.length
   if (length > 0) rowVirtualizer.value.scrollToIndex(length - 1, { align: 'end' })
+  // @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
   const settle = () => {
     const el = messageContainer.value
     if (!el) return
@@ -130,6 +133,7 @@ watch(messageContainer, (el, old) => {
   resizeObserver.observe(el)
 })
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 const submitCommand = async () => {
   const cmd = commandInput.value.trim()
   if (!cmd) return
@@ -154,6 +158,7 @@ const submitCommand = async () => {
   showSuggestions.value = false
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 const onInput = () => {
   // Open the menu whenever the user starts typing. The ``computed``
   // ``suggestions`` returns ``[]`` for an empty input, which is
@@ -162,12 +167,14 @@ const onInput = () => {
   suggestionIndex.value = suggestions.value.length > 0 ? 0 : -1
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 const onFocus = () => {
   if (commandInput.value.trim().length > 0) {
     showSuggestions.value = true
   }
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 const onBlur = () => {
   // Defer the close so a click on a suggestion row can still
   // resolve and fire ``selectSuggestion`` before the menu hides.
@@ -180,6 +187,7 @@ interface SuggestionEntry {
   command: string;
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 const selectSuggestion = (entry: SuggestionEntry | null | undefined) => {
   if (!entry) return
   commandInput.value = entry.command
@@ -191,6 +199,7 @@ const selectSuggestion = (entry: SuggestionEntry | null | undefined) => {
   if (inputEl) inputEl.focus()
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 const moveSuggestion = (delta: number) => {
   if (!suggestions.value.length) return
   const next = suggestionIndex.value + delta
@@ -203,6 +212,7 @@ const moveSuggestion = (delta: number) => {
   }
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 const onKeyDown = (event: KeyboardEvent) => {
   // The menu is only useful while it is visible.
   if (!showSuggestions.value || suggestions.value.length === 0) {
@@ -232,6 +242,7 @@ const onKeyDown = (event: KeyboardEvent) => {
   }
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 const historyUp = () => {
   if (commandHistory.value.length === 0) return
   if (historyIndex.value > 0) {
@@ -240,6 +251,7 @@ const historyUp = () => {
   }
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 const historyDown = () => {
   if (commandHistory.value.length === 0) return
   if (historyIndex.value < commandHistory.value.length - 1) {
@@ -259,6 +271,7 @@ const historyDown = () => {
 // a click elsewhere in the document needs a window-level listener
 // to close the menu. The component owns the listener so it is
 // removed in ``onBeforeUnmount`` and never leaks across reloads.
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 const handleDocumentMouseDown = (event: MouseEvent) => {
   if (!inputWrapper.value) return
   if (inputWrapper.value.contains(event.target as Node)) return
@@ -275,6 +288,7 @@ onBeforeUnmount(() => {
 })
 
 // Styling for different message types
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 const getMessageClass = (type: string) => {
   switch(type) {
     case 'error': return 'text-red-400 font-semibold'

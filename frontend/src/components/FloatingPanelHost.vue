@@ -20,6 +20,7 @@ const { windows, close, focus, moveTo, WIDTH } = useFloatingPanels();
 // -- dragging ------------------------------------------------------------- //
 let dragging: { id: string; pointerId: number; dx: number; dy: number } | null = null;
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 function startDrag(win: FloatingPanel, event: PointerEvent) {
   if (event.button !== 0 || (event.target as HTMLElement).closest(NO_DRAG)) return;
   focus(win.id);
@@ -30,6 +31,7 @@ function startDrag(win: FloatingPanel, event: PointerEvent) {
   event.preventDefault();
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 function onMove(event: PointerEvent) {
   if (!dragging || event.pointerId !== dragging.pointerId) return;
   moveTo(dragging.id, event.clientX - dragging.dx, event.clientY - dragging.dy);
@@ -37,6 +39,7 @@ function onMove(event: PointerEvent) {
   scheduleEstopCheck();
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 function stop() {
   dragging = null;
   window.removeEventListener("pointermove", onMove);
@@ -49,6 +52,7 @@ onBeforeUnmount(stop);
 const claims = reactive<Record<string, number>>({});
 const chromes = new Map<string, WindowChrome>();
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 function chromeFor(win: FloatingPanel): WindowChrome {
   let chrome = chromes.get(win.id);
   if (!chrome) {
@@ -71,6 +75,7 @@ function chromeFor(win: FloatingPanel): WindowChrome {
 /** Provides one window's hook to the panel inside it. */
 const ChromeScope = {
   props: { chrome: { type: Object, required: true } },
+  // @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
   setup(props: { chrome: WindowChrome }, { slots }: { slots: { default?: () => unknown } }) {
     provide(WINDOW_CHROME, props.chrome);
     return () => slots.default?.();

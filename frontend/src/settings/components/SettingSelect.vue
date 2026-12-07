@@ -9,6 +9,7 @@ const props = defineProps<{ setting: SelectSetting<V> }>();
 
 // BaseSelect emits ``string | number``; only the setting's own choices
 // can be selected, and ``save`` validates against them anyway.
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 const onUpdate = (value: string | number) => void props.setting.save(value as V);
 </script>
 

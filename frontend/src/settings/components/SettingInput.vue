@@ -32,6 +32,7 @@ const { displayValue, isPending, isSynced, commit } = useBackendSync<T>({
 const draft = ref<string | null>(null);
 const shown = computed(() => draft.value ?? (displayValue.value === null ? "" : String(displayValue.value)));
 
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 function onChange(event: Event) {
   const raw = (event.target as HTMLInputElement).value;
   draft.value = null;

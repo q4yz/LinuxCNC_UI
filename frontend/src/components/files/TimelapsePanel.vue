@@ -27,6 +27,7 @@ const canDelete = computed(() => auth.can('files.write'))
 
 let poll: ReturnType<typeof setInterval> | null = null
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function load(): Promise<void> {
   try {
     const listing = await timelapseFacade.list()
@@ -42,6 +43,7 @@ async function load(): Promise<void> {
   }
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function toggle(): Promise<void> {
   saving.value = true
   const want = !enabled.value
@@ -63,10 +65,12 @@ const MODE_LABEL: Record<string, string> = {
   interval: 'a frame every 30 s',
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function modeLabel(mode: string | undefined): string {
   return MODE_LABEL[mode ?? 'layer'] ?? mode ?? ''
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function save(item: Timelapse): Promise<void> {
   try {
     await timelapseFacade.save(item.id)
@@ -76,6 +80,7 @@ async function save(item: Timelapse): Promise<void> {
   }
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function remove(item: Timelapse): Promise<void> {
   const ok = await useConfirm({
     title: 'Delete timelapse',
@@ -101,12 +106,14 @@ const playing = ref(false)
 const fps = ref(15)
 let timer: ReturnType<typeof setInterval> | null = null
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function stopPlayback(): void {
   playing.value = false
   if (timer) clearInterval(timer)
   timer = null
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function play(): void {
   const item = open.value
   if (!item || item.frames < 2) return
@@ -121,12 +128,14 @@ function play(): void {
 
 watch(fps, () => { if (playing.value) { stopPlayback(); play() } })
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function show(item: Timelapse): void {
   open.value = item
   frame.value = item.frames
   stopPlayback()
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function close(): void {
   stopPlayback()
   open.value = null
@@ -143,10 +152,12 @@ watch(frame, (n) => {
 
 // -- formatting ------------------------------------------------------------ //
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function when(t: number): string {
   return new Date(t * 1000).toLocaleString()
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function duration(item: Timelapse): string {
   if (!item.ended_at) return 'recording…'
   const s = Math.max(0, Math.round(item.ended_at - item.started_at))

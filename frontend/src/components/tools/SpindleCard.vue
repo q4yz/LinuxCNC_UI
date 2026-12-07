@@ -150,6 +150,7 @@ const isMasterCheckboxDisabled = computed(() => isDisabled.value || masterOverri
 
 // --- Actions ---
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function handleSpindle(action: SpindleRunningState) {
   if (isDisabled.value) return;
 

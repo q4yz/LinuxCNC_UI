@@ -22,14 +22,17 @@ const dragging = ref<Record<string, number>>({});
 const hasIo = computed(() => Boolean(io.value.fans?.length || io.value.outputs?.length || io.value.inputs?.length));
 const isEmpty = computed(() => !hasIo.value && !leds.value.length);
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function shown(id: string, value: number | null | undefined): number {
   return dragging.value[id] ?? value ?? 0;
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function onDrag(id: string, event: Event) {
   dragging.value = { ...dragging.value, [id]: Number((event.target as HTMLInputElement).value) };
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 async function send(id: string, value: number) {
   try {
     baseThread.applyIo(await ioFacade.set(id, value));
@@ -41,6 +44,7 @@ async function send(id: string, value: number) {
   }
 }
 
+// @intent:INT-0106 Machine cards show store state and send commands through facades
 function label(id: string): string {
   return id.replace(/_/g, " ");
 }

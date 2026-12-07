@@ -56,6 +56,7 @@ onBeforeUnmount(() => {
   if (busyTimer) clearTimeout(busyTimer)
 })
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 async function pressEStop() {
   // Critical path: always engage. No state check, no toggle — the
   // header button is the safety-critical control surface and must

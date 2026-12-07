@@ -30,11 +30,13 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 const anyRunning = computed(() => items.value.some((i) => i.running || (i.kind === "probe_z_offset" && i.values?.session)));
 const due = computed(() => items.value.filter((i) => i.due && i.available).length);
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 function apply(list: { items: CalibrationItem[]; due?: number }) {
   items.value = list.items;
   setDue(list.due ?? 0);
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function refresh() {
   try {
     apply(await calibrationFacade.list());
@@ -49,6 +51,7 @@ async function refresh() {
   timer = setTimeout(refresh, anyRunning.value ? 2000 : 10000);
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function act<T>(what: string, call: () => Promise<T>): Promise<T | undefined> {
   busy.value = true;
   try {
@@ -61,6 +64,7 @@ async function act<T>(what: string, call: () => Promise<T>): Promise<T | undefin
   }
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function start(item: CalibrationItem, params: Record<string, number>) {
   if (item.guided) {
     const ok = await useConfirm({
@@ -77,11 +81,13 @@ async function start(item: CalibrationItem, params: Record<string, number>) {
   await refresh();
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function reminder(item: CalibrationItem, date: string | null) {
   const list = await act("saving the reminder", () => calibrationFacade.setReminder(item.id, date));
   if (list) apply(list);
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function clear(item: CalibrationItem) {
   const list = await act("clearing", () => calibrationFacade.clear(item.id));
   if (list) {
@@ -90,6 +96,7 @@ async function clear(item: CalibrationItem) {
   }
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function submit(item: CalibrationItem, values: Record<string, number>) {
   const response = await act("saving the result", () => calibrationFacade.submit(item.id, values));
   if (!response) return;
@@ -98,6 +105,7 @@ async function submit(item: CalibrationItem, values: Record<string, number>) {
 }
 
 // first layer: the live Z offset (print tuning), + = nozzle up; null = back to 0
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function liveZ(delta: number | null) {
   await act("changing the live Z offset", () =>
     delta === null ? printTuningFacade.setZ(0) : printTuningFacade.adjustZ(delta),
@@ -107,6 +115,7 @@ async function liveZ(delta: number | null) {
 
 // sensorless homing: save the threshold, then restart LinuxCNC so the
 // board config (synced at the start) carries it to the driver
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function threshold(item: CalibrationItem, value: number) {
   const ok = await useConfirm({
     title: `Sensorless homing ${item.label}`,
@@ -127,11 +136,13 @@ async function threshold(item: CalibrationItem, value: number) {
   await refresh();
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 async function command(line: string) {
   await act(line, () => calibrationFacade.command(line));
   await refresh();
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 function scrollBy(direction: number) {
   const el = scroller.value;
   const card = el?.firstElementChild as HTMLElement | null | undefined;
@@ -139,6 +150,7 @@ function scrollBy(direction: number) {
   if (el) el.scrollBy({ left: direction * ((card?.offsetWidth ?? 320) + 16), behavior: "smooth" });
 }
 
+// @intent:INT-0102 Views compose panels for one page and keep page-level state only
 function onKey(event: KeyboardEvent) {
   if (event.key === "Escape") meshOpen.value = false;
 }
