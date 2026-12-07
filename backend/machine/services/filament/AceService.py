@@ -12,6 +12,9 @@ change hand-over, manual moves, the dryer.
   :class:`services.io.IoService` (``webgui.<name>``).
 * **Without hardware** (no HAL, or ``LINUXCNC_UI_ACE_SIM=1``): a simulated
   ACE, whose filament path also drives the sensors.
+* **AMS** (``[ams]`` in place of ``[ace]``, ``config.ams``): a Remora AMS
+  node (:mod:`.ams`) drives the slots; the hand-over, the sensors, the
+  commands and the UI are the same, there is no dryer. Simulated as above.
 * **Commands**: a tool change is ``M640 P<slot>`` (from the UI it goes
   through MDI, so the motion half runs too); console: ``T<n>`` /
   ``ACE_CHANGE_TOOL TOOL=<n>`` (-> ``M640``), ``ACE_FEED`` / ``ACE_RETRACT
@@ -41,6 +44,7 @@ from services.HalPinService import HalPinService
 
 from .ace import AceClient, AceError, AceTimeout, AceUnavailable
 from .ace.transport import AceTransport
+from .ams import AmsClient
 from .AceChanger import AceChangeError, AceChanger
 
 logger = logging.getLogger("backend.filament.ace_service")
@@ -79,7 +83,7 @@ class AceService(HalPinService):
         self._sensor = sensor
         self._state_file = Path(state_file or os.environ.get(STATE_ENV) or DEFAULT_STATE_FILE)
         self._poll_s = poll_s
-        self.client: AceClient | None = None
+        self.client: AceClient | AmsClient | None = None
         self.changer: AceChanger | None = None
         self._sim: Any = None
         self._loop: asyncio.AbstractEventLoop | None = None
@@ -135,6 +139,21 @@ class AceService(HalPinService):
     # -- lifecycle ------------------------------------------------------- #
 
     @property
+    def is_ams(self) -> bool:
+        """``[ams]`` (a Remora AMS node) rather than ``[ace]``."""
+        return getattr(self.config, "ams", None) is not None
+
+    @property
+    def label(self) -> str:
+        """``ACE`` or ``AMS``, for messages."""
+        return "AMS" if self.is_ams else "ACE"
+
+    @property
+    def slot_count(self) -> int:
+        ams = getattr(self.config, "ams", None)
+        return len(ams.slots) if ams is not None else 4
+
+    @property
     def configured(self) -> bool:
         return self.config is not None
 
@@ -143,13 +162,16 @@ class AceService(HalPinService):
             return
         self._loop = asyncio.get_running_loop()
         transport = self._make_transport(self.config)
-        self.client = AceClient(transport, on_connection=self._on_connection)
+        if self.is_ams:
+            self.client = AmsClient(transport, self.config, on_connection=self._on_connection)
+        else:
+            self.client = AceClient(transport, on_connection=self._on_connection)
         self.changer = AceChanger(self.client, self.config, self._sensor or self._default_sensor,
                                   on_slot=self._on_slot)
         self.changer.set_current(self._stored_slot())
         self.client.start()
         self._watch = self._loop.create_task(self._watch_loop(), name="ace-handshake")
-        logger.info("ACE: started (%s)", "simulated" if self._sim is not None else self.config.serial)
+        logger.info("%s: started (%s)", self.label, "simulated" if self._sim is not None else self.config.serial)
 
     async def stop(self) -> None:
         for task in (self._watch, self._job):
@@ -168,12 +190,19 @@ class AceService(HalPinService):
         from hardware import HAS_HAL
 
         if os.environ.get(SIM_ENV, "").lower() in ("1", "true", "yes") or not HAS_HAL:
-            from .ace.sim import SimulatedAce
+            if config.ams is not None:
+                from .ams.sim import SimulatedAmsNode
 
-            self._sim = SimulatedAce()
+                self._sim = SimulatedAmsNode(config)
+            else:
+                from .ace.sim import SimulatedAce
+
+                self._sim = SimulatedAce()
             return self._sim
         from .ace.transport import SerialTransport
 
+        if config.ams is not None:
+            return SerialTransport(config.serial, config.ams.baud)
         return SerialTransport(config.serial)
 
     def _default_sensor(self, name: str) -> bool | None:
@@ -193,7 +222,7 @@ class AceService(HalPinService):
             if self.changer is not None:
                 self.changer.reconcile()
         elif self.client is not None:
-            self.last_error = f"ACE not connected: {self.client.last_error or 'no link'}"
+            self.last_error = f"{self.label} not connected: {self.client.last_error or 'no link'}"
 
     # -- the loaded slot --------------------------------------------------- #
 
@@ -202,7 +231,8 @@ class AceService(HalPinService):
             value = int(json.loads(self._state_file.read_text(encoding="utf-8")).get("current_slot", contract.NO_SLOT))
         except (OSError, ValueError, AttributeError):
             return contract.NO_SLOT
-        return value if value in (contract.NO_SLOT, contract.UNKNOWN_SLOT, 0, 1, 2, 3) else contract.NO_SLOT
+        valid = (contract.NO_SLOT, contract.UNKNOWN_SLOT, *range(self.slot_count))
+        return value if value in valid else contract.NO_SLOT
 
     def _on_slot(self, slot: int) -> None:
         if self._pins is not None:
@@ -235,17 +265,17 @@ class AceService(HalPinService):
         assert self.changer is not None and self._pins is not None
         failed = False
         try:
-            if not 0 <= slot <= 3 and slot != contract.NO_SLOT:
-                raise AceChangeError(f"M640 P{slot}: the slot is 0-3 (or -1 to unload)")
+            if not 0 <= slot < self.slot_count and slot != contract.NO_SLOT:
+                raise AceChangeError(f"M640 P{slot}: the slot is 0-{self.slot_count - 1} (or -1 to unload)")
             await self.changer.change(slot)
             self.last_error = ""
         except AceChangeError as exc:
             failed = True
             self.last_error = str(exc)
-            self._console(f"ACE: {exc}", error=True)
+            self._console(f"{self.label}: {exc}", error=True)
         except Exception as exc:
             failed = True
-            self.last_error = f"ACE: unexpected error: {exc}"
+            self.last_error = f"{self.label}: unexpected error: {exc}"
             logger.exception("ACE change failed")
             self._console(self.last_error, error=True)
         self._write(self._pins.error, failed)
@@ -284,6 +314,9 @@ class AceService(HalPinService):
 
         return AceStateResponse(
             configured=True,
+            kind="ams" if self.is_ams else "ace",
+            slot_count=self.slot_count,
+            has_dryer=not self.is_ams,
             connected=bool(client is not None and client.connected),
             model=info.model if info else "",
             firmware=info.firmware if info else "",
@@ -308,9 +341,9 @@ class AceService(HalPinService):
 
     def _ready_client(self) -> AceClient:
         if self.config is None:
-            raise ConflictError("This machine has no [ace] in its profile.")
+            raise ConflictError("This machine has no [ace] or [ams] in its profile.")
         if self.client is None or not self.client.connected:
-            raise ServiceUnavailableError(f"The ACE is not connected ({self.last_error or 'no link'}).")
+            raise ServiceUnavailableError(f"The {self.label} is not connected ({self.last_error or 'no link'}).")
         if self.changing:
             raise ConflictError("A tool change is running.")
         return self.client
@@ -323,7 +356,7 @@ class AceService(HalPinService):
         except ValueError as exc:
             raise BadRequestError(str(exc)) from None
         except (AceError, AceTimeout, AceUnavailable) as exc:
-            raise ServiceUnavailableError(f"ACE: {exc}") from None
+            raise ServiceUnavailableError(f"{self.label}: {exc}") from None
 
     async def feed(self, index: int, length: float, speed: float) -> None:
         await self._call(self._ready_client().feed(index, length, speed))
@@ -340,7 +373,7 @@ class AceService(HalPinService):
     def set_current(self, slot: int) -> None:
         """The operator says which slot is really loaded (after handling it by hand)."""
         if self.config is None or self.changer is None:
-            raise ConflictError("This machine has no [ace] in its profile.")
+            raise ConflictError("This machine has no [ace] or [ams] in its profile.")
         if self.changing:
             raise ConflictError("A tool change is running.")
         self.changer.set_current(slot)
@@ -386,7 +419,7 @@ class AceService(HalPinService):
     def _run_from_thread(self, coro: Any) -> None:
         if self._loop is None:
             coro.close()
-            raise ConflictError("This machine has no [ace] in its profile.")
+            raise ConflictError("This machine has no [ace] or [ams] in its profile.")
         try:
             running = asyncio.get_running_loop()
         except RuntimeError:

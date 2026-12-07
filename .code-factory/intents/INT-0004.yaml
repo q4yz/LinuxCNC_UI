@@ -1,28 +1,28 @@
 schemaVersion: 1
 id: INT-0004
-title: A continuous jog stops when its keep-alive is 500 ms late
+title: "An AMS (Remora AMS node) runs behind the ACE's client interface"
 status: ACTIVE
 language: python
 framework: fastapi
 layer: service
-symbolName: _loop
-symbolKind: function
-reason: A continuous jog only ends on an explicit stop; a lost WebSocket, a closed tab or a frozen browser would otherwise leave an axis moving.
-whyThisWorkedBest: "The frontend pings every 250 ms and the watchdog checks every 100 ms, so one missed ping is tolerated and a dead client stops the axis within about 0.6 s. It has no hardware imports: it reads the active-jog map and calls JogService.stop_axis, so it is tested without LinuxCNC."
+symbolName: AmsClient
+symbolKind: class
+reason: The operator wanted a self-built filament changer on a spare Remora board (Creality V4.3.1), configured from printer.cfg, with the same tool change as the ACE Pro (M640 / T<n>, the HAL hand-over, the filament card).
+whyThisWorkedBest: AmsClient has AceClient's surface (feed / unwind / stop / wait_ready / status with slots), so AceChanger, AceService, the HAL hand-over, ace_change.ngc, the G-code conversion and the UI card run an AMS unchanged; [ams] parses into the same Ace record with an ams part. The node gets its whole configuration from the host on every connect and makes the steps itself, so the host stays out of the realtime loop.
 alternativesRejected:
-  - "A lifetime cap on the watchdog task (once 10 minutes, to bound tests): it silently turned jog protection off on a real machine."
-  - "Making the timeout an operator setting: it is a fixed safety constant."
-lessonsLearned:
-  - "A safety loop must never end on an error: every iteration is guarded, and only cancellation at shutdown stops it."
+  - "A HAL realtime component stepping the AMS motors over the Remora SPI link: the changer is not motion and would tie the slots to the printer's board and its config.txt."
+  - "A configuration stored on the AMS board (its own config.txt): two places to keep in step; the host sending it makes printer.cfg the only source."
+  - "A separate AmsService / AmsChanger / AMS card: a second copy of the hand-over, the sensors and the NGC contract for the same tool change."
+lessonsLearned: []
 invariants:
-  - WATCHDOG_TIMEOUT_MS stays 500 and the frontend keep-alive (250 ms) stays well below it.
-  - Only continuous jogs (distance 0) are registered; step jogs are one-shot.
-  - start_watchdog and stop_watchdog are idempotent; stop_watchdog clears the active jogs so a reload never resumes a stale jog.
+  - A machine has [ace] or [ams], never both; the hand-over contract (webgui.ace-*, M640) is the same for both.
+  - The node has no configuration of its own; the host sends every motor and sensor after each connect and after "! boot".
+  - The node stops and disables its motors after 1 s without a command; the client polls STATUS every 0.25 s while idle.
 tags:
-  - safety
-  - jog
+  - filament
+  - ams
+  - remora
 linkedIssueId: null
-createdAt: 2026-12-06T23:09:57.026Z
-updatedAt: 2026-12-06T23:10:04.297Z
-anchorHashes:
-  backend/machine/services/motion/jog_watchdog.py#file:INT-0004: sha256:a5fe941bb306fb6d
+createdAt: 2026-12-07T13:20:00.000Z
+updatedAt: 2026-12-07T13:20:00.000Z
+anchorHashes: {}

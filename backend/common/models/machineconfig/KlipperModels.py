@@ -553,6 +553,43 @@ class FilamentChange:
 ACE_DEFAULT_SERIAL = "/dev/serial/by-id/usb-ANYCUBIC_ACE_1-if00"
 
 
+#: Where an AMS node (a Remora board over a USB-serial chip) usually appears.
+AMS_DEFAULT_SERIAL = "/dev/ttyUSB0"
+#: Slots of an AMS: as many as the tool change hand-over has (T0 ... T3).
+AMS_MAX_SLOTS = 4
+
+
+@dataclass(slots=True)
+class AmsSlot:
+    """``[ams_slot <n>]`` — one slot of an AMS: its feed motor and its
+    filament sensor, pins of the AMS node (``PB_4``, ``!`` inverts, ``^``
+    pull-up, ``~`` pull-down). ``enable_pin`` defaults to ``[ams]``'s."""
+
+    index: int
+    step_pin: str = ""
+    dir_pin: str = ""
+    enable_pin: str | None = None
+    sensor_pin: str | None = None
+    rotation_distance: float = 22.0
+    microsteps: int = 16
+    full_steps_per_rotation: int = 200
+
+    @property
+    def steps_per_mm(self) -> float:
+        return self.full_steps_per_rotation * self.microsteps / self.rotation_distance
+
+
+@dataclass(slots=True)
+class AmsUnit:
+    """What ``[ams]`` has beyond ``[ace]``: the node's link and its motors
+    (Remora AMS node firmware, ``ams/AMS_PROTOCOL.md`` in Remora-m8p)."""
+
+    baud: int = 115200
+    #: mm/s² for every feed move
+    accel: float = 500.0
+    slots: list[AmsSlot] = field(default_factory=list)
+
+
 @dataclass(slots=True)
 class Ace:
     """``[ace]`` — an Anycubic ACE Pro filament unit (mm, mm/s, s; positions
@@ -591,6 +628,9 @@ class Ace:
     load_speed: float = 5.0
     purge_length: float = 40.0
     purge_speed: float = 3.0
+    #: ``[ams]`` in place of ``[ace]``: a Remora AMS node drives the slots, the
+    #: rest (sensors, lengths, park, cut, purge) is the same
+    ams: AmsUnit | None = None
 
 
 @dataclass(slots=True)

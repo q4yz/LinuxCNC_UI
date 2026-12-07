@@ -114,7 +114,8 @@ class AceChanger:
             if slot >= 0:
                 await self.load(slot)
         except (AceError, AceTimeout, AceUnavailable) as exc:
-            raise AceChangeError(f"ACE: {exc}") from exc
+            text = str(exc)
+            raise AceChangeError(text if text.startswith("AMS") else f"ACE: {text}") from exc
         finally:
             self.step = ""
 

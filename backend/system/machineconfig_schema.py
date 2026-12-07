@@ -72,6 +72,8 @@ class SectionKind(str, Enum):
     FILAMENT_CHANGE = "filament_change"
     ADAPTIVE_PURGE = "adaptive_purge"
     ACE = "ace"
+    AMS = "ams"
+    AMS_SLOT = "ams_slot"
     HOMING_OVERRIDE = "homing_override"
     SAFE_Z_HOME = "safe_z_home"
     Z_TILT = "z_tilt"
@@ -283,6 +285,15 @@ ACE_KEYS = frozenset({
     "cutter_start_x", "cutter_start_y", "cutter_end_x", "cutter_end_y", "cutter_speed", "cut_retract",
     "sensor_to_nozzle", "load_speed", "purge_length", "purge_speed",
 })
+# Not Klipper: an AMS, a filament changer on a Remora AMS node over a serial
+# line (services/filament/ams). The same tool change as [ace] (the same keys),
+# plus the link and the motion; each slot's motor and sensor is an
+# [ams_slot <n>] section (n = 0 ... 3, the slicer's T<n>).
+AMS_KEYS = ACE_KEYS | frozenset({"baud", "accel", "enable_pin"})
+AMS_SLOT_KEYS = frozenset({
+    "step_pin", "dir_pin", "enable_pin", "sensor_pin",
+    "rotation_distance", "microsteps", "full_steps_per_rotation",
+})
 BED_MESH_KEYS = frozenset({
     "probe_count", "mesh_min", "mesh_max", "speed", "horizontal_move_z",
     "probe_speed", "zero_reference_position",
@@ -488,6 +499,8 @@ SECTION_SCHEMAS: dict[SectionKind, frozenset[str]] = {
     SectionKind.FILAMENT_CHANGE: FILAMENT_CHANGE_KEYS,
     SectionKind.ADAPTIVE_PURGE: ADAPTIVE_PURGE_KEYS,
     SectionKind.ACE: ACE_KEYS,
+    SectionKind.AMS: AMS_KEYS,
+    SectionKind.AMS_SLOT: AMS_SLOT_KEYS,
     SectionKind.HOMING_OVERRIDE: HOMING_OVERRIDE_KEYS,
     SectionKind.Z_TILT: Z_TILT_KEYS,
     SectionKind.NEOPIXEL: NEOPIXEL_KEYS,
@@ -550,6 +563,8 @@ _TEMPERATURE_FAN_SECTION = re.compile(r"^temperature_fan\s+(?P<name>[A-Za-z0-9_.
 # name is the component id (webgui.<name>).
 _OUTPUT_PIN_SECTION = re.compile(r"^output_pin\s+(?P<name>[A-Za-z0-9_]+)$")
 _INPUT_PIN_SECTION = re.compile(r"^input_pin\s+(?P<name>[A-Za-z0-9_]+)$")
+# [ams_slot 0] ... [ams_slot 3]
+_AMS_SLOT_SECTION = re.compile(r"^ams_slot\s+(?P<name>\d+)$")
 # [temperature_sensor chamber] — always named; the name is the sensor id
 # (webgui.<name>), so it takes the hardware.json id pattern directly.
 # [neopixel sb_leds] — always named; the name is the LED id.
@@ -623,6 +638,13 @@ def schema_for_section(section: str) -> SectionSchema | None:
 
     if section == "ace":
         return SectionSchema(SectionKind.ACE, ACE_KEYS, "ace")
+
+    if section == "ams":
+        return SectionSchema(SectionKind.AMS, AMS_KEYS, "ams")
+
+    ams_slot_match = _AMS_SLOT_SECTION.fullmatch(section)
+    if ams_slot_match:
+        return SectionSchema(SectionKind.AMS_SLOT, AMS_SLOT_KEYS, ams_slot_match.group("name"))
 
     if section == "homing_override":
         return SectionSchema(SectionKind.HOMING_OVERRIDE, HOMING_OVERRIDE_KEYS, "homing_override")

@@ -111,7 +111,8 @@ class ProgramFileService(FileService):
         payload = self._machine_payload()
         retraction = HardwareRecords.firmware_retraction(payload) if payload else None
         # an ACE Pro (4 slots): the slicer's T<n> become M640 P<n> tool changes
-        tool_slots = 4 if payload and HardwareRecords.ace(payload) is not None else None
+        ace = HardwareRecords.ace(payload) if payload else None
+        tool_slots = ace.slot_count if ace is not None else None
         result = convert(data.decode("utf-8", errors="replace"), names, self._led_names(payload),
                          self._part_fans(payload), retraction, tool_slots,
                          velocity_extrusion=self._velocity_extrusion(payload),

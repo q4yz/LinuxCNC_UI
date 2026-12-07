@@ -19,8 +19,8 @@ test("the ACE card is a page panel, on the Running page by default", async () =>
   assert.match(read("layout/panelComponents.ts"), /ace: AcePanel/);
 });
 
-test("hidden without an [ace]; a BaseCard; talks to the backend only through the facade", () => {
-  assert.match(panel, /<BaseCard v-if="configured" title="ACE Pro"/);
+test("hidden without an [ace] / [ams]; a BaseCard; talks to the backend only through the facade", () => {
+  assert.match(panel, /<BaseCard v-if="configured" :title="unitName"/);
   assert.doesNotMatch(panel, /generated\/api|fetch\(/);
   assert.match(read("composables/useAce.ts"), /aceFacade\.change\(slot\)/);
   assert.match(read("facades/aceFacade.ts"), /AceService\.aceChangeTool\(\{ slot \}\)/);
@@ -42,4 +42,11 @@ test("slots are named like the slicer's tools (T0-T3) everywhere", () => {
 test("a failed change shows the reason and lets the operator say what is loaded", () => {
   assert.match(panel, /v-else-if="state\?\.last_error"/);
   assert.match(panel, /ace\.setCurrent\(correction\.value\)/);
+});
+
+test("an AMS ([ams]): its name, only its slots, no dryer", () => {
+  assert.match(panel, /isAms\.value \? "AMS" : "ACE Pro"/);
+  assert.match(panel, /state\.value\?\.slot_count \?\? 4/);
+  assert.match(panel, /Array\.from\(\{ length: SLOT_COUNT\.value \}/);
+  assert.match(panel, /<div v-if="hasDryer"[^>]*data-testid="ace-dryer"/);
 });

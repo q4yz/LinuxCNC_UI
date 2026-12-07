@@ -8,6 +8,7 @@ from pathlib import Path
 
 from machineconfig_schema import SectionKind, schema_for_section
 from models.machineconfig import (
+    AmsSlot,
     AdaptivePurge,
     FilamentChange,
     FirmwareRetraction,
@@ -113,6 +114,9 @@ class MachineConfigParser(
         # file. Same rationale as ``heater_section_order`` — used for
         # duplicate-id detection in ``_validate_spindle_uniqueness``.
         spindle_section_order: list[str] = []
+        # [ams_slot <n>]: attached to [ams] once every section is read
+        ams_slots: list[tuple[str, AmsSlot]] = []
+        self._ams_enable = None
 
         for section_name in parser.sections():
             section_schema = schema_for_section(section_name)
@@ -233,6 +237,10 @@ class MachineConfigParser(
                 graph.adaptive_purge = purge
             elif section_schema.kind is SectionKind.ACE:
                 graph.ace = self._parse_ace(section_name, section)
+            elif section_schema.kind is SectionKind.AMS:
+                graph.ace = self._parse_ams(section_name, section)
+            elif section_schema.kind is SectionKind.AMS_SLOT:
+                ams_slots.append((section_name, self._parse_ams_slot(section_name, section_schema.object_name, section)))
             elif section_schema.kind is SectionKind.OUTPUT_PIN:
                 output_pin = self._parse_output_pin(section_name, section_schema.object_name, section)
                 graph.output_pins[output_pin.name] = output_pin
@@ -272,6 +280,7 @@ class MachineConfigParser(
         self._validate_temperature_sensor_uniqueness(graph)
         self._validate_stepper_pins(graph)
         self._validate_all_pin_mcu_references(graph)
+        self._finish_ams(graph, ams_slots, parser.sections())
         self._validate_ace(graph)
 
         return graph

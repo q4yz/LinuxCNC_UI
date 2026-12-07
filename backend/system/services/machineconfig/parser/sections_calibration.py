@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import configparser
 import dataclasses
+import re
 from typing import Any
 
 from core.homing_routine import AXIS_LETTERS, HomingRoutineError, parse_homing_routine
 from models.machineconfig import (
     Ace,
     Adxl345,
+    AmsSlot,
+    AmsUnit,
     BedMesh,
     HomingOverride,
     InputShaper,
@@ -19,6 +22,11 @@ from models.machineconfig import (
 )
 
 from .errors import InvalidValueError, MissingRequiredKeywordError
+
+#: An AMS node pin: ``PB_4`` / ``PB4``, before it ``!`` (invert), ``^`` (pull-up), ``~`` (pull-down).
+_AMS_PIN = re.compile(r"^(?P<mods>[!^~]*)\s*P(?P<port>[A-K])_?(?P<num>\d{1,2})$")
+#: The AMS node's step rate limit (half its 40 kHz tick).
+AMS_MAX_STEP_RATE = 20000.0
 
 #: ADXL345 output data rates: the node firmware's, the host driver's.
 NODE_ADXL_RATES = (100, 200, 400, 800, 1600, 3200)
@@ -194,6 +202,116 @@ class CalibrationSectionsMixin:
             raise InvalidValueError(section_name, "approach_length", str(ace.approach_length),
                                     "shorter than bowden_length")
         return ace
+
+    def _parse_ams(self, section_name: str, section: configparser.SectionProxy) -> Ace:
+        """``[ams]``: every ``[ace]`` key (the same tool change), the link
+        and the motion; the slots come from ``[ams_slot <n>]`` (:meth:`_finish_ams`)."""
+        from models.machineconfig.KlipperModels import AMS_DEFAULT_SERIAL
+
+        ace = self._parse_ace(section_name, section)
+        if self._optional_string(section, "serial") is None:
+            ace.serial = AMS_DEFAULT_SERIAL
+        unit = AmsUnit()
+        baud = self._optional_int(section_name, section, "baud")
+        if baud is not None:
+            if baud <= 0:
+                raise InvalidValueError(section_name, "baud", str(baud), "a baud rate above 0")
+            unit.baud = baud
+        accel = self._optional_float(section_name, section, "accel")
+        if accel is not None:
+            if accel < 0:
+                raise InvalidValueError(section_name, "accel", str(accel), "a number not below 0 (0: no ramp)")
+            unit.accel = accel
+        ace.ams = unit
+        # the shared enable pin, kept for the slots that name none
+        self._ams_enable = self._ams_pin(section_name, "enable_pin", self._optional_string(section, "enable_pin"))
+        return ace
+
+    @staticmethod
+    def _ams_pin(section_name: str, key: str, value: str | None) -> str | None:
+        """An AMS node pin, normalised (``!^PA5`` -> ``!^PA_5``)."""
+        if value is None:
+            return None
+        match = _AMS_PIN.fullmatch(value.strip())
+        if match is None or int(match.group("num")) > 15:
+            raise InvalidValueError(section_name, key, value,
+                                    "a pin of the AMS node like PB_4 (! inverts, ^ pull-up, ~ pull-down)")
+        mods = match.group("mods")
+        if "^" in mods and "~" in mods:
+            raise InvalidValueError(section_name, key, value, "pull-up (^) or pull-down (~), not both")
+        return f"{mods}P{match.group('port')}_{int(match.group('num'))}"
+
+    def _parse_ams_slot(self, section_name: str, index: str, section: configparser.SectionProxy) -> AmsSlot:
+        slot = AmsSlot(index=int(index))
+        for key in ("step_pin", "dir_pin"):
+            pin = self._ams_pin(section_name, key, self._required_string(section_name, section, key))
+            if key == "step_pin" and pin and pin[0] in "!^~":
+                raise InvalidValueError(section_name, key, pin, "a plain pin (a step pin is not inverted or pulled)")
+            setattr(slot, key, pin)
+        slot.enable_pin = self._ams_pin(section_name, "enable_pin", self._optional_string(section, "enable_pin"))
+        slot.sensor_pin = self._ams_pin(section_name, "sensor_pin", self._optional_string(section, "sensor_pin"))
+        distance = self._optional_float(section_name, section, "rotation_distance")
+        if distance is not None:
+            if distance <= 0:
+                raise InvalidValueError(section_name, "rotation_distance", str(distance), "mm per motor turn, above 0")
+            slot.rotation_distance = distance
+        for key in ("microsteps", "full_steps_per_rotation"):
+            value = self._optional_int(section_name, section, key)
+            if value is not None:
+                if value <= 0:
+                    raise InvalidValueError(section_name, key, str(value), "a whole number above 0")
+                setattr(slot, key, value)
+        return slot
+
+    def _finish_ams(self, graph: Any, slots: list[tuple[str, AmsSlot]], sections: list[str]) -> None:
+        """After every section: ``[ace]`` or ``[ams]`` (not both), the
+        ``[ams_slot <n>]`` numbered 0 ... n-1, the pins used once (motors may
+        share an enable pin), every speed within the node's step rate."""
+        from models.machineconfig.KlipperModels import AMS_MAX_SLOTS
+
+        if "ace" in sections and "ams" in sections:
+            raise InvalidValueError("ams", "section", "[ace] and [ams]",
+                                    "one filament unit per machine: [ace] or [ams]")
+        ace = graph.ace
+        unit = ace.ams if ace is not None else None
+        if unit is None:
+            if slots:
+                raise InvalidValueError(slots[0][0], "section", slots[0][0], "an [ams] section with it")
+            return
+        if not slots:
+            raise InvalidValueError("ams", "section", "no slot", "at least one [ams_slot 0] section")
+        ordered = sorted(slots, key=lambda item: item[1].index)
+        indexes = [s.index for _, s in ordered]
+        if indexes != list(range(len(indexes))) or len(indexes) > AMS_MAX_SLOTS:
+            raise InvalidValueError(ordered[-1][0], "section", ", ".join(map(str, indexes)),
+                                    f"slots numbered 0 ... {AMS_MAX_SLOTS - 1} without a gap")
+        enable = getattr(self, "_ams_enable", None)
+        used: dict[str, str] = {}
+        enables: dict[str, str] = {}
+        fastest = max(ace.feed_speed, ace.retract_speed, ace.approach_speed)
+        for section_name, slot in ordered:
+            if slot.enable_pin is None:
+                slot.enable_pin = enable
+            for key in ("step_pin", "dir_pin", "sensor_pin"):
+                pin = getattr(slot, key)
+                if pin is None:
+                    continue
+                bare = pin.lstrip("!^~")
+                if bare in used or bare in enables:
+                    raise InvalidValueError(section_name, key, pin, f"a pin not used already ({used.get(bare) or enables[bare]})")
+                used[bare] = f"{section_name} {key}"
+            if slot.enable_pin is not None:
+                bare = slot.enable_pin.lstrip("!^~")
+                if bare in used:
+                    raise InvalidValueError(section_name, "enable_pin", slot.enable_pin,
+                                            f"a pin not used already ({used[bare]})")
+                enables[bare] = f"{section_name} enable_pin"
+            rate = fastest * slot.steps_per_mm
+            if rate > AMS_MAX_STEP_RATE:
+                raise InvalidValueError(section_name, "microsteps", str(slot.microsteps),
+                                        f"fewer steps: {fastest:g} mm/s is {rate:.0f} steps/s, the node makes "
+                                        f"{AMS_MAX_STEP_RATE:.0f} at most")
+        unit.slots = [slot for _, slot in ordered]
 
     def _parse_safe_z_home(self, section_name: str, section: configparser.SectionProxy) -> SafeZHome:
         """``home_xy_position: X, Y`` (required, the nozzle), ``speed`` /

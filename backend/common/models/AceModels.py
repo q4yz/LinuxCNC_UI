@@ -22,7 +22,10 @@ class AceDryerResponse(BaseModel):
 
 
 class AceStateResponse(BaseModel):
-    configured: bool = Field(..., description="The machine's profile has an [ace].")
+    configured: bool = Field(..., description="The machine's profile has an [ace] or an [ams].")
+    kind: str = Field("ace", description="'ace' (ACE Pro) or 'ams' (a Remora AMS node).")
+    slot_count: int = Field(4, description="Slots T0 ... T<slot_count - 1>.")
+    has_dryer: bool = Field(True, description="The unit has a dryer (the ACE Pro).")
     connected: bool = False
     model: str = ""
     firmware: str = ""
