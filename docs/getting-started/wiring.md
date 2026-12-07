@@ -33,6 +33,8 @@ The CB1 has SPI1 on the same header pins as a Pi, but **header pins 24 (CE0) and
 are not connected** on the CB1: chip select and reset go to free GPIOs, which `remora-spi` is
 told about.
 
+![M8P V1.1: CB1 40-pin header wired to EXP2](../../images/M8P_V1.1_wired.png)
+
 | Signal | CB1 40-pin header | M8P EXP2 |
 |---|---|---|
 | MOSI | 19 (PH7) | 6 |
