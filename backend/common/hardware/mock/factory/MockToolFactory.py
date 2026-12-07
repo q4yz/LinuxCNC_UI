@@ -13,6 +13,7 @@ logger = logging.getLogger("backend.hardware.mock.factory")
 class MockToolFactory:
     """The mock component simulating one ``hardware.json`` tool."""
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     @staticmethod
     def create(tool_record: dict[str, Any], heater: Optional[MockHeaterConfig] = None) -> Optional[MockComponent]:
         tool_type = tool_record.get("type", "")

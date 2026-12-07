@@ -97,11 +97,13 @@ class ServiceUnavailableError(BaseAPIException):
         super().__init__(status_code=503, detail=msg)
 
 
+# @intent:INT-0045 Routers raise shared HTTP error classes with one response shape
 async def _command_error_handler(_request: Request, exc: Exception) -> JSONResponse:
     status_code = getattr(exc, "status_code", 500)
     return JSONResponse(status_code=status_code, content={"detail": getattr(exc, "detail", str(exc))})
 
 
+# @intent:INT-0045 Routers raise shared HTTP error classes with one response shape
 def register_command_error_handler(app: FastAPI) -> None:
     """Answer a hardware :class:`CommandError` with its own status code
     and ``detail`` (the same shape as an ``HTTPException``).

@@ -11,6 +11,7 @@ if TYPE_CHECKING:
 class FileEntryMapper:
     """``FileMetadata`` (any file root) → the shared ``FileEntryResponse``."""
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def to_response(cls, entry: "FileMetadata") -> FileEntryResponse:
         return FileEntryResponse(
@@ -26,6 +27,7 @@ class FileEntryMapper:
             message=entry.message,
         )
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def to_responses(cls, entries: Iterable["FileMetadata"]) -> List[FileEntryResponse]:
         return [cls.to_response(entry) for entry in entries]

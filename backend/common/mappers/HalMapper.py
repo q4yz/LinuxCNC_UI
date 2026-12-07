@@ -30,6 +30,7 @@ _TYPE_BY_KIND = (
 class HalMapper:
     """Static DTO -> Pydantic-resource translation for the visual editor."""
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def infer_hal_type(value: Any) -> str:
         """Derive the HAL data-type token from a pin's Python value.
@@ -43,6 +44,7 @@ class HalMapper:
                 return token
         return "float"
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def pin_full_name(pin: MachineHalPin[Any]) -> str:
         """``<component>.<pin>``; tolerates a missing component."""
@@ -52,6 +54,7 @@ class HalMapper:
             return f"{comp}.{name}"
         return name or comp
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def to_pin_resource(pin: MachineHalPin[Any]) -> HalPinResource:
         """Flatten one :class:`MachineHalPin` into a :class:`HalPinResource`."""
@@ -68,6 +71,7 @@ class HalMapper:
             description=pin.get_doc_string(),
         )
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def to_signal_resource(signal: MachineHalSignal[Any]) -> HalSignalResource:
         """Flatten one :class:`MachineHalSignal` into a :class:`HalSignalResource`.
@@ -94,6 +98,7 @@ class HalMapper:
             description=signal.description,
         )
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def to_layout(
         pins: Sequence[MachineHalPin[Any]],

@@ -10,6 +10,7 @@ from models.PrintTuningModels import PrintObject, PrintProgress, PrintTuningStat
 
 
 class PrintTuningMapper:
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def create_PrintTuningPins(max_objects: int) -> PrintTuningPins:
         return PrintTuningPins(
@@ -23,6 +24,7 @@ class PrintTuningMapper:
             ),
         )
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def to_state_dto(
         z_offset: float,
@@ -42,6 +44,7 @@ class PrintTuningMapper:
             progress=None if progress is None else PrintProgressDTO(*progress),
         )
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def to_response(dto: PrintTuningStateDTO) -> PrintTuningState:
         return PrintTuningState(

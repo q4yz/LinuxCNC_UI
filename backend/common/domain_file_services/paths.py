@@ -60,6 +60,7 @@ UI_MACHINE_LOG_FILE = LOGS_DIR / "ui_machine.log"
 _DEFAULT_MACHINE_FILE_NAME = "default_machine.json"
 
 
+# @intent:INT-0044 Every file root goes through one FileService with per-root policy
 def _read_default_machine_name(machine_config_dir: Path) -> Optional[str]:
     """Best-effort read of the persisted default machine's name.
 
@@ -79,6 +80,7 @@ def _read_default_machine_name(machine_config_dir: Path) -> Optional[str]:
     return name if isinstance(name, str) and name else None
 
 
+# @intent:INT-0044 Every file root goes through one FileService with per-root policy
 def default_machine_hardware_json(repo_root: Optional[Path] = None) -> Path:
     """Resolve the persisted default machine's ``hardware.json``.
 

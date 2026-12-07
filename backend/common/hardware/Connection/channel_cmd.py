@@ -46,11 +46,13 @@ _cmd_ch = _LazyChannel("command")
 _cmd_lock = threading.Lock()
 
 
+# @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
 def get_cmd_channel() -> Optional[Any]:
     """Retrieve the underlying LinuxCNC command channel (shared)."""
     return _cmd_ch.get()
 
 
+# @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
 def is_cmd_connected() -> bool:
     """Whether the shared `command` channel has connected."""
     return _cmd_ch.is_connected()
@@ -59,6 +61,7 @@ def is_cmd_connected() -> bool:
 # ---------------------------------------------------------------------------
 # Private Helper Functions
 # ---------------------------------------------------------------------------
+# @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
 def _wait_for_completion(cmd_channel: Any, timeout: float) -> None:
     """
     Block until the LinuxCNC command completes, fails, or times out.
@@ -84,6 +87,7 @@ def _wait_for_completion(cmd_channel: Any, timeout: float) -> None:
         raise CommandTimeoutError("Command timed out")
 
 
+# @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
 def _switch_to_mdi_mode(stat_channel: Any, cmd_channel: Any) -> None:
     """
     Safely switch the machine to MDI mode if it is not already in it.
@@ -101,6 +105,7 @@ def _switch_to_mdi_mode(stat_channel: Any, cmd_channel: Any) -> None:
 # ---------------------------------------------------------------------------
 # Public Execution Commands
 # ---------------------------------------------------------------------------
+# @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
 def execute_gcode(gcode: str, timeout: float = 10.0) -> Dict[str, Any]:
     """
     Execute raw G-code via LinuxCNC MDI mode.
@@ -149,6 +154,7 @@ def execute_gcode(gcode: str, timeout: float = 10.0) -> Dict[str, Any]:
         raise CommandError(str(e))
 
 
+# @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
 def dispatch_mdi(gcode: str, ack_timeout: float = 1.0) -> Optional[int]:
     """
     Hand one MDI line to LinuxCNC without waiting for its motion to finish.
@@ -200,6 +206,7 @@ def dispatch_mdi(gcode: str, ack_timeout: float = 1.0) -> Optional[int]:
     return serial
 
 
+# @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
 def execute_sync_cmd(cmd_name: str, timeout: float = 0, *args) -> Dict[str, str]:
     """
     Dispatch a named command directly to the LinuxCNC command channel.
@@ -241,6 +248,7 @@ def execute_sync_cmd(cmd_name: str, timeout: float = 0, *args) -> Dict[str, str]
         raise CommandError(str(e))
 
 
+# @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
 def ensure_mdi_mode() -> None:
     """Force the machine into MDI mode immediately with a standard 5-second timeout."""
     execute_sync_cmd("mode", 5.0, MachineMode.MDI)

@@ -87,12 +87,14 @@ class _LazyChannel:
         self._backoff_s: float = self.INITIAL_BACKOFF_S
         self._attempt_count: int = 0
 
+    # @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
     def _record_failure(self, exc: BaseException) -> None:
         """Note a failed attempt and adjust the backoff window."""
         self._last_error_at = time.monotonic()
         self._backoff_s = min(self._backoff_s * 2, self.MAX_BACKOFF_S)
         logger.warning("linuxcnc.%s() unavailable (%s) — backend will keep running " "and retry in %.1fs.",self._ctor_name,exc,self._backoff_s)
 
+    # @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
     def _record_success(self) -> None:
         """Reset backoff on a successful connect."""
         if self._backoff_s != self.INITIAL_BACKOFF_S:
@@ -100,6 +102,7 @@ class _LazyChannel:
         self._backoff_s = self.INITIAL_BACKOFF_S
         self._last_error_at = None
 
+    # @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
     def get(self) -> Optional[Any]:
         """Return the cached channel, connecting on first call."""
         if self._cached is not None:
@@ -125,6 +128,7 @@ class _LazyChannel:
             logger.info("linuxcnc.%s() connected.", self._ctor_name)
             return self._cached
 
+    # @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
     def is_connected(self) -> bool:
         """Return ``True`` iff the channel has connected at least once."""
         return self._cached is not None
@@ -163,6 +167,7 @@ class _HalReadConnection:
     never ``subprocess.PIPE``.
     """
 
+    # @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
     def read(self, pin_name: str) -> Optional[Any]:
         if hal is None:
             return None
@@ -176,6 +181,7 @@ class _HalReadConnection:
 _hal_read_ch = _HalReadConnection()
 
 
+# @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
 def read_hal_pin(pin_name: str) -> Optional[Any]:
     """
     Read the current value of a specific HAL pin.

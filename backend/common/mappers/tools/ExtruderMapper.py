@@ -16,6 +16,7 @@ if TYPE_CHECKING:
 
 class ExtruderMapper:
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def from_dict_to_ExtruderPins(cls, data: Dict[str, Any]) -> ExtruderPins:
         tool_id = str(data["id"])
@@ -28,6 +29,7 @@ class ExtruderMapper:
             position=ReadWriteDynamicHalPin(str(position_val), HalDataType.FLOAT, ""),
         )
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def to_state_dto(cls, halpin: ExtruderPins) -> ExtruderStateDTO:
         return ExtruderStateDTO(
@@ -36,6 +38,7 @@ class ExtruderMapper:
             position=OptionalMappers.as_float(halpin.position.get_value()),
         )
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def from_command_to_settings_dto( cls,cmd: "ExtruderCommand", ) -> ExtruderSettingsDTO:
 
@@ -53,6 +56,7 @@ class ExtruderMapper:
             speed=cmd.speed,
         )
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def to_response(cls, dto, r : ResponseTier = ResponseTier.ALL) -> ExtruderStateResponse:
         return ExtruderStateResponse(

@@ -20,6 +20,14 @@ tags:
   - concurrency
 linkedIssueId: null
 createdAt: 2026-12-06T23:14:34.495Z
-updatedAt: 2026-12-07T19:08:57.447Z
+updatedAt: 2026-12-07T20:18:45.436Z
 anchorHashes:
-  backend/common/hardware/Connection/channel_cmd.py#file:INT-0014: sha256:97e4329599cea61a
+  backend/common/hardware/Connection/channel_cmd.py#file:INT-0014: sha256:12accb6545c40b9c
+  backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:get_cmd_channel: sha256:eb9a1c288d03a919
+  backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:is_cmd_connected: sha256:50602a5587cc3501
+  backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:_wait_for_completion: sha256:e9e0cc29f8e8895a
+  backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:_switch_to_mdi_mode: sha256:4dd05d00a9fa2324
+  backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:execute_gcode: sha256:68d10cfd1a64cc81
+  backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:dispatch_mdi: sha256:7c1097d2cc47dceb
+  backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:execute_sync_cmd: sha256:5b622ba18aa644d8
+  backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:ensure_mdi_mode: sha256:dd05f8edfb1d03b6

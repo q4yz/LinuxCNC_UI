@@ -78,6 +78,7 @@ class Joint:
     dir_pin: str | None = None
     enable_pin: str | None = None
 
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @property
     def section_name(self) -> str:
         """The INI section name for this joint (``JOINT_0`` etc.)."""
@@ -108,12 +109,14 @@ class Axis:
     # Z-specific offset/AV ratio, None on X/Y.
     offset_av_ratio: float | None = None
 
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @property
     def section_name(self) -> str:
         """The INI section name for this axis (``AXIS_X`` etc.)."""
 
         return f"AXIS_{self.letter}"
 
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @property
     def primary_joint(self) -> Joint | None:
         """The first joint, used for the JOINT block paired with AXIS.

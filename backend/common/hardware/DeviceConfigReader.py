@@ -30,10 +30,12 @@ class DeviceConfigReader:
         if cfg_file_path and os.path.exists(cfg_file_path):
             self.load_file(cfg_file_path)
 
+    # @intent:INT-0046 Endstop pins are read from the .cfg with a three-axis default
     def load_file(self, file_path: str) -> None:
         """Load or reload a ``.cfg`` file."""
         self._config.read(file_path)
 
+    # @intent:INT-0046 Endstop pins are read from the .cfg with a three-axis default
     def get_endstop_hal_pin_list(self) -> List[str]:
         """Extract every configured endstop HAL pin from the ``.cfg``.
 

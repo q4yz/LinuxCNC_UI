@@ -16,14 +16,17 @@ class MdiCommand:
     subroutine: str
     gcode: str
 
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @property
     def ini_line(self) -> str:
         return f"MDI_COMMAND = o<{self.subroutine}> call"
 
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @property
     def file_name(self) -> str:
         return f"{self.subroutine}.ngc"
 
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @property
     def file_content(self) -> str:
         return (
@@ -40,6 +43,7 @@ class HalpinSetAction:
     output_id: str
     value: float
 
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @property
     def pulse(self) -> str:
         """The one-period signal of this input edge (`InputPinHalMapper`)."""

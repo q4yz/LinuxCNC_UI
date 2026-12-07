@@ -11,6 +11,7 @@ class MCodeFileService(FileService):
     MCODE_NAME = re.compile(r"^M1\d{2}$")
     KIND = "mcode"
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     @classmethod
     def mcode_filter(cls, name: str) -> bool:
         return bool(cls.MCODE_NAME.match(name))

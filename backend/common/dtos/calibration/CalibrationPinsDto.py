@@ -22,9 +22,11 @@ class ShaperPins:
     #: time alignment (s): every jointshape runs this far behind the planner
     align_delay: HalPin[float]
 
+    # @intent:INT-0040 HAL pins are typed DTOs; every write goes through one component connection
     def shaper_freq(self, axis: str) -> HalPin[float]:
         return self.shaper_freq_x if axis == "x" else self.shaper_freq_y
 
+    # @intent:INT-0040 HAL pins are typed DTOs; every write goes through one component connection
     def resonance_amp(self, axis: str) -> HalPin[float]:
         return self.resonance_amp_x if axis == "x" else self.resonance_amp_y
 
@@ -41,6 +43,7 @@ class PidTunePins:
 class PidCalibratePins:
     heaters: tuple[PidTunePins, ...] = ()
 
+    # @intent:INT-0040 HAL pins are typed DTOs; every write goes through one component connection
     def of(self, heater_id: str) -> Optional[PidTunePins]:
         return next((h for h in self.heaters if h.heater_id == heater_id), None)
 

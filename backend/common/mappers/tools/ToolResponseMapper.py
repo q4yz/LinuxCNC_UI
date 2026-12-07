@@ -20,6 +20,7 @@ ToolStateResponseModel = Union[
 class ToolResponseMapper:
     """Translates internal Tool Domain DTOs into flattened HTTP Response models."""
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def to_response(state_dto, mode: ResponseTier = ResponseTier.ALL) -> Optional[ToolStateResponseModel]:
         """The master factory engine with mode projection."""
@@ -44,11 +45,13 @@ class ToolResponseMapper:
 
     # --- Quality-of-Life Wrappers ---
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def to_base_response(state_dto) -> Optional[ToolStateResponseModel]:
         """Generates ONLY the 1Hz live dynamic fields for the tool."""
         return ToolResponseMapper.to_response(state_dto, ResponseTier.BASE)
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def to_static_response(state_dto) -> Optional[ToolStateResponseModel]:
         """Generates ONLY the static configuration fields for the tool."""

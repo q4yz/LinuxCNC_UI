@@ -27,10 +27,12 @@ DEMO_SENSORS = [
 _HEATING = ("extruder", "heated_bed", "heater")
 
 
+# @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
 def enabled() -> bool:
     return os.environ.get(ENV_FLAG, "1").strip().lower() not in ("0", "false", "no", "off")
 
 
+# @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
 def with_demo_tools(payload: Dict[str, Any]) -> Dict[str, Any]:
     """``payload`` plus the demo extruder and bed when it has no heater
     (a copy; ``payload`` itself is left alone)."""

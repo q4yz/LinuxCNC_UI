@@ -28,6 +28,7 @@ from mappers.tools.ToolResponseMapper import ToolStateResponseModel
 from models.tools.HeaterModels import HeaterStateResponse
 
 
+# @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
 def _utc_timestamp() -> str:
     return (
         datetime.now(timezone.utc)
@@ -39,6 +40,7 @@ def _utc_timestamp() -> str:
 class BaseThreadSnapshotMapper:
     """Assembles the per-request base-thread snapshot payload."""
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def to_response(
         cls,

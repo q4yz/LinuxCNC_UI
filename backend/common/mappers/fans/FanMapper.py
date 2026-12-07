@@ -7,6 +7,7 @@ from dtos.pins.ReadWriteDynamicHalPin import ReadWriteDynamicHalPin
 
 class FanMapper:
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def from_dict_to_FanPins(cls, data: Dict[str, Any]) -> Optional[FanPins]:
         """Build a standalone ``part`` fan's HAL surface.

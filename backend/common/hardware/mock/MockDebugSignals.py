@@ -18,10 +18,12 @@ from typing import Any, Callable, Dict, Optional
 from hardware.mock.tools.MockComponent import MockComponent
 
 
+# @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
 def _square(t: float, hz: float, duty: float = 0.5) -> bool:
     return (t * hz) % 1.0 < duty
 
 
+# @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
 def _triangle(t: float, hz: float) -> float:
     phase = (t * hz) % 1.0
     return 1.0 - abs(2.0 * phase - 1.0)
@@ -47,16 +49,20 @@ class MockDebugSignals(MockComponent):
         self.id = self.COMPONENT_ID
         self._t0 = time.monotonic()
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def read_pin(self, pin_name: str) -> Optional[Any]:
         signal = _SIGNALS.get(pin_name)
         return None if signal is None else signal(time.monotonic() - self._t0)
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def set_pin(self, pin_name: str, value: Any) -> bool:
         return False
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def update(self, hal, nml, delta_time: float) -> None:
         return None
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def execute_mdi(self, gcode: str) -> bool:
         return False
 

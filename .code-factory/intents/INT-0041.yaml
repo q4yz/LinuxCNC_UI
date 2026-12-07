@@ -1,0 +1,104 @@
+schemaVersion: 1
+id: INT-0041
+title: Mappers turn pins into state DTOs and DTOs into response models, one direction each
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: mappers
+symbolKind: module
+reason: Services must not depend on HTTP models and routers must not read HAL; each feature needs pins from the profile, a state snapshot and a response.
+whyThisWorkedBest: Static mapper classes per feature (profile -> pins, pins -> state DTO, DTO -> response) keep services and routers thin and make each step testable without HAL or FastAPI.
+alternativesRejected:
+  - "Pydantic response models built inside services: services would depend on the HTTP layer."
+lessonsLearned: []
+invariants:
+  - Mappers have no side effects and keep no state.
+  - Response models are only built in mappers.
+tags:
+  - mappers
+  - architecture
+linkedIssueId: null
+createdAt: 2026-12-07T20:18:44.000Z
+updatedAt: 2026-12-07T20:18:47.738Z
+anchorHashes:
+  backend/common/mappers/axis/AxisMapper.py#method:INT-0041:_positive: sha256:2986707e1713c99b
+  backend/common/mappers/axis/AxisMapper.py#method:INT-0041:from_dict_to_dto: sha256:5cee6d480c0d07bb
+  backend/common/mappers/axis/AxisMapper.py#method:INT-0041:to_response: sha256:822c41233cc5d96e
+  backend/common/mappers/axis/SpeedOverrideMapper.py#method:INT-0041:_finite: sha256:e53ef1c2d7c7851c
+  backend/common/mappers/axis/SpeedOverrideMapper.py#method:INT-0041:from_stat: sha256:6e52086fce83edd6
+  backend/common/mappers/axis/SpeedOverrideMapper.py#method:INT-0041:to_response: sha256:f51ca3d862743ec2
+  backend/common/mappers/BaseThreadSnapshotMapper.py#method:INT-0041:_utc_timestamp: sha256:f971e9e05403e88a
+  backend/common/mappers/BaseThreadSnapshotMapper.py#method:INT-0041:to_response: sha256:09332f29e6f1129f
+  backend/common/mappers/bed_mesh/BedMeshMapper.py#method:INT-0041:create_BedMeshPins: sha256:b397fc0c79520f11
+  backend/common/mappers/bed_mesh/BedMeshMapper.py#method:INT-0041:pin: sha256:0a2fde6a3a819346
+  backend/common/mappers/bed_mesh/BedMeshMapper.py#method:INT-0041:to_state_dto: sha256:df38a78dde4c6862
+  backend/common/mappers/bed_mesh/BedMeshMapper.py#method:INT-0041:to_response: sha256:e7657ada1e581015
+  backend/common/mappers/calibration/CalibrationPinsMapper.py#method:INT-0041:create_ShaperPins: sha256:fb9e396df04827cd
+  backend/common/mappers/calibration/CalibrationPinsMapper.py#method:INT-0041:pin: sha256:4e7581d28aec900e
+  backend/common/mappers/calibration/CalibrationPinsMapper.py#method:INT-0041:from_dict_to_PidCalibratePins: sha256:cea7fb7c9a000fb4
+  backend/common/mappers/calibration/CalibrationPinsMapper.py#method:INT-0041:create_ResonancePins: sha256:055303a30ebbe196
+  backend/common/mappers/fans/FanMapper.py#method:INT-0041:from_dict_to_FanPins: sha256:88be550919de8922
+  backend/common/mappers/files/FileEntryMapper.py#method:INT-0041:to_response: sha256:3e7ae6d39dd6e1c0
+  backend/common/mappers/files/FileEntryMapper.py#method:INT-0041:to_responses: sha256:d39c80c4d009afcc
+  backend/common/mappers/HalMapper.py#method:INT-0041:infer_hal_type: sha256:e2211a71474d07aa
+  backend/common/mappers/HalMapper.py#method:INT-0041:pin_full_name: sha256:fc37e348278889fb
+  backend/common/mappers/HalMapper.py#method:INT-0041:to_pin_resource: sha256:443b1a285050fb2d
+  backend/common/mappers/HalMapper.py#method:INT-0041:to_signal_resource: sha256:0a8fbb2f5ee9b851
+  backend/common/mappers/HalMapper.py#method:INT-0041:to_layout: sha256:7f7f35916cff5116
+  backend/common/mappers/io/IoMapper.py#method:INT-0041:from_dict_to_IoPins: sha256:2114822e57fbaf0f
+  backend/common/mappers/io/IoMapper.py#method:INT-0041:output_value: sha256:00321623770f1629
+  backend/common/mappers/io/IoMapper.py#method:INT-0041:to_state_dto: sha256:53c3f53d14438983
+  backend/common/mappers/io/IoMapper.py#method:INT-0041:to_response: sha256:e919fc9ef6a8f6cb
+  backend/common/mappers/leds/LedMapper.py#method:INT-0041:from_dict_to_LedPins: sha256:edd040a7057af449
+  backend/common/mappers/leds/LedMapper.py#method:INT-0041:to_state_dto: sha256:9aab5c9cb735840a
+  backend/common/mappers/leds/LedMapper.py#method:INT-0041:to_response: sha256:8b1855b8ab0cde17
+  backend/common/mappers/mcu/McuMapper.py#method:INT-0041:reset_pin_name: sha256:edc5885bcdd26041
+  backend/common/mappers/mcu/McuMapper.py#method:INT-0041:is_resettable: sha256:5439107c44ff18cd
+  backend/common/mappers/mcu/McuMapper.py#method:INT-0041:from_dict_to_McuPins: sha256:0f05af361170a310
+  backend/common/mappers/mcu/McuMapper.py#method:INT-0041:to_response: sha256:d64d0f519eec780d
+  backend/common/mappers/print_tuning/PrintTuningMapper.py#method:INT-0041:create_PrintTuningPins: sha256:3345f6c6276c1bc1
+  backend/common/mappers/print_tuning/PrintTuningMapper.py#method:INT-0041:to_state_dto: sha256:b7ee979b5a079277
+  backend/common/mappers/print_tuning/PrintTuningMapper.py#method:INT-0041:to_response: sha256:134d3c1cecc37098
+  backend/common/mappers/ServoThreadStateMapper.py#method:INT-0041:normalize_errors: sha256:3396761082a52d79
+  backend/common/mappers/ServoThreadStateMapper.py#method:INT-0041:from_stat: sha256:75b6a1179983830a
+  backend/common/mappers/ServoThreadStateMapper.py#method:INT-0041:get_diff_response: sha256:380ec46da6d66805
+  backend/common/mappers/ServoThreadStateMapper.py#method:INT-0041:to_response: sha256:844fbc57638e4539
+  backend/common/mappers/temperature/TemperatureResponseMapper.py#method:INT-0041:to_response: sha256:7f3ae05de3bf5630
+  backend/common/mappers/temperature/TemperatureSensorMapper.py#method:INT-0041:from_dict_to_TemperaturePins: sha256:b7284831a0bcf69f
+  backend/common/mappers/temperature/TemperatureSensorMapper.py#method:INT-0041:to_state_dto: sha256:db2290c84e1a55f3
+  backend/common/mappers/temperature/TemperatureSensorMapper.py#method:INT-0041:to_response: sha256:d9d7f0105a02742c
+  backend/common/mappers/temperature/TemperatureStateMapper.py#method:INT-0041:to_state_dto: sha256:e7b2ece4ff4ebf72
+  backend/common/mappers/tools/ExtruderMapper.py#method:INT-0041:from_dict_to_ExtruderPins: sha256:ae0a1106fdc70f9f
+  backend/common/mappers/tools/ExtruderMapper.py#method:INT-0041:to_state_dto: sha256:eeba3967273db6ed
+  backend/common/mappers/tools/ExtruderMapper.py#method:INT-0041:from_command_to_settings_dto: sha256:1f754b4ae215242b
+  backend/common/mappers/tools/ExtruderMapper.py#method:INT-0041:to_response: sha256:398c0ecfe60b7de4
+  backend/common/mappers/tools/HeaterMapper.py#method:INT-0041:from_dict_to_HeaterPins: sha256:becd6231739d2d1e
+  backend/common/mappers/tools/HeaterMapper.py#method:INT-0041:to_state_dto: sha256:3a34b8b8194881c6
+  backend/common/mappers/tools/HeaterMapper.py#method:INT-0041:from_command_to_settings_dto: sha256:67eeedfec6312959
+  backend/common/mappers/tools/HeaterMapper.py#method:INT-0041:to_response: sha256:cf63552fd01acc65
+  backend/common/mappers/tools/OptionalMappers.py#method:INT-0041:as_float: sha256:119fc8bc884a1726
+  backend/common/mappers/tools/OptionalMappers.py#method:INT-0041:as_int: sha256:9923d3fe9f105dfb
+  backend/common/mappers/tools/OptionalMappers.py#method:INT-0041:as_bool: sha256:d42be165e412f4ea
+  backend/common/mappers/tools/OptionalMappers.py#method:INT-0041:as_str: sha256:c0421aa9e0e52a37
+  backend/common/mappers/tools/OptionalMappers.py#method:INT-0041:as_optional_float: sha256:0399404f095c9f7d
+  backend/common/mappers/tools/OptionalMappers.py#method:INT-0041:as_optional_int: sha256:5098eea8d96b1d7c
+  backend/common/mappers/tools/OptionalMappers.py#method:INT-0041:as_optional_number: sha256:4bdefbf3422e1659
+  backend/common/mappers/tools/SpindleAnalogMapper.py#method:INT-0041:from_dict_to_SpindleAnalogPins: sha256:946acef917408613
+  backend/common/mappers/tools/SpindleAnalogMapper.py#method:INT-0041:to_state_dto: sha256:ff5ff8f95a682ee5
+  backend/common/mappers/tools/SpindleDigitalMapper.py#method:INT-0041:from_dict_to_SpindleDigitalPins: sha256:3ef560e710e3d3e4
+  backend/common/mappers/tools/SpindleDigitalMapper.py#method:INT-0041:to_state_dto: sha256:c29efdb01359af08
+  backend/common/mappers/tools/SpindleDigitalMapper.py#method:INT-0041:from_command_to_settings_dto: sha256:f8c798ba2b362267
+  backend/common/mappers/tools/SpindleDigitalMapper.py#method:INT-0041:to_base_response: sha256:486fd97ab1aa5e2a
+  backend/common/mappers/tools/SpindleDigitalMapper.py#method:INT-0041:to_static_response: sha256:9cb6d85939369b4e
+  backend/common/mappers/tools/SpindleDigitalMapper.py#method:INT-0041:to_response: sha256:389e13ed9b81fada
+  backend/common/mappers/tools/ToolPinsMapper.py#method:INT-0041:from_dict_to_ToolPins: sha256:8d9aa7c0464705c1
+  backend/common/mappers/tools/ToolPinsMapper.py#method:INT-0041:of_type: sha256:6da39fbce740de43
+  backend/common/mappers/tools/ToolResponseMapper.py#method:INT-0041:to_response: sha256:a8f9c0e7bb0d2aca
+  backend/common/mappers/tools/ToolResponseMapper.py#method:INT-0041:to_base_response: sha256:d865b38bae8a017a
+  backend/common/mappers/tools/ToolResponseMapper.py#method:INT-0041:to_static_response: sha256:599fbc8d53412927
+  backend/common/mappers/tools/ToolStateMapper.py#method:INT-0041:to_state_dto: sha256:2600013865bd3c17
+  backend/common/mappers/z_tilt/ZTiltMapper.py#method:INT-0041:create_ZTiltPins: sha256:957944e44e2bbf82
+  backend/common/mappers/z_tilt/ZTiltMapper.py#method:INT-0041:offsets: sha256:5483832c592eaca2
+  backend/common/mappers/z_tilt/ZTiltMapper.py#method:INT-0041:to_state_dto: sha256:a3a9e15f156882ed
+  backend/common/mappers/z_tilt/ZTiltMapper.py#method:INT-0041:to_response: sha256:1944ae1faa817853

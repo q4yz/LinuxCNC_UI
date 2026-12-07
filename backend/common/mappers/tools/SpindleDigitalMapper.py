@@ -13,6 +13,7 @@ from models.tools.SpindleDigitalModels import SpindleDigitalCommand, SpindleDigi
 
 class SpindleDigitalMapper:
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def from_dict_to_SpindleDigitalPins(cls, data: Dict[str, Any]) -> SpindleDigitalPins:
         tool_id = str(data["id"])
@@ -35,6 +36,7 @@ class SpindleDigitalMapper:
             override=ReadWriteDynamicHalPin(f"override{suffix}", HalDataType.S32, ""),
         )
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def to_state_dto(cls, halpin: SpindleDigitalPins) -> SpindleDigitalStateDTO:
         override_raw = OptionalMappers.as_optional_int(halpin.override.get_value())
@@ -55,6 +57,7 @@ class SpindleDigitalMapper:
             override=(override_raw / 100.0) if override_raw is not None else None,
         )
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def from_command_to_settings_dto(cls, cmd: "SpindleDigitalCommand") -> SpindleDigitalSettingsDTO:
         """Translates the HTTP command payload into the strict internal domain DTO."""
@@ -80,16 +83,19 @@ class SpindleDigitalMapper:
             state=mapped_state
         )
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def to_base_response(cls, dto: SpindleDigitalStateDTO) -> "SpindleDigitalStateResponse":
         """Generates the 1Hz live payload."""
         return cls.to_response(dto, ResponseTier.BASE)
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def to_static_response(cls, dto: SpindleDigitalStateDTO) -> "SpindleDigitalStateResponse":
         """Generates the static setup payload."""
         return cls.to_response(dto, ResponseTier.STATIC)
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def to_response(cls, dto: SpindleDigitalStateDTO, r : ResponseTier = ResponseTier.ALL) -> "SpindleDigitalStateResponse":
         """Translates the internal State DTO to the HTTP Response Model."""

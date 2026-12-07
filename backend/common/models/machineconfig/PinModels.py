@@ -38,6 +38,7 @@ class ParsedPin:
     pullup: bool = False
     pulldown: bool = False
 
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @property
     def qualified(self) -> str:
         """``"<mcu_id>:<pin_id>"`` — the identity used for conflict checks."""
@@ -59,6 +60,7 @@ class CapabilityClass(Enum):
     #: No motion at all — I/O only.
     IO_ONLY = "C"
 
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @classmethod
     def for_connection(cls, connection: str | None) -> "CapabilityClass | None":
         """Map an ``mcus[].connection`` value onto a class.

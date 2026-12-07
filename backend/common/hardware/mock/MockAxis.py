@@ -36,16 +36,20 @@ class MockAxis:
         self.jog_mode = self.JOG_STOP
         self.jog_velocity = 0.0
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     @property
     def moving(self) -> bool:
         return self.jog_mode != self.JOG_STOP
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def _clamp(self, position: float) -> float:
         return min(self.max_limit, max(self.min_limit, position))
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def _speed(self, velocity: float) -> float:
         return min(abs(velocity) or self.DEFAULT_JOG_VELOCITY, self.max_velocity)
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def jog(self, command: int, velocity: float, distance: float = 0.0):
         if command == self.JOG_STOP:
             self.jog_mode = self.JOG_STOP
@@ -59,18 +63,21 @@ class MockAxis:
             self.jog_velocity = speed
         logger.debug("Axis %s jog mode=%s vel=%s target=%s", self.axis_index, command, self.jog_velocity, self.target_position)
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def move_to(self, position: float, velocity: float) -> None:
         """A straight move to ``position`` (clamped to the travel)."""
         self.target_position = self._clamp(position)
         self.jog_velocity = self._speed(velocity)
         self.jog_mode = self.MOVE
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def set_position(self, position: float) -> None:
         """Jump without motion (homing, a test seeding a position)."""
         self.current_position = self._clamp(position)
         self.target_position = self.current_position
         self.jog_mode = self.JOG_STOP
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def update(self, delta_time: float):
         """Advances the physics for this axis."""
         if self.jog_mode == self.JOG_CONTINUOUS:

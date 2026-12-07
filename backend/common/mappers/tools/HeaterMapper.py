@@ -16,6 +16,7 @@ if TYPE_CHECKING:
 
 class HeaterMapper:
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def from_dict_to_HeaterPins(cls, data: Dict[str, Any]) -> HeaterPins:
         """Build the heater's HAL surface from its ``hardware.json`` entry.
@@ -53,6 +54,7 @@ class HeaterMapper:
             max_temp=StaticHalPin(OptionalMappers.as_optional_number(data.get("max_temp"), float) or 300.0),
         )
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def to_state_dto(cls, halpin: HeaterPins) -> HeaterStateDTO:
         return HeaterStateDTO(
@@ -64,6 +66,7 @@ class HeaterMapper:
             max_temp=OptionalMappers.as_float(halpin.max_temp.get_value()),
         )
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def from_command_to_settings_dto(cls, cmd: "HeaterCommand") -> HeaterSettingsDTO:
         """Translates the HTTP heater command into the internal domain DTO."""
@@ -73,6 +76,7 @@ class HeaterMapper:
             enable=(cmd.target > 0.0)
         )
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def to_response(cls, dto: HeaterStateDTO, r : ResponseTier = ResponseTier.ALL) -> HeaterStateResponse:
         return HeaterStateResponse(

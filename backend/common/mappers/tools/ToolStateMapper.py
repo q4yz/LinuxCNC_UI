@@ -39,6 +39,7 @@ from mappers.tools.HeaterMapper import HeaterMapper
 
 class ToolStateMapper:
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def to_state_dto(pins: ToolPins) -> Optional[ToolStateDTO]:
 

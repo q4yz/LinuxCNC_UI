@@ -64,6 +64,7 @@ from .errors import (
 from ..DeviceConfigReader import DeviceConfigReader
 
 
+# @intent:INT-0015 The package is named Connection (capital C) to match every import on Linux
 def is_linuxcnc_connected() -> bool:
     """Check if this thread's NML channels have successfully connected.
 

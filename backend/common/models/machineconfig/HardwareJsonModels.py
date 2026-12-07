@@ -124,6 +124,7 @@ class Axis(BaseModel):
     max_velocity: float | None = None
     max_acceleration: float | None = None
 
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @model_validator(mode="after")
     def _validate_endstop_exclusive(self) -> "Axis":
         if self.endstop is not None and self.endstop_pin is not None:
@@ -549,6 +550,7 @@ class Ace(BaseModel):
     #: ``[ams]`` in place of ``[ace]``: the same tool change, a Remora AMS node drives the slots
     ams: AmsJson | None = None
 
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @property
     def slot_count(self) -> int:
         return len(self.ams.slots) if self.ams is not None else 4
@@ -971,6 +973,7 @@ class HardwareJson(BaseModel):
     # README.md` § 3). Empty for a profile that declares none.
     duplicate_pin_overrides: list[str] = Field(default_factory=list)
 
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @model_validator(mode="after")
     def _validate_references(self) -> "HardwareJson":
         """Enforce every reference resolves into the right list.
@@ -1112,6 +1115,7 @@ class HardwareJson(BaseModel):
             )
         return self
 
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     def _check_unique_ids(self, list_attr: str, errors: list[str]) -> None:
         seen: dict[str, int] = {}
         for i, entity in enumerate(getattr(self, list_attr)):
@@ -1130,6 +1134,7 @@ class HardwareJson(BaseModel):
 # ---------------------------------------------------------------------- #
 
 
+# @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
 def model_validate(data: Any) -> HardwareJson:
     """Validate ``data`` against :class:`HardwareJson` and return the model.
 
@@ -1141,6 +1146,7 @@ def model_validate(data: Any) -> HardwareJson:
     return HardwareJson.model_validate(data)
 
 
+# @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
 def to_dict(model: HardwareJson) -> dict[str, Any]:
     """Serialise the model to a JSON-compatible dict."""
 

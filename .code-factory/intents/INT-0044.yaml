@@ -1,0 +1,83 @@
+schemaVersion: 1
+id: INT-0044
+title: Every file root goes through one FileService with per-root policy
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: FileService
+symbolKind: class
+reason: Programs, profiles, M-codes and macros are edited over HTTP; path handling and listing were duplicated per router (#49).
+whyThisWorkedBest: A base service owns list / read / write / delete with the path-escape checks for one root; subclasses only add policy (read-only, filters, extensions). Routers get a domain service from the factory and stay thin.
+alternativesRejected:
+  - "Filesystem helpers per router: duplicated path checks with gaps between them."
+lessonsLearned: []
+invariants:
+  - No operation reaches outside its service's root.
+  - MacroNotFoundError subclasses FileNotFoundError so existing handlers keep working.
+tags:
+  - files
+  - api
+linkedIssueId: null
+createdAt: 2026-12-07T20:18:44.000Z
+updatedAt: 2026-12-07T20:18:48.948Z
+anchorHashes:
+  backend/common/domain_file_services/ConfigFileService.py#method:INT-0044:cfg_filter: sha256:d9543d83136268bd
+  backend/common/domain_file_services/FileService.py#method:INT-0044:to_dict: sha256:46c5de0d0a8c265f
+  backend/common/domain_file_services/FileService.py#method:INT-0044:safe_join: sha256:c430509bfb2f548c
+  backend/common/domain_file_services/FileService.py#method:INT-0044:list_files: sha256:566fbd5a53363786
+  backend/common/domain_file_services/FileService.py#method:INT-0044:_resolve_listing_root: sha256:9b0ae499465a162e
+  backend/common/domain_file_services/FileService.py#method:INT-0044:_is_excluded: sha256:952a13009f3cb093
+  backend/common/domain_file_services/FileService.py#method:INT-0044:read_file: sha256:bd59a9d0e0fa0e3c
+  backend/common/domain_file_services/FileService.py#method:INT-0044:file_exists: sha256:b6269f616e3dca46
+  backend/common/domain_file_services/FileService.py#method:INT-0044:write_file: sha256:a6749c28a810db0d
+  backend/common/domain_file_services/FileService.py#method:INT-0044:write_bytes: sha256:ed613a462216c74a
+  backend/common/domain_file_services/FileService.py#method:INT-0044:_is_path_read_only: sha256:2f36902beed4cd99
+  backend/common/domain_file_services/FileService.py#method:INT-0044:create_directory: sha256:e16910fbea3b8369
+  backend/common/domain_file_services/FileService.py#method:INT-0044:delete: sha256:76d9e758a773eff4
+  backend/common/domain_file_services/FileService.py#method:INT-0044:set_read_only: sha256:a9746dd6d0370bc3
+  backend/common/domain_file_services/FileService.py#method:INT-0044:mark_tree_read_only: sha256:d03cbd19f3913794
+  backend/common/domain_file_services/FileService.py#method:INT-0044:clear_directory: sha256:491013596352c2cb
+  backend/common/domain_file_services/FileService.py#method:INT-0044:copy_tree: sha256:2acd1ff35d9b0ad9
+  backend/common/domain_file_services/FileService.py#method:INT-0044:copy: sha256:dd3d8a38e6d70265
+  backend/common/domain_file_services/FileService.py#method:INT-0044:rename: sha256:63c6a0d04f7e4ab3
+  backend/common/domain_file_services/MacroFileService.py#method:INT-0044:macro_filter: sha256:28cdbed5a9df70fb
+  backend/common/domain_file_services/MCodeFileService.py#method:INT-0044:mcode_filter: sha256:2c18af012b3c0395
+  backend/common/domain_file_services/paths.py#method:INT-0044:_read_default_machine_name: sha256:69322fd4e7422da5
+  backend/common/domain_file_services/paths.py#method:INT-0044:default_machine_hardware_json: sha256:a2ad2b94c1aae71e
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:gcode_filter: sha256:ec353df6aa39de94
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:read_head: sha256:5d7f74a90bf3506b
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:save_upload: sha256:bd47bdbcf895719f
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:write_file: sha256:3da4cdd515b5dc49
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:_convert_in_background: sha256:27165b16c56c0ff3
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:_convert_and_store: sha256:0eb3c14e4040bd94
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:_bed: sha256:e8151a967cfcaa40
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:_merge_tolerance: sha256:ab1684ce6d80ba2c
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:_machine_payload: sha256:ef4fe7114850c5e4
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:_velocity_extrusion: sha256:73e49b6e26433284
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:_part_fans: sha256:66880bbaada48658
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:qualified: sha256:cd0a28e87c73b2dc
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:_led_names: sha256:f47fde108395d5cf
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:_macro_names: sha256:8cfb0bc28afd1b54
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:ensure_empty_program: sha256:0eaf4abb04168003
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:delete_file: sha256:14960d3398aa4d78
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:resolve_program_path: sha256:096b59870938d8b4
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:list_program_files: sha256:94c862b94e4b6fae
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:conversion_state: sha256:5d06cde19fe9c5e6
+  backend/common/domain_file_services/service_factory.py#method:INT-0044:_cache_key: sha256:ca2f609b129ff854
+  backend/common/domain_file_services/service_factory.py#method:INT-0044:get_config_service: sha256:4118ddeef6a0feb3
+  backend/common/domain_file_services/service_factory.py#method:INT-0044:get_program_service: sha256:bc3eb40ee4247595
+  backend/common/domain_file_services/service_factory.py#method:INT-0044:get_mcode_service: sha256:8de2da3c04b75d30
+  backend/common/domain_file_services/service_factory.py#method:INT-0044:get_macro_service: sha256:eb24eff27759d798
+  backend/common/domain_file_services/service_factory.py#method:INT-0044:get_machine_service: sha256:a0394e206a3415c7
+  backend/common/domain_file_services/service_factory.py#method:INT-0044:reset_service_cache: sha256:b9ac020e0f3b2eaa
+  backend/common/storage/MacroStorage.py#method:INT-0044:_extension_for: sha256:4771c7e11fa21f00
+  backend/common/storage/MacroStorage.py#method:INT-0044:default_storage_root: sha256:c1912e7420486818
+  backend/common/storage/MacroStorage.py#method:INT-0044:root: sha256:543cf3cec18eb54d
+  backend/common/storage/MacroStorage.py#method:INT-0044:_validate: sha256:087372a66b4fe310
+  backend/common/storage/MacroStorage.py#method:INT-0044:list: sha256:5b36f0aef4a9a222
+  backend/common/storage/MacroStorage.py#method:INT-0044:read: sha256:2c83b5af68e308cb
+  backend/common/storage/MacroStorage.py#method:INT-0044:exists: sha256:8276085e6948f119
+  backend/common/storage/MacroStorage.py#method:INT-0044:size: sha256:92afa187afcdf4aa
+  backend/common/storage/MacroStorage.py#method:INT-0044:write: sha256:79a1abb4d312a8f0
+  backend/common/storage/MacroStorage.py#method:INT-0044:delete: sha256:d6162753b13bc274

@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: INT-0042
+title: Klipper pin strings are parsed once and spelled per target by small mappers
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: PinStringMapper
+symbolKind: class
+reason: printer.cfg pins carry modifiers and an MCU prefix (^!mcu:PA1), and Remora's config.txt and machine.ini want their own spellings.
+whyThisWorkedBest: One parser to ParsedPin plus one mapper per output spelling keeps the rules in one place each, shared by the compiler and the validators.
+alternativesRejected:
+  - "String handling at each use: the modifier and prefix rules diverged between call sites."
+lessonsLearned: []
+invariants:
+  - PinStringMapper accepts [modifiers][<mcu_id>:]<pin_id> and nothing else.
+tags:
+  - pins
+  - klipper
+  - remora
+linkedIssueId: null
+createdAt: 2026-12-07T20:18:44.000Z
+updatedAt: 2026-12-07T20:18:48.097Z
+anchorHashes:
+  backend/common/mappers/machineconfig/HeaterIniSectionMapper.py#method:INT-0042:heater_ini_section: sha256:cc931ac314979af7
+  backend/common/mappers/machineconfig/PinStringMapper.py#method:INT-0042:from_string: sha256:22a6ce0cd37acd16
+  backend/common/mappers/machineconfig/PinStringMapper.py#method:INT-0042:_take_modifiers: sha256:dcd452cb7c99d32b
+  backend/common/mappers/machineconfig/RemoraFirmwarePinMapper.py#method:INT-0042:to_firmware_pin: sha256:f82aaf5956c8e28e

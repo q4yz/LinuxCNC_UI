@@ -27,6 +27,7 @@ class ProgramFileService(FileService):
     #: ``.gcode`` / ``.gco`` / ``.g`` are converted to ``.ngc`` on upload.
     ALLOWED_EXTENSIONS = (".gcode", ".gco", ".g", ".ngc")
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     @classmethod
     def gcode_filter(cls, name: str) -> bool:
         return name.lower().endswith(cls.ALLOWED_EXTENSIONS)
@@ -35,6 +36,7 @@ class ProgramFileService(FileService):
         super().__init__(root or paths.NC_FILES_DIR)
         self.filename_filter = self.gcode_filter
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def read_head(self, filename: str, max_bytes: int = 524_288) -> bytes:
         """Read at most ``max_bytes`` raw bytes from the file's start.
 
@@ -48,6 +50,7 @@ class ProgramFileService(FileService):
         with path.open("rb") as fp:
             return fp.read(max_bytes)
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def save_upload(self, filename: str, data: bytes, macro_names: Optional[Iterable[str]] = None,
                     background: bool = False) -> str:
         """Store an upload; returns the path it was (or will be) stored under.
@@ -77,6 +80,7 @@ class ProgramFileService(FileService):
             return stored
         return self._convert_and_store(filename, data, macro_names)
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def write_file(self, filepath: str, content: str, overwrite: bool = True) -> None:
         """A program saved from the editor: Klipper lines typed into a
         ``.ngc`` (``BED_MESH_CALIBRATE``, ``Z_TILT_ADJUST``, ``LINE_PURGE``)
@@ -92,6 +96,7 @@ class ProgramFileService(FileService):
                 logger.info("%s: %s", filepath, note)
         super().write_file(filepath, content, overwrite)
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def _convert_in_background(self, filename: str, data: bytes, macro_names: Optional[Iterable[str]]) -> None:
         stored = ngc_name(filename)
         started = time.monotonic()
@@ -106,6 +111,7 @@ class ProgramFileService(FileService):
             _CONVERSIONS.pop(stored, None)
         logger.info("Converted %s in %.1f s", filename, time.monotonic() - started)
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def _convert_and_store(self, filename: str, data: bytes, macro_names: Optional[Iterable[str]]) -> str:
         names = list(macro_names) if macro_names is not None else self._macro_names()
         payload = self._machine_payload()
@@ -133,6 +139,7 @@ class ProgramFileService(FileService):
             logger.info("  %s: %s", stored, note)
         return stored
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     @staticmethod
     def _bed(payload: Optional[Dict[str, Any]]) -> Optional[tuple[float, float, float, float]]:
         """The X / Y travel (xmin, ymin, xmax, ymax) the purge line stays in;
@@ -148,6 +155,7 @@ class ProgramFileService(FileService):
             return None
         return limits["x"][0], limits["y"][0], limits["x"][1], limits["y"][1]
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     @staticmethod
     def _merge_tolerance() -> float:
         """The machine-wide setting ``slicer.merge_tolerance`` (mm), within
@@ -160,6 +168,7 @@ class ProgramFileService(FileService):
             return MERGE_TOLERANCE_MM
         return min(max(float(value), 0.0), MERGE_TOLERANCE_MAX_MM)
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     @staticmethod
     def _machine_payload() -> Optional[Dict[str, Any]]:
         """The active machine's ``hardware.json``; ``None`` without one."""
@@ -177,6 +186,7 @@ class ProgramFileService(FileService):
         # the calibrated retraction (Calibration tab) for G10 / G11
         return overlay_payload(payload, CalibrationFile(calibration_path(path.parent)).values())
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     @staticmethod
     def _velocity_extrusion(payload: Optional[Dict[str, Any]]) -> bool:
         """The machine's HAL does velocity extrusion (core.velocity_extrusion:
@@ -198,6 +208,7 @@ class ProgramFileService(FileService):
             )
             return False
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     @staticmethod
     def _part_fans(payload: Optional[Dict[str, Any]]) -> Optional[int]:
         """How many part fans ``M106 P<n>`` can reach — counted like
@@ -206,6 +217,7 @@ class ProgramFileService(FileService):
         if payload is None:
             return None
 
+        # @intent:INT-0044 Every file root goes through one FileService with per-root policy
         def qualified(pin: object) -> str:
             text = str(pin or "").lstrip("!^~")
             return text if ":" in text else "mcu:" + text
@@ -215,6 +227,7 @@ class ProgramFileService(FileService):
                    if isinstance(f, dict) and f.get("id") and f.get("kind", "part") == "part"
                    and qualified(f.get("pin")) not in shared)
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     @staticmethod
     def _led_names(payload: Optional[Dict[str, Any]]) -> List[str]:
         """The active machine's ``[neopixel]`` names, in order (``M150`` /
@@ -223,6 +236,7 @@ class ProgramFileService(FileService):
             return []
         return [str(led["id"]) for led in payload.get("leds") or [] if isinstance(led, dict) and led.get("id")]
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     @staticmethod
     def _macro_names() -> List[str]:
         """``macros/<name>.ngc`` — what ``start 60 200`` lines may call."""
@@ -237,6 +251,7 @@ class ProgramFileService(FileService):
     #: percent sign") — a %-delimited program that does nothing.
     EMPTY_PROGRAM_TEXT = "%\n(Empty program: loaded to unload the previous one)\n%\n"
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def ensure_empty_program(self) -> Path:
         """The empty program's path, (re)written when it is missing or not
         exactly :data:`EMPTY_PROGRAM_TEXT` (an empty or edited file would
@@ -251,14 +266,17 @@ class ProgramFileService(FileService):
             path.write_text(self.EMPTY_PROGRAM_TEXT, encoding="utf-8", newline="\n")
         return path
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def delete_file(self, filename: str, recursive: bool = False) -> None:
         if self.safe_join(filename) == self.safe_join(self.EMPTY_PROGRAM):
             raise PermissionError(f"{self.EMPTY_PROGRAM} is needed to unload programs")
         self.delete(filename, recursive=recursive)
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def resolve_program_path(self, filename: str) -> Path:
         return self.safe_join(filename)
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def list_program_files(self) -> List[FileMetadata]:
         files = [file for file in self.list_files() if file.path != self.EMPTY_PROGRAM]
         with _CONVERSIONS_LOCK:
@@ -278,6 +296,7 @@ class ProgramFileService(FileService):
             entry.status, entry.message = status, message
         return files
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     @staticmethod
     def conversion_state(path: str) -> Optional[Dict[str, Any]]:
         with _CONVERSIONS_LOCK:

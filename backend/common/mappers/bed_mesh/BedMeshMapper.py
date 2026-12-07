@@ -8,8 +8,10 @@ from models.BedMeshModels import BedMeshEnable
 
 
 class BedMeshMapper:
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def create_BedMeshPins() -> BedMeshPins:
+        # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
         def pin(name: str, kind: HalDataType, what: str) -> ReadWriteDynamicHalPin:
             return ReadWriteDynamicHalPin(f"bed-mesh-{name}", kind, f"Bed mesh: {what}")
 
@@ -27,10 +29,12 @@ class BedMeshMapper:
             commit=pin("commit", HalDataType.BIT, "toggle: the loaded points become the mesh"),
         )
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def to_state_dto(pins: BedMeshPins) -> BedMeshStateDTO:
         return BedMeshStateDTO(enabled=bool(pins.enable.get_value()))
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def to_response(dto: BedMeshStateDTO) -> BedMeshEnable:
         return BedMeshEnable(enabled=dto.enabled)

@@ -39,6 +39,7 @@ class Diagnostic:
     message: str
     where: str | None = None
 
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @property
     def is_error(self) -> bool:
         return self.severity is Severity.ERROR

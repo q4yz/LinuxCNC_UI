@@ -1,0 +1,81 @@
+schemaVersion: 1
+id: INT-0043
+title: Machine configuration is typed models; hardware.json stays a dict validated per record
+status: ACTIVE
+language: python
+framework: fastapi
+layer: model
+symbolName: HardwareRecords
+symbolKind: class
+reason: The HAL compiler, calibration, homing and the converter all read hardware.json; defaults and field coercion were repeated at each reader.
+whyThisWorkedBest: Validating only the records a mapper works on gives typed access with one default per field, while the validator can still report everything wrong in a raw payload. Mappers return HalFragments (netlist pieces with addf order and pin requests) rather than text, so the assembler owns order and routing.
+alternativesRejected:
+  - "One HardwareJson model around the whole payload: the first invalid field would stop the validator from reporting the rest."
+  - "Mappers emitting HAL text: addf order and pin routing cannot be resolved per mapper."
+lessonsLearned: []
+invariants:
+  - A record that is not a dict is skipped; an invalid dict raises ValidationError.
+  - addf order is sorted globally by (thread, order), never by line position.
+tags:
+  - config
+  - models
+  - halcompiler
+linkedIssueId: null
+createdAt: 2026-12-07T20:18:44.000Z
+updatedAt: 2026-12-07T20:18:48.461Z
+anchorHashes:
+  backend/common/models/machineconfig/DiagnosticModels.py#method:INT-0043:is_error: sha256:b654b0ba7ce0ea25
+  backend/common/models/machineconfig/HalFragmentModels.py#method:INT-0043:extend: sha256:257f1db5e7a9d4dd
+  backend/common/models/machineconfig/HalFragmentModels.py#method:INT-0043:combine: sha256:ca4337d7a351f7e3
+  backend/common/models/machineconfig/HardwareJsonModels.py#method:INT-0043:_validate_endstop_exclusive: sha256:d650559633e6b5ec
+  backend/common/models/machineconfig/HardwareJsonModels.py#method:INT-0043:slot_count: sha256:0203aee383dbae74
+  backend/common/models/machineconfig/HardwareJsonModels.py#method:INT-0043:_validate_references: sha256:715c2c803a95d585
+  backend/common/models/machineconfig/HardwareJsonModels.py#method:INT-0043:_check_unique_ids: sha256:bb72efa288ecdd18
+  backend/common/models/machineconfig/HardwareJsonModels.py#method:INT-0043:model_validate: sha256:d28a61f77033d2db
+  backend/common/models/machineconfig/HardwareJsonModels.py#method:INT-0043:to_dict: sha256:756ab3cc0f3c5268
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:many: sha256:8a4aaea4fc1d9ed5
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:one: sha256:74b17c55e8c0880b
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:axes: sha256:e9c7cff1f862c4bb
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:joints: sha256:6bf437b9b402d6b7
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:drivers: sha256:5a2ef3db5bd574bc
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:endstops: sha256:0ba8eb02c5ea6dce
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:tools: sha256:99ebe5b49550aacf
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:temperature_sensors: sha256:2ad61d8c8eb962ec
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:fans: sha256:a631382770481c40
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:mcus: sha256:68e98223757d11f4
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:leds: sha256:1ec9774be39b7ddb
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:output_pins: sha256:2e50b22d1ee6c216
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:input_pins: sha256:9c981c47378db0db
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:estop: sha256:30b58a17d0e3a645
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:probe: sha256:f53d6e8417e73dfc
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:tool_length_sensor: sha256:ed8f643f9f0059e0
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:bed_mesh: sha256:b3ec1c71acf39b32
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:z_tilt: sha256:68a79b434f354a57
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:z_virtual_endstop: sha256:215b757166d139e1
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:safe_z_home: sha256:3a4b55c6506f3437
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:firmware_retraction: sha256:4098ce47af7251ae
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:adaptive_purge: sha256:317cd1bbc0e8ae4c
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:filament_change: sha256:870f1dfb511446ab
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:ace: sha256:29eff1ad364941e4
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:homing_override: sha256:b8890b54b51b0b6a
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:input_shaper: sha256:081e4342944821cf
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:skew_correction: sha256:cc840deec9bf5b6d
+  backend/common/models/machineconfig/HardwareRecords.py#method:INT-0043:adxl345: sha256:e4c07e9e59463d1f
+  backend/common/models/machineconfig/InputPinActionModels.py#method:INT-0043:ini_line: sha256:90b4e2d970b4c5a5
+  backend/common/models/machineconfig/InputPinActionModels.py#method:INT-0043:file_name: sha256:8a0360f6eaec1ee3
+  backend/common/models/machineconfig/InputPinActionModels.py#method:INT-0043:file_content: sha256:ec368ae0b1327e6e
+  backend/common/models/machineconfig/InputPinActionModels.py#method:INT-0043:pulse: sha256:1c20d5f1d679fd08
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0043:connection_to_hal_type: sha256:c0848a229d21c795
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0043:section_name: sha256:64535f99ac80d415
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0043:is_hal: sha256:df1d2937b9e0dbd2
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0043:is_board_pin: sha256:537e60979c549e1f
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0043:steps_per_mm: sha256:ad1154801fcdbd2f
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0043:hal_type: sha256:93330b9776ff2e94
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0043:mcu: sha256:56b37ec1e258a5f9
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0043:spindle_digital: sha256:56d16f0cb93f16bb
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0043:find_stepper: sha256:10422b0335686799
+  backend/common/models/machineconfig/LinuxCNCModels.py#method:INT-0043:section_name: sha256:3990cf8a4eb61155
+  backend/common/models/machineconfig/LinuxCNCModels.py#method:INT-0043:section_name:114: sha256:b33a5129fe6c24b5
+  backend/common/models/machineconfig/LinuxCNCModels.py#method:INT-0043:primary_joint: sha256:d35bd67b4f5ff206
+  backend/common/models/machineconfig/PinModels.py#method:INT-0043:qualified: sha256:8dca8a5e23e94322
+  backend/common/models/machineconfig/PinModels.py#method:INT-0043:for_connection: sha256:fe200c6caaf056b0

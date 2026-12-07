@@ -23,6 +23,7 @@ _STM32_PIN = re.compile(r"^(P[A-Za-z])(\d+)$")
 class RemoraFirmwarePinMapper:
     """Converts one pin id to Remora's `config.txt` spelling."""
 
+    # @intent:INT-0042 Klipper pin strings are parsed once and spelled per target by small mappers
     @staticmethod
     def to_firmware_pin(pin_id: str) -> str:
         """`"PF13"` -> `"PF_13"`. Anything not matching that shape

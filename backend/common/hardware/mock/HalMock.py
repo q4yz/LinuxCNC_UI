@@ -24,6 +24,7 @@ class HalMock:
 
     # -- components ---------------------------------------------------------- #
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def register_component(self, component):
         """Add a component; one with the same ``id`` is replaced."""
         with self.lock:
@@ -35,10 +36,12 @@ class HalMock:
                 logger.debug("%s mock component '%s'", verb, new_id)
             self._components.append(component)
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def remove_components(self, predicate: Callable[[Any], bool]) -> None:
         with self.lock:
             self._components = [c for c in self._components if not predicate(c)]
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     @property
     def components(self) -> List[Any]:
         with self.lock:
@@ -46,6 +49,7 @@ class HalMock:
 
     # -- pins ------------------------------------------------------------------ #
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def set_pin(self, name: str, value: Any) -> None:
         """Write a pin: its owning component(s) take it, else the store."""
         with self.lock:
@@ -57,6 +61,7 @@ class HalMock:
                 self._pins[name] = value
         logger.debug("pin '%s' = %r (%s)", name, value, "component" if handled else "store")
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def get_pin(self, name: str, default: Any = 0.0) -> Any:
         """Read a pin: a component's live value first, then the store."""
         with self.lock:
@@ -66,24 +71,28 @@ class HalMock:
                     return value
             return self._pins.get(name, default)
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     @property
     def pins(self) -> Dict[str, Any]:
         """A copy of the stored (component-less) pin values."""
         with self.lock:
             return dict(self._pins)
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def clear_pins(self) -> None:
         with self.lock:
             self._pins.clear()
 
     # -- tick ------------------------------------------------------------------ #
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def update(self, delta_time: float = 0.1):
         """One tick of every component's physics."""
         with self.lock:
             for component in self._components:
                 component.update(hal=self, nml=self.nml, delta_time=delta_time)
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def execute_mdi(self, cmd: str) -> bool:
         """Offer an MDI line to every component. ``True`` if one handled it."""
         with self.lock:

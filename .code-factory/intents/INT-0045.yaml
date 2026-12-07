@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0045
+title: Routers raise shared HTTP error classes with one response shape
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: BaseAPIException
+symbolKind: class
+reason: Routers returned errors in different shapes, so the frontend had to special-case them.
+whyThisWorkedBest: A small hierarchy (NotFound, BadRequest, ...) of HTTPException subclasses goes through FastAPI's own handler, so every route returns the same JSON error body and services can catch the base class.
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags:
+  - api
+  - errors
+linkedIssueId: null
+createdAt: 2026-12-07T20:18:44.000Z
+updatedAt: 2026-12-07T20:18:49.467Z
+anchorHashes:
+  backend/common/exceptions/http.py#method:INT-0045:_command_error_handler: sha256:1240d1b5e120e3ce
+  backend/common/exceptions/http.py#method:INT-0045:register_command_error_handler: sha256:2e2268609199e6a4

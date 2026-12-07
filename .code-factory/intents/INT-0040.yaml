@@ -1,0 +1,61 @@
+schemaVersion: 1
+id: INT-0040
+title: HAL pins are typed DTOs; every write goes through one component connection
+status: ACTIVE
+language: python
+framework: fastapi
+layer: dto
+symbolName: HalPin
+symbolKind: class
+reason: Services read and write many HAL signals of different kinds (dynamic, static config values, intentionally unconnected) and the debug page lists them.
+whyThisWorkedBest: One small class per pin kind gives read / write / describe a single interface, so a mapper can swap a static value for a live pin without the service changing; HalComponentConnection is the one place a write lock would go.
+alternativesRejected:
+  - "Raw hal.get_value / set_p calls in services: no single place for typing, logging or locking."
+lessonsLearned: []
+invariants:
+  - A read-only pin cannot be written; an unconnected pin reads its default.
+tags:
+  - hal
+  - dto
+linkedIssueId: null
+createdAt: 2026-12-07T20:18:44.000Z
+updatedAt: 2026-12-07T20:18:47.301Z
+anchorHashes:
+  backend/common/dtos/calibration/CalibrationPinsDto.py#method:INT-0040:shaper_freq: sha256:f8bdef3ac7bd033b
+  backend/common/dtos/calibration/CalibrationPinsDto.py#method:INT-0040:resonance_amp: sha256:6aa815b4ddbcc282
+  backend/common/dtos/calibration/CalibrationPinsDto.py#method:INT-0040:of: sha256:10519d7e0d394234
+  backend/common/dtos/LinuxCNCError.py#method:INT-0040:now_iso: sha256:fbc0179c49d03ae5
+  backend/common/dtos/pins/HalPin.py#method:INT-0040:to_hal_constant: sha256:f54db03bdc89ca2d
+  backend/common/dtos/pins/HalPin.py#method:INT-0040:initialize_component: sha256:b8df251356d74c6f
+  backend/common/dtos/pins/HalPin.py#method:INT-0040:shutdown_component: sha256:c90e124e584c91d6
+  backend/common/dtos/pins/HalPin.py#method:INT-0040:check_and_register: sha256:d796522dead9ec88
+  backend/common/dtos/pins/HalPin.py#method:INT-0040:get_value: sha256:4e4e9f0e6c103ab9
+  backend/common/dtos/pins/HalPin.py#method:INT-0040:set_value: sha256:e169bc17252a6a15
+  backend/common/dtos/pins/HalPin.py#method:INT-0040:get_doc_string: sha256:3d7dba32993c8654
+  backend/common/dtos/pins/HalPin.py#method:INT-0040:get_direction: sha256:5b137ecfb6907144
+  backend/common/dtos/pins/HalPin.py#method:INT-0040:get_pin_name: sha256:0c27376a04035506
+  backend/common/dtos/pins/HalPin.py#method:INT-0040:get_comp_name: sha256:6a2287c6bd203b6f
+  backend/common/dtos/pins/HalPin.py#method:INT-0040:write: sha256:83cee4e379bcf3fb
+  backend/common/dtos/pins/MachineHalPin.py#method:INT-0040:get_value: sha256:7b1421a29439f124
+  backend/common/dtos/pins/MachineHalPin.py#method:INT-0040:get_doc_string: sha256:feb0a560fa10e1b4
+  backend/common/dtos/pins/MachineHalPin.py#method:INT-0040:get_direction: sha256:6ffa0a07271db6b0
+  backend/common/dtos/pins/MachineHalPin.py#method:INT-0040:get_comp_name: sha256:9ef9751d82ceffd0
+  backend/common/dtos/pins/MachineHalPin.py#method:INT-0040:get_pin_name: sha256:109f83b81e0ce746
+  backend/common/dtos/pins/ReadOnlyDynamicHalPin.py#method:INT-0040:get_value: sha256:d100ff25709d98d5
+  backend/common/dtos/pins/ReadOnlyDynamicHalPin.py#method:INT-0040:set_value: sha256:96f8c83a25f45f80
+  backend/common/dtos/pins/ReadOnlyDynamicHalPin.py#method:INT-0040:get_doc_string: sha256:1cb2287f7e7b27f1
+  backend/common/dtos/pins/ReadOnlyDynamicHalPin.py#method:INT-0040:get_direction: sha256:33105aeb8dc9e22d
+  backend/common/dtos/pins/ReadOnlyDynamicHalPin.py#method:INT-0040:get_pin_name: sha256:3d2fc9ebc871ac93
+  backend/common/dtos/pins/ReadWriteDynamicHalPin.py#method:INT-0040:get_value: sha256:d100ff25709d98d5
+  backend/common/dtos/pins/ReadWriteDynamicHalPin.py#method:INT-0040:set_value: sha256:19fa1c47f17b3a26
+  backend/common/dtos/pins/ReadWriteDynamicHalPin.py#method:INT-0040:get_doc_string: sha256:63666e2aab8192a8
+  backend/common/dtos/pins/ReadWriteDynamicHalPin.py#method:INT-0040:get_direction: sha256:a3525087c6f1cdae
+  backend/common/dtos/pins/ReadWriteDynamicHalPin.py#method:INT-0040:get_pin_name: sha256:3d2fc9ebc871ac93
+  backend/common/dtos/pins/StaticHalPin.py#method:INT-0040:get_value: sha256:7b1421a29439f124
+  backend/common/dtos/pins/StaticHalPin.py#method:INT-0040:get_doc_string: sha256:a4b9914f934073fd
+  backend/common/dtos/pins/StaticHalPin.py#method:INT-0040:get_direction: sha256:33105aeb8dc9e22d
+  backend/common/dtos/pins/StaticHalPin.py#method:INT-0040:get_pin_name: sha256:3d2fc9ebc871ac93
+  backend/common/dtos/pins/UnconnectedHalPin.py#method:INT-0040:get_value: sha256:41e0d47c1d31190f
+  backend/common/dtos/pins/UnconnectedHalPin.py#method:INT-0040:get_doc_string: sha256:d2bed9d9eeb38a97
+  backend/common/dtos/pins/UnconnectedHalPin.py#method:INT-0040:get_direction: sha256:362b01a1e4ea4910
+  backend/common/dtos/pins/UnconnectedHalPin.py#method:INT-0040:get_pin_name: sha256:ed96a482105948b6

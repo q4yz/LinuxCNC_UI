@@ -15,11 +15,13 @@ class McuMapper:
     """Converts ``hardware.json`` ``mcus[]`` records into the runtime
     ``McuPins`` DTO and the ``McuStateResponse`` wire model."""
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def reset_pin_name(mcu_id: str) -> str:
         """``webgui.<id>-reset`` (without the ``webgui.`` component prefix)."""
         return f"{mcu_id}-reset"
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def is_resettable(data: Dict[str, Any]) -> bool:
         """A Remora MCU that declared a ``board_reset_pin`` — the one rule both
@@ -31,6 +33,7 @@ class McuMapper:
             and bool(data.get("board_reset_pin"))
         )
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def from_dict_to_McuPins(cls, data: Dict[str, Any]) -> McuPins:
         """Build one MCU's runtime surface.
@@ -54,6 +57,7 @@ class McuMapper:
             ),
         )
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def to_response(cls, dto: McuPins, r: ResponseTier = ResponseTier.ALL) -> McuStateResponse:
         return McuStateResponse(

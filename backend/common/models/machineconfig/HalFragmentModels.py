@@ -173,6 +173,7 @@ class HalFragment:
     #: EtherCAT slave XML, `vfd.ini`) — keyed by relative filename.
     files: dict[str, str] = field(default_factory=dict)
 
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     def extend(self, other: "HalFragment") -> None:
         """Append every field of ``other`` onto ``self``, in place."""
         self.preload.extend(other.preload)
@@ -186,6 +187,7 @@ class HalFragment:
         self.files.update(other.files)
 
 
+# @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
 def combine(fragments: list[HalFragment]) -> HalFragment:
     """Concatenate ``fragments`` in order into one."""
     result = HalFragment()

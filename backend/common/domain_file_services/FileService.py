@@ -71,6 +71,7 @@ class FileMetadata:
     message: Optional[str] = None
     extra: dict[str, Any] = field(default_factory=dict)
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
             "name": self.name,
@@ -123,6 +124,7 @@ class FileService:
     # Path safety                                                         #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def safe_join(self, *parts: str) -> Path:
         """Join ``parts`` onto the root and assert the result stays under it.
 
@@ -151,6 +153,7 @@ class FileService:
     # Listing                                                             #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def list_files(self, subpath: str = "") -> List[FileMetadata]:
         """Return a flat list of every file/folder under ``subpath``.
 
@@ -200,11 +203,13 @@ class FileService:
             )
         return entries
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def _resolve_listing_root(self, subpath: str) -> Path:
         if not subpath:
             return self.root
         return self.safe_join(subpath)
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def _is_excluded(self, path: Path) -> bool:
         """Hook for subclasses to drop hidden / build artefacts."""
         return False
@@ -213,6 +218,7 @@ class FileService:
     # Read / write                                                        #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def read_file(self, filepath: str) -> str:
         """Return the text content of ``filepath`` (relative to the root)."""
         target = self.safe_join(filepath)
@@ -220,6 +226,7 @@ class FileService:
             raise FileNotFoundError(f"File not found: {filepath}")
         return target.read_text(encoding="utf-8", errors="replace")
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def file_exists(self, filepath: str) -> bool:
         """Return ``True`` when ``filepath`` resolves to an existing file."""
         try:
@@ -228,6 +235,7 @@ class FileService:
             return False
         return target.exists() and target.is_file()
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def write_file(self, filepath: str, content: str, overwrite: bool = True) -> None:
         """Create or overwrite ``filepath`` with ``content``.
 
@@ -258,6 +266,7 @@ class FileService:
         # LF-only for the (POSIX) LinuxCNC controller.
         target.write_text(content, encoding="utf-8", newline="")
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def write_bytes(self, filepath: str, data: bytes, overwrite: bool = True) -> None:
         """Binary sibling of :meth:`write_file` used by file uploads."""
         target = self.safe_join(filepath)
@@ -270,6 +279,7 @@ class FileService:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def _is_path_read_only(self, path: Path) -> bool:
         """Logical read-only policy for ``path``.
 
@@ -292,6 +302,7 @@ class FileService:
     # Directories                                                         #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def create_directory(self, dirpath: str) -> None:
         """Create ``dirpath`` (and any missing parents) under the root."""
         target = self.safe_join(dirpath)
@@ -299,6 +310,7 @@ class FileService:
             raise FileExistsError(f"Already exists: {dirpath}")
         target.mkdir(parents=True, exist_ok=False)
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def delete(self, path: str, recursive: bool = False) -> None:
         """Delete a file or folder under the root.
 
@@ -333,6 +345,7 @@ class FileService:
     # Read-only toggling                                                  #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def set_read_only(self, filepath: str, read_only: bool = True) -> bool:
         """No-op kept for API parity.
 
@@ -346,6 +359,7 @@ class FileService:
         del filepath, read_only
         return True
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def mark_tree_read_only(self, directory: Optional[Path] = None) -> int:
         """No-op kept for API parity.
 
@@ -362,6 +376,7 @@ class FileService:
     # Tree management                                                     #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def clear_directory(self, directory: Optional[Path] = None) -> None:
         """Recursively empty ``directory`` while keeping the directory itself."""
         import shutil
@@ -382,6 +397,7 @@ class FileService:
 
         target.mkdir(parents=True, exist_ok=True)
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def copy_tree(self, source: Path, destination: Optional[Path] = None) -> List[str]:
         """Copy every entry under ``source`` into ``destination``.
 
@@ -405,6 +421,7 @@ class FileService:
             copied.append(item.name)
         return sorted(copied)
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def copy(self, source: str, destination: str) -> None:
         """Copy a file or a whole folder to ``destination`` under the root.
 
@@ -427,6 +444,7 @@ class FileService:
         else:
             shutil.copy2(src, dst)
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def rename(self, source: str, destination: str) -> None:
         """Rename ``source`` to ``destination`` under the root.
 

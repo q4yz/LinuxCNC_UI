@@ -34,10 +34,12 @@ class MockHeater(MockComponent):
             f"webgui.target-temperature{suffix}": "target",
         }
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     @property
     def effective_target(self) -> float:
         return self.target if self.max_temp is None else min(self.target, self.max_temp)
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def update(self, hal, nml, delta_time: float) -> None:
         target = 0.0 if getattr(nml, "estop", 0) else self.effective_target
         if target > self.actual:

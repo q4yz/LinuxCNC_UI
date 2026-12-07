@@ -1,0 +1,40 @@
+schemaVersion: 1
+id: INT-0038
+title: Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: _LazyChannel
+symbolKind: class
+reason: The UI froze when one cached stat object was polled from the event loop and many threadpool workers at once, and the backends must start before LinuxCNC is up.
+whyThisWorkedBest: LinuxCNC supports any number of independent stat/error readers, so one lazily connected channel per thread removes the shared object without locks; a lazy channel retries on failure, so the backend survives LinuxCNC starting later. core has no dependency on its siblings, keeping the package graph one-way.
+alternativesRejected:
+  - "One global stat channel with a lock: serialises every poll behind the slowest caller."
+  - "Connecting at import: the backend crashes when LinuxCNC is not running yet."
+lessonsLearned: []
+invariants:
+  - core.py imports nothing from channel_stat / channel_error / channel_cmd.
+  - A stat or error channel object is never shared between threads.
+tags:
+  - linuxcnc
+  - nml
+  - threading
+linkedIssueId: null
+createdAt: 2026-12-07T20:18:44.000Z
+updatedAt: 2026-12-07T20:18:46.422Z
+anchorHashes:
+  backend/common/hardware/Connection/channel_error.py#method:INT-0038:_thread_error_channel: sha256:6316380e097c020c
+  backend/common/hardware/Connection/channel_error.py#method:INT-0038:get_error_channel: sha256:32854af4ddfc6729
+  backend/common/hardware/Connection/channel_error.py#method:INT-0038:is_error_connected: sha256:f252a52f7764fff4
+  backend/common/hardware/Connection/channel_error.py#method:INT-0038:read_error_history: sha256:a6c37ee200be97ac
+  backend/common/hardware/Connection/channel_error.py#method:INT-0038:message_severity: sha256:0df55fd8d454d74b
+  backend/common/hardware/Connection/channel_stat.py#method:INT-0038:_thread_stat_channel: sha256:a845ff4e53efcb79
+  backend/common/hardware/Connection/channel_stat.py#method:INT-0038:get_stat_channel: sha256:7d09dcc2e9461bb7
+  backend/common/hardware/Connection/channel_stat.py#method:INT-0038:is_stat_connected: sha256:f8703d7ba1772391
+  backend/common/hardware/Connection/core.py#method:INT-0038:_record_failure: sha256:c5057fe262681436
+  backend/common/hardware/Connection/core.py#method:INT-0038:_record_success: sha256:2ea0fa555bbed692
+  backend/common/hardware/Connection/core.py#method:INT-0038:get: sha256:007a2583a257dc77
+  backend/common/hardware/Connection/core.py#method:INT-0038:is_connected: sha256:51a84a3417955d1e
+  backend/common/hardware/Connection/core.py#method:INT-0038:read: sha256:05b2010cbed15ab8
+  backend/common/hardware/Connection/core.py#method:INT-0038:read_hal_pin: sha256:9664353065c6ae7e

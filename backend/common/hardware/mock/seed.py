@@ -14,6 +14,7 @@ from hardware.mock.LinuxCNCMock import mock_system
 logger = logging.getLogger(__name__)
 
 
+# @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
 def reseed_from_hardware_json(path: Optional[Path] = None) -> None:
     """Register the machine described by ``path`` with the mock.
 
@@ -38,6 +39,7 @@ def reseed_from_hardware_json(path: Optional[Path] = None) -> None:
         logger.warning(str(e))
 
 
+# @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
 def reseed_mock_from_json(json_path: Path) -> None:
     """Register the machine of one ``hardware.json`` file."""
     if not json_path.exists():

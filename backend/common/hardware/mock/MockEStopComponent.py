@@ -43,11 +43,13 @@ class MockEStopComponent(MockComponent):
         self.id = self.COMPONENT_ID
         self._state_machine = state_machine
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def read_pin(self, pin_name: str) -> Optional[Any]:
         if pin_name == self.PIN_NAME:
             return int(getattr(self._state_machine, "estop", 0))
         return None
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def set_pin(self, pin_name: str, value: Any) -> bool:
         if pin_name != self.PIN_NAME:
             return False
@@ -55,6 +57,7 @@ class MockEStopComponent(MockComponent):
             self._state_machine.trigger_estop()
         return True
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def update(self, hal, nml, delta_time: float) -> None:
         # No physics — the state machine owns the ESTOP lifecycle.
         # Calling ``trigger_estop`` on a 1-write is enough; the

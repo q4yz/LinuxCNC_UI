@@ -24,14 +24,17 @@ class HalModuleFacade:
     def __init__(self, internal_hal: HalMock):
         self._internal_hal = internal_hal
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def get_value(self, pin_name: str) -> Any:
         """Mimics hal.get_value('pin_name')."""
         return self._internal_hal.get_pin(pin_name)
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def get_p(self, pin_name: str) -> Any:
         """Mimics hal.get_value('pin_name')."""
         return self.get_value(pin_name)
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def set_p(self, pin_name: str, value: Any) -> None:
         """Mimics hal.set_p('pin_name', 'value')."""
         self._internal_hal.set_pin(pin_name, value)
@@ -44,11 +47,13 @@ class HalModuleFacade:
     # compatibility shim.
     setp = set_p
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def component(self, name: str):
         """Mimics hal.component('name') if your app creates userspace components."""
         return MockComponent(name, self._internal_hal)
 
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     @property
     def pins(self):
         """Allows direct dictionary access if tests or mappers use hal.pins['name']."""

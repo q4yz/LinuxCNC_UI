@@ -19,6 +19,7 @@ tags:
   - hardware
 linkedIssueId: null
 createdAt: 2026-12-06T23:14:34.811Z
-updatedAt: 2026-12-07T19:08:57.877Z
+updatedAt: 2026-12-07T20:18:45.941Z
 anchorHashes:
-  backend/common/hardware/Connection/__init__.py#file:INT-0015: sha256:6d0ea01ddbb42726
+  backend/common/hardware/Connection/__init__.py#file:INT-0015: sha256:59b2e429ffd02494
+  backend/common/hardware/Connection/__init__.py#method:INT-0015:is_linuxcnc_connected: sha256:185cfda5ebbf717a

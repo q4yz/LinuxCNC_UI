@@ -18,9 +18,11 @@ class ReadWriteDynamicHalPin(HalPin[T]):
         self.check_and_register(self.pin, self.hal_type, hal.HAL_OUT)
 
 
+    # @intent:INT-0040 HAL pins are typed DTOs; every write goes through one component connection
     def get_value(self) -> Optional[T]:
         return read_hal_pin(f"{HalPin._component_name}.{self.pin}")
 
+    # @intent:INT-0040 HAL pins are typed DTOs; every write goes through one component connection
     def set_value(self, value: T) -> None:
         full_pin_name = f"{HalPin._component_name}.{self.pin}"
 
@@ -33,11 +35,14 @@ class ReadWriteDynamicHalPin(HalPin[T]):
         except Exception as e:
             logger.error("Failed to write native HAL pin '%s': %s", full_pin_name, e)
 
+    # @intent:INT-0040 HAL pins are typed DTOs; every write goes through one component connection
     def get_doc_string(self) -> str:
         return f"{self.hal_type.value}-IN : {self.description}"
 
+    # @intent:INT-0040 HAL pins are typed DTOs; every write goes through one component connection
     def get_direction(self) -> HalDirection:
         return HalDirection.IN
 
+    # @intent:INT-0040 HAL pins are typed DTOs; every write goes through one component connection
     def get_pin_name(self) -> str:
         return self.pin

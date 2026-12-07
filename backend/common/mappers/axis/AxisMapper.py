@@ -16,6 +16,7 @@ class AxisMapper:
     Pydantic response.
     """
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def _positive(raw: Any) -> Optional[float]:
         """A limit is only real when it is a positive number; anything
@@ -26,6 +27,7 @@ class AxisMapper:
             return None
         return value if value > 0 else None
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def from_dict_to_dto(cls, data: Dict[str, Any]) -> AxisStateDTO:
         return AxisStateDTO(
@@ -37,6 +39,7 @@ class AxisMapper:
             max_acceleration=cls._positive(data.get("max_acceleration")),
         )
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def to_response(cls, dto: AxisStateDTO, r: ResponseTier = ResponseTier.ALL) -> AxisStateResponse:
         return AxisStateResponse(

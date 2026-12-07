@@ -124,6 +124,7 @@ class InvalidMacroKindError(ValueError):
 # ---------------------------------------------------------------------- #
 
 
+# @intent:INT-0044 Every file root goes through one FileService with per-root policy
 def _extension_for(kind: str) -> str:
     """Return the disk extension for the requested macro kind.
 
@@ -146,6 +147,7 @@ def _extension_for(kind: str) -> str:
         ) from exc
 
 
+# @intent:INT-0044 Every file root goes through one FileService with per-root policy
 def default_storage_root() -> Path:
     """Return the default macros directory at ``<repo>/macros/``.
 
@@ -190,6 +192,7 @@ class MacroStorage:
     # Properties                                                          #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     @property
     def root(self) -> Path:
         """Absolute path of the directory this storage writes to."""
@@ -199,6 +202,7 @@ class MacroStorage:
     # Validation                                                          #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     @staticmethod
     def _validate(name: str) -> str:
         """Return ``name`` unchanged when it passes validation.
@@ -229,6 +233,7 @@ class MacroStorage:
     # CRUD                                                                #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def list(self, kind: str = MacroKind.NGC) -> List[str]:
         """Return macro names (extension-stripped) sorted alphabetically.
 
@@ -253,6 +258,7 @@ class MacroStorage:
         names.sort()
         return names
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def read(self, name: str, kind: str = MacroKind.NGC) -> str:
         """Return the raw text content of the macro.
 
@@ -275,6 +281,7 @@ class MacroStorage:
             )
         return path.read_text(encoding="utf-8")
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def exists(self, name: str, kind: str = MacroKind.NGC) -> bool:
         """Return ``True`` iff a macro of the requested kind exists.
 
@@ -290,6 +297,7 @@ class MacroStorage:
         path = self._root / f"{valid}{extension}"
         return path.exists()
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def size(self, name: str, kind: str = MacroKind.NGC) -> int:
         """Return the on-disk byte size of the macro.
 
@@ -308,6 +316,7 @@ class MacroStorage:
             return 0
         return path.stat().st_size
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def write(
         self, name: str, content: str, kind: str = MacroKind.NGC
     ) -> int:
@@ -362,6 +371,7 @@ class MacroStorage:
 
         return path.stat().st_size
 
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def delete(self, name: str, kind: str = MacroKind.NGC) -> None:
         """Remove the macro file from disk.
 

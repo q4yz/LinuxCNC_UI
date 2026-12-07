@@ -15,6 +15,7 @@ from .channel_stat import get_stat_channel
 _thread_local = threading.local()
 
 
+# @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
 def _thread_error_channel() -> _LazyChannel:
     """This calling thread's own `error_channel` wrapper (lazy)."""
     channel = getattr(_thread_local, "error_ch", None)
@@ -24,6 +25,7 @@ def _thread_error_channel() -> _LazyChannel:
     return channel
 
 
+# @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
 def get_error_channel() -> Optional[Any]:
     """Retrieve the calling thread's own LinuxCNC error channel.
 
@@ -34,11 +36,13 @@ def get_error_channel() -> Optional[Any]:
     return _thread_error_channel().get()
 
 
+# @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
 def is_error_connected() -> bool:
     """Whether the calling thread's own `error_channel` has connected."""
     return _thread_error_channel().is_connected()
 
 
+# @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
 def read_error_history() -> List[str]:
     """
     Poll the status channel and extract the machine error history.
@@ -69,6 +73,7 @@ _MESSAGE_KINDS = frozenset(
 )
 
 
+# @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
 def message_severity(kind: int) -> str:
     """``"info"`` for an operator message, ``"error"`` for everything else.
 

@@ -2,6 +2,7 @@ from typing import Any, Optional, Union
 
 class OptionalMappers:
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def as_float(cls, value: Any) -> float:
         try:
@@ -9,6 +10,7 @@ class OptionalMappers:
         except (ValueError, TypeError):
             return 0.0
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def as_int(cls, value: Any) -> int:
         try:
@@ -16,14 +18,17 @@ class OptionalMappers:
         except (ValueError, TypeError):
             return 0
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def as_bool(cls, value: Any) -> bool:
         return bool(value) if value is not None else False
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def as_str(cls, value: Any) -> str:
         return str(value) if value is not None else ""
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def as_optional_float(cls, value: Any) -> Optional[float]:
         """Returns ``None`` when the pin is unconnected / not yet known.
@@ -40,6 +45,7 @@ class OptionalMappers:
         except (ValueError, TypeError):
             return None
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def as_optional_int(cls, value: Any) -> Optional[int]:
         if value is None:
@@ -50,6 +56,7 @@ class OptionalMappers:
             return None
 
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def as_optional_number(cls, value: Any, num_type: type) -> Optional[Union[int, float]]:
         if isinstance(value, (int, float)):

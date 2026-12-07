@@ -32,6 +32,7 @@ from mappers.tools.HeaterMapper import HeaterMapper
 
 
 class ToolPinsMapper:
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def from_dict_to_ToolPins(data: Dict[str, Any]) -> Optional[ToolPins]:
         tool_type = data.get("type")
@@ -54,6 +55,7 @@ class ToolPinsMapper:
 
         return None
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @staticmethod
     def of_type(data: AnyToolPin, expected_type: Type[T]) -> Optional[T]:
 

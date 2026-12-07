@@ -26,6 +26,7 @@ explicit about:
 from __future__ import annotations
 
 
+# @intent:INT-0042 Klipper pin strings are parsed once and spelled per target by small mappers
 def heater_ini_section(heater_id: str) -> str:
     """`"heater_bed"` -> `"HEATER_BED"`."""
     return heater_id.upper()

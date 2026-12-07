@@ -15,6 +15,7 @@ class LinuxcncModuleFacade:
             if name.isupper():
                 setattr(self, name, getattr(constants_mock, name))
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def stat(self):
         """Mimics linuxcnc.stat().
         Because our StateMachineMock already has .poll(), .estop, .task_state, etc.,
@@ -22,10 +23,12 @@ class LinuxcncModuleFacade:
         """
         return self._state
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def command(self):
         """Mimics linuxcnc.command()."""
         return CommandMock(self._state, self._hal_mock)
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def error_channel(self):
         """Mimics ``linuxcnc.error_channel()``.
 
@@ -45,6 +48,7 @@ class LinuxcncModuleFacade:
         error_ch = self._state
 
         class _ErrorChannel:
+            # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
             def poll(self):
                 pending = error_ch.poll_pending_error()
                 if pending is None:
@@ -56,6 +60,7 @@ class LinuxcncModuleFacade:
                 kind, text, _time = pending
                 return (kind, text)
 
+            # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
             @property
             def errors(self):
                 return list(getattr(error_ch, "errors", []) or [])

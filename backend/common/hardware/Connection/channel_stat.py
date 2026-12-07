@@ -26,6 +26,7 @@ from .core import _LazyChannel
 _thread_local = threading.local()
 
 
+# @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
 def _thread_stat_channel() -> _LazyChannel:
     """This calling thread's own `stat` channel wrapper (lazy)."""
     channel = getattr(_thread_local, "stat_ch", None)
@@ -35,6 +36,7 @@ def _thread_stat_channel() -> _LazyChannel:
     return channel
 
 
+# @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
 def get_stat_channel() -> Optional[Any]:
     """Retrieve the calling thread's own LinuxCNC status channel.
 
@@ -44,6 +46,7 @@ def get_stat_channel() -> Optional[Any]:
     return _thread_stat_channel().get()
 
 
+# @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
 def is_stat_connected() -> bool:
     """Whether the calling thread's own `stat` channel has connected."""
     return _thread_stat_channel().is_connected()

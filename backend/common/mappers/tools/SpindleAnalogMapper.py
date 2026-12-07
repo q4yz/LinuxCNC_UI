@@ -10,6 +10,7 @@ from mappers.tools.OptionalMappers import OptionalMappers
 
 class SpindleAnalogMapper():
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def from_dict_to_SpindleAnalogPins(cls, data: Dict[str, Any]) -> SpindleAnalogPins:
         tool_id = str(data["id"])
@@ -23,6 +24,7 @@ class SpindleAnalogMapper():
             max_rpm=StaticHalPin(OptionalMappers.as_optional_number(data.get("max_rpm"), int) or 24000),
         )
 
+    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
     @classmethod
     def to_state_dto(cls, halpin: SpindleAnalogPins) -> SpindleAnalogStateDTO:
 
