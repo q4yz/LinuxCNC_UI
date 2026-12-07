@@ -42,7 +42,7 @@ from .channel_stat import get_stat_channel
 logger = NonRepeatingLogger("backend.hardware.connection.channel_cmd")
 
 _cmd_ch = _LazyChannel("command")
-# @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+# @intent-file:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
 _cmd_lock = threading.Lock()
 
 

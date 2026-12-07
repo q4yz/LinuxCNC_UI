@@ -64,7 +64,7 @@ def _slot_config(config: Any) -> list[Any]:
     return list(config.ams.slots) if config is not None and config.ams is not None else []
 
 
-# @intent:INT-0004 An AMS (Remora AMS node) runs behind the ACE's client interface
+# @intent-file:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
 class AmsClient:
     def __init__(
         self,

@@ -19,6 +19,6 @@ tags:
   - hardware
 linkedIssueId: null
 createdAt: 2026-12-06T23:14:34.811Z
-updatedAt: 2026-12-06T23:14:38.117Z
+updatedAt: 2026-12-07T19:08:57.877Z
 anchorHashes:
-  backend/common/hardware/Connection/__init__.py#file:INT-0015: sha256:dfce3a34ac796fa8
+  backend/common/hardware/Connection/__init__.py#file:INT-0015: sha256:6d0ea01ddbb42726

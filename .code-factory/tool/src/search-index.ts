@@ -37,7 +37,7 @@ function buildSearchableText(entry: IntentEntry, anchors: Anchor[]): string {
     entry.invariants.join(' '),
     entry.lessonsLearned.join(' '),
     entry.tags.join(' '),
-    anchors.map((a) => `${a.regionTitle ?? ''} ${a.filePath}`).join(' '),
+    anchors.map((a) => `${a.symbolName ?? ''} ${a.title ?? ''} ${a.filePath}`).join(' '),
   ];
   return parts.filter((p) => p && p.trim().length > 0).join('\n');
 }

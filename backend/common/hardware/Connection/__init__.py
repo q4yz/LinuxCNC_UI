@@ -28,7 +28,7 @@ including the handful of "private" names (``_LazyChannel``, ``_cmd_ch``,
 ``INITIAL_BACKOFF_S``) that ``test_connection_lazy.py`` imports
 directly — so no caller anywhere in the app needed to change.
 """
-# @intent:INT-0015 The package is named Connection (capital C) to match every import on Linux
+# @intent-file:INT-0015 The package is named Connection (capital C) to match every import on Linux
 from __future__ import annotations
 
 from .core import (

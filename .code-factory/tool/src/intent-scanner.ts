@@ -4,12 +4,18 @@ import path from 'node:path';
 import { scanRelativeFiles } from './file-scanner.js';
 import { normalizePath } from './glob.js';
 import { IntentRepository } from './intent-repository.js';
+import {
+  extractMethodsFromLines,
+  findAttachedMethod,
+  inferLanguageFromPath,
+  type MethodSpan,
+} from './method-extractor.js';
 import type {
   Anchor,
   BrokenReference,
   IntentEntry,
+  InvalidAnchor,
   ScanReport,
-  UnclosedRegion,
 } from './types.js';
 
 const SCANNABLE_EXTENSIONS = new Set([
@@ -17,15 +23,9 @@ const SCANNABLE_EXTENSIONS = new Set([
   '.py', '.java', '.cs', '.go', '.rs', '.kt', '.html', '.css', '.scss',
 ]);
 
-const REGION_START = /^\s*(?:\/\/|#|\/\*)\s*#region\s+@intent:([A-Za-z0-9_,-]+)(?:\s+(.*?))?(?:\s*\*\/)?\s*$/;
-const REGION_END = /^\s*(?:\/\/|#|\/\*)\s*#endregion(?:\s+@intent:([A-Za-z0-9_,-]+))?.*$/;
-const FILE_INTENT = /^\s*(?:\/\/|#|\/\*)\s*@intent:([A-Za-z0-9_,-]+)(?:\s+(.*?))?(?:\s*\*\/)?\s*$/;
-
-interface OpenRegion {
-  intentIds: string[];
-  startLine: number;
-  title: string | null;
-}
+const LEGACY_REGION = /^\s*(?:\/\/|#|\/\*)\s*#region\s+@intent:([A-Za-z0-9_,-]+)/;
+const FILE_INTENT = /^\s*(?:\/\/|#|\/\*)\s*@intent-file:([A-Za-z0-9_,-]+)(?:\s+(.*?))?(?:\s*\*\/)?\s*$/;
+const METHOD_INTENT = /^\s*(?:\/\/|#|\/\*)\s*@intent:([A-Za-z0-9_,-]+)(?:\s+(.*?))?(?:\s*\*\/)?\s*$/;
 
 function isScannable(relPath: string): boolean {
   const lower = relPath.toLowerCase();
@@ -67,8 +67,8 @@ function sha256Short(input: string): string {
 }
 
 /**
- * Pure scanner extracting file-level (@intent:ID) and C#-style region-level
- * (#region @intent:ID ... #endregion) anchors across TS/JS, Python, Java, C#, Go, Rust, etc.
+ * Pure scanner extracting annotation-style single-method anchors (`@intent:ID` placed
+ * directly above one method/function block) and explicit file-level anchors (`@intent-file:ID`).
  */
 export class IntentScanner {
   scan(repoRoot: string, allRelativeFiles: string[], intents: IntentEntry[]): ScanReport {
@@ -82,7 +82,7 @@ export class IntentScanner {
 
     const anchors: Anchor[] = [];
     const brokenReferences: BrokenReference[] = [];
-    const unclosedRegions: UnclosedRegion[] = [];
+    const invalidAnchors: InvalidAnchor[] = [];
     const referencedIntentIds = new Set<string>();
     const driftedAnchorKeys: string[] = [];
 
@@ -106,63 +106,28 @@ export class IntentScanner {
         lines.pop();
       }
 
-      const openRegions: OpenRegion[] = [];
+      const language = inferLanguageFromPath(relStr);
+      const methods = language === 'unknown' ? [] : extractMethodsFromLines(language, lines);
+      const methodsByStartLine = new Map<number, MethodSpan>();
+      for (const m of methods) {
+        methodsByStartLine.set(m.startLine, m);
+      }
+
+      const usedKeysInFile = new Set<string>();
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
         const lineNum = i + 1;
 
-        const regionStart = REGION_START.exec(line);
-        if (regionStart) {
-          const ids = parseIds(regionStart[1]);
-          const title = regionStart[2]?.trim() || null;
-          openRegions.push({ intentIds: ids, startLine: lineNum, title });
-          for (const id of ids) {
-            if (!intentById.has(id)) {
-              brokenReferences.push({
-                intentId: id,
-                filePath: relStr,
-                lineNumber: lineNum,
-                message: `Region anchor references unknown Intent ID '${id}'.`,
-              });
-            }
-          }
-          continue;
-        }
-
-        const regionEnd = REGION_END.exec(line);
-        if (regionEnd) {
-          const opened = openRegions.pop();
-          if (!opened) {
-            continue;
-          }
-          const content = joinLines(lines, opened.startLine, lineNum);
-          const hash = sha256Short(content);
-          const snippet = buildSnippet(lines, opened.startLine, lineNum, 40);
-
-          for (const id of opened.intentIds) {
-            referencedIntentIds.add(id);
-            const anchorKey = `${relStr}#region:${id}:${opened.startLine}`;
-            const entry = intentById.get(id);
-            const recorded = entry?.anchorHashes?.[anchorKey] ?? null;
-            const drifted = recorded !== null && recorded !== hash;
-            if (drifted) {
-              driftedAnchorKeys.push(anchorKey);
-            }
-            anchors.push({
-              anchorKey,
-              intentId: id,
-              scope: 'REGION',
-              filePath: relStr,
-              startLine: opened.startLine,
-              endLine: lineNum,
-              regionTitle: opened.title,
-              contentHash: hash,
-              recordedHash: recorded,
-              drifted,
-              snippet,
-            });
-          }
+        const legacyRegion = LEGACY_REGION.exec(line);
+        if (legacyRegion) {
+          const ids = parseIds(legacyRegion[1]);
+          invalidAnchors.push({
+            intentIds: ids,
+            filePath: relStr,
+            lineNumber: lineNum,
+            message: `#region @intent:${ids.join(',')} is not supported. Place @intent:ID directly above a single method, or use @intent-file:ID for a file-level intent.`,
+          });
           continue;
         }
 
@@ -181,7 +146,7 @@ export class IntentScanner {
                 intentId: id,
                 filePath: relStr,
                 lineNumber: lineNum,
-                message: `File anchor references unknown Intent ID '${id}'.`,
+                message: `File intent anchor references unknown Intent ID '${id}'.`,
               });
             }
             const anchorKey = `${relStr}#file:${id}`;
@@ -196,9 +161,71 @@ export class IntentScanner {
               intentId: id,
               scope: 'FILE',
               filePath: relStr,
+              symbolName: null,
               startLine: lineNum,
               endLine: lines.length,
-              regionTitle: title,
+              title,
+              contentHash: hash,
+              recordedHash: recorded,
+              drifted,
+              snippet,
+            });
+          }
+          continue;
+        }
+
+        const methodIntent = METHOD_INTENT.exec(line);
+        if (methodIntent) {
+          const ids = parseIds(methodIntent[1]);
+          const title = methodIntent[2]?.trim() || null;
+
+          for (const id of ids) {
+            if (!intentById.has(id)) {
+              brokenReferences.push({
+                intentId: id,
+                filePath: relStr,
+                lineNumber: lineNum,
+                message: `Method intent anchor references unknown Intent ID '${id}'.`,
+              });
+            }
+          }
+
+          const method = findAttachedMethod(lines, i, methodsByStartLine);
+          if (!method) {
+            invalidAnchors.push({
+              intentIds: ids,
+              filePath: relStr,
+              lineNumber: lineNum,
+              message: `@intent:${ids.join(',')} must be placed directly above a single method or function. Use @intent-file:${ids.join(',')} for a file-level intent.`,
+            });
+            continue;
+          }
+
+          const content = joinLines(lines, lineNum, method.endLine);
+          const hash = sha256Short(content);
+          const snippet = buildSnippet(lines, lineNum, method.endLine, 40);
+
+          for (const id of ids) {
+            referencedIntentIds.add(id);
+            const baseKey = `${relStr}#method:${id}:${method.name}`;
+            const anchorKey = usedKeysInFile.has(baseKey) ? `${baseKey}:${method.startLine}` : baseKey;
+            usedKeysInFile.add(anchorKey);
+
+            const entry = intentById.get(id);
+            const recorded = entry?.anchorHashes?.[anchorKey] ?? null;
+            const drifted = recorded !== null && recorded !== hash;
+            if (drifted) {
+              driftedAnchorKeys.push(anchorKey);
+            }
+            anchors.push({
+              anchorKey,
+              intentId: id,
+              scope: 'METHOD',
+              filePath: relStr,
+              symbolName: method.name,
+              startLine: lineNum,
+              endLine: method.endLine,
+              title,
               contentHash: hash,
               recordedHash: recorded,
               drifted,
@@ -206,16 +233,6 @@ export class IntentScanner {
             });
           }
         }
-      }
-
-      while (openRegions.length > 0) {
-        const unclosed = openRegions.pop()!;
-        unclosedRegions.push({
-          intentIds: unclosed.intentIds,
-          filePath: relStr,
-          startLine: unclosed.startLine,
-          message: `Unclosed #region @intent:${unclosed.intentIds.join(',')} started at line ${unclosed.startLine} (missing #endregion).`,
-        });
       }
     }
 
@@ -232,7 +249,7 @@ export class IntentScanner {
       intents,
       anchors,
       brokenReferences,
-      unclosedRegions,
+      invalidAnchors,
       orphanedIntentIds,
       driftedAnchorKeys,
     };

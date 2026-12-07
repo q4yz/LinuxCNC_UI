@@ -85,7 +85,7 @@ export function createIntentMcpServer(defaultRepoRoot: string = process.cwd()): 
 
   server.tool(
     'intent_scan',
-    'Scan a repository for @intent:ID file and #region anchors, broken references, unclosed regions, orphaned intents, and code drift.',
+    'Scan a repository for method-level @intent:ID annotations and file-level @intent-file:ID anchors, broken references, invalid/misplaced anchors, orphaned intents, and code drift.',
     {
       repoPath: z.string().optional().describe('Path to the target repository.'),
     },
@@ -98,17 +98,17 @@ export function createIntentMcpServer(defaultRepoRoot: string = process.cwd()): 
 
   server.tool(
     'intent_test',
-    'Run Intent DB invariant tests (broken @intent links, unclosed #region blocks, method-level intent enforcement, drift, orphans, coverage) and report pass/fail status.',
+    'Run Intent DB invariant tests (broken @intent links, invalid/misplaced anchors, method-level intent enforcement, drift, orphans, coverage) and report pass/fail status.',
     {
       repoPath: z.string().optional().describe('Path to the target repository.'),
       requireMethodIntent: z
         .boolean()
         .optional()
-        .describe('Enforce that every method and function has an @intent:ID anchor.'),
+        .describe('Enforce that every method and function has an @intent:ID annotation directly above it.'),
       allowFileIntentForMethods: z
         .boolean()
         .optional()
-        .describe('When requireMethodIntent is true, allow file-level @intent to cover methods in that file.'),
+        .describe('When requireMethodIntent is true, allow explicit @intent-file:ID to cover methods in that file.'),
       strictDrift: z.boolean().optional().describe('Fail if any anchored code block drifted from its recorded hash.'),
       strictOrphans: z.boolean().optional().describe('Fail if any ACTIVE intent is not referenced in code.'),
       coverageGlobs: z.array(z.string()).optional().describe('Optional file globs that must each contain at least one @intent anchor.'),
