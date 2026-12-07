@@ -73,16 +73,17 @@ export interface IntentEntry {
   metadata?: Record<string, unknown>;
 }
 
-export type AnchorScope = 'FILE' | 'REGION';
+export type AnchorScope = 'METHOD' | 'FILE';
 
 export interface Anchor {
   anchorKey: string;
   intentId: string;
   scope: AnchorScope;
   filePath: string;
+  symbolName: string | null;
   startLine: number;
   endLine: number;
-  regionTitle: string | null;
+  title: string | null;
   contentHash: string;
   recordedHash: string | null;
   drifted: boolean;
@@ -106,10 +107,10 @@ export interface BrokenReference {
   message: string;
 }
 
-export interface UnclosedRegion {
+export interface InvalidAnchor {
   intentIds: string[];
   filePath: string;
-  startLine: number;
+  lineNumber: number;
   message: string;
 }
 
@@ -119,7 +120,7 @@ export interface ScanReport {
   intents: IntentEntry[];
   anchors: Anchor[];
   brokenReferences: BrokenReference[];
-  unclosedRegions: UnclosedRegion[];
+  invalidAnchors: InvalidAnchor[];
   orphanedIntentIds: string[];
   driftedAnchorKeys: string[];
 }
@@ -158,7 +159,7 @@ export interface IntentTestSuiteReport {
     intentCount: number;
     anchorCount: number;
     brokenReferenceCount: number;
-    unclosedRegionCount: number;
+    invalidAnchorCount: number;
     orphanedIntentCount: number;
     driftedAnchorCount: number;
   };
@@ -167,13 +168,13 @@ export interface IntentTestSuiteReport {
 export interface IntentTestOptions {
   /** Fail if any anchored code block has drifted from its recorded SHA-256 hash. */
   strictDrift?: boolean;
-  /** Fail if any ACTIVE intent is not referenced by any file or #region anchor. */
+  /** Fail if any ACTIVE intent is not referenced by any @intent or @intent-file anchor. */
   strictOrphans?: boolean;
-  /** Fail if any method/function lacks a method-level or enclosing #region @intent anchor. */
+  /** Fail if any method/function lacks a method-level @intent:ID annotation above it. */
   requireMethodIntent?: boolean;
-  /** When requireMethodIntent is true, allow a file-level @intent to satisfy methods in that file. */
+  /** When requireMethodIntent is true, allow an explicit @intent-file:ID to satisfy methods in that file. */
   allowFileIntentForMethods?: boolean;
-  /** Additional file globs that must have at least one @intent anchor. */
+  /** Additional file globs that must have at least one @intent or @intent-file anchor. */
   coverageGlobs?: string[];
   /** Optional path globs to restrict INTENT_LINKS_VALID and method coverage checks. */
   paths?: string[];

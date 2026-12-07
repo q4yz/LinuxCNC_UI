@@ -21,6 +21,6 @@ tags:
   - concurrency
 linkedIssueId: null
 createdAt: 2026-12-06T23:09:57.981Z
-updatedAt: 2026-12-06T23:10:05.714Z
+updatedAt: 2026-12-07T19:08:54.322Z
 anchorHashes:
-  backend/system/services/MachineLifecycleService.py#file:INT-0007: sha256:48baf3b129551359
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:_exclusive: sha256:e9632abd63145112

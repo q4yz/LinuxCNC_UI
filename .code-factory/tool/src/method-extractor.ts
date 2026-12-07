@@ -42,8 +42,17 @@ const CONTROL_FLOW_KEYWORDS = new Set([
   'set',
 ]);
 
-const INLINE_INTENT_COMMENT = /^\s*(?:\/\/|#|\/\*)\s*@intent:([A-Za-z0-9_,-]+)/;
-const DECORATOR_OR_COMMENT_LINE = /^\s*(?:\/\/|#|\/\*|\*|@|\[|$)/;
+/** Lines that may appear between an @intent annotation and the method it annotates. */
+export const ANNOTATION_GAP_LINE = /^\s*(?:\/\/|#|\/\*|\*|\*\/|@|\[|$)/;
+
+export interface MethodSpan {
+  name: string;
+  kind: 'method' | 'function';
+  /** 1-indexed line number of the method/function declaration. */
+  startLine: number;
+  /** 1-indexed closing line number of the method/function block. */
+  endLine: number;
+}
 
 /**
  * Infers normalized language identifier from a file path extension.
@@ -69,33 +78,124 @@ function isCommentLine(line: string): boolean {
   );
 }
 
-function findNearbyIntentComments(lines: string[], methodLineIndex: number): string[] {
-  const ids: string[] = [];
-  // Walk upward across contiguous comments, decorators/annotations, and blank lines (up to 6 lines)
-  let steps = 0;
-  for (let i = methodLineIndex - 1; i >= 0 && steps < 6; i--, steps++) {
+/**
+ * Finds the 1-indexed closing line of a brace-delimited method/function block,
+ * ignoring braces inside string literals and comments.
+ * Falls back cleanly for single-expression arrow functions without `{}`.
+ */
+export function findBraceBlockEnd(lines: string[], startIndex: number): number {
+  let depth = 0;
+  let seenOpenBrace = false;
+  let inBlockComment = false;
+  let inString: '"' | "'" | '`' | null = null;
+
+  for (let i = startIndex; i < lines.length; i++) {
     const line = lines[i];
-    const match = INLINE_INTENT_COMMENT.exec(line);
-    if (match) {
-      for (const part of match[1].split(',')) {
-        const trimmed = part.trim();
-        if (trimmed) ids.push(trimmed);
+    let escaped = false;
+
+    for (let c = 0; c < line.length; c++) {
+      const ch = line[c];
+      const next = c + 1 < line.length ? line[c + 1] : '';
+
+      if (inBlockComment) {
+        if (ch === '*' && next === '/') {
+          inBlockComment = false;
+          c++;
+        }
+        continue;
       }
-      continue;
+
+      if (inString) {
+        if (escaped) {
+          escaped = false;
+        } else if (ch === '\\') {
+          escaped = true;
+        } else if (ch === inString) {
+          inString = null;
+        }
+        continue;
+      }
+
+      if (ch === '/' && next === '/') {
+        break; // rest of line is line comment
+      }
+      if (ch === '/' && next === '*') {
+        inBlockComment = true;
+        c++;
+        continue;
+      }
+      if (ch === '"' || ch === "'" || ch === '`') {
+        inString = ch;
+        continue;
+      }
+
+      if (ch === '{') {
+        depth++;
+        seenOpenBrace = true;
+      } else if (ch === '}') {
+        if (seenOpenBrace) {
+          depth--;
+          if (depth === 0) {
+            return i + 1;
+          }
+        }
+      } else if (!seenOpenBrace && ch === ';' && i === startIndex) {
+        // Single-line expression arrow function or abstract signature ending in ';'
+        return i + 1;
+      }
     }
-    if (!DECORATOR_OR_COMMENT_LINE.test(line)) {
+
+    // Single-line expression arrow function without semicolon or braces
+    if (!seenOpenBrace && i === startIndex && /=>\s*[^{]/.test(line)) {
+      // Advance until a line ending with ';' or next blank/closing line if multi-line expression
+      if (line.trim().endsWith(';') || !line.trim().endsWith('(')) {
+        return i + 1;
+      }
+    }
+  }
+
+  return startIndex + 1;
+}
+
+/**
+ * Finds the 1-indexed closing line of a Python `def` block using indentation.
+ */
+export function findPythonBlockEnd(lines: string[], startIndex: number): number {
+  const startLine = lines[startIndex];
+  const baseIndent = startLine.length - startLine.trimStart().length;
+
+  // Skip past a multi-line `def ...:` header if needed
+  let bodySearchStart = startIndex;
+  for (let i = startIndex; i < Math.min(lines.length, startIndex + 15); i++) {
+    bodySearchStart = i;
+    const stripped = lines[i].replace(/#.*$/, '').trimEnd();
+    if (stripped.endsWith(':')) {
       break;
     }
   }
-  return ids;
+
+  let lastBodyLine = bodySearchStart;
+  for (let i = bodySearchStart + 1; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trim();
+    if (trimmed.length === 0) {
+      continue;
+    }
+    const indent = line.length - line.trimStart().length;
+    if (indent <= baseIndent) {
+      break;
+    }
+    lastBodyLine = i;
+  }
+
+  return lastBodyLine + 1;
 }
 
-function extractMethodsFromLines(
-  filePath: string,
-  language: string,
-  lines: string[]
-): Array<{ name: string; kind: 'method' | 'function'; startLine: number; endLine: number }> {
-  const found: Array<{ name: string; kind: 'method' | 'function'; startLine: number; endLine: number }> = [];
+/**
+ * Extracts all methods and functions with their full [startLine, endLine] block spans.
+ */
+export function extractMethodsFromLines(language: string, lines: string[]): MethodSpan[] {
+  const found: MethodSpan[] = [];
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -110,7 +210,12 @@ function extractMethodsFromLines(
         line
       );
       if (fnDecl && !CONTROL_FLOW_KEYWORDS.has(fnDecl[1])) {
-        found.push({ name: fnDecl[1], kind: 'function', startLine: lineNum, endLine: lineNum });
+        found.push({
+          name: fnDecl[1],
+          kind: 'function',
+          startLine: lineNum,
+          endLine: findBraceBlockEnd(lines, i),
+        });
         continue;
       }
 
@@ -119,7 +224,12 @@ function extractMethodsFromLines(
         line
       );
       if (arrowDecl && !CONTROL_FLOW_KEYWORDS.has(arrowDecl[1])) {
-        found.push({ name: arrowDecl[1], kind: 'function', startLine: lineNum, endLine: lineNum });
+        found.push({
+          name: arrowDecl[1],
+          kind: 'function',
+          startLine: lineNum,
+          endLine: findBraceBlockEnd(lines, i),
+        });
         continue;
       }
 
@@ -128,7 +238,12 @@ function extractMethodsFromLines(
         line
       );
       if (methodDecl && !CONTROL_FLOW_KEYWORDS.has(methodDecl[1])) {
-        found.push({ name: methodDecl[1], kind: 'method', startLine: lineNum, endLine: lineNum });
+        found.push({
+          name: methodDecl[1],
+          kind: 'method',
+          startLine: lineNum,
+          endLine: findBraceBlockEnd(lines, i),
+        });
         continue;
       }
     } else if (language === 'python') {
@@ -140,34 +255,59 @@ function extractMethodsFromLines(
           continue;
         }
         const kind = pyDef[1].length > 0 ? 'method' : 'function';
-        found.push({ name, kind, startLine: lineNum, endLine: lineNum });
+        found.push({
+          name,
+          kind,
+          startLine: lineNum,
+          endLine: findPythonBlockEnd(lines, i),
+        });
       }
     } else if (language === 'java' || language === 'csharp') {
       const jvmMethod = /^\s*(?:(?:public|private|protected|static|final|abstract|synchronized|override|virtual|async|sealed|extern|internal)\s+)+(?:<[^>]+>\s+)?[A-Za-z0-9_<>\[\],.?]+\s+([A-Za-z_][A-Za-z0-9_]*)\s*\([^;]*\)\s*(?:throws\s+[^{]+)?\{\s*$/.exec(
         line
       );
       if (jvmMethod && !CONTROL_FLOW_KEYWORDS.has(jvmMethod[1])) {
-        found.push({ name: jvmMethod[1], kind: 'method', startLine: lineNum, endLine: lineNum });
+        found.push({
+          name: jvmMethod[1],
+          kind: 'method',
+          startLine: lineNum,
+          endLine: findBraceBlockEnd(lines, i),
+        });
       }
     } else if (language === 'go') {
       const goFn = /^\s*func\s+(?:\([^)]+\)\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*(?:\[[^\]]+\])?\s*\(/.exec(line);
       if (goFn) {
         const isMethod = /^\s*func\s+\(/.test(line);
-        found.push({ name: goFn[1], kind: isMethod ? 'method' : 'function', startLine: lineNum, endLine: lineNum });
+        found.push({
+          name: goFn[1],
+          kind: isMethod ? 'method' : 'function',
+          startLine: lineNum,
+          endLine: findBraceBlockEnd(lines, i),
+        });
       }
     } else if (language === 'rust') {
       const rsFn = /^\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?(?:unsafe\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:<[^>]*>)?\s*\(/.exec(
         line
       );
       if (rsFn) {
-        found.push({ name: rsFn[1], kind: 'function', startLine: lineNum, endLine: lineNum });
+        found.push({
+          name: rsFn[1],
+          kind: 'function',
+          startLine: lineNum,
+          endLine: findBraceBlockEnd(lines, i),
+        });
       }
     } else if (language === 'kotlin') {
       const ktFn = /^\s*(?:(?:public|private|protected|internal|override|suspend|inline|open|final)\s+)*fun\s+(?:<[^>]*>\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*\(/.exec(
         line
       );
       if (ktFn) {
-        found.push({ name: ktFn[1], kind: 'function', startLine: lineNum, endLine: lineNum });
+        found.push({
+          name: ktFn[1],
+          kind: 'function',
+          startLine: lineNum,
+          endLine: findBraceBlockEnd(lines, i),
+        });
       }
     }
   }
@@ -176,9 +316,33 @@ function extractMethodsFromLines(
 }
 
 /**
+ * Given a 0-indexed line containing an `@intent:ID` comment, walks downward across
+ * contiguous comments, decorators/annotations, and blank lines (up to 8 lines) to
+ * find the single method/function declaration directly beneath it.
+ * Returns null if the annotation is not placed directly above a method/function.
+ */
+export function findAttachedMethod(
+  lines: string[],
+  annotationLineIndex: number,
+  methodsByStartLine: Map<number, MethodSpan>
+): MethodSpan | null {
+  for (let i = annotationLineIndex + 1, steps = 0; i < lines.length && steps < 8; i++, steps++) {
+    const lineNum = i + 1;
+    const method = methodsByStartLine.get(lineNum);
+    if (method) {
+      return method;
+    }
+    if (!ANNOTATION_GAP_LINE.test(lines[i])) {
+      return null;
+    }
+  }
+  return null;
+}
+
+/**
  * Extracts methods/functions from a list of repository files and computes which
- * @intent IDs cover each method (via enclosing #region, directly preceding @intent
- * comment, or optionally file-level @intent).
+ * @intent IDs cover each method (via its attached METHOD anchor, or optionally
+ * an explicit @intent-file FILE anchor when allowFileIntent is true).
  */
 export function extractMethodsWithCoverage(
   repoRoot: string,
@@ -212,25 +376,27 @@ export function extractMethodsWithCoverage(
     }
 
     const lines = rawContent.split(/\r?\n/);
-    const methods = extractMethodsFromLines(relStr, language, lines);
+    if (lines.length > 0 && lines[lines.length - 1] === '' && rawContent.endsWith('\n')) {
+      lines.pop();
+    }
+    const methods = extractMethodsFromLines(language, lines);
     const fileAnchors = anchorsByFile.get(relStr) ?? [];
 
     for (const m of methods) {
       const covering = new Set<string>();
 
-      // 1. Check enclosing #region anchors
       for (const a of fileAnchors) {
-        if (a.scope === 'REGION' && m.startLine >= a.startLine && m.startLine <= a.endLine) {
+        if (
+          a.scope === 'METHOD' &&
+          a.symbolName === m.name &&
+          m.startLine >= a.startLine &&
+          m.startLine <= a.endLine
+        ) {
           covering.add(a.intentId);
         }
         if (options.allowFileIntent && a.scope === 'FILE') {
           covering.add(a.intentId);
         }
-      }
-
-      // 2. Check @intent:ID comment immediately above the method
-      for (const id of findNearbyIntentComments(lines, m.startLine - 1)) {
-        covering.add(id);
       }
 
       results.push({

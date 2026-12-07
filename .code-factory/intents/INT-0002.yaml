@@ -21,6 +21,6 @@ tags:
   - performance
 linkedIssueId: null
 createdAt: 2026-12-06T22:36:41.207Z
-updatedAt: 2026-12-06T22:36:50.251Z
+updatedAt: 2026-12-07T19:08:52.170Z
 anchorHashes:
-  frontend/src/facades/baseThreadFacade.ts#file:INT-0002: sha256:f0a53c2e37e2e0b7
+  frontend/src/facades/baseThreadFacade.ts#method:INT-0002:mergeTiers: sha256:46c5f442bd2259fa

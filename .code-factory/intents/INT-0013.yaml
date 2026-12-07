@@ -21,6 +21,6 @@ tags:
   - auth
 linkedIssueId: null
 createdAt: 2026-12-06T23:14:34.185Z
-updatedAt: 2026-12-06T23:14:37.178Z
+updatedAt: 2026-12-07T19:08:57.000Z
 anchorHashes:
-  backend/common/core/auth.py#file:INT-0013: sha256:7edf1704fb465c50
+  backend/common/core/auth.py#method:INT-0013:make_authorize: sha256:6f1b5a0e20a1fc2b

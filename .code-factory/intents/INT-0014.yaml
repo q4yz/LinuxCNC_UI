@@ -20,6 +20,6 @@ tags:
   - concurrency
 linkedIssueId: null
 createdAt: 2026-12-06T23:14:34.495Z
-updatedAt: 2026-12-06T23:14:37.650Z
+updatedAt: 2026-12-07T19:08:57.447Z
 anchorHashes:
-  backend/common/hardware/Connection/channel_cmd.py#file:INT-0014: sha256:cb9e1d0826942784
+  backend/common/hardware/Connection/channel_cmd.py#file:INT-0014: sha256:97e4329599cea61a

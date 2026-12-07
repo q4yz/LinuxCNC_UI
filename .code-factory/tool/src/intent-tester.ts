@@ -73,12 +73,12 @@ function evaluateIntentLinksValid(matchedFiles: string[], scan: ScanReport): Tes
     }
   }
 
-  for (const unclosed of scan.unclosedRegions) {
-    if (matched.size === 0 || matched.has(unclosed.filePath)) {
+  for (const invalid of scan.invalidAnchors) {
+    if (matched.size === 0 || matched.has(invalid.filePath)) {
       failures.push({
-        filePath: unclosed.filePath,
-        lineNumber: unclosed.startLine,
-        message: unclosed.message,
+        filePath: invalid.filePath,
+        lineNumber: invalid.lineNumber,
+        message: invalid.message,
       });
     }
   }
@@ -96,7 +96,7 @@ function evaluateIntentCoverage(matchedFiles: string[], scan: ScanReport): TestF
       failures.push({
         filePath: norm,
         lineNumber: 1,
-        message: 'File is missing an @intent:INT-xxxx anchor (file-level or #region).',
+        message: 'File is missing an @intent:INT-xxxx (method) or @intent-file:INT-xxxx (file) anchor.',
       });
     }
   }
@@ -120,7 +120,7 @@ function evaluateMethodCoverage(
       failures.push({
         filePath: m.filePath,
         lineNumber: m.startLine,
-        message: `${m.kind === 'method' ? 'Method' : 'Function'} '${m.name}' (${m.language}) is missing an @intent:INT-xxxx anchor (add a comment above it or wrap in #region @intent:ID).`,
+        message: `${m.kind === 'method' ? 'Method' : 'Function'} '${m.name}' (${m.language}) is missing an @intent:INT-xxxx annotation directly above it.`,
       });
     }
   }
@@ -142,7 +142,7 @@ function evaluateNoOrphans(scan: ScanReport): TestFailure[] {
   return scan.orphanedIntentIds.map((id) => ({
     filePath: `.code-factory/intents/${id}.yaml`,
     lineNumber: 1,
-    message: `ACTIVE Intent '${id}' is orphaned (not referenced by any @intent or #region anchor).`,
+    message: `ACTIVE Intent '${id}' is orphaned (not referenced by any @intent or @intent-file anchor).`,
   }));
 }
 
@@ -172,7 +172,7 @@ export function runIntentTests(
     const failures = evaluateIntentLinksValid(matched, scan);
     results.push({
       testId: 'intent-links-valid',
-      name: 'All @intent markers and #region blocks must reference valid Intent DB entries',
+      name: 'All @intent method annotations and @intent-file markers must reference valid Intent DB entries',
       type: 'INTENT_LINKS_VALID',
       passed: failures.length === 0,
       checkedFiles: matched.length,
@@ -185,7 +185,7 @@ export function runIntentTests(
         const failures = evaluateIntentLinksValid(matched, scan);
         results.push({
           testId: cfg.id ?? 'intent-links-valid',
-          name: cfg.name ?? 'All @intent markers and #region blocks must reference valid Intent DB entries',
+          name: cfg.name ?? 'All @intent method annotations and @intent-file markers must reference valid Intent DB entries',
           type: 'INTENT_LINKS_VALID',
           passed: failures.length === 0,
           checkedFiles: matched.length,
@@ -195,7 +195,7 @@ export function runIntentTests(
         const failures = evaluateIntentCoverage(matched, scan);
         results.push({
           testId: cfg.id ?? 'intent-coverage',
-          name: cfg.name ?? 'Matched files must have at least one @intent anchor',
+          name: cfg.name ?? 'Matched files must have at least one @intent or @intent-file anchor',
           type: 'INTENT_COVERAGE',
           passed: failures.length === 0,
           checkedFiles: matched.length,
@@ -212,7 +212,7 @@ export function runIntentTests(
         );
         results.push({
           testId: cfg.id ?? 'intent-method-coverage',
-          name: cfg.name ?? 'All methods and functions must have an @intent anchor',
+          name: cfg.name ?? 'All methods and functions must have an @intent annotation',
           type: 'INTENT_METHOD_COVERAGE',
           passed: failures.length === 0,
           checkedFiles: targetFiles.length,
@@ -224,7 +224,7 @@ export function runIntentTests(
     const failures = evaluateIntentLinksValid([], scan);
     results.push({
       testId: 'intent-links-valid',
-      name: 'All @intent markers and #region blocks must reference valid Intent DB entries',
+      name: 'All @intent method annotations and @intent-file markers must reference valid Intent DB entries',
       type: 'INTENT_LINKS_VALID',
       passed: failures.length === 0,
       checkedFiles: allFiles.length,
@@ -243,7 +243,7 @@ export function runIntentTests(
     );
     results.push({
       testId: 'intent-method-coverage',
-      name: 'Every method and function must have an @intent anchor',
+      name: 'Every method and function must have an @intent annotation',
       type: 'INTENT_METHOD_COVERAGE',
       passed: failures.length === 0,
       checkedFiles: targetFiles.length,
@@ -256,7 +256,7 @@ export function runIntentTests(
     const failures = evaluateIntentCoverage(matched, scan);
     results.push({
       testId: 'cli-intent-coverage',
-      name: `Files matching [${options.coverageGlobs.join(', ')}] must have an @intent anchor`,
+      name: `Files matching [${options.coverageGlobs.join(', ')}] must have an @intent or @intent-file anchor`,
       type: 'INTENT_COVERAGE',
       passed: failures.length === 0,
       checkedFiles: matched.length,
@@ -303,7 +303,7 @@ export function runIntentTests(
       intentCount: scan.intents.length,
       anchorCount: scan.anchors.length,
       brokenReferenceCount: scan.brokenReferences.length,
-      unclosedRegionCount: scan.unclosedRegions.length,
+      invalidAnchorCount: scan.invalidAnchors.length,
       orphanedIntentCount: scan.orphanedIntentIds.length,
       driftedAnchorCount: scan.driftedAnchorKeys.length,
     },

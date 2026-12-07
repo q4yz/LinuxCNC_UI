@@ -25,15 +25,29 @@ function makeTempRepo(): string {
 }
 
 describe('Code-Factory Intent DB — Scanner, Repository & Tester', () => {
-  it('scans samples/demo-app and finds all 3 intents and their anchors', () => {
+  it('scans samples/demo-app and finds all 3 intents (1 FILE + 2 METHOD anchors)', () => {
     const repo = new IntentRepository();
     const scanner = new IntentScanner();
     const report = scanner.scanRepo(DEMO_APP, repo);
 
     assert.equal(report.intents.length, 3);
-    assert.ok(report.anchors.length >= 3, 'Expected at least 3 anchors in demo-app');
+    assert.equal(report.anchors.length, 3);
     assert.equal(report.brokenReferences.length, 0);
-    assert.equal(report.unclosedRegions.length, 0);
+    assert.equal(report.invalidAnchors.length, 0);
+
+    const fileAnchor = report.anchors.find((a) => a.intentId === 'INT-0001');
+    assert.equal(fileAnchor?.scope, 'FILE');
+    assert.equal(fileAnchor?.symbolName, null);
+
+    const tsMethod = report.anchors.find((a) => a.intentId === 'INT-0002');
+    assert.equal(tsMethod?.scope, 'METHOD');
+    assert.equal(tsMethod?.symbolName, 'createOrder');
+    assert.equal(tsMethod?.anchorKey, 'ts/application/checkout-service.ts#method:INT-0002:createOrder');
+
+    const pyMethod = report.anchors.find((a) => a.intentId === 'INT-0003');
+    assert.equal(pyMethod?.scope, 'METHOD');
+    assert.equal(pyMethod?.symbolName, 'issue');
+    assert.equal(pyMethod?.anchorKey, 'py/application/billing_workflow.py#method:INT-0003:issue');
   });
 
   it('passes intent tests on samples/demo-app', () => {
@@ -43,13 +57,13 @@ describe('Code-Factory Intent DB — Scanner, Repository & Tester', () => {
     assert.ok(suite.totalTests >= 1);
   });
 
-  it('fails intent tests when a file references an unknown @intent ID', () => {
+  it('fails intent tests when a method or file anchor references an unknown ID', () => {
     const tmp = makeTempRepo();
     try {
       fs.mkdirSync(path.join(tmp, 'src'), { recursive: true });
       fs.writeFileSync(
         path.join(tmp, 'src', 'broken.ts'),
-        '// @intent:INT-9999 Non-existent intent\nexport const x = 1;\n',
+        '// @intent-file:INT-9999 Non-existent intent\nexport const x = 1;\n',
         'utf8'
       );
 
@@ -63,7 +77,7 @@ describe('Code-Factory Intent DB — Scanner, Repository & Tester', () => {
     }
   });
 
-  it('fails intent tests when a #region @intent block is unclosed', () => {
+  it('rejects misplaced @intent not directly above a method and rejects legacy #region @intent', () => {
     const tmp = makeTempRepo();
     try {
       const repo = new IntentRepository();
@@ -71,48 +85,111 @@ describe('Code-Factory Intent DB — Scanner, Repository & Tester', () => {
 
       fs.mkdirSync(path.join(tmp, 'src'), { recursive: true });
       fs.writeFileSync(
-        path.join(tmp, 'src', 'unclosed.ts'),
-        '// #region @intent:INT-0001 Missing endregion\nexport const y = 2;\n',
+        path.join(tmp, 'src', 'misplaced.ts'),
+        '// @intent:INT-0001 Floating above a constant instead of a method\nexport const y = 2;\n',
+        'utf8'
+      );
+      fs.writeFileSync(
+        path.join(tmp, 'src', 'legacy.ts'),
+        '// #region @intent:INT-0001 Legacy region\nexport const z = 3;\n// #endregion\n',
         'utf8'
       );
 
       const suite = runIntentTests(tmp);
       assert.equal(suite.passed, false);
-      assert.equal(suite.results[0].failures.length, 1);
-      assert.match(suite.results[0].failures[0].message, /Unclosed #region/);
+      assert.equal(suite.scanSummary.invalidAnchorCount, 2);
+      assert.ok(
+        suite.results[0].failures.some((f) => f.message.includes('@intent-file:INT-0001')),
+        'Expected hint to use @intent-file for non-method intent'
+      );
+      assert.ok(
+        suite.results[0].failures.some((f) => f.message.includes('#region @intent:INT-0001 is not supported')),
+        'Expected rejection of legacy #region @intent'
+      );
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   });
 
-  it('detects code drift with strictDrift and clears drift after acknowledgeDrift', () => {
+  it('scopes @intent strictly to one method block so editing a sibling method does NOT cause drift', () => {
     const tmp = makeTempRepo();
     try {
       const repo = new IntentRepository();
       const scanner = new IntentScanner();
       repo.save(tmp, { id: 'INT-0001', title: 'Immutable rate calculation' });
+      repo.save(tmp, { id: 'INT-0002', title: 'Helper calculation' });
 
       const filePath = path.join(tmp, 'src', 'calc.ts');
       fs.mkdirSync(path.dirname(filePath), { recursive: true });
       fs.writeFileSync(
         filePath,
-        '// #region @intent:INT-0001 Rate calc\nexport const rate = 0.05;\n// #endregion\n',
+        [
+          'export class Calculator {',
+          '  // @intent:INT-0001 Rate calc',
+          '  calculateRate(amount: number): number {',
+          '    return amount * 0.05;',
+          '  }',
+          '',
+          '  // @intent:INT-0002 Sibling helper',
+          '  formatLabel(name: string): string {',
+          '    return name.trim();',
+          '  }',
+          '}',
+        ].join('\n'),
         'utf8'
       );
 
       scanner.acknowledgeDrift(tmp, 'INT-0001', repo);
+      scanner.acknowledgeDrift(tmp, 'INT-0002', repo);
       assert.equal(runIntentTests(tmp, { strictDrift: true }).passed, true);
 
+      // Edit ONLY the sibling method (formatLabel) — INT-0001 on calculateRate MUST NOT drift!
       fs.writeFileSync(
         filePath,
-        '// #region @intent:INT-0001 Rate calc\nexport const rate = 0.15;\n// #endregion\n',
+        [
+          'export class Calculator {',
+          '  // @intent:INT-0001 Rate calc',
+          '  calculateRate(amount: number): number {',
+          '    return amount * 0.05;',
+          '  }',
+          '',
+          '  // @intent:INT-0002 Sibling helper',
+          '  formatLabel(name: string): string {',
+          '    return name.trim().toUpperCase();',
+          '  }',
+          '}',
+        ].join('\n'),
         'utf8'
       );
+
+      const scanAfterSiblingEdit = scanner.scanRepo(tmp, repo);
+      assert.deepEqual(scanAfterSiblingEdit.driftedAnchorKeys, ['src/calc.ts#method:INT-0002:formatLabel']);
+
+      // Now edit calculateRate itself — INT-0001 drifts, then clears after acknowledgeDrift
+      fs.writeFileSync(
+        filePath,
+        [
+          'export class Calculator {',
+          '  // @intent:INT-0001 Rate calc',
+          '  calculateRate(amount: number): number {',
+          '    return amount * 0.15;',
+          '  }',
+          '',
+          '  // @intent:INT-0002 Sibling helper',
+          '  formatLabel(name: string): string {',
+          '    return name.trim().toUpperCase();',
+          '  }',
+          '}',
+        ].join('\n'),
+        'utf8'
+      );
+
       const driftedSuite = runIntentTests(tmp, { strictDrift: true });
       assert.equal(driftedSuite.passed, false);
-      assert.equal(driftedSuite.scanSummary.driftedAnchorCount, 1);
+      assert.equal(driftedSuite.scanSummary.driftedAnchorCount, 2);
 
       scanner.acknowledgeDrift(tmp, 'INT-0001', repo);
+      scanner.acknowledgeDrift(tmp, 'INT-0002', repo);
       assert.equal(runIntentTests(tmp, { strictDrift: true }).passed, true);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
@@ -139,7 +216,7 @@ describe('Code-Factory Intent DB — Scanner, Repository & Tester', () => {
     }
   });
 
-  it('enforces method-level @intent across TypeScript, Python, and Java', () => {
+  it('enforces single-method @intent annotations across TypeScript, Python, and Java', () => {
     const tmp = makeTempRepo();
     try {
       const repo = new IntentRepository();
@@ -165,10 +242,9 @@ describe('Code-Factory Intent DB — Scanner, Repository & Tester', () => {
       fs.writeFileSync(
         path.join(tmp, 'src', 'billing.py'),
         [
-          '# #region @intent:INT-0002',
+          '# @intent:INT-0002 Covered python helper',
           'def covered_py():',
           '    return 1',
-          '# #endregion',
           '',
           'def missing_py():',
           '    return 2',
@@ -196,7 +272,7 @@ describe('Code-Factory Intent DB — Scanner, Repository & Tester', () => {
       assert.ok(methodResult.failures.some((f) => f.message.includes('missing_py')));
       assert.ok(methodResult.failures.some((f) => f.message.includes('missingJavaMethod')));
 
-      // Now cover the remaining methods and verify it passes
+      // Now annotate each remaining method individually and verify it passes
       fs.writeFileSync(
         path.join(tmp, 'src', 'service.ts'),
         [
@@ -216,12 +292,13 @@ describe('Code-Factory Intent DB — Scanner, Repository & Tester', () => {
       fs.writeFileSync(
         path.join(tmp, 'src', 'billing.py'),
         [
-          '# #region @intent:INT-0002',
+          '# @intent:INT-0002 Covered python helper',
           'def covered_py():',
           '    return 1',
+          '',
+          '# @intent:INT-0002 Covered second helper',
           'def missing_py():',
           '    return 2',
-          '# #endregion',
         ].join('\n'),
         'utf8'
       );

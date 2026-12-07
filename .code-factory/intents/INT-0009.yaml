@@ -21,6 +21,6 @@ tags:
   - hal-compiler
 linkedIssueId: null
 createdAt: 2026-12-06T23:09:58.623Z
-updatedAt: 2026-12-06T23:10:06.658Z
+updatedAt: 2026-12-07T19:08:55.180Z
 anchorHashes:
-  backend/system/services/halcompiler/HalAssembler.py#file:INT-0009: sha256:bf1ae01cd6cf84e8
+  backend/system/services/halcompiler/HalAssembler.py#file:INT-0009: sha256:5078da943df1258a

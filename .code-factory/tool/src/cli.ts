@@ -162,7 +162,7 @@ function printScanReport(report: ScanReport): void {
   console.log(`Intent Scan — ${report.repoRoot}`);
   console.log(
     `  Intents: ${report.intents.length} | Anchors: ${report.anchors.length} | ` +
-      `Broken refs: ${report.brokenReferences.length} | Unclosed regions: ${report.unclosedRegions.length} | ` +
+      `Broken refs: ${report.brokenReferences.length} | Invalid anchors: ${report.invalidAnchors.length} | ` +
       `Orphans: ${report.orphanedIntentIds.length} | Drifted: ${report.driftedAnchorKeys.length}`
   );
 
@@ -172,10 +172,10 @@ function printScanReport(report: ScanReport): void {
       console.log(`  [ERROR] ${b.filePath}:${b.lineNumber} — ${b.message}`);
     }
   }
-  if (report.unclosedRegions.length > 0) {
-    console.log('\nUnclosed Regions:');
-    for (const u of report.unclosedRegions) {
-      console.log(`  [ERROR] ${u.filePath}:${u.startLine} — ${u.message}`);
+  if (report.invalidAnchors.length > 0) {
+    console.log('\nInvalid Anchors:');
+    for (const inv of report.invalidAnchors) {
+      console.log(`  [ERROR] ${inv.filePath}:${inv.lineNumber} — ${inv.message}`);
     }
   }
   if (report.driftedAnchorKeys.length > 0) {

@@ -19,6 +19,6 @@ tags:
   - logging
 linkedIssueId: null
 createdAt: 2026-12-06T23:09:58.294Z
-updatedAt: 2026-12-06T23:10:06.179Z
+updatedAt: 2026-12-07T19:08:54.754Z
 anchorHashes:
-  backend/system/services/MachineLifecycleService.py#file:INT-0008: sha256:48baf3b129551359
+  backend/system/services/MachineLifecycleService.py#method:INT-0008:_build_command: sha256:56ba370e92861a48

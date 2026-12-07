@@ -23,6 +23,6 @@ tags:
   - jog
 linkedIssueId: null
 createdAt: 2026-12-06T23:09:57.026Z
-updatedAt: 2026-12-06T23:10:04.297Z
+updatedAt: 2026-12-07T19:08:53.029Z
 anchorHashes:
-  backend/machine/services/motion/jog_watchdog.py#file:INT-0004: sha256:a5fe941bb306fb6d
+  backend/machine/services/motion/jog_watchdog.py#method:INT-0004:_loop: sha256:73171c20ef892589

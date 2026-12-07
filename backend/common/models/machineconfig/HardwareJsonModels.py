@@ -488,6 +488,32 @@ class FilamentChange(BaseModel):
     purge_speed: float = 2.0
 
 
+class AmsSlotJson(BaseModel):
+    """One slot of an AMS (``[ams_slot <n>]``): AMS node pins as the
+    firmware takes them (``PB_4``; ``!`` invert, ``^`` / ``~`` pull) and
+    its steps per mm."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    index: int = Field(ge=0, le=3)
+    step_pin: str
+    dir_pin: str
+    enable_pin: str | None = None
+    sensor_pin: str | None = None
+    steps_per_mm: float = Field(gt=0)
+
+
+class AmsJson(BaseModel):
+    """An AMS (``[ams]``): a Remora AMS node on ``Ace.serial`` at ``baud``
+    drives the slots' motors (accel mm/s²)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    baud: int = Field(gt=0)
+    accel: float = Field(ge=0)
+    slots: list[AmsSlotJson] = Field(min_length=1, max_length=4)
+
+
 class Ace(BaseModel):
     """The ACE Pro filament unit (``[ace]``; mm, mm/s, s; machine
     coordinates). The backend reads ``serial`` / the sensors / the feed
@@ -520,6 +546,12 @@ class Ace(BaseModel):
     load_speed: float = Field(gt=0)
     purge_length: float = Field(ge=0)
     purge_speed: float = Field(gt=0)
+    #: ``[ams]`` in place of ``[ace]``: the same tool change, a Remora AMS node drives the slots
+    ams: AmsJson | None = None
+
+    @property
+    def slot_count(self) -> int:
+        return len(self.ams.slots) if self.ams is not None else 4
 
 
 class ZVirtualEndstop(BaseModel):

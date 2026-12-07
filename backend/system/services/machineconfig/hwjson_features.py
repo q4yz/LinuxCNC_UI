@@ -298,6 +298,21 @@ def _ace_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
         "load_speed": ace.load_speed,
         "purge_length": ace.purge_length,
         "purge_speed": ace.purge_speed,
+        "ams": None if ace.ams is None else {
+            "baud": ace.ams.baud,
+            "accel": ace.ams.accel,
+            "slots": [
+                {
+                    "index": slot.index,
+                    "step_pin": slot.step_pin,
+                    "dir_pin": slot.dir_pin,
+                    "enable_pin": slot.enable_pin,
+                    "sensor_pin": slot.sensor_pin,
+                    "steps_per_mm": round(slot.steps_per_mm, 6),
+                }
+                for slot in ace.ams.slots
+            ],
+        },
     }
 
 

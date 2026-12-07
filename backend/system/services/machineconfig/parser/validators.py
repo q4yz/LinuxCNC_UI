@@ -309,10 +309,11 @@ class ValidatorsMixin:
         ace = graph.ace
         if ace is None:
             return
+        section = "ams" if ace.ams is not None else "ace"
         for key in ("toolhead_sensor", "hub_sensor"):
             name = getattr(ace, key)
             if name and name not in graph.input_pins:
-                raise InvalidValueError("ace", key, name, "the name of an [input_pin] section (the filament switch)")
+                raise InvalidValueError(section, key, name, "the name of an [input_pin] section (the filament switch)")
 
     @staticmethod
     def _validate_pin_mcu(

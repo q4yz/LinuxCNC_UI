@@ -21,6 +21,6 @@ tags:
   - performance
 linkedIssueId: null
 createdAt: 2026-12-06T23:09:57.658Z
-updatedAt: 2026-12-06T23:10:05.249Z
+updatedAt: 2026-12-07T19:08:53.895Z
 anchorHashes:
-  backend/machine/services/camera/SharedMjpegProxy.py#file:INT-0006: sha256:13a3308167c55958
+  backend/machine/services/camera/SharedMjpegProxy.py#file:INT-0006: sha256:94a38d4818eb3119

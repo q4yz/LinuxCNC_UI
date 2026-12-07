@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: INT-0016
+title: An AMS (Remora AMS node) runs behind the ACE's client interface
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: AmsClient
+symbolKind: class
+reason: The operator wanted a self-built filament changer on a spare Remora board (Creality V4.3.1), configured from printer.cfg, with the same tool change as the ACE Pro (M640 / T<n>, the HAL hand-over, the filament card).
+whyThisWorkedBest: AmsClient has AceClient's surface (feed / unwind / stop / wait_ready / status with slots), so AceChanger, AceService, the HAL hand-over, ace_change.ngc, the G-code conversion and the UI card run an AMS unchanged; [ams] parses into the same Ace record with an ams part. The node gets its whole configuration from the host on every connect and makes the steps itself, so the host stays out of the realtime loop.
+alternativesRejected:
+  - "A HAL realtime component stepping the AMS motors over the Remora SPI link: the changer is not motion and would tie the slots to the printer's board and its config.txt."
+  - "A configuration stored on the AMS board (its own config.txt): two places to keep in step; the host sending it makes printer.cfg the only source."
+  - "A separate AmsService / AmsChanger / AMS card: a second copy of the hand-over, the sensors and the NGC contract for the same tool change."
+lessonsLearned: []
+invariants:
+  - A machine has [ace] or [ams], never both; the hand-over contract (webgui.ace-*, M640) is the same for both.
+  - The node has no configuration of its own; the host sends every motor and sensor after each connect and after "! boot".
+  - The node stops and disables its motors after 1 s without a command; the client polls STATUS every 0.25 s while idle.
+tags:
+  - filament
+  - ams
+  - remora
+linkedIssueId: null
+createdAt: 2026-12-07T13:20:00.000Z
+updatedAt: 2026-12-07T19:08:58.301Z
+anchorHashes:
+  backend/machine/services/filament/ams/client.py#file:INT-0016: sha256:05b97125372df0cd

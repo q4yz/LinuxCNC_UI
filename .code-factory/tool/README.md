@@ -215,31 +215,30 @@ By default, search runs zero-infra with a local vector index (`.code-factory/int
 
 Supported across `.ts`, `.tsx`, `.js`, `.jsx`, `.py`, `.java`, `.cs`, `.go`, `.rs`, `.kt`, `.html`, `.css`, `.scss`:
 
-```ts
-// Method-level intent anchor directly above a method
-// @intent:INT-0001 Calculate order total with tax
-calculateTotal(amount: number): number {
-  return amount * 1.1;
-}
+- **Method-level intent (`@intent:ID`)** — works like an annotation placed directly above **one single method or function**. Its SHA-256 drift hash and line span cover **only that method's code block**, never the whole file.
+- **File-level intent (`@intent-file:ID`)** — explicit opt-in marker when an intent intentionally applies to an entire file.
 
-// Or wrap one or more methods in a #region block
-// #region @intent:INT-0002 Order creation boundary
+```ts
+// File-level intent (explicit opt-in)
+// @intent-file:INT-0001 Immutable shared value objects
+
 export class CheckoutService {
+  // Method-level intent annotation — scoped strictly to createOrder(...)
+  // @intent:INT-0002 Order creation boundary
   createOrder(id: string, amount: number): Order {
-    // ...
+    return new Order(new EntityId(id), new Money(amount, 'USD'));
   }
 }
-// #endregion @intent:INT-0002
 ```
 
 ## Module Layout
 
-- [src/cli.ts](src/cli.ts) — Command-line interface (`mcp`, `test`, `index`, `search`, `find-similar`, `scan`, `list`, `get`, `for-file`, `create`, `ack-drift`)
+- [src/cli.ts](src/cli.ts) — Command-line interface (`mcp`, `test`, `index`, `search`, `find-similar`, `scan`, `list`, `get`, `for-file`, `create`, `ack-drift`, `export-test`)
 - [src/mcp-server.ts](src/mcp-server.ts) — MCP `stdio` server exposing Intent DB & semantic search tools
-- [src/method-extractor.ts](src/method-extractor.ts) — Multi-language method/function extractor & method-level intent coverage checker
+- [src/method-extractor.ts](src/method-extractor.ts) — Multi-language method/function block extractor & method-level intent coverage checker
 - [src/embeddings.ts](src/embeddings.ts) — Pluggable embedding providers (`local-hash`, Ollama, OpenAI-compatible)
 - [src/search-index.ts](src/search-index.ts) — Local vector index & Elasticsearch 8+ `dense_vector` kNN backend with strict `language` filtering
-- [src/intent-scanner.ts](src/intent-scanner.ts) — File & `#region` anchor extractor with SHA-256 drift detection
+- [src/intent-scanner.ts](src/intent-scanner.ts) — Single-method `@intent:ID` annotation & explicit `@intent-file:ID` anchor extractor with SHA-256 drift detection
 - [src/intent-tester.ts](src/intent-tester.ts) — Intent invariant test runner
 - [src/export-test.ts](src/export-test.ts) — Zero-dependency standalone CI test generator (`export-test`)
 - [src/intent-repository.ts](src/intent-repository.ts) — Git-tracked `.code-factory/intents/*.yaml` CRUD

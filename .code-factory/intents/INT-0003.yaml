@@ -19,6 +19,6 @@ tags:
   - mcp
 linkedIssueId: null
 createdAt: 2026-12-06T22:36:41.341Z
-updatedAt: 2026-12-06T22:36:50.434Z
+updatedAt: 2026-12-07T19:08:52.603Z
 anchorHashes:
-  frontend/src/agent/describeAction.ts#file:INT-0003: sha256:3c6dc61fbc26ff52
+  frontend/src/agent/describeAction.ts#method:INT-0003:describeAction: sha256:c35e52ddab106be0
