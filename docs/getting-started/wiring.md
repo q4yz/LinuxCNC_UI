@@ -53,6 +53,39 @@ their names (e.g. `PH9`) as `spi_cs_pin` / `reset_pin`.
 
 The firmware's debug console is on EXP2 pin 7 (TX, 115200 baud); on the V2 RX is EXP1 pin 1.
 
+On the board itself, EXP is not a pin header but an 18-contact FPC connector, so the table
+above needs an FPC breakout to take jumper wires.
+
+### Alternative: jumpers on the V2.0's pin headers
+
+The SPI pin header next to the 40-pin header carries the H723's SPI3, and two neighbouring
+headers have a spare GPIO and a UART TX, so the link can be wired with plain jumpers:
+
+![M8P V2.0 wired to the 40-pin header with jumpers](../../images/m8p_v2_jumpers.png)
+
+| Signal | 40-pin header | M8P V2.0 header | MCU pin |
+|---|---|---|---|
+| GND | 25 | SPI, GND (next to 3.3V) | GND |
+| MISO | 21 | SPI | PC11 |
+| SCLK | 23 | SPI | PC10 |
+| MOSI | 19 | SPI | PC12 |
+| Chip select | 15 | SPI | PA15 |
+| Reset | 13 | RGB, middle pin | PD15 (`board_reset_pin`) |
+| Debug console (RX on the Pi) | 10 | TFT | PA9 (USART1 TX) |
+
+The 40-pin positions are the CB1's (chip select and reset on GPIOs, as in
+`machine_config/profiles/m8p_sb2209_minimal.cfg`); on a CM4 / Pi use CE0 (24) for chip select
+instead.
+
+:::{admonition} Needs a firmware build for SPI3
+:class: warning
+The stock Remora-m8p `MANTA8_V2` firmware listens on SPI4 (EXP), so this wiring only works with a
+build that uses SPI3 (SCK PC10, MISO PC11, MOSI PC12, NSS PA15). The reset pin is only
+configuration: `board_reset_pin: PD15`. The debug console on PA9 needs the build's console moved
+to USART1; leave the wire off if you don't use it. The TFT header's "Reset" pin is the MCU's
+hardware reset: leave it unconnected.
+:::
+
 ## BTT Octopus with a Raspberry Pi
 
 The Pi talks to the Octopus over SPI: *(placeholder: which header pins, the cable)*.
