@@ -60,15 +60,18 @@ const CORNER_INSIDE: Record<string, [Dir, Dir]> = {
   "corner-br": [1, -1],
 };
 
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 function isEdge(cycle: ProbeCycle): boolean {
   return cycle in EDGE_INSIDE;
 }
 
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 function isCorner(cycle: ProbeCycle): boolean {
   return cycle in CORNER_INSIDE;
 }
 
 /** The extra values the dialog asks for, in display order. */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function probeCycleFields(cycle: ProbeCycle, mode: ProbeMode): ProbeField[] {
   if (isEdge(cycle)) return [SEARCH_DIST];
   // An inside corner starts in the pocket's corner — there is nothing
@@ -93,6 +96,7 @@ export function probeCycleFields(cycle: ProbeCycle, mode: ProbeMode): ProbeField
 }
 
 /** Human-readable title for the dialog header. */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function probeCycleTitle(cycle: ProbeCycle, mode: ProbeMode): string {
   const where = mode === "inside" ? "Inside" : "Outside";
   if (cycle === "circle") return mode === "inside" ? "Bore Center (Inside Circle)" : "Boss Center (Outside Circle)";
@@ -106,6 +110,7 @@ export function probeCycleTitle(cycle: ProbeCycle, mode: ProbeMode): string {
  * Build the macro name + positional arguments for a cycle. ``values``
  * holds the dialog's answers, keyed by ``ProbeField.key``.
  */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function buildProbeCall(
     cycle: ProbeCycle,
     mode: ProbeMode,

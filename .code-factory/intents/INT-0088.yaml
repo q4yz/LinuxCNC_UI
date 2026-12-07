@@ -1,0 +1,124 @@
+schemaVersion: 1
+id: INT-0088
+title: Facades are the only callers of the generated client and return typed entities
+status: ACTIVE
+language: typescript
+framework: vue
+layer: facade
+symbolName: facades
+symbolKind: module
+reason: Components and stores must not depend on the generated client's shapes, which change whenever a route changes.
+whyThisWorkedBest: One facade per backend area wraps the generated service, maps responses into entities and wraps commands in CommandResult; errors become one operator-readable string in one place.
+alternativesRejected:
+  - "Calling the generated services from components: every route change touched many components."
+lessonsLearned: []
+invariants:
+  - Only facades call the generated services; other modules import its types at most.
+tags:
+  - facades
+  - api
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-07T20:27:58.652Z
+anchorHashes:
+  frontend/src/core/error-format.ts#method:INT-0088:describeError: sha256:469ed8c65d16d871
+  frontend/src/core/error-format.ts#method:INT-0088:describeErrorOr: sha256:c196d6363876510f
+  frontend/src/core/error-format.ts#method:INT-0088:errorStatus: sha256:caff724343fc9ba6
+  frontend/src/core/error-format.ts#method:INT-0088:reportCommandFailure: sha256:66b296b68299c515
+  frontend/src/facades/axisFacade.ts#method:INT-0088:_commandResultFrom: sha256:379adf7c7ee876bd
+  frontend/src/facades/axisFacade.ts#method:INT-0088:home: sha256:48a50a03ff268093
+  frontend/src/facades/axisFacade.ts#method:INT-0088:updateSettings: sha256:67984bbbca960626
+  frontend/src/facades/filesFacade.ts#method:INT-0088:listFiles: sha256:2f581d3d4dd107da
+  frontend/src/facades/filesFacade.ts#method:INT-0088:readFile: sha256:3481414c700c3b48
+  frontend/src/facades/filesFacade.ts#method:INT-0088:_commandResultFrom: sha256:379adf7c7ee876bd
+  frontend/src/facades/filesFacade.ts#method:INT-0088:uploadFile: sha256:c288775f063ad594
+  frontend/src/facades/filesFacade.ts#method:INT-0088:deleteFile: sha256:231f88d0887eb841
+  frontend/src/facades/filesFacade.ts#method:INT-0088:createFolder: sha256:289931bab41b783e
+  frontend/src/facades/filesFacade.ts#method:INT-0088:moveEntry: sha256:e113a7dae83bc7bb
+  frontend/src/facades/filesFacade.ts#method:INT-0088:copyEntry: sha256:b9f92328a3491c83
+  frontend/src/facades/filesFacade.ts#method:INT-0088:thumbnail: sha256:bd31944eed6042c1
+  frontend/src/facades/filesFacade.ts#method:INT-0088:writeFile: sha256:0d91a2c711d5b3c8
+  frontend/src/facades/halFacade.ts#method:INT-0088:fetchLayout: sha256:e9f6482d5ce8293c
+  frontend/src/facades/halFacade.ts#method:INT-0088:fetchPinStates: sha256:3de5f8bd0f4a3287
+  frontend/src/facades/halFacade.ts#method:INT-0088:readPinValues: sha256:5d52b8ff8cf73e02
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:_commandResultFrom: sha256:fa0e2679f7fb3e63
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:listProfiles: sha256:2c509cf5280a756b
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:readProfile: sha256:61cb0a870bf0855c
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:writeProfile: sha256:bd276e4eaac4cf13
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:createFolder: sha256:34c1c239f70f6a1c
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:createFile: sha256:8930205606925bd9
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:_uploadEach: sha256:62c4ae05d709d630
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:uploadProfile: sha256:ff93ff4718fbaf75
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:renameProfile: sha256:dce1ba999ace2d88
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:deleteProfile: sha256:ae0dfe2bda67df46
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:copyProfile: sha256:01457c0520e40ae8
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:generateProblems: sha256:459f3c4fecd17e24
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:generateMachine: sha256:d6baa7b03676904b
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:listMachines: sha256:796fedc5a7cef894
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:readMachine: sha256:760ae3a9120d30e7
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:writeMachine: sha256:f1b70e6f319fe5c6
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:createMachineFolder: sha256:0fb5bbfc0b0d527d
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:createMachineFile: sha256:67f7bd8af7df6341
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:uploadMachine: sha256:d8a8eb7c8baee495
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:renameMachine: sha256:24d17e88218696b4
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:deleteMachine: sha256:77993fa60d88b01b
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:copyMachine: sha256:3e00ec3ecc1be219
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:uploadToBoard: sha256:59ab540c19ac3de0
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:readMCode: sha256:64c68352598ac539
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0088:writeMCode: sha256:6098330ca3a8813d
+  frontend/src/facades/machineLifecycleFacade.ts#method:INT-0088:lifecycle: sha256:e880254d217936ee
+  frontend/src/facades/machineStateFacade.ts#method:INT-0088:_commandResultFrom: sha256:379adf7c7ee876bd
+  frontend/src/facades/machineStateFacade.ts#method:INT-0088:setState: sha256:90bee686b000c549
+  frontend/src/facades/machineStateFacade.ts#method:INT-0088:activateEstop: sha256:397b6e66c8cf95c0
+  frontend/src/facades/machineStateFacade.ts#method:INT-0088:setMode: sha256:f6f3bf74ce4af4e6
+  frontend/src/facades/machineStateFacade.ts#method:INT-0088:sendMdi: sha256:00cc3dbea4f07651
+  frontend/src/facades/machineStateFacade.ts#method:INT-0088:setHomeAxis: sha256:08d9d4e92811bba6
+  frontend/src/facades/machineStateFacade.ts#method:INT-0088:health: sha256:68d213dacb578471
+  frontend/src/facades/macrosFacade.ts#method:INT-0088:_commandResultFrom: sha256:379adf7c7ee876bd
+  frontend/src/facades/macrosFacade.ts#method:INT-0088:list: sha256:7e05871bbf621306
+  frontend/src/facades/macrosFacade.ts#method:INT-0088:unwrapReadResponse: sha256:719b8ebfad132f45
+  frontend/src/facades/macrosFacade.ts#method:INT-0088:read: sha256:48b4842bb5a5db76
+  frontend/src/facades/macrosFacade.ts#method:INT-0088:write: sha256:d1a6032b644817c1
+  frontend/src/facades/macrosFacade.ts#method:INT-0088:remove: sha256:55b1c7bb54c13fad
+  frontend/src/facades/macrosFacade.ts#method:INT-0088:start: sha256:b78dbf57ddf66424
+  frontend/src/facades/macrosFacade.ts#method:INT-0088:stop: sha256:093bc671cd382258
+  frontend/src/facades/macrosFacade.ts#method:INT-0088:readContent: sha256:1e86f93cb8b8ddba
+  frontend/src/facades/macrosFacade.ts#method:INT-0088:writeContent: sha256:e1b957b0f2fa0d77
+  frontend/src/facades/mcuFacade.ts#method:INT-0088:resetMcus: sha256:c101af90cbcbeed9
+  frontend/src/facades/progressFacade.ts#method:INT-0088:listProgramFiles: sha256:4bfaee5943be7c34
+  frontend/src/facades/progressFacade.ts#method:INT-0088:loadProgram: sha256:70b510a9df70ff5e
+  frontend/src/facades/progressFacade.ts#method:INT-0088:runProgram: sha256:6103db73fc0725c8
+  frontend/src/facades/progressFacade.ts#method:INT-0088:pauseProgram: sha256:ffb9440bde03d7b4
+  frontend/src/facades/progressFacade.ts#method:INT-0088:resumeProgram: sha256:70e79ed978517f4a
+  frontend/src/facades/progressFacade.ts#method:INT-0088:pauseInspect: sha256:de46618e80778a5b
+  frontend/src/facades/progressFacade.ts#method:INT-0088:stopProgram: sha256:f96cdb92fe24ad03
+  frontend/src/facades/progressFacade.ts#method:INT-0088:unloadProgram: sha256:aa830f12fb301595
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0088:errorKey: sha256:7fc343b62bce3d9d
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0088:surfaceLinuxCNCEntry: sha256:0d658aff7c534ecc
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0088:emitLinuxCNCError: sha256:3f11ca69cb2196bd
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0088:connect: sha256:70cce75c6c610f9a
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0088:send: sha256:d887de8a0427858a
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0088:reconnectWithNewToken: sha256:8027d68ca78e57e1
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0088:publishSharedValue: sha256:b9754cd42685d52f
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0088:jogContinuous: sha256:40114a763d6aa0ec
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0088:jogStop: sha256:8869bcdd5ed84160
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0088:clearAllJogIntervals: sha256:fbc22ddad1bc73af
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0088:scheduleReconnect: sha256:88f7cf9fa665f751
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0088:disconnect: sha256:c442d4ddee3eb906
+  frontend/src/facades/settingsFacade.ts#method:INT-0088:listDetailed: sha256:e43b0055fa8b2cba
+  frontend/src/facades/settingsFacade.ts#method:INT-0088:listAll: sha256:184b838f7025a85e
+  frontend/src/facades/settingsFacade.ts#method:INT-0088:read: sha256:7369e8ef2b207fc8
+  frontend/src/facades/settingsFacade.ts#method:INT-0088:write: sha256:12e3381f14e40ce6
+  frontend/src/facades/settingsFacade.ts#method:INT-0088:reset: sha256:b979320f4ec5a781
+  frontend/src/facades/systemFacade.ts#method:INT-0088:fetchVersion: sha256:697965010839c99b
+  frontend/src/facades/systemFacade.ts#method:INT-0088:triggerUpdate: sha256:4c1b492b746d667e
+  frontend/src/facades/systemFacade.ts#method:INT-0088:fetchUpdateStatus: sha256:0f0082ca545ab02f
+  frontend/src/facades/systemFacade.ts#method:INT-0088:listReleases: sha256:4dbad520f3bf2265
+  frontend/src/facades/temperatureFacade.ts#method:INT-0088:setTarget: sha256:9b6726b2f5f2fe9b
+  frontend/src/facades/timelapseFacade.ts#method:INT-0088:base: sha256:18018b463d15d4d5
+  frontend/src/facades/toolsFacade.ts#method:INT-0088:fromToolCommand: sha256:03a4dc8c12868485
+  frontend/src/facades/toolsFacade.ts#method:INT-0088:failure: sha256:b0882ce3174a2743
+  frontend/src/facades/toolsFacade.ts#method:INT-0088:controlSpindle: sha256:ee00432c04388e4b
+  frontend/src/facades/toolsFacade.ts#method:INT-0088:controlExtruder: sha256:a4f6b1c85d6314e8
+  frontend/src/facades/toolsFacade.ts#method:INT-0088:setTarget: sha256:9ffa961fd5c1fe25
+  frontend/src/services/apiClient.ts#method:INT-0088:configuredBase: sha256:0ec7af7f869dc5d4

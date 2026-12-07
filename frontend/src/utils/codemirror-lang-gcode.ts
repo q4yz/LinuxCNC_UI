@@ -39,6 +39,7 @@ const SPINDLE_FEED_RE = /^([FS])\s*(-?\d+(?:\.\d+)?)/i
 // P, L, Q for dwells / repeat counts.
 const AXIS_RE = /^([XYZABCUVWIJKRPQL])\s*(-?\d+(?:\.\d+)?)/i
 
+// @intent:INT-0100 Editors highlight G-code, HAL and INI with small CodeMirror language packs
 export const gcode = () =>
   StreamLanguage.define(
     simpleMode({

@@ -18,8 +18,10 @@ export interface OutputTarget {
   unit: string;
 }
 
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 const pretty = (id: string) => id.replace(/_/g, " ");
 
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function outputTargets(io: IoState | null | undefined, leds: Led[] | null | undefined): OutputTarget[] {
   const out: OutputTarget[] = [];
   for (const o of io?.outputs ?? []) {
@@ -37,11 +39,13 @@ export function outputTargets(io: IoState | null | undefined, leds: Led[] | null
 }
 
 /** The target ``value`` names, or ``undefined`` when the machine has no such output (now). */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function findTarget(value: string, io: IoState | null | undefined, leds: Led[] | null | undefined): OutputTarget | undefined {
   return outputTargets(io, leds).find((t) => t.value === value);
 }
 
 /** ``"out:light"`` -> ``["out", "light"]``. */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function splitTarget(value: string): [string, string] {
   const at = value.indexOf(":");
   return at < 0 ? ["", value] : [value.slice(0, at), value.slice(at + 1)];

@@ -5,6 +5,7 @@
 
 import { MachineState } from "../entities/machine/MachineState";
 
+// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
 export function toMachineState(payload: unknown): MachineState {
   if (!payload || typeof payload !== "object") {
     return new MachineState();

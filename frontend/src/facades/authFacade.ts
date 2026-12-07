@@ -10,6 +10,7 @@ import { describeError } from "../core/error-format";
 
 export type { CurrentUserResponse, LoginResponse, UserListResponse, UserResponse };
 
+// @intent:INT-0094 The client keeps the session token and hides what the role may not open
 async function call<T>(action: () => Promise<T>): Promise<T> {
   try {
     return await action();

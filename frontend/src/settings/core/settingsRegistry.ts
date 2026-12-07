@@ -37,15 +37,18 @@ const fetched = ref(false);
 const personal = ref<ReadonlySet<string>>(new Set());
 const machineKeys = ref<readonly string[]>([]);
 
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 function isMachineKey(key: string): boolean {
   return machineKeys.value.some((k) => (k.endsWith(".") ? key.startsWith(k) : key === k));
 }
 
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 function hydrateFromCache(setting: AnySetting): void {
   if (rawCache === null || setting.critical) return;
   setting.hydrate(Object.prototype.hasOwnProperty.call(rawCache, setting.key) ? rawCache[setting.key] : undefined);
 }
 
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 function register(setting: AnySetting): void {
   const existing = settings.get(setting.key);
   if (existing && existing.signature() !== setting.signature()) {
@@ -59,6 +62,7 @@ function register(setting: AnySetting): void {
 }
 
 /** Load every stored setting once per session. Resolves ``true`` on success. */
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 function fetchAll(): Promise<boolean> {
   if (fetchPromise) return fetchPromise;
   fetchPromise = (async () => {
@@ -82,6 +86,7 @@ function fetchAll(): Promise<boolean> {
 }
 
 /** Forget the session cache and load again (login/logout, a user's reset). */
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 async function refetch(): Promise<boolean> {
   if (fetchPromise) await fetchPromise.catch(() => undefined);
   fetchPromise = null;
@@ -119,6 +124,7 @@ export const settingsRegistry = Object.freeze({
   get: (key: string): AnySetting | undefined => settings.get(key),
   all: (): AnySetting[] => [...settings.values()],
   /** Test-only: forget every setting and the cache. */
+  // @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
   _resetForTests(): void {
     settings.clear();
     rawCache = null;

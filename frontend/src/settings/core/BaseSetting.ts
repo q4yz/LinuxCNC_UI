@@ -41,6 +41,7 @@ export interface SettingOptions {
   config?: Record<string, unknown>;
 }
 
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 const fmt = (value: unknown) => {
   if (value === undefined) return "unset";
   const text = JSON.stringify(value);
@@ -128,6 +129,7 @@ export abstract class BaseSetting<T> {
   }
 
   /** Identity for duplicate-definition detection. */
+  // @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
   signature(): string {
     return JSON.stringify([
       this.type,
@@ -142,6 +144,7 @@ export abstract class BaseSetting<T> {
   }
 
   /** Apply a raw backend value (``undefined`` = unset). Used by the registry and ``load``. */
+  // @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
   hydrate(raw: unknown): void {
     if (raw === undefined) {
       this._stored.value = undefined;
@@ -156,6 +159,7 @@ export abstract class BaseSetting<T> {
   }
 
   /** Fresh read of this one key (critical settings, or an explicit refresh). */
+  // @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
   async load(): Promise<boolean> {
     try {
       const { found, value } = await settingsFacade.read(this.key);
@@ -172,6 +176,7 @@ export abstract class BaseSetting<T> {
    * becomes the value (it is what the editors' sync contract waits
    * for). A failure leaves the value untouched and is reported.
    */
+  // @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
   async save(next: T): Promise<CommandResult> {
     const valid = this.validate(next);
     if (valid === undefined) {
@@ -195,6 +200,7 @@ export abstract class BaseSetting<T> {
 
   /** Remove the stored value — for a user their own value goes and the
    * admin's applies again; for the admin the default applies again. */
+  // @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
   async reset(): Promise<CommandResult> {
     const result = await settingsFacade.reset(this.key);
     if (result.failed) {

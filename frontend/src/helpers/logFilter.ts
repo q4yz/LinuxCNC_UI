@@ -23,6 +23,7 @@ const PREFIXES: Readonly<Record<Exclude<LogFilter, 'all'>, string>> = Object.fre
 
 const SECTION_HEADER = /^--- .* ---$/
 
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function filterLog(text: string, filter: LogFilter): string {
   if (filter === 'all') return text
   const prefix = PREFIXES[filter]

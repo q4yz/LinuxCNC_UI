@@ -11,6 +11,7 @@ import { ref } from "vue";
 
 const STORAGE_KEY = "linuxcnc.viewerShowGrid";
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 function readStored(): boolean {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -24,6 +25,7 @@ function readStored(): boolean {
 
 const showGrid = ref<boolean>(readStored());
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 function setShowGrid(next: boolean): void {
   showGrid.value = next;
   try {
@@ -34,6 +36,7 @@ function setShowGrid(next: boolean): void {
   }
 }
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 export function useViewerGridSetting() {
   return {
     showGrid,

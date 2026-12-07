@@ -47,6 +47,7 @@ export class MacroButtonsSetting extends BaseSetting<MacroButtonDescriptor[]> {
     return map;
   }
 
+  // @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
   validate(raw: unknown): MacroButtonDescriptor[] | undefined {
     return Array.isArray(raw) ? normaliseMacroButtons(raw) : undefined;
   }

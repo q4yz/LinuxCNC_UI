@@ -1,0 +1,65 @@
+schemaVersion: 1
+id: INT-0096
+title: UI settings are typed setting objects in one registry, stored by the backend
+status: ACTIVE
+language: typescript
+framework: vue
+layer: settings
+symbolName: BaseSetting
+symbolKind: class
+reason: The frontend owns every setting's type, default and validation (the backend only stores JSON), and the Settings view must render editors for all of them.
+whyThisWorkedBest: A BaseSetting subclass per type with a lazily loaded editor, registered in one cached registry, makes a new setting one definition; page layouts are one such setting.
+alternativesRejected:
+  - "Settings typed in the backend: every UI option needed a backend change."
+lessonsLearned: []
+invariants:
+  - Every setting has a key, a type, a default and validation in its definition.
+tags:
+  - settings
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-07T20:28:02.633Z
+anchorHashes:
+  frontend/src/layout/pagePanels.ts#method:INT-0096:panelDef: sha256:f4645c519e329371
+  frontend/src/layout/pagePanels.ts#method:INT-0096:newUid: sha256:e56d478c9d2cf014
+  frontend/src/layout/pagePanels.ts#method:INT-0096:items: sha256:83fdd1ed5b22bc40
+  frontend/src/layout/pagePanels.ts#method:INT-0096:pageLayout: sha256:179704cccbf7843d
+  frontend/src/layout/pagePanels.ts#method:INT-0096:clone: sha256:f5e4b6add183bea7
+  frontend/src/layout/pagePanels.ts#method:INT-0096:cleanWidths: sha256:44b468e3d8933ce7
+  frontend/src/layout/pagePanels.ts#method:INT-0096:normaliseLayout: sha256:8dcd71acc7ba9aea
+  frontend/src/layout/pagePanels.ts#method:INT-0096:panelOf: sha256:30198e5115fa786b
+  frontend/src/layout/pagePanels.ts#method:INT-0096:normaliseLegacy: sha256:f3f02e641f577a63
+  frontend/src/layout/pagePanels.ts#method:INT-0096:fromLegacy: sha256:d1c9c404edeb1250
+  frontend/src/layout/pagePanels.ts#method:INT-0096:addPanel: sha256:427ebf5f60a7354d
+  frontend/src/layout/pagePanels.ts#method:INT-0096:moveItem: sha256:13ca19493b0c0bd5
+  frontend/src/layout/pagePanels.ts#method:INT-0096:removeItem: sha256:11d110c1a458f3d8
+  frontend/src/layout/pagePanels.ts#method:INT-0096:resizeColumn: sha256:8c5f6777fc24da3f
+  frontend/src/layout/pagePanels.ts#method:INT-0096:setEnabled: sha256:56fd16c611d181e5
+  frontend/src/layout/pagePanels.ts#method:INT-0096:chooseLayout: sha256:1b02b6a348d39096
+  frontend/src/layout/pagePanels.ts#method:INT-0096:minPageWidth: sha256:9f229cc7b181984a
+  frontend/src/settings/core/BaseSetting.ts#method:INT-0096:fmt: sha256:23aac41f92d5fb5f
+  frontend/src/settings/core/BaseSetting.ts#method:INT-0096:signature: sha256:e9447a9fdd331677
+  frontend/src/settings/core/BaseSetting.ts#method:INT-0096:hydrate: sha256:a59c3bc7b6a396ee
+  frontend/src/settings/core/BaseSetting.ts#method:INT-0096:load: sha256:63bc8e8005720f5f
+  frontend/src/settings/core/BaseSetting.ts#method:INT-0096:save: sha256:71fe046526d89216
+  frontend/src/settings/core/BaseSetting.ts#method:INT-0096:reset: sha256:afe990e7af149410
+  frontend/src/settings/core/settingsLog.ts#method:INT-0096:settingsLog: sha256:8a60a5ad3501b889
+  frontend/src/settings/core/settingsRegistry.ts#method:INT-0096:isMachineKey: sha256:a9c8313581417dfb
+  frontend/src/settings/core/settingsRegistry.ts#method:INT-0096:hydrateFromCache: sha256:05b9c49b72399917
+  frontend/src/settings/core/settingsRegistry.ts#method:INT-0096:register: sha256:d15932a710530125
+  frontend/src/settings/core/settingsRegistry.ts#method:INT-0096:fetchAll: sha256:7e4da8bd0fec8ad5
+  frontend/src/settings/core/settingsRegistry.ts#method:INT-0096:refetch: sha256:6ea6961393963517
+  frontend/src/settings/core/settingsRegistry.ts#method:INT-0096:_resetForTests: sha256:7d2cbc96c14e29e3
+  frontend/src/settings/definitions/units.ts#method:INT-0096:useSpeedUnit: sha256:779f216d7c1c832b
+  frontend/src/settings/types/CameraPreferencesSetting.ts#method:INT-0096:validate: sha256:46b40bd0bd0eeeb4
+  frontend/src/settings/types/CheckboxSetting.ts#method:INT-0096:validate: sha256:6a276208a35d5346
+  frontend/src/settings/types/IpCameraUrlSetting.ts#method:INT-0096:problem: sha256:3fea3d5b16683adf
+  frontend/src/settings/types/IpCameraUrlSetting.ts#method:INT-0096:validate: sha256:06457c805923b1b0
+  frontend/src/settings/types/MacroButtonsSetting.ts#method:INT-0096:validate: sha256:e444190cc108659a
+  frontend/src/settings/types/NumberSetting.ts#method:INT-0096:validate: sha256:541734f756ecdf84
+  frontend/src/settings/types/PageLayoutSetting.ts#method:INT-0096:validate: sha256:8ae58dc26aaeecc5
+  frontend/src/settings/types/PanelSetting.ts#method:INT-0096:validate: sha256:8c21e34b0fd2bdb6
+  frontend/src/settings/types/SelectSetting.ts#method:INT-0096:validate: sha256:5091cc54ee86337d
+  frontend/src/settings/types/SensorColorsSetting.ts#method:INT-0096:validate: sha256:bccc7abdfe474d4f
+  frontend/src/settings/types/SensorColorsSetting.ts#method:INT-0096:setColor: sha256:8b659ebe6c5a2c7a
+  frontend/src/settings/types/TextSetting.ts#method:INT-0096:validate: sha256:afa6666636038c63

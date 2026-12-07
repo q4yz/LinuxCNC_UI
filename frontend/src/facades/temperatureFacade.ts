@@ -12,6 +12,7 @@ import { toHeaterCommand } from "../mappers/toolsMapper";
  * ``POST /tools/{tool_id}/target`` (the old
  * ``/temperature/sensors/{name}/target`` answers ``410 Gone``).
  */
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function setTarget(request: HeaterControlRequest): Promise<CommandResult> {
   try {
     const response = await ModulesToolsService.setToolTarget(request.toolId, toHeaterCommand(request));

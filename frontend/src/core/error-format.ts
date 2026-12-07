@@ -35,6 +35,7 @@ import type { CommandResult } from "../entities/common/CommandResult";
  * @returns {string} A single sentence. Empty when ``error`` is
  *   falsy.
  */
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 export function describeError(error: unknown): string {
   if (!error) return ""
   if (typeof error === "string") return error
@@ -87,6 +88,7 @@ export function describeError(error: unknown): string {
  *   an empty string. Defaults to ``"Unknown error"`` to mirror the
  *   legacy call sites.
  */
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 export function describeErrorOr(error: unknown, fallback: string = "Unknown error"): string {
   const text = describeError(error)
   return text || fallback
@@ -103,6 +105,7 @@ export function describeErrorOr(error: unknown, fallback: string = "Unknown erro
  * @param {unknown} error
  * @returns {number | null}
  */
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 export function errorStatus(error: unknown): number | null {
   if (!error || typeof error !== "object") return null
   const status = (error as { status?: unknown }).status
@@ -138,6 +141,7 @@ export function errorStatus(error: unknown): number | null {
  * @param {CommandResult} result The ``CommandResult`` returned by
  *   the facade that performed the dispatch.
  */
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 export function reportCommandFailure(name: string, result: CommandResult): void {
   const status =
     result.statusCode != null ? ` (HTTP ${result.statusCode})` : ""

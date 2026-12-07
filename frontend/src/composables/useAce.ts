@@ -11,10 +11,12 @@ import { useConsoleStore } from "../stores/console";
 
 const busy = ref(false);
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 export function useAce() {
   const store = useBaseThreadStore();
   const state = computed<AceState | null>(() => store.ace);
 
+  // @intent:INT-0091 Composables share one reactive state per concern across cards
   async function run(what: string, action: () => Promise<AceState>): Promise<boolean> {
     busy.value = true;
     try {

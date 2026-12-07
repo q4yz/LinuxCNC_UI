@@ -14,6 +14,7 @@ import { ModulesAxisService } from "../../generated/api/services/ModulesAxisServ
 import { CommandResult } from "../entities/common/CommandResult";
 import { describeError, errorStatus } from "../core/error-format";
 
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function _commandResultFrom(
   promise: Promise<unknown>,
   commandId: string,
@@ -29,6 +30,7 @@ async function _commandResultFrom(
   }
 }
 
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function setState(state: string): Promise<CommandResult> {
   return _commandResultFrom(
     ModulesMachineStateService.setMachineState({ state }),
@@ -52,6 +54,7 @@ async function setState(state: string): Promise<CommandResult> {
  * ``CommandResult.failure`` (HTTP 503) without falling back to the
  * slow NML path.
  */
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function activateEstop(): Promise<CommandResult> {
   return _commandResultFrom(
     ModulesMachineStateService.activateEstop(),
@@ -59,6 +62,7 @@ async function activateEstop(): Promise<CommandResult> {
   );
 }
 
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function setMode(mode: 1 | 2 | 3 | 4): Promise<CommandResult> {
   // The generated client types ``_ModeCommand.mode`` as ``string``
   // (the backend accepts "manual" / "auto" / "mdi") while this
@@ -71,6 +75,7 @@ async function setMode(mode: 1 | 2 | 3 | 4): Promise<CommandResult> {
   );
 }
 
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function sendMdi(line: string): Promise<CommandResult> {
   return _commandResultFrom(
     ModulesMachineStateService.runMdiCommand({ command: line }),
@@ -85,6 +90,7 @@ async function sendMdi(line: string): Promise<CommandResult> {
  * ``letter → joint id(s)`` lookup without an index translation
  * layer.
  */
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function setHomeAxis(axis: "x" | "y" | "z" | "all"): Promise<CommandResult> {
   return _commandResultFrom(
     ModulesAxisService.homeAxis({ axis }),
@@ -107,6 +113,7 @@ export interface MachineHealth {
  * ``DefaultService.health`` cannot time out or skip the HTTP cache, and a
  * heartbeat needs both.
  */
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function health(timeoutMs: number): Promise<MachineHealth | null> {
   const response = await fetch("/api/v1/health", {
     method: "GET",

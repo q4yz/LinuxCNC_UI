@@ -8,16 +8,21 @@ import type { AgentConfirmation } from "../facades/agentConfirmationsFacade";
 type Args = Record<string, unknown>;
 type Rule = { method: string; path: RegExp; text: (body: Args, params: Args, match: RegExpMatchArray) => string };
 
+// @intent:INT-0003 Assistant action cards: one short sentence, the raw request under Details
 const isObject = (value: unknown): value is Args => typeof value === "object" && value !== null && !Array.isArray(value);
+// @intent:INT-0003 Assistant action cards: one short sentence, the raw request under Details
 const str = (value: unknown): string => (value === undefined || value === null ? "" : String(value));
+// @intent:INT-0003 Assistant action cards: one short sentence, the raw request under Details
 const num = (value: unknown): number | null => {
   const n = typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : NaN;
   return Number.isFinite(n) ? n : null;
 };
+// @intent:INT-0003 Assistant action cards: one short sentence, the raw request under Details
 const fmt = (value: unknown, unit = ""): string => {
   const n = num(value);
   return n === null ? str(value) : `${Number(n.toFixed(3))}${unit}`;
 };
+// @intent:INT-0003 Assistant action cards: one short sentence, the raw request under Details
 const name = (raw: string): string => decodeURIComponent(raw).replace(/_/g, " ");
 
 const STATES: Record<string, string> = {
@@ -141,6 +146,7 @@ const RULES: Rule[] = [
 ];
 
 /** A value in a few words: no JSON, nested objects as "key value". */
+// @intent:INT-0003 Assistant action cards: one short sentence, the raw request under Details
 function plain(value: unknown): string {
   if (Array.isArray(value)) return value.map(plain).join(", ");
   if (isObject(value)) {

@@ -34,6 +34,7 @@ export class TextSetting extends BaseSetting<string> {
     return this.config as TextConstraints;
   }
 
+  // @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
   validate(raw: unknown): string | undefined {
     if (typeof raw !== "string") return undefined;
     const { maxLength } = this.constraints;

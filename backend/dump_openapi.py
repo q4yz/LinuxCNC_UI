@@ -23,6 +23,7 @@ from pathlib import Path
 APPS = ("machine", "system")
 
 
+# @intent:INT-0085 The frontend client is generated from both backends' OpenAPI documents
 def main(argv: list[str]) -> int:
     if len(argv) != 3 or argv[1] not in APPS:
         print(f"usage: {argv[0]} {{{'|'.join(APPS)}}} <out.json>", file=sys.stderr)

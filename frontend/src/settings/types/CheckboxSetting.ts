@@ -18,6 +18,7 @@ export class CheckboxSetting extends BaseSetting<boolean> {
     return SettingCheckbox;
   }
 
+  // @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
   validate(raw: unknown): boolean | undefined {
     return typeof raw === "boolean" ? raw : undefined;
   }

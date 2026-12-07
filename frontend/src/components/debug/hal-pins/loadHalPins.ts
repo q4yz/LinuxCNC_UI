@@ -7,10 +7,12 @@ import type { HalPin, PinType } from "./types";
 
 const VALID_TYPES: ReadonlySet<Exclude<PinType, "auto">> = new Set(["bit", "float", "s32", "u32"]);
 
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 function pinType(token: string): Exclude<PinType, "auto"> | null {
   return VALID_TYPES.has(token as Exclude<PinType, "auto">) ? (token as Exclude<PinType, "auto">) : null;
 }
 
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 function halPinFromResource(res: HalPinResource): HalPin | null {
   const type = pinType(res.type);
   if (!type) return null;
@@ -25,6 +27,7 @@ function halPinFromResource(res: HalPinResource): HalPin | null {
 }
 
 /** Every pin once; `null` on a transport failure (the caller shows Retry). */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export async function loadHalPins(): Promise<HalPin[] | null> {
   const layout = await halFacade.fetchLayout();
   if (!layout) return null;

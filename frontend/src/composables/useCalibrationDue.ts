@@ -7,6 +7,7 @@ import { calibrationFacade } from "../facades/calibrationFacade";
 const due = ref(0);
 let polling: ReturnType<typeof setInterval> | null = null;
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 async function poll() {
   try {
     due.value = (await calibrationFacade.list()).due ?? 0;
@@ -15,6 +16,7 @@ async function poll() {
   }
 }
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 export function useCalibrationDue() {
   return {
     due,

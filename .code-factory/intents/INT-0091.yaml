@@ -1,0 +1,75 @@
+schemaVersion: 1
+id: INT-0091
+title: Composables share one reactive state per concern across cards
+status: ACTIVE
+language: typescript
+framework: vue
+layer: composable
+symbolName: composables
+symbolKind: module
+reason: Cards on different pages need the same derived state (loaded program, machine online, ACE, print tuning) and the same behaviours (drag & drop, floating panels).
+whyThisWorkedBest: Module-level refs inside a composable make one shared instance with one rule (e.g. which program is loaded) for every card; per-browser display preferences stay local.
+alternativesRejected:
+  - "Repeating the logic per component: lists highlighted the loaded program differently."
+lessonsLearned: []
+invariants: []
+tags:
+  - composables
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-07T20:28:00.084Z
+anchorHashes:
+  frontend/src/composables/useAce.ts#method:INT-0091:useAce: sha256:b8f79efadcae653d
+  frontend/src/composables/useAce.ts#method:INT-0091:run: sha256:e755571668cba5e4
+  frontend/src/composables/useCalibrationDue.ts#method:INT-0091:poll: sha256:735520adefcac441
+  frontend/src/composables/useCalibrationDue.ts#method:INT-0091:useCalibrationDue: sha256:4a9628106d718b4e
+  frontend/src/composables/useDirectoryQuery.ts#method:INT-0091:useDirectoryQuery: sha256:0c3edba4b5df8b2b
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0091:useEntryDragDrop: sha256:24a242ac46af0eb6
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0091:onDragStart: sha256:074d44e9789614bd
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0091:onDragEnd: sha256:578a9fc8df1596b9
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0091:isEntryDrag: sha256:6dd62973761310bd
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0091:canDrop: sha256:701f22bacd2b3736
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0091:onDragOver: sha256:7772fe7558d86a60
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0091:onDragLeave: sha256:69b5de152bdbe21b
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0091:onDrop: sha256:97e8095792cb30f4
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0091:onBinOver: sha256:46a6b9563796655b
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0091:onBinDrop: sha256:a3169db8688d1670
+  frontend/src/composables/useFileThumbnails.ts#method:INT-0091:useFileThumbnails: sha256:851afbd5bbf888fe
+  frontend/src/composables/useFileThumbnails.ts#method:INT-0091:ensure: sha256:657e7c29db12bde6
+  frontend/src/composables/useFloatingPanels.ts#method:INT-0091:useFloatingPanels: sha256:c6ffea6cdecbd359
+  frontend/src/composables/useFloatingPanels.ts#method:INT-0091:open: sha256:5e1ca78c82ce0570
+  frontend/src/composables/useFloatingPanels.ts#method:INT-0091:close: sha256:6a1e40ff452d7092
+  frontend/src/composables/useFloatingPanels.ts#method:INT-0091:focus: sha256:1d04de763bd43a6a
+  frontend/src/composables/useFloatingPanels.ts#method:INT-0091:moveTo: sha256:b0070b491154aca2
+  frontend/src/composables/useLoadedProgram.ts#method:INT-0091:programBaseName: sha256:00bfac002e2a5f6f
+  frontend/src/composables/useLoadedProgram.ts#method:INT-0091:matchLoadedPath: sha256:2908624638850800
+  frontend/src/composables/useLoadedProgram.ts#method:INT-0091:programRelativePath: sha256:601a8b9419a96d56
+  frontend/src/composables/useLoadedProgram.ts#method:INT-0091:useLoadedProgram: sha256:c2f6a89edd4d2a01
+  frontend/src/composables/useLoadedProgram.ts#method:INT-0091:isLoadedFile: sha256:ab85544d18caf9dd
+  frontend/src/composables/useLoadedProgram.ts#method:INT-0091:loadedPathAmong: sha256:bcc7749a986ab36a
+  frontend/src/composables/useMachineOnline.ts#method:INT-0091:noteProbeFailure: sha256:7a6941853e909f59
+  frontend/src/composables/useMachineOnline.ts#method:INT-0091:checkMachineOnline: sha256:ee05cb9cf42ee4d3
+  frontend/src/composables/useMachineOnline.ts#method:INT-0091:refreshSessionState: sha256:cc33bf980df715f6
+  frontend/src/composables/useMachineOnline.ts#method:INT-0091:armHeartbeat: sha256:27c13eb0e01c5b3f
+  frontend/src/composables/useMachineOnline.ts#method:INT-0091:useMachineOnline: sha256:4081ed4569ea1114
+  frontend/src/composables/useMachineOnline.ts#method:INT-0091:startHeartbeat: sha256:fa8278b1dca42505
+  frontend/src/composables/useMachineOnline.ts#method:INT-0091:stopHeartbeat: sha256:128f6e29d6813e22
+  frontend/src/composables/useMachineOnline.ts#method:INT-0091:wakeMachine: sha256:7d80f417218e266f
+  frontend/src/composables/useMachineOnline.ts#method:INT-0091:stopMachine: sha256:ca3696d2e91ea866
+  frontend/src/composables/usePrintTuning.ts#method:INT-0091:usePrintTuning: sha256:f00d0c6f5fe864ac
+  frontend/src/composables/usePrintTuning.ts#method:INT-0091:run: sha256:63b1d541c82327b0
+  frontend/src/composables/useRenderQuality.ts#method:INT-0091:readStored: sha256:6cc2e2912ab3b638
+  frontend/src/composables/useRenderQuality.ts#method:INT-0091:setQuality: sha256:5105306bdbfabe34
+  frontend/src/composables/useRenderQuality.ts#method:INT-0091:useRenderQuality: sha256:223c54a92189e8ff
+  frontend/src/composables/useSharedValue.ts#method:INT-0091:acceptNumber: sha256:728e86356378322b
+  frontend/src/composables/useSharedValue.ts#method:INT-0091:useSharedValue: sha256:fc5d5e6846787fa7
+  frontend/src/composables/useSharedValue.ts#method:INT-0091:publish: sha256:69a09d890e6af69f
+  frontend/src/composables/useViewerGridSetting.ts#method:INT-0091:readStored: sha256:18ca8b6faebc5db4
+  frontend/src/composables/useViewerGridSetting.ts#method:INT-0091:setShowGrid: sha256:4bd9aaf0978c472a
+  frontend/src/composables/useViewerGridSetting.ts#method:INT-0091:useViewerGridSetting: sha256:a461a7eb151c75d8
+  frontend/src/composables/windowChrome.ts#method:INT-0091:useWindowChrome: sha256:9a91c7eefa661a3b
+  frontend/src/ui/useBackendSync.ts#method:INT-0091:fmt: sha256:6a8d5430175de223
+  frontend/src/ui/useBackendSync.ts#method:INT-0091:useBackendSync: sha256:e39022896b29aafb
+  frontend/src/ui/useBackendSync.ts#method:INT-0091:clearTimer: sha256:064e3a92cbeb2548
+  frontend/src/ui/useBackendSync.ts#method:INT-0091:onTimeout: sha256:75b7a41fdd8831ee
+  frontend/src/ui/useBackendSync.ts#method:INT-0091:commit: sha256:ff4f1a89c3983cf9

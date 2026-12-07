@@ -7,6 +7,7 @@ import { SystemVersion, UpdateStatus, type UpdateMode, type UpdateState } from "
 const UPDATE_STATES: readonly UpdateState[] = ["idle", "running", "done", "failed"];
 const UPDATE_MODES: readonly UpdateMode[] = ["commit", "release"];
 
+// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
 export function toSystemVersion(wire: unknown): SystemVersion {
   if (!wire || typeof wire !== "object") {
     return new SystemVersion();
@@ -28,6 +29,7 @@ export function toSystemVersion(wire: unknown): SystemVersion {
   });
 }
 
+// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
 export function toUpdateStatus(wire: UpdateStatusResponse | null | undefined): UpdateStatus {
   if (!wire || typeof wire !== "object") return new UpdateStatus();
   return new UpdateStatus({

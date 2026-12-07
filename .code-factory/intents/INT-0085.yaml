@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0085
+title: The frontend client is generated from both backends' OpenAPI documents
+status: ACTIVE
+language: typescript
+framework: node
+layer: build
+symbolName: generate-api
+symbolKind: module
+reason: The frontend talks to two backends whose routes change often; a hand-written client drifted from the API.
+whyThisWorkedBest: Both apps' schemas are dumped without starting a server (no ports, no HAL, so the update never sees a fake "back up"), merged into one document and generated into frontend/generated; the routes' operation_ids name the client methods.
+alternativesRejected:
+  - "Booting temporary backends on the real ports to fetch /openapi.json: the UI thought the system was back up mid-update."
+  - "A hand-written API client: drifted from the routes."
+lessonsLearned: []
+invariants:
+  - One app per process when dumping (both have top-level main/routers/services modules).
+tags:
+  - openapi
+  - build
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-07T20:27:55.421Z
+anchorHashes:
+  backend/dump_openapi.py#method:INT-0085:main: sha256:b0a4e38000c58943
+  frontend/scripts/generate-api.mjs#method:INT-0085:fetchSpec: sha256:54248db34d9e7d06
+  frontend/scripts/generate-api.mjs#method:INT-0085:readSpec: sha256:2ee0c9239eb7f4a0
+  frontend/scripts/generate-api.mjs#method:INT-0085:downloadSpec: sha256:df5143473af56a42
+  frontend/scripts/generate-api.mjs#method:INT-0085:runGenerator: sha256:4f9c1f4a86ce83ee
+  frontend/scripts/generate-api.mjs#method:INT-0085:main: sha256:27488821ace83cf4
+  frontend/scripts/merge-openapi.mjs#method:INT-0085:mergeOpenApiSpecs: sha256:e96238986575a487

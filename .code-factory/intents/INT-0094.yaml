@@ -1,0 +1,45 @@
+schemaVersion: 1
+id: INT-0094
+title: The client keeps the session token and hides what the role may not open
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: authStore
+symbolKind: module
+reason: Logins (#131) last per device, and tabs some roles may not use (Config, Debug) should not be offered.
+whyThisWorkedBest: The token is stored on the device and sent on every call; the route's meta.permission mirrors core/permissions.py so the guard and the sidebar hide what the backend would refuse anyway. The unsaved-changes guard is the single source of that prompt.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - The backend's permission check is authoritative; the guard only hides.
+tags:
+  - auth
+  - router
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-07T20:28:01.510Z
+anchorHashes:
+  frontend/src/core/authToken.ts#method:INT-0094:storage: sha256:61bf857c0e1cc850
+  frontend/src/core/authToken.ts#method:INT-0094:getToken: sha256:5b42a132f4173382
+  frontend/src/core/authToken.ts#method:INT-0094:setToken: sha256:59f75959ff9321b1
+  frontend/src/core/authToken.ts#method:INT-0094:onTokenChange: sha256:fdb49f39717af20b
+  frontend/src/core/authToken.ts#method:INT-0094:withToken: sha256:eb7c2a5f1af638a0
+  frontend/src/facades/authFacade.ts#method:INT-0094:call: sha256:b842df57c54e2b53
+  frontend/src/router/guards/permissionGuard.ts#method:INT-0094:routePermission: sha256:19702bc169eb5a31
+  frontend/src/router/guards/permissionGuard.ts#method:INT-0094:mayOpen: sha256:6ec02c3de3cc5137
+  frontend/src/router/guards/permissionGuard.ts#method:INT-0094:installPermissionGuard: sha256:354c9711f8ff4304
+  frontend/src/router/guards/unsavedChangesGuard.ts#method:INT-0094:useUnsavedChangesGuard: sha256:4579a960b662c1ef
+  frontend/src/router/guards/unsavedChangesGuard.ts#method:INT-0094:guard: sha256:f72e91fec98d346a
+  frontend/src/router/index.ts#method:INT-0094:EditorView: sha256:2de031f1feaff22b
+  frontend/src/router/index.ts#method:INT-0094:SettingsView: sha256:091c331dd904d45b
+  frontend/src/router/index.ts#method:INT-0094:ConfigView: sha256:65e9939e067d5327
+  frontend/src/router/index.ts#method:INT-0094:DebugView: sha256:27ad8de7d607c75d
+  frontend/src/router/index.ts#method:INT-0094:CalibrationView: sha256:f9cb84dfde9239c1
+  frontend/src/stores/authStore.ts#method:INT-0094:can: sha256:ae719de5da00e9a8
+  frontend/src/stores/authStore.ts#method:INT-0094:refresh: sha256:e4e71bd9e7eeffa0
+  frontend/src/stores/authStore.ts#method:INT-0094:apply: sha256:c1a89be1764d5d6d
+  frontend/src/stores/authStore.ts#method:INT-0094:login: sha256:542f32110cd0ac06
+  frontend/src/stores/authStore.ts#method:INT-0094:changePassword: sha256:909e5bbde121fa5e
+  frontend/src/stores/authStore.ts#method:INT-0094:logout: sha256:bc282b4e6ffba785
+  frontend/src/stores/authStore.ts#method:INT-0094:logoutEverywhere: sha256:f7b629adbedb8620

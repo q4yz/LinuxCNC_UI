@@ -76,6 +76,7 @@ const generatorArgs = [
   '--exportSchemas', 'false',
 ];
 
+// @intent:INT-0085 The frontend client is generated from both backends' OpenAPI documents
 async function fetchSpec(url) {
   console.log(`[generate-api] Fetching OpenAPI schema from ${url}`);
   const response = await fetch(url);
@@ -86,11 +87,13 @@ async function fetchSpec(url) {
   return JSON.parse(await response.text());
 }
 
+// @intent:INT-0085 The frontend client is generated from both backends' OpenAPI documents
 async function readSpec(file) {
   console.log(`[generate-api] Reading OpenAPI schema from ${file}`);
   return JSON.parse(await readFile(file, 'utf-8'));
 }
 
+// @intent:INT-0085 The frontend client is generated from both backends' OpenAPI documents
 async function downloadSpec() {
   const fromFiles = Boolean(openApiFile && openApiFileSystem);
   const [machineSpec, systemSpec] = await Promise.all(
@@ -105,6 +108,7 @@ async function downloadSpec() {
   console.log(`[generate-api] Wrote merged spec to ${specPath} (${text.length} bytes)`);
 }
 
+// @intent:INT-0085 The frontend client is generated from both backends' OpenAPI documents
 function runGenerator() {
   return new Promise((resolve, reject) => {
     const isWin = process.platform === 'win32';
@@ -132,6 +136,7 @@ function runGenerator() {
   });
 }
 
+// @intent:INT-0085 The frontend client is generated from both backends' OpenAPI documents
 async function main() {
   try {
     await downloadSpec();

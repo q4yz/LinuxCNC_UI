@@ -118,6 +118,7 @@ let currentIntervalMs = NORMAL_INTERVAL_MS;
 let consecutiveFailures = 0;
 let wakeGiveUpAt = 0;
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 function noteProbeFailure(): void {
   consecutiveFailures += 1;
   // Boot (null): first failure settles the loading state to
@@ -131,6 +132,7 @@ function noteProbeFailure(): void {
   }
 }
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 async function checkMachineOnline(): Promise<void> {
   if (isChecking.value) return;
   isChecking.value = true;
@@ -160,6 +162,7 @@ async function checkMachineOnline(): Promise<void> {
 }
 
 /** Ask the always-up system service what the LinuxCNC session is doing. */
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 async function refreshSessionState(): Promise<void> {
   now.value = Date.now();
   try {
@@ -193,6 +196,7 @@ const offlineReason = computed<OfflineReason | null>(() => {
   return "stopped";
 });
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 function armHeartbeat(intervalMs: number): void {
   currentIntervalMs = intervalMs;
   if (heartbeatHandle !== null) window.clearInterval(heartbeatHandle);
@@ -224,18 +228,21 @@ watch(isMachineOnline, (next) => {
   }
 });
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 export function useMachineOnline() {
   /**
    * Start the heartbeat: one immediate probe, then the periodic
    * cadence. Idempotent — the app shell may call it from every
    * mount without stacking intervals.
    */
+  // @intent:INT-0091 Composables share one reactive state per concern across cards
   function startHeartbeat(): void {
     if (heartbeatHandle !== null) return;
     void checkMachineOnline();
     armHeartbeat(NORMAL_INTERVAL_MS);
   }
 
+  // @intent:INT-0091 Composables share one reactive state per concern across cards
   function stopHeartbeat(): void {
     if (heartbeatHandle !== null) {
       window.clearInterval(heartbeatHandle);
@@ -249,6 +256,7 @@ export function useMachineOnline() {
    * 409 (already running) is fine — the machine service may just be
    * slow to bind. Any other failure releases the button and warns.
    */
+  // @intent:INT-0091 Composables share one reactive state per concern across cards
   async function wakeMachine(): Promise<void> {
     if (isStarting.value) return;
     isStarting.value = true;
@@ -292,6 +300,7 @@ export function useMachineOnline() {
    * Stop the LinuxCNC session through the system service — the way out
    * of "LinuxCNC runs but the machine backend does not respond".
    */
+  // @intent:INT-0091 Composables share one reactive state per concern across cards
   async function stopMachine(): Promise<void> {
     if (isStopping.value) return;
     isStopping.value = true;

@@ -35,6 +35,7 @@ DEFAULT_REPO = "q4yz/LinuxCNC_UI"
 TIMEOUT_S = 30
 
 
+# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
 def repo_slug() -> str:
     override = os.environ.get("LINUXCNC_UI_REPO")
     if override:
@@ -50,6 +51,7 @@ def repo_slug() -> str:
     return match.group(1) if match else DEFAULT_REPO
 
 
+# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
 def _get(url: str) -> bytes:
     request = urllib.request.Request(url, headers={
         "Accept": "application/vnd.github+json",
@@ -59,6 +61,7 @@ def _get(url: str) -> bytes:
         return response.read()
 
 
+# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
 def release(tag: str | None) -> dict:
     """The GitHub release for ``tag`` (latest non-prerelease when ``None``)."""
     base = f"https://api.github.com/repos/{repo_slug()}/releases"
@@ -66,6 +69,7 @@ def release(tag: str | None) -> dict:
     return json.loads(_get(url))
 
 
+# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
 def _asset_url(info: dict, name: str) -> str:
     for asset in info.get("assets", []):
         if asset.get("name") == name:
@@ -73,6 +77,7 @@ def _asset_url(info: dict, name: str) -> str:
     raise SystemExit(f"Release {info.get('tag_name')} has no {name} attached (did the CI release job finish?)")
 
 
+# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
 def download(tag: str, out_dir: Path) -> Path:
     info = release(tag)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -86,6 +91,7 @@ def download(tag: str, out_dir: Path) -> Path:
     return tarball
 
 
+# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
 def main(argv: list[str]) -> int:
     if len(argv) >= 2 and argv[1] == "tag" and len(argv) <= 3:
         print(release(argv[2] if len(argv) == 3 else None)["tag_name"])

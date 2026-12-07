@@ -37,26 +37,32 @@ export class ToolList {
     return this._byId.get(id);
   }
 
+  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
   has(id: string): boolean {
     return this._byId.has(id);
   }
 
+  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
   all(): ToolItem[] {
     return Array.from(this._byId.values());
   }
 
+  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
   spindles(): AnySpindle[] {
     return [...this._spindles];
   }
 
+  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
   extruders(): Extruder[] {
     return [...this._extruders];
   }
 
+  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
   heaters(): HeaterState[] {
     return [...this._heaters];
   }
 
+  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
   ids(): string[] {
     return Array.from(this._byId.keys());
   }

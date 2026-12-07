@@ -102,6 +102,7 @@ export class CommandResult {
     return this._statusCode;
   }
 
+  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
   static success(params: CommandResultSuccessParams = {}): CommandResult {
     return new CommandResult({
       ok: true,

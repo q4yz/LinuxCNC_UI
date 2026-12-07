@@ -15,6 +15,7 @@
 // through unchanged — the strip-types loader handles ``.ts`` files
 // directly when the URL points at one.
 
+// @intent:INT-0086 Node tests load the frontend's TypeScript source directly with strip-types
 export async function resolve(specifier, context, nextResolve) {
   const isRelative = specifier.startsWith('./') || specifier.startsWith('../');
   const hasExt = /\.[a-z0-9]+$/i.test(specifier);

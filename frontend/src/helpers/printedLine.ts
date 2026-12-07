@@ -31,6 +31,7 @@ export interface ProgressReading {
 
 const RUNNING: readonly number[] = [InterpState.READING, InterpState.PAUSED, InterpState.WAITING];
 
+// @intent:INT-0001 3D view: the printed (pink) toolpath only moves forward while a program runs
 function usable(reading: ProgressReading): number {
   const raw = Number.isFinite(reading.motionLine) ? Math.floor(reading.motionLine) : 0;
   if (raw <= 0) return 0;

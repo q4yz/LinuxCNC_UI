@@ -1,0 +1,43 @@
+schemaVersion: 1
+id: INT-0097
+title: The HAL oscilloscope keeps the last window of samples and triggers with pure math
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: ScopeBuffer
+symbolKind: class
+reason: The Debug page's scope shows fast HAL samples with triggers like a bench scope.
+whyThisWorkedBest: A sample store keeps the last window of /ws/hal-scope frames; trigger search, window placement and scaling are pure functions unit-tested without DOM; the stream is open only while channels are selected.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - The scope stream is closed when no channel is selected.
+tags:
+  - debug
+  - scope
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-07T20:28:03.128Z
+anchorHashes:
+  frontend/src/components/debug/scope/ScopeBuffer.ts#method:INT-0097:reset: sha256:17b98b6babebfe1b
+  frontend/src/components/debug/scope/ScopeBuffer.ts#method:INT-0097:append: sha256:d2b0952875a562f1
+  frontend/src/components/debug/scope/ScopeBuffer.ts#method:INT-0097:trim: sha256:6f088a38fdc412b5
+  frontend/src/components/debug/scope/ScopeBuffer.ts#method:INT-0097:values: sha256:3e4db1b72bde69be
+  frontend/src/components/debug/scope/ScopeBuffer.ts#method:INT-0097:effectiveRate: sha256:439c64f39b66a7b6
+  frontend/src/components/debug/scope/ScopeBuffer.ts#method:INT-0097:lowerBound: sha256:b9a4706cdaf9f47e
+  frontend/src/components/debug/scope/ScopeBuffer.ts#method:INT-0097:sameList: sha256:fdd7c5583697318b
+  frontend/src/components/debug/scope/scopeMath.ts#method:INT-0097:findTrigger: sha256:bea8c8b85e42cd78
+  frontend/src/components/debug/scope/scopeMath.ts#method:INT-0097:placeWindow: sha256:3225af1e4ab31e22
+  frontend/src/components/debug/scope/scopeMath.ts#method:INT-0097:niceStep: sha256:fff4abc5730af778
+  frontend/src/components/debug/scope/scopeMath.ts#method:INT-0097:stepScale: sha256:23efdaa8ea6f9b48
+  frontend/src/components/debug/scope/scopeMath.ts#method:INT-0097:autoScale: sha256:710520407f15a8f9
+  frontend/src/components/debug/scope/scopeMath.ts#method:INT-0097:formatTime: sha256:822438e527b47174
+  frontend/src/components/debug/scope/scopeMath.ts#method:INT-0097:formatValue: sha256:8f28330e611ae527
+  frontend/src/components/debug/scope/useHalScopeStream.ts#method:INT-0097:useHalScopeStream: sha256:1633f5ba21c77acd
+  frontend/src/components/debug/scope/useHalScopeStream.ts#method:INT-0097:configure: sha256:1bbd6a877053bd0a
+  frontend/src/components/debug/scope/useHalScopeStream.ts#method:INT-0097:connect: sha256:180ea62d3af38fc1
+  frontend/src/components/debug/scope/useHalScopeStream.ts#method:INT-0097:disconnect: sha256:4a12f6ba67938078
+  frontend/src/facades/halScopeFacade.ts#method:INT-0097:socketUrl: sha256:2590f4d90818bd22
+  frontend/src/facades/halScopeFacade.ts#method:INT-0097:connect: sha256:8195ded370d6bfc1
+  frontend/src/facades/halScopeFacade.ts#method:INT-0097:send: sha256:27c5d8a86e3d0eff

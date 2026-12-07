@@ -175,16 +175,19 @@ export const REMINDER_PRESETS: { label: string; days: number }[] = [
   { label: "3 months", days: 90 },
 ];
 
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function addDays(days: number, from: Date = new Date()): string {
   const d = new Date(from.getTime() + days * 86_400_000);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 /** "3 days ago", "today", "never". */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function relativeDate(iso: string | null | undefined, now: Date = new Date()): string {
   if (!iso) return "never";
   const then = new Date(iso);
   if (Number.isNaN(then.getTime())) return iso;
+  // @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
   const day = (d: Date) => Math.floor((d.getTime() - d.getTimezoneOffset() * 60_000) / 86_400_000);
   const days = day(now) - day(then);
   if (days <= 0) return "today";

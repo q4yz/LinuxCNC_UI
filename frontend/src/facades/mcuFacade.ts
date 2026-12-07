@@ -15,6 +15,7 @@ import { describeError, errorStatus } from "../core/error-format";
  * declared a ``board_reset_pin``). The backend answers 409 when there is
  * none; on success ``message`` lists the reset MCU ids.
  */
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function resetMcus(): Promise<CommandResult> {
   const commandId = "mcu:reset";
   try {

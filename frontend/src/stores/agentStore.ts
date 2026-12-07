@@ -47,6 +47,7 @@ export const useAgentStore = defineStore("agent", () => {
   const connected = computed(() => transport.value.connected);
 
   /** Install the in-app assistant when an API key is set (or remove it). */
+  // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
   async function refreshTransport(): Promise<void> {
     try {
       const config = await assistantFacade.config();
@@ -66,10 +67,12 @@ export const useAgentStore = defineStore("agent", () => {
     if (isOpen) unread.value = 0;
   });
 
+  // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
   function toggle(next?: boolean): void {
     open.value = next ?? !open.value;
   }
 
+  // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
   async function send(text: string = draft.value): Promise<void> {
     const content = text.trim();
     if (!content || busy.value) return;
@@ -78,6 +81,7 @@ export const useAgentStore = defineStore("agent", () => {
     const reply = newMessage("assistant", "");
     messages.value.push(reply);
     const index = messages.value.length - 1;
+    // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
     const update = (patch: Partial<ChatMessage>) => {
       messages.value[index] = { ...messages.value[index], ...patch };
     };
@@ -97,16 +101,19 @@ export const useAgentStore = defineStore("agent", () => {
     }
   }
 
+  // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
   function stop(): void {
     abort?.abort();
   }
 
+  // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
   function clear(): void {
     if (busy.value) stop();
     messages.value = [];
     agentTransport().reset?.();
   }
 
+  // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
   async function refreshConfirmations(): Promise<void> {
     // only who may answer them sees them (#131): a viewer would get 403s
     if (!useAuthStore().can("agent.approve")) {
@@ -124,9 +131,11 @@ export const useAgentStore = defineStore("agent", () => {
     if (fresh.length > 0) open.value = true;
   }
 
+  // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
   function startPolling(): void {
     if (polling) return;
     polling = true;
+    // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
     const tick = async () => {
       await refreshConfirmations();
       if (polling) pollTimer = setTimeout(tick, CONFIRMATION_POLL_MS);
@@ -134,12 +143,14 @@ export const useAgentStore = defineStore("agent", () => {
     void tick();
   }
 
+  // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
   function stopPolling(): void {
     polling = false;
     if (pollTimer !== null) clearTimeout(pollTimer);
     pollTimer = null;
   }
 
+  // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
   async function answer(id: string, approve: boolean, reason = ""): Promise<void> {
     if (answering.value.includes(id)) return;
     answering.value = [...answering.value, id];

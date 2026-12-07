@@ -9,6 +9,7 @@ import { toSystemVersion, toUpdateStatus } from "../mappers/systemMapper";
 import { describeError, errorStatus } from "../core/error-format";
 
 /** Version info, or a failed ``CommandResult`` describing why it could not be read. */
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function fetchVersion(): Promise<SystemVersion | CommandResult> {
   try {
     const wire = await SystemService.getVersionInfo();
@@ -29,6 +30,7 @@ async function fetchVersion(): Promise<SystemVersion | CommandResult> {
  * ``release`` installs a release with its prebuilt UI — ``tag`` picks
  * one (pre-releases and older ones too), none: the latest.
  */
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function triggerUpdate(mode: UpdateMode = "commit", tag?: string): Promise<CommandResult> {
   try {
     const wire = await SystemService.triggerSystemUpdate({ mode, tag: mode === "release" ? tag ?? null : null });
@@ -45,6 +47,7 @@ async function triggerUpdate(mode: UpdateMode = "commit", tag?: string): Promise
  * Progress of the last update, or ``null`` when the system service
  * cannot be reached — expected while the update restarts it.
  */
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function fetchUpdateStatus(): Promise<UpdateStatus | null> {
   try {
     return toUpdateStatus(await SystemService.getSystemUpdateStatus());
@@ -54,6 +57,7 @@ async function fetchUpdateStatus(): Promise<UpdateStatus | null> {
 }
 
 /** Every GitHub release, newest first; ``null`` when it cannot be read. */
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function listReleases(): Promise<ReleaseListResponse | null> {
   try {
     return await SystemService.listReleases();

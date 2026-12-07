@@ -11,6 +11,7 @@ export type { Timelapse, TimelapseList };
 
 export const TIMELAPSE_ENABLED_KEY = "timelapse.enabled";
 
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 const base = (id: string): string => `/api/v1/timelapse/${encodeURIComponent(id)}`;
 
 export const timelapseFacade = {

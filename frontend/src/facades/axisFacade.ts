@@ -13,6 +13,7 @@ import { ModulesAxisService } from "../../generated/api/services/ModulesAxisServ
 import { CommandResult } from "../entities";
 import { describeError, errorStatus } from "../core/error-format";
 
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function _commandResultFrom(
   promise: Promise<unknown>,
   commandId: string,
@@ -28,6 +29,7 @@ async function _commandResultFrom(
   }
 }
 
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function home(axis: "x" | "y" | "z" | "all"): Promise<CommandResult> {
   return _commandResultFrom(
     ModulesAxisService.homeAxis({ axis }),
@@ -35,6 +37,7 @@ async function home(axis: "x" | "y" | "z" | "all"): Promise<CommandResult> {
   );
 }
 
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function updateSettings(
   multiplier: number,
   absoluteSpeedLimit: number,

@@ -13,10 +13,12 @@ import { useConsoleStore } from "../stores/console";
 
 const busy = ref(false);
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 export function usePrintTuning() {
   const store = useBaseThreadStore();
   const state = computed<PrintTuningState | null>(() => store.printTuning);
 
+  // @intent:INT-0091 Composables share one reactive state per concern across cards
   async function run(what: string, action: () => Promise<PrintTuningState>): Promise<void> {
     busy.value = true;
     try {

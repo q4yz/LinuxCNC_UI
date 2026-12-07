@@ -11,6 +11,7 @@ export interface ConsoleSink {
 }
 
 /** A ``{"type": "console"}`` frame's ``{level, text}`` into the console. */
+// @intent:INT-0093 Operator messages go through one toast store, confirm dialog and error translation
 export function emitBackendConsole(
     consoleStore: ConsoleSink,
     data: unknown,

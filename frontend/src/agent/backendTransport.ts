@@ -13,6 +13,7 @@ export const CONVERSATION_KEY = "linuxcnc-ui.agent-conversation.v1";
 /** How often a streaming reply is fetched (ms). */
 export const POLL_MS = 400;
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 function loadId(): string | null {
   try {
     return window.localStorage.getItem(CONVERSATION_KEY);
@@ -21,6 +22,7 @@ function loadId(): string | null {
   }
 }
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 function saveId(id: string | null): void {
   try {
     if (id) window.localStorage.setItem(CONVERSATION_KEY, id);
@@ -33,6 +35,7 @@ function saveId(id: string | null): void {
 const TOOL_STATUS: Record<string, string> = { running: " ...", done: "", error: " (failed)" };
 
 /** What the panel shows for one run: tool lines, texts, the streaming part. */
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 export function renderRun(entries: ChatEntry[], partial: string): string {
   const parts: string[] = [];
   for (const entry of entries) {
@@ -44,6 +47,7 @@ export function renderRun(entries: ChatEntry[], partial: string): string {
 }
 
 /** The run's entries: everything after the last user entry. */
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 export function runEntries(conv: AssistantConversation): ChatEntry[] {
   let start = conv.entries.length;
   for (let i = conv.entries.length - 1; i >= 0; i -= 1) {
@@ -55,11 +59,14 @@ export function runEntries(conv: AssistantConversation): ChatEntry[] {
   return conv.entries.slice(start);
 }
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 export function createBackendTransport(modelLabel: string): AgentTransport & { reset(): void } {
   let conversationId = loadId();
 
+  // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
   async function start(text: string): Promise<{ conv: AssistantConversation; note: string }> {
     try {
       return { conv: await assistantFacade.send(text, conversationId), note: "" };
@@ -78,6 +85,7 @@ export function createBackendTransport(modelLabel: string): AgentTransport & { r
   return {
     name: `Claude (${modelLabel})`,
     connected: true,
+    // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
     async send(history: readonly ChatMessage[], onPartial?: (text: string) => void, signal?: AbortSignal) {
       const last = history[history.length - 1];
       const { conv: first, note } = await start(last?.text ?? "");
@@ -85,6 +93,7 @@ export function createBackendTransport(modelLabel: string): AgentTransport & { r
       saveId(first.id);
       let conv = first;
       let stopping = false;
+      // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
       const show = (c: AssistantConversation) => [note, renderRun(runEntries(c), c.partial)].filter(Boolean).join("\n\n");
       while (conv.busy) {
         if (signal?.aborted && !stopping) {
@@ -102,6 +111,7 @@ export function createBackendTransport(modelLabel: string): AgentTransport & { r
       if (run.length > 0 && run.every((e) => e.role === "error")) throw new Error(run.map((e) => e.text).join(" "));
       return { text: text || "(no answer)" };
     },
+    // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
     reset() {
       if (conversationId) void assistantFacade.forget(conversationId);
       conversationId = null;

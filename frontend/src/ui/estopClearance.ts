@@ -23,12 +23,14 @@ export interface Box {
  * box; 0 when it is not under it. Both are viewport rects (where they are
  * on screen now: the E-stop is fixed, the page scrolls under it).
  */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function estopOverlap(row: Box, estop: Box): number {
   const under = row.top < estop.bottom && row.bottom > estop.top && row.right > estop.left && row.left < estop.right;
   return under ? Math.ceil(row.right - estop.left + ESTOP_GAP_PX) : 0;
 }
 
 /** The E-stop box, if mounted. */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function estopBox(): Box | null {
   const el = typeof document === "undefined" ? null : document.querySelector("[data-estop-overlay]");
   return el ? el.getBoundingClientRect() : null;
@@ -39,17 +41,20 @@ export function estopBox(): Box | null {
 const measurers = new Set<() => void>();
 let frame = 0;
 
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 function runAll(): void {
   frame = 0;
   for (const measure of measurers) measure();
 }
 
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function scheduleEstopCheck(): void {
   if (frame || typeof requestAnimationFrame === "undefined") return;
   frame = requestAnimationFrame(runAll);
 }
 
 /** Register a card's measurement; returns the unregister function. */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function watchEstop(measure: () => void): () => void {
   if (measurers.size === 0 && typeof window !== "undefined") {
     document.addEventListener("scroll", scheduleEstopCheck, { capture: true, passive: true });
@@ -69,6 +74,7 @@ export function watchEstop(measure: () => void): () => void {
 const original = new WeakMap<HTMLElement, { inline: string; base: number }>();
 
 /** Pad ``el``'s right side by ``shift`` px more than its own padding; 0 restores it. */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function applyShift(el: HTMLElement, shift: number): void {
   let saved = original.get(el);
   if (shift <= 0) {

@@ -30,6 +30,7 @@ export const useServoThreadStore = defineStore('servoThread', () => {
      * statement of ``onmessage`` — before any parsing — so even a
      * malformed frame proves the transport is alive.
      */
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     const noteWsMessage = (): void => {
         lastMessageAt.value = Date.now();
     };
@@ -46,6 +47,7 @@ export const useServoThreadStore = defineStore('servoThread', () => {
      * restored. The facade expects the raw snake_case payload,
      * so we flatten the class instance before dispatching.
      */
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     const mirrorToFacade = (): void => {
         const facade = useFacadeStore();
         if (!facade || typeof facade.updateStatus !== "function") return;
@@ -70,6 +72,7 @@ export const useServoThreadStore = defineStore('servoThread', () => {
      * Used for the ``full_state`` envelope the backend emits on
      * every new WebSocket connection.
      */
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     const setFullState = (newState: ServoThreadState) => {
         status.value = newState;
         mirrorToFacade();
@@ -81,6 +84,7 @@ export const useServoThreadStore = defineStore('servoThread', () => {
      * which only touches fields that are present + non-null, so a
      * single-field diff does not blank the rest of the payload.
      */
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     const applyDelta = (delta: ServoThreadStateResponse): void => {
         if (!delta || typeof delta !== "object") return;
         // ``status.value`` is the reactive Proxy wrapping the
@@ -90,6 +94,7 @@ export const useServoThreadStore = defineStore('servoThread', () => {
         mirrorToFacade();
     };
 
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     const setConnectionStatus = (stat: string) => {
         connectionStatus.value = stat;
         mirrorToFacade();

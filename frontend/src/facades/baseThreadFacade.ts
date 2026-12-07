@@ -18,12 +18,14 @@ type Wire = Record<string, unknown>;
 /** The last static tier's raw payload, ``null`` until one arrived. */
 let staticWire: Wire | null = null;
 
+// @intent:INT-0002 Base-thread snapshot: static tier once, a lean base tier at 1 Hz merged into it
 function isObject(value: unknown): value is Wire {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
 /** ``live`` over ``fixed``, objects merged key by key (a nested heater
  * keeps its static limits under its live values); anything else: live. */
+// @intent:INT-0002 Base-thread snapshot: static tier once, a lean base tier at 1 Hz merged into it
 function deepMerge(fixed: unknown, live: unknown): unknown {
   if (live === undefined) return fixed;
   if (!isObject(fixed) || !isObject(live)) return live;
@@ -34,6 +36,7 @@ function deepMerge(fixed: unknown, live: unknown): unknown {
 
 /** Keyed records (sensors, tools): every id of either tier, each the
  * static entry with the live one over it. */
+// @intent:INT-0002 Base-thread snapshot: static tier once, a lean base tier at 1 Hz merged into it
 function mergeById(fixed: unknown, live: unknown): unknown {
   if (!isObject(fixed)) return live;
   if (!isObject(live)) return fixed;
@@ -47,6 +50,7 @@ function mergeById(fixed: unknown, live: unknown): unknown {
 
 /** A list of ``{id, ...}`` rows (the I/O card's): the live rows in their
  * order, each over the static row of the same id. */
+// @intent:INT-0002 Base-thread snapshot: static tier once, a lean base tier at 1 Hz merged into it
 function mergeRows(fixed: unknown, live: unknown): unknown {
   if (!Array.isArray(live)) return fixed;
   if (!Array.isArray(fixed)) return live;
@@ -56,6 +60,7 @@ function mergeRows(fixed: unknown, live: unknown): unknown {
 
 /** The base tier lists each heater's live values once, in ``sensors``: a
  * heater tool and an extruder's heater get them from there. */
+// @intent:INT-0002 Base-thread snapshot: static tier once, a lean base tier at 1 Hz merged into it
 function withHeaterReadings(tools: unknown, sensors: unknown): unknown {
   if (!isObject(tools) || !isObject(sensors)) return tools;
   const out: Wire = {};
@@ -100,6 +105,7 @@ export function mergeTiers(fixed: Wire, live: Wire): Wire {
  * The latest snapshot. A failure is logged and rethrown: the store owns
  * the error state rather than getting a half-built object.
  */
+// @intent:INT-0002 Base-thread snapshot: static tier once, a lean base tier at 1 Hz merged into it
 async function fetchSnapshot(): Promise<Snapshot> {
   try {
     const fixed = staticWire;
@@ -119,6 +125,7 @@ async function fetchSnapshot(): Promise<Snapshot> {
  * null / omitted; ``toSnapshot`` defaults them. Kept for the 1 Hz
  * base-tier poll to merge into.
  */
+// @intent:INT-0002 Base-thread snapshot: static tier once, a lean base tier at 1 Hz merged into it
 async function fetchStatic(): Promise<Snapshot> {
   try {
     const wire = (await BaseThreadService.getBaseThreadSnapshot("static")) as unknown as Wire;
@@ -132,6 +139,7 @@ async function fetchStatic(): Promise<Snapshot> {
 
 /** Forget the static tier (the backend restarted: its config may have
  * changed) — the poll asks for everything until it is fetched again. */
+// @intent:INT-0002 Base-thread snapshot: static tier once, a lean base tier at 1 Hz merged into it
 function resetStatic(): void {
   staticWire = null;
 }

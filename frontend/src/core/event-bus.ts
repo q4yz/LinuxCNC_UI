@@ -10,6 +10,7 @@
  * @param {*} value
  * @returns {*}
  */
+// @intent:INT-0092 The frontend has two buses, a cloning event bus and a by-reference telemetry bus
 function deepFreeze<T>(value: T): T {
   if (value === null || typeof value !== "object") return value;
   if (Object.isFrozen(value)) return value;
@@ -75,6 +76,7 @@ export class EventBus {
    * @param {string} topic
    * @param {unknown} payload
    */
+  // @intent:INT-0092 The frontend has two buses, a cloning event bus and a by-reference telemetry bus
   publish(topic: string, payload: unknown): void {
     const set = this._subscribers.get(topic);
     if (!set || set.size === 0) return;
@@ -99,6 +101,7 @@ export class EventBus {
    * diagnostics in dev tools.
    * @returns {string[]}
    */
+  // @intent:INT-0092 The frontend has two buses, a cloning event bus and a by-reference telemetry bus
   topics(): string[] {
     return Array.from(this._subscribers.keys());
   }
@@ -114,6 +117,7 @@ export class EventBus {
  *
  * @param {*} value
  */
+// @intent:INT-0092 The frontend has two buses, a cloning event bus and a by-reference telemetry bus
 function clone<T>(value: T): T {
   if (typeof structuredClone === "function") {
     try {

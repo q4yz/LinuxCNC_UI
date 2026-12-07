@@ -1,0 +1,38 @@
+schemaVersion: 1
+id: INT-0093
+title: Operator messages go through one toast store, confirm dialog and error translation
+status: ACTIVE
+language: typescript
+framework: vue
+layer: core
+symbolName: toast
+symbolKind: module
+reason: Errors and confirmations came from many places and looked different; LinuxCNC's error kinds are cryptic.
+whyThisWorkedBest: One toast store over the console, one confirm dialog, one translation of LinuxCNC error kinds and one route for the backend's console messages give every message the same look and wording.
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags:
+  - ui
+  - messages
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-07T20:28:01.008Z
+anchorHashes:
+  frontend/src/core/backendConsole.ts#method:INT-0093:emitBackendConsole: sha256:7d4cd21ac39c58fe
+  frontend/src/core/confirm.ts#method:INT-0093:enqueue: sha256:c1d8bfdf036a63a0
+  frontend/src/core/confirm.ts#method:INT-0093:settle: sha256:fabaad5429fcab98
+  frontend/src/core/confirm.ts#method:INT-0093:useConfirm: sha256:2811c6772e8bfc88
+  frontend/src/core/linuxcnc-errors.ts#method:INT-0093:isLinuxCNCMessage: sha256:98fd0d21e3f78de0
+  frontend/src/core/linuxcnc-errors.ts#method:INT-0093:lookupLinuxCNCError: sha256:039c698725cecbde
+  frontend/src/core/linuxcnc-errors.ts#method:INT-0093:formatLinuxCNCError: sha256:68b5f1eba23fa57d
+  frontend/src/core/linuxcnc-errors.ts#method:INT-0093:isLinuxCNCError: sha256:6e6dc9120fa0db38
+  frontend/src/core/toast.ts#method:INT-0093:_resolveLifetime: sha256:8a7b62adae6f755b
+  frontend/src/core/toast.ts#method:INT-0093:_add: sha256:6256a46b1f7c5b55
+  frontend/src/core/toast.ts#method:INT-0093:success: sha256:337f2ab303968c7c
+  frontend/src/core/toast.ts#method:INT-0093:info: sha256:c58db0fc0f9403b8
+  frontend/src/core/toast.ts#method:INT-0093:warn: sha256:6f22cb9181e766fa
+  frontend/src/core/toast.ts#method:INT-0093:error: sha256:e665c1e417f48636
+  frontend/src/core/toast.ts#method:INT-0093:dismiss: sha256:ec8964636991e467
+  frontend/src/core/toast.ts#method:INT-0093:clear: sha256:82b1141e50fadffc
+  frontend/src/core/toast.ts#method:INT-0093:useToast: sha256:76bc72a578cd6391

@@ -26,10 +26,12 @@ export const useToolStore = defineStore(STORE_ID, () => {
     return toolList.value.get(selectedToolId.value) || null;
   });
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function setSelectedToolId(id: string) {
     selectedToolId.value = id;
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function refreshTools() {
     await baseThread.refresh();
   }
@@ -40,6 +42,7 @@ export const useToolStore = defineStore(STORE_ID, () => {
    * Send a spindle command.
    * (Signature kept flat to prevent breaking legacy UI components)
    */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function sendSpindleCommand(
       toolId: string,
       action: "forward" | "backward" | "stop" | "continue",
@@ -70,6 +73,7 @@ export const useToolStore = defineStore(STORE_ID, () => {
    * Send an extrude / retract command. Reads the current target
    * off the strictly typed snapshot to avoid an extra round-trip.
    */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function sendExtruderCommand(
       toolId: string,
       action: "extrude" | "retract",
@@ -108,6 +112,7 @@ export const useToolStore = defineStore(STORE_ID, () => {
   /**
    * Set the target temperature for a heating tool.
    */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function sendToolTarget(toolId: string, target: number) {
     const request: HeaterControlRequest = new HeaterControlRequest( {toolId, target} );
     const result = await toolsFacade.setTarget(request);
@@ -153,6 +158,7 @@ export const useToolStore = defineStore(STORE_ID, () => {
  * Convenience wrapper around `storeToRefs` so callers can
  * destructure the reactive state without losing reactivity.
  */
+// @intent:INT-0090 Pinia stores own client state and front the facades
 export function useToolRefs() {
   const store = useToolStore();
   return { store, ...storeToRefs(store) };

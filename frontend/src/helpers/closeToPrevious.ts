@@ -13,6 +13,7 @@
 
 import type { Router } from "vue-router";
 
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function closeToPrevious(router: Router, fallbackName: string): void {
   const previous = (window.history.state as { back?: string | null } | null)?.back;
   if (previous) {

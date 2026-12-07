@@ -28,6 +28,7 @@ const STORE_ID = TEMPERATURE_ID;
 
 // Singleton settings client
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 function clone<T>(value: T): T {
     if (typeof structuredClone === "function") {
         try {
@@ -39,6 +40,7 @@ function clone<T>(value: T): T {
     return JSON.parse(JSON.stringify(value));
 }
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 function roundTo(value: number, decimals: number): number {
     if (!Number.isFinite(value)) return 0;
     const factor = Math.pow(10, decimals);
@@ -56,6 +58,7 @@ interface HistoryPoint {
     sensors: Record<string, ChartSensorShape>;
 }
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 function readingsToChartShape(readings: ReadingSet): Record<string, ChartSensorShape> {
     const out: Record<string, ChartSensorShape> = {};
     readings.forEach((r) => {
@@ -86,6 +89,7 @@ export const useTemperatureStore = defineStore(
 
         // --- helpers -------------------------------------------------- //
 
+        // @intent:INT-0090 Pinia stores own client state and front the facades
         function seedVisibility(readings: ReadingSet) {
             const next: Record<string, boolean> = {};
             readings.forEach((r) => {
@@ -98,6 +102,7 @@ export const useTemperatureStore = defineStore(
             visibleSensors.value = next;
         }
 
+        // @intent:INT-0090 Pinia stores own client state and front the facades
         function displayTemp(celsius: number | null | undefined): number {
             if (!Number.isFinite(celsius)) return 0;
             const val = celsius as number;
@@ -105,10 +110,12 @@ export const useTemperatureStore = defineStore(
         }
 
         /** Persist the display unit (the setting reports failures itself). */
+        // @intent:INT-0090 Pinia stores own client state and front the facades
         async function setUnit(nextUnit: TemperatureUnit): Promise<boolean> {
             return (await temperatureUnit.save(nextUnit)).ok;
         }
 
+        // @intent:INT-0090 Pinia stores own client state and front the facades
         function toggleSensorVisibility(name: string) {
             const current = visibleSensors.value[name];
             visibleSensors.value = {
@@ -117,17 +124,21 @@ export const useTemperatureStore = defineStore(
             };
         }
 
+        // @intent:INT-0090 Pinia stores own client state and front the facades
         async function setSensorColor(name: string, hex: string) {
             await sensorColorsSetting.setColor(name, hex);
         }
 
+        // @intent:INT-0090 Pinia stores own client state and front the facades
         function colorFor(name: string): string {
             return sensorColors.value[name] || FALLBACK_COLOR;
         }
 
+        // @intent:INT-0090 Pinia stores own client state and front the facades
         function snapshot() {
             const now = Date.now();
             const date = new Date(now);
+            // @intent:INT-0090 Pinia stores own client state and front the facades
             const pad = (n: number) => n.toString().padStart(2, "0");
             const cents = Math.floor(date.getMilliseconds() / 10);
             const label = `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(
@@ -143,6 +154,7 @@ export const useTemperatureStore = defineStore(
             history.value = history.value.filter((p) => p.timestamp >= cutoff);
         }
 
+        // @intent:INT-0090 Pinia stores own client state and front the facades
         function ingest(readings: ReadingSet) {
             if (!readings || typeof readings.forEach !== "function") return;
             sensors.value = readingsToChartShape(readings);
@@ -152,10 +164,12 @@ export const useTemperatureStore = defineStore(
         /**
          * Set the target temperature for a heater using the HeaterControlRequest DTO.
          */
+        // @intent:INT-0090 Pinia stores own client state and front the facades
         async function setTarget(request: HeaterControlRequest): Promise<CommandResult> {
             return await temperatureFacade.setTarget(request);
         }
 
+        // @intent:INT-0090 Pinia stores own client state and front the facades
         async function refreshSensors() {
             await useBaseThreadStore().refresh();
         }
@@ -203,6 +217,7 @@ export const useTemperatureStore = defineStore(
     },
 );
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 export function useTemperatureRefs() {
     const store = useTemperatureStore();
     return { store, ...storeToRefs(store) };

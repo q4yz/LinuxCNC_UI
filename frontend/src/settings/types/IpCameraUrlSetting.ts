@@ -24,6 +24,7 @@ export class IpCameraUrlSetting extends TextSetting {
   }
 
   /** Why ``raw`` is not acceptable, or ``null`` when it is. */
+  // @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
   problem(raw: string): string | null {
     const url = raw.trim();
     if (url === "") return null;
@@ -39,6 +40,7 @@ export class IpCameraUrlSetting extends TextSetting {
     return null;
   }
 
+  // @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
   validate(raw: unknown): string | undefined {
     const text = super.validate(raw);
     if (text === undefined) return undefined;

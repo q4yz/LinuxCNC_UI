@@ -10,6 +10,7 @@
 import { OpenAPI } from '../../generated/api';
 import { getToken } from '../core/authToken';
 
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 const configuredBase = (() => {
   if (typeof window === 'undefined') {
     return '';

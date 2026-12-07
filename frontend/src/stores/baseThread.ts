@@ -126,22 +126,27 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
    */
   /** A set's own response (``PUT /io``, ``PUT /leds``): shown at once,
    * without waiting for the next snapshot. */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function applyIo(state: IoState): void {
     io.value = state;
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function applyLeds(list: Led[]): void {
     leds.value = list;
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function applyPrintTuning(state: PrintTuningState): void {
     printTuning.value = state;
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function applyAce(state: AceStateResponse): void {
     ace.value = state.configured ? state : null;
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function refresh(): Promise<void> {
     try {
       // The baseThreadFacade handles all data extraction and mappers now
@@ -179,6 +184,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
    * `stores/machine.ts`'s `refreshSettings()`) so re-entering while
    * a fetch is already running never fires a second request.
    */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function fetchStaticAxes(): Promise<void> {
     if (staticAxesLoaded) return;
     if (staticAxesLoadPromise) return staticAxesLoadPromise;
@@ -209,6 +215,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
    * sees populated data on the first frame after the machine comes
    * online, then settles into the 1 Hz cadence.
    */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function armPoll(): void {
     if (pollHandle) return;
     connectionStatus.value = "connecting";
@@ -226,6 +233,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
    * running is a no-op, so hot-reloads and double-mounts do not
    * stack intervals.
    */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function start(): void {
     armPoll();
   }
@@ -236,6 +244,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
    * the machine-online heartbeat reports the backend down so the
    * dashboard stops generating failing requests.
    */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function stop(): void {
     if (pollHandle) {
       clearInterval(pollHandle);

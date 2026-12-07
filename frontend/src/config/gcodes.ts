@@ -10,6 +10,7 @@ export const WORK_COORDINATE_SYSTEMS: ReadonlyArray<{ index: number; name: strin
   { index: 9, name: 'G59.3' },
 ];
 
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export const generateCoordinateSystemCommand = (index: number): string => {
   const system = WORK_COORDINATE_SYSTEMS.find(sys => sys.index === index);
   return system ? system.name : 'G54';
@@ -19,6 +20,7 @@ export const generateCoordinateSystemCommand = (index: number): string => {
  * Generates the MDI command to set the current position of a specific axis.
  * Uses G10 L20 P0, which sets the active coordinate system offset.
  */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export const generateSetOffset = (axisName: string, value: number | string): string => {
   // E.g., if axisName='X' and value=0, returns "G10 L20 P0 X0"
   return `G10 L20 P0 ${axisName}${value}`;
@@ -155,6 +157,7 @@ export const AUTOCOMPLETE_COMMANDS: ReadonlyArray<{ label: string; command: stri
  * @param {number} limit - Maximum number of suggestions to return.
  * @returns {Array<{label: string, command: string, category: string, description: string}>}
  */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export const filterAutocompleteCommands = (query: string, limit = 8) => {
   if (typeof query !== 'string') return [];
   const trimmed = query.trim().toUpperCase();

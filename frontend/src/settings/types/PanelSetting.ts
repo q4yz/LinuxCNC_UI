@@ -26,6 +26,7 @@ export class PanelSetting extends BaseSetting<null> {
     return this._component;
   }
 
+  // @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
   validate(): null {
     return null;
   }

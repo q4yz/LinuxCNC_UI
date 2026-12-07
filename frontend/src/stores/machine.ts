@@ -115,6 +115,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
     // console row + toast are byte-identical across every action.           //
     // ──────────────────────────────────────────────────────────────── //
 
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function toggleEstop(): Promise<CommandResult> {
         const consoleStore = useConsoleStore();
         const targetState = status.value.isEstop ? "estop_reset" : "estop";
@@ -141,6 +142,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
      * WebSocket telemetry hasn't caught up yet). Idempotent: pressing
      * while already engaged is a no-op semantically.
      */
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function activateEstop(): Promise<CommandResult> {
         const consoleStore = useConsoleStore();
         const result = await machineStateFacade.activateEstop();
@@ -158,6 +160,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
      * ``webgui.<id>-reset`` HAL pin; the button is only shown when
      * ``baseThread.hasResettableMcu`` is true.
      */
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function resetMcus(): Promise<CommandResult> {
         const consoleStore = useConsoleStore();
         const result = await mcuFacade.resetMcus();
@@ -169,6 +172,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
         return result;
     }
 
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function togglePower(): Promise<CommandResult> {
         const consoleStore = useConsoleStore();
         const isOn = status.value.isMachineOn;
@@ -199,6 +203,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
     // A simple ``consoleStore`` row is sufficient and a toast would
     // be operator-noise on every keep-alive tick.
 
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function jog(axis: number, distance: number) {
         const consoleStore = useConsoleStore();
         const axisName = AXIS_NAMES[axis];
@@ -221,6 +226,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
         }
     }
 
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function jogContinuous(axis: number, velocity: number) {
         // Nothing is awaited here: the keep-alive interval is set up
         // synchronously inside ``servoThreadFacade.jogContinuous`` so a
@@ -235,6 +241,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
         servoThreadFacade.jogContinuous(axis, jogVelocity, KEEPALIVE_INTERVAL_MS);
     }
 
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function jogStop(axis: number) {
         // The service handles the `clearInterval` and logging logic!
         servoThreadFacade.jogStop(axis);
@@ -244,6 +251,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
     // Homing + coordinate system                                         //
     // ──────────────────────────────────────────────────────────────── //
 
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function homeAxis(axis: Axis | "all"): Promise<CommandResult> {
         const result = await machineStateFacade.setHomeAxis(axis);
         if (result.failed) {
@@ -254,6 +262,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
         return result;
     }
 
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function homeAll(): Promise<CommandResult> {
         const result = await machineStateFacade.setHomeAxis(HOME_ALL);
         if (result.failed) {
@@ -264,6 +273,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
         return result;
     }
 
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function setPosition(axisIndex: number, value: number): Promise<CommandResult> {
         const consoleStore = useConsoleStore();
         const axisName = AXIS_NAMES[axisIndex];
@@ -279,6 +289,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
         return result;
     }
 
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function setCoordinateSystem(gcodeString: string): Promise<CommandResult> {
         const consoleStore = useConsoleStore();
         consoleStore.command(`Switching to Coordinate System: ${gcodeString}`);
@@ -289,6 +300,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
         return result;
     }
 
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function updateAxisSettings(
         multiplier: number,
         absoluteSpeedLimit: number,
@@ -309,6 +321,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
     // Program lifecycle actions                                          //
     // ──────────────────────────────────────────────────────────────── //
 
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function startProgram(filename: string): Promise<CommandResult> {
         if (!filename || typeof filename !== "string") {
             return CommandResult.failure("Filename is required");
@@ -323,6 +336,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
         return result;
     }
 
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function loadProgram(filename: string): Promise<CommandResult> {
         if (!filename || typeof filename !== "string") {
             return CommandResult.failure("Filename is required");
@@ -334,6 +348,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
         return result;
     }
 
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function pauseProgram(): Promise<CommandResult> {
         const consoleStore = useConsoleStore();
         const result = await progressFacade.pauseProgram();
@@ -345,6 +360,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
         return result;
     }
 
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function resumeProgram(): Promise<CommandResult> {
         const consoleStore = useConsoleStore();
         const result = await progressFacade.resumeProgram();
@@ -356,6 +372,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
         return result;
     }
 
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function pauseInspect(): Promise<CommandResult> {
         const consoleStore = useConsoleStore();
         const result = await progressFacade.pauseInspect();
@@ -367,6 +384,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
         return result;
     }
 
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function abortProgram(): Promise<CommandResult> {
         const consoleStore = useConsoleStore();
         const result = await progressFacade.stopProgram();
@@ -378,6 +396,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
         return result;
     }
 
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function unloadProgram(): Promise<CommandResult> {
         const result = await progressFacade.unloadProgram();
         if (result.failed) {
@@ -386,6 +405,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
         return result;
     }
 
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async function runProgram(): Promise<CommandResult> {
         const result = await progressFacade.runProgram();
         if (result.failed) {
@@ -436,6 +456,7 @@ export const useMachineStore = defineStore(STORE_ID, () => {
     };
 });
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 export function useMachineRefs() {
     const store = useMachineStore();
     return {store, ...storeToRefs(store)};

@@ -17,7 +17,9 @@ export interface FloatingPanel {
 const state = reactive<{ windows: FloatingPanel[]; top: number }>({ windows: [], top: 100 });
 const WIDTH = 520;
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 export function useFloatingPanels() {
+  // @intent:INT-0091 Composables share one reactive state per concern across cards
   function open(panel: string, title: string) {
     const existing = state.windows.find((w) => w.panel === panel);
     if (existing) {
@@ -37,16 +39,19 @@ export function useFloatingPanels() {
     });
   }
 
+  // @intent:INT-0091 Composables share one reactive state per concern across cards
   function close(id: string) {
     const index = state.windows.findIndex((w) => w.id === id);
     if (index >= 0) state.windows.splice(index, 1);
   }
 
+  // @intent:INT-0091 Composables share one reactive state per concern across cards
   function focus(id: string) {
     const win = state.windows.find((w) => w.id === id);
     if (win && win.z !== state.top) win.z = ++state.top;
   }
 
+  // @intent:INT-0091 Composables share one reactive state per concern across cards
   function moveTo(id: string, x: number, y: number) {
     const win = state.windows.find((w) => w.id === id);
     if (!win) return;

@@ -26,6 +26,7 @@ export interface AgentConfirmation {
 
 const DECISIONS: readonly AgentDecision[] = ["pending", "approved", "denied", "expired"];
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 export function toConfirmation(wire: AgentConfirmationResponse): AgentConfirmation {
   const decision = DECISIONS.includes(wire.decision as AgentDecision) ? (wire.decision as AgentDecision) : "expired";
   return {
@@ -44,11 +45,13 @@ export function toConfirmation(wire: AgentConfirmationResponse): AgentConfirmati
 }
 
 /** Pending and recently decided requests. Throws on transport failure. */
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 async function list(): Promise<AgentConfirmation[]> {
   const response = await AssistantService.listAgentConfirmations();
   return (response?.confirmations ?? []).map(toConfirmation);
 }
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 async function decide(id: string, approve: boolean, reason = ""): Promise<CommandResult> {
   const commandId = `agent:${approve ? "approve" : "deny"}:${id}`;
   try {
@@ -73,6 +76,7 @@ export interface AgentStatus {
 }
 
 /** The assistant's MCP server. Throws on transport failure. */
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 async function status(): Promise<AgentStatus> {
   const wire = await AssistantService.getAgentStatus();
   return {

@@ -16,6 +16,7 @@ const BROWSER: Record<Level, (msg: string) => void> = {
   error: (m) => console.error(m),
 };
 
+// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
 export function settingsLog(level: Level, message: string, popup = false): void {
   if (!getActivePinia()) {
     BROWSER[level](message);

@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0092
+title: The frontend has two buses, a cloning event bus and a by-reference telemetry bus
+status: ACTIVE
+language: typescript
+framework: vue
+layer: core
+symbolName: event-bus
+symbolKind: module
+reason: Modules communicate without importing each other, and the 100 Hz telemetry stream must not pay for a deep clone per message.
+whyThisWorkedBest: The event bus deep-freezes and clones every payload so a handler cannot corrupt another's copy (like the backend's EventBus); the telemetry bus passes by reference for speed.
+alternativesRejected:
+  - "One bus for both: either telemetry cloning cost or unsafe events."
+lessonsLearned: []
+invariants:
+  - Event bus subscribers receive frozen clones; telemetry payloads must be treated as read-only.
+tags:
+  - events
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-07T20:28:00.562Z
+anchorHashes:
+  frontend/src/core/event-bus.ts#method:INT-0092:deepFreeze: sha256:a6c356c9a7105110
+  frontend/src/core/event-bus.ts#method:INT-0092:publish: sha256:b0148e90af92d077
+  frontend/src/core/event-bus.ts#method:INT-0092:topics: sha256:d2357ed653bbc342
+  frontend/src/core/event-bus.ts#method:INT-0092:clone: sha256:de223224df6fa5f0
+  frontend/src/core/telemetry-bus.ts#method:INT-0092:subscribe: sha256:7a0deea4fd517353
+  frontend/src/core/telemetry-bus.ts#method:INT-0092:unsubscribe: sha256:e055e38bc61a12fe
+  frontend/src/core/telemetry-bus.ts#method:INT-0092:publish: sha256:2df608c8618ca7e2
+  frontend/src/core/telemetry-bus.ts#method:INT-0092:topics: sha256:d2357ed653bbc342

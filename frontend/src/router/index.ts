@@ -9,10 +9,15 @@ import { installPermissionGuard } from "./guards/permissionGuard";
 
 // Rarely-opened / heavy views load on demand: keeps the main bundle
 // under the PWA's 2 MiB precache limit per file.
+// @intent:INT-0094 The client keeps the session token and hides what the role may not open
 const EditorView = () => import('../views/EditorView.vue')
+// @intent:INT-0094 The client keeps the session token and hides what the role may not open
 const SettingsView = () => import('../views/SettingsView.vue')
+// @intent:INT-0094 The client keeps the session token and hides what the role may not open
 const ConfigView = () => import('../views/ConfigView.vue')
+// @intent:INT-0094 The client keeps the session token and hides what the role may not open
 const DebugView = () => import('../views/DebugView.vue')
+// @intent:INT-0094 The client keeps the session token and hides what the role may not open
 const CalibrationView = () => import('../views/CalibrationView.vue')
 
 const BUILTIN_ROUTES = [

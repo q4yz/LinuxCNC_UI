@@ -1,0 +1,189 @@
+schemaVersion: 1
+id: INT-0090
+title: Pinia stores own client state and front the facades
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: stores
+symbolKind: module
+reason: Many views show the same machine, files, macros, cameras and temperatures; state must be fetched once and shared.
+whyThisWorkedBest: A store per area holds state, calls facades and exposes actions; high-rate telemetry goes into the servo-thread store by reference, slow data into the base-thread store. Values every client must see the same (#128) sync through sharedValues.
+alternativesRejected:
+  - "Component-local fetches: duplicate requests and views disagreeing."
+lessonsLearned: []
+invariants:
+  - The backend is the source of truth; stores hold copies.
+tags:
+  - stores
+  - pinia
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-07T20:27:59.664Z
+anchorHashes:
+  frontend/src/stores/baseThread.ts#method:INT-0090:applyIo: sha256:16857de8139bc125
+  frontend/src/stores/baseThread.ts#method:INT-0090:applyLeds: sha256:afbbac44c86e52c6
+  frontend/src/stores/baseThread.ts#method:INT-0090:applyPrintTuning: sha256:584011f379801484
+  frontend/src/stores/baseThread.ts#method:INT-0090:applyAce: sha256:4aef20f2ed5b50fe
+  frontend/src/stores/baseThread.ts#method:INT-0090:refresh: sha256:b61aaf0e5887e136
+  frontend/src/stores/baseThread.ts#method:INT-0090:fetchStaticAxes: sha256:084d7f4673b79f34
+  frontend/src/stores/baseThread.ts#method:INT-0090:armPoll: sha256:f3fff34b83510238
+  frontend/src/stores/baseThread.ts#method:INT-0090:start: sha256:7397309a1116a901
+  frontend/src/stores/baseThread.ts#method:INT-0090:stop: sha256:7c9d9db66dcefa30
+  frontend/src/stores/cameraPreferenceCodec.ts#method:INT-0090:defaultPreference: sha256:c82018c5179df272
+  frontend/src/stores/cameraPreferenceCodec.ts#method:INT-0090:coerceRotate: sha256:bf3507d9bf4c373f
+  frontend/src/stores/cameraPreferenceCodec.ts#method:INT-0090:coercePreference: sha256:ef5926e18631d4c6
+  frontend/src/stores/cameraPreferenceCodec.ts#method:INT-0090:serializePreferences: sha256:591e8633b8127d80
+  frontend/src/stores/cameraPreferenceCodec.ts#method:INT-0090:deserializePreferences: sha256:ac3e75724408c419
+  frontend/src/stores/cameraStore.ts#method:INT-0090:defaultPreferenceForActive: sha256:ab4d53dfe0a6d1c4
+  frontend/src/stores/cameraStore.ts#method:INT-0090:writePreferences: sha256:31c8be1a7201bcda
+  frontend/src/stores/cameraStore.ts#method:INT-0090:awaitInFlightPreferenceWrite: sha256:0c07163c4c8d9a7a
+  frontend/src/stores/cameraStore.ts#method:INT-0090:fetchDevices: sha256:56cd4dd18e8eebe3
+  frontend/src/stores/cameraStore.ts#method:INT-0090:hydratePreferences: sha256:d7ffdffc8a4f93ee
+  frontend/src/stores/cameraStore.ts#method:INT-0090:refreshStreamMessage: sha256:77acf12f2c71f35c
+  frontend/src/stores/cameraStore.ts#method:INT-0090:probeStreamFailure: sha256:c34fc7ad737ad2c9
+  frontend/src/stores/cameraStore.ts#method:INT-0090:mergeStoredCamerasIntoDevices: sha256:94365c035befd669
+  frontend/src/stores/cameraStore.ts#method:INT-0090:visibleDevices: sha256:a62282866fc03173
+  frontend/src/stores/cameraStore.ts#method:INT-0090:cycleCamera: sha256:529769c455ca41ca
+  frontend/src/stores/cameraStore.ts#method:INT-0090:ensurePreference: sha256:e3155633edc1ded7
+  frontend/src/stores/cameraStore.ts#method:INT-0090:updatePreference: sha256:c72401253201b87f
+  frontend/src/stores/cameraStore.ts#method:INT-0090:deleteIpCamera: sha256:7500da89023be42a
+  frontend/src/stores/console.ts#method:INT-0090:typeToLevel: sha256:6731859d88ddacaf
+  frontend/src/stores/console.ts#method:INT-0090:_addMessage: sha256:25fce6810b4a29a6
+  frontend/src/stores/console.ts#method:INT-0090:_emitToast: sha256:3f23f306b19f0a01
+  frontend/src/stores/console.ts#method:INT-0090:error: sha256:9ee04bd5c47b4ec1
+  frontend/src/stores/console.ts#method:INT-0090:info: sha256:45e945c38b991eaf
+  frontend/src/stores/console.ts#method:INT-0090:debug: sha256:d3b35a55c9883dfe
+  frontend/src/stores/console.ts#method:INT-0090:warning: sha256:1b59c726419d8ad8
+  frontend/src/stores/console.ts#method:INT-0090:command: sha256:29bd8c76f3f029b3
+  frontend/src/stores/console.ts#method:INT-0090:success: sha256:8b16134ac7fbba36
+  frontend/src/stores/console.ts#method:INT-0090:setFilterLevel: sha256:fe2032dc8fb16f61
+  frontend/src/stores/console.ts#method:INT-0090:clearMessages: sha256:4baa287881079866
+  frontend/src/stores/editor.ts#method:INT-0090:sourceLabel: sha256:a0e0d77366060863
+  frontend/src/stores/editor.ts#method:INT-0090:modeForFilename: sha256:6992013aaabb48be
+  frontend/src/stores/editor.ts#method:INT-0090:orThrow: sha256:3a9cd8a8530ec33d
+  frontend/src/stores/editor.ts#method:INT-0090:readProfileContent: sha256:9405b82f52496353
+  frontend/src/stores/editor.ts#method:INT-0090:writeProfileContent: sha256:dff1a6b4fbee5419
+  frontend/src/stores/editor.ts#method:INT-0090:readMachineContent: sha256:ef8a39d57258a151
+  frontend/src/stores/editor.ts#method:INT-0090:writeMachineContent: sha256:d88a61f343a5f93e
+  frontend/src/stores/editor.ts#method:INT-0090:readMCodeContent: sha256:1f779ae01b03bbab
+  frontend/src/stores/editor.ts#method:INT-0090:writeMCodeContent: sha256:cf4a9cf04e7f5573
+  frontend/src/stores/editor.ts#method:INT-0090:readProgramContent: sha256:61edbebbc55d6131
+  frontend/src/stores/editor.ts#method:INT-0090:writeProgramContent: sha256:efb84f871d6a9da1
+  frontend/src/stores/editor.ts#method:INT-0090:readMacroContent: sha256:002ca8faedf97124
+  frontend/src/stores/editor.ts#method:INT-0090:writeMacroContent: sha256:b06bfa2beb381916
+  frontend/src/stores/editor.ts#method:INT-0090:_macroSplitName: sha256:db650a432744a241
+  frontend/src/stores/editor.ts#method:INT-0090:readMachineLogContent: sha256:3fc71631ad99d295
+  frontend/src/stores/editor.ts#method:INT-0090:dispatchRead: sha256:f8b4d46ff8ffc85f
+  frontend/src/stores/editor.ts#method:INT-0090:dispatchWrite: sha256:0007b899ff25a9e9
+  frontend/src/stores/editor.ts#method:INT-0090:describeError: sha256:fe4fa8ee17b00f87
+  frontend/src/stores/editor.ts#method:INT-0090:loadFile: sha256:518cd1405a44a898
+  frontend/src/stores/editor.ts#method:INT-0090:saveFile: sha256:d4386060a7b38492
+  frontend/src/stores/editor.ts#method:INT-0090:close: sha256:e30a1b91413c283b
+  frontend/src/stores/machine.ts#method:INT-0090:toggleEstop: sha256:4f001b20a40da87c
+  frontend/src/stores/machine.ts#method:INT-0090:activateEstop: sha256:3984f7ed90aee001
+  frontend/src/stores/machine.ts#method:INT-0090:resetMcus: sha256:ec277d1d2403e364
+  frontend/src/stores/machine.ts#method:INT-0090:togglePower: sha256:2a94d0445fabce24
+  frontend/src/stores/machine.ts#method:INT-0090:jog: sha256:19d2038570ec9ebe
+  frontend/src/stores/machine.ts#method:INT-0090:jogContinuous: sha256:e809f08899b9d743
+  frontend/src/stores/machine.ts#method:INT-0090:jogStop: sha256:a8f93c725df1eb69
+  frontend/src/stores/machine.ts#method:INT-0090:homeAxis: sha256:596332a7d2a5461b
+  frontend/src/stores/machine.ts#method:INT-0090:homeAll: sha256:a29883b706704e6a
+  frontend/src/stores/machine.ts#method:INT-0090:setPosition: sha256:42ae9eb43f2409dd
+  frontend/src/stores/machine.ts#method:INT-0090:setCoordinateSystem: sha256:824a79e94cf17de6
+  frontend/src/stores/machine.ts#method:INT-0090:updateAxisSettings: sha256:c5213c143667f5d2
+  frontend/src/stores/machine.ts#method:INT-0090:startProgram: sha256:e020158c0285f260
+  frontend/src/stores/machine.ts#method:INT-0090:loadProgram: sha256:1530cf2f515f2ee4
+  frontend/src/stores/machine.ts#method:INT-0090:pauseProgram: sha256:996e98034acfc72d
+  frontend/src/stores/machine.ts#method:INT-0090:resumeProgram: sha256:1bb748440ea0b30f
+  frontend/src/stores/machine.ts#method:INT-0090:pauseInspect: sha256:658fedbb07c274fe
+  frontend/src/stores/machine.ts#method:INT-0090:abortProgram: sha256:7c9dd2f0b6f3eba4
+  frontend/src/stores/machine.ts#method:INT-0090:unloadProgram: sha256:ae7006042c6f22a1
+  frontend/src/stores/machine.ts#method:INT-0090:runProgram: sha256:6d3a4d6077cfaf0f
+  frontend/src/stores/machine.ts#method:INT-0090:useMachineRefs: sha256:f20bf0c76d4d2937
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:describeError: sha256:e9296a716cd92f7f
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:commandResultFromCaught: sha256:fee08366c2cdee60
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:loadProfilesTree: sha256:38057d5e97752cc4
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:loadMachinesTree: sha256:af716ef06d2aebb0
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:loadAll: sha256:e88661d6ed38d5bf
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:selectProfile: sha256:19d5a3ba2580d9c2
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:readProfileContent: sha256:01407fbf328edb37
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:saveProfile: sha256:fb3bbb753f7d6428
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:createFolder: sha256:00ee3fb89f88db63
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:createFile: sha256:beeb9b019773302e
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:uploadProfiles: sha256:49e57c5ec095403e
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:renameProfile: sha256:9d9f3c2553ba4993
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:copyProfile: sha256:d35ba568e9c76457
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:deleteProfile: sha256:155e7162ce0f52b0
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:generateMachine: sha256:fee27ad7e7e216b4
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:readMachineContent: sha256:5121326299289a74
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:saveMachine: sha256:b3e864de39862b42
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:createMachineFolder: sha256:88be5cdf907416e6
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:createMachineFile: sha256:526c00066539f152
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:uploadMachines: sha256:5ca901e4d0522b39
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:renameMachine: sha256:1ee8db32f195e107
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:copyMachine: sha256:8d421053dd89d3d4
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:uploadToBoard: sha256:01952d6032f3f4ac
+  frontend/src/stores/machineconfigStore.ts#method:INT-0090:deleteMachine: sha256:a9088ecb68036a97
+  frontend/src/stores/macrosStore.ts#method:INT-0090:describeError: sha256:067328745452beb2
+  frontend/src/stores/macrosStore.ts#method:INT-0090:normalizeEmpty: sha256:8cc0ebc3c3588d9a
+  frontend/src/stores/macrosStore.ts#method:INT-0090:normalizeListEntries: sha256:996e76b6d396f5d6
+  frontend/src/stores/macrosStore.ts#method:INT-0090:counterPayload: sha256:01331d2621e80a73
+  frontend/src/stores/macrosStore.ts#method:INT-0090:failureFromLegacy: sha256:ae326c8bb909e86e
+  frontend/src/stores/macrosStore.ts#method:INT-0090:failureFromError: sha256:120451123a29280e
+  frontend/src/stores/macrosStore.ts#method:INT-0090:listRefFor: sha256:f434bd3892799a17
+  frontend/src/stores/macrosStore.ts#method:INT-0090:loadList: sha256:b3e6ce0c2d47ada3
+  frontend/src/stores/macrosStore.ts#method:INT-0090:loadAll: sha256:336c72a09d69ed50
+  frontend/src/stores/macrosStore.ts#method:INT-0090:cacheKey: sha256:c8b655e20ed061a8
+  frontend/src/stores/macrosStore.ts#method:INT-0090:readMacro: sha256:0edb6654dc3e3309
+  frontend/src/stores/macrosStore.ts#method:INT-0090:ensureMacroContent: sha256:e014773215447fd4
+  frontend/src/stores/macrosStore.ts#method:INT-0090:saveMacro: sha256:66ce88246fe9aac2
+  frontend/src/stores/macrosStore.ts#method:INT-0090:deleteMacro: sha256:54ba4fa82d841ca5
+  frontend/src/stores/macrosStore.ts#method:INT-0090:runMacro: sha256:0dda8cd052cfe3e2
+  frontend/src/stores/macrosStore.ts#method:INT-0090:runMacroOfKind: sha256:56861a4ee5ad62d9
+  frontend/src/stores/macrosStore.ts#method:INT-0090:stopMacro: sha256:2f7093b59cfcb8b4
+  frontend/src/stores/servoThread.ts#method:INT-0090:noteWsMessage: sha256:50dd3a020415b85c
+  frontend/src/stores/servoThread.ts#method:INT-0090:mirrorToFacade: sha256:d4bc852e053f7d96
+  frontend/src/stores/servoThread.ts#method:INT-0090:setFullState: sha256:2e469e83eb9f86b4
+  frontend/src/stores/servoThread.ts#method:INT-0090:applyDelta: sha256:fb4dd515c7f91f97
+  frontend/src/stores/servoThread.ts#method:INT-0090:setConnectionStatus: sha256:18c433bdc0091e25
+  frontend/src/stores/sharedValues.ts#method:INT-0090:setSharedValueSender: sha256:cddd05fab82fe686
+  frontend/src/stores/sharedValues.ts#method:INT-0090:apply: sha256:cb1ebbdff2d017da
+  frontend/src/stores/sharedValues.ts#method:INT-0090:replaceAll: sha256:626efca6517196d1
+  frontend/src/stores/sharedValues.ts#method:INT-0090:publish: sha256:9a526cd8417ebd92
+  frontend/src/stores/stateFacade.ts#method:INT-0090:systemState: sha256:77102610747feebf
+  frontend/src/stores/stateFacade.ts#method:INT-0090:printProgress: sha256:f270dee6ac2f28a6
+  frontend/src/stores/stateFacade.ts#method:INT-0090:isEstopActive: sha256:163f4c84c3c879a5
+  frontend/src/stores/systemUpdate.ts#method:INT-0090:readAnnounced: sha256:54d560c4892d4523
+  frontend/src/stores/systemUpdate.ts#method:INT-0090:writeAnnounced: sha256:77de0032879c8722
+  frontend/src/stores/systemUpdate.ts#method:INT-0090:reloadIntoNewBuild: sha256:1868b9e5e3373727
+  frontend/src/stores/systemUpdate.ts#method:INT-0090:stopPolling: sha256:fd5de2437751041b
+  frontend/src/stores/systemUpdate.ts#method:INT-0090:schedule: sha256:d0faef58ca5a6a3a
+  frontend/src/stores/systemUpdate.ts#method:INT-0090:scheduleIdleCheck: sha256:d12a811232c90f2c
+  frontend/src/stores/systemUpdate.ts#method:INT-0090:announce: sha256:6637714df5260c30
+  frontend/src/stores/systemUpdate.ts#method:INT-0090:poll: sha256:2087c304e5065d67
+  frontend/src/stores/systemUpdate.ts#method:INT-0090:follow: sha256:3a69a1694af31453
+  frontend/src/stores/systemUpdate.ts#method:INT-0090:start: sha256:d39c115c9e2c3b5f
+  frontend/src/stores/systemUpdate.ts#method:INT-0090:resume: sha256:fcd62d9e2d65aeba
+  frontend/src/stores/systemUpdate.ts#method:INT-0090:dismiss: sha256:323d27b69be7ae31
+  frontend/src/stores/temperatureStore.ts#method:INT-0090:clone: sha256:1466db8d968dface
+  frontend/src/stores/temperatureStore.ts#method:INT-0090:roundTo: sha256:2e384bdaf60e7a65
+  frontend/src/stores/temperatureStore.ts#method:INT-0090:readingsToChartShape: sha256:68e17cb63b477ed4
+  frontend/src/stores/temperatureStore.ts#method:INT-0090:seedVisibility: sha256:43d8bdc2ad104ceb
+  frontend/src/stores/temperatureStore.ts#method:INT-0090:displayTemp: sha256:ea3e99408667da39
+  frontend/src/stores/temperatureStore.ts#method:INT-0090:setUnit: sha256:20a6b06ece236be7
+  frontend/src/stores/temperatureStore.ts#method:INT-0090:toggleSensorVisibility: sha256:a8dd08525cf04a8b
+  frontend/src/stores/temperatureStore.ts#method:INT-0090:setSensorColor: sha256:8668d8016e115f6a
+  frontend/src/stores/temperatureStore.ts#method:INT-0090:colorFor: sha256:d190c1baa4e69899
+  frontend/src/stores/temperatureStore.ts#method:INT-0090:snapshot: sha256:789e46794f200c4a
+  frontend/src/stores/temperatureStore.ts#method:INT-0090:pad: sha256:d680350839e958cc
+  frontend/src/stores/temperatureStore.ts#method:INT-0090:ingest: sha256:91247c3cd94ca713
+  frontend/src/stores/temperatureStore.ts#method:INT-0090:setTarget: sha256:a01b02ffe74742ac
+  frontend/src/stores/temperatureStore.ts#method:INT-0090:refreshSensors: sha256:033d387b9d58af5a
+  frontend/src/stores/temperatureStore.ts#method:INT-0090:useTemperatureRefs: sha256:cde82d5e0bcc4b2d
+  frontend/src/stores/toolsStore.ts#method:INT-0090:setSelectedToolId: sha256:f83be0815b91b1f2
+  frontend/src/stores/toolsStore.ts#method:INT-0090:refreshTools: sha256:ad63239ac095e861
+  frontend/src/stores/toolsStore.ts#method:INT-0090:sendSpindleCommand: sha256:80bcc3e9a877f860
+  frontend/src/stores/toolsStore.ts#method:INT-0090:sendExtruderCommand: sha256:4af8d77ed972cf39
+  frontend/src/stores/toolsStore.ts#method:INT-0090:sendToolTarget: sha256:86cd0a2550cdc4f9
+  frontend/src/stores/toolsStore.ts#method:INT-0090:useToolRefs: sha256:7012bc8caf56239a

@@ -7,6 +7,7 @@ import { FileEntry } from "../entities/files";
  *
  * @returns the entry, or `null` for a payload without a name
  */
+// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
 export function toFileEntry(wire: FileEntryResponse | null | undefined): FileEntry | null {
   if (!wire || typeof wire !== "object" || typeof wire.name !== "string" || !wire.name) {
     return null;
@@ -26,6 +27,7 @@ export function toFileEntry(wire: FileEntryResponse | null | undefined): FileEnt
 }
 
 /** Convert a listing; malformed rows are dropped. */
+// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
 export function toFileListing(arr: FileEntryResponse[] | null | undefined): FileEntry[] {
   if (!Array.isArray(arr)) return [];
   return arr

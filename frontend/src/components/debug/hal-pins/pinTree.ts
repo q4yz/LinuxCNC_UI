@@ -27,6 +27,7 @@ export interface PinTreeFolder {
 export type PinTreeNode = PinTreeLeaf | PinTreeFolder;
 
 /** `"halui.axis.z.step"` -> `"step"` — the piece the operator matches on. */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function lastSegment(fullName: string): string {
   const parts = fullName.split(".").filter(Boolean);
   return parts[parts.length - 1] ?? fullName;
@@ -41,6 +42,7 @@ export function lastSegment(fullName: string): string {
  * `foo.bar.baz` one) renders as a sibling leaf next to that folder
  * rather than being dropped; HAL naming doesn't guarantee otherwise.
  */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function buildPinTree(pins: HalPin[]): PinTreeFolder {
   const root: PinTreeFolder = { kind: "folder", segment: "", path: "", children: [] };
 
@@ -71,6 +73,7 @@ export function buildPinTree(pins: HalPin[]): PinTreeFolder {
   return root;
 }
 
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 function sortChildren(folder: PinTreeFolder): void {
   folder.children.sort((a, b) => {
     if (a.kind !== b.kind) return a.kind === "folder" ? -1 : 1;
@@ -82,6 +85,7 @@ function sortChildren(folder: PinTreeFolder): void {
 }
 
 /** Whether any pin inside `folder` (at any depth) ends in `suffix`. */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function folderContainsSuffix(folder: PinTreeFolder, suffix: string | null): boolean {
   if (!suffix) return false;
   for (const child of folder.children) {
@@ -102,6 +106,7 @@ export function folderContainsSuffix(folder: PinTreeFolder, suffix: string | nul
  * pin whose last segment equals `matchSuffix` regardless of search —
  * "pop open" the name-matched pins so they're visible immediately.
  */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function collectAutoExpandPaths(
   pins: HalPin[],
   matchSuffix: string | null,

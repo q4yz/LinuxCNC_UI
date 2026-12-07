@@ -10,6 +10,7 @@ const listeners = new Set<Listener>();
 
 let memory: string | null = null;
 
+// @intent:INT-0094 The client keeps the session token and hides what the role may not open
 function storage(): Storage | null {
   try {
     return typeof window !== "undefined" ? window.localStorage : null;
@@ -18,6 +19,7 @@ function storage(): Storage | null {
   }
 }
 
+// @intent:INT-0094 The client keeps the session token and hides what the role may not open
 export function getToken(): string | null {
   try {
     return storage()?.getItem(KEY) ?? memory;
@@ -26,6 +28,7 @@ export function getToken(): string | null {
   }
 }
 
+// @intent:INT-0094 The client keeps the session token and hides what the role may not open
 export function setToken(token: string | null): void {
   memory = token;
   try {
@@ -38,12 +41,14 @@ export function setToken(token: string | null): void {
 }
 
 /** Called when the token changes (login, logout): sockets reconnect with it. */
+// @intent:INT-0094 The client keeps the session token and hides what the role may not open
 export function onTokenChange(listener: Listener): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
 /** A WebSocket URL with the token (browsers cannot send headers there). */
+// @intent:INT-0094 The client keeps the session token and hides what the role may not open
 export function withToken(url: string): string {
   const token = getToken();
   if (!token) return url;

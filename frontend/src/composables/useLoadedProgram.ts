@@ -14,6 +14,7 @@ import { storeToRefs } from "pinia";
 import { SystemState, useMachineStore } from "../stores/stateFacade";
 
 /** `"/home/cnc/nc_files/part.ngc"` → `"part.ngc"` (either slash). */
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 export function programBaseName(path: string | null | undefined): string {
   if (typeof path !== "string") return "";
   return path.split("/").pop()?.split("\\").pop() ?? "";
@@ -21,6 +22,7 @@ export function programBaseName(path: string | null | undefined): string {
 
 /** Of `relativePaths`, the one `loadedFile` (absolute) points at — the
  *  longest that `loadedFile` ends with at a folder boundary; `null` if none. */
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 export function matchLoadedPath(loadedFile: string | null | undefined, relativePaths: readonly string[]): string | null {
   if (!loadedFile) return null;
   const loaded = loadedFile.replace(/\\/g, "/");
@@ -33,6 +35,7 @@ export function matchLoadedPath(loadedFile: string | null | undefined, relativeP
 
 /** The program's path relative to nc_files/ (what the files API takes):
  *  the part after the last ``/nc_files/``, else the base name. */
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 export function programRelativePath(path: string | null | undefined): string {
   if (typeof path !== "string") return "";
   const normalized = path.replace(/\\/g, "/");
@@ -40,6 +43,7 @@ export function programRelativePath(path: string | null | undefined): string {
   return marker >= 0 ? normalized.slice(marker + "/nc_files/".length) : programBaseName(normalized);
 }
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 export function useLoadedProgram() {
   const { systemState, status } = storeToRefs(useMachineStore());
 
@@ -49,11 +53,13 @@ export function useLoadedProgram() {
     return programBaseName(status.value?.file) || null;
   });
 
+  // @intent:INT-0091 Composables share one reactive state per concern across cards
   function isLoadedFile(filename: string | null | undefined): boolean {
     return loadedName.value !== null && !!filename && programBaseName(filename) === loadedName.value;
   }
 
   /** The loaded program among `relativePaths` (see `matchLoadedPath`). */
+  // @intent:INT-0091 Composables share one reactive state per concern across cards
   function loadedPathAmong(relativePaths: readonly string[]): string | null {
     if (systemState.value === SystemState.IDLE) return null;
     return matchLoadedPath(status.value?.file, relativePaths);

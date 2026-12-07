@@ -5,10 +5,12 @@
 /** The drag's own data type: never "Files", so FileDropZone (uploads) ignores it. */
 export const ENTRY_DRAG_TYPE = "application/x-linuxcnc-ui-entry";
 
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 function baseName(path: string): string {
   return path.split("/").filter(Boolean).pop() ?? path;
 }
 
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 function parentOf(path: string): string {
   return path.split("/").filter(Boolean).slice(0, -1).join("/");
 }
@@ -18,6 +20,7 @@ function parentOf(path: string): string {
  * root), or ``null`` when the drop does nothing / is not allowed: the same
  * folder it is in, onto itself, or a folder into its own subfolder.
  */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function dropDestination(source: string, targetDir: string): string | null {
   const target = targetDir.replace(/^\/+|\/+$/g, "");
   if (parentOf(source) === target) return null;
@@ -39,6 +42,7 @@ export interface SortableEntry {
  * Folders first, then files, each by ``key`` (``childCount`` stands for a
  * folder's size); ties by name.
  */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function sortEntries<T extends SortableEntry>(
   entries: readonly T[],
   key: SortKey,
@@ -46,6 +50,7 @@ export function sortEntries<T extends SortableEntry>(
   childCount: (entry: T) => number = () => 0,
 ): T[] {
   const sign = dir === "asc" ? 1 : -1;
+  // @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
   const value = (e: T): number | string =>
     key === "name" ? e.name.toLowerCase() : key === "size" ? (e.isFolder ? childCount(e) : e.sizeBytes ?? 0) : e.modifiedMs;
   return [...entries].sort((a, b) => {

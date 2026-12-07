@@ -1,0 +1,65 @@
+schemaVersion: 1
+id: INT-0095
+title: The assistant panel talks to the system service's assistant and shows its approvals
+status: ACTIVE
+language: typescript
+framework: vue
+layer: agent
+symbolName: agentChat
+symbolKind: module
+reason: The in-app assistant runs on the system service; the panel must show its streamed reply and the actions waiting for the operator.
+whyThisWorkedBest: An AgentTransport interface hides where the agent runs; the backend transport polls the conversation, and confirmation cards answer the pending approvals. The API key is write-only.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - Config reads never return the API key; the panel only sends it.
+tags:
+  - agent
+  - assistant
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-07T20:28:02.034Z
+anchorHashes:
+  frontend/src/agent/agentChat.ts#method:INT-0095:send: sha256:e0539bdb438c37d7
+  frontend/src/agent/agentChat.ts#method:INT-0095:setAgentTransport: sha256:bedf077c2c690b1b
+  frontend/src/agent/agentChat.ts#method:INT-0095:onAgentTransport: sha256:b8ccae5449b7356d
+  frontend/src/agent/agentChat.ts#method:INT-0095:agentTransport: sha256:90b0f7dbb8f2b5c6
+  frontend/src/agent/agentChat.ts#method:INT-0095:newMessage: sha256:f5c16c98edc9c74c
+  frontend/src/agent/agentChat.ts#method:INT-0095:contextFor: sha256:6a53c07405c342d5
+  frontend/src/agent/agentChat.ts#method:INT-0095:browserStore: sha256:7fe68eace87b0508
+  frontend/src/agent/agentChat.ts#method:INT-0095:isMessage: sha256:5fe507a995467ddb
+  frontend/src/agent/agentChat.ts#method:INT-0095:loadHistory: sha256:856eba10b641a71f
+  frontend/src/agent/agentChat.ts#method:INT-0095:saveHistory: sha256:cf242be1c4c7b09f
+  frontend/src/agent/backendTransport.ts#method:INT-0095:loadId: sha256:ae166d5ab53e3bcb
+  frontend/src/agent/backendTransport.ts#method:INT-0095:saveId: sha256:c5e25d5c4cb7c20c
+  frontend/src/agent/backendTransport.ts#method:INT-0095:renderRun: sha256:95641f57e096b885
+  frontend/src/agent/backendTransport.ts#method:INT-0095:runEntries: sha256:ff2db59a98a6358f
+  frontend/src/agent/backendTransport.ts#method:INT-0095:sleep: sha256:4ead55d940165461
+  frontend/src/agent/backendTransport.ts#method:INT-0095:createBackendTransport: sha256:acf1430e8cba3e1f
+  frontend/src/agent/backendTransport.ts#method:INT-0095:start: sha256:28c257e768fab587
+  frontend/src/agent/backendTransport.ts#method:INT-0095:send: sha256:11b99de4072cd2a2
+  frontend/src/agent/backendTransport.ts#method:INT-0095:show: sha256:4dbbbaab29f016ff
+  frontend/src/agent/backendTransport.ts#method:INT-0095:reset: sha256:0c262bc01166c751
+  frontend/src/facades/agentConfirmationsFacade.ts#method:INT-0095:toConfirmation: sha256:7b5ebaa0f5b64fe7
+  frontend/src/facades/agentConfirmationsFacade.ts#method:INT-0095:list: sha256:fcd21b234fab3114
+  frontend/src/facades/agentConfirmationsFacade.ts#method:INT-0095:decide: sha256:2d23bcbb4dccbe70
+  frontend/src/facades/agentConfirmationsFacade.ts#method:INT-0095:status: sha256:e72fd386a0f4435f
+  frontend/src/facades/assistantFacade.ts#method:INT-0095:toConfig: sha256:746d41f8c82ee99a
+  frontend/src/facades/assistantFacade.ts#method:INT-0095:toConversation: sha256:956619a7030eb479
+  frontend/src/facades/assistantFacade.ts#method:INT-0095:config: sha256:7ba57a74b481d702
+  frontend/src/facades/assistantFacade.ts#method:INT-0095:updateConfig: sha256:c1ee6af9023b916f
+  frontend/src/facades/assistantFacade.ts#method:INT-0095:send: sha256:eb2bde7d184026c5
+  frontend/src/facades/assistantFacade.ts#method:INT-0095:conversation: sha256:28f61a09fa97d2b6
+  frontend/src/facades/assistantFacade.ts#method:INT-0095:stop: sha256:4a4632b4e0495513
+  frontend/src/facades/assistantFacade.ts#method:INT-0095:forget: sha256:e412a560041146c1
+  frontend/src/stores/agentStore.ts#method:INT-0095:refreshTransport: sha256:4e8df6ab7e8cff80
+  frontend/src/stores/agentStore.ts#method:INT-0095:toggle: sha256:269e0f7d098b240f
+  frontend/src/stores/agentStore.ts#method:INT-0095:send: sha256:13c551ae296d5ba6
+  frontend/src/stores/agentStore.ts#method:INT-0095:update: sha256:6afa1a24dfcf05f6
+  frontend/src/stores/agentStore.ts#method:INT-0095:stop: sha256:49f7c76b17048203
+  frontend/src/stores/agentStore.ts#method:INT-0095:clear: sha256:75d8a37616cc95e0
+  frontend/src/stores/agentStore.ts#method:INT-0095:refreshConfirmations: sha256:be7a61e4b406406e
+  frontend/src/stores/agentStore.ts#method:INT-0095:startPolling: sha256:def3bb8cc1ed4677
+  frontend/src/stores/agentStore.ts#method:INT-0095:tick: sha256:e1ed53ed91719225
+  frontend/src/stores/agentStore.ts#method:INT-0095:stopPolling: sha256:c5f4dbdaa762f559
+  frontend/src/stores/agentStore.ts#method:INT-0095:answer: sha256:4271a533d13a305f

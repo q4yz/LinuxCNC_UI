@@ -19,6 +19,12 @@ tags:
   - mcp
 linkedIssueId: null
 createdAt: 2026-12-06T22:36:41.341Z
-updatedAt: 2026-12-07T19:08:52.603Z
+updatedAt: 2026-12-07T20:27:57.819Z
 anchorHashes:
+  frontend/src/agent/describeAction.ts#method:INT-0003:isObject: sha256:6b6e1aa74755effe
+  frontend/src/agent/describeAction.ts#method:INT-0003:str: sha256:4ed75c93509190ab
+  frontend/src/agent/describeAction.ts#method:INT-0003:num: sha256:fe88912bb0eccfe1
+  frontend/src/agent/describeAction.ts#method:INT-0003:fmt: sha256:f58e5cbe73bf53e2
+  frontend/src/agent/describeAction.ts#method:INT-0003:name: sha256:9e904c86250d75aa
+  frontend/src/agent/describeAction.ts#method:INT-0003:plain: sha256:da75444f67f31d45
   frontend/src/agent/describeAction.ts#method:INT-0003:describeAction: sha256:c35e52ddab106be0

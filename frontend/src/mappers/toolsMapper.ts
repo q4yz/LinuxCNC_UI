@@ -40,6 +40,7 @@ const VALID_SPINDLE_DIRECTIONS: ReadonlySet<SpindleDirection> = new Set([
 
 /** Coerce any unrecognised/legacy ``state`` string (e.g. the old
  * "idle") to "stop" rather than let it leak into the UI verbatim. */
+// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
 function toSpindleDirection(state: unknown): SpindleDirection {
   return typeof state === "string" &&
     VALID_SPINDLE_DIRECTIONS.has(state as SpindleDirection)
@@ -52,6 +53,7 @@ function toSpindleDirection(state: unknown): SpindleDirection {
 /**
  * Dispatch a single wire row to the right entity using the strict `type` discriminator.
  */
+// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
 export function toToolState(wire: unknown): ToolItem | null {
   if (!wire || typeof wire !== "object" || !("type" in wire)) return null;
   const w = wire as Record<string, unknown>;
@@ -82,6 +84,7 @@ export function toToolState(wire: unknown): ToolItem | null {
   }
 }
 
+// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
 export function toToolList(
   dict: Record<string, AnyToolWire> | AnyToolWire[] | null | undefined,
 ): ToolList {
@@ -105,6 +108,7 @@ export function toToolList(
   return new ToolList(tools);
 }
 
+// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
 export function toSpindleState(wire: SpindleDigitalStateResponse): SpindleState {
   return new SpindleState({
     id: wire.id ?? "",
@@ -125,6 +129,7 @@ export function toSpindleState(wire: SpindleDigitalStateResponse): SpindleState 
   });
 }
 
+// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
 export function toSpindleAnalogState(wire: AnalogSpindleWire): SpindleAnalogState {
   return new SpindleAnalogState({
     id: wire.id,
@@ -135,6 +140,7 @@ export function toSpindleAnalogState(wire: AnalogSpindleWire): SpindleAnalogStat
   });
 }
 
+// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
 export function toExtruderState(wire: ExtruderStateResponse): Extruder {
   return new Extruder({
     id: wire.id ?? "",
@@ -151,6 +157,7 @@ export function toExtruderState(wire: ExtruderStateResponse): Extruder {
   });
 }
 
+// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
 export function toHeaterState(wire: HeaterStateResponse): HeaterState {
   return new HeaterState({
     id: wire.id || "unknown_heater",
@@ -163,6 +170,7 @@ export function toHeaterState(wire: HeaterStateResponse): HeaterState {
 
 // --- Command Factories ---
 
+// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
 export function toSpindleCommand(params: SpindleDigitalControlRequest): SpindleDigitalCommand {
   return {
     tool_id: params.toolId,
@@ -174,6 +182,7 @@ export function toSpindleCommand(params: SpindleDigitalControlRequest): SpindleD
   };
 }
 
+// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
 export function toExtruderCommand(params: ExtruderControlRequest): ExtruderCommand {
   return {
     tool_id: params.toolId,
@@ -185,6 +194,7 @@ export function toExtruderCommand(params: ExtruderControlRequest): ExtruderComma
   };
 }
 
+// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
 export function toHeaterCommand(params: HeaterControlRequest): HeaterCommand {
   return { id: params.toolId, target: params.target };
 }

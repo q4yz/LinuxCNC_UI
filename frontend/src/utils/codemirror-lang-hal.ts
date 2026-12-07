@@ -29,6 +29,7 @@ const halKeywords =
 
 const halAtoms = 'true false yes no'
 
+// @intent:INT-0100 Editors highlight G-code, HAL and INI with small CodeMirror language packs
 export const hal = () =>
   StreamLanguage.define(
     clike({
@@ -39,6 +40,7 @@ export const hal = () =>
     })
   )
 
+// @intent:INT-0100 Editors highlight G-code, HAL and INI with small CodeMirror language packs
 function keyWords(str: string): Record<string, boolean> {
   const obj: Record<string, boolean> = {}
   for (const w of str.split(/\s+/)) {

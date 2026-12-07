@@ -7,6 +7,7 @@
 export const HEIGHT_SHADE_MIN = 0.45;
 
 /** The brightness factor (HEIGHT_SHADE_MIN .. 1) for height ``z``. */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function heightShade(z: number, zMin: number, zMax: number): number {
   const span = zMax - zMin;
   if (!(span > 1e-6) || !Number.isFinite(z)) return 1;

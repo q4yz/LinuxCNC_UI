@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0086
+title: Node tests load the frontend's TypeScript source directly with strip-types
+status: ACTIVE
+language: typescript
+framework: node
+layer: build
+symbolName: vue-test-loader
+symbolKind: module
+reason: Pure frontend logic must be unit-tested quickly without a bundler.
+whyThisWorkedBest: A minimal resolve hook maps relative .ts / extensionless specifiers so node --experimental-strip-types runs the source as is; pure helpers keep no Vue imports so they load this way.
+alternativesRejected:
+  - "Vitest with the Vite pipeline: slower and heavier for pure functions."
+lessonsLearned: []
+invariants:
+  - Only relative specifiers are rewritten.
+tags:
+  - testing
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-07T20:27:55.942Z
+anchorHashes:
+  frontend/scripts/vue-test-loader.mjs#method:INT-0086:resolve: sha256:72d6e527c647e8a9

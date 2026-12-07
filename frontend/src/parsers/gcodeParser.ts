@@ -77,6 +77,7 @@ export interface ParsedSegment {
 }
 
 /** The working moves only (see {@link ParsedSegment.travel}). */
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 export const workMoves = (segments: ParsedSegment[]): ParsedSegment[] =>
   segments.filter((s) => !s.travel)
 
@@ -123,20 +124,24 @@ type Axis = (typeof ALL_AXES)[number]
 
 interface Vec3 { x: number; y: number; z: number }
 
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 const vec3 = (x: number, y: number, z: number): Vec3 => ({ x, y, z })
 
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 const axVal = (v: Vec3, ax: Axis): number => {
   if (ax === 'X') return v.x
   if (ax === 'Y') return v.y
   return v.z
 }
 
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 const setAx = (v: Vec3, ax: Axis, val: number): Vec3 => {
   if (ax === 'X') return { ...v, x: val }
   if (ax === 'Y') return { ...v, y: val }
   return { ...v, z: val }
 }
 
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 const outOfPlaneAxis = (plane: Plane): Axis => {
   const { a, b } = PLANE_AXES[plane]
   return ALL_AXES.find((ax) => ax !== a && ax !== b) ?? 'Z'
@@ -147,11 +152,13 @@ const outOfPlaneAxis = (plane: Plane): Axis => {
  * index. Falls back to ``G54`` for out-of-range values so a stale
  * telemetry field cannot produce an undefined overlay string.
  */
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 export const wcsNameForIndex = (idx: number): string => {
   const sys = WORK_COORDINATE_SYSTEMS.find((s) => s.index === idx)
   return sys ? sys.name : 'G54'
 }
 
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 const gwordToWcsIndex = (value: number): number | null => {
   if (!Number.isFinite(value)) return null
   if (value >= 54 && value <= 59) return Math.floor(value) - 53
@@ -167,6 +174,7 @@ const gwordToWcsIndex = (value: number): number | null => {
  * the rest of the G-code outside the unmatched section still parses
  * (matches LinuxCNC's tolerance).
  */
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 const stripComments = (line: string): string => {
   let s = line
   const semi = s.indexOf(';')
@@ -192,6 +200,7 @@ const stripComments = (line: string): string => {
   return out.trim()
 }
 
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 const tokenize = (line: string): string[] =>
   line.split(/\s+/).filter((t) => t.length > 0)
 
@@ -200,6 +209,7 @@ interface Token {
   value: number
 }
 
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 const parseToken = (token: string): Token | null => {
   if (!token) return null
   const letter = token[0].toUpperCase()
@@ -325,6 +335,7 @@ export const parseGcodeToolpath = (
   let extrudes = false
   const rapid: boolean[] = []      // per segment: a G0
   const printing: boolean[] = []   // per segment: it extrudes
+  // @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
   const push = (seg: ParsedSegment, isRapid: boolean, isPrinting: boolean): void => {
     segments.push(seg)
     rapid.push(isRapid)

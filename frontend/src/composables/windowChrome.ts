@@ -25,6 +25,7 @@ export const WINDOW_CHROME: InjectionKey<WindowChrome | null> = Symbol("window-c
 
 /** The window hook for this component's header, or ``null`` (not in a window,
  * or an outer component has it already). Call once in ``setup``. */
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 export function useWindowChrome(): WindowChrome | null {
   const chrome = inject(WINDOW_CHROME, null);
   provide(WINDOW_CHROME, null);

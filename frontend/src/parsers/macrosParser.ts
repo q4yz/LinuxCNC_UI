@@ -10,6 +10,7 @@ import type { MacroKind } from "../stores/macrosTypes";
  * the management panel so a typo surfaces before the round-trip.
  * Returns the trimmed name (unchanged on success).
  */
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 export function validateMacroName(name: string): string {
   if (typeof name !== "string" || name === "" || name === "." || name === "..") {
     throw new Error(`invalid macro name: ${JSON.stringify(name)}`);
@@ -39,6 +40,7 @@ export const MCODE_NAME_REGEX = /^M1\d{2}$/;
  * UI surfaces the same error the backend would. Returns the trimmed
  * name (unchanged on success).
  */
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 export function validateMacroKindName(kind: MacroKind, name: string): string {
   if (kind === "mcode") {
     if (!MCODE_NAME_REGEX.test(name)) {

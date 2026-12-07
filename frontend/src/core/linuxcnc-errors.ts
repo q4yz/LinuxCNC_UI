@@ -40,6 +40,7 @@ export interface LinuxCNCErrorPayload {
 }
 
 /** True for an operator message (``(MSG, ...)``) rather than a fault. */
+// @intent:INT-0093 Operator messages go through one toast store, confirm dialog and error translation
 export function isLinuxCNCMessage(payload: LinuxCNCErrorPayload | null | undefined): boolean {
     return payload?.severity === "info";
 }
@@ -138,6 +139,7 @@ const UNKNOWN_KIND: LinuxCNCErrorEntry = Object.freeze({
  * layer, including the toast pipeline and the console replay
  * loop, without memoisation.
  */
+// @intent:INT-0093 Operator messages go through one toast store, confirm dialog and error translation
 export function lookupLinuxCNCError(kind: LinuxCNCErrorKind): LinuxCNCErrorEntry {
     if (typeof kind !== "number" || !Number.isFinite(kind)) {
         return UNKNOWN_KIND;
@@ -157,6 +159,7 @@ export function lookupLinuxCNCError(kind: LinuxCNCErrorKind): LinuxCNCErrorEntry
  * optional in the OpenAPI schema because real LinuxCNC's
  * ``stat.errors`` is a list of plain strings).
  */
+// @intent:INT-0093 Operator messages go through one toast store, confirm dialog and error translation
 export function formatLinuxCNCError(error: LinuxCNCErrorPayload | null | undefined): string {
     const text = (error?.text ?? "").toString().trim() || "(no message)";
     // An operator message reads as itself — no "[Operator message #13]"
@@ -180,6 +183,7 @@ export function formatLinuxCNCError(error: LinuxCNCErrorPayload | null | undefin
  * that need the typed fields use this guard before accessing
  * ``kind`` / ``text`` / ``time``.
  */
+// @intent:INT-0093 Operator messages go through one toast store, confirm dialog and error translation
 export function isLinuxCNCError(value: unknown): value is LinuxCNCErrorPayload {
     if (!value || typeof value !== "object") return false;
     const candidate = value as Record<string, unknown>;

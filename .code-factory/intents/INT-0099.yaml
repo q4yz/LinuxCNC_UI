@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: INT-0099
+title: G-code and macro names are parsed in the browser with the backend's rules
+status: ACTIVE
+language: typescript
+framework: vue
+layer: parser
+symbolName: gcodeParser
+symbolKind: module
+reason: The 3D view needs the toolpath of a program without a backend round trip, and macro names must be checked before saving.
+whyThisWorkedBest: A LinuxCNC-aware parser (modal state, arcs, offsets) builds the toolpath client side; macro name rules mirror MacroStorage so the form refuses what the backend would.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - Macro name rules equal the backend's (^[A-Za-z0-9._-]{1,64}$).
+tags:
+  - gcode
+  - parser
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-07T20:28:04.193Z
+anchorHashes:
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:workMoves: sha256:837423269a8f77fd
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:vec3: sha256:eafd8b84fd1d5c75
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:axVal: sha256:4f4e385f1c416202
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:setAx: sha256:6dd67b3861603421
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:outOfPlaneAxis: sha256:49aa9695982353c6
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:wcsNameForIndex: sha256:8cee22391017ad77
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:gwordToWcsIndex: sha256:2f3eaf1c486d945a
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:stripComments: sha256:44e6716235b5e39c
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:tokenize: sha256:cc8adaf0809929ca
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:parseToken: sha256:6e1ea58006fcab47
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:push: sha256:3bc1cc94590d37cc
+  frontend/src/parsers/macrosParser.ts#method:INT-0099:validateMacroName: sha256:3879a399e3395a99
+  frontend/src/parsers/macrosParser.ts#method:INT-0099:validateMacroKindName: sha256:8f8519ec7268c0ad

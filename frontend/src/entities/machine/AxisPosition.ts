@@ -46,6 +46,7 @@ export class AxisPosition {
   }
 
   /** Return the position as ``[x, y, z]`` (handy for the DRO). */
+  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
   toArray(): [number, number, number] {
     return [this._x, this._y, this._z];
   }

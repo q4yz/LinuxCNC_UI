@@ -15,6 +15,7 @@
 import { computed, type WritableComputedRef } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 export function useDirectoryQuery(key: string): WritableComputedRef<string> {
   const route = useRoute();
   const router = useRouter();

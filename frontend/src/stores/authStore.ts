@@ -25,11 +25,13 @@ export const useAuthStore = defineStore("auth", () => {
 
   /** The role may do it without asking (``core/permissions.py``). Before the
    * first answer nothing is withheld — the backend decides anyway. */
+  // @intent:INT-0094 The client keeps the session token and hides what the role may not open
   function can(permission: string): boolean {
     if (!me.value) return true;
     return me.value.permissions?.[permission] === "allow";
   }
 
+  // @intent:INT-0094 The client keeps the session token and hides what the role may not open
   async function refresh(): Promise<void> {
     try {
       const current = await authFacade.me();
@@ -45,25 +47,30 @@ export const useAuthStore = defineStore("auth", () => {
     }
   }
 
+  // @intent:INT-0094 The client keeps the session token and hides what the role may not open
   function apply(response: LoginResponse): void {
     setToken(response.token);
     me.value = response.user;
     loaded.value = true;
   }
 
+  // @intent:INT-0094 The client keeps the session token and hides what the role may not open
   async function login(username: string, password: string): Promise<void> {
     apply(await authFacade.login(username, password));
   }
 
+  // @intent:INT-0094 The client keeps the session token and hides what the role may not open
   async function changePassword(current: string, next: string): Promise<void> {
     apply(await authFacade.changePassword(current, next));
   }
 
+  // @intent:INT-0094 The client keeps the session token and hides what the role may not open
   async function logout(): Promise<void> {
     setToken(null);
     await refresh();
   }
 
+  // @intent:INT-0094 The client keeps the session token and hides what the role may not open
   async function logoutEverywhere(): Promise<void> {
     await authFacade.logoutEverywhere();
     await logout();

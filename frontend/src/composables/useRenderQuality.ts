@@ -16,6 +16,7 @@ const STORAGE_KEY = "linuxcnc.viewerRenderQuality";
 
 export type RenderQuality = "high" | "low";
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 function readStored(): RenderQuality {
   try {
     return localStorage.getItem(STORAGE_KEY) === "low" ? "low" : "high";
@@ -26,6 +27,7 @@ function readStored(): RenderQuality {
 
 const quality = ref<RenderQuality>(readStored());
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 function setQuality(next: RenderQuality): void {
   quality.value = next;
   try {
@@ -36,6 +38,7 @@ function setQuality(next: RenderQuality): void {
   }
 }
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 export function useRenderQuality() {
   return {
     quality,

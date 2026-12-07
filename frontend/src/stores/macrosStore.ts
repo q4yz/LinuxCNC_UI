@@ -97,6 +97,7 @@ const STORE_ID = "macros";
  * ``error.message`` for everything else) so a future envelope shape
  * change lives in one place.
  */
+// @intent:INT-0090 Pinia stores own client state and front the facades
 function describeError(error: unknown): string {
   return describeErrorShared(error) || "Unknown error";
 }
@@ -107,6 +108,7 @@ function describeError(error: unknown): string {
  * otherwise fail to save. Mirrors the same escape the macros
  * dashboard already uses for macro files.
  */
+// @intent:INT-0090 Pinia stores own client state and front the facades
 function normalizeEmpty(body: string): string {
   return body.length === 0 ? "\n" : body;
 }
@@ -116,6 +118,7 @@ function normalizeEmpty(body: string): string {
  * shared file record + ``macro_name`` / ``macro_kind``) into
  * ``MacroEntry`` rows of ``kind``.
  */
+// @intent:INT-0090 Pinia stores own client state and front the facades
 function normalizeListEntries(response: MacroListResponse | null | undefined, kind: MacroKind): MacroEntry[] {
   const rows = Array.isArray(response?.macros) ? response.macros : [];
   const entries: MacroEntry[] = [];
@@ -133,6 +136,7 @@ function normalizeListEntries(response: MacroListResponse | null | undefined, ki
  * so existing dashboard widgets that read the counters keep their
  * input — newer code should branch on ``result.failed`` instead.
  */
+// @intent:INT-0090 Pinia stores own client state and front the facades
 function counterPayload(dispatched: number, skipped: number): string {
   const counters: MacroRunCounters = {
     staticDispatched: dispatched,
@@ -141,6 +145,7 @@ function counterPayload(dispatched: number, skipped: number): string {
   return JSON.stringify(counters);
 }
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 function failureFromLegacy(reason: string, commandId: string): CommandResult {
   return CommandResult.failure(reason, {
     commandId,
@@ -148,6 +153,7 @@ function failureFromLegacy(reason: string, commandId: string): CommandResult {
   });
 }
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 function failureFromError(error: unknown, commandId: string): CommandResult {
   return CommandResult.failure(describeError(error), {
     commandId,
@@ -196,6 +202,7 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
     py: pyFiles,
   };
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function listRefFor(kind: MacroKind): Ref<MacroEntry[]> {
     const target = listRefs[kind];
     if (!target) {
@@ -213,6 +220,7 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
    * matching per-kind container only — calling this repeatedly
    * with different kinds never empties the others.
    */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function loadList(kind: MacroKind = MACRO_KIND.NGC): Promise<MacroEntry[]> {
     const target = listRefFor(kind);
     try {
@@ -235,6 +243,7 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
    * containers stay isolated so this is safe even with mount /
    * unmount races on the dashboard.
    */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function loadAll(): Promise<MacroEntry[]> {
     await Promise.all([
       loadList(MACRO_KIND.NGC),
@@ -249,6 +258,7 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
   }
 
   /** Cache key for the contents map. */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function cacheKey(kind: MacroKind, name: string): string {
     return `${kind}:${name}`;
   }
@@ -257,6 +267,7 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
    * Fetch a macro's raw payload, cache it, and return the string.
    * ``null`` is returned when the fetch failed.
    */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function readMacro(kind: MacroKind, name: string): Promise<string | null> {
     validateMacroKindName(kind, name);
     try {
@@ -279,6 +290,7 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
    * ``(kind, name)`` pair is the cache key so the same macro name
    * under different kinds does not collide.
    */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function ensureMacroContent(kind: MacroKind, name: string): Promise<string | null> {
     const cached = contents[cacheKey(kind, name)];
     if (typeof cached === "string") return cached;
@@ -293,6 +305,7 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
    * two listings stay warm. ``loadList`` would be a heavier
    * round-trip; the row we just wrote is already known.
    */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function saveMacro(kind: MacroKind, name: string, body: string): Promise<CommandResult> {
     validateMacroKindName(kind, name);
     const safeBody = normalizeEmpty(body);
@@ -334,6 +347,7 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
    * matching per-kind listing is patched in place; the other two
    * listings stay warm.
    */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function deleteMacro(kind: MacroKind, name: string): Promise<CommandResult> {
     validateMacroKindName(kind, name);
     isBusy.value = true;
@@ -354,6 +368,7 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
   // --- execute ------------------------------------------------- //
 
   /** "Run" an ``.ngc`` macro (``runMacroOfKind``). */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function runMacro(name: string): Promise<CommandResult> {
     return runMacroOfKind(MACRO_KIND.NGC, name);
   }
@@ -382,6 +397,7 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
    * that read ``lastResult.value.staticDispatched`` keep their
    * input. New code should branch on ``result.failed``.
    */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function runMacroOfKind(
     kind: MacroKind,
     name: string,
@@ -431,6 +447,7 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
   }
 
   /** Stop the running Python macro (and a move it started). */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function stopMacro(name: string): Promise<CommandResult> {
     const result = await macrosFacade.stop(name);
     if (result.failed) {

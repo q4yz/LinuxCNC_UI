@@ -24,6 +24,7 @@ export interface AxisStateParams {
 }
 
 /** A limit is only real when it is a positive, finite number. */
+// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
 const positiveOrNull = (value: unknown): number | null =>
   typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
 

@@ -1,0 +1,96 @@
+schemaVersion: 1
+id: INT-0089
+title: Entities mirror the response models and mappers convert wire shapes into them
+status: ACTIVE
+language: typescript
+framework: vue
+layer: entity
+symbolName: entities
+symbolKind: module
+reason: The UI needs typed values (temperatures with units, axis positions, ids) independent of snake_case wire shapes.
+whyThisWorkedBest: Small value objects and frozen enums with getters, built only by mappers from the generated responses, keep formatting and clamping rules in one place.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - Mappers are pure functions from wire shape to entity.
+tags:
+  - entities
+  - mappers
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-07T20:27:59.213Z
+anchorHashes:
+  frontend/src/entities/axis/AxisState.ts#method:INT-0089:positiveOrNull: sha256:1174eea6ef3fb0c7
+  frontend/src/entities/axis/SpeedOverride.ts#method:INT-0089:finiteOrNull: sha256:256f61ea3ed67a0d
+  frontend/src/entities/common/CommandResult.ts#method:INT-0089:success: sha256:bee5d6af0f9158f5
+  frontend/src/entities/common/EntityId.ts#method:INT-0089:toString: sha256:f89ff7e7b4235bd2
+  frontend/src/entities/common/EntityId.ts#method:INT-0089:equals: sha256:d5dc4ef09e13a637
+  frontend/src/entities/common/Temperature.ts#method:INT-0089:formatIn: sha256:f434f05ddc27e2fd
+  frontend/src/entities/common/Temperature.ts#method:INT-0089:toUnit: sha256:0016f475771e5c93
+  frontend/src/entities/common/Temperature.ts#method:INT-0089:isFinite: sha256:edbc73f1d87ff6e6
+  frontend/src/entities/common/Temperature.ts#method:INT-0089:clampTo: sha256:2ccd85e0579ec67f
+  frontend/src/entities/common/Unit.ts#method:INT-0089:isTemperatureUnit: sha256:16a8982155b8f96e
+  frontend/src/entities/common/Unit.ts#method:INT-0089:celsiusTo: sha256:42ed23c1450a5331
+  frontend/src/entities/common/Unit.ts#method:INT-0089:toCelsius: sha256:c26d68dabcf56d3d
+  frontend/src/entities/common/Unit.ts#method:INT-0089:temperatureSymbol: sha256:d763736a02ccb9ca
+  frontend/src/entities/common/Unit.ts#method:INT-0089:speedFromMmPerSec: sha256:1a41f891004b2bf2
+  frontend/src/entities/common/Unit.ts#method:INT-0089:speedToMmPerSec: sha256:c90b6924a0b1b0a1
+  frontend/src/entities/common/Unit.ts#method:INT-0089:speedSymbol: sha256:5b1744c291a5fa1c
+  frontend/src/entities/common/Unit.ts#method:INT-0089:formatSpeedValue: sha256:e7faa0441b1736d2
+  frontend/src/entities/common/Unit.ts#method:INT-0089:formatSpeed: sha256:42fc778a84ce5522
+  frontend/src/entities/machine/AxisPosition.ts#method:INT-0089:toArray: sha256:35d43f111549113e
+  frontend/src/entities/servoThread/Telemetry.ts#method:INT-0089:toWcsIndex: sha256:471a2f02076007b8
+  frontend/src/entities/servoThread/Telemetry.ts#method:INT-0089:fromJSON: sha256:f600764bf5f8b2b9
+  frontend/src/entities/servoThread/Telemetry.ts#method:INT-0089:fromTelemetryJSON: sha256:da3f5e9b6e1dc3cf
+  frontend/src/entities/servoThread/Telemetry.ts#method:INT-0089:toJSON: sha256:330583366a8de610
+  frontend/src/entities/servoThread/Telemetry.ts#method:INT-0089:patch: sha256:c8112b9836d72a10
+  frontend/src/entities/temperature/HeaterReading.ts#method:INT-0089:hasBounds: sha256:42569027bf11e882
+  frontend/src/entities/temperature/HeaterReading.ts#method:INT-0089:boundsLabel: sha256:7260d9fe3543ccd8
+  frontend/src/entities/temperature/HeaterReading.ts#method:INT-0089:show: sha256:79205801ca583f1a
+  frontend/src/entities/temperature/HeaterReading.ts#method:INT-0089:clampCelsius: sha256:043a5e49e73902fa
+  frontend/src/entities/temperature/HeaterReading.ts#method:INT-0089:formatActual: sha256:57e1657819865621
+  frontend/src/entities/temperature/HeaterReading.ts#method:INT-0089:formatTarget: sha256:c564d1112ce21bff
+  frontend/src/entities/temperature/HeaterReading.ts#method:INT-0089:actualInUnit: sha256:a578e837557fd548
+  frontend/src/entities/temperature/HeaterReading.ts#method:INT-0089:targetInUnit: sha256:ef3f06fad8dc9118
+  frontend/src/entities/temperature/ReadingSet.ts#method:INT-0089:has: sha256:4e2f8a1d86b94809
+  frontend/src/entities/temperature/ReadingSet.ts#method:INT-0089:all: sha256:f8ec964483414bb5
+  frontend/src/entities/temperature/ReadingSet.ts#method:INT-0089:sensors: sha256:01004e73176b7a08
+  frontend/src/entities/temperature/ReadingSet.ts#method:INT-0089:heaters: sha256:21d943d33d2688c9
+  frontend/src/entities/temperature/ReadingSet.ts#method:INT-0089:ids: sha256:3f455f57d6075f0f
+  frontend/src/entities/temperature/SensorReading.ts#method:INT-0089:formatActual: sha256:57e1657819865621
+  frontend/src/entities/temperature/SensorReading.ts#method:INT-0089:actualInUnit: sha256:a578e837557fd548
+  frontend/src/entities/tools/ToolList.ts#method:INT-0089:has: sha256:4e2f8a1d86b94809
+  frontend/src/entities/tools/ToolList.ts#method:INT-0089:all: sha256:1c1d8e1f81d3b1cf
+  frontend/src/entities/tools/ToolList.ts#method:INT-0089:spindles: sha256:314debcf8c40b2d0
+  frontend/src/entities/tools/ToolList.ts#method:INT-0089:extruders: sha256:bbea50d37b9c712d
+  frontend/src/entities/tools/ToolList.ts#method:INT-0089:heaters: sha256:9556d677eda7bc03
+  frontend/src/entities/tools/ToolList.ts#method:INT-0089:ids: sha256:3f455f57d6075f0f
+  frontend/src/mappers/baseThreadMapper.ts#method:INT-0089:toAxisState: sha256:b57cbc9e6a65e2dd
+  frontend/src/mappers/baseThreadMapper.ts#method:INT-0089:toAxesMap: sha256:8047aaa3964703b3
+  frontend/src/mappers/baseThreadMapper.ts#method:INT-0089:toMcuState: sha256:f9cb48af899d65a6
+  frontend/src/mappers/baseThreadMapper.ts#method:INT-0089:toMcuMap: sha256:3f5b76727dd38db4
+  frontend/src/mappers/baseThreadMapper.ts#method:INT-0089:toSpeedOverride: sha256:41ba0e6a206b792f
+  frontend/src/mappers/baseThreadMapper.ts#method:INT-0089:toIoState: sha256:dc0620e32dddddda
+  frontend/src/mappers/baseThreadMapper.ts#method:INT-0089:toSnapshot: sha256:a55bfe5355919325
+  frontend/src/mappers/filesMapper.ts#method:INT-0089:toFileEntry: sha256:841d230c752032bd
+  frontend/src/mappers/filesMapper.ts#method:INT-0089:toFileListing: sha256:c08b4c2e03b05856
+  frontend/src/mappers/machineMapper.ts#method:INT-0089:toMachineState: sha256:1d1becac7ebae3e5
+  frontend/src/mappers/progressMapper.ts#method:INT-0089:toProgramProgress: sha256:3c3c5534ea3e2e2d
+  frontend/src/mappers/systemMapper.ts#method:INT-0089:toSystemVersion: sha256:529cc771d61a8d3c
+  frontend/src/mappers/systemMapper.ts#method:INT-0089:toUpdateStatus: sha256:0a0b790c7b0467ed
+  frontend/src/mappers/temperatureMapper.ts#method:INT-0089:toReading: sha256:5bfcb0cb710b9d02
+  frontend/src/mappers/temperatureMapper.ts#method:INT-0089:toHeaterReading: sha256:aefba13fcbdb80b0
+  frontend/src/mappers/temperatureMapper.ts#method:INT-0089:toSensorReading: sha256:be95c9650b15aeb8
+  frontend/src/mappers/temperatureMapper.ts#method:INT-0089:toReadingSet: sha256:3bba0d4eaac995ff
+  frontend/src/mappers/temperatureMapper.ts#method:INT-0089:toLegacySetTargetRequest: sha256:da673cfb4c4aea0c
+  frontend/src/mappers/temperatureMapper.ts#method:INT-0089:toHeaterSetTargetRequest: sha256:0664539a7352f015
+  frontend/src/mappers/toolsMapper.ts#method:INT-0089:toSpindleDirection: sha256:1d5b0e865d973b45
+  frontend/src/mappers/toolsMapper.ts#method:INT-0089:toToolState: sha256:5ebe71aa8fb76dfe
+  frontend/src/mappers/toolsMapper.ts#method:INT-0089:toToolList: sha256:429702cf0beb88c3
+  frontend/src/mappers/toolsMapper.ts#method:INT-0089:toSpindleState: sha256:41488cb311a14fd1
+  frontend/src/mappers/toolsMapper.ts#method:INT-0089:toSpindleAnalogState: sha256:0fcca3952650feef
+  frontend/src/mappers/toolsMapper.ts#method:INT-0089:toExtruderState: sha256:6b3ab3109998455d
+  frontend/src/mappers/toolsMapper.ts#method:INT-0089:toHeaterState: sha256:520d43257677db69
+  frontend/src/mappers/toolsMapper.ts#method:INT-0089:toSpindleCommand: sha256:54afbc2fa6ee7238
+  frontend/src/mappers/toolsMapper.ts#method:INT-0089:toExtruderCommand: sha256:dc6f9764f0b48e54
+  frontend/src/mappers/toolsMapper.ts#method:INT-0089:toHeaterCommand: sha256:0b4230defbd422aa

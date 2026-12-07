@@ -34,8 +34,10 @@ export interface BackendSyncOptions<T> {
   timeoutMs?: () => number
 }
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 const fmt = (value: unknown) => (value == null ? 'unknown' : String(value))
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 export function useBackendSync<T>(opts: BackendSyncOptions<T>) {
   const consoleStore = useConsoleStore()
   const equals = opts.equals ?? Object.is
@@ -54,6 +56,7 @@ export function useBackendSync<T>(opts: BackendSyncOptions<T>) {
     return opts.source() ?? null
   })
 
+  // @intent:INT-0091 Composables share one reactive state per concern across cards
   function clearTimer() {
     if (timeoutId !== null) {
       clearTimeout(timeoutId)
@@ -87,6 +90,7 @@ export function useBackendSync<T>(opts: BackendSyncOptions<T>) {
     }
   })
 
+  // @intent:INT-0091 Composables share one reactive state per concern across cards
   function onTimeout() {
     timeoutId = null
     if (!isPending.value) return
@@ -100,6 +104,7 @@ export function useBackendSync<T>(opts: BackendSyncOptions<T>) {
   }
 
   /** Request ``next`` from the backend (or toggle locally if unwired). */
+  // @intent:INT-0091 Composables share one reactive state per concern across cards
   function commit(next: T) {
     if (!opts.hasListener()) {
       localValue.value = next

@@ -1,0 +1,33 @@
+schemaVersion: 1
+id: INT-0087
+title: The docs are converted to the GitHub wiki's flat Markdown
+status: ACTIVE
+language: python
+framework: python
+layer: build
+symbolName: docs_to_wiki
+symbolKind: module
+reason: The Sphinx/MyST docs should also be readable in the repository's wiki.
+whyThisWorkedBest: A converter maps doc roles, admonitions, definition lists and images to plain Markdown and builds Home and the sidebar from the toctrees, so the docs stay the only source.
+alternativesRejected:
+  - "Maintaining the wiki by hand: diverges from docs/."
+lessonsLearned: []
+invariants:
+  - docs/ is the source; the wiki is generated.
+tags:
+  - docs
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-07T20:27:56.878Z
+anchorHashes:
+  scripts/docs_to_wiki.py#method:INT-0087:title_of: sha256:726a3ca21c482435
+  scripts/docs_to_wiki.py#method:INT-0087:wiki_name: sha256:b35d4cfce275a870
+  scripts/docs_to_wiki.py#method:INT-0087:collect: sha256:f0c1f57e406c6b0b
+  scripts/docs_to_wiki.py#method:INT-0087:toctrees: sha256:201a80ce0057312b
+  scripts/docs_to_wiki.py#method:INT-0087:convert: sha256:943467dc10949613
+  scripts/docs_to_wiki.py#method:INT-0087:link: sha256:5c83e4ea09a29019
+  scripts/docs_to_wiki.py#method:INT-0087:admonition: sha256:4f56ce90fd3e26ea
+  scripts/docs_to_wiki.py#method:INT-0087:mask: sha256:97240aacaeb5f53a
+  scripts/docs_to_wiki.py#method:INT-0087:build: sha256:d44ad44609f4db46
+  scripts/docs_to_wiki.py#method:INT-0087:write: sha256:dbef15248e76ec63
+  scripts/docs_to_wiki.py#method:INT-0087:main: sha256:436507d99ff6e1a0

@@ -31,12 +31,15 @@ export interface HalScopeConnection {
 }
 
 /** ``ws(s)://<host>/ws/hal-scope`` for the page's own origin. */
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 function socketUrl(location: Pick<Location, "protocol" | "host"> = window.location): string {
   return `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/ws/hal-scope`;
 }
 
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 function connect(handlers: HalScopeHandlers): HalScopeConnection {
   const ws = new WebSocket(withToken(socketUrl()));
+  // @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
   const send = (message: object): void => {
     if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
   };

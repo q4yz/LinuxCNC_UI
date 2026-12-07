@@ -15,6 +15,7 @@ export interface SpeedOverrideParams {
   maxVelocity?: number | null;
 }
 
+// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
 const finiteOrNull = (value: unknown, { positive }: { positive: boolean }): number | null => {
   if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return null;
   if (positive && value === 0) return null;

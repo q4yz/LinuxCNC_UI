@@ -69,6 +69,7 @@ export const EDITOR_SOURCE_LABELS: Readonly<Record<EditorSource, string>> = Obje
   [EDITOR_SOURCES.MACHINE_LOG]: 'Machine Log',
 })
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 export function sourceLabel(source: string): string {
   return EDITOR_SOURCE_LABELS[source as EditorSource] ?? source
 }
@@ -140,6 +141,7 @@ const FILENAME_MODES: Record<string, string> = {
 
 const DEFAULT_SYNTAX_MODE = 'text'
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 export function modeForFilename(filename: string): string {
   if (!filename) return DEFAULT_SYNTAX_MODE
   const exact = FILENAME_MODES[filename]
@@ -161,34 +163,42 @@ export function modeForFilename(filename: string): string {
 // in :data:`EDITOR_SOURCES`.
 
 /** A failed write throws, like a failed read: the editor shows it. */
+// @intent:INT-0090 Pinia stores own client state and front the facades
 function orThrow(result: CommandResult): void {
   if (!result.ok) throw new Error(result.failureReason ?? 'Save failed')
 }
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 async function readProfileContent(name: string): Promise<string> {
   return (await machineconfigFacade.readProfile(name))?.content ?? ''
 }
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 async function writeProfileContent(name: string, content: string): Promise<void> {
   orThrow(await machineconfigFacade.writeProfile(name, content))
 }
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 async function readMachineContent(name: string): Promise<string> {
   return (await machineconfigFacade.readMachine(name))?.content ?? ''
 }
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 async function writeMachineContent(name: string, content: string): Promise<void> {
   orThrow(await machineconfigFacade.writeMachine(name, content))
 }
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 async function readMCodeContent(name: string): Promise<string> {
   return machineconfigFacade.readMCode(name)
 }
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 async function writeMCodeContent(name: string, content: string): Promise<void> {
   orThrow(await machineconfigFacade.writeMCode(name, content))
 }
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 async function readProgramContent(name: string): Promise<string> {
   // A 404 is a brand-new file: the editor mounts with empty content.
   // Anything else bubbles up.
@@ -200,15 +210,18 @@ async function readProgramContent(name: string): Promise<string> {
   }
 }
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 async function writeProgramContent(name: string, content: string): Promise<void> {
   orThrow(await filesFacade.writeFile(name, content))
 }
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 async function readMacroContent(name: string): Promise<string> {
   const { baseName, kind } = _macroSplitName(name)
   return macrosFacade.readContent(baseName, kind)
 }
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 async function writeMacroContent(name: string, content: string): Promise<void> {
   const { baseName, kind } = _macroSplitName(name)
   orThrow(await macrosFacade.writeContent(baseName, content, kind))
@@ -218,6 +231,7 @@ async function writeMacroContent(name: string, content: string): Promise<void> {
 // **displayed filename** (``home_all.ngc``) as the single ``name``
 // payload, so the macros dispatch peels the extension off before
 // hitting the backend; a bare name is an ``.ngc``.
+// @intent:INT-0090 Pinia stores own client state and front the facades
 function _macroSplitName(name: string): { baseName: string; kind: MacroKind } {
   const lower = (name || '').toLowerCase()
   if (lower.endsWith('.ngc')) {
@@ -229,6 +243,7 @@ function _macroSplitName(name: string): { baseName: string; kind: MacroKind } {
   return { baseName: name, kind: 'ngc' }
 }
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 async function readMachineLogContent(): Promise<string> {
   const result = await machineLifecycleFacade.getConsoleLog()
   return result.exists
@@ -236,6 +251,7 @@ async function readMachineLogContent(): Promise<string> {
     : 'No console log yet — start the machine to generate one.'
 }
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 async function dispatchRead(source: EditorSource, name: string): Promise<string> {
   switch (source) {
     case EDITOR_SOURCES.PROFILES: return readProfileContent(name)
@@ -249,6 +265,7 @@ async function dispatchRead(source: EditorSource, name: string): Promise<string>
   }
 }
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 async function dispatchWrite(source: EditorSource, name: string, content: string): Promise<void> {
   switch (source) {
     case EDITOR_SOURCES.PROFILES: return writeProfileContent(name, content)
@@ -265,6 +282,7 @@ async function dispatchWrite(source: EditorSource, name: string, content: string
 // Error formatting                                                         //
 // ---------------------------------------------------------------------- //
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 function describeError(error: unknown): string {
   return describeErrorOr(error, 'Unknown error')
 }
@@ -350,6 +368,7 @@ export const useEditorStore = defineStore('editor', {
      * have already populated ``source`` / ``name`` (via
      * ``open()``).
      */
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async loadFile() {
       if (!this.source || !this.name) {
         throw new Error('loadFile requires source + name')
@@ -372,6 +391,7 @@ export const useEditorStore = defineStore('editor', {
      * Persist ``content`` to ``source``'s backend. Returns ``true``
      * on success, ``false`` (and sets ``state.error``) on failure.
      */
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     async saveFile(content: string) {
       if (this.readOnly) {
         this.error = 'Editor is read-only.'
@@ -408,6 +428,7 @@ export const useEditorStore = defineStore('editor', {
     /**
      * Clear the editor state. The next ``open()`` starts fresh.
      */
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     close() {
       this.source = '' as EditorSource
       this.name = ''

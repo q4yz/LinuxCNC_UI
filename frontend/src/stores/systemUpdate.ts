@@ -37,6 +37,7 @@ const ANNOUNCED_KEY = "systemUpdate.announcedRunId";
 
 export type UpdateMode = "idle" | "running" | "failed" | "unreachable";
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 function readAnnounced(): string | null {
   try {
     return window.localStorage.getItem(ANNOUNCED_KEY);
@@ -45,6 +46,7 @@ function readAnnounced(): string | null {
   }
 }
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 function writeAnnounced(runId: string): void {
   try {
     window.localStorage.setItem(ANNOUNCED_KEY, runId);
@@ -53,6 +55,7 @@ function writeAnnounced(runId: string): void {
   }
 }
 
+// @intent:INT-0090 Pinia stores own client state and front the facades
 async function reloadIntoNewBuild(): Promise<void> {
   // The PWA service worker (registerType: autoUpdate) would otherwise
   // serve the precached old bundle for this one navigation.
@@ -82,21 +85,25 @@ export const useSystemUpdateStore = defineStore("systemUpdate", () => {
   const isActive = computed(() => mode.value !== "idle");
   const isRunning = computed(() => mode.value === "running");
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function stopPolling(): void {
     if (timer !== null) clearTimeout(timer);
     timer = null;
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function schedule(): void {
     stopPolling();
     timer = setTimeout(() => void poll(), POLL_INTERVAL_MS);
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function scheduleIdleCheck(): void {
     stopPolling();
     timer = setTimeout(() => void resume(), IDLE_CHECK_MS);
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function announce(finished: UpdateStatus): void {
     if (!finished.runId) return;
     writeAnnounced(finished.runId);
@@ -124,6 +131,7 @@ export const useSystemUpdateStore = defineStore("systemUpdate", () => {
     }
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function poll(): Promise<void> {
     const current = await systemFacade.fetchUpdateStatus();
 
@@ -164,6 +172,7 @@ export const useSystemUpdateStore = defineStore("systemUpdate", () => {
     announce(current);
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function follow(id: string): void {
     runId.value = id;
     mode.value = "running";
@@ -172,6 +181,7 @@ export const useSystemUpdateStore = defineStore("systemUpdate", () => {
   }
 
   /** Start an update (newest commit or latest release) and follow it. */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function start(updateMode: UpdateKind = "commit", tag?: string): Promise<CommandResult> {
     const result = await systemFacade.triggerUpdate(updateMode, tag);
     if (!result.ok) {
@@ -187,6 +197,7 @@ export const useSystemUpdateStore = defineStore("systemUpdate", () => {
    * At app start (and every 15 s while idle): pick up a running update,
    * announce a just-finished one.
    */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function resume(): Promise<void> {
     if (mode.value !== "idle") return;
     const current = await systemFacade.fetchUpdateStatus();
@@ -207,6 +218,7 @@ export const useSystemUpdateStore = defineStore("systemUpdate", () => {
   }
 
   /** Close the overlay after a failure. */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function dismiss(): void {
     mode.value = "idle";
     scheduleIdleCheck();

@@ -22,6 +22,7 @@ const SOURCES = new Set<string>(Object.values(EDITOR_SOURCES))
 /**
  * Push a new editor route onto the router.
  */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function openInEditor({
   source,
   name,

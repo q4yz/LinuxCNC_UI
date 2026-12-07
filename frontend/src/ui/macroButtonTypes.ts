@@ -28,6 +28,7 @@ export interface MacroButtonSlotDef {
 }
 
 /** Coerce stored data into ``MacroButtonDescriptor[]`` (drops malformed rows). */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function normaliseMacroButtons(raw: unknown): MacroButtonDescriptor[] {
   if (!Array.isArray(raw)) return [];
   return raw.filter(
@@ -44,6 +45,7 @@ export interface MacroButtonProblems {
   missingAction: boolean;
 }
 
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function macroButtonProblems(row: Pick<MacroButtonDescriptor, "name" | "macroName">): MacroButtonProblems {
   return {
     missingLabel: (row.name ?? "").trim().length === 0,
@@ -52,6 +54,7 @@ export function macroButtonProblems(row: Pick<MacroButtonDescriptor, "name" | "m
 }
 
 /** An enabled button with a label and an action: the only one a host shows. */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function isMacroButtonComplete(row: MacroButtonDescriptor | null | undefined): boolean {
   if (row == null || row.enabled !== true) return false;
   const p = macroButtonProblems(row);

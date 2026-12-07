@@ -82,9 +82,11 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
   // legacy wrapper. Shared with ``stores/macrosStore.ts`` and
   // ``components/FileManager.vue`` via ``core/error-format.js`` so
   // a future envelope shape change lives in one place.
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   const describeError = (error: unknown): string =>
     describeErrorShared(error) || "Unknown error";
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function commandResultFromCaught(
     error: unknown,
     commandId: string,
@@ -102,6 +104,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
   // failure is informational (background refetch), not an operator
   // action.
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function loadProfilesTree(): Promise<void> {
     try {
       profilesTree.entries = await machineconfigFacade.listProfiles();
@@ -111,6 +114,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
     }
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function loadMachinesTree(): Promise<void> {
     try {
       machinesTree.entries = await machineconfigFacade.listMachines();
@@ -120,6 +124,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
     }
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function loadAll(): Promise<void> {
     await Promise.all([
       loadProfilesTree(),
@@ -129,10 +134,12 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
 
   // --- Profile actions -------------------------------------------- //
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function selectProfile(path: string): void {
     selectedProfilePath.value = path || "";
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function readProfileContent(path: string): Promise<string | null> {
     try {
       const response = await machineconfigFacade.readProfile(path);
@@ -143,6 +150,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
     }
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function saveProfile(path: string, content: string): Promise<CommandResult> {
     isBusy.value = true;
     const result = await machineconfigFacade.writeProfile(path, content);
@@ -156,6 +164,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
     return result;
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function createFolder(path: string): Promise<CommandResult> {
     isBusy.value = true;
     const result = await machineconfigFacade.createFolder(path);
@@ -169,6 +178,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
     return result;
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function createFile(path: string): Promise<CommandResult> {
     isBusy.value = true;
     const result = await machineconfigFacade.createFile(path);
@@ -182,6 +192,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
     return result;
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function uploadProfiles(
     directory: string,
     files: File[],
@@ -198,6 +209,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
     return result;
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function renameProfile(
     source: string,
     destination: string,
@@ -217,6 +229,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
     return result;
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function copyProfile(source: string, destination: string): Promise<CommandResult> {
     isBusy.value = true;
     const result = await machineconfigFacade.copyProfile(source, destination);
@@ -230,6 +243,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
     return result;
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function deleteProfile(path: string, recursive = false): Promise<CommandResult> {
     isBusy.value = true;
     const result = await machineconfigFacade.deleteProfile(path, recursive);
@@ -254,6 +268,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
    * WITHOUT toasting — the caller drives the "override?" confirm
    * modal and retries with ``confirmOverride: true``.
    */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function generateMachine(
     profilePath: string,
     opts: { targetFolder?: string; confirmOverride?: boolean } = {},
@@ -293,6 +308,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
     return { status: "error", machine: outcome.machine, existing: [] };
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function readMachineContent(path: string): Promise<string | null> {
     try {
       const response = await machineconfigFacade.readMachine(path);
@@ -303,6 +319,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
     }
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function saveMachine(path: string, content: string): Promise<CommandResult> {
     isBusy.value = true;
     const result = await machineconfigFacade.writeMachine(path, content);
@@ -316,6 +333,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
     return result;
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function createMachineFolder(path: string): Promise<CommandResult> {
     isBusy.value = true;
     const result = await machineconfigFacade.createMachineFolder(path);
@@ -329,6 +347,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
     return result;
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function createMachineFile(path: string): Promise<CommandResult> {
     isBusy.value = true;
     const result = await machineconfigFacade.createMachineFile(path);
@@ -342,6 +361,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
     return result;
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function uploadMachines(
     directory: string,
     files: File[],
@@ -358,6 +378,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
     return result;
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function renameMachine(
     source: string,
     destination: string,
@@ -374,6 +395,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
     return result;
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function copyMachine(source: string, destination: string): Promise<CommandResult> {
     isBusy.value = true;
     const result = await machineconfigFacade.copyMachine(source, destination);
@@ -388,6 +410,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
   }
 
   /** ``config_<mcu>.txt`` / ``firmware.bin`` -> the machine's Remora board. */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function uploadToBoard(path: string): Promise<CommandResult> {
     isBusy.value = true;
     const result = await machineconfigFacade.uploadToBoard(path);
@@ -404,6 +427,7 @@ export const useMachineConfigStore = defineStore(STORE_ID, () => {
     return result;
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   async function deleteMachine(path: string, recursive = false): Promise<CommandResult> {
     isBusy.value = true;
     const result = await machineconfigFacade.deleteMachine(path, recursive);

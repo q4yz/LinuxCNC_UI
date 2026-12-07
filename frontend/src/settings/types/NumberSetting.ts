@@ -41,6 +41,7 @@ export class NumberSetting extends BaseSetting<number> {
     return this.bounds.unit ?? "";
   }
 
+  // @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
   validate(raw: unknown): number | undefined {
     const value = typeof raw === "number" ? raw : typeof raw === "string" && raw.trim() !== "" ? Number(raw) : NaN;
     if (!Number.isFinite(value)) return undefined;

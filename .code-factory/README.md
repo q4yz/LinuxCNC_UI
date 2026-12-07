@@ -62,6 +62,22 @@ python3 .code-factory/annotate.py add INT-0017 backend/common/core/users_db.py
 node .code-factory/tool/dist/cli.js ack-drift INT-0017 .     # record the drift hashes
 ```
 
+Every method outside `intentignore` is covered (INT-0017..INT-0100 are the module
+records), so the strict checks pass today. To make them CI failures, set them on the
+"Intent Tests" step of `.github/workflows/ci.yml`:
+
+```yaml
+      - name: Intent Tests
+        run: node --test .code-factory/intent.test.mjs
+        env:
+          INTENT_REQUIRE_METHODS: "true"   # every method needs an @intent anchor
+          INTENT_STRICT_DRIFT: "true"      # a changed method needs ack-drift after review
+          INTENT_STRICT_ORPHANS: "true"    # every record is referenced by code
+```
+
+With strict drift, any change to an anchored method needs
+`node .code-factory/tool/dist/cli.js ack-drift <ID> .` (after checking the record still holds).
+
 `annotate.py add` puts `# @intent:ID <record title>` above each uncovered method of
 the files (above its Python decorators), taking the list from the strict test itself.
 

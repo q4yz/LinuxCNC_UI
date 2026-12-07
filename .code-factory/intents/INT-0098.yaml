@@ -1,0 +1,98 @@
+schemaVersion: 1
+id: INT-0098
+title: Pure UI helpers keep no Vue or imports so node tests load them directly
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: helpers
+symbolKind: module
+reason: Card logic (heater view, bed mesh colours, drag targets, release order, file formats, thumbnails) must be unit-tested quickly.
+whyThisWorkedBest: Keeping the logic in plain TypeScript modules beside the components lets node --test load them through the strip-types loader; config tables (calibration cards, probing cycles, G-code lists) are data, not code paths.
+alternativesRejected:
+  - "Logic in .vue files: only testable with a component test setup."
+lessonsLearned: []
+invariants:
+  - Files documented as import-free stay import-free.
+tags:
+  - helpers
+  - testing
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-07T20:28:26.156Z
+anchorHashes:
+  frontend/src/components/bedmesh/bedMeshMath.ts#method:INT-0098:locate: sha256:bbc9e29c8de8a8a2
+  frontend/src/components/bedmesh/bedMeshMath.ts#method:INT-0098:interpolate: sha256:c2cf9f3824531d57
+  frontend/src/components/bedmesh/bedMeshMath.ts#method:INT-0098:nearestPoint: sha256:494b93926dd6f382
+  frontend/src/components/bedmesh/bedMeshMath.ts#method:INT-0098:maxDeviation: sha256:035cd304aee1a47e
+  frontend/src/components/bedmesh/bedMeshMath.ts#method:INT-0098:gradientColor: sha256:74b3003fc317211a
+  frontend/src/components/debug/hal-pins/loadHalPins.ts#method:INT-0098:pinType: sha256:999ca9dd47f17082
+  frontend/src/components/debug/hal-pins/loadHalPins.ts#method:INT-0098:halPinFromResource: sha256:638df6e0c37d06de
+  frontend/src/components/debug/hal-pins/loadHalPins.ts#method:INT-0098:loadHalPins: sha256:c3bc10efb61edd91
+  frontend/src/components/debug/hal-pins/pinTree.ts#method:INT-0098:lastSegment: sha256:be475a5139d2b134
+  frontend/src/components/debug/hal-pins/pinTree.ts#method:INT-0098:buildPinTree: sha256:7082a6436a8e5580
+  frontend/src/components/debug/hal-pins/pinTree.ts#method:INT-0098:sortChildren: sha256:81efeee3b63c7e6c
+  frontend/src/components/debug/hal-pins/pinTree.ts#method:INT-0098:folderContainsSuffix: sha256:86f57da956f1f4dd
+  frontend/src/components/debug/hal-pins/pinTree.ts#method:INT-0098:collectAutoExpandPaths: sha256:16efd6cd10d8ddfd
+  frontend/src/components/io/ledColor.ts#method:INT-0098:hexToColor: sha256:665cd61593c52293
+  frontend/src/components/io/ledColor.ts#method:INT-0098:colorToHex: sha256:259e8b44331a4ca4
+  frontend/src/components/io/ledColor.ts#method:INT-0098:byte: sha256:4a31c19004835b90
+  frontend/src/components/machineconfig/entryDrag.ts#method:INT-0098:baseName: sha256:d2e59bdc62c7a6a8
+  frontend/src/components/machineconfig/entryDrag.ts#method:INT-0098:parentOf: sha256:2123df5e604849a7
+  frontend/src/components/machineconfig/entryDrag.ts#method:INT-0098:dropDestination: sha256:226e1594cefcb2bd
+  frontend/src/components/machineconfig/entryDrag.ts#method:INT-0098:sortEntries: sha256:45e1e6a59bbdd04d
+  frontend/src/components/machineconfig/entryDrag.ts#method:INT-0098:value: sha256:492a074bfa0b0e1e
+  frontend/src/components/machineconfig/explorerActions.ts#method:INT-0098:suggestCopyPath: sha256:969d4320f058d819
+  frontend/src/components/machineconfig/explorerActions.ts#method:INT-0098:folderContents: sha256:28725b38ac576bf3
+  frontend/src/components/machineconfig/explorerActions.ts#method:INT-0098:plural: sha256:be224b117afd0448
+  frontend/src/components/machineconfig/explorerActions.ts#method:INT-0098:confirmDelete: sha256:f49aefcccc249335
+  frontend/src/components/machineconfig/explorerActions.ts#method:INT-0098:downloadText: sha256:cf18b47c8e51b0da
+  frontend/src/components/releaseOrder.ts#method:INT-0098:versionParts: sha256:40388ec85d096afa
+  frontend/src/components/releaseOrder.ts#method:INT-0098:compareRelease: sha256:71042478aa9fb8ea
+  frontend/src/components/tools/heaterView.ts#method:INT-0098:heaterStatus: sha256:a4cc16a04b2e69ab
+  frontend/src/components/tools/heaterView.ts#method:INT-0098:formatCelsius: sha256:a41f9db58ab32ebb
+  frontend/src/components/tools/heaterView.ts#method:INT-0098:fillFraction: sha256:d4463aea11cfccf7
+  frontend/src/components/tools/heaterView.ts#method:INT-0098:targetFraction: sha256:7db5118ff51b2b02
+  frontend/src/components/tools/heaterView.ts#method:INT-0098:clampTarget: sha256:d5f11591748db854
+  frontend/src/config/calibrations.ts#method:INT-0098:addDays: sha256:e81de50d1d0be426
+  frontend/src/config/calibrations.ts#method:INT-0098:relativeDate: sha256:20d92f5ab762a414
+  frontend/src/config/calibrations.ts#method:INT-0098:day: sha256:eb77997372ac0925
+  frontend/src/config/gcodes.ts#method:INT-0098:generateCoordinateSystemCommand: sha256:9ecea163f46ba9e1
+  frontend/src/config/gcodes.ts#method:INT-0098:generateSetOffset: sha256:2a7f32069d1b1fe1
+  frontend/src/config/gcodes.ts#method:INT-0098:filterAutocompleteCommands: sha256:91269955ba2741f0
+  frontend/src/config/probing.ts#method:INT-0098:isEdge: sha256:67f5b5201d50df3d
+  frontend/src/config/probing.ts#method:INT-0098:isCorner: sha256:4db8f223b6b2bcb9
+  frontend/src/config/probing.ts#method:INT-0098:probeCycleFields: sha256:45dbbcef523ea015
+  frontend/src/config/probing.ts#method:INT-0098:probeCycleTitle: sha256:23df62269808cdbe
+  frontend/src/config/probing.ts#method:INT-0098:buildProbeCall: sha256:04d8cdcd8d0a107a
+  frontend/src/helpers/closeToPrevious.ts#method:INT-0098:closeToPrevious: sha256:97326435392a8a13
+  frontend/src/helpers/fileFormat.ts#method:INT-0098:formatFileSize: sha256:50fbb06731a66918
+  frontend/src/helpers/fileFormat.ts#method:INT-0098:formatFileDate: sha256:0acfbf8b3402549c
+  frontend/src/helpers/fileThumbnails.ts#method:INT-0098:fetchFileThumbnail: sha256:a16d2ecde9a5c450
+  frontend/src/helpers/fileThumbnails.ts#method:INT-0098:promise: sha256:f7ece3f9c5725b37
+  frontend/src/helpers/fileThumbnails.ts#method:INT-0098:clearThumbnailCache: sha256:a99e3451c95f9c31
+  frontend/src/helpers/gcodeThumbnail.ts#method:INT-0098:chunkBase64: sha256:8e28ec866a7844d5
+  frontend/src/helpers/gcodeThumbnail.ts#method:INT-0098:hasEmbeddedThumbnail: sha256:ccf3a253dacaf165
+  frontend/src/helpers/gcodeThumbnail.ts#method:INT-0098:buildThumbnailBlock: sha256:741f38a91874fcb6
+  frontend/src/helpers/gcodeThumbnail.ts#method:INT-0098:toCanvasX: sha256:8f13f94628fba6d5
+  frontend/src/helpers/gcodeThumbnail.ts#method:INT-0098:toCanvasY: sha256:19df191579610054
+  frontend/src/helpers/gcodeThumbnail.ts#method:INT-0098:insertThumbnailBlock: sha256:14a6f87a5901dd8b
+  frontend/src/helpers/gcodeThumbnail.ts#method:INT-0098:ensureEmbeddedThumbnail: sha256:8ce98d912999a24f
+  frontend/src/helpers/logFilter.ts#method:INT-0098:filterLog: sha256:cee212104ae4657a
+  frontend/src/helpers/openInEditor.ts#method:INT-0098:openInEditor: sha256:eedf194198ec8e32
+  frontend/src/helpers/printStats.ts#method:INT-0098:formatDuration: sha256:adb5a38aec50d1b4
+  frontend/src/helpers/printStats.ts#method:INT-0098:formatFilament: sha256:a4d24cdd6b5d1f10
+  frontend/src/helpers/toolpathShading.ts#method:INT-0098:heightShade: sha256:b8b5bb3f7031efbc
+  frontend/src/ui/estopClearance.ts#method:INT-0098:estopOverlap: sha256:37417d9dff5a4e0f
+  frontend/src/ui/estopClearance.ts#method:INT-0098:estopBox: sha256:a4ed40865ab6d2f3
+  frontend/src/ui/estopClearance.ts#method:INT-0098:runAll: sha256:309384fc30ece838
+  frontend/src/ui/estopClearance.ts#method:INT-0098:scheduleEstopCheck: sha256:65d3f5a754575615
+  frontend/src/ui/estopClearance.ts#method:INT-0098:watchEstop: sha256:1df43018979b0e0b
+  frontend/src/ui/estopClearance.ts#method:INT-0098:applyShift: sha256:d9da9651a332341d
+  frontend/src/ui/macroButtonTypes.ts#method:INT-0098:normaliseMacroButtons: sha256:723efa8ebf64f85a
+  frontend/src/ui/macroButtonTypes.ts#method:INT-0098:macroButtonProblems: sha256:a28a739649f165ee
+  frontend/src/ui/macroButtonTypes.ts#method:INT-0098:isMacroButtonComplete: sha256:ea54ef13700ea4c3
+  frontend/src/ui/outputTargets.ts#method:INT-0098:pretty: sha256:eab0ce2e08597d52
+  frontend/src/ui/outputTargets.ts#method:INT-0098:outputTargets: sha256:f20b60f114818ed9
+  frontend/src/ui/outputTargets.ts#method:INT-0098:findTarget: sha256:2acb24689f5dea42
+  frontend/src/ui/outputTargets.ts#method:INT-0098:splitTarget: sha256:adfbce5ea88c8bf8

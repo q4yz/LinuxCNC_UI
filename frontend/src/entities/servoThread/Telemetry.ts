@@ -5,6 +5,7 @@ import type {LinuxCNCErrorPayload} from "../../core/linuxcnc-errors";
  * LinuxCNC's ``g5x_index`` is 1 (G54) … 9 (G59.3). Anything else — missing,
  * 0 from a stub, garbage — is "not known yet" (``null``), never a guessed G54.
  */
+// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
 function toWcsIndex(raw: unknown): number | null {
     return typeof raw === "number" && Number.isInteger(raw) && raw >= 1 && raw <= 9 ? raw : null;
 }
@@ -25,6 +26,7 @@ export class WSEnvelope<T> {
     /**
      * Safely deserializes raw JSON text into a typed WSEnvelope instance.
      */
+    // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
     static fromJSON<T>(jsonString: string): WSEnvelope<T> {
         const parsed = JSON.parse(jsonString);
         if (!parsed || typeof parsed !== 'object' || !('type' in parsed) || !('data' in parsed)) {
@@ -36,6 +38,7 @@ export class WSEnvelope<T> {
     /**
      * Specialized parser for ServoThread telemetry frames.
      */
+    // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
     static fromTelemetryJSON(jsonString: string): WSEnvelope<ServoThreadStateResponse> {
         return WSEnvelope.fromJSON<ServoThreadStateResponse>(jsonString);
     }
@@ -43,6 +46,7 @@ export class WSEnvelope<T> {
     /**
      * Serializes the envelope for outgoing WebSocket transmission.
      */
+    // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
     toJSON(): string {
         return JSON.stringify({
             type: this.type,
@@ -117,6 +121,7 @@ export class ServoThreadState {
      * silently drops the update because the ``Ref`` does not see
      * the change.
      */
+    // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
     patch(delta: ServoThreadStateResponse): void {
         if (delta.task_state !== undefined && delta.task_state !== null) this.taskState = delta.task_state;
         if (delta.estop !== undefined && delta.estop !== null) this.estop = delta.estop;

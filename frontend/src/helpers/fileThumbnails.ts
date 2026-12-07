@@ -20,10 +20,12 @@ const EMPTY: FileThumbnail = { dataUrl: null, width: null, height: null }
 
 const cache = new Map<string, Promise<FileThumbnail>>()
 
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function fetchFileThumbnail(filename: string): Promise<FileThumbnail> {
   const hit = cache.get(filename)
   if (hit) return hit
 
+  // @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
   const promise = (async (): Promise<FileThumbnail> => {
     try {
       const body = await filesFacade.thumbnail(filename)
@@ -42,6 +44,7 @@ export function fetchFileThumbnail(filename: string): Promise<FileThumbnail> {
 }
 
 /** Test/refresh seam: drop every cached thumbnail. */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function clearThumbnailCache(): void {
   cache.clear()
 }

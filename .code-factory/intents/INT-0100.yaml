@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0100
+title: Editors highlight G-code, HAL and INI with small CodeMirror language packs
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: codemirror-lang
+symbolKind: module
+reason: The universal editor edits NGC programs, HAL files and INI files.
+whyThisWorkedBest: StreamLanguage packs built on CodeMirror's simpleMode/clike/properties modes are small and enough for highlighting; no full grammar is needed.
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags:
+  - editor
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-07T20:28:04.619Z
+anchorHashes:
+  frontend/src/utils/codemirror-lang-gcode.ts#method:INT-0100:gcode: sha256:8d96b5bbfc41cc79
+  frontend/src/utils/codemirror-lang-hal.ts#method:INT-0100:hal: sha256:b59bb91ad9b489b0
+  frontend/src/utils/codemirror-lang-hal.ts#method:INT-0100:keyWords: sha256:4a5e6aaf4106fecf
+  frontend/src/utils/codemirror-lang-ini.ts#method:INT-0100:ini: sha256:3b26fa2ffa7b34a3

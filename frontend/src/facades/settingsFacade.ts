@@ -31,6 +31,7 @@ export interface SettingsListing {
 }
 
 /** Every stored setting for this login, in one request. Throws on transport failure. */
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function listDetailed(): Promise<SettingsListing> {
   const response = await SettingsService.listSettings();
   const values = response?.values;
@@ -42,11 +43,13 @@ async function listDetailed(): Promise<SettingsListing> {
 }
 
 /** Every stored setting, in one request. Throws on transport failure. */
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function listAll(): Promise<Record<string, unknown>> {
   return (await listDetailed()).values;
 }
 
 /** Fresh read of one key (critical settings). Throws on anything but 404. */
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function read(key: string): Promise<SettingRead> {
   try {
     const response = await SettingsService.readSetting(key);
@@ -57,6 +60,7 @@ async function read(key: string): Promise<SettingRead> {
   }
 }
 
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function write(key: string, value: unknown): Promise<SettingWrite> {
   const commandId = `setting:write:${key}`;
   try {
@@ -69,6 +73,7 @@ async function write(key: string, value: unknown): Promise<SettingWrite> {
   }
 }
 
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function reset(key: string): Promise<CommandResult> {
   const commandId = `setting:reset:${key}`;
   try {

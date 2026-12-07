@@ -13,9 +13,11 @@ export const UNSAVED_PROMPT = {
   rejectText: "Cancel",
 };
 
+// @intent:INT-0094 The client keeps the session token and hides what the role may not open
 export function useUnsavedChangesGuard(
   hasUnsavedChanges: () => boolean,
 ) {
+  // @intent:INT-0094 The client keeps the session token and hides what the role may not open
   const guard: NavigationGuard = async () => {
     if (!hasUnsavedChanges()) return true;
     return useConfirm({

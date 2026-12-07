@@ -60,6 +60,7 @@ export interface MachineConsoleLog {
  * (the HTTP status, 0 when the system service did not answer) so callers
  * can special-case 404 / 409 and show the backend's reason.
  */
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 async function lifecycle<T>(call: () => Promise<unknown>): Promise<T> {
   try {
     return (await call()) as T;

@@ -15,6 +15,7 @@ type Sender = (key: string, value: SharedValue) => void;
 // The transport (``servoThreadFacade`` registers itself): the store
 // does not know the WebSocket, and tests plug in their own.
 let sender: Sender | null = null;
+// @intent:INT-0090 Pinia stores own client state and front the facades
 export function setSharedValueSender(next: Sender | null): void {
   sender = next;
 }
@@ -22,15 +23,18 @@ export function setSharedValueSender(next: Sender | null): void {
 export const useSharedValuesStore = defineStore("sharedValues", () => {
   const values = ref<Record<string, SharedValue>>({});
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function apply(key: string, value: SharedValue): void {
     values.value = { ...values.value, [key]: value };
   }
 
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function replaceAll(next: Record<string, SharedValue>): void {
     values.value = { ...next };
   }
 
   /** Set locally (optimistic; the backend's echo confirms) and send to every client. */
+  // @intent:INT-0090 Pinia stores own client state and front the facades
   function publish(key: string, value: SharedValue): void {
     apply(key, value);
     sender?.(key, value);

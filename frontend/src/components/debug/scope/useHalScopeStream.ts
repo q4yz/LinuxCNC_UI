@@ -13,6 +13,7 @@ const RECONNECT_MS = 1500;
 
 export type StreamStatus = "idle" | "connecting" | "streaming" | "error";
 
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 export function useHalScopeStream(pins: Ref<string[]>, rateHz: Ref<number>) {
   const buffer = markRaw(new ScopeBuffer(60));
   const status = ref<StreamStatus>("idle");
@@ -22,6 +23,7 @@ export function useHalScopeStream(pins: Ref<string[]>, rateHz: Ref<number>) {
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   let disposed = false;
 
+  // @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
   function configure(): void {
     if (!socket?.open) return;
     if (pins.value.length === 0) {
@@ -32,6 +34,7 @@ export function useHalScopeStream(pins: Ref<string[]>, rateHz: Ref<number>) {
     socket.configure(pins.value, rateHz.value);
   }
 
+  // @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
   function connect(): void {
     if (disposed || socket || pins.value.length === 0) return;
     status.value = "connecting";
@@ -66,6 +69,7 @@ export function useHalScopeStream(pins: Ref<string[]>, rateHz: Ref<number>) {
     });
   }
 
+  // @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
   function disconnect(): void {
     if (reconnectTimer !== null) clearTimeout(reconnectTimer);
     reconnectTimer = null;

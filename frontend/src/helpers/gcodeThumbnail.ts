@@ -31,6 +31,7 @@ const DATA_URL_PREFIX = "data:image/png;base64,";
 export const THUMBNAIL_CHUNK_WIDTH = 76;
 
 /** Split a base64 string into `;`-prefixed lines of at most `width` chars. */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function chunkBase64(b64: string, width: number): string {
   const lines: string[] = [];
   for (let i = 0; i < b64.length; i += width) {
@@ -40,6 +41,7 @@ export function chunkBase64(b64: string, width: number): string {
 }
 
 /** True when the text already carries a `; thumbnail begin` block. */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function hasEmbeddedThumbnail(text: string): boolean {
   return /^\s*;\s*thumbnail\s+_?begin/im.test(text);
 }
@@ -50,6 +52,7 @@ export function hasEmbeddedThumbnail(text: string): boolean {
  * there are no motion segments or no canvas is available — the file
  * is then left untouched.
  */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function buildThumbnailBlock(
   segments: ParsedSegment[],
   width = 220,
@@ -83,7 +86,9 @@ export function buildThumbnailBlock(
   // flip it so +Y in the part reads as up.
   const offsetX = (width - 2 * margin - spanX * scale) / 2 + margin;
   const offsetY = (height - 2 * margin - spanY * scale) / 2 + margin;
+  // @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
   const toCanvasX = (x: number): number => offsetX + (x - minX) * scale;
+  // @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
   const toCanvasY = (y: number): number => height - (offsetY + (y - minY) * scale);
 
   const canvas = document.createElement("canvas");
@@ -128,6 +133,7 @@ const PERCENT_WRAPPER_RE = /^%[ \t]*\r?\n/;
  * string logic, independent of {@link buildThumbnailBlock}'s DOM
  * requirement so it's directly testable.
  */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function insertThumbnailBlock(text: string, block: string): string {
   const wrapper = text.match(PERCENT_WRAPPER_RE);
   if (wrapper) {
@@ -141,6 +147,7 @@ export function insertThumbnailBlock(text: string, block: string): string {
  * Returns the text with a thumbnail block inserted when it doesn't
  * already carry one — otherwise the text, unchanged.
  */
+// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
 export function ensureEmbeddedThumbnail(
   text: string,
   segments: ParsedSegment[],

@@ -11,9 +11,11 @@ import { fetchFileThumbnail, type FileThumbnail } from "../helpers/fileThumbnail
 
 const EMPTY: FileThumbnail = { dataUrl: null, width: null, height: null };
 
+// @intent:INT-0091 Composables share one reactive state per concern across cards
 export function useFileThumbnails() {
   const thumbnails = ref<Record<string, FileThumbnail>>({});
 
+  // @intent:INT-0091 Composables share one reactive state per concern across cards
   async function ensure(filename: string): Promise<void> {
     if (thumbnails.value[filename]) return;
     // Placeholder so repeat calls don't refetch while in flight.

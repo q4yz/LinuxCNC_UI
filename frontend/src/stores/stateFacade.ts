@@ -149,6 +149,7 @@ export const useMachineStore = defineStore("machineStore", {
      * Offline → Updating → Estop → PowerOff → Paused → Running
      * → Idle → Failure.
      */
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     systemState(state) {
       if (state.connectionStatus !== "connected") return SystemState.OFFLINE;
       if (state.isUpdating) return SystemState.UPDATING;
@@ -204,6 +205,7 @@ export const useMachineStore = defineStore("machineStore", {
      * is negative (a stale frame). The value is clamped at 100 so a
      * "near end" run cannot display >100%.
      */
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     printProgress(state) {
       const total = Number(state.status.total_lines);
       const current = Number(state.status.current_line);
@@ -217,6 +219,7 @@ export const useMachineStore = defineStore("machineStore", {
      * separate getter so a guard clause can short-circuit without
      * a string compare against ``SystemState.ESTOP``.
      */
+    // @intent:INT-0090 Pinia stores own client state and front the facades
     isEstopActive(state) {
       return (
         state.status.estop === 1 ||

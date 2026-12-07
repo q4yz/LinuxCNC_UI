@@ -43,6 +43,7 @@ export const OFFLINE_REPLY =
 export const offlineTransport: AgentTransport = {
   name: "Not set up (Settings -> Assistant)",
   connected: false,
+  // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
   async send() {
     return { text: OFFLINE_REPLY };
   },
@@ -51,29 +52,34 @@ export const offlineTransport: AgentTransport = {
 let transport: AgentTransport = offlineTransport;
 const listeners = new Set<(t: AgentTransport) => void>();
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 export function setAgentTransport(next: AgentTransport | null): void {
   transport = next ?? offlineTransport;
   listeners.forEach((listener) => listener(transport));
 }
 
 /** Called whenever the transport changes; returns the unsubscribe. */
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 export function onAgentTransport(listener: (t: AgentTransport) => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 export function agentTransport(): AgentTransport {
   return transport;
 }
 
 let counter = 0;
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 export function newMessage(role: ChatRole, text: string, extra: Partial<ChatMessage> = {}): ChatMessage {
   counter += 1;
   return { id: `${Date.now().toString(36)}-${counter}`, role, text, time: new Date().toISOString(), ...extra };
 }
 
 /** What goes to the agent: the conversation without failed replies. */
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 export function contextFor(messages: readonly ChatMessage[]): ChatMessage[] {
   return messages.filter((m) => !m.error && m.role !== "system");
 }
@@ -90,6 +96,7 @@ export interface KeyValueStore {
   removeItem(key: string): void;
 }
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 function browserStore(): KeyValueStore | null {
   try {
     return typeof window !== "undefined" ? window.localStorage : null;
@@ -98,6 +105,7 @@ function browserStore(): KeyValueStore | null {
   }
 }
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 function isMessage(value: unknown): value is ChatMessage {
   const m = value as ChatMessage;
   return (
@@ -106,6 +114,7 @@ function isMessage(value: unknown): value is ChatMessage {
   );
 }
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 export function loadHistory(store: KeyValueStore | null = browserStore()): ChatMessage[] {
   try {
     const raw = store?.getItem(HISTORY_KEY);
@@ -116,6 +125,7 @@ export function loadHistory(store: KeyValueStore | null = browserStore()): ChatM
   }
 }
 
+// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
 export function saveHistory(messages: readonly ChatMessage[], store: KeyValueStore | null = browserStore()): void {
   try {
     if (messages.length === 0) store?.removeItem(HISTORY_KEY);

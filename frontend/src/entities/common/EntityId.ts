@@ -24,10 +24,12 @@ export class EntityId {
     return this._value;
   }
 
+  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
   toString() {
     return this._value;
   }
 
+  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
   equals(other: unknown): boolean {
     return other instanceof EntityId && other._value === this._value;
   }

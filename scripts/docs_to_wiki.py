@@ -32,6 +32,7 @@ _ADMONITION = re.compile(r"^:::\{admonition\}[ \t]*(.*?)\n(.*?)^:::[ \t]*$", re.
 _IMAGE = re.compile(r"\]\((?:\.\./)+images/([^)]+)\)")
 
 
+# @intent:INT-0087 The docs are converted to the GitHub wiki's flat Markdown
 def title_of(path: Path) -> str:
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("# "):
@@ -39,12 +40,14 @@ def title_of(path: Path) -> str:
     return path.stem.replace("-", " ").capitalize()
 
 
+# @intent:INT-0087 The docs are converted to the GitHub wiki's flat Markdown
 def wiki_name(title: str) -> str:
     """A wiki page's file name (without .md) for a title."""
     name = re.sub(r"[^\w\s.-]", "", title).strip()
     return re.sub(r"\s+", "-", name)
 
 
+# @intent:INT-0087 The docs are converted to the GitHub wiki's flat Markdown
 def collect() -> dict[str, tuple[str, str]]:
     """docname ("getting-started/config") -> (title, wiki page name)."""
     pages: dict[str, tuple[str, str]] = {}
@@ -61,6 +64,7 @@ def collect() -> dict[str, tuple[str, str]]:
     return pages
 
 
+# @intent:INT-0087 The docs are converted to the GitHub wiki's flat Markdown
 def toctrees(index_text: str) -> list[tuple[str, list[str]]]:
     """(caption, [docname, ...]) per toctree of index.md."""
     sections = []
@@ -77,9 +81,11 @@ def toctrees(index_text: str) -> list[tuple[str, list[str]]]:
     return sections
 
 
+# @intent:INT-0087 The docs are converted to the GitHub wiki's flat Markdown
 def convert(text: str, doc: str, pages: dict[str, tuple[str, str]]) -> str:
     base = Path(doc).parent
 
+    # @intent:INT-0087 The docs are converted to the GitHub wiki's flat Markdown
     def link(match: re.Match) -> str:
         label, target = (match.group(1), match.group(2)) if match.group(2) else (None, match.group(3))
         resolved = Path(base, target.strip()).as_posix()
@@ -96,6 +102,7 @@ def convert(text: str, doc: str, pages: dict[str, tuple[str, str]]) -> str:
         title, name = pages[key]
         return f"[{label or title}]({name})"
 
+    # @intent:INT-0087 The docs are converted to the GitHub wiki's flat Markdown
     def admonition(match: re.Match) -> str:
         body = [l for l in match.group(2).splitlines() if not l.startswith(":class:")]
         return "\n".join([f"> **{match.group(1).strip()}**", ">", *[f"> {l}".rstrip() for l in body]])
@@ -103,6 +110,7 @@ def convert(text: str, doc: str, pages: dict[str, tuple[str, str]]) -> str:
     # ``code`` spans (an example of the syntax itself) stay as they are
     spans: list[str] = []
 
+    # @intent:INT-0087 The docs are converted to the GitHub wiki's flat Markdown
     def mask(match: re.Match) -> str:
         spans.append(match.group(0))
         return f"\x00{len(spans) - 1}\x00"
@@ -132,12 +140,14 @@ def convert(text: str, doc: str, pages: dict[str, tuple[str, str]]) -> str:
     return "\n".join(out).rstrip() + "\n"
 
 
+# @intent:INT-0087 The docs are converted to the GitHub wiki's flat Markdown
 def build(wiki: Path, commit: str | None) -> list[str]:
     pages = collect()
     index_text = (DOCS / "index.md").read_text(encoding="utf-8")
     sections = toctrees(index_text)
     written: list[str] = []
 
+    # @intent:INT-0087 The docs are converted to the GitHub wiki's flat Markdown
     def write(name: str, text: str) -> None:
         (wiki / f"{name}.md").write_text(text, encoding="utf-8")
         written.append(f"{name}.md")
@@ -173,6 +183,7 @@ def build(wiki: Path, commit: str | None) -> list[str]:
     return written
 
 
+# @intent:INT-0087 The docs are converted to the GitHub wiki's flat Markdown
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("wiki", type=Path, help="a checkout of the wiki repository")

@@ -49,11 +49,13 @@ export class SensorReading {
   }
 
   /** Format the actual temp for the active display unit. */
+  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
   formatActual(unit: TemperatureUnit): string {
     return this._actual.formatIn(unit);
   }
 
   /** Plain number in the active unit. */
+  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
   actualInUnit(unit: TemperatureUnit): number {
     return this._actual.toUnit(unit);
   }

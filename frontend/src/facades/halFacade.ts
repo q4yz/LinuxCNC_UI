@@ -17,6 +17,7 @@ export const halFacade = {
      * Every HAL pin (IN and OUT) from `GET /api/v1/hal/layout`, for the
      * Debug page's pin tree. `null` on any HTTP / network failure.
      */
+    // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
     async fetchLayout(): Promise<HalLayoutResponse | null> {
         try {
             return await HalService.getLayoutApiV1HalLayoutGet();
@@ -31,6 +32,7 @@ export const halFacade = {
      * (`GET /api/v1/hal/pins`, uncached — unlike `fetchLayout`). Used by
      * the debug view; call again to refresh. `null` on failure.
      */
+    // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
     async fetchPinStates(): Promise<HalPinStatesResponse | null> {
         try {
             return await HalService.getHalPinStates();
@@ -45,6 +47,7 @@ export const halFacade = {
      * in-process `hal.get_value` — cheap enough for the debug view's 1 Hz
      * poll of the pins on screen). `null` on failure.
      */
+    // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
     async readPinValues(pins: string[]): Promise<HalPinValuesResponse | null> {
         if (pins.length === 0) return { values: {}, read_at: new Date().toISOString() };
         try {

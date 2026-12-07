@@ -27,6 +27,7 @@ const AXIS_NAMES: Record<number, string> = {
  */
 const replayedErrorKeys = new Set<string>();
 
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 function errorKey(error: LinuxCNCErrorPayload): string {
     return `${error.kind ?? '?'}|${error.text ?? ''}|${error.time ?? ''}`;
 }
@@ -36,6 +37,7 @@ function errorKey(error: LinuxCNCErrorPayload): string {
  * (``severity: "info"``) become an info toast; everything else —
  * ``(ABORT, ...)``, NML faults, unknown kinds — stays an error.
  */
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 function surfaceLinuxCNCEntry(
     consoleStore: ReturnType<typeof useConsoleStore>,
     payload: LinuxCNCErrorPayload,
@@ -51,6 +53,7 @@ function surfaceLinuxCNCEntry(
     }
 }
 
+// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
 function emitLinuxCNCError(
     consoleStore: ReturnType<typeof useConsoleStore>,
     payload: unknown,
@@ -79,6 +82,7 @@ export class ServoThreadFacade {
     // Track active keep-alive timers for continuous jogging
     private jogIntervals: Record<number, number> = {};
 
+    // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
     connect() {
         const store = useServoThreadStore();
         const consoleStore = useConsoleStore();
@@ -209,6 +213,7 @@ export class ServoThreadFacade {
         };
     }
 
+    // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
     send(payload: object) {
         if (this.ws && this.ws.readyState === WebSocket.OPEN) {
             this.ws.send(JSON.stringify(payload));
@@ -218,17 +223,20 @@ export class ServoThreadFacade {
     }
 
     /** Close an open socket so it reconnects with the current token. */
+    // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
     reconnectWithNewToken() {
         if (this.ws && !this.manualClose) this.ws.close();
     }
 
     /** Send a shared UI value to every client (the backend relays it, #128). */
+    // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
     publishSharedValue(key: string, value: SharedValue) {
         this.send({ type: 'ui_value', key, value });
     }
 
     // --- Jogging Methods ---
 
+    // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
     jogContinuous(axis: number, jogVelocity: number, intervalMs: number = 250) {
         const consoleStore = useConsoleStore();
         const axisName = AXIS_NAMES[axis] || `Axis ${axis}`;
@@ -259,6 +267,7 @@ export class ServoThreadFacade {
         }
     }
 
+    // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
     jogStop(axis: number) {
         const consoleStore = useConsoleStore();
         const axisName = AXIS_NAMES[axis] || `Axis ${axis}`;
@@ -281,6 +290,7 @@ export class ServoThreadFacade {
         }
     }
 
+    // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
     private clearAllJogIntervals() {
         for (const axis in this.jogIntervals) {
             window.clearInterval(this.jogIntervals[axis]);
@@ -288,6 +298,7 @@ export class ServoThreadFacade {
         }
     }
 
+    // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
     private scheduleReconnect() {
         if (this.reconnectTimer) return;
         this.reconnectTimer = window.setTimeout(() => {
@@ -323,6 +334,7 @@ export class ServoThreadFacade {
         }
     }
 
+    // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
     disconnect() {
         this.manualClose = true;
         if (this.reconnectTimer) window.clearTimeout(this.reconnectTimer);

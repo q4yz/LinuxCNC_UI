@@ -36,10 +36,12 @@ STATES = ("running", "done", "failed")
 LOG_TAIL_LINES = 40
 
 
+# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
 def _commit() -> str | None:
     """Release tag when on one (``v1.2.0``), else ``v1.2.0-3-gabc1234`` / ``abc1234``."""
     try:
@@ -52,6 +54,7 @@ def _commit() -> str | None:
         return None
 
 
+# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
 def _log_tail() -> str:
     try:
         lines = LOG_FILE.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -60,6 +63,7 @@ def _log_tail() -> str:
     return "\n".join(lines[-LOG_TAIL_LINES:])
 
 
+# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
 def _read(path: Path) -> dict:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -68,6 +72,7 @@ def _read(path: Path) -> dict:
         return {}
 
 
+# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
 def _write(path: Path, payload: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=".update_status-", suffix=".tmp")
@@ -83,6 +88,7 @@ def _write(path: Path, payload: dict) -> None:
         raise
 
 
+# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
 def main(argv: list[str]) -> int:
     if len(argv) < 3 or argv[1] not in STATES:
         print(f"usage: {argv[0]} {{{'|'.join(STATES)}}} <phase> [message]", file=sys.stderr)

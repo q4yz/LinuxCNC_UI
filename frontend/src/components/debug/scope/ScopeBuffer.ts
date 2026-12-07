@@ -18,6 +18,7 @@ export class ScopeBuffer {
   }
 
   /** Start over for a new pin set (a reconfigured stream restarts its clock). */
+  // @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
   reset(pins: string[]): void {
     this._pins = [...pins];
     this._times = [];
@@ -25,6 +26,7 @@ export class ScopeBuffer {
     this._missed = 0;
   }
 
+  // @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
   append(frame: ScopeFrame): void {
     if (!sameList(frame.pins, this._pins)) this.reset(frame.pins);
     const { t, v } = frame;
@@ -40,6 +42,7 @@ export class ScopeBuffer {
     this.trim();
   }
 
+  // @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
   private trim(): void {
     const latest = this.latestTime;
     if (latest === null) return;
@@ -59,6 +62,7 @@ export class ScopeBuffer {
     return this._times;
   }
 
+  // @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
   values(pin: string): readonly (number | null)[] {
     return this._values.get(pin) ?? [];
   }
@@ -77,6 +81,7 @@ export class ScopeBuffer {
   }
 
   /** Samples per second actually received over the last `seconds`. */
+  // @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
   effectiveRate(seconds = 1): number {
     const latest = this.latestTime;
     if (latest === null) return 0;
@@ -87,6 +92,7 @@ export class ScopeBuffer {
 }
 
 /** First index whose value is >= `x` (`times` ascending). */
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 export function lowerBound(times: readonly number[], x: number): number {
   let lo = 0;
   let hi = times.length;
@@ -98,6 +104,7 @@ export function lowerBound(times: readonly number[], x: number): number {
   return lo;
 }
 
+// @intent:INT-0097 The HAL oscilloscope keeps the last window of samples and triggers with pure math
 function sameList(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((x, i) => x === b[i]);
 }

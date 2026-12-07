@@ -25,6 +25,7 @@ const COMPONENT_SECTIONS = [
   'callbacks',
 ];
 
+// @intent:INT-0085 The frontend client is generated from both backends' OpenAPI documents
 export function mergeOpenApiSpecs(base, extra) {
   const merged = structuredClone(base);
 

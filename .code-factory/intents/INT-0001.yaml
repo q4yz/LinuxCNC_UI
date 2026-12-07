@@ -22,6 +22,7 @@ tags:
   - linuxcnc
 linkedIssueId: null
 createdAt: 2026-12-06T22:36:41.069Z
-updatedAt: 2026-12-07T19:08:51.734Z
+updatedAt: 2026-12-07T20:27:58.230Z
 anchorHashes:
+  frontend/src/helpers/printedLine.ts#method:INT-0001:usable: sha256:309e66efe2a45c50
   frontend/src/helpers/printedLine.ts#method:INT-0001:nextPrintedLine: sha256:9c5bd4f84b3d9b10
