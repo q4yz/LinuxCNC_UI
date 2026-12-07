@@ -16,6 +16,7 @@ or around a block: `// #region @intent:INT-0002 …` … `// #endregion @intent:
 | INT-0001 | `frontend/src/helpers/printedLine.ts` — 3D view's printed line |
 | INT-0002 | `frontend/src/facades/baseThreadFacade.ts` — snapshot tiers |
 | INT-0003 | `frontend/src/agent/describeAction.ts` — assistant action sentences |
+| INT-0004 | `backend/machine/services/filament/ams/client.py` — the AMS behind the ACE interface |
 
 ## Test (CI)
 

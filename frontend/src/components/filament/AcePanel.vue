@@ -1,9 +1,10 @@
 <script setup lang="ts">
-// The ACE Pro card ([ace]): the four slots (RFID colour, material, loaded /
-// empty), loading one (M640 through MDI: park, cut, change, purge),
+// The filament unit card: an ACE Pro ([ace]) or an AMS on a Remora AMS node
+// ([ams], up to four slots, no dryer). The slots (RFID colour, material,
+// loaded / empty), loading one (M640 through MDI: park, cut, change, purge),
 // unloading, the change's progress and errors, the filament sensors, the
-// dryer, and a manual feed / wind back for setting up. Hidden on machines
-// without an [ace].
+// dryer (ACE), and a manual feed / wind back for setting up. Hidden on
+// machines without either.
 import { computed, ref } from "vue";
 import { storeToRefs } from "pinia";
 
@@ -18,18 +19,21 @@ const { state, busy } = ace;
 const auth = useAuthStore();
 const { systemState } = storeToRefs(useMachineStore());
 
-const SLOT_COUNT = 4;
 const NO_SLOT = -1;
 const UNKNOWN_SLOT = -2;
 
 const configured = computed(() => state.value?.configured === true);
+const isAms = computed(() => state.value?.kind === "ams");
+const unitName = computed(() => (isAms.value ? "AMS" : "ACE Pro"));
+const SLOT_COUNT = computed(() => state.value?.slot_count ?? 4);
+const hasDryer = computed(() => state.value?.has_dryer !== false);
 const connected = computed(() => state.value?.connected === true);
 const changing = computed(() => state.value?.changing === true);
 const current = computed(() => state.value?.current_slot ?? NO_SLOT);
 
-/** The four slots, also before the ACE answered (placeholders). */
+/** The slots, also before the unit answered (placeholders). */
 const slots = computed(() =>
-  Array.from({ length: SLOT_COUNT }, (_, index) => {
+  Array.from({ length: SLOT_COUNT.value }, (_, index) => {
     const slot = state.value?.slots?.find((s) => s.index === index);
     return {
       index,
@@ -50,7 +54,7 @@ const canChange = computed(() =>
   connected.value && !changing.value && !busy.value && machineIdle.value && auth.can("machine.motion"));
 const canUnit = computed(() => connected.value && !changing.value && !busy.value && auth.can("heaters.control"));
 const changeHint = computed(() => {
-  if (!connected.value) return "The ACE is not connected";
+  if (!connected.value) return `The ${isAms.value ? "AMS" : "ACE"} is not connected`;
   if (changing.value) return "A tool change is running";
   if (!machineIdle.value) return "Only while the machine is on and idle (a print changes by itself)";
   if (!auth.can("machine.motion")) return "Log in to change filament";
@@ -92,7 +96,7 @@ const manualSpeed = ref(20);
 </script>
 
 <template>
-  <BaseCard v-if="configured" title="ACE Pro" data-testid="ace-panel">
+  <BaseCard v-if="configured" :title="unitName" data-testid="ace-panel">
     <template #header-actions>
       <span
         class="rounded px-2 py-0.5 text-xs"
@@ -183,8 +187,8 @@ const manualSpeed = ref(20);
         </BaseButton>
       </div>
 
-      <!-- dryer -->
-      <div class="flex flex-wrap items-center gap-2 border-t border-gray-700 pt-3 text-xs text-gray-300" data-testid="ace-dryer">
+      <!-- dryer (ACE Pro) -->
+      <div v-if="hasDryer" class="flex flex-wrap items-center gap-2 border-t border-gray-700 pt-3 text-xs text-gray-300" data-testid="ace-dryer">
         <span class="font-medium text-gray-200">Dryer</span>
         <template v-if="drying">
           <span>{{ state?.dryer?.target_temp ?? "?" }} °C, {{ state?.dryer?.remain_min ?? "?" }} min left
