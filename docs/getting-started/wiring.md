@@ -5,41 +5,53 @@
 Wiring diagrams are to be added: the images below are placeholders.
 :::
 
-## BTT Manta M8P with CB1
+## BTT Manta M8P (V1.0 / V1.1 and V2.0)
 
-The CB1 sits on the M8P and talks to it over SPI — no wiring between them.
+The CM4 / CB1 slot on the M8P has no SPI connection to the board's MCU: the link to the
+Remora firmware is made with jumper wires from the 40-pin header to **EXP2**. The EXP2 pins are
+the same on the V1 and the V2 (only the MCU pins behind them differ). Remove any display from
+EXP1 / EXP2, keep the wires short, and leave EXP2 pin 8 (the MCU's hardware reset) unconnected.
 
-*(placeholder image: M8P overview with the main connections drawn — power, motors, endstops,
-heaters, thermistors, fans, CAN)*
+### With a CM4 / Raspberry Pi
 
-*(placeholder image: CB1 mounted on the M8P)*
+| Signal | CM4 / Pi 40-pin header | M8P EXP2 | MCU pin V1 | MCU pin V2 |
+|---|---|---|---|---|
+| MOSI (GPIO10) | 19 | 6 | PB11 | PE14 |
+| MISO (GPIO9) | 21 | 1 | PB14 | PE13 |
+| SCLK (GPIO11) | 23 | 2 | PB13 | PE12 |
+| CE0 (GPIO8) | 24 | 4 | PB12 | PE11 |
+| Reset (GPIO25) | 22 | 3 | PF7 | PE15 (`board_reset_pin`) |
+| GND | 25 | 9 | GND | GND |
 
-| Connection | Where | Notes |
-|------------|-------|-------|
-| Power | *(placeholder)* | |
-| Stepper motors | *(placeholder)* | |
-| Endstops | *(placeholder)* | |
-| Heaters, thermistors | *(placeholder)* | |
-| Fans | *(placeholder)* | |
-| CAN to the toolhead | *(placeholder)* | 120 Ω termination at both ends |
+```
+loadrt remora-spi SPI_clk_div=64 PRU_base_freq=40000 ...
+```
 
-## BTT Manta M8P V2.0 with a CM4 / Raspberry Pi
+### With a BTT CB1
 
-The V2.0 (STM32H723) has no SPI connection between the CM4 slot and the MCU on the board: the
-link is made with jumper wires from the CM4's 40-pin header to EXP2, as on the V1, with
-other MCU pins behind the same EXP2 pins.
+The CB1 has SPI1 on the same header pins as a Pi, but **header pins 24 (CE0) and 22 (GPIO25)
+are not connected** on the CB1: chip select and reset go to free GPIOs, which `remora-spi` is
+told about.
 
-| Signal | CM4 / Pi 40-pin header | M8P EXP2 | MCU pin |
-|---|---|---|---|
-| MOSI (GPIO10) | 19 | 6 | PE14 |
-| MISO (GPIO9) | 21 | 1 | PE13 |
-| SCLK (GPIO11) | 23 | 2 | PE12 |
-| CE0 (GPIO8) | 24 | 4 | PE11 |
-| Reset (GPIO25) | 22 | 3 | PE15 (`board_reset_pin`) |
-| GND | 25 | 9 | GND |
+| Signal | CB1 40-pin header | M8P EXP2 |
+|---|---|---|
+| MOSI | 19 (PH7) | 6 |
+| MISO | 21 (PH8) | 1 |
+| SCLK | 23 (PH6) | 2 |
+| Chip select | 15 (PC10) | 4 |
+| Reset | 13 (PC12) | 3 |
+| GND | 25 | 9 |
 
-EXP2 pin 8 is the MCU's hardware reset, leave it unconnected; no display on EXP1 / EXP2. The
-firmware's debug console is on EXP2 pin 7 (TX, 115200 baud).
+```
+loadrt remora-spi PRU_base_freq=40000 SPI_freq=1000000 spi_cs_pin=PC10 reset_pin=PC12
+```
+
+Header pin 17 is 3.3 V, not a GPIO: chip select there stays high and the link never comes up.
+SPI1 needs spidev enabled by a device tree overlay (see the Remora-spi component's README).
+On a CB1 V2.1 port C runs at 1.8 V: pick two free 3.3 V GPIOs on another port there and give
+their names (e.g. `PH9`) as `spi_cs_pin` / `reset_pin`.
+
+The firmware's debug console is on EXP2 pin 7 (TX, 115200 baud); on the V2 RX is EXP1 pin 1.
 
 ## BTT Octopus with a Raspberry Pi
 
