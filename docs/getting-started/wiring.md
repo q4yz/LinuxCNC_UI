@@ -53,8 +53,8 @@ their names (e.g. `PH9`) as `spi_cs_pin` / `reset_pin`.
 
 The firmware's debug console is on EXP2 pin 7 (TX, 115200 baud); on the V2 RX is EXP1 pin 1.
 
-On the board itself, EXP is not a pin header but an 18-contact FPC connector, so the table
-above needs an FPC breakout to take jumper wires.
+On the V2.0 board, EXP1 / EXP2 are not pin headers: EXP is one 18-contact FPC connector, so
+on the V2.0 the EXP2 tables above need an FPC breakout to take jumper wires.
 
 ### Alternative: jumpers on the V2.0's pin headers
 
