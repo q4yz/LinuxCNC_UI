@@ -58,16 +58,19 @@ class Session:
     #: Whether bed mesh compensation was on before the test (restored on ACCEPT/ABORT).
     was_mesh_on: bool = False
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def z_offset(self, nozzle_z: float) -> float:
         return self.trigger_z - nozzle_z
 
 
+# @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
 def _words(line: str) -> tuple[str, dict[str, str]]:
     text = line.split(";", 1)[0].strip()
     head = text.split(None, 1)[0].upper() if text else ""
     return head, {k.upper(): v for k, v in _PARAM.findall(text[len(head):])}
 
 
+# @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
 def _number(command: str, params: dict[str, str], key: str, default: Optional[float] = None) -> float:
     raw = params.get(key)
     if raw is None:
@@ -97,15 +100,18 @@ class ProbeCalibrateService:
 
     # -- MDI ----------------------------------------------------------- #
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def is_running(self) -> bool:
         worker = self._worker
         return worker is not None and worker.is_alive()
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def join(self, timeout: Optional[float] = None) -> None:
         worker = self._worker
         if worker is not None:
             worker.join(timeout)
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def run_command(self, line: str, busy: bool = False) -> bool:
         """``PROBE_CALIBRATE`` / ``TESTZ`` / ``ACCEPT`` / ``ABORT`` from MDI:
         ``True`` when it was one (the moves run on a worker thread)."""
@@ -136,6 +142,7 @@ class ProbeCalibrateService:
             self.abort()
         return True
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def _spawn(self, busy: bool, work: Callable[[], Any]) -> None:
         if busy:
             raise ConflictError("A macro, the homing routine or probing is running.")
@@ -146,6 +153,7 @@ class ProbeCalibrateService:
                                             daemon=True)
             self._worker.start()
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def _run_worker(self, work: Callable[[], Any]) -> None:
         try:
             work()
@@ -160,6 +168,7 @@ class ProbeCalibrateService:
 
     # -- the steps (on the calling thread) ------------------------------ #
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def start(self, stat: Any, speed: float = 5.0) -> Session:
         """Probe, lift, move the nozzle over the spot, lower it to the
         trigger height; the session waits for ``TESTZ`` / ``ACCEPT``."""
@@ -206,6 +215,7 @@ class ProbeCalibrateService:
         )
         return self.session
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def testz(self, stat: Any, delta: float) -> float:
         """Move the nozzle ``delta`` mm in Z; the ``z_offset`` it gives."""
         session = self._require_session()
@@ -228,6 +238,7 @@ class ProbeCalibrateService:
         )
         return z_offset
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def accept(self, stat: Any) -> float:
         session = self._require_session()
         if self.is_running():
@@ -305,6 +316,7 @@ class ProbeCalibrateService:
             )
         return z_offset
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def snapshot(self) -> dict[str, Any]:
         """The paper test for the Calibration tab: ``session`` (waiting for
         TESTZ / ACCEPT), ``moving``, and while a session is open the probe's
@@ -326,6 +338,7 @@ class ProbeCalibrateService:
             logger.debug("ProbeCalibrateService.snapshot stat read failed: %s", exc)
         return out
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def abort(self) -> None:
         session = self.session
         self.session = None
@@ -335,12 +348,14 @@ class ProbeCalibrateService:
 
     # -- helpers ------------------------------------------------------- #
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def _require_session(self) -> Session:
         session = self.session
         if session is None:
             raise ProbeCalibrateError(f"no {COMMAND} is running.")
         return session
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     @staticmethod
     def _clear_work_z_offset(stat: Any, console: Any) -> None:
         """Clear any stale G54..G59.3 or G92 Z work offset: ``PROBE_CALIBRATE``
@@ -370,6 +385,7 @@ class ProbeCalibrateService:
                 level=LogLevel.WARNING, source="CMD",
             )
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     @staticmethod
     def _reset_live_z_offset(console: Any) -> None:
         """Reset any tuned live Z offset (babystepping) to 0 so calibration
@@ -389,6 +405,7 @@ class ProbeCalibrateService:
         console.log_event(f"{COMMAND}: live Z offset ({old:+.3f} mm) reset to 0 for calibration.",
                           level=LogLevel.INFO, source="CMD")
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def _compensation_off(self, console: Any) -> bool:
         if not self._config.load_payload().get("bed_mesh"):
             return False
@@ -408,6 +425,7 @@ class ProbeCalibrateService:
                           source="CMD")
         return True
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def _compensation_on(self) -> None:
         if not self._config.load_payload().get("bed_mesh"):
             return
@@ -419,6 +437,7 @@ class ProbeCalibrateService:
 _SERVICE: Optional[ProbeCalibrateService] = None
 
 
+# @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
 def get_probe_calibrate_service() -> ProbeCalibrateService:
     global _SERVICE
     if _SERVICE is None:

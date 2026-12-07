@@ -23,6 +23,7 @@ class FrameError(ValueError):
     """A frame that must not be sent (too large, not JSON-able)."""
 
 
+# @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
 def crc16_mcrf4xx(data: bytes) -> int:
     """CRC-16/MCRF4XX: poly 0x1021 reflected (0x8408), init 0xFFFF, no final XOR."""
     crc = 0xFFFF
@@ -33,11 +34,13 @@ def crc16_mcrf4xx(data: bytes) -> int:
     return crc
 
 
+# @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
 def _frame(payload: bytes) -> bytes:
     crc = crc16_mcrf4xx(payload)
     return HEADER + len(payload).to_bytes(2, "little") + payload + crc.to_bytes(2, "little") + bytes([TRAILER])
 
 
+# @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
 def encode_frame(message: dict[str, Any]) -> bytes:
     """One frame for ``message`` (compact JSON)."""
     try:
@@ -61,10 +64,12 @@ class FrameDecoder:
         #: Frames dropped (bad length, CRC, trailer or JSON) — diagnostics.
         self.dropped = 0
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def reset(self) -> None:
         """Forget a partial frame (after a reconnect)."""
         self._buf.clear()
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def feed(self, data: bytes) -> list[dict[str, Any]]:
         self._buf += data
         out: list[dict[str, Any]] = []
@@ -101,6 +106,7 @@ class FrameDecoder:
             else:
                 self.dropped += 1
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def _skip(self) -> None:
         """Not a frame at this header: look for the next one."""
         self.dropped += 1

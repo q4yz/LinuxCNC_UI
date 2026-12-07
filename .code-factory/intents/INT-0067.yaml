@@ -1,0 +1,55 @@
+schemaVersion: 1
+id: INT-0067
+title: A print is one job from Start to the program's end, kept in the job history
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: JobTracker
+symbolKind: class
+reason: Statistics, timelapses and "power on for the job" need a clear start and end of a print.
+whyThisWorkedBest: The tracker turns state changes into one job with a result; history stores one row per job. A powered job switches the machine on, starts the program and switches it off after it has been idle for a settle time.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - A powered job switches the machine off once it has been idle END_SETTLE_S after running; an E-stop during the job leaves it in E-stop; only the latest job is watched.
+tags:
+  - program
+  - jobs
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:32.000Z
+updatedAt: 2026-12-07T20:22:34.745Z
+anchorHashes:
+  backend/machine/services/program/JobHistory.py#method:INT-0067:_filament_of: sha256:85ab6d2e9e2dca5a
+  backend/machine/services/program/JobHistory.py#method:INT-0067:_db: sha256:b5616bf94edf4053
+  backend/machine/services/program/JobHistory.py#method:INT-0067:on_job: sha256:eea6684c0f10a25f
+  backend/machine/services/program/JobHistory.py#method:INT-0067:record: sha256:a45bb558c9ea0e38
+  backend/machine/services/program/JobHistory.py#method:INT-0067:jobs: sha256:0ecb3dd5d02d9d56
+  backend/machine/services/program/JobHistory.py#method:INT-0067:totals: sha256:41a24f95cff4a9c1
+  backend/machine/services/program/JobHistory.py#method:INT-0067:delete: sha256:ba665deedf5cd3f7
+  backend/machine/services/program/JobHistory.py#method:INT-0067:clear: sha256:7ec1af2b2b254d61
+  backend/machine/services/program/JobHistory.py#method:INT-0067:get_job_history: sha256:f79a06941fc27556
+  backend/machine/services/program/JobPowerService.py#method:INT-0067:_const: sha256:f5341f571fb9f618
+  backend/machine/services/program/JobPowerService.py#method:INT-0067:_poll: sha256:2509c6496be2b87a
+  backend/machine/services/program/JobPowerService.py#method:INT-0067:_task_state: sha256:2928906aa07b23f5
+  backend/machine/services/program/JobPowerService.py#method:INT-0067:_busy: sha256:668a175ba853b803
+  backend/machine/services/program/JobPowerService.py#method:INT-0067:_console: sha256:2b354b01c750a20f
+  backend/machine/services/program/JobPowerService.py#method:INT-0067:_power_on: sha256:f772b44df99760e0
+  backend/machine/services/program/JobPowerService.py#method:INT-0067:_power_off: sha256:c9f5b5bae5fc2960
+  backend/machine/services/program/JobPowerService.py#method:INT-0067:run_powered: sha256:ae074dfa68487b44
+  backend/machine/services/program/JobPowerService.py#method:INT-0067:_watch: sha256:15940ea0dadab811
+  backend/machine/services/program/JobPowerService.py#method:INT-0067:join: sha256:687a0878ad950d4e
+  backend/machine/services/program/JobPowerService.py#method:INT-0067:_current: sha256:7d8d621be38c4ba2
+  backend/machine/services/program/JobPowerService.py#method:INT-0067:_run: sha256:bbf819dc112275e3
+  backend/machine/services/program/JobPowerService.py#method:INT-0067:get_job_power_service: sha256:edab9da47bceb61a
+  backend/machine/services/program/JobTracker.py#method:INT-0067:progress: sha256:cc7578904a289901
+  backend/machine/services/program/JobTracker.py#method:INT-0067:reached_end: sha256:14eb43615a88e9e9
+  backend/machine/services/program/JobTracker.py#method:INT-0067:_count_lines: sha256:d1b47a68092e1d00
+  backend/machine/services/program/JobTracker.py#method:INT-0067:_file: sha256:abe082746e93ebf4
+  backend/machine/services/program/JobTracker.py#method:INT-0067:add_listener: sha256:e292d3474663ddaa
+  backend/machine/services/program/JobTracker.py#method:INT-0067:_notify: sha256:646abad2b126c06e
+  backend/machine/services/program/JobTracker.py#method:INT-0067:current: sha256:29ca005db67444c9
+  backend/machine/services/program/JobTracker.py#method:INT-0067:start: sha256:e6392dc2d3b6fdec
+  backend/machine/services/program/JobTracker.py#method:INT-0067:stop: sha256:94f27409f5e7b140
+  backend/machine/services/program/JobTracker.py#method:INT-0067:view: sha256:44a71db9b5c09dcf
+  backend/machine/services/program/JobTracker.py#method:INT-0067:get_job_tracker: sha256:f8e2cc391ca3e006

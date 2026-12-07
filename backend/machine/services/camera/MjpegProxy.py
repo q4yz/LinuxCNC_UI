@@ -85,6 +85,7 @@ _CREDENTIAL_QUERY_KEYS = {
 }
 
 
+# @intent:INT-0006 One upstream camera connection, fanned out to every viewer
 def credentials_for(url: str) -> Optional[Tuple[str, str]]:
     """Return the best ``(user, password)`` pair carried by ``url``.
 
@@ -111,6 +112,7 @@ def credentials_for(url: str) -> Optional[Tuple[str, str]]:
     return None
 
 
+# @intent:INT-0006 One upstream camera connection, fanned out to every viewer
 def redact_url(url: str) -> str:
     """Return ``url`` safe for log lines — credentials masked.
 
@@ -140,6 +142,7 @@ def redact_url(url: str) -> str:
     return parsed._replace(netloc=netloc, query=query).geturl()
 
 
+# @intent:INT-0006 One upstream camera connection, fanned out to every viewer
 async def send_with_auth_challenge(
     client: "httpx.AsyncClient",
     clean_url: str,
@@ -204,6 +207,7 @@ async def send_with_auth_challenge(
     return await client.send(retry, stream=True, auth=auth)
 
 
+# @intent:INT-0006 One upstream camera connection, fanned out to every viewer
 def ensure_streamable_content_type(response: "httpx.Response") -> None:
     """Reject HTML responses — a login page, not an MJPEG stream.
 
@@ -223,6 +227,7 @@ def ensure_streamable_content_type(response: "httpx.Response") -> None:
         )
 
 
+# @intent:INT-0006 One upstream camera connection, fanned out to every viewer
 def split_url(url: str) -> Tuple[str, Optional[httpx.BasicAuth]]:
     """Strip credentials out of ``url`` and return ``(clean_url, auth)``.
 
@@ -250,6 +255,7 @@ def split_url(url: str) -> Tuple[str, Optional[httpx.BasicAuth]]:
     return clean, auth
 
 
+# @intent:INT-0006 One upstream camera connection, fanned out to every viewer
 def error_message_for_status(status_code: int) -> str:
     """Translate an upstream HTTP status into a single-line operator hint.
 
@@ -361,6 +367,7 @@ class MjpegProxy:
     async def __aexit__(self, *exc) -> None:
         await self._close()
 
+    # @intent:INT-0006 One upstream camera connection, fanned out to every viewer
     async def _close(self) -> None:
         """Tear down the upstream connection and the httpx client.
 
@@ -382,6 +389,7 @@ class MjpegProxy:
                 logger.debug("MjpegProxy: client.aclose() raised", exc_info=True)
             self._client = None
 
+    # @intent:INT-0006 One upstream camera connection, fanned out to every viewer
     async def iter_bytes(self) -> AsyncIterator[bytes]:
         """Yield MJPEG bytes verbatim from the open upstream response.
 

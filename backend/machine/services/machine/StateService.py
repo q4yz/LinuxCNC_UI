@@ -67,9 +67,11 @@ class StateService(HalPinService):
     def __init__(self):
         self._Estop: EStopPin = None
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def preload_hal_pins(self):
         self._Estop = EStopPin("estop", ReadWriteDynamicHalPin("estop", HalDataType.BIT,""))
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def get_halpins(self) -> List[EStopPin]:
         """Returns the pre-built pin containers (mirrors ToolsService.get_halpins)."""
         if self._Estop is None:
@@ -77,6 +79,7 @@ class StateService(HalPinService):
             self.preload_hal_pins()
         return [self._Estop]
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     @staticmethod
     def _resolve(table: dict[str, str], name: str) -> int:
         """Translate an operator-facing name to its NML integer."""
@@ -101,6 +104,7 @@ class StateService(HalPinService):
     ESTOP_RESET_SETTLE_S = 0.4
     ESTOP_RESET_RETRY_DELAY_S = 1.0
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def reset_estop(self) -> int:
         """Leave E-stop, retrying while the machine falls straight back.
 
@@ -136,6 +140,7 @@ class StateService(HalPinService):
             "external E-stop switch, or reset the MCU."
         )
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def set_state(self, name: str) -> None:
         if name == "estop_reset":
             self.reset_estop()
@@ -150,11 +155,13 @@ class StateService(HalPinService):
         )
         logger.info("dispatched machine state -> %s", name)
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def set_mode(self, name: str) -> None:
         code = self._resolve(self._MODE_CODES, name)
         execute_sync_cmd("mode", 5.0, code)
         logger.info("dispatched machine mode -> %s", name)
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def run_mdi(self, command: str) -> None:
         """Dispatch a single MDI command.
 
@@ -181,6 +188,7 @@ class StateService(HalPinService):
         execute_sync_cmd("mode", 5.0, getattr(linuxcnc, "MODE_MDI", 3))
         execute_sync_cmd("mdi", 1.0, command)
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     @staticmethod
     def _ui_command(command: str) -> bool:
         from core.homing_routine import HomingRoutineError, parse_homing_routine
@@ -258,6 +266,7 @@ class StateService(HalPinService):
             routine.start(steps)
         return True
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def turn_machine_on(self) -> None:
         """Powers on the machine. Fails if ESTOP is active."""
         stat = get_stat_channel()
@@ -269,10 +278,12 @@ class StateService(HalPinService):
 
         execute_sync_cmd("state", 3.0, getattr(linuxcnc, "STATE_ON", 3))
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def trigger_estop(self) -> None:
         """Forces an immediate emergency stop."""
         execute_sync_cmd("state", 3.0, getattr(linuxcnc, "STATE_ESTOP", 1))
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     async def activate_estop(self) -> None:
 
         """Critical e-stop activation — drives ``webgui.estop`` directly.
@@ -297,6 +308,7 @@ class StateService(HalPinService):
         except Exception as e:
             raise ServiceUnavailableError(f"HAL unreachable — cannot set webgui.estop: {e}")
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def get_state(self) -> MachineState:
         """Translate the linuxcnc stat triple into a clean MachineState."""
         stat = get_stat_channel()
@@ -337,6 +349,7 @@ class StateService(HalPinService):
 
         return MachineState.FAILURE
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def get_state_snapshot(self) -> StateSnapshotResponse:
         """Return a strictly-typed snapshot of the current machine state."""
         empty_defaults = {
@@ -366,6 +379,7 @@ class StateService(HalPinService):
             logger.debug("StateService.get_state_snapshot failed: %s", exc)
             return StateSnapshotResponse(**empty_defaults)
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def get_machine_stat(self):
         warnings.warn(
             "StateService.get_machine_stat() is deprecated "
@@ -375,6 +389,7 @@ class StateService(HalPinService):
         )
         return get_stat_channel()
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def get_machine_cmd(self):
         warnings.warn(
             "StateService.get_machine_cmd() is deprecated "
@@ -385,6 +400,7 @@ class StateService(HalPinService):
         )
         return get_cmd_channel()
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def get_machine_error(self):
         warnings.warn(
             "StateService.get_machine_error() is deprecated "
@@ -395,6 +411,7 @@ class StateService(HalPinService):
         )
         return get_error_channel()
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def is_linuxcnc_connected(self) -> bool:
         warnings.warn(
             "StateService.is_linuxcnc_connected() is "
@@ -405,6 +422,7 @@ class StateService(HalPinService):
         )
         return is_linuxcnc_connected()
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def get_polled_stat(self) -> Optional[Any]:
         """Safely poll and return the raw stat object, suppressing transient OS errors."""
         stat = get_stat_channel()
@@ -417,6 +435,7 @@ class StateService(HalPinService):
             logger.debug("stat.poll() failed (%s); returning unpolled/None", exc)
             return None
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def drain_new_errors(self, limit: int = 256) -> List[Tuple[int, str]]:
         """Safely drain pending events from the error channel up to a limit."""
         err_ch = get_error_channel()
@@ -439,6 +458,7 @@ class StateService(HalPinService):
 
         return pending
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def record_error_to_mock(self, kind: int, text: str) -> None:
         """Mirror an error to the mock's bounded history (no-op on real hardware)."""
         stat = get_stat_channel()
@@ -455,6 +475,7 @@ class StateService(HalPinService):
             except Exception as exc:  # noqa: BLE001
                 logger.debug("push_error mirror failed: %s", exc)
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def get_error_history(self) -> List[Any]:
         """Fetch the full error history buffer.
 
@@ -475,12 +496,14 @@ class StateService(HalPinService):
 _state_service: Optional[StateService] = None
 
 
+# @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
 def _loaded_file(stat) -> str:
     from services.program.loaded_program import loaded_file
 
     return loaded_file(stat)
 
 
+# @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
 def get_state_service() -> StateService:
     """Lazy module-level singleton (state / mode / MDI facade)."""
     global _state_service

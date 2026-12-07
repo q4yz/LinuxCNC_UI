@@ -97,6 +97,7 @@ _supervisor = UstreamerSupervisor()
 # ---------------------------------------------------------------------- #
 
 
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def _safe_host(url: str) -> str:
     """Return a short, display-safe host portion of a URL."""
     try:
@@ -118,6 +119,7 @@ def _safe_host(url: str) -> str:
     ),
     operation_id="detectUsbCameras",
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def detect_usb() -> Dict[str, object]:
     devices = detect_usb_cameras()
     return {
@@ -138,6 +140,7 @@ def detect_usb() -> Dict[str, object]:
     ),
     operation_id="listCameraDevices",
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def list_devices() -> Dict[str, object]:
     out: List[Dict[str, str]] = [
         {"id": d.id, "name": d.name, "source": "usb"}
@@ -179,6 +182,7 @@ def list_devices() -> Dict[str, object]:
     response_class=StreamingResponse,
     responses={200: {"description": "MJPEG stream", "content": {"multipart/x-mixed-replace": {}}}},
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 async def camera_stream(
     id: Optional[str] = Query(
         default=None,
@@ -192,6 +196,7 @@ async def camera_stream(
     camera_id = id or _supervisor.read_default_device_id()
     content_type, iterator, sub, fanout_url = await _subscribe_camera(camera_id)
 
+    # @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
     async def body() -> AsyncIterator[bytes]:
         try:
             async for chunk in iterator:
@@ -219,6 +224,7 @@ async def camera_stream(
     )
 
 
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 async def _subscribe_camera(camera_id: str):
     """Resolve any camera id to a fan-out proxy subscription.
 
@@ -292,6 +298,7 @@ async def _subscribe_camera(camera_id: str):
     return content_type, iterator, sub, info["url"]
 
 
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 async def _open_stream_subscription(url: str):
     """Open (or join) the fan-out proxy subscription for ``url``.
 
@@ -358,6 +365,7 @@ async def _open_stream_subscription(url: str):
     ),
     operation_id="diagnoseCameraStream",
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 async def camera_stream_diagnostic(
     id: Optional[str] = Query(
         default=None,
@@ -410,6 +418,7 @@ async def camera_stream_diagnostic(
     ),
     operation_id="getCameraStatus",
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def camera_status() -> Dict[str, object]:
     return _supervisor.status()
 
@@ -419,6 +428,7 @@ def camera_status() -> Dict[str, object]:
 # ---------------------------------------------------------------------- #
 
 
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 async def stop_manager_async() -> None:
     """Shutdown: stop the ustreamer children, then *await* the closing of
     every MJPEG fan-out proxy (``stop_manager`` can only schedule it,
@@ -427,6 +437,7 @@ async def stop_manager_async() -> None:
     await MjpegFanout.aclose_all()
 
 
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def stop_manager() -> None:
     """Tear the supervisor down for ``on_unload``.
 

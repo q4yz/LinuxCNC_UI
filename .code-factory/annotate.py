@@ -114,15 +114,14 @@ def new_from_spec(spec_path: str) -> None:
     import yaml
 
     entries = yaml.safe_load(Path(spec_path).read_text(encoding="utf-8"))
+    missing = [f for entry in entries for f in entry["files"] if not (ROOT / f).is_file()]
+    if missing:
+        sys.exit(f"no such file (nothing written): {missing}")
     found = uncovered()
     n = next_id()
     used = []
     for entry in entries:
-        files = [os.path.relpath(Path(f).resolve(), ROOT) if not f.startswith(("backend", "frontend")) else f
-                 for f in entry["files"]]
-        missing = [f for f in files if not (ROOT / f).exists()]
-        if missing:
-            sys.exit(f"no such file: {missing}")
+        files = entry["files"]
         if "id" in entry:
             intent_id = entry["id"]
         else:

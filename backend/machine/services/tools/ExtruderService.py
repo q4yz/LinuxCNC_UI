@@ -20,6 +20,7 @@ heater_service = HeaterService()
 class ExtruderService:
     """Single-extruder dispatch + state reader."""
 
+    # @intent:INT-0072 Tool services dispatch heater, extruder and spindle commands and read their state
     def get_extruder(self, tool_id: str) -> ExtruderStateDTO:
         if not isinstance(tool_id, str) or not tool_id:
             raise BadRequestError("Extruder tool_id must be a non-empty string")
@@ -31,6 +32,7 @@ class ExtruderService:
         except Exception as exc:
             raise BadRequestError(f"Failed to parse extruder {tool_id!r}: {exc}")
 
+    # @intent:INT-0072 Tool services dispatch heater, extruder and spindle commands and read their state
     def set_extruder(self, dto: ExtruderSettingsDTO) -> str:
         if not isinstance(dto, ExtruderSettingsDTO):
             raise BadRequestError("Extruder settings must be an ExtruderSettingsDTO")
@@ -69,6 +71,7 @@ class ExtruderService:
 
 _extruder_service: Optional[ExtruderService] = None
 
+# @intent:INT-0072 Tool services dispatch heater, extruder and spindle commands and read their state
 def get_extruder_service() -> ExtruderService:
     """Lazy module-level singleton (tool telemetry / dispatch facade)."""
     global _extruder_service

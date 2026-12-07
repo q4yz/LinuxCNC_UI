@@ -34,6 +34,7 @@ router = APIRouter(
     ),
     deprecated=True,
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def set_target(name: str, req: Any) :
     """Set the target temperature for ``name`` (DEPRECATED)."""
 

@@ -47,6 +47,7 @@ router = APIRouter(
         409: {"description": "Another macro is still running."},
     },
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def start_macro(
     name: str = Path(..., description="Macro name without any extension."),
     kind: str = Query(
@@ -72,6 +73,7 @@ def start_macro(
     operation_id="stopMacro",
     responses={409: {"description": "No Python macro is running."}},
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def stop_macro(name: str = Path(..., description="The macro (any name: the running one is stopped).")) -> Response:
     from exceptions import ConflictError
 

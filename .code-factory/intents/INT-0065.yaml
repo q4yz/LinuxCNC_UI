@@ -1,0 +1,119 @@
+schemaVersion: 1
+id: INT-0065
+title: Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: probe_down
+symbolKind: function
+reason: Z_TILT_ADJUST, BED_MESH_CALIBRATE, PROBE_ACCURACY and G29 all probe the bed and must use the probe's offsets and speeds identically.
+whyThisWorkedBest: One probe_down (two passes, Klipper's [probe] meaning of offsets) and one point loop give every feature the same accuracy; meshes go to the realtime bedmesh component via its loader, and G29 is Z tilt then mesh as configured.
+alternativesRejected:
+  - "Probing written per feature: offsets and second-pass speeds drifted apart."
+lessonsLearned: []
+invariants:
+  - Probe points are where the probe touches; the nozzle goes to X - x_offset, Y - y_offset.
+tags:
+  - probing
+  - bed-mesh
+  - z-tilt
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:32.000Z
+updatedAt: 2026-12-07T20:22:33.664Z
+anchorHashes:
+  backend/machine/services/motion/BedMeshLoader.py#method:INT-0065:parse_mesh: sha256:b61835d05acb861d
+  backend/machine/services/motion/BedMeshLoader.py#method:INT-0065:_bed_mesh_pins: sha256:a252374dc7b0427d
+  backend/machine/services/motion/BedMeshLoader.py#method:INT-0065:_wait: sha256:8484c12591546592
+  backend/machine/services/motion/BedMeshLoader.py#method:INT-0065:load: sha256:4bdd4bdb2b6d56d5
+  backend/machine/services/motion/BedMeshLoader.py#method:INT-0065:check_once: sha256:4061ed0175645386
+  backend/machine/services/motion/BedMeshLoader.py#method:INT-0065:start: sha256:c8292e6ee4a5e074
+  backend/machine/services/motion/BedMeshLoader.py#method:INT-0065:stop: sha256:ce6f61853e243d96
+  backend/machine/services/motion/BedMeshLoader.py#method:INT-0065:_run: sha256:3766f7d5df635044
+  backend/machine/services/motion/BedMeshLoader.py#method:INT-0065:get_bed_mesh_loader: sha256:e530dee062c2a723
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:parse_command: sha256:fb7cc9b4136af6ef
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:parse_adaptive: sha256:39e4a2d16d49c2d3
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:adaptive_area: sha256:84938890f5a5622f
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:grid: sha256:0f12241d1ba5db9b
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:zigzag: sha256:6ead01160a068b02
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:bilinear: sha256:1dacd6bed798c048
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:locate: sha256:7455224223834eb2
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:settings: sha256:515e7c0c2187d35f
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:is_running: sha256:59920996ad515b50
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:join: sha256:35ac00f2c83ac8c6
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:start: sha256:aa9e37da03941365
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:_run_worker: sha256:49b6fcde1599acf6
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:run: sha256:26a15fd5e1b45602
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:measured: sha256:2ba93a5cb26bf6e9
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:run_command: sha256:ba5b2db4429cf140
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:_adaptive_settings: sha256:3316c6fd2e6e639e
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:_require_settings: sha256:1aaef2eb180f9e8a
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:_check_machine: sha256:c55cd9c41f46e792
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:_wait_offset_zero: sha256:400fcd0b5c7e8778
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:get_bed_mesh_probe_service: sha256:902e433c7b562f3c
+  backend/machine/services/motion/BedMeshService.py#method:INT-0065:preload_hal_pins: sha256:f7d8e8b3e0e2114f
+  backend/machine/services/motion/BedMeshService.py#method:INT-0065:_bed_mesh_pins: sha256:6096af32160eb36f
+  backend/machine/services/motion/BedMeshService.py#method:INT-0065:state: sha256:dc8eed3d5a989c83
+  backend/machine/services/motion/BedMeshService.py#method:INT-0065:is_enabled: sha256:9aa09239bba46cd9
+  backend/machine/services/motion/BedMeshService.py#method:INT-0065:set_enabled: sha256:e828053fff46a371
+  backend/machine/services/motion/BedMeshService.py#method:INT-0065:get_bed_mesh_service: sha256:14570fa49ccf820f
+  backend/machine/services/motion/LevelingService.py#method:INT-0065:level: sha256:3ed39c1605a8f139
+  backend/machine/services/motion/LevelingService.py#method:INT-0065:is_running: sha256:4961d19961aa3d54
+  backend/machine/services/motion/LevelingService.py#method:INT-0065:start: sha256:a41c17d50c0c8f88
+  backend/machine/services/motion/LevelingService.py#method:INT-0065:run: sha256:f09286cf73a7edc0
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:spi_counters: sha256:dd72dac3e2f707f3
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:maximum: sha256:24cb0f3fa102f4e2
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:minimum: sha256:74fc593994a7ae48
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:range: sha256:efd4e4336ecde484
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:average: sha256:fa685fc30d85ce07
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:median: sha256:25c03bee29500249
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:stddev: sha256:2d23ef70f8d06b68
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:summary: sha256:3582ead157080fe3
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:parse_command: sha256:3b08afd11a4e6370
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:is_running: sha256:59920996ad515b50
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:join: sha256:35ac00f2c83ac8c6
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:start: sha256:e44ad1063332079d
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:_run_worker: sha256:38c3fce8e794aff3
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:run_command: sha256:5d6900e19a3cbd6c
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:run: sha256:f5b4541bbf1a2e78
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:_released_start: sha256:8823681d7e9e5487
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:_method_note: sha256:63ba0b5f8c8e0cc1
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:_commanded_z: sha256:c7892d63ecd6d868
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:_probe_bottom: sha256:9272ac299cf68292
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:_check_machine: sha256:26babd031deffb98
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:get_probe_accuracy_service: sha256:1fc24df2bbf92d6a
+  backend/machine/services/motion/Probing.py#method:INT-0065:probe_triggered: sha256:51e9738aae0494e6
+  backend/machine/services/motion/Probing.py#method:INT-0065:wait_released: sha256:612da857f995ba5e
+  backend/machine/services/motion/Probing.py#method:INT-0065:probe_distance: sha256:9f1c385852d86988
+  backend/machine/services/motion/Probing.py#method:INT-0065:from_payload: sha256:780d274c2d93de5a
+  backend/machine/services/motion/Probing.py#method:INT-0065:at_bed_temperature: sha256:359800c1e5bd842f
+  backend/machine/services/motion/Probing.py#method:INT-0065:bed_temperature: sha256:d61347510cb1c7e2
+  backend/machine/services/motion/Probing.py#method:INT-0065:from_payload:196: sha256:f30d5ee88713036b
+  backend/machine/services/motion/Probing.py#method:INT-0065:decode_latch: sha256:0c6e95e6b2b1f7e6
+  backend/machine/services/motion/Probing.py#method:INT-0065:from_payload:237: sha256:6cb47f4d03a9721a
+  backend/machine/services/motion/Probing.py#method:INT-0065:_value: sha256:3e388e760f2a637f
+  backend/machine/services/motion/Probing.py#method:INT-0065:captures: sha256:5cbcdd4bc1fdeedf
+  backend/machine/services/motion/Probing.py#method:INT-0065:trigger_z: sha256:cae7f9630814add6
+  backend/machine/services/motion/Probing.py#method:INT-0065:_probe_once: sha256:213146be7e3f7abd
+  backend/machine/services/motion/Probing.py#method:INT-0065:probe_down: sha256:3e3d53eeefea4b08
+  backend/machine/services/motion/Probing.py#method:INT-0065:mdi: sha256:98be393d0d812c65
+  backend/machine/services/motion/Probing.py#method:INT-0065:probe_points: sha256:1702a72731077db6
+  backend/machine/services/motion/Probing.py#method:INT-0065:wait_eoffset: sha256:ca67874bc5b72dc4
+  backend/machine/services/motion/Probing.py#method:INT-0065:suspend_live_z_offset: sha256:bfacd069a4f8eb48
+  backend/machine/services/motion/ZTiltService.py#method:INT-0065:settings: sha256:72c5009ebe45b1a5
+  backend/machine/services/motion/ZTiltService.py#method:INT-0065:preload_hal_pins: sha256:a771878f95ed49f8
+  backend/machine/services/motion/ZTiltService.py#method:INT-0065:offsets: sha256:33918989dac2b498
+  backend/machine/services/motion/ZTiltService.py#method:INT-0065:state: sha256:55c886f42960884d
+  backend/machine/services/motion/ZTiltService.py#method:INT-0065:is_running: sha256:59920996ad515b50
+  backend/machine/services/motion/ZTiltService.py#method:INT-0065:join: sha256:35ac00f2c83ac8c6
+  backend/machine/services/motion/ZTiltService.py#method:INT-0065:start: sha256:1be7ecc2c4a40cfc
+  backend/machine/services/motion/ZTiltService.py#method:INT-0065:_run_worker: sha256:4c3270f486e6199a
+  backend/machine/services/motion/ZTiltService.py#method:INT-0065:run: sha256:4654fa6b5ab441ec
+  backend/machine/services/motion/ZTiltService.py#method:INT-0065:done: sha256:24c901d7b8be18a9
+  backend/machine/services/motion/ZTiltService.py#method:INT-0065:_compensation_off: sha256:d23887e923e68e5f
+  backend/machine/services/motion/ZTiltService.py#method:INT-0065:_require_settings: sha256:24216287d6f4f3c9
+  backend/machine/services/motion/ZTiltService.py#method:INT-0065:_check_machine: sha256:3d9d2d38fa91de65
+  backend/machine/services/motion/ZTiltService.py#method:INT-0065:_probe_all: sha256:a3c416095f787d6a
+  backend/machine/services/motion/ZTiltService.py#method:INT-0065:measured: sha256:20d5d491ea2a5794
+  backend/machine/services/motion/ZTiltService.py#method:INT-0065:_apply: sha256:06edb0a181636aaa
+  backend/machine/services/motion/ZTiltService.py#method:INT-0065:get_z_tilt_service: sha256:335c411d9933e0c1

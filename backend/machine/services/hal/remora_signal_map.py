@@ -55,6 +55,7 @@ logger = logging.getLogger("backend.services.hal.remora_signal_map")
 # ``domain_file_services.paths``.
 
 
+# @intent:INT-0058 The Debug tab reads HAL once for the layout and samples chosen pins on demand
 def _resolve_active_dir(active_dir: Path | None) -> Path:
     """Return the hardware.json's directory, defaulting to the
     persisted default machine's config folder."""
@@ -73,6 +74,7 @@ _cache_payload: Optional[dict[str, Any]] = None
 _cache_source: Optional[Path] = None
 
 
+# @intent:INT-0058 The Debug tab reads HAL once for the layout and samples chosen pins on demand
 def _load_payload(
     active_dir: Path | None = None,
     hardware_filename: str = "hardware.json",
@@ -124,6 +126,7 @@ def _load_payload(
 # ---------------------------------------------------------------------------
 
 
+# @intent:INT-0058 The Debug tab reads HAL once for the layout and samples chosen pins on demand
 def _build_indices(payload: dict[str, Any]) -> tuple[dict[str, int], dict[str, int]]:
     """Build (sp_index_by_id, pv_index_by_id) from a parsed payload.
 
@@ -220,6 +223,7 @@ def _build_indices(payload: dict[str, Any]) -> tuple[dict[str, int], dict[str, i
 # ---------------------------------------------------------------------------
 
 
+# @intent:INT-0058 The Debug tab reads HAL once for the layout and samples chosen pins on demand
 def get_sp_index(
     entity_id: str,
     active_dir: Path | None = None,
@@ -239,6 +243,7 @@ def get_sp_index(
     return sp.get(entity_id)
 
 
+# @intent:INT-0058 The Debug tab reads HAL once for the layout and samples chosen pins on demand
 def get_pv_index(
     entity_id: str,
     active_dir: Path | None = None,
@@ -256,6 +261,7 @@ def get_pv_index(
     return pv.get(entity_id)
 
 
+# @intent:INT-0058 The Debug tab reads HAL once for the layout and samples chosen pins on demand
 def invalidate_cache() -> None:
     """Drop the cached payload so the next lookup re-reads from disk.
 

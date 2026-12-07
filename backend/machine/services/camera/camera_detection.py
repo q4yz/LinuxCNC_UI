@@ -83,6 +83,7 @@ class USBDeviceInfo:
     def __repr__(self) -> str:  # pragma: no cover - debug aid
         return f"USBDeviceInfo(id={self.id!r}, name={self.name!r}, index={self.index!r})"
 
+    # @intent:INT-0055 Each USB camera is one supervised ustreamer process
     def to_dict(self) -> Dict[str, object]:
         return {"id": self.id, "name": self.name, "index": self.index}
 
@@ -92,6 +93,7 @@ class USBDeviceInfo:
 # ---------------------------------------------------------------------- #
 
 
+# @intent:INT-0055 Each USB camera is one supervised ustreamer process
 def detect_usb_cameras() -> List[USBDeviceInfo]:
     """Return every USB camera the host currently exposes.
 
@@ -120,6 +122,7 @@ def detect_usb_cameras() -> List[USBDeviceInfo]:
 # ---------------------------------------------------------------------- #
 
 
+# @intent:INT-0055 Each USB camera is one supervised ustreamer process
 def _detect_linux() -> List[USBDeviceInfo]:
     """Linux detection: capture-capable ``/dev/video*`` nodes, by stable id."""
     paths = _list_video_device_paths()
@@ -165,6 +168,7 @@ def _detect_linux() -> List[USBDeviceInfo]:
     return devices
 
 
+# @intent:INT-0055 Each USB camera is one supervised ustreamer process
 def resolve_device_id(camera_id: Optional[str]) -> Optional[str]:
     """Map a saved camera id onto the id :func:`detect_usb_cameras` uses.
 
@@ -197,6 +201,7 @@ _CAP_VIDEO_M2M = 0x00008000
 _CAP_DEVICE_CAPS = 0x80000000
 
 
+# @intent:INT-0055 Each USB camera is one supervised ustreamer process
 def _query_capabilities(path: str) -> Optional[Tuple[str, int]]:
     """``(card name, device caps)`` of one node via ``VIDIOC_QUERYCAP``,
     or ``None`` when the node cannot be asked."""
@@ -219,6 +224,7 @@ def _query_capabilities(path: str) -> Optional[Tuple[str, int]]:
     return card.split(b"\0", 1)[0].decode("utf-8", "replace").strip(), device_caps
 
 
+# @intent:INT-0055 Each USB camera is one supervised ustreamer process
 def _is_capture_device(device_caps: int) -> bool:
     """A camera: video capture, and not a memory-to-memory codec (which
     also reports capture). Metadata-only nodes report neither."""
@@ -231,6 +237,7 @@ def _is_capture_device(device_caps: int) -> bool:
 _STABLE_LINK_DIRS = ("/dev/v4l/by-id", "/dev/v4l/by-path")
 
 
+# @intent:INT-0055 Each USB camera is one supervised ustreamer process
 def _stable_links() -> Dict[str, str]:
     """``{real /dev/videoN: stable link}`` — ``/dev/v4l/by-id`` first,
     ``/dev/v4l/by-path`` for a camera without a serial-style id."""
@@ -246,6 +253,7 @@ def _stable_links() -> Dict[str, str]:
     return links
 
 
+# @intent:INT-0055 Each USB camera is one supervised ustreamer process
 def _list_video_device_paths() -> List[str]:
     """Enumerate ``/dev/video*`` paths, sorted ascending by index."""
     try:
@@ -258,6 +266,7 @@ def _list_video_device_paths() -> List[str]:
     return [p for p in paths if os.path.exists(p)]
 
 
+# @intent:INT-0055 Each USB camera is one supervised ustreamer process
 def _video_number(path: str) -> Tuple[int, str]:
     """Sort key: ``/dev/video2`` before ``/dev/video10``."""
     match = re.search(r"(\d+)$", path)
@@ -269,6 +278,7 @@ def _video_number(path: str) -> Tuple[int, str]:
 # ---------------------------------------------------------------------- #
 
 
+# @intent:INT-0055 Each USB camera is one supervised ustreamer process
 def _query_v4l2_names(paths: List[str]) -> Dict[str, str]:
     """Return a mapping of ``/dev/videoX`` -> card name via v4l2-ctl.
 
@@ -315,6 +325,7 @@ def _query_v4l2_names(paths: List[str]) -> Dict[str, str]:
 _DEV_VIDEO_RE = re.compile(r"(/dev/video\d+)")
 
 
+# @intent:INT-0055 Each USB camera is one supervised ustreamer process
 def _parse_v4l2ctl_output(
     output: str, paths: List[str]
 ) -> Dict[str, str]:

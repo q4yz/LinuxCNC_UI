@@ -10,6 +10,7 @@ from typing import Any
 RFID_STATES = {0: "not found", 1: "failed", 2: "identified", 3: "identifying"}
 
 
+# @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
 def _int(value: Any, default: int = 0) -> int:
     try:
         return int(value)
@@ -17,6 +18,7 @@ def _int(value: Any, default: int = 0) -> int:
         return default
 
 
+# @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
 def _float(value: Any) -> float | None:
     try:
         return float(value)
@@ -24,6 +26,7 @@ def _float(value: Any) -> float | None:
         return None
 
 
+# @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
 def _color(value: Any) -> tuple[int, int, int] | None:
     if isinstance(value, (list, tuple)) and len(value) >= 3:
         r, g, b = (max(0, min(255, _int(c))) for c in value[:3])
@@ -39,6 +42,7 @@ class AceInfo:
     slots: int
     raw: dict[str, Any] = field(default_factory=dict, compare=False)
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @classmethod
     def parse(cls, data: dict[str, Any]) -> AceInfo:
         return cls(
@@ -61,10 +65,12 @@ class SlotStatus:
     color: tuple[int, int, int] | None = None
     rfid: int = 0
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @property
     def has_filament(self) -> bool:
         return self.status == "ready"
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @classmethod
     def parse(cls, data: dict[str, Any], default_index: int = 0) -> SlotStatus:
         return cls(
@@ -86,10 +92,12 @@ class DryerStatus:
     duration_min: float | None = None
     remain_min: float | None = None
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @property
     def drying(self) -> bool:
         return self.status == "drying"
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @classmethod
     def parse(cls, data: Any) -> DryerStatus:
         data = data if isinstance(data, dict) else {}
@@ -114,10 +122,12 @@ class AceStatus:
     slots: tuple[SlotStatus, ...]
     raw: dict[str, Any] = field(default_factory=dict, compare=False)
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @property
     def ready(self) -> bool:
         return self.status == "ready"
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @classmethod
     def parse(cls, data: dict[str, Any]) -> AceStatus:
         slots = data.get("slots") if isinstance(data.get("slots"), list) else []
@@ -146,12 +156,15 @@ class FilamentInfo:
     diameter: float | None
     raw: dict[str, Any] = field(default_factory=dict, compare=False)
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @property
     def rfid_text(self) -> str:
         return RFID_STATES.get(self.rfid, str(self.rfid))
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @classmethod
     def parse(cls, data: dict[str, Any]) -> FilamentInfo:
+        # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
         def span(key: str) -> tuple[float | None, float | None]:
             value = data.get(key)
             if not isinstance(value, dict):

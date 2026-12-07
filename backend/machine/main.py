@@ -136,6 +136,7 @@ program_service = get_program_lifecycle_service()
 _shutting_down = False
 
 
+# @intent:INT-0050 The machine backend creates every webgui HAL pin before ready(), then writes start values
 def setup_hal_pins() -> None:
     """Every HAL-pin service queues its pins, the ``webgui`` component is
     locked, then each writes its start values (``services.HalPinService``)."""
@@ -147,6 +148,7 @@ def setup_hal_pins() -> None:
         service.apply_initial()
 
 
+# @intent:INT-0050 The machine backend creates every webgui HAL pin before ready(), then writes start values
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """FastAPI Lifespan Context Manager.
@@ -268,6 +270,7 @@ async def lifespan(app: FastAPI):
     logger.info("Machine backend shut down.")
 
 
+# @intent:INT-0050 The machine backend creates every webgui HAL pin before ready(), then writes start values
 def start_watchdog_if_available() -> None:
     """Start the jog safety watchdog (fixed timeout, not a setting)."""
     try:
@@ -277,6 +280,7 @@ def start_watchdog_if_available() -> None:
     start_watchdog()
 
 
+# @intent:INT-0050 The machine backend creates every webgui HAL pin before ready(), then writes start values
 def stop_watchdog_if_running() -> None:
     """Tear the jog safety watchdog down if it is running."""
     try:
@@ -354,12 +358,14 @@ app.include_router(jobs_router.router)
 app.include_router(timelapse_router.router)
 
 
+# @intent:INT-0050 The machine backend creates every webgui HAL pin before ready(), then writes start values
 @app.get("/", openapi_extra={"x-mcp": False})  # duplicate of the health check
 def read_root():
     """Root health check endpoint."""
     return {"status": "ok", "service": "LinuxCNC UI Machine Backend"}
 
 
+# @intent:INT-0050 The machine backend creates every webgui HAL pin before ready(), then writes start values
 @app.get("/api/v1/health")
 async def machine_health():
     """Liveness probe for the frontend's machine-online heartbeat.
@@ -386,6 +392,7 @@ async def machine_health():
     }
 
 
+# @intent:INT-0050 The machine backend creates every webgui HAL pin before ready(), then writes start values
 def _linuxcnc_reachable() -> bool:
     """Poll this thread's ``stat`` channel (a shared-memory read).
 

@@ -1,0 +1,43 @@
+schemaVersion: 1
+id: INT-0062
+title: Services read the active machine's hardware.json through shared read-only helpers
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: HardwareConfigService
+symbolKind: class
+reason: Many machine-backend services need parts of the current hardware.json; each used to locate and parse it itself.
+whyThisWorkedBest: One read-only facade over the default machine's hardware.json plus small per-section helpers keep the path and parsing in one place.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - The machine backend never writes hardware.json.
+tags:
+  - config
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:22.000Z
+updatedAt: 2026-12-07T20:22:44.286Z
+anchorHashes:
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:_mock_mode: sha256:2287d71cf53be96e
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:_resolve_hardware_json_path: sha256:e2a4e242e9e1e287
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:load_payload: sha256:50c24ff7d8acb6bf
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:_overlay_calibration: sha256:b48384ee815d24bf
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:_load_file_payload: sha256:8df4823195df02c7
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:get_tools: sha256:6c02ce1e334ab915
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:get_axes: sha256:d26cb91f43a118cd
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:get_joints: sha256:9fdfa5c1d315f3d4
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:get_temperature_sensors: sha256:8969ccb73344190a
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:get_fans: sha256:2d8642237b9d61ee
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:get_mcus: sha256:9b35e5350ddc1fa2
+  backend/machine/services/machine/mcu_config.py#method:INT-0062:get_mcus: sha256:c76e81a30bd47570
+  backend/machine/services/temperature/temperature_config.py#method:INT-0062:get_temperature_sensors: sha256:4ce01af550fac266
+  backend/machine/services/tools/tools_config.py#method:INT-0062:get_tools: sha256:aa1fc7e4ab6d2ff8
+  backend/machine/services/tools/tools_config.py#method:INT-0062:get_tool: sha256:48180096cfe58216
+  backend/machine/services/tools/tools_config.py#method:INT-0062:get_tool_type: sha256:3072a8414d63e445
+  backend/machine/services/tools/tools_config.py#method:INT-0062:get_digital_spindle: sha256:b71a25c6ec2764f6
+  backend/machine/services/tools/tools_config.py#method:INT-0062:get_analog_spindle: sha256:08854d7cb95b53b8
+  backend/machine/services/tools/tools_config.py#method:INT-0062:get_extruder: sha256:609e27e198fe8299
+  backend/machine/services/tools/tools_config.py#method:INT-0062:get_heater: sha256:b8e904c366c4b223
+  backend/machine/services/tools/tools_config.py#method:INT-0062:get_all_heater: sha256:d70018f5259dcbb9
+  backend/machine/services/tools/tools_config.py#method:INT-0062:_get_tool: sha256:ab4ba4e3450ff8ab

@@ -24,6 +24,53 @@ tags:
   - remora
 linkedIssueId: null
 createdAt: 2026-12-07T13:20:00.000Z
-updatedAt: 2026-12-07T19:08:58.301Z
+updatedAt: 2026-12-07T20:22:37.934Z
 anchorHashes:
-  backend/machine/services/filament/ams/client.py#file:INT-0016: sha256:05b97125372df0cd
+  backend/machine/services/filament/ams/client.py#method:INT-0016:_slot_config: sha256:32bc12915eab02fb
+  backend/machine/services/filament/ams/client.py#file:INT-0016: sha256:02cdfb69f9d0aa25
+  backend/machine/services/filament/ams/client.py#method:INT-0016:connected: sha256:ea3c2b92f65c31f2
+  backend/machine/services/filament/ams/client.py#method:INT-0016:start: sha256:23df6dca39992970
+  backend/machine/services/filament/ams/client.py#method:INT-0016:stop: sha256:fc664519df77e34c
+  backend/machine/services/filament/ams/client.py#method:INT-0016:wait_connected: sha256:0ba614df3c42ec78
+  backend/machine/services/filament/ams/client.py#method:INT-0016:_run: sha256:39de7b72ef4c9e28
+  backend/machine/services/filament/ams/client.py#method:INT-0016:_configure: sha256:89bb79ace9f349ed
+  backend/machine/services/filament/ams/client.py#method:INT-0016:_set_connected: sha256:03cfc266d0885c39
+  backend/machine/services/filament/ams/client.py#method:INT-0016:_disconnect: sha256:bf26995f279dcb97
+  backend/machine/services/filament/ams/client.py#method:INT-0016:_read_loop: sha256:f25df758f961bf93
+  backend/machine/services/filament/ams/client.py#method:INT-0016:_received: sha256:b04111cf523e4771
+  backend/machine/services/filament/ams/client.py#method:INT-0016:_keepalive_loop: sha256:73b2c101da4cca56
+  backend/machine/services/filament/ams/client.py#method:INT-0016:command: sha256:639deb36668eb8b5
+  backend/machine/services/filament/ams/client.py#method:INT-0016:_slot: sha256:4acb6117160cd1a0
+  backend/machine/services/filament/ams/client.py#method:INT-0016:_check: sha256:de68248675c492b4
+  backend/machine/services/filament/ams/client.py#method:INT-0016:get_status: sha256:a8d74250db6dd457
+  backend/machine/services/filament/ams/client.py#method:INT-0016:input_value: sha256:71b0bf502911841c
+  backend/machine/services/filament/ams/client.py#method:INT-0016:_move: sha256:8ca31773df896042
+  backend/machine/services/filament/ams/client.py#method:INT-0016:feed: sha256:6304bdb08ae26eb0
+  backend/machine/services/filament/ams/client.py#method:INT-0016:unwind: sha256:226770d747d5e5a5
+  backend/machine/services/filament/ams/client.py#method:INT-0016:update_feed_speed: sha256:1e705be2c79eaeb6
+  backend/machine/services/filament/ams/client.py#method:INT-0016:stop_feed: sha256:eba7511b6a4819b0
+  backend/machine/services/filament/ams/client.py#method:INT-0016:start_feed_assist: sha256:7534fc5e657a8e89
+  backend/machine/services/filament/ams/client.py#method:INT-0016:stop_feed_assist: sha256:ea84b689853ed614
+  backend/machine/services/filament/ams/client.py#method:INT-0016:start_drying: sha256:00eba9b53f0df072
+  backend/machine/services/filament/ams/client.py#method:INT-0016:stop_drying: sha256:3dc7fcd454114f60
+  backend/machine/services/filament/ams/client.py#method:INT-0016:wait_ready: sha256:ad741b747adaafc8
+  backend/machine/services/filament/ams/protocol.py#method:INT-0016:checksum: sha256:004aaae110b80bf5
+  backend/machine/services/filament/ams/protocol.py#method:INT-0016:encode_line: sha256:f01d4eba687891df
+  backend/machine/services/filament/ams/protocol.py#method:INT-0016:parse_line: sha256:d253af429f2ba31e
+  backend/machine/services/filament/ams/protocol.py#method:INT-0016:pin_flags: sha256:f18affdcf185f7b4
+  backend/machine/services/filament/ams/protocol.py#method:INT-0016:moving: sha256:eae4e984f74925ce
+  backend/machine/services/filament/ams/protocol.py#method:INT-0016:enabled: sha256:b9418dca8dca1f39
+  backend/machine/services/filament/ams/protocol.py#method:INT-0016:ended_on_input: sha256:f48818d5577477b5
+  backend/machine/services/filament/ams/protocol.py#method:INT-0016:input: sha256:ea67bd489b8e041d
+  backend/machine/services/filament/ams/protocol.py#method:INT-0016:parse: sha256:ab10d7e1ed3fad61
+  backend/machine/services/filament/ams/sim.py#method:INT-0016:_reply: sha256:2061f9dc90d0eb4b
+  backend/machine/services/filament/ams/sim.py#method:INT-0016:now: sha256:2bc38c9ff1348532
+  backend/machine/services/filament/ams/sim.py#method:INT-0016:moving: sha256:c009277a9212b0bd
+  backend/machine/services/filament/ams/sim.py#method:INT-0016:_clock: sha256:ce9b52184d5c6c9d
+  backend/machine/services/filament/ams/sim.py#method:INT-0016:open: sha256:0c71e0d0f054f4ce
+  backend/machine/services/filament/ams/sim.py#method:INT-0016:close: sha256:6e3f00a6681ef636
+  backend/machine/services/filament/ams/sim.py#method:INT-0016:write: sha256:5b77874a6d1525aa
+  backend/machine/services/filament/ams/sim.py#method:INT-0016:read: sha256:34ac3576bfe1d6a9
+  backend/machine/services/filament/ams/sim.py#method:INT-0016:_line: sha256:7a049103d53e0015
+  backend/machine/services/filament/ams/sim.py#method:INT-0016:_command: sha256:f91f98444d0a87f0
+  backend/machine/services/filament/ams/sim.py#method:INT-0016:filament_at: sha256:9328129960a05ff3

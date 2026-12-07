@@ -41,6 +41,7 @@ Emit = Callable[[Dict[str, Any]], None]
 Reader = Callable[[str], Any]
 
 
+# @intent:INT-0058 The Debug tab reads HAL once for the layout and samples chosen pins on demand
 def scope_value(raw: Any) -> Optional[float]:
     """A pin value as a plottable number: bit → 0/1, numbers as-is, anything
     unreadable → ``None`` (a gap in the trace)."""
@@ -51,6 +52,7 @@ def scope_value(raw: Any) -> Optional[float]:
     return None
 
 
+# @intent:INT-0058 The Debug tab reads HAL once for the layout and samples chosen pins on demand
 def _validate_pins(pins: Any, limit: int) -> List[str]:
     if not isinstance(pins, list) or not pins:
         raise BadRequestError("pins must be a non-empty list of HAL pin names")
@@ -79,18 +81,22 @@ class ScopeSampler:
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, name="hal-scope-sampler", daemon=True)
 
+    # @intent:INT-0058 The Debug tab reads HAL once for the layout and samples chosen pins on demand
     def start(self) -> None:
         self._thread.start()
 
+    # @intent:INT-0058 The Debug tab reads HAL once for the layout and samples chosen pins on demand
     def stop(self, timeout: float = 1.0) -> None:
         self._stop.set()
         if self._thread.is_alive() and threading.current_thread() is not self._thread:
             self._thread.join(timeout)
 
+    # @intent:INT-0058 The Debug tab reads HAL once for the layout and samples chosen pins on demand
     @property
     def running(self) -> bool:
         return self._thread.is_alive()
 
+    # @intent:INT-0058 The Debug tab reads HAL once for the layout and samples chosen pins on demand
     def _sample(self) -> List[Optional[float]]:
         values: List[Optional[float]] = []
         for pin in self.pins:
@@ -100,6 +106,7 @@ class ScopeSampler:
                 values.append(None)
         return values
 
+    # @intent:INT-0058 The Debug tab reads HAL once for the layout and samples chosen pins on demand
     def _flush(self, times: List[float], columns: List[List[Optional[float]]], missed: int) -> None:
         self._emit({
             "type": "samples",
@@ -109,6 +116,7 @@ class ScopeSampler:
             "missed": missed,
         })
 
+    # @intent:INT-0058 The Debug tab reads HAL once for the layout and samples chosen pins on demand
     def _run(self) -> None:
         period = 1.0 / self.rate_hz
         start = time.perf_counter()
@@ -147,6 +155,7 @@ class HalScopeService:
         self._samplers: List[ScopeSampler] = []
         self._lock = threading.Lock()
 
+    # @intent:INT-0058 The Debug tab reads HAL once for the layout and samples chosen pins on demand
     def read_values(self, pins: Any) -> Dict[str, Any]:
         """Current value of each pin (``None`` when unreadable) — the debug
         tab's 1 Hz poll of the pins on screen."""
@@ -160,6 +169,7 @@ class HalScopeService:
             values[name] = raw if isinstance(raw, (bool, int, float)) else None
         return values
 
+    # @intent:INT-0058 The Debug tab reads HAL once for the layout and samples chosen pins on demand
     def start_sampler(self, pins: Any, rate_hz: Any, emit: Emit) -> ScopeSampler:
         names = _validate_pins(pins, MAX_SCOPE_PINS)
         try:
@@ -175,6 +185,7 @@ class HalScopeService:
         logger.info("HAL scope sampling %d pin(s) at %.0f Hz", len(names), rate)
         return sampler
 
+    # @intent:INT-0058 The Debug tab reads HAL once for the layout and samples chosen pins on demand
     def stop_all(self) -> None:
         """Shutdown: stop every sampler (they are daemon threads, but HAL
         must not be read while the component is being removed)."""
@@ -187,6 +198,7 @@ class HalScopeService:
 _SERVICE_INSTANCE: Optional[HalScopeService] = None
 
 
+# @intent:INT-0058 The Debug tab reads HAL once for the layout and samples chosen pins on demand
 def get_hal_scope_service() -> HalScopeService:
     global _SERVICE_INSTANCE
     if _SERVICE_INSTANCE is None:

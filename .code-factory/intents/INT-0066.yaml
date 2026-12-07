@@ -1,0 +1,40 @@
+schemaVersion: 1
+id: INT-0066
+title: The program lifecycle and its progress are owned by ProgramService
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: ProgramService
+symbolKind: class
+reason: Open, start, pause, resume and stop are used by the UI, the slicer upload and jobs; LinuxCNC has no total line count for progress.
+whyThisWorkedBest: One facade owns the lifecycle; the file is counted once at open and cached so progress polls never reread it.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - Only the loaded program's line count is meaningful.
+tags:
+  - program
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:32.000Z
+updatedAt: 2026-12-07T20:22:34.164Z
+anchorHashes:
+  backend/machine/services/program/line_count_cache.py#method:INT-0066:register: sha256:de48d1b4b95bb258
+  backend/machine/services/program/line_count_cache.py#method:INT-0066:lookup: sha256:dfd98821b9454257
+  backend/machine/services/program/line_count_cache.py#method:INT-0066:unregister_all: sha256:e7a99fd8c5b44124
+  backend/machine/services/program/line_count_cache.py#method:INT-0066:count_lines: sha256:b8fd7b9b9e1497f0
+  backend/machine/services/program/loaded_program.py#method:INT-0066:is_empty_program: sha256:e649f98f9362d57e
+  backend/machine/services/program/loaded_program.py#method:INT-0066:loaded_file: sha256:c9c47e611a447dde
+  backend/machine/services/program/ProgramService.py#method:INT-0066:preload_hal_pins: sha256:1254d63f4c71048d
+  backend/machine/services/program/ProgramService.py#method:INT-0066:_pause_inspect_pins: sha256:43464fcbabb92700
+  backend/machine/services/program/ProgramService.py#method:INT-0066:_is_program_loaded: sha256:798e086cfd440501
+  backend/machine/services/program/ProgramService.py#method:INT-0066:_await_load: sha256:de64d9734618890c
+  backend/machine/services/program/ProgramService.py#method:INT-0066:load_program: sha256:06dac1bcc08257ef
+  backend/machine/services/program/ProgramService.py#method:INT-0066:start_program: sha256:19eb2694672e79bd
+  backend/machine/services/program/ProgramService.py#method:INT-0066:_require_velocity_extrusion: sha256:99b4134144f9eda6
+  backend/machine/services/program/ProgramService.py#method:INT-0066:stop_program: sha256:292ecb662d2677f2
+  backend/machine/services/program/ProgramService.py#method:INT-0066:pause_program: sha256:8f9a1cf5273c593d
+  backend/machine/services/program/ProgramService.py#method:INT-0066:pause_inspect: sha256:874ab97a955b7e45
+  backend/machine/services/program/ProgramService.py#method:INT-0066:resume_program: sha256:8edeb2fddf718141
+  backend/machine/services/program/ProgramService.py#method:INT-0066:progress_program: sha256:751d4ff29c19db1d
+  backend/machine/services/program/ProgramService.py#method:INT-0066:get_program_lifecycle_service: sha256:02ae7e59a5683c0f

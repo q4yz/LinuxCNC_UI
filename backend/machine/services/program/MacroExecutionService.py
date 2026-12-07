@@ -45,16 +45,19 @@ class MacroExecutionService:
         self._worker: Optional[threading.Thread] = None
         self._worker_lock = threading.Lock()
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def is_running(self) -> bool:
         worker = self._worker
         return worker is not None and worker.is_alive()
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def join(self, timeout: Optional[float] = None) -> None:
         """Wait for the running macro (if any) to finish."""
         worker = self._worker
         if worker is not None:
             worker.join(timeout)
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def _validate_kind(self, kind: str) -> str:
         if kind not in VALID_KINDS:
             raise BadRequestError(
@@ -62,6 +65,7 @@ class MacroExecutionService:
             )
         return kind
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def _read_macro_body(self, name: str, kind: str) -> str:
         """Read the macro payload with presence + path validation.
 
@@ -83,6 +87,7 @@ class MacroExecutionService:
         except ValueError as exc:
             raise BadRequestError(str(exc))
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     @staticmethod
     def _format_args(args: Sequence[float]) -> str:
         """``[1.5, 10]`` -> ``" [1.5] [10]"`` — the positional ``#1``,
@@ -99,6 +104,7 @@ class MacroExecutionService:
             parts.append(f" [{'0' if text in ('', '-0') else text}]")
         return "".join(parts)
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def start_macro(self, name: str, kind: str, args: Optional[Sequence[float]] = None) -> None:
         """Verify the macro exists and start executing it via the MDI channel.
 
@@ -157,12 +163,14 @@ class MacroExecutionService:
             )
             self._worker.start()
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     @staticmethod
     def _python() -> Any:
         from services.program.PythonMacroService import get_python_macro_service
 
         return get_python_macro_service()
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def _start_python(self, name: str, args: List[float]) -> None:
         """A ``.py`` macro: its own process; no machine-state preflight (it
         may heat, switch pins or wait before the machine is on — only its
@@ -178,10 +186,12 @@ class MacroExecutionService:
             raise BadRequestError(str(exc))
         self._python().start(name, path, args)
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def stop_macro(self) -> bool:
         """Stop the running Python macro (and the move it started)."""
         return bool(self._python().stop("stopped by the operator"))
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def _run_worker(self, name: str, lines: List[str]) -> None:
         """Thread entry point — never lets an exception escape silently."""
         try:
@@ -194,6 +204,7 @@ class MacroExecutionService:
                 source="CMD",
             )
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def _run_lines(self, name: str, lines: List[str]) -> None:
         """Dispatch the lines in order, one finished move at a time."""
         console = get_console_logger()
@@ -223,6 +234,7 @@ class MacroExecutionService:
                 return
         console.log_event(f"Macro '{name}' finished.", level=LogLevel.INFO, source="CMD")
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     @staticmethod
     def _wait_until_idle(stat: Any, serial: Optional[int]) -> Optional[str]:
         """Block this worker thread until the dispatched line has finished.
@@ -266,6 +278,7 @@ class MacroExecutionService:
 _SERVICE_INSTANCE: MacroExecutionService | None = None
 
 
+# @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
 def get_macro_execution_service() -> MacroExecutionService:
     global _SERVICE_INSTANCE
     if _SERVICE_INSTANCE is None:

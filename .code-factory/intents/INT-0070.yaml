@@ -1,0 +1,43 @@
+schemaVersion: 1
+id: INT-0070
+title: Live print tuning works through HAL pins the program reads
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: PrintTuningService
+symbolKind: class
+reason: Operators adjust Z offset, flow, pressure advance and excluded objects during a print, and want progress and time left.
+whyThisWorkedBest: Each value is a webgui pin read by the realtime or the converted program (exclude-object conditionals), so changes apply at once without touching the program.
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags:
+  - print-tuning
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:32.000Z
+updatedAt: 2026-12-07T20:22:36.200Z
+anchorHashes:
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:m73_index: sha256:ae0735de0f5c4f9a
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:progress_at: sha256:37fa3d70ba5f6e91
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:preload_hal_pins: sha256:194cf8ca63007ac2
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:apply_initial: sha256:77b271991b2e665f
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:_configured_pressure_advance: sha256:1f6a49392e40158c
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:_configured_flow: sha256:784c15888e0267ad
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:_write: sha256:87f8d2cd49c71216
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:_write_object: sha256:cdf0b659670f284b
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:z_offset: sha256:c36169c17e9b2f5b
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:flow: sha256:1f659e2ad18d24c1
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:set_z_offset: sha256:c8b4c2a6040d4c53
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:adjust_z_offset: sha256:d5dee212e012581b
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:set_flow: sha256:e25a5d5fedaa1e45
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:pressure_advance: sha256:5a8ee80bee56314b
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:set_pressure_advance: sha256:87afc06de685cc9e
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:run_command: sha256:95cc65140842dbfe
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:_file: sha256:1938927609e5cf28
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:set_excluded: sha256:9d913a85f57e80f4
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:reset_objects: sha256:a43f0af417385813
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:_reset_objects_locked: sha256:efc49cec27f69d6e
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:state: sha256:632048cca36f30ed
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:loaded_program_line: sha256:76db42476172781b
+  backend/machine/services/program/PrintTuningService.py#method:INT-0070:get_print_tuning_service: sha256:da273946602c9088

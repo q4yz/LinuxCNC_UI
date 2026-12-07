@@ -36,6 +36,7 @@ logger = logging.getLogger("backend.services.program.line_count_cache")
 _CACHE: Dict[str, int] = {}
 
 
+# @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
 def register(path: str, count: int) -> None:
     """Cache the line count for ``path``.
 
@@ -49,6 +50,7 @@ def register(path: str, count: int) -> None:
     _CACHE[path] = max(0, int(count))
 
 
+# @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
 def lookup(path: str) -> int:
     """Return the cached line count for ``path`` or ``0`` if absent.
 
@@ -60,6 +62,7 @@ def lookup(path: str) -> int:
     return _CACHE.get(path, 0)
 
 
+# @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
 def unregister_all() -> None:
     """Drop every cached line count.
 
@@ -70,6 +73,7 @@ def unregister_all() -> None:
     _CACHE.clear()
 
 
+# @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
 def count_lines(path: str) -> int:
     """Count the lines in ``path`` for use at ``register`` time.
 

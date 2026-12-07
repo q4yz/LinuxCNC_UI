@@ -1,0 +1,124 @@
+schemaVersion: 1
+id: INT-0048
+title: System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: routers
+symbolKind: module
+reason: The always-up system backend serves configuration, files, accounts, the assistant and the LinuxCNC lifecycle while the machine may be off; its API must be typed and authorized per route.
+whyThisWorkedBest: One router per area delegates to a service and returns typed models with an operation_id; authorization is the app-wide dependency over core.permissions, and secrets (the assistant's API key) are write-only in responses.
+alternativesRejected:
+  - "Logic in route functions: untestable without FastAPI and duplicated for the agent."
+lessonsLearned: []
+invariants:
+  - Routes name their operation_id and return typed models.
+  - Secrets are never returned by a read route.
+tags:
+  - api
+  - routers
+  - system-backend
+linkedIssueId: null
+createdAt: 2026-12-07T20:20:47.000Z
+updatedAt: 2026-12-07T20:20:48.383Z
+anchorHashes:
+  backend/system/routers/agent_chat.py#method:INT-0048:_config: sha256:68ebc5c149c768e9
+  backend/system/routers/agent_chat.py#method:INT-0048:_conversation: sha256:dabc669ff94fd1f1
+  backend/system/routers/agent_chat.py#method:INT-0048:get_config: sha256:1c2505824748dc56
+  backend/system/routers/agent_chat.py#method:INT-0048:update_config: sha256:29d070ced61ed962
+  backend/system/routers/agent_chat.py#method:INT-0048:send: sha256:55d2b8f2cb0fd0ed
+  backend/system/routers/agent_chat.py#method:INT-0048:get_conversation: sha256:e971dba22465cacf
+  backend/system/routers/agent_chat.py#method:INT-0048:stop: sha256:cd295bee8663f79c
+  backend/system/routers/agent_chat.py#method:INT-0048:delete: sha256:e9bfd890b2b4771b
+  backend/system/routers/agent_confirmations.py#method:INT-0048:_response: sha256:ded5175cfce842f7
+  backend/system/routers/agent_confirmations.py#method:INT-0048:status: sha256:536137bd2a55c3c9
+  backend/system/routers/agent_confirmations.py#method:INT-0048:list_confirmations: sha256:759a7e770465d2bc
+  backend/system/routers/agent_confirmations.py#method:INT-0048:_answer: sha256:cef4ca53058f941f
+  backend/system/routers/agent_confirmations.py#method:INT-0048:approve: sha256:a4346bac720c9c52
+  backend/system/routers/agent_confirmations.py#method:INT-0048:deny: sha256:eba20c159ff80280
+  backend/system/routers/auth.py#method:INT-0048:locked_for: sha256:5c82673eb53dbd9a
+  backend/system/routers/auth.py#method:INT-0048:failed: sha256:09a10d992366188c
+  backend/system/routers/auth.py#method:INT-0048:succeeded: sha256:156f3f01cc9fce61
+  backend/system/routers/auth.py#method:INT-0048:_me: sha256:554b63cbd68e1c93
+  backend/system/routers/auth.py#method:INT-0048:_account_me: sha256:8c5998c1f86582ea
+  backend/system/routers/auth.py#method:INT-0048:_bad: sha256:b288762864744db8
+  backend/system/routers/auth.py#method:INT-0048:_require_account: sha256:7b0d0794074ed957
+  backend/system/routers/auth.py#method:INT-0048:me: sha256:5f95ee382d1a503c
+  backend/system/routers/auth.py#method:INT-0048:login: sha256:abdbae74bb042a3d
+  backend/system/routers/auth.py#method:INT-0048:change_password: sha256:ee8795c5239245be
+  backend/system/routers/auth.py#method:INT-0048:logout_everywhere: sha256:a57fe3733003578b
+  backend/system/routers/auth.py#method:INT-0048:list_users: sha256:ca940444157105fe
+  backend/system/routers/auth.py#method:INT-0048:create_user: sha256:154bedc4f8ff2abb
+  backend/system/routers/auth.py#method:INT-0048:update_user: sha256:140a1f759dac96d1
+  backend/system/routers/auth.py#method:INT-0048:delete_user: sha256:3299e804a9eb0044
+  backend/system/routers/auth.py#method:INT-0048:_require_login: sha256:250c99e4e73052cc
+  backend/system/routers/auth.py#method:INT-0048:list_api_keys: sha256:820bceb9d43ff5da
+  backend/system/routers/auth.py#method:INT-0048:create_api_key: sha256:3288eca73a0dda53
+  backend/system/routers/auth.py#method:INT-0048:delete_api_key: sha256:9b186a2f9fcde9cc
+  backend/system/routers/bed_mesh.py#method:INT-0048:list_meshes: sha256:168c0f7172d5a6f0
+  backend/system/routers/bed_mesh.py#method:INT-0048:get_defaults: sha256:9717cd9ddb24eca3
+  backend/system/routers/bed_mesh.py#method:INT-0048:create_mesh: sha256:3076dba503509b8e
+  backend/system/routers/bed_mesh.py#method:INT-0048:read_mesh: sha256:e9603548ae74aee0
+  backend/system/routers/bed_mesh.py#method:INT-0048:save_mesh: sha256:2cdb72047c0771f3
+  backend/system/routers/bed_mesh.py#method:INT-0048:delete_mesh: sha256:b131632e76e3533c
+  backend/system/routers/bed_mesh.py#method:INT-0048:activate_mesh: sha256:d07da970b6235e24
+  backend/system/routers/FilesRouter.py#method:INT-0048:list_files: sha256:f57ec21f77c5c346
+  backend/system/routers/FilesRouter.py#method:INT-0048:upload_file: sha256:53901c29c05d7829
+  backend/system/routers/FilesRouter.py#method:INT-0048:_entry_errors: sha256:76b72b0a188c9098
+  backend/system/routers/FilesRouter.py#method:INT-0048:create_folder: sha256:5dc5516ce5e837c0
+  backend/system/routers/FilesRouter.py#method:INT-0048:move_entry: sha256:1774450ff29b6aab
+  backend/system/routers/FilesRouter.py#method:INT-0048:copy_entry: sha256:bb3c07ff10f0fc3c
+  backend/system/routers/FilesRouter.py#method:INT-0048:delete_file: sha256:31df44d57e953a3a
+  backend/system/routers/FilesRouter.py#method:INT-0048:get_file_thumbnail: sha256:f0ffcca61a24efbd
+  backend/system/routers/FilesRouter.py#method:INT-0048:read_file: sha256:b05ae63a8804cd10
+  backend/system/routers/FilesRouter.py#method:INT-0048:write_file: sha256:aa88a21a952f2a60
+  backend/system/routers/machine_lifecycle.py#method:INT-0048:get_machine_status: sha256:cadbf64a743c6976
+  backend/system/routers/machine_lifecycle.py#method:INT-0048:get_machine_log: sha256:1406e9ebdfc4f55a
+  backend/system/routers/machine_lifecycle.py#method:INT-0048:start_machine: sha256:57b0df075c322312
+  backend/system/routers/machine_lifecycle.py#method:INT-0048:set_default_machine: sha256:5c505861a98131aa
+  backend/system/routers/machine_lifecycle.py#method:INT-0048:stop_machine: sha256:abe61e20543ed9a1
+  backend/system/routers/machine_lifecycle.py#method:INT-0048:switch_machine: sha256:1ece7660f2a40494
+  backend/system/routers/machineconfig.py#method:INT-0048:register_exception_handlers: sha256:7b412ad871ff10bc
+  backend/system/routers/machineconfig.py#method:INT-0048:_config_validation_exception_handler: sha256:27e71d4b3e139781
+  backend/system/routers/machineconfig.py#method:INT-0048:_has_marker: sha256:0bf0f611880bf671
+  backend/system/routers/machineconfig.py#method:INT-0048:get_profiles_tree: sha256:393d69b123533dd3
+  backend/system/routers/machineconfig.py#method:INT-0048:read_profile: sha256:fdeb58f94c5b0208
+  backend/system/routers/machineconfig.py#method:INT-0048:save_profile: sha256:54ac1e8fe6f679ce
+  backend/system/routers/machineconfig.py#method:INT-0048:create_folder: sha256:077c6bd0c9879bab
+  backend/system/routers/machineconfig.py#method:INT-0048:create_file: sha256:3f721f48c082a77f
+  backend/system/routers/machineconfig.py#method:INT-0048:upload_profile: sha256:1101198083ae4aaf
+  backend/system/routers/machineconfig.py#method:INT-0048:copy_profiles_entry: sha256:4203f2172cf188e0
+  backend/system/routers/machineconfig.py#method:INT-0048:rename_profile: sha256:830ed94b4033b652
+  backend/system/routers/machineconfig.py#method:INT-0048:delete_profile: sha256:7b85a70a75c2ec4c
+  backend/system/routers/machineconfig.py#method:INT-0048:get_machines_tree: sha256:d8db6ad1c4454f29
+  backend/system/routers/machineconfig.py#method:INT-0048:_running_main_machine: sha256:266feb56fe7d54ef
+  backend/system/routers/machineconfig.py#method:INT-0048:generate_machine: sha256:d32c6718c6003f0a
+  backend/system/routers/machineconfig.py#method:INT-0048:read_machine_file: sha256:c2a82eb82b7e5f29
+  backend/system/routers/machineconfig.py#method:INT-0048:save_machine_file: sha256:36df959b4fc94eaa
+  backend/system/routers/machineconfig.py#method:INT-0048:create_machine_folder: sha256:a803bf9d68ef8d67
+  backend/system/routers/machineconfig.py#method:INT-0048:create_machine_file: sha256:20ae98c2fe78877e
+  backend/system/routers/machineconfig.py#method:INT-0048:upload_machine_file: sha256:63f638323aa8d4f6
+  backend/system/routers/machineconfig.py#method:INT-0048:upload_machine_file_to_board: sha256:e86c516baf6bd060
+  backend/system/routers/machineconfig.py#method:INT-0048:copy_machines_entry: sha256:8acd2cf2c88ba63f
+  backend/system/routers/machineconfig.py#method:INT-0048:rename_machine_entry: sha256:821a9e704ac29911
+  backend/system/routers/machineconfig.py#method:INT-0048:delete_machine_entry: sha256:e8e289cc3e8ff66f
+  backend/system/routers/machineconfig.py#method:INT-0048:_validate_mcode_name: sha256:000db842ea9aa528
+  backend/system/routers/machineconfig.py#method:INT-0048:list_mcodes: sha256:7f9e32609b5ec42e
+  backend/system/routers/machineconfig.py#method:INT-0048:read_mcode: sha256:28819f40292a79c2
+  backend/system/routers/machineconfig.py#method:INT-0048:write_mcode: sha256:c5c69220d5d593f4
+  backend/system/routers/machineconfig.py#method:INT-0048:delete_mcode: sha256:3e2c88266f727acf
+  backend/system/routers/macros.py#method:INT-0048:list_macros: sha256:875fa8ee0d36fdc0
+  backend/system/routers/macros.py#method:INT-0048:read_macro: sha256:6fafcb577479913e
+  backend/system/routers/macros.py#method:INT-0048:write_macro: sha256:7a27af5bbdb31a1a
+  backend/system/routers/macros.py#method:INT-0048:delete_macro: sha256:7363638771adeb61
+  backend/system/routers/macros.py#method:INT-0048:read_macro_content: sha256:75c0ac0196f1aa73
+  backend/system/routers/macros.py#method:INT-0048:write_macro_content: sha256:c50fe6f54ac8243a
+  backend/system/routers/SystemRouter.py#method:INT-0048:get_version: sha256:68d475b7ea0dc254
+  backend/system/routers/SystemRouter.py#method:INT-0048:trigger_update: sha256:c9d758f333f03ce8
+  backend/system/routers/SystemRouter.py#method:INT-0048:list_releases: sha256:6642f349b324e9fd
+  backend/system/routers/SystemRouter.py#method:INT-0048:get_update_status: sha256:8a7806d5c7399bd1
+  backend/system/routers/ui_settings.py#method:INT-0048:list_settings: sha256:52cf4f1f53ed7392
+  backend/system/routers/ui_settings.py#method:INT-0048:read_setting: sha256:408785974e1723f8
+  backend/system/routers/ui_settings.py#method:INT-0048:write_setting: sha256:c826fef6023fefb7
+  backend/system/routers/ui_settings.py#method:INT-0048:reset_setting: sha256:46620d8d0c832612

@@ -75,6 +75,7 @@ TYPE_TO_LEVEL = {
 }
 
 
+# @intent:INT-0061 The console is mirrored to an append-only, grep-friendly history file
 def _default_log_path() -> Path:
     """Resolve the default ``console_history.log`` location.
 
@@ -114,6 +115,7 @@ class ConsoleLogger:
     # Public surface                                                     #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0061 The console is mirrored to an append-only, grep-friendly history file
     @property
     def log_path(self) -> Path:
         """Return the absolute path of the log file.
@@ -124,6 +126,7 @@ class ConsoleLogger:
         """
         return self._log_path
 
+    # @intent:INT-0061 The console is mirrored to an append-only, grep-friendly history file
     def log_event(
         self,
         message: str,
@@ -173,19 +176,23 @@ class ConsoleLogger:
                 # operator at least sees the failure in stderr.
                 logger.error("ConsoleLogger failed to write: %s", exc)
 
+    # @intent:INT-0061 The console is mirrored to an append-only, grep-friendly history file
     def log_command(self, command: str) -> None:
         """Convenience helper for MDI command events."""
         # the browser echoes the command itself
         self.log_event(str(command), level=LogLevel.INFO, source="CMD", publish=False)
 
+    # @intent:INT-0061 The console is mirrored to an append-only, grep-friendly history file
     def log_response(self, response: str, level: Union[LogLevel, str] = LogLevel.INFO) -> None:
         """Convenience helper for backend responses / status messages."""
         self.log_event(str(response), level=level, source="RES", publish=False)
 
+    # @intent:INT-0061 The console is mirrored to an append-only, grep-friendly history file
     def log_telemetry(self, payload: str) -> None:
         """Convenience helper for telemetry messages."""
         self.log_event(str(payload), level=LogLevel.DEBUG, source="TEL", publish=False)
 
+    # @intent:INT-0061 The console is mirrored to an append-only, grep-friendly history file
     def drain_published(self) -> List[Dict[str, str]]:
         """The events for the browser console since the last call."""
         with self._lock:
@@ -193,6 +200,7 @@ class ConsoleLogger:
             self._outbox.clear()
         return events
 
+    # @intent:INT-0061 The console is mirrored to an append-only, grep-friendly history file
     def close(self) -> None:
         """Flush and close the underlying file handle.
 
@@ -217,6 +225,7 @@ class ConsoleLogger:
     # Internal helpers                                                   #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0061 The console is mirrored to an append-only, grep-friendly history file
     def _ensure_open(self) -> None:
         """Open the file lazily on the first write.
 
@@ -249,11 +258,13 @@ class ConsoleLogger:
 console_logger = ConsoleLogger()
 
 
+# @intent:INT-0061 The console is mirrored to an append-only, grep-friendly history file
 def get_console_logger() -> ConsoleLogger:
     """Return the process-wide :class:`ConsoleLogger` singleton."""
     return console_logger
 
 
+# @intent:INT-0061 The console is mirrored to an append-only, grep-friendly history file
 def reset_console_logger(log_path: Optional[Union[str, Path]] = None) -> ConsoleLogger:
     """Replace the singleton with a fresh logger.
 

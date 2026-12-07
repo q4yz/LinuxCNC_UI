@@ -45,6 +45,7 @@ BED_TOLERANCE_C = 2.0
 BED_TIMEOUT_S = 20 * 60.0
 
 
+# @intent:INT-0069 A converted print's prestart steps run before the program starts
 def prestart_steps(path: str) -> List[str]:
     """The steps the loaded file's header asks for, ``[]`` for none."""
     try:
@@ -59,15 +60,18 @@ class PrintStartService:
         self._worker: Optional[threading.Thread] = None
         self._lock = threading.Lock()
 
+    # @intent:INT-0069 A converted print's prestart steps run before the program starts
     def is_running(self) -> bool:
         worker = self._worker
         return worker is not None and worker.is_alive()
 
+    # @intent:INT-0069 A converted print's prestart steps run before the program starts
     def join(self, timeout: Optional[float] = None) -> None:
         worker = self._worker
         if worker is not None:
             worker.join(timeout)
 
+    # @intent:INT-0069 A converted print's prestart steps run before the program starts
     def start(self, steps: List[str], line_number: int = 0) -> None:
         from services.motion.HomingRoutineService import get_homing_routine_service
         from services.program.MacroExecutionService import get_macro_execution_service
@@ -82,6 +86,7 @@ class PrintStartService:
             )
             self._worker.start()
 
+    # @intent:INT-0069 A converted print's prestart steps run before the program starts
     def _run(self, steps: List[str], line_number: int) -> None:
         console = get_console_logger()
         try:
@@ -103,6 +108,7 @@ class PrintStartService:
         except Exception as exc:  # noqa: BLE001
             console.log_event(f"Print not started: {exc}", level=LogLevel.ERROR, source="CMD")
 
+    # @intent:INT-0069 A converted print's prestart steps run before the program starts
     @staticmethod
     def _prepare(steps: List[str]) -> Optional[str]:
         from services.motion.HomingRoutineService import get_homing_routine_service
@@ -137,6 +143,7 @@ class PrintStartService:
         return None
 
 
+# @intent:INT-0069 A converted print's prestart steps run before the program starts
 def heat_bed(stat: Any, target: float, *, read: Optional[Callable[[], Optional[float]]] = None,
              set_target: Optional[Callable[[float], None]] = None,
              clock: Callable[[], float] = time.monotonic, sleep: Callable[[float], None] = time.sleep,
@@ -180,6 +187,7 @@ def heat_bed(stat: Any, target: float, *, read: Optional[Callable[[], Optional[f
 _SERVICE: Optional[PrintStartService] = None
 
 
+# @intent:INT-0069 A converted print's prestart steps run before the program starts
 def get_print_start_service() -> PrintStartService:
     global _SERVICE
     if _SERVICE is None:

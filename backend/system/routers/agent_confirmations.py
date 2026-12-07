@@ -37,6 +37,7 @@ class AgentDecisionRequest(BaseModel):
     reason: str = Field("", description="Optional note passed back to the assistant.")
 
 
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def _response(item: Confirmation) -> AgentConfirmationResponse:
     return AgentConfirmationResponse(
         id=item.id,
@@ -68,6 +69,7 @@ class AgentStatusResponse(BaseModel):
     summary="The assistant's MCP server: address and what it offers",
     operation_id="getAgentStatus",
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 async def status() -> AgentStatusResponse:
     from services.AgentMcpService import actions_allowed, mcp_endpoint
 
@@ -94,10 +96,12 @@ async def status() -> AgentStatusResponse:
     description="Pending requests, plus those decided in the last 30 s.",
     operation_id="listAgentConfirmations",
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def list_confirmations() -> AgentConfirmationListResponse:
     return AgentConfirmationListResponse(confirmations=[_response(c) for c in get_agent_confirmation_service().list()])
 
 
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def _answer(confirmation_id: str, approve: bool, body: AgentDecisionRequest | None) -> AgentConfirmationResponse:
     try:
         item = get_agent_confirmation_service().answer(confirmation_id, approve, (body.reason if body else "").strip())
@@ -116,6 +120,7 @@ def _answer(confirmation_id: str, approve: bool, body: AgentDecisionRequest | No
     operation_id="approveAgentConfirmation",
     responses={404: {"description": "Unknown or expired."}, 409: {"description": "Already decided."}},
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def approve(confirmation_id: str = _ID, body: AgentDecisionRequest | None = None) -> AgentConfirmationResponse:
     return _answer(confirmation_id, True, body)
 
@@ -128,6 +133,7 @@ def approve(confirmation_id: str = _ID, body: AgentDecisionRequest | None = None
     operation_id="denyAgentConfirmation",
     responses={404: {"description": "Unknown or expired."}, 409: {"description": "Already decided."}},
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def deny(confirmation_id: str = _ID, body: AgentDecisionRequest | None = None) -> AgentConfirmationResponse:
     return _answer(confirmation_id, False, body)
 

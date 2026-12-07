@@ -28,12 +28,14 @@ router = APIRouter(prefix="/ws", tags=["Telemetry WebSockets"])
     # Schema export only (it raises): not a tool for the agent.
     openapi_extra={"x-mcp": False},
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def _export_ws_schema():
     """Dummy endpoint to export WebSocket payload schemas."""
     raise NotImplementedError("This endpoint is for schema generation only.")
 
 
 # --- THE WEBSOCKET ENDPOINT ---
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 @router.websocket("/telemetry")
 async def websocket_telemetry(websocket: WebSocket):
     """

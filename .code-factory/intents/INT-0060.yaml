@@ -1,0 +1,52 @@
+schemaVersion: 1
+id: INT-0060
+title: Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: ServoThreadService
+symbolKind: class
+reason: The UI needs fast position/state updates and slower tool/sensor data without polling everything at the fast rate; values that only exist in a browser (jog speed sliders) must look the same on every client (#128).
+whyThisWorkedBest: Splitting by rate keeps the 10 Hz stream small; the snapshot is per request and tiered (static/dynamic). Browser-only values are relayed over the same socket and kept in memory for late joiners.
+alternativesRejected:
+  - "One stream with everything: 10 Hz HAL reads for slow values."
+lessonsLearned: []
+invariants:
+  - Shared UI values are memory-only, never configuration.
+tags:
+  - telemetry
+  - websocket
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:22.000Z
+updatedAt: 2026-12-07T20:22:43.340Z
+anchorHashes:
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0060:get_snapshot: sha256:93c7020a42935934
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0060:get_base_response: sha256:7d5e95321afd1b59
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0060:get_static_response: sha256:8003ed4877b2a75f
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0060:_read_progress: sha256:2dc00fcae1c9872f
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0060:_tools_snapshot: sha256:91f13f04a5df8b72
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0060:_sensors_snapshot: sha256:0aa485234d14331e
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0060:_axis_state: sha256:203d83d323ae2a0d
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0060:_io_state: sha256:d5a61f1d182684a2
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0060:_led_state: sha256:a0c74768bcb2c248
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0060:_print_tuning_state: sha256:272500fefb195639
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0060:_ace_state: sha256:c8d38f07c546cf6c
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0060:_mcu_state: sha256:39872a62b00011d1
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0060:get_base_thread_service: sha256:8d123dbd00cd0492
+  backend/machine/services/machine/ServoThreadService.py#method:INT-0060:connect: sha256:3d0e0f6c7268667d
+  backend/machine/services/machine/ServoThreadService.py#method:INT-0060:disconnect: sha256:52623f184b8846df
+  backend/machine/services/machine/ServoThreadService.py#method:INT-0060:_send: sha256:a7b1a0432037d348
+  backend/machine/services/machine/ServoThreadService.py#method:INT-0060:broadcast: sha256:982955e65a812973
+  backend/machine/services/machine/ServoThreadService.py#method:INT-0060:close_all: sha256:518e46a749d2d332
+  backend/machine/services/machine/ServoThreadService.py#method:INT-0060:_snapshot: sha256:5fd6724828dd2585
+  backend/machine/services/machine/ServoThreadService.py#method:INT-0060:get_initial_state_json: sha256:3618eeead2be8ee3
+  backend/machine/services/machine/ServoThreadService.py#method:INT-0060:get_shared_values_json: sha256:a1288c4b390d0dec
+  backend/machine/services/machine/ServoThreadService.py#method:INT-0060:get_current_state: sha256:d38d230b86e2c023
+  backend/machine/services/machine/ServoThreadService.py#method:INT-0060:dispatch_inbound: sha256:9dc06efc6b5fdf8d
+  backend/machine/services/machine/ServoThreadService.py#method:INT-0060:telemetry_loop: sha256:d997aa7998873491
+  backend/machine/services/machine/ServoThreadService.py#method:INT-0060:get_servo_thread_service: sha256:66c3376ba453e79a
+  backend/machine/services/machine/SharedUiValues.py#method:INT-0060:_valid_value: sha256:d9ba5c51a454da6d
+  backend/machine/services/machine/SharedUiValues.py#method:INT-0060:set: sha256:2cc6b3f8b7c065dc
+  backend/machine/services/machine/SharedUiValues.py#method:INT-0060:snapshot: sha256:1d8b34220623c75a
+  backend/machine/services/machine/SharedUiValues.py#method:INT-0060:get_shared_ui_values: sha256:f8ebcfdd55709dff

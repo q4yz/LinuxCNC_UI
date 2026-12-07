@@ -17,6 +17,7 @@ from .client import AceClient
 from .transport import SerialTransport
 
 
+# @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
 async def _main(args: argparse.Namespace) -> int:
     client = AceClient(SerialTransport(args.port))
     client.start()
@@ -49,6 +50,7 @@ async def _main(args: argparse.Namespace) -> int:
         await client.stop()
 
 
+# @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("port")

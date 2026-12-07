@@ -34,6 +34,7 @@ class VersionInfoResponse(BaseModel):
     operation_id="getVersionInfo",
     response_model=VersionInfoResponse,
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def get_version() -> VersionInfoResponse:
     versions = get_version_service()
     latest = versions.latest_release()
@@ -59,6 +60,7 @@ def get_version() -> VersionInfoResponse:
     response_model=SystemUpdateResponse,
     responses={409: {"description": "An update is already running."}},
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def trigger_update(request: Optional[SystemUpdateRequest] = None) -> SystemUpdateResponse:
     mode = request.mode if request else "commit"
     tag = request.tag if request else None
@@ -80,6 +82,7 @@ def trigger_update(request: Optional[SystemUpdateRequest] = None) -> SystemUpdat
     operation_id="listReleases",
     response_model=ReleaseListResponse,
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def list_releases() -> ReleaseListResponse:
     versions = get_version_service()
     return ReleaseListResponse(
@@ -99,5 +102,6 @@ def list_releases() -> ReleaseListResponse:
     operation_id="getSystemUpdateStatus",
     response_model=UpdateStatusResponse,
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def get_update_status() -> UpdateStatusResponse:
     return get_update_service().status()

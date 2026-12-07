@@ -1,0 +1,73 @@
+schemaVersion: 1
+id: INT-0054
+title: Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: ResonanceService
+symbolKind: class
+reason: Input shaping needs the machine's resonances; operators have an ADXL345 on the host SPI or on a CAN node and expect Klipper's SHAPER_CALIBRATE results.
+whyThisWorkedBest: The Remora jointshape component already sits on X/Y for shaping, so it also makes the test vibration; the chip is read from its FIFO on the host or recorded in HAL on a CAN node, and the fit uses Klipper's shaper definitions so results transfer. ShaperService owns the runtime shaper and skew pins.
+alternativesRejected:
+  - "Generating the test signal as G-code moves: LinuxCNC's planner cannot produce clean sine sweeps."
+lessonsLearned: []
+invariants:
+  - Shaper and skew values reach jointshape only through ShaperService's pins.
+tags:
+  - calibration
+  - input-shaper
+  - adxl345
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:22.000Z
+updatedAt: 2026-12-07T20:22:40.358Z
+anchorHashes:
+  backend/machine/services/calibration/Adxl345.py#method:INT-0054:parse_axes_map: sha256:d94272abc1a86f87
+  backend/machine/services/calibration/Adxl345.py#method:INT-0054:decode: sha256:3e7183de23f40eaa
+  backend/machine/services/calibration/Adxl345.py#method:INT-0054:open: sha256:8362b73dd69c066b
+  backend/machine/services/calibration/Adxl345.py#method:INT-0054:close: sha256:48e71a312b45472c
+  backend/machine/services/calibration/Adxl345.py#method:INT-0054:_read: sha256:604643dec6ae46ca
+  backend/machine/services/calibration/Adxl345.py#method:INT-0054:_write: sha256:69240586d2414cd8
+  backend/machine/services/calibration/Adxl345.py#method:INT-0054:read_fifo: sha256:284bc32bf54021eb
+  backend/machine/services/calibration/Adxl345.py#method:INT-0054:open:154: sha256:ebb5c51180f95e74
+  backend/machine/services/calibration/Adxl345.py#method:INT-0054:_read_lines: sha256:653fbc03ab5233e5
+  backend/machine/services/calibration/Adxl345.py#method:INT-0054:_drain: sha256:77dccb5992cabbc3
+  backend/machine/services/calibration/Adxl345.py#method:INT-0054:close:191: sha256:df6702b7e0412ae1
+  backend/machine/services/calibration/Adxl345.py#method:INT-0054:read_fifo:202: sha256:d32f2c0eb2134d40
+  backend/machine/services/calibration/Adxl345.py#method:INT-0054:parse_sampler_line: sha256:eada5d255fab832e
+  backend/machine/services/calibration/Adxl345.py#method:INT-0054:servo_period_s: sha256:01f1291d3a6ce1f0
+  backend/machine/services/calibration/Adxl345.py#method:INT-0054:is_node: sha256:dd3c26a794ff8d9e
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:shaper_impulses: sha256:4eb88fd400d783ee
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:residual_vibration: sha256:e4cd58aa60d55b50
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:power_spectrum: sha256:b3e2fc472e4a9a6b
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:fit_shapers: sha256:6e438788b4d19499
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:preload_hal_pins: sha256:e7b4b7c9687aacfd
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:apply_initial: sha256:ff8c0c511cd6f69a
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:_record: sha256:f049ff57d073f2cd
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:accelerometer: sha256:3126777297308433
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:is_running: sha256:5c2c3dd04491ce44
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:_config: sha256:c0d2a57fcf6dbdfb
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:run_command: sha256:1c583de7b371b538
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:_check_machine: sha256:f0844c74cb18b1cc
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:_query: sha256:89c85b54cf2c1b49
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:_run_worker: sha256:2c629e5c13760875
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:measure: sha256:011335a6f59c59c2
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:_warn_overruns: sha256:c6b4b35186f0b764
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:get_resonance_service: sha256:cd5645015c5bd3f6
+  backend/machine/services/calibration/ShaperService.py#method:INT-0054:preload_hal_pins: sha256:454bfd0cd220c37b
+  backend/machine/services/calibration/ShaperService.py#method:INT-0054:apply_initial: sha256:d1bfc02f7f086790
+  backend/machine/services/calibration/ShaperService.py#method:INT-0054:_payload: sha256:8963502f0f036d71
+  backend/machine/services/calibration/ShaperService.py#method:INT-0054:available: sha256:4fcf7eb3aa371683
+  backend/machine/services/calibration/ShaperService.py#method:INT-0054:_write: sha256:2483631218686184
+  backend/machine/services/calibration/ShaperService.py#method:INT-0054:set_shaper: sha256:603b1cf66a484a7e
+  backend/machine/services/calibration/ShaperService.py#method:INT-0054:_shaper_components: sha256:2ae007990a948365
+  backend/machine/services/calibration/ShaperService.py#method:INT-0054:sync_align_delay: sha256:43392288d3047a2e
+  backend/machine/services/calibration/ShaperService.py#method:INT-0054:start_alignment: sha256:3a792b457eb612e9
+  backend/machine/services/calibration/ShaperService.py#method:INT-0054:stop_alignment: sha256:0f4af866b8cfa0c8
+  backend/machine/services/calibration/ShaperService.py#method:INT-0054:_align_loop: sha256:86da6c3ed95d09e5
+  backend/machine/services/calibration/ShaperService.py#method:INT-0054:set_skew: sha256:87ba3e7176361157
+  backend/machine/services/calibration/ShaperService.py#method:INT-0054:test_signal: sha256:39c12453a1b25796
+  backend/machine/services/calibration/ShaperService.py#method:INT-0054:stop_test: sha256:5b97adf78d4f200c
+  backend/machine/services/calibration/ShaperService.py#method:INT-0054:run_command: sha256:251a191597d41456
+  backend/machine/services/calibration/ShaperService.py#method:INT-0054:_number: sha256:ad51fb8049e6d853
+  backend/machine/services/calibration/ShaperService.py#method:INT-0054:get_shaper_service: sha256:c301e6fb9d9452bc

@@ -52,6 +52,7 @@ from services.machine.HardwareConfigService import HardwareConfigService
 
 logger = logging.getLogger("backend.temperature_service")
 
+# @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
 def get_temperature_sensors(active_path: Path | None = None) -> List[Dict[str, Any]]:
     config_service = HardwareConfigService(active_path)
     raw_sensors = config_service.get_temperature_sensors()

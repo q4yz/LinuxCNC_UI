@@ -66,12 +66,14 @@ class ReminderRequest(BaseModel):
     remind_at: Optional[str] = Field(None, description="YYYY-MM-DD; null removes the reminder.")
 
 
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def _list() -> CalibrationList:
     return CalibrationList(**get_calibration_service().listing())
 
 
 @router.get("", response_model=CalibrationList, operation_id="getCalibrations",
             summary="The machine's calibrations, results and reminders")
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def get_calibrations() -> CalibrationList:
     return _list()
 
@@ -80,6 +82,7 @@ def get_calibrations() -> CalibrationList:
              summary="Start a calibration (its console command)",
              responses={400: {"description": "Not available / bad parameter."}, 404: {"description": "Unknown."},
                         409: {"description": "Already running."}})
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def start_calibration(calibration_id: str, payload: StartRequest) -> StartResponse:
     return StartResponse(command=get_calibration_service().start(calibration_id, payload.params))
 
@@ -87,6 +90,7 @@ def start_calibration(calibration_id: str, payload: StartRequest) -> StartRespon
 @router.post("/{calibration_id}/result", response_model=ResultResponse, operation_id="submitCalibrationResult",
              summary="A guided calibration's measurements: compute, save and apply the result",
              responses={400: {"description": "Not guided / bad measurement."}, 404: {"description": "Unknown."}})
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def submit_result(calibration_id: str, payload: ResultRequest) -> ResultResponse:
     result = get_calibration_service().submit(calibration_id, payload.values)
     return ResultResponse(result=result, calibrations=_list())
@@ -94,6 +98,7 @@ def submit_result(calibration_id: str, payload: ResultRequest) -> ResultResponse
 
 @router.put("/{calibration_id}/reminder", response_model=CalibrationList, operation_id="setCalibrationReminder",
             summary="Set or remove a calibration's reminder", responses={400: {"description": "Not a date."}})
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def set_reminder(calibration_id: str, payload: ReminderRequest) -> CalibrationList:
     get_calibration_service().set_reminder(calibration_id, payload.remind_at)
     return _list()
@@ -102,6 +107,7 @@ def set_reminder(calibration_id: str, payload: ReminderRequest) -> CalibrationLi
 @router.delete("/{calibration_id}/values", response_model=CalibrationList, operation_id="clearCalibration",
                summary="Back to the profile's values (calibration.ini entries removed)",
                responses={400: {"description": "It saves no values."}, 404: {"description": "Unknown."}})
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def clear_values(calibration_id: str) -> CalibrationList:
     get_calibration_service().clear(calibration_id)
     return _list()

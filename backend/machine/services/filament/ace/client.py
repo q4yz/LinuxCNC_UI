@@ -63,6 +63,7 @@ class AceUnavailable(ConnectionError):
     """Not connected (port missing, ACE restarting)."""
 
 
+# @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
 def _check(condition: bool, what: str) -> None:
     if not condition:
         raise ValueError(what)
@@ -100,14 +101,17 @@ class AceClient:
 
     # -- lifecycle ------------------------------------------------------- #
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @property
     def connected(self) -> bool:
         return self._connected.is_set()
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def start(self) -> None:
         if self._task is None or self._task.done():
             self._task = asyncio.get_running_loop().create_task(self._run(), name="ace-client")
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def stop(self) -> None:
         task, self._task = self._task, None
         if task is not None:
@@ -116,6 +120,7 @@ class AceClient:
                 await task
         await self._disconnect("stopped")
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def wait_connected(self, timeout: float) -> bool:
         try:
             await asyncio.wait_for(self._connected.wait(), timeout)
@@ -123,6 +128,7 @@ class AceClient:
         except asyncio.TimeoutError:
             return False
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def _run(self) -> None:
         while True:
             try:
@@ -148,6 +154,7 @@ class AceClient:
             await self._disconnect(self.last_error or "disconnected")
             await asyncio.sleep(self._reconnect_s)
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def _set_connected(self, connected: bool) -> None:
         was = self._connected.is_set()
         if connected:
@@ -157,6 +164,7 @@ class AceClient:
         if was != connected and self._on_connection is not None:
             self._on_connection(connected)
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def _disconnect(self, why: str) -> None:
         self._link = False
         self._set_connected(False)
@@ -167,6 +175,7 @@ class AceClient:
         with contextlib.suppress(OSError):
             await self._transport.close()
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def _read_loop(self) -> None:
         while True:
             data = await self._transport.read()  # OSError ends the link
@@ -178,6 +187,7 @@ class AceClient:
                 if future is not None and not future.done():
                     future.set_result(message)
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def _keepalive_loop(self, reader: asyncio.Task[None]) -> None:
         missed = 0
         while True:
@@ -197,6 +207,7 @@ class AceClient:
 
     # -- requests ---------------------------------------------------------- #
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def request(self, method: str, params: dict[str, Any] | None = None,
                       timeout: float | None = None) -> dict[str, Any]:
         """Send one request, return its ``result`` (``{}`` when there is none)."""
@@ -225,16 +236,19 @@ class AceClient:
         result = response.get("result")
         return result if isinstance(result, dict) else {}
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def _slot(self, index: int) -> int:
         slots = self.info.slots if self.info else 4
         _check(isinstance(index, int) and 0 <= index < slots, f"slot must be 0..{slots - 1}, got {index!r}")
         return index
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @staticmethod
     def _length(length: float) -> float:
         _check(0 < length <= MAX_LENGTH_MM, f"length must be 0 < l <= {MAX_LENGTH_MM} mm, got {length!r}")
         return length
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @staticmethod
     def _speed(speed: float) -> float:
         _check(0 < speed <= MAX_SPEED_MM_S, f"speed must be 0 < v <= {MAX_SPEED_MM_S} mm/s, got {speed!r}")
@@ -242,10 +256,12 @@ class AceClient:
 
     # -- the ACE's methods ----------------------------------------------- #
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def get_info(self) -> AceInfo:
         self.info = AceInfo.parse(await self.request("get_info"))
         return self.info
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def get_status(self) -> AceStatus:
         status = AceStatus.parse(await self.request("get_status"))
         self.status = status
@@ -253,50 +269,63 @@ class AceClient:
             self._on_status(status)
         return status
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def get_filament_info(self, index: int) -> FilamentInfo:
         return FilamentInfo.parse(await self.request("get_filament_info", {"index": self._slot(index)}))
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def feed(self, index: int, length: float, speed: float) -> None:
         """Push ``length`` mm of slot ``index`` towards the printer at ``speed`` mm/s."""
         await self.request("feed_filament", {"index": self._slot(index), "length": self._length(length),
                                              "speed": self._speed(speed)})
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def update_feed_speed(self, index: int, speed: float) -> None:
         await self.request("update_feeding_speed", {"index": self._slot(index), "speed": self._speed(speed)})
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def stop_feed(self, index: int) -> None:
         await self.request("stop_feed_filament", {"index": self._slot(index)})
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def unwind(self, index: int, length: float, speed: float, mode: int = 0) -> None:
         """Pull ``length`` mm of slot ``index`` back (mode 0 normal, 1 enhanced)."""
         _check(mode in UNWIND_MODES, f"mode must be one of {UNWIND_MODES}, got {mode!r}")
         await self.request("unwind_filament", {"index": self._slot(index), "length": self._length(length),
                                                "speed": self._speed(speed), "mode": mode})
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def update_unwind_speed(self, index: int, speed: float) -> None:
         await self.request("update_unwinding_speed", {"index": self._slot(index), "speed": self._speed(speed)})
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def stop_unwind(self, index: int) -> None:
         await self.request("stop_unwind_filament", {"index": self._slot(index)})
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def start_feed_assist(self, index: int) -> None:
         await self.request("start_feed_assist", {"index": self._slot(index)})
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def stop_feed_assist(self, index: int) -> None:
         await self.request("stop_feed_assist", {"index": self._slot(index)})
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def start_drying(self, temp_c: float, duration_min: int, fan_rpm: int = DEFAULT_DRY_FAN_RPM) -> None:
         _check(0 < temp_c <= MAX_DRY_TEMP_C, f"drying temperature must be 0 < t <= {MAX_DRY_TEMP_C} °C")
         _check(isinstance(duration_min, int) and 1 <= duration_min <= MAX_DRY_MIN,
                f"drying time must be 1..{MAX_DRY_MIN} min")
         await self.request("drying", {"temp": temp_c, "fan_speed": fan_rpm, "duration": duration_min})
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def stop_drying(self) -> None:
         await self.request("drying_stop")
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def set_rfid(self, enabled: bool) -> None:
         await self.request("enable_rfid" if enabled else "disable_rfid")
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def wait_ready(self, timeout: float, poll_s: float = 0.25) -> AceStatus:
         """Poll until the ACE is no longer busy (a feed or unwind finished)."""
         deadline = time.monotonic() + timeout

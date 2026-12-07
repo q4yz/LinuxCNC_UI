@@ -93,6 +93,7 @@ class AceService(HalPinService):
 
     # -- HAL --------------------------------------------------------------- #
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def preload_hal_pins(self) -> None:
         if self.config is None:
             from models.machineconfig.HardwareRecords import HardwareRecords
@@ -114,6 +115,7 @@ class AceService(HalPinService):
                                            "ACE: the loaded slot (-1 none, -2 unknown)"),
         )
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def apply_initial(self) -> None:
         if self._pins is None:
             return
@@ -121,6 +123,7 @@ class AceService(HalPinService):
         self._write(self._pins.error, False)
         self._write(self._pins.current, float(self._stored_slot()))
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @staticmethod
     def _write(pin: Any, value: Any) -> None:
         try:
@@ -128,6 +131,7 @@ class AceService(HalPinService):
         except Exception as exc:  # noqa: BLE001 - a missing HAL must not stop the backend
             logger.warning("ACE: HAL write failed: %s", exc)
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @staticmethod
     def _read(pin: Any) -> Any:
         try:
@@ -138,25 +142,30 @@ class AceService(HalPinService):
 
     # -- lifecycle ------------------------------------------------------- #
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @property
     def is_ams(self) -> bool:
         """``[ams]`` (a Remora AMS node) rather than ``[ace]``."""
         return getattr(self.config, "ams", None) is not None
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @property
     def label(self) -> str:
         """``ACE`` or ``AMS``, for messages."""
         return "AMS" if self.is_ams else "ACE"
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @property
     def slot_count(self) -> int:
         ams = getattr(self.config, "ams", None)
         return len(ams.slots) if ams is not None else 4
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @property
     def configured(self) -> bool:
         return self.config is not None
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def start(self) -> None:
         if self.config is None or self.client is not None:
             return
@@ -173,6 +182,7 @@ class AceService(HalPinService):
         self._watch = self._loop.create_task(self._watch_loop(), name="ace-handshake")
         logger.info("%s: started (%s)", self.label, "simulated" if self._sim is not None else self.config.serial)
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def stop(self) -> None:
         for task in (self._watch, self._job):
             if task is not None:
@@ -184,6 +194,7 @@ class AceService(HalPinService):
             await self.client.stop()
         self.client = None
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def _make_transport(self, config: Ace) -> AceTransport:
         if self._transport_factory is not None:
             return self._transport_factory(config)
@@ -205,6 +216,7 @@ class AceService(HalPinService):
             return SerialTransport(config.serial, config.ams.baud)
         return SerialTransport(config.serial)
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def _default_sensor(self, name: str) -> bool | None:
         if self._sim is not None and self.config is not None:
             # the simulated filament path: toolhead at the bowden end, hub 50 mm out
@@ -216,6 +228,7 @@ class AceService(HalPinService):
 
         return get_io_service().input_value(name)
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def _on_connection(self, connected: bool) -> None:
         if connected:
             self.last_error = ""
@@ -226,6 +239,7 @@ class AceService(HalPinService):
 
     # -- the loaded slot --------------------------------------------------- #
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def _stored_slot(self) -> int:
         try:
             value = int(json.loads(self._state_file.read_text(encoding="utf-8")).get("current_slot", contract.NO_SLOT))
@@ -234,6 +248,7 @@ class AceService(HalPinService):
         valid = (contract.NO_SLOT, contract.UNKNOWN_SLOT, *range(self.slot_count))
         return value if value in valid else contract.NO_SLOT
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def _on_slot(self, slot: int) -> None:
         if self._pins is not None:
             self._write(self._pins.current, float(slot))
@@ -244,6 +259,7 @@ class AceService(HalPinService):
 
     # -- the hand-over ----------------------------------------------------- #
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def _watch_loop(self) -> None:
         was_requested = False
         while True:
@@ -260,6 +276,7 @@ class AceService(HalPinService):
                 self._write(self._pins.error, False)
             was_requested = requested
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def _serve(self, slot: int) -> None:
         """Run one change for the NGC and answer it."""
         assert self.changer is not None and self._pins is not None
@@ -281,6 +298,7 @@ class AceService(HalPinService):
         self._write(self._pins.error, failed)
         self._write(self._pins.done, True)
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @staticmethod
     def _console(text: str, error: bool = False) -> None:
         try:
@@ -292,10 +310,12 @@ class AceService(HalPinService):
 
     # -- state ------------------------------------------------------------ #
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @property
     def changing(self) -> bool:
         return self._job is not None and not self._job.done()
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def state(self) -> AceStateResponse:
         if self.config is None:
             return AceStateResponse(configured=False)
@@ -303,6 +323,7 @@ class AceService(HalPinService):
         status = client.status if client is not None else None
         info = client.info if client is not None else None
 
+        # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
         def sensor(name: str | None) -> bool | None:
             if not name or changer is None:
                 return None
@@ -339,6 +360,7 @@ class AceService(HalPinService):
 
     # -- commands (REST / console) ------------------------------------------- #
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def _ready_client(self) -> AceClient:
         if self.config is None:
             raise ConflictError("This machine has no [ace] or [ams] in its profile.")
@@ -348,6 +370,7 @@ class AceService(HalPinService):
             raise ConflictError("A tool change is running.")
         return self.client
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def _call(self, action: Any) -> None:
         try:
             await action
@@ -358,18 +381,23 @@ class AceService(HalPinService):
         except (AceError, AceTimeout, AceUnavailable) as exc:
             raise ServiceUnavailableError(f"{self.label}: {exc}") from None
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def feed(self, index: int, length: float, speed: float) -> None:
         await self._call(self._ready_client().feed(index, length, speed))
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def unwind(self, index: int, length: float, speed: float) -> None:
         await self._call(self._ready_client().unwind(index, length, speed))
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def start_drying(self, temp: float, minutes: int) -> None:
         await self._call(self._ready_client().start_drying(temp, minutes))
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def stop_drying(self) -> None:
         await self._call(self._ready_client().stop_drying())
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def set_current(self, slot: int) -> None:
         """The operator says which slot is really loaded (after handling it by hand)."""
         if self.config is None or self.changer is None:
@@ -379,6 +407,7 @@ class AceService(HalPinService):
         self.changer.set_current(slot)
         self.last_error = ""
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def translate_mdi(self, command: str) -> str:
         """``T<n>`` / ``ACE_CHANGE_TOOL TOOL=<n>`` typed in MDI -> ``M640 P<n>``."""
         if self.config is None:
@@ -388,6 +417,7 @@ class AceService(HalPinService):
             match = re.search(r"TOOL\s*=\s*(-?\d+)", command, re.IGNORECASE)
         return f"{contract.M_CODE} P{int(match.group(1))}" if match else command
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def run_command(self, command: str) -> bool:
         """``ACE_FEED`` / ``ACE_RETRACT`` / ``ACE_START_DRYING`` / ``ACE_STOP_DRYING``
         typed in the console (from a worker thread): ``True`` when it was one."""
@@ -416,6 +446,7 @@ class AceService(HalPinService):
         self._console(text)
         return True
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def _run_from_thread(self, coro: Any) -> None:
         if self._loop is None:
             coro.close()
@@ -433,6 +464,7 @@ class AceService(HalPinService):
 _service: AceService | None = None
 
 
+# @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
 def get_ace_service() -> AceService:
     global _service
     if _service is None:

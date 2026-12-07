@@ -36,6 +36,7 @@ class McodeResponse(BaseModel):
     summary="Execute a user M-code (heaters, fans, LEDs, print tuning)",
     responses={400: {"description": "Invalid M-code, missing argument, unknown device, or heating timeout."}},
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 async def execute_mcode(payload: McodeRequest, request: Request) -> McodeResponse:
     result = await get_mcode_service().execute(
         payload.code,

@@ -52,16 +52,19 @@ class ServoThreadService:
         #: The E-stop's last state: pressing it (rising edge) stops a Python macro.
         self._was_estop = False
 
+    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
     async def connect(self, websocket: WebSocket):
         await websocket.accept()
         self.active_connections.append(websocket)
         logger.info(f"WebSocket Client connected. Total clients: {len(self.active_connections)}")
 
+    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
     def disconnect(self, websocket: WebSocket):
         if websocket in self.active_connections:
             self.active_connections.remove(websocket)
             logger.info(f"WebSocket Client disconnected. Total clients: {len(self.active_connections)}")
 
+    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
     async def _send(self, connection: WebSocket, message: str) -> None:
         try:
             await asyncio.wait_for(connection.send_text(message), SEND_TIMEOUT_S)
@@ -73,12 +76,14 @@ class ServoThreadService:
             except Exception:  # noqa: BLE001 - already broken
                 pass
 
+    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
     async def broadcast(self, message: str):
         """Send to every client concurrently, each bounded by ``SEND_TIMEOUT_S``."""
         connections = list(self.active_connections)
         if connections:
             await asyncio.gather(*(self._send(c, message) for c in connections))
 
+    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
     async def close_all(self) -> None:
         """Shutdown: tell every client the server is going away (1001)."""
         connections = list(self.active_connections)
@@ -89,6 +94,7 @@ class ServoThreadService:
             except Exception:  # noqa: BLE001 - best effort
                 pass
 
+    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
     @staticmethod
     def _snapshot(stat: Any, history: Any) -> Any:
         """The telemetry state: LinuxCNC's, with the print job on top
@@ -105,6 +111,7 @@ class ServoThreadService:
             "file": job_file if active and job_file else loaded_file(stat),
         })
 
+    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
     def get_initial_state_json(self) -> str:
         """Generates the full state payload for a newly connected client."""
         stat = self.state_service.get_polled_stat()
@@ -117,10 +124,12 @@ class ServoThreadService:
         self._last_broadcast_state = current_dto
         return envelope.model_dump_json(exclude_none=True)
 
+    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
     def get_shared_values_json(self) -> str:
         """Every shared UI value, for a newly connected client (#128)."""
         return json.dumps({"type": "ui_values", "data": self.shared_values.snapshot()})
 
+    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
     def get_current_state(self) -> Dict[str, Any]:
         """Return the full ``full_state`` payload as a dict."""
         stat = self.state_service.get_polled_stat()
@@ -130,6 +139,7 @@ class ServoThreadService:
         full_response = ServoThreadStateMapper.to_response(current_dto)
         return full_response.model_dump(exclude_none=True)
 
+    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
     async def dispatch_inbound(self, websocket: WebSocket, msg: Dict[str, Any], user: User) -> None:
         """Route a JSON command received over the telemetry socket.
 
@@ -169,6 +179,7 @@ class ServoThreadService:
 
         logger.debug("unknown WS message type: %r", msg.get("type"))
 
+    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
     async def telemetry_loop(self):
         """
         Background loop that continuously polls the CNC machine at 10Hz
@@ -273,6 +284,7 @@ class ServoThreadService:
 # Singleton Provider
 _SERVICE_INSTANCE = None
 
+# @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
 def get_servo_thread_service() -> ServoThreadService:
     global _SERVICE_INSTANCE
     if _SERVICE_INSTANCE is None:

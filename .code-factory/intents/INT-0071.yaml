@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0071
+title: Heater targets go to zero when the machine leaves ON and stay there
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: HeaterSafetyService
+symbolKind: class
+reason: After E-stop or a fault the heater targets stayed set, so powering back on resumed heating unattended.
+whyThisWorkedBest: Zeroing every target on leaving ON means nothing heats until someone sets a target again; the realtime heater components still handle the fast faults.
+alternativesRejected:
+  - "Restoring targets after power-on: heats an unattended machine."
+lessonsLearned: []
+invariants:
+  - No automatic recovery of heater targets.
+tags:
+  - safety
+  - heaters
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:32.000Z
+updatedAt: 2026-12-07T20:22:36.647Z
+anchorHashes:
+  backend/machine/services/temperature/HeaterSafetyService.py#method:INT-0071:guarded_heaters: sha256:2578ba06329d0cfc
+  backend/machine/services/temperature/HeaterSafetyService.py#method:INT-0071:check_faults: sha256:29bcd103f9d314b8
+  backend/machine/services/temperature/HeaterSafetyService.py#method:INT-0071:observe: sha256:f481dd0cb9914693
+  backend/machine/services/temperature/HeaterSafetyService.py#method:INT-0071:get_heater_safety_service: sha256:2587961255a5364d

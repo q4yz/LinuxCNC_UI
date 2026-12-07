@@ -60,6 +60,7 @@ class AmsError(AceError):
         self.method, self.code, self.msg = command, code, text
 
 
+# @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
 def _slot_config(config: Any) -> list[Any]:
     return list(config.ams.slots) if config is not None and config.ams is not None else []
 
@@ -102,14 +103,17 @@ class AmsClient:
 
     # -- lifecycle ------------------------------------------------------- #
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     @property
     def connected(self) -> bool:
         return self._connected.is_set()
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     def start(self) -> None:
         if self._task is None or self._task.done():
             self._task = asyncio.get_running_loop().create_task(self._run(), name="ams-client")
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def stop(self) -> None:
         task, self._task = self._task, None
         if task is not None:
@@ -121,6 +125,7 @@ class AmsClient:
                 await self.command("HALT")
         await self._disconnect("stopped")
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def wait_connected(self, timeout: float) -> bool:
         try:
             await asyncio.wait_for(self._connected.wait(), timeout)
@@ -128,6 +133,7 @@ class AmsClient:
         except asyncio.TimeoutError:
             return False
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def _run(self) -> None:
         while True:
             try:
@@ -151,6 +157,7 @@ class AmsClient:
             await self._disconnect(self.last_error or "disconnected")
             await asyncio.sleep(self._reconnect_s)
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def _configure(self) -> None:
         """HELLO, then the slots' motors and sensors, committed."""
         hello = await self.command("HELLO")
@@ -180,6 +187,7 @@ class AmsClient:
         await self.get_status()
         logger.info("AMS connected: %s, %d slots", self.board, len(self._slots))
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     def _set_connected(self, connected: bool) -> None:
         was = self._connected.is_set()
         if connected:
@@ -189,6 +197,7 @@ class AmsClient:
         if was != connected and self._on_connection is not None:
             self._on_connection(connected)
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def _disconnect(self, why: str) -> None:
         self._link = False
         self._set_connected(False)
@@ -198,6 +207,7 @@ class AmsClient:
         with contextlib.suppress(OSError):
             await self._transport.close()
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def _read_loop(self) -> None:
         while True:
             data = await self._transport.read()  # OSError ends the link
@@ -210,6 +220,7 @@ class AmsClient:
             if len(self._buffer) > 512:
                 self._buffer = b""
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     def _received(self, raw: str) -> None:
         line = parse_line(raw)
         if line is None:
@@ -228,6 +239,7 @@ class AmsClient:
         if self._pending is not None and self._pending[0] == line.seq and not self._pending[1].done():
             self._pending[1].set_result(line)
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def _keepalive_loop(self, reader: asyncio.Task[None]) -> None:
         while True:
             await asyncio.sleep(min(0.05, self._keepalive_s / 4))
@@ -242,6 +254,7 @@ class AmsClient:
 
     # -- commands ------------------------------------------------------------ #
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def command(self, command: str) -> tuple[str, ...]:
         """Send one command, return the values of its ``ok``."""
         async with self._lock:
@@ -271,12 +284,14 @@ class AmsClient:
             raise AmsError(word, code, " ".join(line.fields[1:]))
         return line.fields
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     def _slot(self, index: int) -> Any:
         for slot in self._slots:
             if slot.index == index:
                 return slot
         raise ValueError(f"slot must be 0..{len(self._slots) - 1}, got {index!r}")
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     @staticmethod
     def _check(length: float, speed: float) -> None:
         if not 0 < length <= MAX_LENGTH_MM:
@@ -284,6 +299,7 @@ class AmsClient:
         if not 0 < speed <= MAX_SPEED_MM_S:
             raise ValueError(f"speed must be 0 < speed <= {MAX_SPEED_MM_S:g} mm/s, got {speed!r}")
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def get_status(self) -> AceStatus:
         node = AmsStatus.parse(await self.command("STATUS"))
         self.node = node
@@ -306,9 +322,11 @@ class AmsClient:
         )
         return self.status
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     def input_value(self, index: int) -> bool | None:
         return self.node.input(index) if self.node is not None else None
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def _move(self, index: int, length: float, speed: float, action: str) -> None:
         slot = self._slot(index)
         self._check(abs(length), speed)
@@ -318,37 +336,46 @@ class AmsClient:
         await self.command(f"MOVE {index} {steps} {rate} {round(accel * slot.steps_per_mm)}")
         self._actions[index] = action
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def feed(self, index: int, length: float, speed: float) -> None:
         await self._move(index, length, speed, "feeding")
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def unwind(self, index: int, length: float, speed: float, mode: int = 0) -> None:
         await self._move(index, -length, speed, "unwinding")
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def update_feed_speed(self, index: int, speed: float) -> None:
         raise AmsError("update_feed_speed", "unsupported", "an AMS move keeps its speed")
 
     update_unwind_speed = update_feed_speed
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def stop_feed(self, index: int) -> None:
         self._slot(index)
         await self.command(f"STOP {index}")
 
     stop_unwind = stop_feed
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def start_feed_assist(self, index: int) -> None:
         """The motor let go: the extruder pulls the filament through the slot's drive."""
         self._slot(index)
         await self.command(f"ENABLE {index} 0")
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def stop_feed_assist(self, index: int) -> None:
         self._slot(index)
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def start_drying(self, temp_c: float, duration_min: int, fan_rpm: int = 0) -> None:
         raise AmsError("start_drying", "unsupported", "an AMS has no dryer")
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def stop_drying(self) -> None:
         raise AmsError("stop_drying", "unsupported", "an AMS has no dryer")
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def wait_ready(self, timeout: float, poll_s: float = 0.1) -> AceStatus:
         deadline = time.monotonic() + timeout
         while True:

@@ -13,6 +13,7 @@ tool_service = get_tools_service()
 
 class HeaterService:
 
+    # @intent:INT-0072 Tool services dispatch heater, extruder and spindle commands and read their state
     def get_heater(self, tool_id: str) -> HeaterStateDTO:
         if not isinstance(tool_id, str) or not tool_id:
             raise BadRequestError("Heater tool_id must be a non-empty string")
@@ -25,6 +26,7 @@ class HeaterService:
             raise BadRequestError(f"Failed to parse heater {tool_id!r}: {exc}")
 
 
+    # @intent:INT-0072 Tool services dispatch heater, extruder and spindle commands and read their state
     def set_heater(self, dto : HeaterSettingsDTO) -> str:
 
         if not isinstance(dto, HeaterSettingsDTO):
@@ -51,6 +53,7 @@ class HeaterService:
         pins.target_temperature.set_value(target)
         return f"target_temperature={target}"
 
+    # @intent:INT-0072 Tool services dispatch heater, extruder and spindle commands and read their state
     def all_off(self) -> list[str]:
         """Every heater's target to 0 (the stand-alone heaters and every
         extruder's); the ids of those that had one."""
@@ -67,6 +70,7 @@ class HeaterService:
 
 _heater_service: Optional[HeaterService] = None
 
+# @intent:INT-0072 Tool services dispatch heater, extruder and spindle commands and read their state
 def get_heater_service() -> HeaterService:
     """Lazy module-level singleton (tool telemetry / dispatch facade)."""
     global _heater_service

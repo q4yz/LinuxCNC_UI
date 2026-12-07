@@ -20,6 +20,7 @@ from .protocol import (  # noqa: F401 - parse_line for tests
 )
 
 
+# @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
 def _reply(seq: str, body: str) -> bytes:
     text = f"{seq} {body}"
     return f"{text} *{checksum(text):02X}\n".encode("ascii")
@@ -34,12 +35,14 @@ class _Motor:
     steps: int = 0
     rate: float = 0.0
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     def now(self, clock: float) -> float:
         if not self.steps:
             return self.position
         done = min(abs(self.steps), self.rate * (clock - self.start))
         return self.position + (done if self.steps > 0 else -done)
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     def moving(self, clock: float) -> bool:
         return bool(self.steps) and self.rate * (clock - self.start) < abs(self.steps)
 
@@ -60,17 +63,21 @@ class SimulatedAmsNode:
         self.lines: list[str] = []
         self._last: tuple[str, bytes] | None = None
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     def _clock(self) -> float:
         return time.monotonic() * self.speedup
 
     # -- the transport ------------------------------------------------------ #
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def open(self) -> None:
         self._open = True
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def close(self) -> None:
         self._open = False
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def write(self, data: bytes) -> None:
         if not self._open:
             raise OSError("AMS port not open")
@@ -79,6 +86,7 @@ class SimulatedAmsNode:
             raw, self._in = self._in.split(b"\n", 1)
             self._line(raw.decode("ascii"))
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def read(self) -> bytes:
         if not self._open:
             raise OSError("AMS port not open")
@@ -89,6 +97,7 @@ class SimulatedAmsNode:
 
     # -- the node ---------------------------------------------------------- #
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     def _line(self, raw: str) -> None:
         text = raw.strip()
         self.lines.append(text)
@@ -104,6 +113,7 @@ class SimulatedAmsNode:
         self._last = (seq, reply)
         self._out += reply
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     def _command(self, cmd: str, a: list[str]) -> str:
         clock = self._clock()
         if cmd == "HELLO":
@@ -158,6 +168,7 @@ class SimulatedAmsNode:
 
     # -- the simulated filament path ----------------------------------------- #
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     def filament_at(self, distance_mm: float) -> bool:
         """The furthest-fed slot's tip reached ``distance_mm`` from the unit."""
         if self.config is None or self.config.ams is None:

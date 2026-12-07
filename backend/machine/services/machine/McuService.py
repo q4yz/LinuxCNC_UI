@@ -27,6 +27,7 @@ class McuService(HalPinService):
     def __init__(self) -> None:
         self._halpins_cache: Optional[List[McuPins]] = None
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def preload_hal_pins(self) -> None:
         """Queue every resettable MCU's pin. Call before ``HalPin.initialize_component()``."""
         if self._halpins_cache is not None:
@@ -38,15 +39,18 @@ class McuService(HalPinService):
             len(self.resettable_mcus()),
         )
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def get_halpins(self) -> List[McuPins]:
         if self._halpins_cache is None:
             logger.warning("get_halpins() called before preload! Forcing late initialization.")
             self.preload_hal_pins()
         return self._halpins_cache or []
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def resettable_mcus(self) -> List[McuPins]:
         return [mcu for mcu in (self._halpins_cache or []) if mcu.resettable]
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     async def reset_mcus(self) -> List[str]:
         """Pulse ``webgui.<id>-reset`` on every resettable MCU at once.
 
@@ -73,6 +77,7 @@ class McuService(HalPinService):
 _mcu_service: Optional[McuService] = None
 
 
+# @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
 def get_mcu_service() -> McuService:
     """Lazy module-level singleton, matching ``get_fans_service``."""
     global _mcu_service

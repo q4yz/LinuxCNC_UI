@@ -1,0 +1,78 @@
+schemaVersion: 1
+id: INT-0051
+title: Calibration results are recorded in one place that saves and applies them
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: CalibrationService
+symbolKind: module
+reason: The Calibration tab shows every calibration with its last result and reminder, and each automatic calibration must save its value the same way.
+whyThisWorkedBest: Every calibration service calls record() with time, result text and value; one table decides where it is saved (calibration.ini) and whether it applies at once, so the tab, the reminders and the overrides stay consistent.
+alternativesRejected:
+  - "Each calibration writing its own result: different formats and forgotten reminders."
+lessonsLearned: []
+invariants:
+  - Results are written to calibration.ini, never to the generated profile.
+tags:
+  - calibration
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:22.000Z
+updatedAt: 2026-12-07T20:22:38.989Z
+anchorHashes:
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_home_command: sha256:315e5e0feef1d52b
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_pid_command: sha256:c53a3e9c6d971627
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:calibration_file: sha256:4c80a2260b27abc3
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_now: sha256:a75c3b8c115dad32
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_today: sha256:bf4cb2820ea8acc6
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:halcmd_setp: sha256:f4de9dfc52d993b0
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:record: sha256:77726018d73f2ebc
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_number: sha256:ccb7b7afa3090fb5
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_due: sha256:cabff6cd856c3ab5
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:record_pid: sha256:3a333d99095e4cc9
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:record_probe_z_offset: sha256:cd7520d2f25217bd
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:record_input_shaper: sha256:26f72668ab882de1
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_axis_joints: sha256:c1005e9fb7a8c158
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:catalog: sha256:d255da428efc45e1
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:find: sha256:7c300813c516b916
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:listing: sha256:6dfda5029aa65a1b
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:start: sha256:ecd69cdbff929b79
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:submit: sha256:8994dabc74cdcf80
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:set_reminder: sha256:7bb38ad1cd827488
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:clear: sha256:12130f0f040f73c1
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_curve_active: sha256:bf743235a1b11cba
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_probe_temp_curve: sha256:eea782c6d7866538
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:run: sha256:419904f5d13e620b
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_profile_skew: sha256:034ee02e320d2b64
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_profile_pressure_advance: sha256:040133eca57d1cc6
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_heater_defaults: sha256:353f50bbdfce43e5
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:limit: sha256:44297c9a42366a66
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_printing: sha256:c3bfa2ce0693d447
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:check: sha256:a1723e47253f7262
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:start_test_print: sha256:38f08c3cfa00f7a0
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:guided_calibrations: sha256:89b6478e7255b3a3
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:print_skew: sha256:ed5b4ac65a8347ea
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:submit_skew: sha256:4cc6c6ff1f14d3cd
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:print_pa: sha256:5f6a812439048d88
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:submit_pa: sha256:ffcb2127a0f17968
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:ini_value: sha256:555bc48d7a4b1a2d
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_extruder: sha256:81b3e46a1a5be1e7
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_extruder_joint: sha256:50fb936c312a21f7
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_z_joints: sha256:1c7fd826b4c14100
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:first_layer_target: sha256:467ca24f15f2b7ef
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_more_guided: sha256:a2f23c32c6181689
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:print_steps: sha256:2122baffd1d187c2
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:submit_steps: sha256:35d9bdaab8235021
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:print_flow: sha256:4abe1b7e4f7423f3
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:submit_flow: sha256:f1b029bdbf8cb1e9
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:print_first_layer: sha256:1cf2b2f8f6e020f6
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:submit_first_layer: sha256:9e77f18b0b8f9e3d
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_retraction: sha256:68a7ae39f31f9bcd
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:print_retraction: sha256:1c1319fe66edd1b4
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:submit_retraction: sha256:e4512038507e691f
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_all_in_one: sha256:a36e53cf8ba74392
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:print_all: sha256:9f341632b0aea791
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:submit_all: sha256:f71b086b1ff3843b
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:_sensorless: sha256:d7402bb0fc8b8e88
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:submit:1056: sha256:fb9c274123dfbd68
+  backend/machine/services/calibration/CalibrationService.py#method:INT-0051:get_calibration_service: sha256:2b0be0231f2bd649

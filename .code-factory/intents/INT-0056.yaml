@@ -1,0 +1,53 @@
+schemaVersion: 1
+id: INT-0056
+title: Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: TimelapseService
+symbolKind: class
+reason: Operators want a timelapse of every print without setting up anything per print.
+whyThisWorkedBest: The converter marks slicer frame commands as short dwells, so the frame is taken while the head stands where the slicer put it; without them each layer change is a frame. Recording follows the JobTracker's jobs.
+alternativesRejected:
+  - "Frames on a timer: the head blurs through every frame."
+lessonsLearned: []
+invariants:
+  - Recording is on unless the UI setting timelapse.enabled is off.
+tags:
+  - camera
+  - timelapse
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:22.000Z
+updatedAt: 2026-12-07T20:22:41.446Z
+anchorHashes:
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:layer_lines: sha256:1ffa001b5ff5de2c
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:slicer_frames: sha256:4b2f46b3112b026d
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:cut_jpeg: sha256:3dbcd50548f67641
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_candidate_camera_ids: sha256:4153ff7686f9bfe3
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:grab_frame: sha256:51ff93300740639b
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:read: sha256:6549dd837fbb5f68
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:mode: sha256:74d7016ef90f32ec
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_safe_stem: sha256:eccd71c82bc192d6
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_setting_enabled: sha256:9b4c5aae59a58a5c
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:start: sha256:1dfeecfb13df5cd5
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:stop: sha256:84e9244aea148e20
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_run: sha256:8827e2ab3adbc8ee
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:tick: sha256:220839a87dc23b16
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_begin: sha256:2e5c71c160e39f55
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_drop_old_recent: sha256:9d3a05b4e16882c9
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_due: sha256:5ff391332a96e8e8
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_maybe_capture: sha256:5bf4ed94d42dd1d2
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_finish: sha256:4f4923bf739e4d23
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_render: sha256:6be54449521ba7b4
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_write_meta: sha256:d527c68c18236bfc
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_update_meta: sha256:9bdfba1d90b756d6
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_read_meta: sha256:6d2318c7dc2d49d3
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:folder: sha256:648d081c70c07028
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:list: sha256:6cd45a097a20ed02
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:frame: sha256:94e62559649c2205
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:video: sha256:fd0467225aa0ebb7
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:save: sha256:c818ad55c3c0a21b
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:delete: sha256:f3fd119f9069d5d7
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:ffmpeg_available: sha256:0d68477f752d4ba2
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:get_timelapse_service: sha256:90535413d884ab9c

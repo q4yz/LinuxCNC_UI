@@ -1,0 +1,33 @@
+schemaVersion: 1
+id: INT-0061
+title: The console is mirrored to an append-only, grep-friendly history file
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: ConsoleLogger
+symbolKind: class
+reason: Developers need to replay a console session after the fact (#40).
+whyThisWorkedBest: One line per event with an ISO timestamp and fixed-width level can be tailed and grepped without tooling.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - One event per line.
+tags:
+  - logging
+  - console
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:22.000Z
+updatedAt: 2026-12-07T20:22:43.896Z
+anchorHashes:
+  backend/machine/services/machine/ConsoleLogger.py#method:INT-0061:_default_log_path: sha256:5d4b4ea9e5d439df
+  backend/machine/services/machine/ConsoleLogger.py#method:INT-0061:log_path: sha256:faaf5ba2b03b2e6b
+  backend/machine/services/machine/ConsoleLogger.py#method:INT-0061:log_event: sha256:91c249a1a3302791
+  backend/machine/services/machine/ConsoleLogger.py#method:INT-0061:log_command: sha256:0702b570bb6588dc
+  backend/machine/services/machine/ConsoleLogger.py#method:INT-0061:log_response: sha256:5d7766625fa8abd1
+  backend/machine/services/machine/ConsoleLogger.py#method:INT-0061:log_telemetry: sha256:65e42aecae394370
+  backend/machine/services/machine/ConsoleLogger.py#method:INT-0061:drain_published: sha256:42017be1ef315104
+  backend/machine/services/machine/ConsoleLogger.py#method:INT-0061:close: sha256:3aa4bd99e9309fa8
+  backend/machine/services/machine/ConsoleLogger.py#method:INT-0061:_ensure_open: sha256:20517f93b25781c5
+  backend/machine/services/machine/ConsoleLogger.py#method:INT-0061:get_console_logger: sha256:b09209a1ee891030
+  backend/machine/services/machine/ConsoleLogger.py#method:INT-0061:reset_console_logger: sha256:f955e88985286c8e

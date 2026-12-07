@@ -36,6 +36,7 @@ class MachineService:
     def __init__(self, mapper: DeviceConfigReader) -> None:
         self.mapper = mapper
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def safe_execute_gcode(self, command: str, timeout: float = 2.0) -> Dict[str, Any]:
         """Executes a G-code command only if the machine is online."""
         if not is_linuxcnc_connected():
@@ -44,10 +45,12 @@ class MachineService:
 
         return execute_gcode(command, timeout=timeout)
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def ensure_mdi_mode(self) -> None:
         """Switch the task into MDI mode and wait for the change to commit."""
         ensure_mdi_mode()     # <--- Call the imported function
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def dispatch_mdi(self, command: str) -> None:
         """Issue a single MDI command without waiting for completion."""
         logger.info("MDI Dispatch -> %s", command)
@@ -59,6 +62,7 @@ class MachineService:
 _machine_service: Optional[MachineService] = None
 
 
+# @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
 def get_machine_service() -> MachineService:
     """Lazy module-level singleton (Command execution facade).
 

@@ -49,6 +49,7 @@ class Progress:
     remaining_min: Optional[float]
 
 
+# @intent:INT-0070 Live print tuning works through HAL pins the program reads
 def m73_index(lines: List[str]) -> List[Tuple[int, Optional[float], Optional[float]]]:
     """``(line number from 1, percent, minutes left)`` of every ``M73`` with
     a ``P`` or ``R`` (also the converter's ``; M73 …`` comments)."""
@@ -65,6 +66,7 @@ def m73_index(lines: List[str]) -> List[Tuple[int, Optional[float], Optional[flo
     return index
 
 
+# @intent:INT-0070 Live print tuning works through HAL pins the program reads
 def progress_at(index: List[Tuple[int, Optional[float], Optional[float]]], line: int) -> Optional[Progress]:
     """The last ``M73`` at or before ``line``; ``None`` before the first."""
     percent = remaining = None
@@ -90,11 +92,13 @@ class PrintTuningService(HalPinService):
 
     # -- HAL --------------------------------------------------------------- #
 
+    # @intent:INT-0070 Live print tuning works through HAL pins the program reads
     def preload_hal_pins(self) -> None:
         self._pins = PrintTuningMapper.create_PrintTuningPins(MAX_OBJECTS)
         self._pressure_advance = self._configured_pressure_advance()
         self._flow = self._configured_flow()
 
+    # @intent:INT-0070 Live print tuning works through HAL pins the program reads
     def apply_initial(self) -> None:
         """Write the start values (after ``HalPin.initialize_component``)."""
         if self._pins is not None:
@@ -102,6 +106,7 @@ class PrintTuningService(HalPinService):
             self._write(self._pins.z_offset, self._z_offset)
             self._write(self._pins.pressure_advance, self._pressure_advance)
 
+    # @intent:INT-0070 Live print tuning works through HAL pins the program reads
     @staticmethod
     def _configured_pressure_advance() -> float:
         """The profile's ``[extruder] pressure_advance`` (0 without one)."""
@@ -112,6 +117,7 @@ class PrintTuningService(HalPinService):
                 return float(tool.get("pressure_advance") or 0.0)
         return 0.0
 
+    # @intent:INT-0070 Live print tuning works through HAL pins the program reads
     @staticmethod
     def _configured_flow() -> float:
         """The calibrated flow (Calibration tab, calibration.ini), else 100 %."""
@@ -122,24 +128,29 @@ class PrintTuningService(HalPinService):
                 return float(tool["flow"])
         return 100.0
 
+    # @intent:INT-0070 Live print tuning works through HAL pins the program reads
     @staticmethod
     def _write(pin: HalPin[Any], value: Any) -> None:
         pin.set_value(value)
 
+    # @intent:INT-0070 Live print tuning works through HAL pins the program reads
     def _write_object(self, index: int, excluded: bool) -> None:
         if self._pins is not None and 0 <= index < len(self._pins.exclude_objects):
             self._write(self._pins.exclude_objects[index], excluded)
 
     # -- Z offset / flow ---------------------------------------------------- #
 
+    # @intent:INT-0070 Live print tuning works through HAL pins the program reads
     @property
     def z_offset(self) -> float:
         return self._z_offset
 
+    # @intent:INT-0070 Live print tuning works through HAL pins the program reads
     @property
     def flow(self) -> float:
         return self._flow
 
+    # @intent:INT-0070 Live print tuning works through HAL pins the program reads
     def set_z_offset(self, value: float) -> float:
         if abs(value) > Z_OFFSET_LIMIT_MM:
             raise BadRequestError(f"Z offset {value:g} mm is beyond ±{Z_OFFSET_LIMIT_MM:g} mm.")
@@ -149,9 +160,11 @@ class PrintTuningService(HalPinService):
         logger.info("Live Z offset: %+.3f mm", self._z_offset)
         return self._z_offset
 
+    # @intent:INT-0070 Live print tuning works through HAL pins the program reads
     def adjust_z_offset(self, delta: float) -> float:
         return self.set_z_offset(self._z_offset + float(delta))
 
+    # @intent:INT-0070 Live print tuning works through HAL pins the program reads
     def set_flow(self, percent: float) -> float:
         if not FLOW_MIN <= percent <= FLOW_MAX:
             raise BadRequestError(f"Flow {percent:g} % is outside {FLOW_MIN:g} … {FLOW_MAX:g} %.")
@@ -161,10 +174,12 @@ class PrintTuningService(HalPinService):
         logger.info("Flow: %.1f %%", self._flow)
         return self._flow
 
+    # @intent:INT-0070 Live print tuning works through HAL pins the program reads
     @property
     def pressure_advance(self) -> float:
         return self._pressure_advance
 
+    # @intent:INT-0070 Live print tuning works through HAL pins the program reads
     def set_pressure_advance(self, value: float) -> float:
         if not 0.0 <= value <= PRESSURE_ADVANCE_MAX:
             raise BadRequestError(f"Pressure advance {value:g} is outside 0 … {PRESSURE_ADVANCE_MAX:g}.")
@@ -174,6 +189,7 @@ class PrintTuningService(HalPinService):
         logger.info("Pressure advance: %.4f", self._pressure_advance)
         return self._pressure_advance
 
+    # @intent:INT-0070 Live print tuning works through HAL pins the program reads
     def run_command(self, line: str) -> bool:
         """``SET_GCODE_OFFSET Z=<mm>`` / ``Z_ADJUST=<mm>`` and
         ``SET_PRESSURE_ADVANCE ADVANCE=<k>`` typed in the console: ``True``
@@ -206,6 +222,7 @@ class PrintTuningService(HalPinService):
 
     # -- the loaded file: objects and progress ------------------------------ #
 
+    # @intent:INT-0070 Live print tuning works through HAL pins the program reads
     def _file(self, path: str) -> Tuple[List[str], List[Tuple[int, Optional[float], Optional[float]]]]:
         """The loaded file's objects and M73 index, cached by path + mtime."""
         try:
@@ -228,6 +245,7 @@ class PrintTuningService(HalPinService):
             self._file_cache = (path, mtime, objects, index)
             return objects, index
 
+    # @intent:INT-0070 Live print tuning works through HAL pins the program reads
     def set_excluded(self, index: int, excluded: bool, path: str) -> None:
         objects, _ = self._file(path)
         if not 0 <= index < len(objects):
@@ -237,16 +255,19 @@ class PrintTuningService(HalPinService):
         self._write_object(index, bool(excluded))
         logger.info("Object %d (%s) %s", index, objects[index], "excluded" if excluded else "included again")
 
+    # @intent:INT-0070 Live print tuning works through HAL pins the program reads
     def reset_objects(self) -> None:
         """A new program: every object prints."""
         with self._lock:
             self._reset_objects_locked()
 
+    # @intent:INT-0070 Live print tuning works through HAL pins the program reads
     def _reset_objects_locked(self) -> None:
         for k in list(self._excluded):
             self._write_object(k, False)
         self._excluded.clear()
 
+    # @intent:INT-0070 Live print tuning works through HAL pins the program reads
     def state(self, path: str, line: int) -> PrintTuningStateDTO:
         objects, index = self._file(path) if path else ([], [])
         progress = progress_at(index, line) if index else None
@@ -259,6 +280,7 @@ class PrintTuningService(HalPinService):
 _SERVICE: Optional[PrintTuningService] = None
 
 
+# @intent:INT-0070 Live print tuning works through HAL pins the program reads
 def loaded_program_line() -> Tuple[str, int]:
     """The loaded program's path and the line it is at (``"", 0`` when
     LinuxCNC is not running)."""
@@ -273,6 +295,7 @@ def loaded_program_line() -> Tuple[str, int]:
     return loaded_file(stat), line
 
 
+# @intent:INT-0070 Live print tuning works through HAL pins the program reads
 def get_print_tuning_service() -> PrintTuningService:
     global _SERVICE
     if _SERVICE is None:

@@ -40,6 +40,7 @@ class AxisService(HalPinService):
     def __init__(self) -> None:
         self._state_cache = None
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def preload_hal_pins(self) -> None:
         """
         Forces the factory to build the DTOs.
@@ -61,6 +62,7 @@ class AxisService(HalPinService):
         logging.info("Preloaded %d axes.", len(out))
 
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def get_axis(self) -> List[AxisStateDTO]:
         if self._state_cache is None:
             self.preload_hal_pins()
@@ -68,6 +70,7 @@ class AxisService(HalPinService):
 
 
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def home_all_axes(self) -> None:
         """Home all axes according to the INI file's HOME_SEQUENCE.
 
@@ -79,6 +82,7 @@ class AxisService(HalPinService):
         execute_sync_cmd("home", 3, -1)
 
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def home_single_axes(self, axis: str) -> None:
         """Home a single axis by letter, or every axis when ``"all"``.
 
@@ -120,6 +124,7 @@ class AxisService(HalPinService):
         # Coupled axes synchronize automatically via HOME_SEQUENCE
         execute_sync_cmd("home", 3.0, target_axis.joint_numbers[0])
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def get_speed_override(self) -> SpeedOverrideDTO:
         """Live feed override + absolute speed cap, as LinuxCNC applies them
         — the read-back for :meth:`update_settings`."""
@@ -133,10 +138,12 @@ class AxisService(HalPinService):
             return SpeedOverrideDTO()
         return SpeedOverrideMapper.from_stat(stat)
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def update_settings(self, multiplier: float, absolute_speed_limit: int) -> None:
         execute_sync_cmd("feedrate", 0, float(multiplier))
         execute_sync_cmd("maxvel", 0, float(absolute_speed_limit) / 60.0)
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     async def dispatch_inbound(self, msg: Dict[str, Any]) -> bool:
         """
         Route an inbound axis-related JSON command.
@@ -193,6 +200,7 @@ class AxisService(HalPinService):
 _axis_service: Optional[AxisService] = None
 
 
+# @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
 def get_axis_service() -> AxisService:
     """Lazy module-level singleton (homing facade).
 

@@ -59,6 +59,7 @@ class RelayTuner:
     peak_time: float = 0.0
     peaks: List[Tuple[float, float]] = field(default_factory=list)
 
+    # @intent:INT-0052 PID_CALIBRATE is Klipper's relay autotune with the relay logic free of I/O
     def update(self, temp: float, now: float) -> float:
         """The duty for this reading."""
         if self.heating:
@@ -74,15 +75,18 @@ class RelayTuner:
             self.peak, self.peak_time = temp, now
         return self.max_duty if self.heating else 0.0
 
+    # @intent:INT-0052 PID_CALIBRATE is Klipper's relay autotune with the relay logic free of I/O
     def _record(self) -> None:
         # the first switch has no extreme of a full half-cycle behind it
         if self.peak > -1e8:
             self.peaks.append((self.peak, self.peak_time))
 
+    # @intent:INT-0052 PID_CALIBRATE is Klipper's relay autotune with the relay logic free of I/O
     @property
     def done(self) -> bool:
         return len(self.peaks) >= PEAKS
 
+    # @intent:INT-0052 PID_CALIBRATE is Klipper's relay autotune with the relay logic free of I/O
     def result(self) -> Tuple[float, float, float]:
         """(Kp, Ki, Kd) from the last four peaks (high, low, high, low)."""
         if len(self.peaks) < 4:
@@ -100,6 +104,7 @@ class RelayTuner:
         return kp, kp / ti, kp * td
 
 
+# @intent:INT-0052 PID_CALIBRATE is Klipper's relay autotune with the relay logic free of I/O
 def parse_command(line: str) -> Optional[dict[str, str]]:
     """``PID_CALIBRATE HEATER=extruder TARGET=210`` -> its parameters
     (upper-case keys); ``None`` for another line."""
@@ -120,6 +125,7 @@ class PidCalibrateService(HalPinService):
 
     # -- setup -------------------------------------------------------------- #
 
+    # @intent:INT-0052 PID_CALIBRATE is Klipper's relay autotune with the relay logic free of I/O
     @staticmethod
     def _heaters() -> List[dict[str, Any]]:
         """The profile's PID heaters (extruders, beds)."""
@@ -129,20 +135,24 @@ class PidCalibrateService(HalPinService):
                 if isinstance(t, dict) and t.get("type") in ("extruder", "heated_bed")
                 and (t.get("control") or "pid").strip().lower() == "pid"]
 
+    # @intent:INT-0052 PID_CALIBRATE is Klipper's relay autotune with the relay logic free of I/O
     def preload_hal_pins(self) -> None:
         self._pins = PidCalibrateMapper.from_dict_to_PidCalibratePins(self._heaters())
 
+    # @intent:INT-0052 PID_CALIBRATE is Klipper's relay autotune with the relay logic free of I/O
     def apply_initial(self) -> None:
         """Every heater off the relay (after ``HalPin.initialize_component``)."""
         for heater in self._heaters():
             self._release(str(heater["id"]))
 
+    # @intent:INT-0052 PID_CALIBRATE is Klipper's relay autotune with the relay logic free of I/O
     def _release(self, hid: str) -> None:
         pins = self._pins.of(hid)
         if pins is not None:
             pins.duty.set_value(0.0)
             pins.enable.set_value(False)
 
+    # @intent:INT-0052 PID_CALIBRATE is Klipper's relay autotune with the relay logic free of I/O
     def resolve(self, name: str) -> dict[str, Any]:
         """``HEATER=``: a tool id, or Klipper's ``extruder`` / ``heater_bed``."""
         heaters = self._heaters()
@@ -159,13 +169,16 @@ class PidCalibrateService(HalPinService):
 
     # -- run ---------------------------------------------------------------- #
 
+    # @intent:INT-0052 PID_CALIBRATE is Klipper's relay autotune with the relay logic free of I/O
     def is_running(self) -> bool:
         worker = self._worker
         return worker is not None and worker.is_alive()
 
+    # @intent:INT-0052 PID_CALIBRATE is Klipper's relay autotune with the relay logic free of I/O
     def stop(self) -> None:
         self._stop.set()
 
+    # @intent:INT-0052 PID_CALIBRATE is Klipper's relay autotune with the relay logic free of I/O
     def run_command(self, line: str, busy: bool = False) -> bool:
         params = parse_command(line)
         if params is None:
@@ -192,6 +205,7 @@ class PidCalibrateService(HalPinService):
             self._worker.start()
         return True
 
+    # @intent:INT-0052 PID_CALIBRATE is Klipper's relay autotune with the relay logic free of I/O
     @staticmethod
     def _check_machine() -> None:
         from hardware import get_stat_channel
@@ -203,6 +217,7 @@ class PidCalibrateService(HalPinService):
         if stat.estop:
             raise BadRequestError("Release the E-stop first (the heaters are off in E-stop).")
 
+    # @intent:INT-0052 PID_CALIBRATE is Klipper's relay autotune with the relay logic free of I/O
     def _run_worker(self, heater: dict[str, Any], target: float) -> None:
         from hardware.Connection import read_hal_pin
         from services.machine.ConsoleLogger import LogLevel, get_console_logger
@@ -220,6 +235,7 @@ class PidCalibrateService(HalPinService):
             logger.exception("PID_CALIBRATE failed")
             console.log_event(f"{COMMAND} aborted: {exc}", level=LogLevel.ERROR, source="CMD")
 
+    # @intent:INT-0052 PID_CALIBRATE is Klipper's relay autotune with the relay logic free of I/O
     def calibrate(self, heater: dict[str, Any], target: float, read: Callable[[], Any],
                   clock: Callable[[], float], sleep: Callable[[float], None],
                   log: Callable[..., None],
@@ -270,6 +286,7 @@ class PidCalibrateService(HalPinService):
         return kp, ki, kd
 
 
+# @intent:INT-0052 PID_CALIBRATE is Klipper's relay autotune with the relay logic free of I/O
 def _in_estop() -> bool:
     from hardware import get_stat_channel
 
@@ -283,6 +300,7 @@ def _in_estop() -> bool:
 _SERVICE: Optional[PidCalibrateService] = None
 
 
+# @intent:INT-0052 PID_CALIBRATE is Klipper's relay autotune with the relay logic free of I/O
 def get_pid_calibrate_service() -> PidCalibrateService:
     global _SERVICE
     if _SERVICE is None:

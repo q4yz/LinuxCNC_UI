@@ -21,6 +21,30 @@ tags:
   - performance
 linkedIssueId: null
 createdAt: 2026-12-06T23:09:57.658Z
-updatedAt: 2026-12-07T19:08:53.895Z
+updatedAt: 2026-12-07T20:22:37.450Z
 anchorHashes:
-  backend/machine/services/camera/SharedMjpegProxy.py#file:INT-0006: sha256:94a38d4818eb3119
+  backend/machine/services/camera/MjpegProxy.py#method:INT-0006:credentials_for: sha256:e0a147c22dcc92e3
+  backend/machine/services/camera/MjpegProxy.py#method:INT-0006:redact_url: sha256:a5fb5263ef09f387
+  backend/machine/services/camera/MjpegProxy.py#method:INT-0006:send_with_auth_challenge: sha256:fc639dbb2c4122f0
+  backend/machine/services/camera/MjpegProxy.py#method:INT-0006:ensure_streamable_content_type: sha256:30dacb12c0148947
+  backend/machine/services/camera/MjpegProxy.py#method:INT-0006:split_url: sha256:54d78f0756e58004
+  backend/machine/services/camera/MjpegProxy.py#method:INT-0006:error_message_for_status: sha256:196f9a0387bce500
+  backend/machine/services/camera/MjpegProxy.py#method:INT-0006:_close: sha256:c729bfb0e32e2d04
+  backend/machine/services/camera/MjpegProxy.py#method:INT-0006:iter_bytes: sha256:511006c17fe04204
+  backend/machine/services/camera/SharedMjpegProxy.py#file:INT-0006: sha256:81f48d8136f19232
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:start: sha256:f0cce49e58214a70
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:_pump: sha256:2f8aeb2380d39edc
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:aclose: sha256:35457e198f4be538
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:_tear_down: sha256:707fdcf433126e2e
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:subscribe: sha256:9c90c0c3f8475e23
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:_evict_from_registry: sha256:30898d72f5318e2a
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:release: sha256:b59d598033917b91
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:_on_idle_expire: sha256:3fc9718844fe8b32
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:_idle_teardown: sha256:ed6e4b24429e5bf1
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:push: sha256:2fe2996eee123706
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:drain: sha256:ef050162b1607210
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:signal_end: sha256:908a91651b317189
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:get_or_create: sha256:461a107333a28385
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:release:632: sha256:e68017fa9ba00560
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:_evict: sha256:a121726621f2ebc4
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:aclose_all: sha256:7a3f7d69e3fca48c

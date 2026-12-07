@@ -30,6 +30,7 @@ class _Link:
     def __init__(self, out: Any, inp: Any) -> None:
         self._out, self._in, self._ids = out, inp, 0
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def call(self, name: str, *args: Any) -> Any:
         self._ids += 1
         self._out.write(json.dumps({"id": self._ids, "call": name, "args": list(args)}) + "\n")
@@ -42,6 +43,7 @@ class _Link:
             raise MacroError(reply["error"])
         return reply.get("result")
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def send(self, message: dict[str, Any]) -> None:
         self._out.write(json.dumps(message) + "\n")
         self._out.flush()
@@ -51,10 +53,12 @@ class Hal:
     def __init__(self, link: _Link) -> None:
         self._link = link
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def get(self, pin: str) -> Any:
         """A HAL pin or signal's value (``webgui.<id>``, ``motion.in-position``, ...)."""
         return self._link.call("hal_get", pin)
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def set(self, pin: str, value: Any) -> None:
         """Set a pin nothing else drives: the UI's ``webgui.*`` pins, an
         unconnected input, or a signal without a writer."""
@@ -71,34 +75,41 @@ class Machine:
         self.args = args
 
     # -- talking ---------------------------------------------------------- #
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def console(self, text: Any, level: str = "info") -> None:
         """A line in the UI's console (``level``: info, warning, error)."""
         self._link.call("console", str(text), level)
 
     # -- the machine ------------------------------------------------------- #
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def mdi(self, command: str, timeout: float = 600.0) -> None:
         """Run one MDI line (G-code, or the UI's own: G28, SET_LED, ACE_*, ...)
         and wait until it finished. Needs the machine ON."""
         self._link.call("mdi", command, timeout)
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def state(self) -> dict[str, Any]:
         """E-stop, on, homed axes, position, program state, temperatures."""
         return self._link.call("state")
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def temp(self, sensor: str) -> float | None:
         """A heater / sensor's temperature (°C), by id (``extruder``, ``heater_bed``, ...)."""
         reading = (self.state().get("temperatures") or {}).get(sensor) or {}
         return reading.get("actual")
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def heater(self, heater: str, target: float) -> None:
         """A heater's target (°C); 0 turns it off."""
         self._link.call("heater", heater, float(target))
 
     # -- waiting ------------------------------------------------------------ #
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     @staticmethod
     def sleep(seconds: float) -> None:
         time.sleep(seconds)
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def wait_until(self, condition: Callable[[], bool], timeout: float = 60.0, poll: float = 0.2) -> None:
         """Wait until ``condition()`` is true; :class:`MacroError` after ``timeout`` s."""
         deadline = time.monotonic() + timeout
@@ -107,6 +118,7 @@ class Machine:
                 raise MacroError(f"timed out after {timeout:g} s")
             time.sleep(poll)
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def wait_pin(self, pin: str, value: Any = True, timeout: float = 60.0, poll: float = 0.05) -> None:
         """Wait until HAL ``pin`` equals ``value``."""
         self.wait_until(lambda: self.hal.get(pin) == value, timeout, poll)
@@ -118,6 +130,7 @@ class _Console(io.TextIOBase):
     def __init__(self, link: _Link) -> None:
         self._link, self._buf = link, ""
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def write(self, text: str) -> int:
         self._buf += text
         while "\n" in self._buf:
@@ -126,12 +139,14 @@ class _Console(io.TextIOBase):
                 self._link.call("console", line, "info")
         return len(text)
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def flush(self) -> None:
         if self._buf.strip():
             self._link.call("console", self._buf, "info")
         self._buf = ""
 
 
+# @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
 def main(argv: list[str]) -> int:
     path, args = argv[1], [float(a) for a in argv[2:]]
     link = _Link(sys.stdout, sys.stdin)

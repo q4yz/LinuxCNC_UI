@@ -63,16 +63,19 @@ class HomingRoutineService:
 
     # -- configuration ---------------------------------------------------- #
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def override(self) -> Optional[Dict[str, Any]]:
         """``hardware.json``'s ``homing_override``, or ``None``."""
         value = self._config.load_payload().get("homing_override")
         return value if isinstance(value, dict) and value.get("gcode") else None
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def handles(self, axis: str) -> bool:
         """Does homing ``axis`` go through this service — the routine, or
         a Z that homes on the probe (``"all"`` includes Z)?"""
         return self.applies_to(axis) or (self.virtual_z() is not None and axis.lower() in ("all", "z"))
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def applies_to(self, axis: str) -> bool:
         """Does homing ``axis`` (a letter, or ``"all"``) run the routine?"""
         override = self.override()
@@ -80,6 +83,7 @@ class HomingRoutineService:
             return False
         return axis == "all" or axis.lower() in str(override.get("axes") or "")
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def _axis_joints(self, letter: str) -> List[int]:
         if self._joints_of is not None:
             return self._joints_of(letter)
@@ -88,20 +92,24 @@ class HomingRoutineService:
                 return [int(j) for j in axis.get("joint_numbers") or []]
         return []
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def _all_joints(self) -> List[int]:
         return sorted({j for axis in self._config.get_axes() for j in axis.get("joint_numbers") or []})
 
     # -- running ---------------------------------------------------------- #
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def is_running(self) -> bool:
         worker = self._worker
         return worker is not None and worker.is_alive()
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def join(self, timeout: Optional[float] = None) -> None:
         worker = self._worker
         if worker is not None:
             worker.join(timeout)
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def routine(self) -> tuple[List[HomingStep], List[str]]:
         """What "home the machine" runs: the ``[homing_override]`` routine
         and its switch-less axes, or a plain ``G28`` (every joint by
@@ -112,12 +120,14 @@ class HomingRoutineService:
         steps = parse_homing_routine(str(override["gcode"]))
         return steps, [str(a) for a in override.get("home_in_place") or []]
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def run_blocking(self, stat: Any) -> Optional[str]:
         """Home the machine on the calling (worker) thread — a print's
         ``G28`` before it starts; the reason it stopped, or ``None``."""
         steps, in_place = self.routine()
         return self._run(steps, in_place)
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def start(self, steps: Optional[List[HomingStep]] = None) -> None:
         """Check the machine and start the routine (or ``steps``, e.g. an
         MDI ``G28 X``) on a worker thread; returns at once. Progress and
@@ -151,6 +161,7 @@ class HomingRoutineService:
             )
             self._worker.start()
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def _run_worker(self, steps: List[HomingStep], in_place: Optional[List[str]] = None) -> None:
         console = get_console_logger()
         try:
@@ -163,6 +174,7 @@ class HomingRoutineService:
         else:
             console.log_event(f"Homing routine aborted: {reason}", level=LogLevel.ERROR, source="CMD")
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def _run(self, steps: List[HomingStep], in_place: Optional[List[str]] = None) -> Optional[str]:
         """Every step in order, then the switch-less axes (``home_in_place``,
         an extruder) — always, also when already homed: homing one in
@@ -199,6 +211,7 @@ class HomingRoutineService:
         execute_sync_cmd("mode", 1.0, _MODE_MANUAL)
         return None
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     @staticmethod
     def _unhome_outside_limits(stat: Any) -> List[int]:
         """Unhome every homed joint whose position is outside its soft limits.
@@ -238,6 +251,7 @@ class HomingRoutineService:
             )
         return outside
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     @staticmethod
     def _z_tilt(stat: Any) -> Optional[str]:
         from services.motion.ZTiltService import ZTiltError, get_z_tilt_service
@@ -248,6 +262,7 @@ class HomingRoutineService:
             return str(getattr(exc, "detail", None) or exc)
         return None
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     @staticmethod
     def _bed_mesh(stat: Any, line: str) -> Optional[str]:
         from services.motion.BedMeshProbeService import BedMeshError, get_bed_mesh_probe_service
@@ -258,6 +273,7 @@ class HomingRoutineService:
             return str(getattr(exc, "detail", None) or exc)
         return None
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def _mdi(self, stat: Any, line: str) -> Optional[str]:
         try:
             serial = dispatch_mdi(line)
@@ -265,6 +281,7 @@ class HomingRoutineService:
             return f"LinuxCNC refused it ({exc})."
         return MacroExecutionService._wait_until_idle(stat, serial)
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def virtual_z(self) -> Optional[ZVirtualEndstop]:
         """``hardware.json``'s ``z_virtual_endstop`` (Z homes on the
         probe), or ``None``."""
@@ -272,6 +289,7 @@ class HomingRoutineService:
 
         return HardwareRecords.z_virtual_endstop(self._config.load_payload())
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def safe_z_home(self) -> Optional[SafeZHome]:
         """Where X / Y go before Z homes (``hardware.json``'s
         ``safe_z_home``), or ``None``: Z homes where it stands."""
@@ -279,12 +297,14 @@ class HomingRoutineService:
 
         return HardwareRecords.safe_z_home(self._config.load_payload())
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def _axis_homed(self, stat: Any, letter: str) -> bool:
         stat.poll()
         homed = list(getattr(stat, "homed", ()) or ())
         joints = self._axis_joints(letter)
         return bool(joints) and all(j < len(homed) and homed[j] for j in joints)
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def _to_z_home_position(self, stat: Any, safe: SafeZHome) -> Optional[str]:
         """The Z lift (``z_hop``) and X / Y to the Z home position."""
         if safe.z_hop > 0:
@@ -296,6 +316,7 @@ class HomingRoutineService:
         reason = self._mdi(stat, line)
         return None if reason is None else f"{line!r}: {reason}"
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def _home(self, stat: Any, step: HomingStep) -> Optional[str]:
         safe = self.safe_z_home()
         letters = [a.upper() for a in step.axes]
@@ -354,6 +375,7 @@ class HomingRoutineService:
                 return reason
         return None
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def _home_axes(self, stat: Any, letters: List[str]) -> Optional[str]:
         for letter in letters:
             joints = self._axis_joints(letter)
@@ -368,6 +390,7 @@ class HomingRoutineService:
         return None
 
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     @staticmethod
     def _wait_homed(stat: Any, joints: List[int], timeout: float = HOME_TIMEOUT_S) -> Optional[str]:
         """Block until every joint in ``joints`` is homed; the reason it
@@ -402,6 +425,7 @@ class HomingRoutineService:
 
     # -- program guard ---------------------------------------------------- #
 
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def require_homed(self) -> None:
         """Refuse to run a program on a machine with a homing routine
         until every joint is homed — ``NO_FORCE_HOMING = 1`` means
@@ -423,6 +447,7 @@ class HomingRoutineService:
 _SERVICE: Optional[HomingRoutineService] = None
 
 
+# @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
 def get_homing_routine_service() -> HomingRoutineService:
     global _SERVICE
     if _SERVICE is None:

@@ -14,6 +14,7 @@ from typing import Any, Dict, List
 from services.machine.HardwareConfigService import HardwareConfigService
 
 
+# @intent:INT-0059 Fans, output and input pins and LED chains are one IO surface from the profile
 def get_fans(active_path: Path | None = None) -> List[Dict[str, Any]]:
     config_service = HardwareConfigService(active_path)
     raw_fans = config_service.get_fans()

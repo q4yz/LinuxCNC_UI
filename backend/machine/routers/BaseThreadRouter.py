@@ -35,6 +35,7 @@ _VALID_MODES = {"static", "base", "progress", "sensors", "tools", "all"}
     ),
     operation_id="getBaseThreadSnapshot",
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def get_base_thread_snapshot(
         mode: str = Query(
             "all",

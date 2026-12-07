@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: INT-0049
+title: Slicers upload through an OctoPrint-compatible subset served by the system backend
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: octoprint
+symbolKind: module
+reason: OrcaSlicer, PrusaSlicer and Cura can send G-code straight to a printer only through hosts they know; OctoPrint is the one they all support.
+whyThisWorkedBest: Emulating only the endpoints the slicers call (the same subset Moonraker emulates) gives one-click upload without a plugin. It lives in the system backend so files can be sent while the machine is off; the API key is an account token, so uploads go through the normal permissions, and starting a print stays off unless the operator allows it.
+alternativesRejected:
+  - "A Moonraker emulation: larger surface (websocket, objects) for the same upload."
+  - "A slicer plugin: one per slicer, installed by every operator."
+lessonsLearned: []
+invariants:
+  - "'print' starts a program only when Settings -> Slicer allows it (off by default)."
+  - The upload needs an account that may write files.
+tags:
+  - api
+  - slicer
+  - upload
+  - octoprint
+linkedIssueId: null
+createdAt: 2026-12-07T20:20:47.000Z
+updatedAt: 2026-12-07T20:20:48.841Z
+anchorHashes:
+  backend/system/routers/octoprint.py#method:INT-0049:_state_text: sha256:d03b5ed72b3f9f16
+  backend/system/routers/octoprint.py#method:INT-0049:version: sha256:7b076f282cdf8a44
+  backend/system/routers/octoprint.py#method:INT-0049:server: sha256:1c02337ec7f38629
+  backend/system/routers/octoprint.py#method:INT-0049:login: sha256:acf04085adc3c15f
+  backend/system/routers/octoprint.py#method:INT-0049:settings: sha256:2889461baa57baff
+  backend/system/routers/octoprint.py#method:INT-0049:printer_profiles: sha256:aca32941c8e69542
+  backend/system/routers/octoprint.py#method:INT-0049:printer: sha256:a44f86fce7cb3f66
+  backend/system/routers/octoprint.py#method:INT-0049:job: sha256:e00798752dd6effd
+  backend/system/routers/octoprint.py#method:INT-0049:connection: sha256:ee7619d3f031b698
+  backend/system/routers/octoprint.py#method:INT-0049:upload: sha256:5795e85a1001db14

@@ -48,6 +48,7 @@ class HeaterSafetyService:
         self._heater_ids = heater_ids
         self._codes: Dict[str, int] = {}
 
+    # @intent:INT-0071 Heater targets go to zero when the machine leaves ON and stay there
     def guarded_heaters(self) -> List[str]:
         """The heaters with a ``heater`` component (a sensor), from the profile."""
         if self._heater_ids is None:
@@ -61,6 +62,7 @@ class HeaterSafetyService:
                 return []
         return self._heater_ids
 
+    # @intent:INT-0071 Heater targets go to zero when the machine leaves ON and stay there
     def check_faults(self) -> List[str]:
         """Each heater's ``fault-code``: a new fault is logged once (the
         realtime component has already cut the heater and E-stopped);
@@ -87,6 +89,7 @@ class HeaterSafetyService:
             self._codes[heater_id] = code
         return logged
 
+    # @intent:INT-0071 Heater targets go to zero when the machine leaves ON and stay there
     def observe(self, task_state: int) -> list[str]:
         """The machine's ``task_state``, every telemetry tick. On the step
         from ON to anything else: every heater target to 0; returns the ids
@@ -119,6 +122,7 @@ class HeaterSafetyService:
 _service: Optional[HeaterSafetyService] = None
 
 
+# @intent:INT-0071 Heater targets go to zero when the machine leaves ON and stay there
 def get_heater_safety_service() -> HeaterSafetyService:
     global _service
     if _service is None:

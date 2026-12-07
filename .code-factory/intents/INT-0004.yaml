@@ -23,6 +23,16 @@ tags:
   - jog
 linkedIssueId: null
 createdAt: 2026-12-06T23:09:57.026Z
-updatedAt: 2026-12-07T19:08:53.029Z
+updatedAt: 2026-12-07T20:22:32.891Z
 anchorHashes:
+  backend/machine/hal_service/JogService.py#method:INT-0004:_register_active_jog: sha256:45a3abf11a14aef3
+  backend/machine/hal_service/JogService.py#method:INT-0004:_unregister_active_jog: sha256:4d8c935066059a1a
+  backend/machine/hal_service/JogService.py#method:INT-0004:snapshot_active_jogs: sha256:9f74f459d4a11b8e
+  backend/machine/hal_service/JogService.py#method:INT-0004:clear_active_jogs: sha256:2585ce9060bd8377
+  backend/machine/hal_service/JogService.py#method:INT-0004:stop_axis: sha256:75a9a99d4c4370a2
+  backend/machine/hal_service/JogService.py#method:INT-0004:jog_axis: sha256:e1dcefc1e8a1b142
+  backend/machine/hal_service/JogService.py#method:INT-0004:jog_stop: sha256:5cfdafb2db49f4af
+  backend/machine/hal_service/JogService.py#method:INT-0004:jog_keepalive: sha256:fa97793d0494a693
   backend/machine/services/motion/jog_watchdog.py#method:INT-0004:_loop: sha256:73171c20ef892589
+  backend/machine/services/motion/jog_watchdog.py#method:INT-0004:start_watchdog: sha256:26ac6de7e5c8063b
+  backend/machine/services/motion/jog_watchdog.py#method:INT-0004:stop_watchdog: sha256:c812bd986a4d953c

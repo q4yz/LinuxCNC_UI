@@ -17,6 +17,7 @@ class TemperatureService(HalPinService):
     def __init__(self):
         self._halpins_cache: Optional[List[Union[HeaterPins, TemperaturePin]]] = None
 
+    # @intent:INT-0072 Tool services dispatch heater, extruder and spindle commands and read their state
     def preload_hal_pins(self) -> None:
         """
         Forces the factory to build the DTOs.
@@ -59,6 +60,7 @@ class TemperatureService(HalPinService):
         self._halpins_cache = out
         logging.info("Preloaded %d temperature HAL pin mappings.", len(out))
 
+    # @intent:INT-0072 Tool services dispatch heater, extruder and spindle commands and read their state
     def get_halpins(self) -> List[Union[HeaterPins, TemperaturePin]]:
         """Returns the pre-built DTOs for your API routes."""
         if self._halpins_cache is None:
@@ -67,6 +69,7 @@ class TemperatureService(HalPinService):
 
         return self._halpins_cache or []
 
+    # @intent:INT-0072 Tool services dispatch heater, extruder and spindle commands and read their state
     def get_states(self) -> list[HeaterStateDTO | TemperatureStateDto]:
         states = (TemperatureStateMapper.to_state_dto(halpin) for halpin in self.get_halpins())
         return [state for state in states if state is not None]
@@ -74,6 +77,7 @@ class TemperatureService(HalPinService):
 
 _temperature_service: Optional[TemperatureService] = None
 
+# @intent:INT-0072 Tool services dispatch heater, extruder and spindle commands and read their state
 def get_temperature_service() -> TemperatureService:
     """Lazy module-level singleton (tool telemetry / dispatch facade)."""
     global _temperature_service

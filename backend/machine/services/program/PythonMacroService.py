@@ -40,6 +40,7 @@ _INTERP_IDLE = 1  # linuxcnc.INTERP_IDLE
 
 
 
+# @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
 def _loaded(stat) -> str:
     from services.program.loaded_program import loaded_file
 
@@ -63,14 +64,17 @@ class PythonMacroService:
 
     # -- state ------------------------------------------------------------ #
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def is_running(self) -> bool:
         thread = self._thread
         return thread is not None and thread.is_alive()
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     @property
     def aborting(self) -> bool:
         return self._abort.is_set()
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def join(self, timeout: float | None = None) -> None:
         thread = self._thread
         if thread is not None:
@@ -78,6 +82,7 @@ class PythonMacroService:
 
     # -- start / stop -------------------------------------------------- #
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def start(self, name: str, path: Path, args: list[float] | None = None) -> None:
         if not path.is_file():
             raise NotFoundError(f"py not found: {name}")
@@ -97,6 +102,7 @@ class PythonMacroService:
             self._thread.start()
         _console(f"Running Python macro '{name}'.")
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def stop(self, reason: str = "stopped") -> bool:
         """End the running macro (and a move it started). ``False``: none ran."""
         proc = self._proc
@@ -121,6 +127,7 @@ class PythonMacroService:
 
     # -- the conversation with the macro process ----------------------------- #
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def _serve(self, name: str, proc: subprocess.Popen[str]) -> None:
         assert proc.stdout is not None and proc.stdin is not None
         result: dict[str, Any] | None = None
@@ -148,6 +155,7 @@ class PythonMacroService:
             stderr = (proc.stderr.read() if proc.stderr else "") or ""
             self._finish(name, result, stderr)
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def _answer(self, message: dict[str, Any]) -> dict[str, Any]:
         request_id = message.get("id")
         call = str(message.get("call", ""))
@@ -164,6 +172,7 @@ class PythonMacroService:
             logger.exception("macro call %s failed", call)
             return {"id": request_id, "error": f"{call} failed: {exc}"}
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def _finish(self, name: str, result: dict[str, Any] | None, stderr: str) -> None:
         if self._abort.is_set():
             return  # stop() reported it
@@ -177,6 +186,7 @@ class PythonMacroService:
             _console(f"Python macro '{name}' finished.")
 
 
+# @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
 def _console(text: str, level: str = "info") -> None:
     try:
         from services.machine.ConsoleLogger import LogLevel, get_console_logger
@@ -189,6 +199,7 @@ def _console(text: str, level: str = "info") -> None:
 
 # -- what a macro's calls do ------------------------------------------------ #
 
+# @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
 def _hal_value(value: Any) -> str:
     if isinstance(value, bool):
         return "1" if value else "0"
@@ -197,12 +208,15 @@ def _hal_value(value: Any) -> str:
     raise MacroCallError(f"a HAL value is a bool or a number, not {type(value).__name__}")
 
 
+# @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
 def default_handlers(service: PythonMacroService) -> dict[str, Callable[..., Any]]:
     """The real machine: MDI, HAL, heaters, state, the console."""
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def console(text: str, level: str = "info") -> None:
         _console(str(text)[:2000], level if level in ("info", "warning", "error") else "info")
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def mdi(command: str, timeout: float = 600.0) -> None:
         from hardware import get_stat_channel
         from hardware.Connection import MachineState
@@ -212,6 +226,7 @@ def default_handlers(service: PythonMacroService) -> dict[str, Callable[..., Any
         if stat is None:
             raise MacroCallError("LinuxCNC is not running")
 
+        # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
         def check() -> None:
             stat.poll()
             if service.aborting:
@@ -233,6 +248,7 @@ def default_handlers(service: PythonMacroService) -> dict[str, Callable[..., Any
                 raise MacroCallError(f"{command!r} did not finish within {float(timeout):g} s")
             time.sleep(0.05)
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def hal_get(pin: str) -> Any:
         from hardware.Connection import read_hal_pin
 
@@ -241,6 +257,7 @@ def default_handlers(service: PythonMacroService) -> dict[str, Callable[..., Any
             raise MacroCallError(f"cannot read {pin!r} (no such pin or signal)")
         return value
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def hal_set(pin: str, value: Any) -> None:
         from hardware import hal
 
@@ -267,6 +284,7 @@ def default_handlers(service: PythonMacroService) -> dict[str, Callable[..., Any
         raise MacroCallError(f"cannot set {name}: only an unconnected input pin or a signal without a writer can be "
                              f"set ({'; '.join(errors) or 'no HAL'})")
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def heater(heater_id: str, target: float) -> None:
         from dtos.tools.HeaterDto import HeaterSettingsDTO
         from services.temperature.HeaterService import HeaterService
@@ -274,6 +292,7 @@ def default_handlers(service: PythonMacroService) -> dict[str, Callable[..., Any
         HeaterService().set_heater(HeaterSettingsDTO(id=str(heater_id), target_temperature=float(target),
                                                      enable=float(target) > 0))
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def state() -> dict[str, Any]:
         from hardware import get_stat_channel
         from hardware.Connection import MachineState
@@ -302,6 +321,7 @@ def default_handlers(service: PythonMacroService) -> dict[str, Callable[..., Any
             out["temperatures"] = {}
         return out
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def abort_motion() -> None:
         from hardware import execute_sync_cmd
 
@@ -314,6 +334,7 @@ def default_handlers(service: PythonMacroService) -> dict[str, Callable[..., Any
 _SERVICE: PythonMacroService | None = None
 
 
+# @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
 def get_python_macro_service() -> PythonMacroService:
     global _SERVICE
     if _SERVICE is None:

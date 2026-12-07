@@ -1,0 +1,108 @@
+schemaVersion: 1
+id: INT-0047
+title: Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: routers
+symbolKind: module
+reason: The machine backend runs inside LinuxCNC; its HTTP surface must stay small, typed and authorized per route, and the OpenAPI document is the source of the generated frontend client and the agent's tools.
+whyThisWorkedBest: A router per feature only parses the request, calls one service and returns the mapper's response model with an operation_id; authorization comes from core.permissions through the app-wide dependency, so a route never checks roles itself.
+alternativesRejected:
+  - "Logic in route functions: untestable without FastAPI and duplicated between HTTP and the agent."
+  - "Role checks inside routes: easy to forget; the table fails closed instead."
+lessonsLearned: []
+invariants:
+  - Routes name their operation_id (the generated client and the agent's tools are named from it); the few without one are deprecated or streams.
+  - Routes do not read HAL or LinuxCNC directly; services do.
+tags:
+  - api
+  - routers
+  - machine-backend
+linkedIssueId: null
+createdAt: 2026-12-07T20:20:47.000Z
+updatedAt: 2026-12-07T20:20:47.994Z
+anchorHashes:
+  backend/machine/routers/ace.py#method:INT-0047:change: sha256:1a419d878b9ddd39
+  backend/machine/routers/ace.py#method:INT-0047:feed: sha256:bd0760cda49b4df6
+  backend/machine/routers/ace.py#method:INT-0047:unwind: sha256:852de6a6c76376cd
+  backend/machine/routers/ace.py#method:INT-0047:start_drying: sha256:58cf8585bde71393
+  backend/machine/routers/ace.py#method:INT-0047:stop_drying: sha256:07d3fd24b9d14c01
+  backend/machine/routers/ace.py#method:INT-0047:set_current: sha256:d30d57414dcdcc19
+  backend/machine/routers/axis.py#method:INT-0047:_home_axis_endpoint: sha256:b45c9d113167ed3e
+  backend/machine/routers/axis.py#method:INT-0047:_axis_settings_endpoint: sha256:7b2772cc846aa695
+  backend/machine/routers/BaseThreadRouter.py#method:INT-0047:get_base_thread_snapshot: sha256:bdd12e99fed8a0a1
+  backend/machine/routers/bed_mesh.py#method:INT-0047:get_enable: sha256:a9fddc1b31337470
+  backend/machine/routers/bed_mesh.py#method:INT-0047:set_enable: sha256:604586eef167ac98
+  backend/machine/routers/bed_mesh.py#method:INT-0047:calibrate: sha256:427d88d65e79f1f2
+  backend/machine/routers/bed_mesh.py#method:INT-0047:calibrate_status: sha256:fd4f16a7022a2939
+  backend/machine/routers/calibration.py#method:INT-0047:_list: sha256:0fbce488e0be7d9b
+  backend/machine/routers/calibration.py#method:INT-0047:get_calibrations: sha256:4229c61632fb3d05
+  backend/machine/routers/calibration.py#method:INT-0047:start_calibration: sha256:caf11d7001e5a958
+  backend/machine/routers/calibration.py#method:INT-0047:submit_result: sha256:8016bb48ce9ac94c
+  backend/machine/routers/calibration.py#method:INT-0047:set_reminder: sha256:e1a5334635da3674
+  backend/machine/routers/calibration.py#method:INT-0047:clear_values: sha256:43cb385ff1b4a6f2
+  backend/machine/routers/camera.py#method:INT-0047:_safe_host: sha256:ddafa6b721d453f2
+  backend/machine/routers/camera.py#method:INT-0047:detect_usb: sha256:88305fc2aaf4d5fb
+  backend/machine/routers/camera.py#method:INT-0047:list_devices: sha256:3e8f6eb9cf66bea5
+  backend/machine/routers/camera.py#method:INT-0047:camera_stream: sha256:daf4c4192c5bf2b1
+  backend/machine/routers/camera.py#method:INT-0047:body: sha256:00479dc0bec0ff15
+  backend/machine/routers/camera.py#method:INT-0047:_subscribe_camera: sha256:db2a13b6da54bda9
+  backend/machine/routers/camera.py#method:INT-0047:_open_stream_subscription: sha256:a909ba298cd351f2
+  backend/machine/routers/camera.py#method:INT-0047:camera_stream_diagnostic: sha256:0e4d1cc6bd16911a
+  backend/machine/routers/camera.py#method:INT-0047:camera_status: sha256:16a887241a6476ba
+  backend/machine/routers/camera.py#method:INT-0047:stop_manager_async: sha256:a337d45a03188f7c
+  backend/machine/routers/camera.py#method:INT-0047:stop_manager: sha256:8a66591fdbc576ec
+  backend/machine/routers/hal_scope.py#method:INT-0047:read_pin_values: sha256:11cb194198eb70ef
+  backend/machine/routers/hal_scope.py#method:INT-0047:hal_scope: sha256:41c7404dc420d05d
+  backend/machine/routers/hal_scope.py#method:INT-0047:enqueue: sha256:aeff2c50001a9ebb
+  backend/machine/routers/hal_scope.py#method:INT-0047:emit: sha256:e0534e9acb908da3
+  backend/machine/routers/hal_scope.py#method:INT-0047:sender: sha256:a6660f6b4f5cd3e8
+  backend/machine/routers/hal_scope.py#method:INT-0047:stop_sampler: sha256:50770b2cfa435fe5
+  backend/machine/routers/hal.py#method:INT-0047:get_layout: sha256:cba4ae4ac94728d3
+  backend/machine/routers/hal.py#method:INT-0047:get_pin_states: sha256:81927d02fbf10d61
+  backend/machine/routers/io.py#method:INT-0047:get_io_state: sha256:8c49adb5395d2eaf
+  backend/machine/routers/io.py#method:INT-0047:set_io_value: sha256:ef56adc0f825c3bb
+  backend/machine/routers/jobs.py#method:INT-0047:get_jobs: sha256:0137c74cdb213fd0
+  backend/machine/routers/jobs.py#method:INT-0047:delete_job: sha256:0e89a435d29d66c6
+  backend/machine/routers/jobs.py#method:INT-0047:clear_jobs: sha256:81fac65935103e55
+  backend/machine/routers/leds.py#method:INT-0047:get_leds: sha256:cc97ceffe3fe9105
+  backend/machine/routers/leds.py#method:INT-0047:set_led: sha256:77389feb305ccebe
+  backend/machine/routers/macro_start.py#method:INT-0047:start_macro: sha256:4ccabb8181d8dfa3
+  backend/machine/routers/macro_start.py#method:INT-0047:stop_macro: sha256:e9392e37e868094c
+  backend/machine/routers/mcode.py#method:INT-0047:execute_mcode: sha256:17703d76e667415c
+  backend/machine/routers/mcu.py#method:INT-0047:reset_mcus: sha256:599a8594087fdebd
+  backend/machine/routers/print_tuning.py#method:INT-0047:_state: sha256:4402880c93197375
+  backend/machine/routers/print_tuning.py#method:INT-0047:set_tuning: sha256:90f7f8c7368e299b
+  backend/machine/routers/print_tuning.py#method:INT-0047:set_object: sha256:bff987c63b3b8de7
+  backend/machine/routers/program.py#method:INT-0047:load_program: sha256:dd4a69e6af98846e
+  backend/machine/routers/program.py#method:INT-0047:run_program: sha256:222575de984713e3
+  backend/machine/routers/program.py#method:INT-0047:run_program_powered: sha256:f0a70e633fd9ad32
+  backend/machine/routers/program.py#method:INT-0047:stop_program: sha256:91a72d3470a7bfa9
+  backend/machine/routers/program.py#method:INT-0047:unload_program: sha256:9fd209245cc046de
+  backend/machine/routers/program.py#method:INT-0047:pause_program: sha256:8cb23367031bbd06
+  backend/machine/routers/program.py#method:INT-0047:pause_inspect: sha256:6535e4e7725ece34
+  backend/machine/routers/program.py#method:INT-0047:resume_program: sha256:e466384ed43ef1c5
+  backend/machine/routers/program.py#method:INT-0047:trigger_parser: sha256:5dbdc806dc176dd6
+  backend/machine/routers/ServoThreadRouter.py#method:INT-0047:_export_ws_schema: sha256:158f49d72e8022bc
+  backend/machine/routers/ServoThreadRouter.py#method:INT-0047:websocket_telemetry: sha256:5605c810bfa11227
+  backend/machine/routers/state.py#method:INT-0047:_get_state_endpoint: sha256:5ab19f95885e1252
+  backend/machine/routers/state.py#method:INT-0047:_set_state_endpoint: sha256:2f7827bdb0cf334b
+  backend/machine/routers/state.py#method:INT-0047:_set_mode_endpoint: sha256:0f67d3a9f3230988
+  backend/machine/routers/state.py#method:INT-0047:_run_mdi_endpoint: sha256:eb06f134015f9b0a
+  backend/machine/routers/state.py#method:INT-0047:_activate_estop_endpoint: sha256:3c3277297c459bff
+  backend/machine/routers/state.py#method:INT-0047:_report_mcode_error_endpoint: sha256:e075c1ecb7357e5e
+  backend/machine/routers/temperature.py#method:INT-0047:set_target: sha256:b61b625c2078ede7
+  backend/machine/routers/timelapse.py#method:INT-0047:list_timelapses: sha256:2bff0293adf0fe85
+  backend/machine/routers/timelapse.py#method:INT-0047:get_frame: sha256:7ee0f39a436460f0
+  backend/machine/routers/timelapse.py#method:INT-0047:get_video: sha256:70aeb21d3f0d0524
+  backend/machine/routers/timelapse.py#method:INT-0047:save_timelapse: sha256:cacd3f7efa260370
+  backend/machine/routers/timelapse.py#method:INT-0047:delete_timelapse: sha256:9fbc06d1c0308b26
+  backend/machine/routers/tools.py#method:INT-0047:control_spindle: sha256:cb75f6c27f611f6e
+  backend/machine/routers/tools.py#method:INT-0047:control_extruder: sha256:697d3138f8716311
+  backend/machine/routers/tools.py#method:INT-0047:set_tool_target: sha256:e27c97e1d72ce88f
+  backend/machine/routers/tools.py#method:INT-0047:get_spindle_state: sha256:33ed1fd3537d2dfb
+  backend/machine/routers/z_tilt.py#method:INT-0047:_status: sha256:53e4d852d2c8d12f
+  backend/machine/routers/z_tilt.py#method:INT-0047:get_status: sha256:418843978e39dfb0
+  backend/machine/routers/z_tilt.py#method:INT-0047:adjust: sha256:75f4565abf91b7e8

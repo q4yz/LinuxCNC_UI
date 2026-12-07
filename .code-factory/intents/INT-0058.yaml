@@ -1,0 +1,53 @@
+schemaVersion: 1
+id: INT-0058
+title: The Debug tab reads HAL once for the layout and samples chosen pins on demand
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: HalScopeService
+symbolKind: class
+reason: The Debug page shows the HAL pin tree, live values and an oscilloscope; reading every pin often would load the machine backend.
+whyThisWorkedBest: The layout is read and cached once; values are read at 1 Hz only for the pins shown, and the scope samples in its own thread at the requested rate. remora_signal_map resolves hardware.json ids to Remora's positional indices without reading config.txt.
+alternativesRejected:
+  - "Streaming every pin: thousands of reads per second for values nobody looks at."
+lessonsLearned: []
+invariants:
+  - A scope sampler stops when its client leaves.
+tags:
+  - hal
+  - debug
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:22.000Z
+updatedAt: 2026-12-07T20:22:42.311Z
+anchorHashes:
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0058:_mock_pin: sha256:a75339a0a152fa18
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0058:_mock_pins: sha256:0c5e9d3020ff2104
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0058:_mock_signals: sha256:a52418c988ed8b22
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0058:halcmd_show: sha256:35db84e3707aa83f
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0058:get_layout: sha256:773deba0dc29dbf2
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0058:read_pin_states: sha256:157d5910b19f42d6
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0058:reset_cache: sha256:26f571b3679571ee
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0058:_build_layout: sha256:b81d0d36babcaf16
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0058:_read_pins_from_linuxcnc: sha256:1a57c0a55f4890d3
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0058:_read_signals_from_linuxcnc: sha256:d1542129abbb4a9b
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0058:_flush: sha256:369dd95460f98d05
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0058:get_hal_pin_signal_service: sha256:2871313a1ddcd142
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:scope_value: sha256:8ee92fa5f753260d
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:_validate_pins: sha256:fc12f30bc5ae78fb
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:start: sha256:aaaf15fed10ae0e6
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:stop: sha256:ca4d22bb9e900812
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:running: sha256:3bb97c267de36783
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:_sample: sha256:b1c7e7766f5ec34f
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:_flush: sha256:aacf38da84248610
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:_run: sha256:f83d5a427850ae33
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:read_values: sha256:215b82e8bdfc3477
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:start_sampler: sha256:f59b1127afb1b7b6
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:stop_all: sha256:93f6d51375eda126
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:get_hal_scope_service: sha256:ccd2aeaeb5ec6168
+  backend/machine/services/hal/remora_signal_map.py#method:INT-0058:_resolve_active_dir: sha256:76379bd267c742d5
+  backend/machine/services/hal/remora_signal_map.py#method:INT-0058:_load_payload: sha256:d99fd79c893706a5
+  backend/machine/services/hal/remora_signal_map.py#method:INT-0058:_build_indices: sha256:8efa5cf7d3fbf9a3
+  backend/machine/services/hal/remora_signal_map.py#method:INT-0058:get_sp_index: sha256:c9cae38a3f5b390b
+  backend/machine/services/hal/remora_signal_map.py#method:INT-0058:get_pv_index: sha256:2ba42ae5bea73d7a
+  backend/machine/services/hal/remora_signal_map.py#method:INT-0058:invalidate_cache: sha256:335d6d2eb6ce51f5

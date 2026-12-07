@@ -44,6 +44,7 @@ class Grid:
     z: List[float]  # row by row, X fastest
 
 
+# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
 def parse_mesh(text: str) -> Grid:
     """``x y z`` lines (``#`` comments) -> the regular grid."""
     points = []
@@ -92,6 +93,7 @@ class BedMeshLoader:
         self._stop = threading.Event()
         self._worker: Optional[threading.Thread] = None
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def _bed_mesh_pins(self):
         if self._pins is None:
             from services.motion.BedMeshService import get_bed_mesh_service
@@ -101,6 +103,7 @@ class BedMeshLoader:
 
     # -- one load ----------------------------------------------------------
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def _wait(self, pin: str, value: bool) -> bool:
         deadline = time.monotonic() + ACK_TIMEOUT_S
         while bool(self._read(f"{COMPONENT}.{pin}")) != value:
@@ -109,6 +112,7 @@ class BedMeshLoader:
             time.sleep(0.001)
         return True
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def load(self, grid: Grid) -> bool:
         """Put ``grid`` into the component; ``True`` when it took it."""
         pins = self._bed_mesh_pins()
@@ -136,6 +140,7 @@ class BedMeshLoader:
             return False
         return bool(self._read(f"{COMPONENT}.valid"))
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def check_once(self) -> Optional[str]:
         """Load the active file when it changed or the component has none;
         what happened (``None``: nothing to do)."""
@@ -162,6 +167,7 @@ class BedMeshLoader:
 
     # -- the worker --------------------------------------------------------
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def start(self) -> None:
         if self._worker is not None and self._worker.is_alive():
             return
@@ -169,9 +175,11 @@ class BedMeshLoader:
         self._worker = threading.Thread(target=self._run, name="bed-mesh-loader", daemon=True)
         self._worker.start()
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def stop(self) -> None:
         self._stop.set()
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def _run(self) -> None:
         while not self._stop.wait(POLL_S):
             try:
@@ -183,6 +191,7 @@ class BedMeshLoader:
 _loader: Optional[BedMeshLoader] = None
 
 
+# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
 def get_bed_mesh_loader() -> BedMeshLoader:
     global _loader
     if _loader is None:

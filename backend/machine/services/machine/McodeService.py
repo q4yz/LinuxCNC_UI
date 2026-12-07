@@ -53,11 +53,13 @@ MARLIN_ALIASES: dict[str, tuple[str, Optional[int]]] = {
 }
 
 
+# @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
 def _qualified(pin: Any) -> str:
     text = str(pin or "").lstrip("!^~")
     return text if ":" in text else "mcu:" + text
 
 
+# @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
 def _part_fans(payload: dict[str, Any]) -> list[str]:
     # A heater's placeholder fan shares the heater's pin: never a target.
     shared = set(payload.get("duplicate_pin_overrides") or [])
@@ -71,6 +73,7 @@ def _part_fans(payload: dict[str, Any]) -> list[str]:
     ]
 
 
+# @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
 def _resolve_heater(payload: dict[str, Any], index: int) -> tuple[str, str]:
     tools = [t for t in payload.get("tools") or [] if isinstance(t, dict)]
     if index < 0:
@@ -85,6 +88,7 @@ def _resolve_heater(payload: dict[str, Any], index: int) -> tuple[str, str]:
     return str(found[index]["id"]), str(found[index].get("sensor") or "")
 
 
+# @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
 def _read_actual_temperature(temperature_service: Any, tool_id: str, sensor_id: str) -> float:
     states = temperature_service.get_states()
     by_id = {s.id: s for s in states}
@@ -122,9 +126,11 @@ class McodeService:
         self._poll_interval = poll_interval
         self._timeout_s = timeout_s
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def _hardware(self) -> dict[str, Any]:
         return (self._config or HardwareConfigService()).load_payload()
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def _log_error(self, code: str, message: str) -> None:
         logger = self._console_logger or get_console_logger()
         logger.log_event(
@@ -133,6 +139,7 @@ class McodeService:
             source="CMD",
         )
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     async def execute(
         self,
         code: str,
@@ -153,6 +160,7 @@ class McodeService:
             raise BadRequestError(message) from exc
         return {"status": "ok", "code": orig_code, "action": action}
 
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     async def _dispatch(
         self,
         orig_code: str,
@@ -244,6 +252,7 @@ class McodeService:
 _mcode_service: Optional[McodeService] = None
 
 
+# @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
 def get_mcode_service() -> McodeService:
     global _mcode_service
     if _mcode_service is None:

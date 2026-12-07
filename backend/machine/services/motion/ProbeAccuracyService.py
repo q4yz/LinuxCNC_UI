@@ -58,6 +58,7 @@ SPI_BAD_PINS = ("remora.SPI-bad-header", "remora.SPI-bad-count")
 SPI_RUN_MAX_PIN = "remora.SPI-bad-run-max"
 
 
+# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
 def spi_counters() -> Optional[Dict[str, int]]:
     """``{"bad": ..., "run_max": ...}``, or ``None`` without a Remora SPI board."""
     from hardware.Connection import read_hal_pin
@@ -82,31 +83,38 @@ class ProbeAccuracyRequest:
 class ProbeAccuracyResult:
     samples: List[float]
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     @property
     def maximum(self) -> float:
         return max(self.samples)
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     @property
     def minimum(self) -> float:
         return min(self.samples)
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     @property
     def range(self) -> float:
         return self.maximum - self.minimum
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     @property
     def average(self) -> float:
         return statistics.fmean(self.samples)
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     @property
     def median(self) -> float:
         return statistics.median(self.samples)
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     @property
     def stddev(self) -> float:
         # population standard deviation, as Klipper reports it
         return statistics.pstdev(self.samples)
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def summary(self) -> str:
         return (
             f"{COMMAND} results ({len(self.samples)} samples): maximum {self.maximum:.6f}, "
@@ -115,6 +123,7 @@ class ProbeAccuracyResult:
         )
 
 
+# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
 def parse_command(line: str) -> Optional[ProbeAccuracyRequest]:
     """``PROBE_ACCURACY SAMPLES=5`` -> a request; ``None`` for another
     line. Raises ``BadRequestError`` for a bad parameter."""
@@ -146,15 +155,18 @@ class ProbeAccuracyService:
         self.last_result: Optional[ProbeAccuracyResult] = None
         self._warned_release = False
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def is_running(self) -> bool:
         worker = self._worker
         return worker is not None and worker.is_alive()
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def join(self, timeout: Optional[float] = None) -> None:
         worker = self._worker
         if worker is not None:
             worker.join(timeout)
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def start(self, request: ProbeAccuracyRequest, busy: bool = False) -> None:
         """Check and run on a worker thread (MDI); returns at once."""
         self._check_machine(get_stat_channel())
@@ -166,6 +178,7 @@ class ProbeAccuracyService:
             self._worker = threading.Thread(target=self._run_worker, args=(request,), name="probe-accuracy", daemon=True)
             self._worker.start()
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def _run_worker(self, request: ProbeAccuracyRequest) -> None:
         try:
             self.run(get_stat_channel(), request)
@@ -175,6 +188,7 @@ class ProbeAccuracyService:
             logger.exception("%s crashed: %s", COMMAND, exc)
             get_console_logger().log_event(f"{COMMAND} aborted: {exc}", level=LogLevel.ERROR, source="CMD")
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def run_command(self, line: str, stat: Any) -> bool:
         """A ``PROBE_ACCURACY`` line on the calling worker (a macro):
         run it and ``True``; ``False`` for another line."""
@@ -184,6 +198,7 @@ class ProbeAccuracyService:
         self.run(stat, request)
         return True
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def run(self, stat: Any, request: ProbeAccuracyRequest) -> ProbeAccuracyResult:
         self._check_machine(stat)
         console = get_console_logger()
@@ -248,6 +263,7 @@ class ProbeAccuracyService:
         console.log_event(f"{result.summary()}. {note}", level=LogLevel.INFO, source="CMD")
         return result
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def _released_start(self, stat: Any, start_z: float, retract: float, console: Any) -> float:
         """``start_z``, or higher: while the probe still reports triggered,
         back up another millimetre (up to :data:`MAX_EXTRA_RETRACT_MM`) and
@@ -271,6 +287,7 @@ class ProbeAccuracyService:
             )
         return start_z
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     @staticmethod
     def _method_note(request: ProbeAccuracyRequest, settings: ProbeSettings, passes: int, latched: int,
                      samples: int, spi_before: Optional[Dict[str, int]]) -> str:
@@ -289,6 +306,7 @@ class ProbeAccuracyService:
                      "input is held meanwhile)" if bad else "; SPI: no bad replies")
         return note + "."
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     @staticmethod
     def _commanded_z(stat: Any) -> float:
         """Machine Z as commanded (``stat.position``): the feedback
@@ -297,6 +315,7 @@ class ProbeAccuracyService:
         position = getattr(stat, "position", None) or stat.actual_position
         return float(position[2])
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def _probe_bottom(self) -> float:
         payload: Dict[str, Any] = self._config.load_payload()
         for section in ("z_tilt", "bed_mesh"):
@@ -308,6 +327,7 @@ class ProbeAccuracyService:
                 return float(axis.get("position_min") or 0.0)
         return 0.0
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def _check_machine(self, stat: Any, command: str = COMMAND) -> None:
         if not self._config.load_payload().get("probe"):
             raise BadRequestError(f"{command} needs a [probe] section.")
@@ -329,6 +349,7 @@ class ProbeAccuracyService:
 _SERVICE: Optional[ProbeAccuracyService] = None
 
 
+# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
 def get_probe_accuracy_service() -> ProbeAccuracyService:
     global _SERVICE
     if _SERVICE is None:

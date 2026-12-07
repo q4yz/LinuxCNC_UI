@@ -41,6 +41,7 @@ router = APIRouter(prefix="/api/v1/system/machine", tags=["System: Machine Lifec
     operation_id="getMachineSessionStatus",
     response_model=MachineStatusResponse,
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def get_machine_status() -> MachineStatusResponse:
     return MachineStatusResponse(**get_machine_lifecycle_service().status())
 
@@ -63,6 +64,7 @@ def get_machine_status() -> MachineStatusResponse:
     operation_id="getMachineConsoleLog",
     response_model=MachineLogResponse,
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def get_machine_log(
     lines: int = Query(200, ge=1, le=5000, description="Number of trailing lines to return."),
 ) -> MachineLogResponse:
@@ -93,6 +95,7 @@ def get_machine_log(
         400: {"description": "The process failed to start or exited immediately."},
     },
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def start_machine(
     payload: MachineStartRequest = Body(default=MachineStartRequest()),
 ) -> MachineStartResponse:
@@ -116,6 +119,7 @@ def start_machine(
         400: {"description": "Invalid machine path."},
     },
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def set_default_machine(payload: MachineDefaultRequest) -> MachineStatusResponse:
     service = get_machine_lifecycle_service()
     service.set_default_machine(payload.machine)
@@ -133,6 +137,7 @@ def set_default_machine(payload: MachineDefaultRequest) -> MachineStatusResponse
     operation_id="stopMachineSession",
     response_model=MachineStatusResponse,
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def stop_machine() -> MachineStatusResponse:
     return MachineStatusResponse(**get_machine_lifecycle_service().stop())
 
@@ -153,6 +158,7 @@ def stop_machine() -> MachineStatusResponse:
         400: {"description": "Invalid machine path or the machine failed to start."},
     },
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def switch_machine(
     payload: MachineSwitchRequest = Body(default=MachineSwitchRequest()),
 ) -> MachineStartResponse:

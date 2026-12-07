@@ -25,6 +25,7 @@ class LedSetRequest(BaseModel):
     index: Optional[int] = Field(None, ge=1, description="LED number from 1: its segment. None: the whole chain.")
 
 
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 @router.get("", response_model=List[Led], operation_id="getLeds", summary="LED chains and their colours")
 def get_leds() -> List[Led]:
     return [LedMapper.to_response(led) for led in get_led_service().state()]
@@ -33,6 +34,7 @@ def get_leds() -> List[Led]:
 @router.put("/{led_id}", response_model=List[Led], operation_id="setLed",
             summary="Set an LED chain's colour (Klipper's SET_LED)",
             responses={404: {"description": "No such LED."}, 400: {"description": "INDEX outside the chain."}})
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def set_led(payload: LedSetRequest, led_id: str = Path(..., description="The [neopixel] name.")) -> List[Led]:
     command = SetLed(led=led_id, red=payload.red, green=payload.green, blue=payload.blue,
                      white=payload.white, index=payload.index)

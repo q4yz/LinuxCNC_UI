@@ -1,0 +1,48 @@
+schemaVersion: 1
+id: INT-0055
+title: Each USB camera is one supervised ustreamer process
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: UstreamerSupervisor
+symbolKind: class
+reason: USB cameras must stream MJPEG to browsers without loading the machine backend's CPU, and cameras come and go.
+whyThisWorkedBest: ustreamer serves hardware MJPEG with almost no CPU; one subprocess per /dev/videoN with restart and diagnostics, split at the process boundary from the HTTP proxy, is simpler than forcing the router/service/mapper layering on a process.
+alternativesRejected:
+  - "OpenCV capture in the backend: high CPU and frames competing with the API."
+lessonsLearned: []
+invariants:
+  - At most one ustreamer per video device.
+tags:
+  - camera
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:22.000Z
+updatedAt: 2026-12-07T20:22:40.907Z
+anchorHashes:
+  backend/machine/services/camera/camera_detection.py#method:INT-0055:to_dict: sha256:c73e2e6801f68a22
+  backend/machine/services/camera/camera_detection.py#method:INT-0055:detect_usb_cameras: sha256:71724ee4f47f0da3
+  backend/machine/services/camera/camera_detection.py#method:INT-0055:_detect_linux: sha256:c0a10b56b3f778f9
+  backend/machine/services/camera/camera_detection.py#method:INT-0055:resolve_device_id: sha256:27fb423cbbb987a4
+  backend/machine/services/camera/camera_detection.py#method:INT-0055:_query_capabilities: sha256:35e8c243658fb161
+  backend/machine/services/camera/camera_detection.py#method:INT-0055:_is_capture_device: sha256:d9f57970c788817d
+  backend/machine/services/camera/camera_detection.py#method:INT-0055:_stable_links: sha256:784d0bcdec01cceb
+  backend/machine/services/camera/camera_detection.py#method:INT-0055:_list_video_device_paths: sha256:36c9b5b20daabc17
+  backend/machine/services/camera/camera_detection.py#method:INT-0055:_video_number: sha256:d4c001406612b387
+  backend/machine/services/camera/camera_detection.py#method:INT-0055:_query_v4l2_names: sha256:620b98fc9fa1b011
+  backend/machine/services/camera/camera_detection.py#method:INT-0055:_parse_v4l2ctl_output: sha256:709d18d9674dfa8c
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:_port_is_free: sha256:a9de7da0ad5f1838
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:use_settings_file: sha256:a83febd2cead2606
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:shutdown: sha256:56b5e87db8dbecb6
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:_load_settings: sha256:93de474eea8807f0
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:read_default_device_id: sha256:53d24d80343b0811
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:read_ip_camera_url: sha256:851b51f77ae6c0bd
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:known_device_ids: sha256:ce0f50dd3ab34ad2
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:spawn_or_reuse: sha256:2b2f23e868705252
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:stop: sha256:5b61d5a4f48ccc69
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:status: sha256:88bd4dffe2be5f8e
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:_diagnostic_message_locked: sha256:b729f21d043bbdbd
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:_allocate_port: sha256:7f92b8c4c05dfb58
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:_stream_url: sha256:fe76c8aee0842056
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:_spawn_locked: sha256:c506fe1b0aac6ef1
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:_terminate_locked: sha256:9819ac3ec2a23c4d

@@ -84,6 +84,7 @@ _EXTRUDER_ACTIONS = {"extrude", "retract"}
     ),
     operation_id="controlSpindle",
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def control_spindle(cmd: SpindleDigitalCommand) -> ToolCommandResponse:
     """Handle a spindle command request."""
     if cmd.action not in _SPINDLE_ACTIONS:
@@ -110,6 +111,7 @@ def control_spindle(cmd: SpindleDigitalCommand) -> ToolCommandResponse:
     summary="Control Extruder",
     operation_id="controlExtruder",
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def control_extruder(cmd: ExtruderCommand) -> ToolCommandResponse:
     """Handle an extruder command request."""
     if cmd.action not in _EXTRUDER_ACTIONS:
@@ -126,6 +128,7 @@ def control_extruder(cmd: ExtruderCommand) -> ToolCommandResponse:
 # ---------------------------------------------------------------------- #
 
 
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 @router.post("/tools/{tool_id}/target", response_model=HeaterCommandStateResponse, operation_id="setToolTarget")
 def set_tool_target(tool_id: str, cmd: HeaterCommand) -> HeaterCommandStateResponse:
     """Set the target temperature for a heating tool."""
@@ -144,6 +147,7 @@ def set_tool_target(tool_id: str, cmd: HeaterCommand) -> HeaterCommandStateRespo
     )
 
 
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 @router.get("/spindle/{tool_id}", response_model=SpindleDigitalStateResponse, operation_id="getSpindleState")
 def get_spindle_state(tool_id: str) -> SpindleDigitalStateResponse:
     """Return the live spindle state for ``tool_id``."""

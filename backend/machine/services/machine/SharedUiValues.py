@@ -22,6 +22,7 @@ MAX_KEYS = 256
 MAX_TEXT = 256
 
 
+# @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
 def _valid_value(value: Any) -> bool:
     if value is None or isinstance(value, bool):
         return True
@@ -34,6 +35,7 @@ class SharedUiValues:
     def __init__(self) -> None:
         self._values: Dict[str, Any] = {}
 
+    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
     def set(self, key: Any, value: Any) -> Optional[Tuple[str, Any]]:
         """Store ``value``; returns ``(key, value)`` to broadcast, or None
         when the message is invalid or would grow the store past its bound."""
@@ -44,6 +46,7 @@ class SharedUiValues:
         self._values[key] = value
         return key, value
 
+    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
     def snapshot(self) -> Dict[str, Any]:
         return dict(self._values)
 
@@ -51,6 +54,7 @@ class SharedUiValues:
 _INSTANCE: Optional[SharedUiValues] = None
 
 
+# @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
 def get_shared_ui_values() -> SharedUiValues:
     global _INSTANCE
     if _INSTANCE is None:

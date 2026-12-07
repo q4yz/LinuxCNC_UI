@@ -24,6 +24,7 @@ MOTOR_ENABLED = 2
 MOTOR_ON_INPUT = 4
 
 
+# @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
 def checksum(text: str) -> int:
     value = 0
     for byte in text.encode("ascii"):
@@ -31,6 +32,7 @@ def checksum(text: str) -> int:
     return value
 
 
+# @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
 def encode_line(seq: int, command: str) -> bytes:
     body = f"{seq} {command}"
     if len(body) + 4 > LINE_MAX:
@@ -47,6 +49,7 @@ class Line:
     fields: tuple[str, ...]
 
 
+# @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
 def parse_line(raw: str) -> Line | None:
     """One received line; ``None`` when it is noise or its checksum is wrong."""
     text = raw.strip("\r\n ")
@@ -74,6 +77,7 @@ def parse_line(raw: str) -> Line | None:
     return Line(seq, parts[1], tuple(parts[2:]))
 
 
+# @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
 def pin_flags(pin: str) -> tuple[str, bool, int]:
     """``"!^PA_5"`` -> ``("PA_5", inverted, pull)`` (pull 0 none, 1 up, 2 down)."""
     mods = ""
@@ -88,14 +92,17 @@ class MotorStatus:
     position: int
     flags: int
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     @property
     def moving(self) -> bool:
         return bool(self.flags & MOTOR_MOVING)
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     @property
     def enabled(self) -> bool:
         return bool(self.flags & MOTOR_ENABLED)
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     @property
     def ended_on_input(self) -> bool:
         return bool(self.flags & MOTOR_ON_INPUT)
@@ -108,9 +115,11 @@ class AmsStatus:
     outputs: int
     motors: tuple[MotorStatus, ...]
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     def input(self, index: int) -> bool:
         return bool(self.inputs >> index & 1)
 
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     @classmethod
     def parse(cls, fields: tuple[str, ...]) -> AmsStatus:
         if len(fields) < 3:

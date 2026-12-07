@@ -30,10 +30,12 @@ from services.machine.ConsoleLogger import LogLevel, get_console_logger
 logger = logging.getLogger("backend.services.program.JobPowerService")
 
 
+# @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
 def _const(name: str, default: int) -> int:
     return int(getattr(linuxcnc, name, default))
 
 
+# @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
 def _poll():
     stat = get_stat_channel()
     if stat is not None and callable(getattr(stat, "poll", None)):
@@ -41,12 +43,14 @@ def _poll():
     return stat
 
 
+# @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
 def _task_state() -> Optional[int]:
     stat = _poll()
     value = getattr(stat, "task_state", None) if stat is not None else None
     return int(value) if value is not None else None
 
 
+# @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
 def _busy() -> bool:
     """A program, or a print's G28 / G29 before it, is running (or paused)."""
     from services.program.PrintStartService import get_print_start_service
@@ -60,6 +64,7 @@ def _busy() -> bool:
     return int(getattr(stat, "interp_state", idle) or idle) != idle
 
 
+# @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
 def _console(text: str, level: LogLevel = LogLevel.INFO) -> None:
     try:
         get_console_logger().log_event(text, level=level, source="CMD")
@@ -85,6 +90,7 @@ class JobPowerService:
 
     # -- power -------------------------------------------------------------
 
+    # @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
     def _power_on(self) -> bool:
         """Leave E-stop and switch on; ``True`` when this changed anything."""
         on = _const("STATE_ON", 4)
@@ -106,6 +112,7 @@ class JobPowerService:
         _console("Job: E-stop released, machine on")
         return True
 
+    # @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
     def _power_off(self, why: str) -> None:
         if self._task_state() != _const("STATE_ON", 4):
             return  # already off or in E-stop
@@ -117,6 +124,7 @@ class JobPowerService:
 
     # -- the job -----------------------------------------------------------
 
+    # @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
     def run_powered(self, line_number: int = 0) -> None:
         from services.program.ProgramService import get_program_lifecycle_service
 
@@ -129,6 +137,7 @@ class JobPowerService:
             raise
         self._watch()
 
+    # @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
     def _watch(self) -> None:
         with self._lock:
             self._generation += 1
@@ -136,14 +145,17 @@ class JobPowerService:
             self._watcher = threading.Thread(target=self._run, args=(generation,), name="job-power", daemon=True)
             self._watcher.start()
 
+    # @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
     def join(self, timeout: Optional[float] = None) -> None:
         watcher = self._watcher
         if watcher is not None:
             watcher.join(timeout)
 
+    # @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
     def _current(self, generation: int) -> bool:
         return generation == self._generation
 
+    # @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
     def _run(self, generation: int) -> None:
         # 1. the job shows up
         deadline = time.monotonic() + self.START_SEEN_TIMEOUT_S
@@ -169,6 +181,7 @@ class JobPowerService:
 _service: Optional[JobPowerService] = None
 
 
+# @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
 def get_job_power_service() -> JobPowerService:
     global _service
     if _service is None:

@@ -67,6 +67,7 @@ router = APIRouter(
     response_model=StatusResponse,
     operation_id="loadProgram",
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def load_program(payload: LoadProgramRequest):
     service = get_program_service()
 
@@ -96,6 +97,7 @@ def load_program(payload: LoadProgramRequest):
     response_model=StatusResponse,
     operation_id="runProgram",
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def run_program(line_number: int = 0):
     try:
         get_program_lifecycle_service().start_program(line_number)
@@ -117,6 +119,7 @@ def run_program(line_number: int = 0):
     ),
     responses={409: {"description": "The E-stop did not release, or the program cannot start."}},
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def run_program_powered(line_number: int = 0):
     from services.program.JobPowerService import get_job_power_service
 
@@ -132,6 +135,7 @@ def run_program_powered(line_number: int = 0):
     response_model=StatusResponse,
     operation_id="stopProgram",
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def stop_program():
     get_program_lifecycle_service().stop_program()
     return StatusResponse(status="success")
@@ -142,6 +146,7 @@ def stop_program():
     response_model=StatusResponse,
     operation_id="unloadProgram",
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def unload_program():
     # A valid empty program, written if missing or broken (an empty file:
     # "File ended with no percent sign", then "can't open").
@@ -161,6 +166,7 @@ def unload_program():
     response_model=StatusResponse,
     operation_id="pauseProgram",
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def pause_program():
     get_program_lifecycle_service().pause_program()
     return StatusResponse(status="success")
@@ -171,6 +177,7 @@ def pause_program():
     response_model=StatusResponse,
     operation_id="pauseInspect",
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def pause_inspect():
     """Lift the tool clear of the work and inhibit the spindle.
 
@@ -186,6 +193,7 @@ def pause_inspect():
     response_model=StatusResponse,
     operation_id="resumeProgram",
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 async def resume_program():
     """Reverses ``pause_inspect`` (if engaged) before resuming motion.
 
@@ -209,6 +217,7 @@ async def resume_program():
     operation_id="triggerParser",
     response_model=ParseResponse,
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def trigger_parser() -> ParseResponse:
     """Trigger the parser (mocked as a 1 s delay in v1)."""
     logger.info("Triggering Klipper-to-LinuxCNC parser...")

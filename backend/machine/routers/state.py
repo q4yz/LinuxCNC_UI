@@ -66,6 +66,7 @@ router = APIRouter(
     operation_id="getMachineState",
     response_model=StateSnapshotResponse,
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def _get_state_endpoint() -> StateSnapshotResponse:
     """Read-side facade — delegates to
     :meth:`StateService.get_state_snapshot`, which already returns
@@ -80,6 +81,7 @@ def _get_state_endpoint() -> StateSnapshotResponse:
     operation_id="setMachineState",
     response_model=StatusResponse,
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def _set_state_endpoint(cmd: StateCommand) -> StatusResponse:
     """Translate ``state`` via the facade and dispatch.
 
@@ -100,6 +102,7 @@ def _set_state_endpoint(cmd: StateCommand) -> StatusResponse:
     operation_id="setMachineMode",
     response_model=StatusResponse,
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def _set_mode_endpoint(cmd: ModeCommand) -> StatusResponse:
     """Translate ``mode`` via the facade and dispatch."""
     try:
@@ -119,6 +122,7 @@ def _set_mode_endpoint(cmd: ModeCommand) -> StatusResponse:
     operation_id="runMdiCommand",
     response_model=StatusResponse,
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def _run_mdi_endpoint(cmd: MdiCommand) -> StatusResponse:
     """Dispatch a single MDI command via the facade.
 
@@ -163,6 +167,7 @@ def _run_mdi_endpoint(cmd: MdiCommand) -> StatusResponse:
     operation_id="activateEstop",
     response_model=StatusResponse,
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 async def _activate_estop_endpoint() -> StatusResponse:
     """Drive ``webgui.estop`` directly (see ``StateService.activate_estop``
     for the pulse itself — this only has to await it).
@@ -196,6 +201,7 @@ __all__ = ["router"]
         "LinuxCNC then ends the program, and its own error does not reach the UI."
     ),
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def _report_mcode_error_endpoint(report: McodeErrorReport) -> StatusResponse:
     code = report.code.strip().upper()[:16] or "M-code"
     get_console_logger().log_event(

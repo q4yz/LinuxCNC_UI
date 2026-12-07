@@ -46,12 +46,14 @@ _MAX_QUEUED_FRAMES = 40
     description="In-process `hal.get_value` per pin — cheap enough for a 1 Hz poll of the pins on screen.",
     operation_id="readHalPinValues",
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def read_pin_values(request: HalPinValuesRequest) -> HalPinValuesResponse:
     values = get_hal_scope_service().read_values(request.pins)
     read_at = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
     return HalPinValuesResponse(values=values, read_at=read_at)
 
 
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 @router.websocket("/ws/hal-scope")
 async def hal_scope(websocket: WebSocket) -> None:
     await websocket.accept()
@@ -59,19 +61,23 @@ async def hal_scope(websocket: WebSocket) -> None:
     queue: "asyncio.Queue[Dict[str, Any]]" = asyncio.Queue()
     sampler: Optional[ScopeSampler] = None
 
+    # @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
     def enqueue(frame: Dict[str, Any]) -> None:  # runs on the event loop
         while queue.qsize() >= _MAX_QUEUED_FRAMES:
             queue.get_nowait()
         queue.put_nowait(frame)
 
+    # @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
     def emit(frame: Dict[str, Any]) -> None:  # runs in the sampler thread
         loop.call_soon_threadsafe(enqueue, frame)
 
+    # @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
     async def sender() -> None:
         while True:
             frame = await queue.get()
             await websocket.send_text(json.dumps(frame, separators=(",", ":")))
 
+    # @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
     async def stop_sampler() -> None:
         nonlocal sampler
         if sampler is not None:

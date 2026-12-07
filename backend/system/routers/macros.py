@@ -26,6 +26,7 @@ router = APIRouter(
     summary="List macros",
     operation_id="listMacros",
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def list_macros(
     kind: str = Query(MacroKind.NGC, description="One of ``ngc`` / ``py`` / ``mcode``."),
 ) -> MacroListResponse:
@@ -43,6 +44,7 @@ def list_macros(
         400: {"description": "Invalid name or kind."},
     },
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def read_macro(
     name: str = Path(..., description="Macro name without any extension."),
     kind: str = Query(MacroKind.NGC, description="One of ``ngc`` / ``py`` / ``mcode``."),
@@ -57,6 +59,7 @@ def read_macro(
     summary="Create or overwrite a macro",
     operation_id="writeMacro",
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def write_macro(
     name: str = Path(..., description="Macro name without any extension."),
     kind: str = Query(MacroKind.NGC, description="One of ``ngc`` / ``py`` / ``mcode``."),
@@ -76,6 +79,7 @@ def write_macro(
         400: {"description": "Invalid name or kind."},
     },
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def delete_macro(
     name: str = Path(..., description="Macro name without any extension."),
     kind: str = Query(MacroKind.NGC, description="One of ``ngc`` / ``py`` / ``mcode``."),
@@ -98,6 +102,7 @@ def delete_macro(
         400: {"description": "Invalid name or kind."},
     },
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def read_macro_content(
     name: str = Path(..., description="Macro name without any extension."),
     kind: str = Query(MacroKind.NGC, description="One of ``ngc`` / ``py`` / ``mcode``."),
@@ -114,6 +119,7 @@ def read_macro_content(
         400: {"description": "Invalid name or kind."},
     },
 )
+# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def write_macro_content(
     payload: MacroContentPayload,
     name: str = Path(..., description="Macro name without any extension."),

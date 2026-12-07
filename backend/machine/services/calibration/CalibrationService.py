@@ -79,28 +79,34 @@ class Calibration:
     run: Optional[Callable[[Mapping[str, float]], str]] = None
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _home_command(axis: str) -> Callable[[Mapping[str, float]], str]:
     return lambda p: f"G28 {axis}"
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _pid_command(heater_id: str) -> Callable[[Mapping[str, float]], str]:
     return lambda p: f"PID_CALIBRATE HEATER={heater_id} TARGET={p['target']:g}"
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def calibration_file() -> CalibrationFile:
     from domain_file_services.paths import default_machine_hardware_json
 
     return CalibrationFile(calibration_path(default_machine_hardware_json().parent))
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _now() -> str:
     return _dt.datetime.now().replace(microsecond=0).isoformat()
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _today() -> _dt.date:
     return _dt.date.today()
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def halcmd_setp(name: str, value: Any) -> bool:
     """``halcmd setp <name> <value>`` on the running HAL (best effort: a
     value that cannot be set now still applies at the next start)."""
@@ -117,6 +123,7 @@ def halcmd_setp(name: str, value: Any) -> bool:
     return result.returncode == 0
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def record(calibration_id: str, result: str, values: Optional[Mapping[str, Mapping[str, Any]]] = None) -> None:
     """A calibration finished: its time and result, ``values`` saved to
     ``calibration.ini``; a reminder that was due is done."""
@@ -134,6 +141,7 @@ def record(calibration_id: str, result: str, values: Optional[Mapping[str, Mappi
         logger.warning("calibration.ini: cannot record %s: %s", calibration_id, exc)
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _number(raw: Optional[str], fallback: Any) -> Any:
     try:
         return float(raw) if raw is not None else fallback
@@ -141,6 +149,7 @@ def _number(raw: Optional[str], fallback: Any) -> Any:
         return fallback
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _due(remind: str) -> bool:
     try:
         return _dt.date.fromisoformat(remind[:10]) <= _today()
@@ -150,6 +159,7 @@ def _due(remind: str) -> bool:
 
 # -- results with values ------------------------------------------------------ #
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def record_pid(heater_id: str, kp: float, ki: float, kd: float) -> None:
     from mappers.machineconfig import heater_ini_section
 
@@ -160,6 +170,7 @@ def record_pid(heater_id: str, kp: float, ki: float, kd: float) -> None:
         halcmd_setp(f"PID-{heater_id}.{pin}", f"{value:.4f}")
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def record_probe_z_offset(
     z_offset: float,
     bed_temp: Optional[float] = None,
@@ -217,6 +228,7 @@ def record_probe_z_offset(
     return curve.describe() if curve is not None else None
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def record_input_shaper(axis: str, kind: str, freq: float, vibrations: float) -> None:
     """One axis of SHAPER_CALIBRATE; the result line keeps both axes."""
     axis_u = axis.upper()
@@ -240,6 +252,7 @@ def record_input_shaper(axis: str, kind: str, freq: float, vibrations: float) ->
         halcmd_setp(f"shape-j{number}.shaper-type", SHAPER_CODES.get(kind, 2))
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _axis_joints(axis: str) -> List[int]:
     """The joint numbers of ``axis`` (jointshape's ``shape-j<n>``)."""
     from services.machine.HardwareConfigService import HardwareConfigService
@@ -253,6 +266,7 @@ def _axis_joints(axis: str) -> List[int]:
 # -- the catalog ------------------------------------------------------------- #
 
 class CalibrationService:
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def catalog(self) -> List[Calibration]:
         from services.motion.BedMeshProbeService import get_bed_mesh_probe_service
         from services.machine.HardwareConfigService import HardwareConfigService
@@ -315,12 +329,14 @@ class CalibrationService:
         items.extend(guided_calibrations(payload))
         return items
 
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def find(self, calibration_id: str) -> Calibration:
         for item in self.catalog():
             if item.id == calibration_id:
                 return item
         raise NotFoundError(f"No calibration {calibration_id!r} on this machine.")
 
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def listing(self) -> Dict[str, Any]:
         store = calibration_file()
         out = []
@@ -338,6 +354,7 @@ class CalibrationService:
             })
         return {"items": out, "due": sum(1 for i in out if i["due"] and i["available"])}
 
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def start(self, calibration_id: str, params: Mapping[str, float]) -> str:
         item = self.find(calibration_id)
         if not item.available:
@@ -364,6 +381,7 @@ class CalibrationService:
         get_state_service().run_mdi(command)
         return command
 
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def submit(self, calibration_id: str, measured: Mapping[str, float]) -> str:
         """A guided calibration's measurements -> its result (saved, applied)."""
         item = self.find(calibration_id)
@@ -390,6 +408,7 @@ class CalibrationService:
             values[p.name] = value
         return item.submit(values)
 
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     @staticmethod
     def set_reminder(calibration_id: str, remind_at: Optional[str]) -> None:
         if remind_at:
@@ -399,6 +418,7 @@ class CalibrationService:
                 raise BadRequestError(f"{remind_at!r} is not a date (YYYY-MM-DD).") from exc
         calibration_file().set_state(calibration_id, remind=remind_at[:10] if remind_at else None)
 
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def clear(self, calibration_id: str) -> None:
         """Back to the profile's values (from the next start / now for the
         UI's values); the history stays."""
@@ -456,12 +476,14 @@ class CalibrationService:
         store.set_state(calibration_id, result="cleared — the profile's values from the next start")
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _curve_active() -> bool:
     from services.calibration.ProbeTempCurveService import get_probe_temp_curve_service
 
     return get_probe_temp_curve_service().is_active()
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _probe_temp_curve(payload: Mapping[str, Any], probe: bool) -> Calibration:
     """start -> probe -> heat -> probe -> heat -> probe -> finished
     (``ProbeTempCurveService``)."""
@@ -471,6 +493,7 @@ def _probe_temp_curve(payload: Mapping[str, Any], probe: bool) -> Calibration:
     bed = bed_heater(payload)
     bed_max = float((bed or {}).get("max_temp") or 120.0)
 
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def run(p: Mapping[str, float]) -> str:
         return curve.start(p["temp1"], p["temp2"], p["soak"])
 
@@ -490,12 +513,14 @@ def _probe_temp_curve(payload: Mapping[str, Any], probe: bool) -> Calibration:
 TEST_PRINT_DIR = "calibration"
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _profile_skew() -> float:
     from services.machine.HardwareConfigService import HardwareConfigService
 
     return float((HardwareConfigService().load_payload().get("skew_correction") or {}).get("xy_factor") or 0.0)
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _profile_pressure_advance() -> float:
     from services.machine.HardwareConfigService import HardwareConfigService
 
@@ -505,7 +530,9 @@ def _profile_pressure_advance() -> float:
     return 0.0
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _heater_defaults(payload: Mapping[str, Any]) -> List[Param]:
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def limit(kind: str, default: float) -> float:
         tool = next((t for t in payload.get("tools") or [] if isinstance(t, dict) and t.get("type") == kind), {})
         return float(tool.get("max_temp") or default)
@@ -514,8 +541,10 @@ def _heater_defaults(payload: Mapping[str, Any]) -> List[Param]:
             Param("bed", 60, "°C", 0, limit("heated_bed", 120))]
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _printing(name: str) -> Callable[[], bool]:
     """The test print ``name`` is the program running now."""
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def check() -> bool:
         from hardware import get_stat_channel
 
@@ -531,6 +560,7 @@ def _printing(name: str) -> Callable[[], bool]:
     return check
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def start_test_print(name: str, gcode: str) -> str:
     """Convert ``gcode`` into ``nc_files/calibration/<name>.ngc``, load and
     start it (its G28 runs first, as for an uploaded print)."""
@@ -560,6 +590,7 @@ def start_test_print(name: str, gcode: str) -> str:
     return f"test print {stored}"
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def guided_calibrations(payload: Mapping[str, Any]) -> List[Calibration]:
     from core.calibration_prints import pa_result, pa_tower, settings_from_payload, skew_result, skew_square
     from services.calibration.ShaperService import get_shaper_service
@@ -570,6 +601,7 @@ def guided_calibrations(payload: Mapping[str, Any]) -> List[Calibration]:
     store = calibration_file()
 
     # skew: the factor in use while printing is part of the result
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def print_skew(p: Mapping[str, float]) -> str:
         text = skew_square(settings_from_payload(payload, p["hotend"], p["bed"]), size=p["size"])
         in_use = get_shaper_service().skew
@@ -577,6 +609,7 @@ def guided_calibrations(payload: Mapping[str, Any]) -> List[Calibration]:
         store.set_state("skew", print_factor=f"{in_use:.8f}", print_size=f"{p['size']:g}")
         return message
 
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def submit_skew(m: Mapping[str, float]) -> str:
         state = store.state("skew")
         printed_with = float(state.get("print_factor") or get_shaper_service().skew)
@@ -605,6 +638,7 @@ def guided_calibrations(payload: Mapping[str, Any]) -> List[Calibration]:
     )
 
     # pressure advance: start / factor of the printed tower
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def print_pa(p: Mapping[str, float]) -> str:
         from services.program.PrintTuningService import get_print_tuning_service
 
@@ -616,6 +650,7 @@ def guided_calibrations(payload: Mapping[str, Any]) -> List[Calibration]:
                         print_height=f"{p['height']:g}")
         return message
 
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def submit_pa(m: Mapping[str, float]) -> str:
         state = store.state("pressure_advance")
         try:
@@ -650,6 +685,7 @@ def guided_calibrations(payload: Mapping[str, Any]) -> List[Calibration]:
     return [skew, pa, *more, _all_in_one(payload, heaters, store, by_id)]
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def ini_value(section: str, key: str) -> Optional[float]:
     """A number of the INI LinuxCNC runs with (``machine.calibrated.ini``:
     earlier calibrations included); ``None`` without LinuxCNC."""
@@ -668,10 +704,12 @@ def ini_value(section: str, key: str) -> Optional[float]:
         return None
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _extruder(payload: Mapping[str, Any]) -> Dict[str, Any]:
     return next((t for t in payload.get("tools") or [] if isinstance(t, dict) and t.get("type") == "extruder"), {})
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _extruder_joint(payload: Mapping[str, Any]) -> Optional[int]:
     tool_id = _extruder(payload).get("id")
     for joint in payload.get("joints") or []:
@@ -680,6 +718,7 @@ def _extruder_joint(payload: Mapping[str, Any]) -> Optional[int]:
     return None
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _z_joints(payload: Mapping[str, Any]) -> List[int]:
     for axis in payload.get("axes") or []:
         if str(axis.get("id", "")).lower() == "z":
@@ -687,6 +726,7 @@ def _z_joints(payload: Mapping[str, Any]) -> List[int]:
     return []
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def first_layer_target(payload: Mapping[str, Any]) -> str:
     """What sets the first layer's height: ``probe`` (its z_offset — Z homes
     on it, or the mesh holds absolute heights) or ``endstop`` (Z's switch,
@@ -700,6 +740,7 @@ def first_layer_target(payload: Mapping[str, Any]) -> str:
     return "probe" if isinstance(mesh, dict) and not mesh.get("zero_reference_position") else "endstop"
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _more_guided(payload: Mapping[str, Any], heaters: List[Param], store: CalibrationFile) -> List[Calibration]:
     from core.calibration_prints import (extrude_test, first_layer_patches, first_layer_result, flow_cube,
                                          flow_result, settings_from_payload, steps_result)
@@ -710,6 +751,7 @@ def _more_guided(payload: Mapping[str, Any], heaters: List[Param], store: Calibr
     tuning = get_print_tuning_service()
 
     # -- extruder steps: [JOINT_n] SCALE --------------------------------- #
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def print_steps(p: Mapping[str, float]) -> str:
         text = extrude_test(settings_from_payload(payload, p["hotend"], 0), length=p["length"], speed=p["speed"])
         scale = ini_value(f"JOINT_{joint}", "SCALE")
@@ -718,6 +760,7 @@ def _more_guided(payload: Mapping[str, Any], heaters: List[Param], store: Calibr
                         print_scale="" if scale is None else f"{scale:.6f}")
         return message
 
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def submit_steps(m: Mapping[str, float]) -> str:
         state = store.state("extruder_steps")
         scale = _number(state.get("print_scale") or None, ini_value(f"JOINT_{joint}", "SCALE"))
@@ -749,6 +792,7 @@ def _more_guided(payload: Mapping[str, Any], heaters: List[Param], store: Calibr
     )
 
     # -- flow: [CALIBRATION] FLOW, the print tuning's flow at start -------- #
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def print_flow(p: Mapping[str, float]) -> str:
         settings = settings_from_payload(payload, p["hotend"], p["bed"])
         text = flow_cube(settings, size=p["size"])
@@ -756,6 +800,7 @@ def _more_guided(payload: Mapping[str, Any], heaters: List[Param], store: Calibr
         store.set_state("flow", print_flow=f"{tuning.flow:g}", print_width=f"{settings.width:g}")
         return message
 
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def submit_flow(m: Mapping[str, float]) -> str:
         state = store.state("flow")
         try:
@@ -782,10 +827,12 @@ def _more_guided(payload: Mapping[str, Any], heaters: List[Param], store: Calibr
     # -- first layer: the live Z offset into z_offset / HOME_OFFSET -------- #
     target = first_layer_target(payload)
 
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def print_first_layer(p: Mapping[str, float]) -> str:
         text = first_layer_patches(settings_from_payload(payload, p["hotend"], p["bed"]))
         return start_test_print("first_layer", text)
 
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def submit_first_layer(m: Mapping[str, float]) -> str:
         if _printing("first_layer")():
             raise ConflictError("Save once the print has finished.")
@@ -851,11 +898,13 @@ def _more_guided(payload: Mapping[str, Any], heaters: List[Param], store: Calibr
     return [steps, flow, first, _retraction(payload, heaters, store), *_sensorless(payload, store)]
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _retraction(payload: Mapping[str, Any], heaters: List[Param], store: CalibrationFile) -> Calibration:
     """A tower pair with a growing retraction; saved as [firmware_retraction]
     retract_length (the G10 / G11 of files uploaded from then on)."""
     from core.calibration_prints import retraction_result, retraction_tower, settings_from_payload
 
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def print_retraction(p: Mapping[str, float]) -> str:
         text = retraction_tower(settings_from_payload(payload, p["hotend"], p["bed"]), start=p["start"],
                                 factor=p["factor"], height=p["height"], speed=p["speed"])
@@ -864,6 +913,7 @@ def _retraction(payload: Mapping[str, Any], heaters: List[Param], store: Calibra
                         print_height=f"{p['height']:g}", print_speed=f"{p['speed']:g}")
         return message
 
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def submit_retraction(m: Mapping[str, float]) -> str:
         state = store.state("retraction")
         try:
@@ -893,6 +943,7 @@ def _retraction(payload: Mapping[str, Any], heaters: List[Param], store: Calibra
 ALL_IN_ONE = "all_in_one"
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _all_in_one(payload: Mapping[str, Any], heaters: List[Param], store: CalibrationFile,
                 parts: Mapping[str, Calibration]) -> Calibration:
     """One print for skew, first layer, flow, pressure advance and
@@ -908,6 +959,7 @@ def _all_in_one(payload: Mapping[str, Any], heaters: List[Param], store: Calibra
     skew_ok = parts["skew"].available
     printing = _printing(ALL_IN_ONE)
 
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def print_all(p: Mapping[str, float]) -> str:
         settings = settings_from_payload(payload, p["hotend"], p["bed"])
         layout = AllInOneLayout.for_settings(settings, p["size"])
@@ -925,6 +977,7 @@ def _all_in_one(payload: Mapping[str, Any], heaters: List[Param], store: Calibra
                         print_height=f"{p['height']:g}", print_speed=f"{p['retract_speed']:g}")
         return message
 
+    # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
     def submit_all(m: Mapping[str, float]) -> str:
         if printing():
             raise ConflictError("Measure once the print has finished.")
@@ -977,6 +1030,7 @@ def _all_in_one(payload: Mapping[str, Any], heaters: List[Param], store: Calibra
     )
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def _sensorless(payload: Mapping[str, Any], store: CalibrationFile) -> List[Calibration]:
     """One card per joint homed by StallGuard (``[tmc2209] diag_pin`` +
     ``driver_SGTHRS``): try a threshold (it reaches the board at the next
@@ -998,6 +1052,7 @@ def _sensorless(payload: Mapping[str, Any], store: CalibrationFile) -> List[Cali
         key = STALL.format(joint=joint_id.upper())
         profile = int(driver["stall_sensitivity"])
 
+        # @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
         def submit(m: Mapping[str, float], cid: str = cid, key: str = key, profile: int = profile,
                    axis: str = axis) -> str:
             state = store.state(cid)
@@ -1046,6 +1101,7 @@ def _sensorless(payload: Mapping[str, Any], store: CalibrationFile) -> List[Cali
 _SERVICE: Optional[CalibrationService] = None
 
 
+# @intent:INT-0051 Calibration results are recorded in one place that saves and applies them
 def get_calibration_service() -> CalibrationService:
     global _SERVICE
     if _SERVICE is None:

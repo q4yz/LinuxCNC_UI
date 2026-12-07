@@ -86,6 +86,7 @@ async def _loop() -> None:
                 )
 
 
+# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
 def start_watchdog() -> None:
     """Spawn the watchdog asyncio task.
 
@@ -115,6 +116,7 @@ def start_watchdog() -> None:
     )
 
 
+# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
 def stop_watchdog() -> None:
     """Cancel the watchdog task and reset module state.
 

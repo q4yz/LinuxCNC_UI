@@ -1,0 +1,42 @@
+schemaVersion: 1
+id: INT-0052
+title: PID_CALIBRATE is Klipper's relay autotune with the relay logic free of I/O
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: RelayTuner
+symbolKind: class
+reason: Operators expect Klipper's PID_CALIBRATE HEATER= TARGET= on their heaters, with the same resulting gains.
+whyThisWorkedBest: A RelayTuner fed one reading at a time holds Klipper's algorithm without I/O, so it is unit-tested; the service only drives the HAL relay mux and stops on limits, the machine leaving ON or heater faults.
+alternativesRejected:
+  - "Ziegler-Nichols step response: different gains from what Klipper users know."
+lessonsLearned: []
+invariants:
+  - The heater is switched off when the test stops for any reason.
+tags:
+  - calibration
+  - pid
+  - klipper
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:22.000Z
+updatedAt: 2026-12-07T20:22:39.539Z
+anchorHashes:
+  backend/machine/services/calibration/PidCalibrateService.py#method:INT-0052:update: sha256:5fd94214f68fe48a
+  backend/machine/services/calibration/PidCalibrateService.py#method:INT-0052:_record: sha256:f940f6a9273dc40a
+  backend/machine/services/calibration/PidCalibrateService.py#method:INT-0052:done: sha256:e556666d5bab3833
+  backend/machine/services/calibration/PidCalibrateService.py#method:INT-0052:result: sha256:d15d394450f14d87
+  backend/machine/services/calibration/PidCalibrateService.py#method:INT-0052:parse_command: sha256:4ed8a1a962bfd74d
+  backend/machine/services/calibration/PidCalibrateService.py#method:INT-0052:_heaters: sha256:e156e7823297c867
+  backend/machine/services/calibration/PidCalibrateService.py#method:INT-0052:preload_hal_pins: sha256:f92fdf322517f60f
+  backend/machine/services/calibration/PidCalibrateService.py#method:INT-0052:apply_initial: sha256:2760b7204c775343
+  backend/machine/services/calibration/PidCalibrateService.py#method:INT-0052:_release: sha256:97be4a52e19f9087
+  backend/machine/services/calibration/PidCalibrateService.py#method:INT-0052:resolve: sha256:c058117ab9bf16f9
+  backend/machine/services/calibration/PidCalibrateService.py#method:INT-0052:is_running: sha256:bf2fbe740d4c3e3d
+  backend/machine/services/calibration/PidCalibrateService.py#method:INT-0052:stop: sha256:495c777a4de9f780
+  backend/machine/services/calibration/PidCalibrateService.py#method:INT-0052:run_command: sha256:1ca426f21cc114b0
+  backend/machine/services/calibration/PidCalibrateService.py#method:INT-0052:_check_machine: sha256:17b145075b855014
+  backend/machine/services/calibration/PidCalibrateService.py#method:INT-0052:_run_worker: sha256:f4d262bb6dc9992e
+  backend/machine/services/calibration/PidCalibrateService.py#method:INT-0052:calibrate: sha256:d53cf6b8fdc728b6
+  backend/machine/services/calibration/PidCalibrateService.py#method:INT-0052:_in_estop: sha256:3feaa437dac49448
+  backend/machine/services/calibration/PidCalibrateService.py#method:INT-0052:get_pid_calibrate_service: sha256:71cb47d289be0eb3

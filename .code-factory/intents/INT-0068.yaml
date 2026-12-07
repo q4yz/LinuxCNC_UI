@@ -1,0 +1,71 @@
+schemaVersion: 1
+id: INT-0068
+title: Macros run off the event loop; Python macros run isolated in their own process
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: PythonMacroService
+symbolKind: class
+reason: Macros run MDI sequences and user Python; a macro can be stopped at any time (Stop, E-stop) and must not crash or block the backend.
+whyThisWorkedBest: NGC macros run line by line on a worker. Python macros run as python -I with only the standard library and talk JSON lines to the backend, which does the work, so killing the process is always safe.
+alternativesRejected:
+  - "exec() of Python macros in the backend: a macro could block or crash it and cannot be killed."
+lessonsLearned: []
+invariants:
+  - A Python macro never imports the backend; every action goes through the JSON line protocol.
+tags:
+  - macros
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:32.000Z
+updatedAt: 2026-12-07T20:22:35.299Z
+anchorHashes:
+  backend/machine/services/program/macro/py_runner.py#method:INT-0068:call: sha256:2cc18577cb9ba987
+  backend/machine/services/program/macro/py_runner.py#method:INT-0068:send: sha256:bfa1ee66af68b285
+  backend/machine/services/program/macro/py_runner.py#method:INT-0068:get: sha256:2da7713a4cd45df3
+  backend/machine/services/program/macro/py_runner.py#method:INT-0068:set: sha256:7da8ccb94e63d12c
+  backend/machine/services/program/macro/py_runner.py#method:INT-0068:console: sha256:21bd4bc7bf6a3110
+  backend/machine/services/program/macro/py_runner.py#method:INT-0068:mdi: sha256:b59e3f2651e02501
+  backend/machine/services/program/macro/py_runner.py#method:INT-0068:state: sha256:6c191cd077b2e328
+  backend/machine/services/program/macro/py_runner.py#method:INT-0068:temp: sha256:552f832211a622e7
+  backend/machine/services/program/macro/py_runner.py#method:INT-0068:heater: sha256:b1037380b67e192a
+  backend/machine/services/program/macro/py_runner.py#method:INT-0068:sleep: sha256:b309df4d5dc4e761
+  backend/machine/services/program/macro/py_runner.py#method:INT-0068:wait_until: sha256:84084eb17bbad0b1
+  backend/machine/services/program/macro/py_runner.py#method:INT-0068:wait_pin: sha256:08ec81e51b7a9c7e
+  backend/machine/services/program/macro/py_runner.py#method:INT-0068:write: sha256:1e5cf0e546081dad
+  backend/machine/services/program/macro/py_runner.py#method:INT-0068:flush: sha256:30663d1a558d9fd6
+  backend/machine/services/program/macro/py_runner.py#method:INT-0068:main: sha256:ddc109a17c0e48b4
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0068:is_running: sha256:24a2eec31b4f995d
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0068:join: sha256:b1dbf91b01d53142
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0068:_validate_kind: sha256:7da663b9d121a0a9
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0068:_read_macro_body: sha256:25322ce7b789357c
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0068:_format_args: sha256:b4ced228aece30c7
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0068:start_macro: sha256:659daed0d8fd91da
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0068:_python: sha256:0e9030aca8c82930
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0068:_start_python: sha256:22244a6ebba84376
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0068:stop_macro: sha256:53dfbff0cda23a8b
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0068:_run_worker: sha256:34a5f3a2a4b1f9a8
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0068:_run_lines: sha256:a0fe569c1cc9b15c
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0068:_wait_until_idle: sha256:47fb000a3a95ddfc
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0068:get_macro_execution_service: sha256:64ae982271901f56
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:_loaded: sha256:471b33697b61b681
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:is_running: sha256:3e24c818942b7bb4
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:aborting: sha256:abc2a98f3bdb86f1
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:join: sha256:7f8ed00d6a4ebfe6
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:start: sha256:7123b1cab606afe3
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:stop: sha256:2b1f52c440df579a
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:_serve: sha256:bb0e660c80f3822d
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:_answer: sha256:c19e75280f1ca630
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:_finish: sha256:cee00a9cf90b5aa7
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:_console: sha256:624dee6821e1ff35
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:_hal_value: sha256:29e7acfc0d39398d
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:default_handlers: sha256:af64ece591da2b57
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:console: sha256:4122419a023d9b01
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:mdi: sha256:ee7c713e6354cd9b
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:check: sha256:96d26aaf64e42f37
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:hal_get: sha256:65860a4d50486ef6
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:hal_set: sha256:6f8057953abf554e
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:heater: sha256:c925f30c64a76ded
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:state: sha256:b5d51d740e545876
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:abort_motion: sha256:05fe88a12c7aeb6a
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:get_python_macro_service: sha256:a2dbc725e858d324

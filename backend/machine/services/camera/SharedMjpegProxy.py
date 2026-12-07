@@ -141,6 +141,7 @@ class SharedMjpegProxy:
     # Lifecycle                                                          #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0006 One upstream camera connection, fanned out to every viewer
     async def start(self) -> None:
         """Open the upstream and start the pump. Idempotent.
 
@@ -225,6 +226,7 @@ class SharedMjpegProxy:
             self._start_error = exc
             await self._tear_down()
 
+    # @intent:INT-0006 One upstream camera connection, fanned out to every viewer
     async def _pump(self) -> None:
         """Read ``aiter_bytes`` and fan each chunk to every subscriber.
 
@@ -289,10 +291,12 @@ class SharedMjpegProxy:
             for sub in list(self._subscribers):
                 sub.signal_end()
 
+    # @intent:INT-0006 One upstream camera connection, fanned out to every viewer
     async def aclose(self) -> None:
         """Tear down the upstream and the pump. Idempotent."""
         await self._tear_down()
 
+    # @intent:INT-0006 One upstream camera connection, fanned out to every viewer
     async def _tear_down(self) -> None:
         """Single-shot drain of upstream resources.
 
@@ -334,6 +338,7 @@ class SharedMjpegProxy:
     # Subscribe / release                                                 #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0006 One upstream camera connection, fanned out to every viewer
     def subscribe(self) -> Tuple[Optional[str], "_SubscriberIterator"]:
         """Return ``(content_type, iterator)`` for a new downstream consumer.
 
@@ -381,6 +386,7 @@ class SharedMjpegProxy:
         self._subscribers.append(sub)
         return self.content_type, _SubscriberIterator(sub)
 
+    # @intent:INT-0006 One upstream camera connection, fanned out to every viewer
     def _evict_from_registry(self) -> None:
         """Drop this proxy's registry slot (best-effort, idempotent)."""
         try:
@@ -391,6 +397,7 @@ class SharedMjpegProxy:
                 "SharedMjpegProxy: registry evict failed", exc_info=True,
             )
 
+    # @intent:INT-0006 One upstream camera connection, fanned out to every viewer
     def release(self, sub: "_SubscriberQueue") -> None:
         """Drop ``sub`` from the subscriber list.
 
@@ -412,6 +419,7 @@ class SharedMjpegProxy:
                 _IDLE_TTL_SECONDS, self._on_idle_expire,
             )
 
+    # @intent:INT-0006 One upstream camera connection, fanned out to every viewer
     def _on_idle_expire(self) -> None:
         """Idle-TTL callback — tear down if still unused."""
         self._idle_handle = None
@@ -430,6 +438,7 @@ class SharedMjpegProxy:
         loop = asyncio.get_event_loop()
         loop.create_task(self._idle_teardown())
 
+    # @intent:INT-0006 One upstream camera connection, fanned out to every viewer
     async def _idle_teardown(self) -> None:
         """Final close + registry eviction after idle TTL expires."""
         await self._tear_down()
@@ -475,6 +484,7 @@ class _SubscriberQueue:
         # force-drop a real chunk to make room.
         self._ended = False
 
+    # @intent:INT-0006 One upstream camera connection, fanned out to every viewer
     def push(self, chunk: bytes) -> None:
         """Enqueue ``chunk`` for this subscriber; drop oldest on overflow.
 
@@ -500,6 +510,7 @@ class _SubscriberQueue:
                     # drained everything. Retry the put.
                     continue
 
+    # @intent:INT-0006 One upstream camera connection, fanned out to every viewer
     async def drain(self) -> AsyncIterator[bytes]:
         """Yield queued chunks; exits when :meth:`signal_end` runs.
 
@@ -527,6 +538,7 @@ class _SubscriberQueue:
                 return
             yield chunk
 
+    # @intent:INT-0006 One upstream camera connection, fanned out to every viewer
     def signal_end(self) -> None:
         """Mark the queue as drained; the next :meth:`drain` pull returns.
 
@@ -586,6 +598,7 @@ class MjpegFanout:
     _proxies: Dict[str, "SharedMjpegProxy"] = {}
     _lock = asyncio.Lock()
 
+    # @intent:INT-0006 One upstream camera connection, fanned out to every viewer
     @classmethod
     async def get_or_create(cls, url: str) -> "SharedMjpegProxy":
         """Return the live proxy for ``url``, creating it if needed.
@@ -614,6 +627,7 @@ class MjpegFanout:
         await proxy.start()
         return proxy
 
+    # @intent:INT-0006 One upstream camera connection, fanned out to every viewer
     @classmethod
     def release(cls, url: str, sub: "_SubscriberQueue") -> None:
         """Hand a subscriber back to the proxy; may arm idle TTL."""
@@ -622,6 +636,7 @@ class MjpegFanout:
             return  # already evicted
         proxy.release(sub)
 
+    # @intent:INT-0006 One upstream camera connection, fanned out to every viewer
     @classmethod
     def _evict(cls, url: str) -> None:
         """Drop the proxy slot after idle teardown.
@@ -631,6 +646,7 @@ class MjpegFanout:
         """
         cls._proxies.pop(url, None)
 
+    # @intent:INT-0006 One upstream camera connection, fanned out to every viewer
     @classmethod
     async def aclose_all(cls) -> None:
         """Tear every proxy down (lifespan shutdown).

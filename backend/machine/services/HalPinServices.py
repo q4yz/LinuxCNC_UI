@@ -11,6 +11,7 @@ from typing import List
 from services.HalPinService import HalPinService
 
 
+# @intent:INT-0050 The machine backend creates every webgui HAL pin before ready(), then writes start values
 def hal_pin_services() -> List[HalPinService]:
     from services.motion.AxisService import get_axis_service
     from services.motion.BedMeshService import get_bed_mesh_service

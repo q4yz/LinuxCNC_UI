@@ -1,0 +1,140 @@
+schemaVersion: 1
+id: INT-0057
+title: The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: AceService
+symbolKind: class
+reason: The ACE Pro's protocol is undocumented and the tool change must hand over between the NGC (park, cut, purge) and the unit (unwind, feed).
+whyThisWorkedBest: A frame decoder that skips garbage and bad CRCs, a client with keep-alive and reconnects, models that keep unknown fields, and a simulator behind the same transport make it robust and testable without the unit; AceChanger does only the unit's half of the change over the ace_contract handshake.
+alternativesRejected:
+  - "Strict parsing of the answers: firmware updates adding fields would break the link."
+  - "The whole change in the backend: loses the program's position and modal state."
+lessonsLearned: []
+invariants:
+  - A malformed frame never stops the decoder.
+  - The hand-over pins are those in core.ace_contract.
+tags:
+  - filament
+  - ace
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:22.000Z
+updatedAt: 2026-12-07T20:22:41.896Z
+anchorHashes:
+  backend/machine/services/filament/ace/client.py#method:INT-0057:_check: sha256:2360c3f06ccbdb77
+  backend/machine/services/filament/ace/client.py#method:INT-0057:connected: sha256:3ac2fa9d2a07ef98
+  backend/machine/services/filament/ace/client.py#method:INT-0057:start: sha256:092f8adb185070f5
+  backend/machine/services/filament/ace/client.py#method:INT-0057:stop: sha256:dc11ac04b51de39c
+  backend/machine/services/filament/ace/client.py#method:INT-0057:wait_connected: sha256:48ae7487a11b20c9
+  backend/machine/services/filament/ace/client.py#method:INT-0057:_run: sha256:6232b21b4efe555e
+  backend/machine/services/filament/ace/client.py#method:INT-0057:_set_connected: sha256:8c4fe1e920b418de
+  backend/machine/services/filament/ace/client.py#method:INT-0057:_disconnect: sha256:521883fb14ca57e1
+  backend/machine/services/filament/ace/client.py#method:INT-0057:_read_loop: sha256:0b038ad30325135e
+  backend/machine/services/filament/ace/client.py#method:INT-0057:_keepalive_loop: sha256:7cecfb1f3c415bb0
+  backend/machine/services/filament/ace/client.py#method:INT-0057:request: sha256:a3e3842bf5ddb43c
+  backend/machine/services/filament/ace/client.py#method:INT-0057:_slot: sha256:c2a27439df42c3ba
+  backend/machine/services/filament/ace/client.py#method:INT-0057:_length: sha256:82d1839685376032
+  backend/machine/services/filament/ace/client.py#method:INT-0057:_speed: sha256:de08aa7ef3422cf3
+  backend/machine/services/filament/ace/client.py#method:INT-0057:get_info: sha256:88d879ee24a0ade1
+  backend/machine/services/filament/ace/client.py#method:INT-0057:get_status: sha256:3cfbd9e9c24fcff3
+  backend/machine/services/filament/ace/client.py#method:INT-0057:get_filament_info: sha256:34ee51b5b8e2d108
+  backend/machine/services/filament/ace/client.py#method:INT-0057:feed: sha256:fe7dcc46c5878454
+  backend/machine/services/filament/ace/client.py#method:INT-0057:update_feed_speed: sha256:8ed990852d13abca
+  backend/machine/services/filament/ace/client.py#method:INT-0057:stop_feed: sha256:ff3167df76ff3ff4
+  backend/machine/services/filament/ace/client.py#method:INT-0057:unwind: sha256:c8f8f52cb3216db9
+  backend/machine/services/filament/ace/client.py#method:INT-0057:update_unwind_speed: sha256:ee964ca58d9a4fca
+  backend/machine/services/filament/ace/client.py#method:INT-0057:stop_unwind: sha256:6b29a36a80f58496
+  backend/machine/services/filament/ace/client.py#method:INT-0057:start_feed_assist: sha256:5bd3de39a2f7e5c8
+  backend/machine/services/filament/ace/client.py#method:INT-0057:stop_feed_assist: sha256:7d2331dfc19059df
+  backend/machine/services/filament/ace/client.py#method:INT-0057:start_drying: sha256:9494182adb3c9ca7
+  backend/machine/services/filament/ace/client.py#method:INT-0057:stop_drying: sha256:687ca1c5ce963922
+  backend/machine/services/filament/ace/client.py#method:INT-0057:set_rfid: sha256:46ccb84c6d51066c
+  backend/machine/services/filament/ace/client.py#method:INT-0057:wait_ready: sha256:9e849f2591d219fd
+  backend/machine/services/filament/ace/frame.py#method:INT-0057:crc16_mcrf4xx: sha256:0c00619386df757d
+  backend/machine/services/filament/ace/frame.py#method:INT-0057:_frame: sha256:22eeb5aa18912f78
+  backend/machine/services/filament/ace/frame.py#method:INT-0057:encode_frame: sha256:c4e83a661b2a89c1
+  backend/machine/services/filament/ace/frame.py#method:INT-0057:reset: sha256:3c742105fa3bed3f
+  backend/machine/services/filament/ace/frame.py#method:INT-0057:feed: sha256:77d5b0efd5fce3a4
+  backend/machine/services/filament/ace/frame.py#method:INT-0057:_skip: sha256:6fe590ab22255ed4
+  backend/machine/services/filament/ace/models.py#method:INT-0057:_int: sha256:1b683a96d344e210
+  backend/machine/services/filament/ace/models.py#method:INT-0057:_float: sha256:98aded95dbd53aaa
+  backend/machine/services/filament/ace/models.py#method:INT-0057:_color: sha256:a744f8c419835a6c
+  backend/machine/services/filament/ace/models.py#method:INT-0057:parse: sha256:9dcb0891c9f30196
+  backend/machine/services/filament/ace/models.py#method:INT-0057:has_filament: sha256:01152c34a441e8f9
+  backend/machine/services/filament/ace/models.py#method:INT-0057:parse:75: sha256:9d12af03a60c9a66
+  backend/machine/services/filament/ace/models.py#method:INT-0057:drying: sha256:14caff250a4c97b5
+  backend/machine/services/filament/ace/models.py#method:INT-0057:parse:102: sha256:4110527b809c7e7c
+  backend/machine/services/filament/ace/models.py#method:INT-0057:ready: sha256:76609a4ea561b12a
+  backend/machine/services/filament/ace/models.py#method:INT-0057:parse:132: sha256:58bc5b47a04a7a68
+  backend/machine/services/filament/ace/models.py#method:INT-0057:rfid_text: sha256:68416e51229b28e3
+  backend/machine/services/filament/ace/models.py#method:INT-0057:parse:166: sha256:6a760f09b89691cf
+  backend/machine/services/filament/ace/models.py#method:INT-0057:span: sha256:df60e6b2aa7cb8a4
+  backend/machine/services/filament/ace/probe.py#method:INT-0057:_main: sha256:17f6717da7670137
+  backend/machine/services/filament/ace/probe.py#method:INT-0057:main: sha256:2aab68ac553d191b
+  backend/machine/services/filament/ace/sim.py#method:INT-0057:open: sha256:67c76bf54ede3bc4
+  backend/machine/services/filament/ace/sim.py#method:INT-0057:close: sha256:678787d6fde870cf
+  backend/machine/services/filament/ace/sim.py#method:INT-0057:write: sha256:b5627a2909567207
+  backend/machine/services/filament/ace/sim.py#method:INT-0057:read: sha256:44897974d62cc68d
+  backend/machine/services/filament/ace/sim.py#method:INT-0057:_check_link: sha256:4d158ec2f49be94e
+  backend/machine/services/filament/ace/sim.py#method:INT-0057:_now: sha256:087d0232d171e084
+  backend/machine/services/filament/ace/sim.py#method:INT-0057:_busy: sha256:cf4723770f086d06
+  backend/machine/services/filament/ace/sim.py#method:INT-0057:_start: sha256:171372946eb8ac02
+  backend/machine/services/filament/ace/sim.py#method:INT-0057:_advance: sha256:cb6f3b04deea93cd
+  backend/machine/services/filament/ace/sim.py#method:INT-0057:filament_at: sha256:7ce21dc90fab9731
+  backend/machine/services/filament/ace/sim.py#method:INT-0057:_status: sha256:466408da3eaeeb28
+  backend/machine/services/filament/ace/sim.py#method:INT-0057:_result: sha256:a6a2dec5bb873c57
+  backend/machine/services/filament/ace/sim.py#method:INT-0057:_answer: sha256:52ce6e23a3559de1
+  backend/machine/services/filament/ace/transport.py#method:INT-0057:open: sha256:d5fda39036483dad
+  backend/machine/services/filament/ace/transport.py#method:INT-0057:close: sha256:d5e8841edb7823e6
+  backend/machine/services/filament/ace/transport.py#method:INT-0057:write: sha256:962d31d53c4e78e3
+  backend/machine/services/filament/ace/transport.py#method:INT-0057:read: sha256:0f79d05931af59a4
+  backend/machine/services/filament/ace/transport.py#method:INT-0057:open:37: sha256:4ea8dbc964d81f7b
+  backend/machine/services/filament/ace/transport.py#method:INT-0057:_open: sha256:8fce024e6e3e12ab
+  backend/machine/services/filament/ace/transport.py#method:INT-0057:close:47: sha256:063a8db90342fe08
+  backend/machine/services/filament/ace/transport.py#method:INT-0057:write:53: sha256:663c3d86c15d721c
+  backend/machine/services/filament/ace/transport.py#method:INT-0057:read:59: sha256:ed8820c184d580b0
+  backend/machine/services/filament/AceChanger.py#method:INT-0057:current: sha256:2ef9cfcb3add6bfc
+  backend/machine/services/filament/AceChanger.py#method:INT-0057:set_current: sha256:a45902191772c712
+  backend/machine/services/filament/AceChanger.py#method:INT-0057:toolhead_loaded: sha256:a4954693f04a5bba
+  backend/machine/services/filament/AceChanger.py#method:INT-0057:hub_loaded: sha256:92fe549c862818b6
+  backend/machine/services/filament/AceChanger.py#method:INT-0057:_read: sha256:e7692a15ba48a45a
+  backend/machine/services/filament/AceChanger.py#method:INT-0057:reconcile: sha256:c114a17927784ee9
+  backend/machine/services/filament/AceChanger.py#method:INT-0057:change: sha256:7cc4a89305299c88
+  backend/machine/services/filament/AceChanger.py#method:INT-0057:unload: sha256:6088df5d813ccd6e
+  backend/machine/services/filament/AceChanger.py#method:INT-0057:load: sha256:ce887fa4ef88cd50
+  backend/machine/services/filament/AceChanger.py#method:INT-0057:_approach: sha256:d244f6b95b2a65e5
+  backend/machine/services/filament/AceChanger.py#method:INT-0057:_unwind_after_failure: sha256:9c9c972f76709c82
+  backend/machine/services/filament/AceService.py#method:INT-0057:preload_hal_pins: sha256:c43c444a8f14d5c7
+  backend/machine/services/filament/AceService.py#method:INT-0057:apply_initial: sha256:adbbdcddf85529b4
+  backend/machine/services/filament/AceService.py#method:INT-0057:_write: sha256:95dac3fcb0a539c9
+  backend/machine/services/filament/AceService.py#method:INT-0057:_read: sha256:73dca55665b42736
+  backend/machine/services/filament/AceService.py#method:INT-0057:is_ams: sha256:e9217d1439cfddac
+  backend/machine/services/filament/AceService.py#method:INT-0057:label: sha256:9a0aceee530f803a
+  backend/machine/services/filament/AceService.py#method:INT-0057:slot_count: sha256:76a625ff924dc188
+  backend/machine/services/filament/AceService.py#method:INT-0057:configured: sha256:2372bb43c2b87eb0
+  backend/machine/services/filament/AceService.py#method:INT-0057:start: sha256:8d26cabe14b671f0
+  backend/machine/services/filament/AceService.py#method:INT-0057:stop: sha256:256084e242a4a0d0
+  backend/machine/services/filament/AceService.py#method:INT-0057:_make_transport: sha256:10ae124b4357d9a3
+  backend/machine/services/filament/AceService.py#method:INT-0057:_default_sensor: sha256:e274369a4a792ab3
+  backend/machine/services/filament/AceService.py#method:INT-0057:_on_connection: sha256:52b0dc6a00ea2126
+  backend/machine/services/filament/AceService.py#method:INT-0057:_stored_slot: sha256:95e74606fbcbb0bf
+  backend/machine/services/filament/AceService.py#method:INT-0057:_on_slot: sha256:7e25cd001c55a593
+  backend/machine/services/filament/AceService.py#method:INT-0057:_watch_loop: sha256:809c2be681bd1111
+  backend/machine/services/filament/AceService.py#method:INT-0057:_serve: sha256:b39d6d221d3450e7
+  backend/machine/services/filament/AceService.py#method:INT-0057:_console: sha256:9d76e6772912ca41
+  backend/machine/services/filament/AceService.py#method:INT-0057:changing: sha256:5e2a19846d813b86
+  backend/machine/services/filament/AceService.py#method:INT-0057:state: sha256:ad62a154b4d1f0e9
+  backend/machine/services/filament/AceService.py#method:INT-0057:sensor: sha256:d145e05637b53128
+  backend/machine/services/filament/AceService.py#method:INT-0057:_ready_client: sha256:ffaaeec11cbd2b16
+  backend/machine/services/filament/AceService.py#method:INT-0057:_call: sha256:69a21b82d1914c1b
+  backend/machine/services/filament/AceService.py#method:INT-0057:feed: sha256:3b06583d75bf2135
+  backend/machine/services/filament/AceService.py#method:INT-0057:unwind: sha256:3a75ba5a68059582
+  backend/machine/services/filament/AceService.py#method:INT-0057:start_drying: sha256:60396b608d683400
+  backend/machine/services/filament/AceService.py#method:INT-0057:stop_drying: sha256:7ef4c403fc77584a
+  backend/machine/services/filament/AceService.py#method:INT-0057:set_current: sha256:c7f89cfe65a96b27
+  backend/machine/services/filament/AceService.py#method:INT-0057:translate_mdi: sha256:55590401fb836811
+  backend/machine/services/filament/AceService.py#method:INT-0057:run_command: sha256:b0fce3f1ade0c36a
+  backend/machine/services/filament/AceService.py#method:INT-0057:_run_from_thread: sha256:50c4de20cee18cbb
+  backend/machine/services/filament/AceService.py#method:INT-0057:get_ace_service: sha256:56d1756172748652

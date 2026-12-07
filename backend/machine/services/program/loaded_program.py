@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 
+# @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
 def is_empty_program(path: str) -> bool:
     """``path`` is the UI's EmptyProgram.ngc (in the nc_files root)."""
     if not path:
@@ -32,6 +33,7 @@ def is_empty_program(path: str) -> bool:
         return False
 
 
+# @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
 def loaded_file(stat: Any) -> str:
     """``stat.file``, or ``""`` for no file / the empty program."""
     path = str(getattr(stat, "file", "") or "") if stat is not None else ""

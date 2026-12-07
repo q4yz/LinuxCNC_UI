@@ -43,6 +43,7 @@ logger = logging.getLogger("backend.camera_service")
 _USTREAMER_BASE_PORT = 8080
 
 
+# @intent:INT-0055 Each USB camera is one supervised ustreamer process
 def _port_is_free(port: int) -> bool:
     """Nothing listens on ``127.0.0.1:port`` (ustreamer's own bind)."""
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
@@ -113,10 +114,12 @@ class UstreamerSupervisor:
     # Lifecycle                                                          #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0055 Each USB camera is one supervised ustreamer process
     def use_settings_file(self, path: Optional[Path]) -> None:
         """Read camera settings from ``path`` instead of the default file."""
         self._settings_path = path
 
+    # @intent:INT-0055 Each USB camera is one supervised ustreamer process
     def shutdown(self) -> None:
         """Terminate every spawned child. Idempotent."""
         with self._lock:
@@ -127,6 +130,7 @@ class UstreamerSupervisor:
     # Settings passthrough                                                #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0055 Each USB camera is one supervised ustreamer process
     def _load_settings(self) -> CameraSettings:
         """Read the camera keys from the central UI settings, uncached.
 
@@ -149,11 +153,13 @@ class UstreamerSupervisor:
             )
             return CameraSettings()
 
+    # @intent:INT-0055 Each USB camera is one supervised ustreamer process
     def read_default_device_id(self) -> Optional[str]:
         """Return the configured ``default_device_id`` (or ``None``)."""
         value = resolve_device_id(getattr(self._load_settings(), "default_device_id", ""))
         return value or None
 
+    # @intent:INT-0055 Each USB camera is one supervised ustreamer process
     def read_ip_camera_url(self) -> Optional[str]:
         """Return the configured ``ip_camera_url`` (or ``None``)."""
         value = getattr(self._load_settings(), "ip_camera_url", "")
@@ -163,6 +169,7 @@ class UstreamerSupervisor:
     # Device discovery                                                   #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0055 Each USB camera is one supervised ustreamer process
     def known_device_ids(self) -> List[str]:
         """Return the ``/dev/video*`` paths the detection layer found.
 
@@ -177,6 +184,7 @@ class UstreamerSupervisor:
     # Spawn / Stop                                                       #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0055 Each USB camera is one supervised ustreamer process
     def spawn_or_reuse(self, camera_id: str) -> Dict[str, str]:
         """Return ``{"id": ..., "url": ...}`` for ``camera_id``.
 
@@ -244,6 +252,7 @@ class UstreamerSupervisor:
             )
             return {"id": camera_id, "url": self._stream_url(port)}
 
+    # @intent:INT-0055 Each USB camera is one supervised ustreamer process
     def stop(self, camera_id: str) -> None:
         """Terminate the child for ``camera_id`` if any. Idempotent."""
         with self._lock:
@@ -253,6 +262,7 @@ class UstreamerSupervisor:
     # Status / diagnostic                                                 #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0055 Each USB camera is one supervised ustreamer process
     def status(self) -> Dict[str, object]:
         """Return the JSON payload for ``GET /status``.
 
@@ -338,6 +348,7 @@ class UstreamerSupervisor:
                 "message": "",
             }
 
+    # @intent:INT-0055 Each USB camera is one supervised ustreamer process
     def _diagnostic_message_locked(self, camera_id: Optional[str]) -> str:
         """Return a one-line operator hint, or ``""`` if everything is fine.
 
@@ -397,6 +408,7 @@ class UstreamerSupervisor:
     # Subprocess plumbing                                                 #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0055 Each USB camera is one supervised ustreamer process
     def _allocate_port(self, camera_id: str) -> int:
         """Pick a TCP port for ``camera_id``.
 
@@ -421,10 +433,12 @@ class UstreamerSupervisor:
             port += 1
         return port
 
+    # @intent:INT-0055 Each USB camera is one supervised ustreamer process
     def _stream_url(self, port: int) -> str:
         """Build the URL the frontend ``<img>`` follows."""
         return f"http://127.0.0.1:{port}/?action=stream"
 
+    # @intent:INT-0055 Each USB camera is one supervised ustreamer process
     def _spawn_locked(
         self, camera_id: str, port: int
     ) -> "subprocess.Popen[bytes]":
@@ -467,6 +481,7 @@ class UstreamerSupervisor:
                 f"Failed to spawn ustreamer for {camera_id!r}: {exc}"
             ) from exc
 
+    # @intent:INT-0055 Each USB camera is one supervised ustreamer process
     def _terminate_locked(self, camera_id: str) -> None:
         """Terminate ``camera_id``'s child. Caller holds lock."""
         proc = self._procs.pop(camera_id, None)

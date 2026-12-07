@@ -61,28 +61,34 @@ class AceChanger:
 
     # -- the loaded slot ---------------------------------------------------- #
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @property
     def current(self) -> int:
         return self._current
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def set_current(self, slot: int) -> None:
         self._current = slot
         if self._on_slot is not None:
             self._on_slot(slot)
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def toolhead_loaded(self) -> bool:
         return self._read(self.config.toolhead_sensor, "toolhead")
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def hub_loaded(self) -> bool | None:
         """``None`` without a hub sensor."""
         return self._read(self.config.hub_sensor, "hub") if self.config.hub_sensor else None
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def _read(self, name: str, what: str) -> bool:
         value = self._sensor(name)
         if value is None:
             raise AceChangeError(f"The {what} filament sensor ({name}) cannot be read")
         return bool(value)
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def reconcile(self) -> int:
         """At start: trust the stored slot only as far as the toolhead sensor
         agrees (filament there but no slot known: unknown; none: unloaded)."""
@@ -98,6 +104,7 @@ class AceChanger:
 
     # -- the change ---------------------------------------------------------- #
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def change(self, slot: int) -> None:
         """Make ``slot`` the loaded one (``NO_SLOT``: unload only)."""
         if slot == self._current:
@@ -119,6 +126,7 @@ class AceChanger:
         finally:
             self.step = ""
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def unload(self, slot: int) -> None:
         cfg = self.config
         self.step = f"unloading T{slot}"
@@ -136,6 +144,7 @@ class AceChanger:
             raise AceChangeError(f"T{slot} was wound back but the hub sensor still sees filament")
         self.set_current(NO_SLOT)
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def load(self, slot: int) -> None:
         cfg = self.config
         self.step = f"loading T{slot}"
@@ -157,6 +166,7 @@ class AceChanger:
         await self.client.start_feed_assist(slot)
         self.set_current(slot)
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def _approach(self, slot: int) -> bool:
         """Feed slowly until the toolhead sensor triggers; stop there. The
         sensor is read every ``poll_s``; the ACE asked every
@@ -179,6 +189,7 @@ class AceChanger:
         await self.client.stop_feed(slot)
         return self.toolhead_loaded()
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def _unwind_after_failure(self, slot: int, length: float) -> None:
         """Pull a half-loaded filament back so the next try starts clean."""
         try:

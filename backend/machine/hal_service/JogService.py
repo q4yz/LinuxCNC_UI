@@ -54,6 +54,7 @@ _active_jogs: Dict[int, float] = {}
 _active_jogs_lock = threading.Lock()
 
 
+# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
 def _register_active_jog(axis: int) -> None:
     """Stamp ``axis`` as actively jogging.
 
@@ -65,6 +66,7 @@ def _register_active_jog(axis: int) -> None:
         _active_jogs[axis] = time.monotonic()
 
 
+# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
 def _unregister_active_jog(axis: int) -> None:
     """Drop ``axis`` from the active set.
 
@@ -75,6 +77,7 @@ def _unregister_active_jog(axis: int) -> None:
         _active_jogs.pop(axis, None)
 
 
+# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
 def snapshot_active_jogs() -> Dict[int, float]:
     """Return a copy of the active-jog map (axis → last-ping timestamp).
 
@@ -85,6 +88,7 @@ def snapshot_active_jogs() -> Dict[int, float]:
         return dict(_active_jogs)
 
 
+# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
 def clear_active_jogs() -> None:
     """Drop every entry in :data:`_active_jogs`.
 
@@ -101,6 +105,7 @@ def clear_active_jogs() -> None:
 # ────────────────────────────────────────────────────────────────────── #
 
 
+# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
 def stop_axis(axis: int) -> None:
     """Force-stop a single axis via the NML command channel."""
     s = linuxcnc.stat()
@@ -122,6 +127,7 @@ def stop_axis(axis: int) -> None:
     )
 
 
+# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
 def jog_axis(velocities: Dict[int, float], distance: float) -> None:
     """Issue a jog command. Continuous-vs-step is decided by ``distance``."""
     manual = getattr(linuxcnc, "MODE_MANUAL", 1)
@@ -174,6 +180,7 @@ def jog_axis(velocities: Dict[int, float], distance: float) -> None:
             )
 
 
+# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
 def jog_stop(axes: List[int]) -> None:
     """Stop continuous jogs on the listed axes."""
     for axis in axes:
@@ -182,6 +189,7 @@ def jog_stop(axes: List[int]) -> None:
         stop_axis(axis)
 
 
+# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
 def jog_keepalive(axes: List[int]) -> None:
     """Refresh the watchdog timer for ``axes``."""
     now = time.monotonic()

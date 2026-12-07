@@ -13,6 +13,7 @@ from typing import Any, Dict, List
 from services.machine.HardwareConfigService import HardwareConfigService
 
 
+# @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
 def get_mcus(active_path: Path | None = None) -> List[Dict[str, Any]]:
     config_service = HardwareConfigService(active_path)
 

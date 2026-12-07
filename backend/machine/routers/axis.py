@@ -51,6 +51,7 @@ router = APIRouter(
     operation_id="homeAxis",
     response_model=AxisStatusResponse,
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def _home_axis_endpoint(cmd: HomeAxisCommand) -> AxisStatusResponse:
     """Dispatch a home command via the facade.
 
@@ -70,6 +71,7 @@ def _home_axis_endpoint(cmd: HomeAxisCommand) -> AxisStatusResponse:
     operation_id="axisSettings",
     response_model=AxisStatusResponse,
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def _axis_settings_endpoint(cmd: AxisSettingsCommand) -> AxisStatusResponse:
     """Apply axis speed settings to the running LinuxCNC session."""
     get_axis_service().update_settings(cmd.multiplier, cmd.absolute_speed_limit)

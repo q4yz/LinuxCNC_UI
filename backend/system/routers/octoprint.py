@@ -45,42 +45,49 @@ from services.SlicerUploadService import UnsupportedFileError, get_slicer_upload
 router = APIRouter(prefix="/api", tags=["OctoPrint (slicer upload)"])
 
 
+# @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
 def _state_text() -> str:
     return "Operational" if get_slicer_upload_service().machine_running() else "Offline"
 
 
 @router.get("/version", response_model=OctoVersion, operation_id="octoprintVersion",
             summary="OctoPrint version (slicer connection test)")
+# @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
 def version() -> OctoVersion:
     return OctoVersion()
 
 
 @router.get("/server", response_model=OctoServer, operation_id="octoprintServer",
             summary="OctoPrint server info")
+# @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
 def server() -> OctoServer:
     return OctoServer()
 
 
 @router.post("/login", response_model=OctoLogin, operation_id="octoprintLogin",
              summary="OctoPrint login (any API key is accepted)")
+# @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
 def login() -> OctoLogin:
     return OctoLogin()
 
 
 @router.get("/settings", response_model=OctoSettings, operation_id="octoprintSettings",
             summary="OctoPrint settings (no SD card, no webcam)")
+# @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
 def settings() -> OctoSettings:
     return OctoSettings()
 
 
 @router.get("/printerprofiles", response_model=OctoPrinterProfiles, operation_id="octoprintPrinterProfiles",
             summary="OctoPrint printer profiles (one default)")
+# @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
 def printer_profiles() -> OctoPrinterProfiles:
     return OctoPrinterProfiles()
 
 
 @router.get("/printer", response_model=OctoPrinter, operation_id="octoprintPrinter",
             summary="OctoPrint printer state: Operational while LinuxCNC runs")
+# @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
 def printer() -> OctoPrinter:
     running = get_slicer_upload_service().machine_running()
     flags = OctoStateFlags(operational=running, ready=running, closedOrError=not running)
@@ -89,12 +96,14 @@ def printer() -> OctoPrinter:
 
 @router.get("/job", response_model=OctoJob, operation_id="octoprintJob",
             summary="OctoPrint job (always idle — jobs run from the UI)")
+# @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
 def job() -> OctoJob:
     return OctoJob(state=_state_text())
 
 
 @router.get("/connection", response_model=OctoConnection, operation_id="octoprintConnection",
             summary="OctoPrint printer connection")
+# @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
 def connection() -> OctoConnection:
     return OctoConnection(current=OctoConnectionCurrent(state=_state_text()))
 
@@ -113,6 +122,7 @@ def connection() -> OctoConnection:
     ),
     responses={400: {"description": "Invalid file name."}, 415: {"description": "Not a G-code file."}},
 )
+# @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
 def upload(
     request: Request,
     file: UploadFile = File(...),

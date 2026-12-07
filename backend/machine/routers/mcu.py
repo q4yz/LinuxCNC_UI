@@ -26,6 +26,7 @@ router = APIRouter(prefix="/api/v1/modules/mcu", tags=["modules:mcu"])
     response_model=McuResetResponse,
     responses={409: {"description": "No resettable MCU on this machine."}},
 )
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 async def reset_mcus() -> McuResetResponse:
     """``reset_mcus`` holds the pins high for the pulse width itself, so
     this handler awaits it rather than firing and forgetting."""

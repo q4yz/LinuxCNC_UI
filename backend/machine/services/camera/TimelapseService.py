@@ -58,6 +58,7 @@ _SOI, _EOI = b"\xff\xd8", b"\xff\xd9"
 FrameGrabber = Callable[[], Awaitable[Optional[bytes]]]
 
 
+# @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
 def layer_lines(path: Optional[str]) -> List[int]:
     """The 1-based line numbers of the file's layer changes."""
     if not path:
@@ -81,6 +82,7 @@ class FramePoint:
     arm: int
 
 
+# @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
 def slicer_frames(path: Optional[str]) -> List[FramePoint]:
     """The file's slicer timelapse frames (1-based lines); several with no
     move between them are one."""
@@ -101,6 +103,7 @@ def slicer_frames(path: Optional[str]) -> List[FramePoint]:
     return points
 
 
+# @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
 def cut_jpeg(buffer: bytes) -> Optional[bytes]:
     """The first whole JPEG in an MJPEG byte stream, else ``None``."""
     start = buffer.find(_SOI)
@@ -112,6 +115,7 @@ def cut_jpeg(buffer: bytes) -> Optional[bytes]:
     return buffer[start:end + 2]
 
 
+# @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
 def _candidate_camera_ids() -> List[str]:
     """Camera IDs to try for timelapse capture: the configured default first,
     then any detected USB camera, then any configured IP camera URL (mirrors
@@ -136,6 +140,7 @@ def _candidate_camera_ids() -> List[str]:
     return candidates
 
 
+# @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
 async def grab_frame(timeout: float = 4.0) -> Optional[bytes]:
     """One JPEG from the default (or first available) camera, ``None`` when
     there is none."""
@@ -160,6 +165,7 @@ async def grab_frame(timeout: float = 4.0) -> Optional[bytes]:
         return None
     buffer = b""
     try:
+        # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
         async def read() -> Optional[bytes]:
             nonlocal buffer
             async for chunk in iterator:
@@ -192,11 +198,13 @@ class _Recording:
     last_frame_at: float = 0.0
     meta: Dict[str, Any] = field(default_factory=dict)
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     @property
     def mode(self) -> str:
         return "slicer" if self.points else "layer" if self.layers else "interval"
 
 
+# @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
 def _safe_stem(file: str) -> str:
     stem = Path(file).stem or "print"
     return re.sub(r"[^A-Za-z0-9_.-]+", "_", stem)[:60]
@@ -225,6 +233,7 @@ class TimelapseService:
         self._task: Optional["asyncio.Task[None]"] = None
         self._renders: set["asyncio.Task[None]"] = set()
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     @staticmethod
     def _setting_enabled() -> bool:
         from core.ui_settings_reader import read_ui_setting
@@ -233,10 +242,12 @@ class TimelapseService:
 
     # -- the loop ---------------------------------------------------------
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     def start(self) -> None:
         if self._task is None:
             self._task = asyncio.create_task(self._run())
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     async def stop(self) -> None:
         task, self._task = self._task, None
         if task is not None:
@@ -246,6 +257,7 @@ class TimelapseService:
             except (asyncio.CancelledError, Exception):  # noqa: BLE001
                 pass
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     async def _run(self) -> None:
         while True:
             try:
@@ -256,6 +268,7 @@ class TimelapseService:
                 logger.exception("timelapse tick failed")
             await asyncio.sleep(self.POLL_S)
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     async def tick(self) -> None:
         job = get_job_tracker().current()
         rec = self._rec
@@ -275,6 +288,7 @@ class TimelapseService:
 
     # -- one recording ----------------------------------------------------
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     def _begin(self, job: Job) -> _Recording:
         self._drop_old_recent()
         stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(job.started_at))
@@ -289,6 +303,7 @@ class TimelapseService:
                     job.file, rec.mode, len(rec.layers), len(rec.points))
         return rec
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     def _drop_old_recent(self) -> None:
         """Room for the new print: the unsaved timelapses beyond the newest
         RECENT - 1 go."""
@@ -299,6 +314,7 @@ class TimelapseService:
                 shutil.rmtree(folder, ignore_errors=True)
                 logger.info("timelapse: dropped %s (more than %d recent)", meta["id"], self.RECENT)
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     def _due(self, rec: _Recording, now: float) -> bool:
         """A frame now? Advances past the layer / slicer frame it takes."""
         job = rec.job
@@ -331,6 +347,7 @@ class TimelapseService:
             return True
         return not rec.frames or now - rec.last_frame_at >= self.INTERVAL_S
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     async def _maybe_capture(self, rec: _Recording) -> None:
         now = self._clock()
         if not self._due(rec, now):
@@ -344,6 +361,7 @@ class TimelapseService:
         rec.meta["frames"] = rec.frames
         self._write_meta(rec)
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     async def _finish(self, rec: _Recording) -> None:
         # the finished part: one last frame
         frame = await self._grab()
@@ -361,6 +379,7 @@ class TimelapseService:
             self._renders.add(task)
             task.add_done_callback(self._renders.discard)
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     async def _render(self, folder: Path) -> None:
         out = folder / VIDEO_NAME
         common = ["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(self.FPS),
@@ -378,16 +397,19 @@ class TimelapseService:
 
     # -- storage ------------------------------------------------------------
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     @staticmethod
     def _write_meta(rec: _Recording) -> None:
         (rec.folder / META_NAME).write_text(json.dumps(rec.meta), encoding="utf-8")
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     def _update_meta(self, folder: Path, **changes: Any) -> None:
         meta = self._read_meta(folder)
         if meta is not None:
             meta.update(changes)
             (folder / META_NAME).write_text(json.dumps(meta), encoding="utf-8")
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     @staticmethod
     def _read_meta(folder: Path) -> Optional[Dict[str, Any]]:
         try:
@@ -398,12 +420,14 @@ class TimelapseService:
         meta["video"] = (folder / VIDEO_NAME).exists()
         return meta
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     def folder(self, timelapse_id: str) -> Optional[Path]:
         if not _ID.match(timelapse_id):
             return None
         folder = self.root / timelapse_id
         return folder if folder.is_dir() else None
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     def list(self) -> List[Dict[str, Any]]:
         if not self.root.is_dir():
             return []
@@ -412,6 +436,7 @@ class TimelapseService:
         items.sort(key=lambda m: m.get("started_at") or 0, reverse=True)
         return items
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     def frame(self, timelapse_id: str, index: int) -> Optional[Path]:
         folder = self.folder(timelapse_id)
         if folder is None or index < 1:
@@ -419,11 +444,13 @@ class TimelapseService:
         path = folder / f"frame_{index:05d}.jpg"
         return path if path.is_file() else None
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     def video(self, timelapse_id: str) -> Optional[Path]:
         folder = self.folder(timelapse_id)
         path = folder / VIDEO_NAME if folder is not None else None
         return path if path is not None and path.is_file() else None
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     def save(self, timelapse_id: str) -> bool:
         """Keep it: a saved timelapse is no longer one of the RECENT that a
         new print drops."""
@@ -435,6 +462,7 @@ class TimelapseService:
             self._rec.meta.update(saved=True, saved_at=self._clock())
         return True
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     def delete(self, timelapse_id: str) -> bool:
         folder = self.folder(timelapse_id)
         if folder is None:
@@ -444,6 +472,7 @@ class TimelapseService:
         shutil.rmtree(folder, ignore_errors=True)
         return True
 
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     @staticmethod
     def ffmpeg_available() -> bool:
         return shutil.which("ffmpeg") is not None
@@ -452,6 +481,7 @@ class TimelapseService:
 _service: Optional[TimelapseService] = None
 
 
+# @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
 def get_timelapse_service() -> TimelapseService:
     global _service
     if _service is None:

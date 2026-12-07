@@ -25,6 +25,7 @@ _INDEX = Path(..., ge=0, le=3, description="The slot, 0-3.")
 @router.post("/change", response_model=AceStateResponse, operation_id="aceChangeTool",
              summary="Load a slot (or -1: unload) — runs M640 (park, cut, change, purge)",
              responses={409: {"description": "No [ace], or a change is running."}})
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def change(payload: AceChangeRequest) -> AceStateResponse:
     service = get_ace_service()
     if not service.configured:
@@ -39,6 +40,7 @@ def change(payload: AceChangeRequest) -> AceStateResponse:
 
 @router.post("/slots/{index}/feed", response_model=AceStateResponse, operation_id="aceFeed",
              summary="Push filament of a slot towards the printer (setup)")
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 async def feed(payload: AceMoveRequest, index: int = _INDEX) -> AceStateResponse:
     service = get_ace_service()
     await service.feed(index, payload.length, payload.speed)
@@ -47,6 +49,7 @@ async def feed(payload: AceMoveRequest, index: int = _INDEX) -> AceStateResponse
 
 @router.post("/slots/{index}/unwind", response_model=AceStateResponse, operation_id="aceUnwind",
              summary="Pull filament of a slot back (setup)")
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 async def unwind(payload: AceMoveRequest, index: int = _INDEX) -> AceStateResponse:
     service = get_ace_service()
     await service.unwind(index, payload.length, payload.speed)
@@ -55,12 +58,14 @@ async def unwind(payload: AceMoveRequest, index: int = _INDEX) -> AceStateRespon
 
 @router.post("/dryer", response_model=AceStateResponse, operation_id="aceStartDrying",
              summary="Start drying (°C, minutes)")
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 async def start_drying(payload: AceDryRequest) -> AceStateResponse:
     service = get_ace_service()
     await service.start_drying(payload.temp, payload.minutes)
     return service.state()
 
 
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 @router.delete("/dryer", response_model=AceStateResponse, operation_id="aceStopDrying", summary="Stop drying")
 async def stop_drying() -> AceStateResponse:
     service = get_ace_service()
@@ -70,6 +75,7 @@ async def stop_drying() -> AceStateResponse:
 
 @router.put("/current", response_model=AceStateResponse, operation_id="aceSetCurrentSlot",
             summary="Say which slot is really loaded (after loading / unloading by hand)")
+# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
 def set_current(payload: AceCurrentRequest) -> AceStateResponse:
     service = get_ace_service()
     service.set_current(payload.slot)

@@ -49,6 +49,7 @@ class ProgramService(HalPinService):
     def __init__(self) -> None:
         self._PauseInspect: Optional[PauseInspectPin] = None
 
+    # @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
     def preload_hal_pins(self) -> None:
         self._PauseInspect = PauseInspectPin(
             "pause_inspect",
@@ -66,6 +67,7 @@ class ProgramService(HalPinService):
             ),
         )
 
+    # @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
     def _pause_inspect_pins(self) -> PauseInspectPin:
         """Lazily initializes the pin container (mirrors StateService.get_halpins)."""
         if self._PauseInspect is None:
@@ -73,6 +75,7 @@ class ProgramService(HalPinService):
             self.preload_hal_pins()
         return self._PauseInspect
 
+    # @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
     def _is_program_loaded(self) -> bool:
         """Helper to safely check if the interpreter has a file loaded."""
         stat = get_stat_channel()
@@ -84,6 +87,7 @@ class ProgramService(HalPinService):
 
         return bool(loaded_file(stat))  # EmptyProgram.ngc is "no program"
 
+    # @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
     def _await_load(self, target_path: str) -> None:
         """Polls LinuxCNC memory until the file pointer matches the target."""
         deadline = time.monotonic() + self.LOAD_TIMEOUT_S
@@ -102,11 +106,13 @@ class ProgramService(HalPinService):
                 )
             time.sleep(0.05)
 
+    # @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
     def load_program(self, file_path: str) -> None:
         execute_sync_cmd("program_open", self.LOAD_TIMEOUT_S, file_path)
         self._await_load(file_path)
 
 
+    # @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
     def start_program(self, line_number: int = 0) -> None:
         if not self._is_program_loaded():
             raise RuntimeError("No program loaded. Load a file before starting.")
@@ -139,6 +145,7 @@ class ProgramService(HalPinService):
             job.stop()
             raise
 
+    # @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
     @staticmethod
     def _require_velocity_extrusion(path: str) -> None:
         """A file converted for velocity extrusion (``VE_MARKER``) moves the
@@ -165,15 +172,18 @@ class ProgramService(HalPinService):
             "update the HAL components (install_hal_components.sh), regenerate the machine and restart LinuxCNC."
         )
 
+    # @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
     def stop_program(self) -> None:
         from services.program.JobTracker import get_job_tracker
 
         get_job_tracker().stop()
         execute_sync_cmd("abort")
 
+    # @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
     def pause_program(self) -> None:
         execute_sync_cmd("auto", 0, getattr(linuxcnc, "AUTO_PAUSE", 1))
 
+    # @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
     def pause_inspect(self) -> None:
         """Lift the tool clear of the work and inhibit the spindle.
 
@@ -190,6 +200,7 @@ class ProgramService(HalPinService):
         pins.inspect_z_lift.set_value(True)
         pins.inspect_spindle_inhibit.set_value(True)
 
+    # @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
     async def resume_program(self) -> None:
         """Reverse :meth:`pause_inspect`, then resume the program.
 
@@ -212,6 +223,7 @@ class ProgramService(HalPinService):
 
         await asyncio.to_thread(execute_sync_cmd, "auto", 0, getattr(linuxcnc, "AUTO_RESUME", 2))
 
+    # @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
     def progress_program(self, stat=None) -> ProgramProgressResponse:
         stat = get_stat_channel()
 
@@ -250,6 +262,7 @@ class ProgramService(HalPinService):
 _program_lifecycle_service: Optional[ProgramService] = None
 
 
+# @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
 def get_program_lifecycle_service() -> ProgramService:
     """Lazy module-level singleton (program lifecycle facade).
 

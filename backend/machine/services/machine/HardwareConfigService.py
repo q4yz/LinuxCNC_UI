@@ -43,6 +43,7 @@ from domain_file_services.paths import default_machine_hardware_json  # noqa: E4
 logger = logging.getLogger(__name__)
 
 
+# @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
 def _mock_mode() -> bool:
     """No real HAL: the simulated hardware layer is running."""
     try:
@@ -74,11 +75,13 @@ class HardwareConfigService:
         self.active_path = active_path
         self.repo_root = repo_root
 
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def _resolve_hardware_json_path(self) -> Path:
         if self.active_path is not None:
             return Path(self.active_path)
         return default_machine_hardware_json(self.repo_root)
 
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def load_payload(self) -> Dict[str, Any]:
         """The default machine's ``hardware.json`` — in mock mode with a
         demo extruder and bed when it has no heater
@@ -90,6 +93,7 @@ class HardwareConfigService:
             return with_demo_tools(payload)
         return payload
 
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def _overlay_calibration(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         """``calibration.ini`` [CALIBRATION] (next to ``hardware.json``)
         over the profile's values: the probe's Z offset, pressure advance,
@@ -101,6 +105,7 @@ class HardwareConfigService:
         values = CalibrationFile(calibration_path(self._resolve_hardware_json_path().parent)).values()
         return overlay_payload(payload, values)
 
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def _load_file_payload(self) -> Dict[str, Any]:
         """Load and parse the default machine's ``hardware.json`` safely."""
         path = self._resolve_hardware_json_path()
@@ -123,6 +128,7 @@ class HardwareConfigService:
             )
             return {}
 
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def get_tools(self) -> List[Dict[str, Any]]:
         """Return the raw ``tools[]`` array from the payload."""
         payload = self.load_payload()
@@ -131,6 +137,7 @@ class HardwareConfigService:
             return raw_tools
         return []
 
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def get_axes(self) -> List[Dict[str, Any]]:
         """Return the raw ``axes[]`` array from the payload."""
         payload = self.load_payload()
@@ -139,6 +146,7 @@ class HardwareConfigService:
             return raw_axes
         return []
 
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def get_joints(self) -> List[Dict[str, Any]]:
         payload = self.load_payload()
         raw_axes = payload.get("joints")
@@ -146,6 +154,7 @@ class HardwareConfigService:
             return raw_axes
         return []
 
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def get_temperature_sensors(self) -> List[Dict[str, Any]]:
         """Return the raw ``temperature_sensors[]`` array from the payload."""
         payload = self.load_payload()
@@ -154,6 +163,7 @@ class HardwareConfigService:
             return raw_sensors
         return []
 
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def get_fans(self) -> List[Dict[str, Any]]:
         """Return the raw ``fans[]`` array from the payload."""
         payload = self.load_payload()
@@ -162,6 +172,7 @@ class HardwareConfigService:
             return raw_fans
         return []
 
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def get_mcus(self) -> List[Dict[str, Any]]:
         """Return the raw ``mcus[]`` array from the payload."""
         payload = self.load_payload()

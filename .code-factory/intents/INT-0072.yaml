@@ -1,0 +1,47 @@
+schemaVersion: 1
+id: INT-0072
+title: Tool services dispatch heater, extruder and spindle commands and read their state
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: ToolsService
+symbolKind: class
+reason: The Tools panel sets temperatures and spindles of the tools in hardware.json and shows their state.
+whyThisWorkedBest: One service per tool kind dispatches over MDI or webgui pins and reads state through the tool mappers; ToolsService aggregates them for the panel.
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags:
+  - tools
+  - heaters
+  - spindle
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:32.000Z
+updatedAt: 2026-12-07T20:22:37.063Z
+anchorHashes:
+  backend/machine/services/temperature/HeaterService.py#method:INT-0072:get_heater: sha256:51aae5554a36db81
+  backend/machine/services/temperature/HeaterService.py#method:INT-0072:set_heater: sha256:c12224daf7d1501d
+  backend/machine/services/temperature/HeaterService.py#method:INT-0072:all_off: sha256:eb2d895279ccda46
+  backend/machine/services/temperature/HeaterService.py#method:INT-0072:get_heater_service: sha256:4f95c1c285824af2
+  backend/machine/services/temperature/TemperatureService.py#method:INT-0072:preload_hal_pins: sha256:b227770ad5490da4
+  backend/machine/services/temperature/TemperatureService.py#method:INT-0072:get_halpins: sha256:c9c2f8bd5eed467a
+  backend/machine/services/temperature/TemperatureService.py#method:INT-0072:get_states: sha256:349d471849d618af
+  backend/machine/services/temperature/TemperatureService.py#method:INT-0072:get_temperature_service: sha256:50451e3c9328c8ee
+  backend/machine/services/tools/ExtruderService.py#method:INT-0072:get_extruder: sha256:6aef3e40c8cdb7d3
+  backend/machine/services/tools/ExtruderService.py#method:INT-0072:set_extruder: sha256:442934e77e52d53d
+  backend/machine/services/tools/ExtruderService.py#method:INT-0072:get_extruder_service: sha256:460792435401b885
+  backend/machine/services/tools/SpindleDigitalService.py#method:INT-0072:get_spindle: sha256:009734af8e86afb8
+  backend/machine/services/tools/SpindleDigitalService.py#method:INT-0072:set_spindle: sha256:d5adc7340a56095b
+  backend/machine/services/tools/SpindleDigitalService.py#method:INT-0072:_forward: sha256:f77b9348f2f5ae97
+  backend/machine/services/tools/SpindleDigitalService.py#method:INT-0072:_reverse: sha256:2d093f792a52aeb3
+  backend/machine/services/tools/SpindleDigitalService.py#method:INT-0072:_stop: sha256:c54ef2bd6101c32f
+  backend/machine/services/tools/SpindleDigitalService.py#method:INT-0072:_check_for_direction_conflict: sha256:5bf44176fc267c27
+  backend/machine/services/tools/SpindleDigitalService.py#method:INT-0072:_continue: sha256:07bcb9000e018741
+  backend/machine/services/tools/SpindleDigitalService.py#method:INT-0072:get_spindle_digital_service: sha256:fc6a6f90aa35898e
+  backend/machine/services/tools/ToolsService.py#method:INT-0072:preload_hal_pins: sha256:82cc7b04b552bc4c
+  backend/machine/services/tools/ToolsService.py#method:INT-0072:get_halpins: sha256:90f7529eccca8624
+  backend/machine/services/tools/ToolsService.py#method:INT-0072:get_states: sha256:dbead86fffd8c49f
+  backend/machine/services/tools/ToolsService.py#method:INT-0072:get_halpin: sha256:6ed118894840536f
+  backend/machine/services/tools/ToolsService.py#method:INT-0072:get_state: sha256:13d256a10bcb01c5
+  backend/machine/services/tools/ToolsService.py#method:INT-0072:get_tools_service: sha256:78f4dbe264d102e1

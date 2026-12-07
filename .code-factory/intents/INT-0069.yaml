@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: INT-0069
+title: A converted print's prestart steps run before the program starts
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: PrintStartService
+symbolKind: class
+reason: G28 / G29 / Z_TILT in a slicer's start G-code cannot run inside a LinuxCNC program.
+whyThisWorkedBest: The converter lists them in the PRESTART header; this service runs homing and leveling before starting the program.
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags:
+  - program
+  - gcode
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:32.000Z
+updatedAt: 2026-12-07T20:22:35.671Z
+anchorHashes:
+  backend/machine/services/program/PrintStartService.py#method:INT-0069:prestart_steps: sha256:6063148d580d8d12
+  backend/machine/services/program/PrintStartService.py#method:INT-0069:is_running: sha256:67e822ac26db81c0
+  backend/machine/services/program/PrintStartService.py#method:INT-0069:join: sha256:7bbbb2653484965e
+  backend/machine/services/program/PrintStartService.py#method:INT-0069:start: sha256:bd437fa2c5017892
+  backend/machine/services/program/PrintStartService.py#method:INT-0069:_run: sha256:6c1a3eae1982fd3d
+  backend/machine/services/program/PrintStartService.py#method:INT-0069:_prepare: sha256:a69af4d81c59e313
+  backend/machine/services/program/PrintStartService.py#method:INT-0069:heat_bed: sha256:152f332cd3376a56
+  backend/machine/services/program/PrintStartService.py#method:INT-0069:get_print_start_service: sha256:98d97eaa63badaff

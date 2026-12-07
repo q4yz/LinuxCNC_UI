@@ -73,6 +73,7 @@ class SimulatedAce:
 
     # -- the transport side ---------------------------------------------- #
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def open(self) -> None:
         if self.unplugged:
             raise OSError("no such device")
@@ -81,15 +82,18 @@ class SimulatedAce:
         self._decoder.reset()
         self._out.clear()
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def close(self) -> None:
         self.is_open = False
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def write(self, data: bytes) -> None:
         self._check_link()
         for message in self._decoder.feed(data):
             self._last_frame = time.monotonic()
             self._answer(message)
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def read(self) -> bytes:
         self._check_link()
         if not self._out:
@@ -98,6 +102,7 @@ class SimulatedAce:
         data, self._out = bytes(self._out), bytearray()
         return data
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def _check_link(self) -> None:
         if self.unplugged or not self.is_open:
             raise OSError("ACE gone")
@@ -108,15 +113,18 @@ class SimulatedAce:
 
     # -- the ACE side ----------------------------------------------------- #
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def _now(self) -> float:
         return time.monotonic()
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def _busy(self) -> bool:
         self._advance()
         if self._busy_until and self._now() >= self._busy_until:
             self._busy_until, self._action = 0.0, ""
         return bool(self._busy_until)
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def _start(self, action: str, length: float, speed: float, slot: int = 0) -> None:
         self._advance()
         self._action = action
@@ -124,6 +132,7 @@ class SimulatedAce:
         self._motion = {"slot": slot, "sign": 1 if action == "feeding" else -1, "speed": speed, "length": length,
                         "start": self._now(), "base": self.tip[slot]}
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def _advance(self, stop: bool = False) -> None:
         """Move the tip of the slot that is feeding / unwinding to now."""
         m = self._motion
@@ -139,12 +148,14 @@ class SimulatedAce:
         if stop or moved >= m["length"]:
             self._motion = None
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def filament_at(self, distance: float) -> bool:
         """Is any slot's filament at least ``distance`` mm past the outlet
         (a sensor there would see it)?"""
         self._advance()
         return any(t >= distance for t in self.tip)
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def _status(self) -> dict[str, Any]:
         drying = self._dry_until > self._now()
         remain = max(0.0, (self._dry_until - self._now()) / 60 / max(self.time_scale, 1e-9)) if drying else 0
@@ -162,6 +173,7 @@ class SimulatedAce:
                        "color": list(s.color), "rfid": s.rfid} for i, s in enumerate(self.slots)],
         }
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def _result(self, method: str, params: dict[str, Any]) -> tuple[int, str, dict[str, Any] | None]:
         index = int(params.get("index") or 0)
         if method == "get_info":
@@ -206,6 +218,7 @@ class SimulatedAce:
             return 0, "success", None
         return 404, f"unknown method {method}", None
 
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     def _answer(self, message: dict[str, Any]) -> None:
         method = str(message.get("method", ""))
         params = message.get("params") if isinstance(message.get("params"), dict) else {}

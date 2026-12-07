@@ -38,6 +38,7 @@ class Adxl345Error(RuntimeError):
     """The chip cannot be reached / read."""
 
 
+# @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
 def parse_axes_map(axes_map: str) -> List[Tuple[int, float]]:
     """``"-y,x,z"`` -> for each machine axis (x, y, z): (chip axis index, sign)."""
     result = []
@@ -47,6 +48,7 @@ def parse_axes_map(axes_map: str) -> List[Tuple[int, float]]:
     return result
 
 
+# @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
 def decode(raw: List[int], axes: List[Tuple[int, float]]) -> Tuple[float, float, float]:
     """Six data bytes (little-endian x, y, z) -> machine-axis mm/s²."""
     chip = []
@@ -67,6 +69,7 @@ class Adxl345:
         if self.rate not in RATE_CODES:
             raise Adxl345Error(f"rate {self.rate}: one of {sorted(RATE_CODES)}")
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     def open(self) -> None:
         try:
             import spidev
@@ -94,6 +97,7 @@ class Adxl345:
         self._write(FIFO_CTL, 0x80)             # stream mode
         self._write(POWER_CTL, 0x08)            # measure
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     def close(self) -> None:
         if self._spi is not None:
             try:
@@ -103,13 +107,16 @@ class Adxl345:
                 pass
             self._spi = None
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     def _read(self, register: int, count: int) -> List[int]:
         command = register | 0x80 | (0x40 if count > 1 else 0)
         return list(self._spi.xfer2([command] + [0] * count)[1:])
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     def _write(self, register: int, value: int) -> None:
         self._spi.xfer2([register & 0x3F, value & 0xFF])
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     def read_fifo(self) -> List[Sample]:
         """Every sample in the FIFO now, timed back from now at the rate."""
         entries = self._read(FIFO_STATUS, 1)[0] & 0x3F
@@ -143,6 +150,7 @@ class NodeAdxl345:
         self._first_tag: Optional[int] = None
         self._start = 0.0
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     def open(self) -> None:
         if shutil.which("halsampler") is None:
             raise Adxl345Error("halsampler is missing (LinuxCNC's HAL tools): the node accelerometer needs it")
@@ -160,6 +168,7 @@ class NodeAdxl345:
         self._start = time.monotonic()
         self._record(True)
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     def _read_lines(self) -> None:
         stdout = self._proc.stdout if self._proc is not None else None
         if stdout is None:
@@ -169,6 +178,7 @@ class NodeAdxl345:
             if parsed is not None:
                 self._queue.put(parsed)
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     def _drain(self) -> List[Tuple[int, float, float]]:
         items = []
         while True:
@@ -177,6 +187,7 @@ class NodeAdxl345:
             except queue.Empty:
                 return items
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     def close(self) -> None:
         self._record(False)
         if self._proc is not None:
@@ -187,6 +198,7 @@ class NodeAdxl345:
                 self._proc.kill()
             self._proc = None
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     def read_fifo(self) -> List[Sample]:
         """The samples recorded since the last call, timed by the servo
         period from the first one (the sampler's own spacing)."""
@@ -198,6 +210,7 @@ class NodeAdxl345:
         return samples
 
 
+# @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
 def parse_sampler_line(line: str) -> Optional[Tuple[int, float, float]]:
     """``halsampler -t`` output: ``<sample number> <x> <y>``."""
     parts = line.split()
@@ -209,6 +222,7 @@ def parse_sampler_line(line: str) -> Optional[Tuple[int, float, float]]:
         return None
 
 
+# @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
 def servo_period_s() -> float:
     """LinuxCNC's ``[EMCMOT] SERVO_PERIOD`` (ns) of the running machine,
     1 ms when it cannot be read."""
@@ -225,6 +239,7 @@ def servo_period_s() -> float:
     return 0.001
 
 
+# @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
 def is_node(config: Adxl345Settings) -> bool:
     """On a CAN node (``cs_pin``), not the host's SPI."""
     return bool(config.cs_pin)
