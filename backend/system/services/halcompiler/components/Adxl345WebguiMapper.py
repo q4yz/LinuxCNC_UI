@@ -8,6 +8,7 @@ from .Adxl345HalMapper import SAMPLER, SIGNAL, Adxl345HalMapper
 
 
 class Adxl345WebguiMapper:
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_lines(adxl: Adxl345 | None) -> list[str]:
         if not Adxl345HalMapper.on_node(adxl):

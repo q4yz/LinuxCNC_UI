@@ -71,6 +71,7 @@ _MODULE_ROUTERS = [
 ]
 
 
+# @intent:INT-0073 The system backend stays up while the machine is down and owns config, files and the lifecycle
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Probe OpenAPI generation at startup.
@@ -110,6 +111,7 @@ async def lifespan(app: FastAPI):
     logger.info("Shutting down system service...")
 
 
+# @intent:INT-0073 The system backend stays up while the machine is down and owns config, files and the lifecycle
 def register_machineconfig_exception_handlers(app: FastAPI) -> None:
     """Attach the structured ``ConfigValidationError`` handler.
 
@@ -177,6 +179,7 @@ for _router in _MODULE_ROUTERS:
     app.include_router(_router)
 
 
+# @intent:INT-0073 The system backend stays up while the machine is down and owns config, files and the lifecycle
 @app.get("/", openapi_extra={"x-mcp": False})  # duplicate of the health check
 def read_root():
     """Root health check endpoint."""

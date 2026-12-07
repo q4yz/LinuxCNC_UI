@@ -1,0 +1,106 @@
+schemaVersion: 1
+id: INT-0078
+title: hardware.json is generated from the parsed graph as the backends' one hardware overview
+status: ACTIVE
+language: python
+framework: fastapi
+layer: generator
+symbolName: hardware_json_generator
+symbolKind: module
+reason: Both backends, the compiler and the UI need one machine description with stable ids, independent of the printer.cfg spelling.
+whyThisWorkedBest: Assemblers per area (motion, tools, MCUs, features) build hardware.json v2 from the graph with derived ids; AxisBuilder maps several steppers on one axis to joints by policy.
+alternativesRejected:
+  - "Every consumer reading printer.cfg: parsing and id rules duplicated."
+lessonsLearned: []
+invariants:
+  - Ids are derived deterministically from section names.
+tags:
+  - config
+  - hardware-json
+linkedIssueId: null
+createdAt: 2026-12-07T20:25:07.000Z
+updatedAt: 2026-12-07T20:25:12.775Z
+anchorHashes:
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_get_float: sha256:bbb82fddc0af1fdd
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:stepgen_scale: sha256:231da6e51805d8b0
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_sequential_allocator: sha256:5f8c3716ccc9f4d4
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:alloc: sha256:971b02408dd071bb
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:build: sha256:0b0ddb9ea39d2d30
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_number_joints_canonically: sha256:b8487d2231a1d430
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_home_z_on_probe: sha256:4cf5da8b337c06db
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_negate_gantry_home_sequences: sha256:37d656f4177ccc2d
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_add_stepper: sha256:4e5ba43cc331cdc0
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_new_axis: sha256:c95fad0d26ad190b
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_merge_into_axis: sha256:02055c0c8357af62
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_append_joint: sha256:bbbbb139f87507ae
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_make_joint: sha256:9ac87f4f342e98af
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_toward_switch: sha256:7155f336b98aa5da
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_direction_sign: sha256:bd46505f31e44f17
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_home_position_with_backoff: sha256:d6354d72749616c4
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_apply_axis_envelope_from_joint: sha256:0c6c4023259f4b31
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_make_extruder_joint: sha256:1bebd293b0d4af72
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_extrude_only_limits: sha256:aa306b7e509d5709
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_step_rate_velocity_cap: sha256:5ba0fea1255dbaa9
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_printer_velocity: sha256:98fe1c39e2bca3cb
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_printer_accel: sha256:4f2866f1d60b4253
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_printer_z_velocity: sha256:8d8d3680b7d5c30e
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_printer_z_accel: sha256:b44b711d7ebd1736
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_stepper_velocity: sha256:ff919ec97e3a1b00
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_stepper_accel: sha256:5e1f345273df40da
+  backend/system/services/machineconfig/hardware_json_generator.py#method:INT-0078:build_hardware_json: sha256:a588609f6033c687
+  backend/system/services/machineconfig/hardware_json_generator.py#method:INT-0078:write_hardware_json: sha256:dc871225d07bf79d
+  backend/system/services/machineconfig/HeaterExtractor.py#method:INT-0078:derive_heater_name: sha256:6284d3ebc7ad2911
+  backend/system/services/machineconfig/HeaterExtractor.py#method:INT-0078:extract: sha256:690e39be4bdd4064
+  backend/system/services/machineconfig/HeaterExtractor.py#method:INT-0078:to_dicts: sha256:7a69450854dddca9
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_estop_payload: sha256:4a4e2ac95d7aa1cb
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_output_pin_payload: sha256:e61f7f25b7b82248
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_input_pin_payload: sha256:a549aeacf071c91f
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_homing_override_payload: sha256:70c65c325e4ffef7
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_z_tilt_payload: sha256:0000c1f24cc41afb
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_safe_z_home_payload: sha256:2d77c13e2b189b68
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:centre: sha256:f0ec60ce9158c34f
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_z_virtual_endstop_payload: sha256:009089454c8c22f7
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_has_extruder: sha256:ce3b4eb1805cafae
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_input_shaper_payload: sha256:ba7d76898d97c740
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_adxl345_payload: sha256:bdb1595d1292d074
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_firmware_retraction_payload: sha256:4c2d6c21e31a2c62
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_adaptive_purge_payload: sha256:2630e16bf837a7ad
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_filament_change_payload: sha256:ccf9c16831e2190f
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:low: sha256:dfffef80807023d3
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_ace_payload: sha256:66c1aa9d5e5bd18f
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:low:289: sha256:dfffef80807023d3
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_bed_mesh_payload: sha256:f50d846a16e5fed5
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:travel: sha256:be78bcb1f9154e92
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_probe_payload: sha256:031c0278be837287
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_tool_length_sensor_payload: sha256:6c6dc598e41e7c0b
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_leds_payload: sha256:65f88818f23f17af
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:build_feature_fields: sha256:e89aadbe45e76d00
+  backend/system/services/machineconfig/hwjson_ids.py#method:INT-0078:_stepper_id: sha256:f0d63a655d6d6529
+  backend/system/services/machineconfig/hwjson_ids.py#method:INT-0078:_driver_id: sha256:d463c9d4d124b32f
+  backend/system/services/machineconfig/hwjson_ids.py#method:INT-0078:_endstop_id: sha256:b457517125eb5eb0
+  backend/system/services/machineconfig/hwjson_ids.py#method:INT-0078:_heater_id: sha256:aca7e164f80f320a
+  backend/system/services/machineconfig/hwjson_ids.py#method:INT-0078:_temperature_sensor_id: sha256:fce1af5e38e063ee
+  backend/system/services/machineconfig/hwjson_ids.py#method:INT-0078:_fan_id: sha256:d625450ccaa183a6
+  backend/system/services/machineconfig/hwjson_ids.py#method:INT-0078:_fmt_float: sha256:44fe42e48cdf7967
+  backend/system/services/machineconfig/hwjson_mcus.py#method:INT-0078:build_mcu_inventory: sha256:10fcadad67f2f255
+  backend/system/services/machineconfig/hwjson_motion.py#method:INT-0078:_endstop_record: sha256:50c097b0a760d29c
+  backend/system/services/machineconfig/hwjson_motion.py#method:INT-0078:_stepper_payload: sha256:36f1257fdaa56655
+  backend/system/services/machineconfig/hwjson_motion.py#method:INT-0078:_driver_payload: sha256:504d5c7e6875da21
+  backend/system/services/machineconfig/hwjson_motion.py#method:INT-0078:_axis_payload: sha256:a28a8ec4ddd17bcd
+  backend/system/services/machineconfig/hwjson_motion.py#method:INT-0078:_resolve_endstops: sha256:00e7f9559a7de933
+  backend/system/services/machineconfig/hwjson_motion.py#method:INT-0078:_assign_joint_numbers: sha256:0df13ebf200d5413
+  backend/system/services/machineconfig/hwjson_motion.py#method:INT-0078:build_stepper_motion: sha256:c964f2ca4b8a30b0
+  backend/system/services/machineconfig/hwjson_motion.py#method:INT-0078:append_extruder_motion: sha256:a4647593566d586b
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0078:_friendly_tool_name: sha256:3de971ac35219dc4
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0078:_tool_payload_from_heater: sha256:05aaa8c7933565f5
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0078:_tool_payload_from_spindle_analog: sha256:f246518587a53821
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0078:_tool_payload_from_spindle_digital: sha256:9e239581a59cd6f2
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0078:_temperature_sensor_payload: sha256:3474bf33e8c683f2
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0078:_standalone_sensor_payload: sha256:6905bbdde3183677
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0078:_fan_payload: sha256:af433a69da0388df
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0078:_standalone_fan_payload: sha256:ed649ab85ce17350
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0078:_heater_fan_payload: sha256:25cffb03896c4458
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0078:_common_fan_fields: sha256:d6f07467f62366f1
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0078:_controller_fan_payload: sha256:2696a9e8eb1cd2a3
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0078:_temperature_fan_payload: sha256:cc6e0d6fe5749bba
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0078:build_tools_and_fans: sha256:1912aa9b38097e74

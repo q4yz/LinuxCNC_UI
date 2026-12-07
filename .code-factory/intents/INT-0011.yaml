@@ -21,6 +21,9 @@ tags:
   - spindle
 linkedIssueId: null
 createdAt: 2026-12-06T23:14:33.562Z
-updatedAt: 2026-12-07T19:08:56.096Z
+updatedAt: 2026-12-07T20:25:09.950Z
 anchorHashes:
-  backend/system/services/halcompiler/mcus/VfdRs485RouterMapper.py#file:INT-0011: sha256:5202540c4a2ee4b1
+  backend/system/services/halcompiler/mcus/VfdRs485RouterMapper.py#file:INT-0011: sha256:45b1192f8705b56b
+  backend/system/services/halcompiler/mcus/VfdRs485RouterMapper.py#method:INT-0011:base_fragment: sha256:4addc20d1fd49f16
+  backend/system/services/halcompiler/mcus/VfdRs485RouterMapper.py#method:INT-0011:route: sha256:aaefdf8e4939971d
+  backend/system/services/halcompiler/mcus/VfdRs485RouterMapper.py#method:INT-0011:_route_inverted: sha256:ff91017f30e14a5f

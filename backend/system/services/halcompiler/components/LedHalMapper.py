@@ -15,20 +15,24 @@ from models.machineconfig.HalFragmentModels import HalFragment, PinRequest, PinR
 
 
 class LedHalMapper:
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def segment_signal(led_id: str, index: int) -> str:
         return f"{led_id}-rgb{index}"
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def segment_pin(led_id: str, index: int) -> str:
         """The machine backend's pin (``webgui.<this>``) for one segment."""
         return f"led-{led_id}-{index}"
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def segments(led: Led) -> list[list[int]]:
         """``[first, count]`` per colour channel; no segments: the whole chain."""
         return led.segments or [[1, led.chain_count]]
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_fragment(led: Led) -> HalFragment:
         fragment = HalFragment()

@@ -35,6 +35,7 @@ _INPUT_ROLES = {PinRole.ENDSTOP, PinRole.DIGITAL_IN}
 class ParportRouterMapper:
     """Routes :class:`PinRequest` entries whose ``pin.mcu_id`` is this MCU."""
 
+    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
     @staticmethod
     def base_fragment(target: RouterMcu) -> HalFragment:
         """§ 3 — the driver load, independent of what ends up wired to it.
@@ -59,6 +60,7 @@ class ParportRouterMapper:
             ],
         )
 
+    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
     @staticmethod
     def route(requests: list[PinRequest]) -> HalFragment:
         """§ 4 — one `net` (+ `setp`) pair per request."""
@@ -89,6 +91,7 @@ class ParportRouterMapper:
 
         return fragment
 
+    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
     @staticmethod
     def _normalize_pin_id(pin_id: str) -> str:
         """`"2"` -> `"02"` — parport pins are two digits (`pin-NN-*`).

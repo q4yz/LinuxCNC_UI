@@ -10,6 +10,7 @@ from .ZTiltHalMapper import ZTiltHalMapper
 class ZTiltWebguiMapper:
     """The machine backend's target pin per motor onto its ramp."""
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_lines(z_tilt: ZTilt) -> list[str]:
         lines = ["# Z tilt: per-motor offset targets"]

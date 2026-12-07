@@ -7,6 +7,7 @@ from core import ace_contract as c
 
 
 class AceWebguiMapper:
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_lines() -> list[str]:
         return [

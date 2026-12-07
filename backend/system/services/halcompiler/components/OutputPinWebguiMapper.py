@@ -7,6 +7,7 @@ from models.machineconfig.HardwareJsonModels import OutputPin
 
 
 class OutputPinWebguiMapper:
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_lines(output_pin: OutputPin, latched: bool = False) -> list[str]:
         """``latched``: inputs set this output too — the UI is one more

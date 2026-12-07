@@ -64,6 +64,7 @@ _DEFAULT_MAX_DELTA = 2.0
 _DEFAULT_MIN_SPEED = 0.3
 
 
+# @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
 def _fmt(value: float) -> str:
     return f"{round(float(value), 4):g}"
 
@@ -72,6 +73,7 @@ class FanHalMapper:
     """The `fans[]` component — direct pin route (`part`) or a
     temperature-gated one (`heater`)."""
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_fragment(
         fan: Fan,
@@ -88,6 +90,7 @@ class FanHalMapper:
             return FanHalMapper._temperature_fragment(fan, sensors_by_id)
         return FanHalMapper._part_fragment(fan)
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def _request(fan: Fan) -> PinRequest:
         return PinRequest(
@@ -99,6 +102,7 @@ class FanHalMapper:
 
     # -- kind: controller ------------------------------------------------ #
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def _controller_fragment(fan: Fan) -> HalFragment:
         fan_id = fan.id
@@ -137,6 +141,7 @@ class FanHalMapper:
 
     # -- kind: temperature ----------------------------------------------- #
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def _temperature_fragment(fan: Fan, sensors_by_id: Mapping[str, TemperatureSensor]) -> HalFragment:
         fan_id = fan.id
@@ -175,6 +180,7 @@ class FanHalMapper:
 
     # -- kind: part ---------------------------------------------------- #
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def _part_fragment(fan: Fan) -> HalFragment:
         fan_id = fan.id
@@ -191,6 +197,7 @@ class FanHalMapper:
 
     # -- kind: heater ---------------------------------------------------- #
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def _heater_fragment(
         fan: Fan,

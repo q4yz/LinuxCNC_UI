@@ -46,6 +46,7 @@ logger = logging.getLogger("backend.system.mcp")
 ALLOW_ACTIONS_KEY = "assistant.allow_actions"
 
 
+# @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
 def actions_allowed() -> bool:
     """The operator lets the assistant ask to run actions (``assistant.allow_actions``)."""
     from exceptions import NotFoundError
@@ -100,9 +101,11 @@ class ToolCatalog:
         self._offer_confirm = offer_confirm
         self._cache: dict[tuple[str, bool], tuple[float, list[AgentTool]]] = {}
 
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     def offer_confirm(self) -> bool:
         return self._offer_confirm if self._offer_confirm is not None else actions_allowed()
 
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     async def _backend_tools(self, backend: str) -> list[AgentTool]:
         offer = self.offer_confirm()
         cached = self._cache.get((backend, offer))
@@ -118,6 +121,7 @@ class ToolCatalog:
         self._cache[(backend, offer)] = (time.monotonic(), tools)
         return tools
 
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     async def tools(self) -> dict[str, AgentTool]:
         out: dict[str, AgentTool] = {}
         for backend in self._clients:
@@ -125,6 +129,7 @@ class ToolCatalog:
                 out[tool.name] = tool
         return out
 
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     async def call(self, name: str, arguments: Mapping[str, Any] | None) -> types.CallToolResult:
         tool = (await self.tools()).get(name)
         if tool is None:
@@ -167,10 +172,12 @@ class ToolCatalog:
         return _result(response)
 
 
+# @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
 def _error(text: str) -> types.CallToolResult:
     return types.CallToolResult(content=[types.TextContent(type="text", text=text)], is_error=True)
 
 
+# @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
 def _result(response: httpx.Response) -> types.CallToolResult:
     text = response.text
     structured: dict[str, Any] | None = None
@@ -192,6 +199,7 @@ def _result(response: httpx.Response) -> types.CallToolResult:
     )
 
 
+# @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
 def _mcp_tool(tool: AgentTool) -> types.Tool:
     return types.Tool(
         name=tool.name,
@@ -206,10 +214,13 @@ def _mcp_tool(tool: AgentTool) -> types.Tool:
     )
 
 
+# @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
 def build_server(catalog: ToolCatalog) -> Server[Any]:
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     async def list_tools(ctx: Any, params: Any) -> types.ListToolsResult:
         return types.ListToolsResult(tools=[_mcp_tool(t) for t in (await catalog.tools()).values()])
 
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     async def call_tool(ctx: Any, params: types.CallToolRequestParams) -> types.CallToolResult:
         return await catalog.call(params.name, params.arguments)
 
@@ -235,6 +246,7 @@ class McpEndpoint:
         #: The running server's catalog (for ``/api/v1/agent/status``).
         self.catalog: ToolCatalog | None = None
 
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     @contextlib.asynccontextmanager
     async def run(self) -> AsyncIterator[None]:
         async with contextlib.AsyncExitStack() as stack:

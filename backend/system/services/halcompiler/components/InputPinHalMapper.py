@@ -26,10 +26,12 @@ from models.machineconfig.InputPinActionModels import HalpinSetAction, MdiComman
 
 
 class InputPinHalMapper:
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def halpin_set(pin: InputPin, edge: str) -> list[HardwareHalpinSet]:
         return pin.rising_halpin_set if edge == "rising" else pin.falling_halpin_set
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def halpin_sets(input_pins: list[InputPin]) -> list[HalpinSetAction]:
         """Every ``*_halpin_set`` entry, in declaration order (= latch order)."""
@@ -40,10 +42,12 @@ class InputPinHalMapper:
             for entry in InputPinHalMapper.halpin_set(pin, edge)
         ]
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def latched_output_ids(input_pins: list[InputPin]) -> set[str]:
         return {s.output_id for s in InputPinHalMapper.halpin_sets(input_pins)}
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def mdi_commands(input_pins: list[InputPin]) -> list[MdiCommand]:
         """Every input edge with G-code, in declaration order — the INI's
@@ -57,6 +61,7 @@ class InputPinHalMapper:
                     commands.append(MdiCommand(len(commands), pin.id, edge, f"{pin.id}_{edge}".lower(), gcode))
         return commands
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_fragment(input_pin: InputPin) -> HalFragment:
         pin_id = input_pin.id

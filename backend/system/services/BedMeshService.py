@@ -34,10 +34,12 @@ class BedMeshService:
 
     # -- queries -------------------------------------------------------- #
 
+    # @intent:INT-0033 Bed meshes are plain x y z grid files in gridprobe order
     def list(self) -> BedMeshListResponse:
         names = sorted(p.stem for p in self._dir.glob("*.txt")) if self._dir.is_dir() else []
         return BedMeshListResponse(names=names, active=self.active_name())
 
+    # @intent:INT-0033 Bed meshes are plain x y z grid files in gridprobe order
     def active_name(self) -> Optional[str]:
         try:
             first = self._active.read_text(encoding="utf-8").splitlines()[0]
@@ -47,12 +49,14 @@ class BedMeshService:
             return None
         return first[len(_ACTIVE_HEADER):].strip() or None
 
+    # @intent:INT-0033 Bed meshes are plain x y z grid files in gridprobe order
     def read(self, name: str) -> BedMeshGrid:
         path = self._path(name)
         if not path.is_file():
             raise NotFoundError(f"No bed mesh named {name!r}.")
         return self._parse(name, path.read_text(encoding="utf-8"))
 
+    # @intent:INT-0033 Bed meshes are plain x y z grid files in gridprobe order
     def defaults(self, hardware_json: Optional[Path] = None) -> BedMeshDefaults:
         """``probe_count`` over the X / Y limits of the default machine;
         the model defaults where it has none."""
@@ -62,6 +66,7 @@ class BedMeshService:
             return BedMeshDefaults()
         return self.defaults_for(payload)
 
+    # @intent:INT-0033 Bed meshes are plain x y z grid files in gridprobe order
     @staticmethod
     def defaults_for(payload: dict[str, Any]) -> BedMeshDefaults:
         result = BedMeshDefaults()
@@ -78,6 +83,7 @@ class BedMeshService:
 
     # -- commands ------------------------------------------------------- #
 
+    # @intent:INT-0033 Bed meshes are plain x y z grid files in gridprobe order
     def save(self, grid: BedMeshGrid) -> BedMeshGrid:
         self._check_grid(grid)
         self._dir.mkdir(parents=True, exist_ok=True)
@@ -86,6 +92,7 @@ class BedMeshService:
             self.activate(grid.name)  # keep the component's copy current
         return grid
 
+    # @intent:INT-0033 Bed meshes are plain x y z grid files in gridprobe order
     def create(self, name: str, spec: BedMeshDefaults) -> BedMeshGrid:
         if self._path(name).exists():
             raise ConflictError(f"A bed mesh named {name!r} already exists.")
@@ -96,6 +103,7 @@ class BedMeshService:
         grid = BedMeshGrid(name=name, xs=xs, ys=ys, z=[[0.0] * len(xs) for _ in ys])
         return self.save(grid)
 
+    # @intent:INT-0033 Bed meshes are plain x y z grid files in gridprobe order
     def delete(self, name: str) -> None:
         path = self._path(name)
         if not path.is_file():
@@ -104,12 +112,14 @@ class BedMeshService:
             raise ConflictError(f"{name!r} is the active mesh — activate another one first.")
         path.unlink()
 
+    # @intent:INT-0033 Bed meshes are plain x y z grid files in gridprobe order
     def activate(self, name: str) -> BedMeshListResponse:
         grid = self.read(name)
         self._active.parent.mkdir(parents=True, exist_ok=True)
         self._active.write_text(_ACTIVE_HEADER + name + "\n" + self._format(grid), encoding="utf-8")
         return self.list()
 
+    # @intent:INT-0033 Bed meshes are plain x y z grid files in gridprobe order
     def ensure_active(self, payload: dict[str, Any]) -> None:
         """A machine with ``[bed_mesh]`` needs the active file before
         LinuxCNC starts the component: a flat mesh over its grid."""
@@ -121,15 +131,18 @@ class BedMeshService:
 
     # -- file format ---------------------------------------------------- #
 
+    # @intent:INT-0033 Bed meshes are plain x y z grid files in gridprobe order
     def _path(self, name: str) -> Path:
         if not _NAME.fullmatch(name or ""):
             raise BadRequestError(f"Invalid mesh name {name!r}: letters, digits, '_', '-', '.' only.")
         return self._dir / f"{name}.txt"
 
+    # @intent:INT-0033 Bed meshes are plain x y z grid files in gridprobe order
     @staticmethod
     def _format(grid: BedMeshGrid) -> str:
         return format_grid(grid.xs, grid.ys, grid.z)  # core.bed_mesh_file
 
+    # @intent:INT-0033 Bed meshes are plain x y z grid files in gridprobe order
     @staticmethod
     def _parse(name: str, text: str) -> BedMeshGrid:
         points: dict[tuple[float, float], float] = {}
@@ -148,6 +161,7 @@ class BedMeshService:
             raise BadRequestError(f"Bed mesh {name!r} is not a complete regular grid.")
         return BedMeshGrid(name=name, xs=xs, ys=ys, z=[[points[(x, y)] for x in xs] for y in ys])
 
+    # @intent:INT-0033 Bed meshes are plain x y z grid files in gridprobe order
     @staticmethod
     def _check_grid(grid: BedMeshGrid) -> None:
         if len(grid.xs) < 2 or len(grid.ys) < 2:
@@ -161,6 +175,7 @@ class BedMeshService:
 _service: Optional[BedMeshService] = None
 
 
+# @intent:INT-0033 Bed meshes are plain x y z grid files in gridprobe order
 def get_bed_mesh_service() -> BedMeshService:
     global _service
     if _service is None:

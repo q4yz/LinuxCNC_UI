@@ -6,6 +6,7 @@ from .JointShapeHalMapper import ALIGN_DELAY_PIN, JointShapeHalMapper
 
 
 class JointShapeWebguiMapper:
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_lines(joints: dict[int, str], aligned: list[int] | None = None, ve_component: str | None = None) -> list[str]:
         """``aligned``: the joints with an ``align-j<n>`` (no shaper);

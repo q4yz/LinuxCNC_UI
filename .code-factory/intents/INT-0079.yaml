@@ -1,0 +1,60 @@
+schemaVersion: 1
+id: INT-0079
+title: Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
+status: ACTIVE
+language: python
+framework: fastapi
+layer: generator
+symbolName: generator
+symbolKind: module
+reason: Switching to a profile must produce a complete, runnable LinuxCNC configuration, and refuse one that does not compile.
+whyThisWorkedBest: One orchestrator writes the source copy, hardware.json, machine.ini and the compiled machine.hal into the machine's folder; the HAL template lists every webgui pin with where to connect it, read from the preloaded pin containers.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - A profile that does not compile raises MachineInvalidError and writes nothing half-done.
+tags:
+  - config
+  - templates
+linkedIssueId: null
+createdAt: 2026-12-07T20:25:07.000Z
+updatedAt: 2026-12-07T20:25:13.227Z
+anchorHashes:
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:_render_webgui_connections_starter: sha256:2e15fa8767ac444c
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:_compile_machine: sha256:beb84eb98424f4aa
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:_posix: sha256:6b4bfbb3630f18ff
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:_normalize_target: sha256:6c6f10f8ab0578f6
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:_machine_configs_relpath: sha256:f9308dd07a8ed585
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:resolve_machine_configs_dir: sha256:8bedd2237711853a
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:generate_machine_templates: sha256:b08617faad98b542
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:_backup: sha256:069147d25f8d7439
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:_restore: sha256:53439c14d79236fd
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:_write_machine: sha256:e859055054d30cd3
+  backend/system/services/machinetemplates/hal_template_generator.py#method:INT-0079:_render_pin: sha256:833156c659e29798
+  backend/system/services/machinetemplates/hal_template_generator.py#method:INT-0079:_render_container: sha256:b514dc4e3b579ea4
+  backend/system/services/machinetemplates/hal_template_generator.py#method:INT-0079:render_hal_template: sha256:87e6fd1bbd4b1319
+  backend/system/services/machinetemplates/ini_template_generator.py#method:INT-0079:_traj_max_velocity: sha256:08d651f3bb64e789
+  backend/system/services/machinetemplates/ini_template_generator.py#method:INT-0079:_corexy_path_cap: sha256:91d1d3091006afb4
+  backend/system/services/machinetemplates/ini_template_generator.py#method:INT-0079:_fmt: sha256:fbd6bde024f4ce49
+  backend/system/services/machinetemplates/ini_template_generator.py#method:INT-0079:_posix: sha256:9186ac9bd781d662
+  backend/system/services/machinetemplates/ini_template_generator.py#method:INT-0079:_coordinates: sha256:e207eed259422960
+  backend/system/services/machinetemplates/ini_template_generator.py#method:INT-0079:_joint_count: sha256:eacda9c18fbddc2e
+  backend/system/services/machinetemplates/ini_template_generator.py#method:INT-0079:_render_axis_section: sha256:c75edc56fc7ab24b
+  backend/system/services/machinetemplates/ini_template_generator.py#method:INT-0079:_render_joint_section: sha256:b9a1f015a25b2234
+  backend/system/services/machinetemplates/ini_template_generator.py#method:INT-0079:_render_heater_section: sha256:806bdd90b738525d
+  backend/system/services/machinetemplates/ini_template_generator.py#method:INT-0079:_ui_home: sha256:57137b79f413da17
+  backend/system/services/machinetemplates/ini_template_generator.py#method:INT-0079:_ace_section: sha256:01eff9b57ade324d
+  backend/system/services/machinetemplates/ini_template_generator.py#method:INT-0079:render_ini_template: sha256:405852b47c9632cf
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0079:short_pin: sha256:94841675e7f59270
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0079:total_pins: sha256:8f7280d5c44e96a4
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0079:groups: sha256:f9327f4c5ef2061d
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0079:for_group: sha256:6e1ff37ffd1d8e82
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0079:_type_label: sha256:c10e05b8079c2b58
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0079:_hint_for: sha256:42f10896c893f62d
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0079:_describe_leaf: sha256:da974a1c268c2abb
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0079:_is_pin_container: sha256:63e8158dc8b2e1bf
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0079:_describe_container: sha256:c0c791d0e995670e
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0079:build_catalog_from_containers: sha256:95eee5e3849f6ea1
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0079:_build_default_containers: sha256:253759b062994ac9
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0079:_valid_dicts: sha256:85b7ceb0a880d667
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0079:build_pin_catalog: sha256:ebf68251cb5fd694

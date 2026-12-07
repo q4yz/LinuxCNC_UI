@@ -52,17 +52,20 @@ ALIGN_DELAY_PIN = "shaper-align-delay"
 
 
 class JointShapeHalMapper:
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def component(joint: int) -> str:
         """The joint's ``jointshape`` instance."""
         return f"shape-j{joint}"
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def align_component(joint: int) -> str:
         """The ``jointshape`` instance (shaper off: a pure delay) on a joint
         without a shaper."""
         return f"align-j{joint}"
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def aligned_joints(payload: dict[str, Any]) -> list[int]:
         """Every joint without a shaper (Z, the extruder, ...) on a machine
@@ -72,6 +75,7 @@ class JointShapeHalMapper:
             return []
         return sorted(j.joint_number for j in HardwareRecords.joints(payload) if j.joint_number not in shaped)
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def align_fragment(joints: list[int], fragments: list[HalFragment]) -> HalFragment:
         """Time alignment (`.agent/component/input_shaper.md`): a shaper
@@ -99,6 +103,7 @@ class JointShapeHalMapper:
         fragment.nets.append(f"net shaper-enable => {' '.join(f'{c}.enable' for c in comps)}")
         return fragment
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def shaped_joints(payload: dict[str, Any]) -> dict[int, str]:
         """Joint number -> ``"x"`` / ``"y"`` for the joints that get a
@@ -125,6 +130,7 @@ class JointShapeHalMapper:
                     joints[number] = letter
         return joints
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def ini_shaper_types(payload: dict[str, Any]) -> dict[str, int] | None:
         """machine.ini ``[INPUT_SHAPER] TYPE_X / TYPE_Y`` (jointshape codes) for a
@@ -134,6 +140,7 @@ class JointShapeHalMapper:
         shaper = HardwareRecords.input_shaper(payload) or InputShaper()
         return {"x": SHAPER_TYPES[shaper.type_x], "y": SHAPER_TYPES[shaper.type_y]}
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_fragment(shaper: InputShaper | None, joints: dict[int, str], corexy: bool = False) -> HalFragment:
         """``corexy``: the shapers feed the CoreXY mixing (see the module docstring)."""

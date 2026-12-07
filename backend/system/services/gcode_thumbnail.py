@@ -36,6 +36,7 @@ _BEGIN_RE = re.compile(
 _END_RE = re.compile(r"^\s*;\s*thumbnail\s+_?end\s*$", re.IGNORECASE)
 
 
+# @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
 def extract_thumbnail(text: str) -> Optional[Dict[str, Any]]:
     """Extract the largest embedded thumbnail from G-code text.
 

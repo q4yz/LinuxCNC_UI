@@ -38,6 +38,7 @@ from models.machineconfig.HardwareJsonModels import McuInfo
 class RemoraFirmwareConfigMapper:
     """Builds the `{"Board", "Modules"}` root object for one MCU's `config.txt`."""
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_config(mcu: McuInfo | None, modules: list[dict[str, object]]) -> dict[str, Any]:
         config: dict[str, Any] = {"Board": (mcu.board if mcu is not None else None) or DEFAULT_FIRMWARE_BOARD}
@@ -47,6 +48,7 @@ class RemoraFirmwareConfigMapper:
         config["Modules"] = modules
         return config
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def threads(mcu: McuInfo | None) -> list[dict[str, object]]:
         """The firmware `"Threads"` block: the base thread at the MCU's

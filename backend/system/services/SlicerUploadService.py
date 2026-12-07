@@ -52,9 +52,11 @@ class SlicerUploadService:
         self._programs = programs
         self._machine_backend = machine_backend
 
+    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
     def machine_running(self) -> bool:
         return bool(linuxcnc_pids())
 
+    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
     def save(self, filename: str, directory: str, data: bytes) -> str:
         """Store ``data`` as ``directory/filename`` (overwriting, as
         OctoPrint does) and return that path relative to ``nc_files/``.
@@ -71,6 +73,7 @@ class SlicerUploadService:
         logger.info("Slicer upload stored: %s (%d bytes)", path, len(data))
         return path
 
+    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
     def load(self, path: str, token: str = "") -> bool:
         """Load ``path`` into LinuxCNC; ``False`` when LinuxCNC is not
         running or the machine backend refuses (e.g. a program runs)."""
@@ -82,6 +85,7 @@ class SlicerUploadService:
             return True
         return False
 
+    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
     @staticmethod
     def _setting_on(key: str) -> bool:
         from exceptions import NotFoundError
@@ -95,14 +99,17 @@ class SlicerUploadService:
             logger.warning("Failed to read %s (%s); treating as disabled", key, exc)
             return False
 
+    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
     def start_allowed(self) -> bool:
         """The operator let the slicer start prints (``slicer.allow_start``)."""
         return self._setting_on(ALLOW_START_KEY)
 
+    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
     def power_cycle(self) -> bool:
         """The slicer's start powers the machine on and off (``slicer.power_cycle``)."""
         return self._setting_on(POWER_CYCLE_KEY)
 
+    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
     def start(self, path: str, token: str = "") -> tuple[bool, bool]:
         """Load ``path`` and start it like the Start button; ``(loaded,
         started)``. The machine backend refuses a start it cannot do
@@ -115,6 +122,7 @@ class SlicerUploadService:
             return True, True
         return True, False
 
+    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
     def _post(self, route: str, body: Optional[dict[str, Any]], what: str, token: str = "") -> bool:
         headers = {"Content-Type": "application/json"}
         if token:
@@ -133,6 +141,7 @@ class SlicerUploadService:
             return False
 
 
+# @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
 @lru_cache(maxsize=1)
 def get_slicer_upload_service() -> SlicerUploadService:
     return SlicerUploadService(get_program_service())

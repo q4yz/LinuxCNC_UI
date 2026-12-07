@@ -46,6 +46,7 @@ _GROUP_TITLES = {
 }
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _render_pin(pin: PinDescriptor) -> List[str]:
     if pin.kind == "unconnected":
         return [
@@ -66,6 +67,7 @@ def _render_pin(pin: PinDescriptor) -> List[str]:
     return lines
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _render_container(container: PinContainerDescriptor) -> List[str]:
     title = _GROUP_TITLES.get(container.group, container.group.title())
     owner = container.owner_id or "<unnamed>"
@@ -80,6 +82,7 @@ def _render_container(container: PinContainerDescriptor) -> List[str]:
     return lines
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def render_hal_template(machine_name: str, catalog: PinCatalog) -> str:
     """Render the pin catalog as a commented wiring reference.
 

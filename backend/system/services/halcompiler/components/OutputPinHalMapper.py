@@ -20,6 +20,7 @@ SP_FULL_SCALE = 100.0
 
 
 class OutputPinHalMapper:
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_fragment(output_pin: OutputPin, sets: list[HalpinSetAction] | None = None) -> HalFragment:
         """``sets``: the input edges targeting this output — it is then

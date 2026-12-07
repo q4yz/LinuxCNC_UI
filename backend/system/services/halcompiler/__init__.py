@@ -46,6 +46,7 @@ from .renderer import render_hal
 from .MachineValidator import MachineValidator, validate_machine
 
 
+# @intent:INT-0074 The HAL compiler turns hardware.json into machine.hal in two passes
 def compile_machine_hal(payload: dict[str, object], user_hal: str = "") -> str:
     """Validate, then assemble and render — the one-call happy path.
 
@@ -65,6 +66,7 @@ def compile_machine_hal(payload: dict[str, object], user_hal: str = "") -> str:
     return hal
 
 
+# @intent:INT-0074 The HAL compiler turns hardware.json into machine.hal in two passes
 def render_webgui_connections(payload: dict[str, object]) -> str:
     """Estop/Pause-&-Inspect/spindle/heater/sensor/fan/MCU-reset UI bindings — `net`
     lines for a fresh ``webgui_connections.hal``, not ``machine.hal``.
@@ -99,6 +101,7 @@ def render_webgui_connections(payload: dict[str, object]) -> str:
         str(p) for p in (payload.get("duplicate_pin_overrides") or [])
     }
 
+    # @intent:INT-0074 The HAL compiler turns hardware.json into machine.hal in two passes
     def _fan_pin_is_shared(fan: Fan) -> bool:
         if not fan.pin:
             return False

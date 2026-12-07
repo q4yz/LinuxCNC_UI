@@ -123,6 +123,7 @@ class PinDescriptor:
     description: str
     connect_hint: str
 
+    # @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
     @property
     def short_pin(self) -> str:
         """Pin name without the ``webgui.`` component prefix."""
@@ -148,9 +149,11 @@ class PinCatalog:
 
     containers: List[PinContainerDescriptor] = field(default_factory=list)
 
+    # @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
     def total_pins(self) -> int:
         return sum(len(container.pins) for container in self.containers)
 
+    # @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
     def groups(self) -> List[str]:
         seen: List[str] = []
         for container in self.containers:
@@ -158,18 +161,22 @@ class PinCatalog:
                 seen.append(container.group)
         return seen
 
+    # @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
     def for_group(self, group: str) -> List[PinContainerDescriptor]:
         return [c for c in self.containers if c.group == group]
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _type_label(hal_type: Optional[HalDataType]) -> str:
     return hal_type.value if hal_type is not None else ""
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _hint_for(container: str, field_name: str) -> str:
     return CONNECT_HINTS.get(container, {}).get(field_name, _DEFAULT_HINT)
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _describe_leaf(
     group: str,
     container: str,
@@ -250,12 +257,14 @@ def _describe_leaf(
     )
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _is_pin_container(value: Any) -> bool:
     return dataclasses.is_dataclass(value) and not isinstance(value, HalPin) and not isinstance(
         value, type
     )
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _describe_container(
     group: str,
     container_obj: Any,
@@ -294,6 +303,7 @@ def _describe_container(
     )
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def build_catalog_from_containers(
     tools: List[Any],
     sensors: List[Any],
@@ -313,6 +323,7 @@ def build_catalog_from_containers(
     return PinCatalog(containers=containers)
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _build_default_containers() -> tuple[List[Any], List[Any], List[Any]]:
     """Build the pin containers straight from the default machine's
     ``hardware.json``.
@@ -353,6 +364,7 @@ def _build_default_containers() -> tuple[List[Any], List[Any], List[Any]]:
     if not isinstance(payload, dict):
         payload = {}
 
+    # @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
     def _valid_dicts(key: str) -> List[Dict[str, Any]]:
         entries = payload.get(key)
         if not isinstance(entries, list):
@@ -409,6 +421,7 @@ def _build_default_containers() -> tuple[List[Any], List[Any], List[Any]]:
     return tools, sensors, state
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def build_pin_catalog(
     tool_containers: Optional[List[Any]] = None,
     sensor_containers: Optional[List[Any]] = None,

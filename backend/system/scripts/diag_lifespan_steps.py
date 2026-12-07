@@ -59,10 +59,12 @@ if str(_BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(_BACKEND_ROOT))
 
 
+# @intent:INT-0073 The system backend stays up while the machine is down and owns config, files and the lifecycle
 def _banner(label: str) -> None:
     print(f"\n========== {label} ==========", flush=True)
 
 
+# @intent:INT-0073 The system backend stays up while the machine is down and owns config, files and the lifecycle
 def _run(label: str, fn) -> bool:
     """Invoke ``fn`` and report its outcome.
 
@@ -84,10 +86,12 @@ def _run(label: str, fn) -> bool:
     return True
 
 
+# @intent:INT-0073 The system backend stays up while the machine is down and owns config, files and the lifecycle
 def _probe_pydantic_core() -> None:
     import pydantic_core  # noqa: F401 - import-only probe
 
 
+# @intent:INT-0073 The system backend stays up while the machine is down and owns config, files and the lifecycle
 def _probe_model_rebuild() -> None:
     from models.machineconfig.HardwareJsonModels import (
         HardwareJson,
@@ -96,6 +100,7 @@ def _probe_model_rebuild() -> None:
     HardwareJson.model_rebuild(force=True)
 
 
+# @intent:INT-0073 The system backend stays up while the machine is down and owns config, files and the lifecycle
 def _probe_machineconfig_router() -> None:
     from routers.machineconfig import router as machineconfig_router
 
@@ -103,6 +108,7 @@ def _probe_machineconfig_router() -> None:
     _ = len(machineconfig_router.routes)
 
 
+# @intent:INT-0073 The system backend stays up while the machine is down and owns config, files and the lifecycle
 def _probe_openapi_schema() -> None:
     from main import app
 
@@ -124,6 +130,7 @@ PROBES: list[tuple[str, Callable[[], None]]] = [
 ]
 
 
+# @intent:INT-0073 The system backend stays up while the machine is down and owns config, files and the lifecycle
 def main() -> int:
     print("LinuxCNC_UI lifespan SIGILL diagnostic", flush=True)
     print(f"Python: {sys.executable} ({sys.version.split()[0]})", flush=True)

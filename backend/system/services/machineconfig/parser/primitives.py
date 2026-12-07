@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 class PrimitivesMixin:
     """Mixin providing typed INI option readers and scalar coercions."""
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
     def _optional_string(
         section: configparser.SectionProxy,
@@ -40,6 +41,7 @@ class PrimitivesMixin:
             value = value[1:-1].strip()
         return value or None
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _required_string(
         self,
         section_name: str,
@@ -51,6 +53,7 @@ class PrimitivesMixin:
             raise MissingRequiredKeywordError(section_name, key)
         return value
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _optional_float(
         self,
         section_name: str,
@@ -65,6 +68,7 @@ class PrimitivesMixin:
         except ValueError as exc:
             raise InvalidValueError(section_name, key, value, "a number") from exc
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _optional_int(
         self,
         section_name: str,
@@ -79,18 +83,21 @@ class PrimitivesMixin:
         except ValueError as exc:
             raise InvalidValueError(section_name, key, value, "an integer") from exc
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _strict_bool(self, section_name: str, section: configparser.SectionProxy, key: str) -> bool | None:
         value = self._optional_bool(section, key)
         if value is None and self._optional_string(section, key) is not None:
             raise InvalidValueError(section_name, key, str(section[key]), "true or false")
         return value
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _positive_or_none(self, section_name: str, section: configparser.SectionProxy, key: str) -> float | None:
         value = self._optional_float(section_name, section, key)
         if value is not None and value <= 0:
             raise InvalidValueError(section_name, key, str(value), "a number above 0")
         return value
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _non_negative(self, section_name: str, section: configparser.SectionProxy, key: str, default: float) -> float:
         value = self._optional_float(section_name, section, key)
         if value is None:
@@ -99,6 +106,7 @@ class PrimitivesMixin:
             raise InvalidValueError(section_name, key, str(value), "a number not below 0")
         return value
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _max_power(self, section_name: str, section: configparser.SectionProxy) -> float | None:
         """Klipper's ``max_power``: a heater's duty ceiling, 0.0 < x <= 1.0."""
         value = self._optional_float(section_name, section, "max_power")
@@ -106,6 +114,7 @@ class PrimitivesMixin:
             raise InvalidValueError(section_name, "max_power", str(value), "above 0.0, at most 1.0")
         return value
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _gear_ratio(self, section_name: str, section: configparser.SectionProxy) -> float | None:
         """Klipper's ``gear_ratio: 50:17`` (or ``80:16, 3:1``, chained) as
         the product of the ratios — motor turns per output turn."""
@@ -126,6 +135,7 @@ class PrimitivesMixin:
             ratio *= a / b
         return ratio
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
     def _optional_bool(
         section: configparser.SectionProxy,
@@ -140,6 +150,7 @@ class PrimitivesMixin:
             return False
         return None
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
     def _ngc_lines(section: configparser.SectionProxy, key: str) -> str | None:
         if key not in section:
@@ -148,6 +159,7 @@ class PrimitivesMixin:
         return "\n".join(line for line in lines if line and not line.startswith(("#", ";"))) or None
 
 
+# @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
 def _drop_indented_comments(text: str) -> str:
     """Remove indented ``#`` / ``;`` comment lines.
 
@@ -163,6 +175,7 @@ def _drop_indented_comments(text: str) -> str:
     )
 
 
+# @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
 def _option_present(section: configparser.SectionProxy, key: str) -> bool:
     """True when ``key`` is in ``section`` and has a non-empty value."""
     if key not in section:
@@ -170,6 +183,7 @@ def _option_present(section: configparser.SectionProxy, key: str) -> bool:
     return section[key].strip() != ""
 
 
+# @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
 def _find_section_name_for_mcu(
     name: str,
     mcus: dict[str, MCU],
@@ -194,6 +208,7 @@ def _find_section_name_for_mcu(
     return None
 
 
+# @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
 def _option_stripped(section: configparser.SectionProxy, key: str) -> str | None:
     if key not in section:
         return None

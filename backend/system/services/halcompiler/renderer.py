@@ -41,6 +41,7 @@ _THREAD_ORDER = {BASE_THREAD: 0, SERVO_THREAD: 1}
 _LOADRT_NAMES_RE = re.compile(r"^loadrt (\S+) names=(.+)$")
 
 
+# @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
 def _merge_loadrt(lines: list[str]) -> list[str]:
     names_by_component: dict[str, list[str]] = {}
     for line in lines:
@@ -63,6 +64,7 @@ def _merge_loadrt(lines: list[str]) -> list[str]:
     return merged
 
 
+# @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
 def render_hal(fragment: HalFragment) -> str:
     sections: list[str] = []
 

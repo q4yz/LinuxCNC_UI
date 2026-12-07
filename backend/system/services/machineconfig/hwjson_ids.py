@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from models.machineconfig import MachineConfigGraph
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def _stepper_id(section_name: str) -> str:
     """Canonical id for a stepper entry.
 
@@ -21,6 +22,7 @@ def _stepper_id(section_name: str) -> str:
     return section_name
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def _driver_id(graph: MachineConfigGraph | None, stepper_section: str) -> str:
     """Canonical id for a driver entry.
 
@@ -31,6 +33,7 @@ def _driver_id(graph: MachineConfigGraph | None, stepper_section: str) -> str:
     return f"driver_{stepper_section}"
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def _endstop_id(endstop_section: str) -> str:
     """Canonical id for an endstop record.
 
@@ -43,6 +46,7 @@ def _endstop_id(endstop_section: str) -> str:
     return f"endstop_{endstop_section.lower()}"
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def _heater_id(heater_section: str) -> str:
     """Canonical id for a heater entry.
 
@@ -57,6 +61,7 @@ def _heater_id(heater_section: str) -> str:
     return f"heater_{heater_section}"
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def _temperature_sensor_id(heater_section: str) -> str:
     """Canonical id for a temperature sensor.
 
@@ -69,6 +74,7 @@ def _temperature_sensor_id(heater_section: str) -> str:
     return derive_heater_sensor_id(heater_section)
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def _fan_id(heater_section: str) -> str:
     """Canonical id for a fan entry.
 
@@ -84,6 +90,7 @@ def _fan_id(heater_section: str) -> str:
     return f"fan_heater_{heater_section}"
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def _fmt_float(value: float | None) -> float | None:
     """Format a float, returning None for missing values."""
     if value is None:

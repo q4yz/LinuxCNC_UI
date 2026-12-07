@@ -98,6 +98,7 @@ class Conversation:
     updated: float = field(default_factory=time.time)
     task: asyncio.Task[None] | None = None
 
+    # @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
     def add(self, role: str, text: str, **extra: Any) -> ChatEntry:
         entry = ChatEntry(id=secrets.token_hex(4), role=role, text=text, time=time.time(), **extra)
         self.entries.append(entry)
@@ -113,6 +114,7 @@ class ConversationBusy(RuntimeError):
     pass
 
 
+# @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
 def echo_content(content: list[Any]) -> list[Any]:
     """The assistant turn as it goes back into the history. After a
     mid-output refusal fallback, blocks of the declined attempt (thinking,
@@ -125,10 +127,12 @@ def echo_content(content: list[Any]) -> list[Any]:
     return [b for i, b in enumerate(content) if i >= last or getattr(b, "type", None) not in drop]
 
 
+# @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
 def inline_refs(schema: dict[str, Any]) -> dict[str, Any]:
     """``schema`` with its ``$defs`` references inlined (cycles become ``{}``)."""
     defs = schema.get("$defs") or {}
 
+    # @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
     def walk(node: Any, seen: tuple[str, ...]) -> Any:
         if isinstance(node, dict):
             ref = node.get("$ref")
@@ -160,20 +164,24 @@ class AssistantChatService:
 
     # -- conversations ------------------------------------------------------ #
 
+    # @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
     def get(self, conversation_id: str) -> Conversation:
         return self._conversations[conversation_id]
 
+    # @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
     def delete(self, conversation_id: str) -> None:
         conv = self._conversations.pop(conversation_id, None)
         if conv and conv.task and not conv.task.done():
             conv.task.cancel()
 
+    # @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
     def stop(self, conversation_id: str) -> Conversation:
         conv = self._conversations[conversation_id]
         if conv.task and not conv.task.done():
             conv.task.cancel()
         return conv
 
+    # @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
     def _new(self) -> Conversation:
         idle = sorted((c for c in self._conversations.values() if not c.busy), key=lambda c: c.updated)
         while len(self._conversations) >= MAX_CONVERSATIONS and idle:
@@ -182,6 +190,7 @@ class AssistantChatService:
         self._conversations[conv.id] = conv
         return conv
 
+    # @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
     def send(self, conversation_id: str | None, text: str) -> Conversation:
         """Add the operator's message and start the reply (in the background).
         ``KeyError``: unknown conversation; ``ConversationBusy``; ``AssistantNotConfigured``."""
@@ -200,10 +209,12 @@ class AssistantChatService:
         conv.task = task
         return conv
 
+    # @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
     @staticmethod
     def _settle_task(conv: Conversation, _task: "asyncio.Task[None]") -> None:
         AssistantChatService._settle(conv)
 
+    # @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
     @staticmethod
     def _settle(conv: Conversation) -> None:
         """A run cancelled before it started never reaches its own cleanup."""
@@ -214,6 +225,7 @@ class AssistantChatService:
 
     # -- the tool loop ---------------------------------------------------- #
 
+    # @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
     async def _run(self, conv: Conversation, config: AssistantConfig) -> None:
         try:
             await self._loop(conv, config)
@@ -227,6 +239,7 @@ class AssistantChatService:
         finally:
             conv.busy, conv.partial, conv.task = False, "", None
 
+    # @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
     async def _state_block(self) -> dict[str, Any]:
         """The ``<machine_state>`` text block for the next user turn."""
         try:
@@ -236,6 +249,7 @@ class AssistantChatService:
             text = "<machine_state>unknown (could not be read)</machine_state>"
         return {"type": "text", "text": text}
 
+    # @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
     async def _loop(self, conv: Conversation, config: AssistantConfig) -> None:
         text, conv.pending = conv.pending, ""
         conv.history.append({"role": "user", "content": [await self._state_block(), {"type": "text", "text": text}]})
@@ -339,6 +353,7 @@ class AssistantChatService:
             conv.history.append({"role": "user", "content": [*results, await self._state_block()]})
         conv.add("error", f"Stopped after {MAX_ROUNDS} tool rounds.")
 
+    # @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
     @staticmethod
     def _close_open_tool_calls(conv: Conversation, why: str) -> None:
         """Answer tool calls of the last assistant turn that have no result
@@ -356,16 +371,19 @@ class AssistantChatService:
                 entry.status = "error"
 
 
+# @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
 def _anthropic_client(config: AssistantConfig) -> anthropic.AsyncAnthropic:
     return anthropic.AsyncAnthropic(api_key=config.api_key)
 
 
+# @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
 async def _machine_summary() -> str:
     from services.MachineSummaryService import machine_summary
 
     return await machine_summary()
 
 
+# @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
 def _mcp_catalog() -> Any:
     from services.AgentMcpService import mcp_endpoint
 
@@ -375,6 +393,7 @@ def _mcp_catalog() -> Any:
 _service = AssistantChatService()
 
 
+# @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
 def get_assistant_chat_service() -> AssistantChatService:
     return _service
 

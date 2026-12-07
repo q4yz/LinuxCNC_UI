@@ -32,6 +32,7 @@ class ConfigValidationError(ValueError):
     #: when the error spans the whole section.
     key: str | None = None
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def to_dict(self) -> dict[str, Any]:
         """Return the structured representation the HTTP layer ships.
 
@@ -388,6 +389,7 @@ class MalformedConfigError(ConfigValidationError):
         super().__init__(message)
 
 
+# @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
 def _wrap_configparser_error(exc: configparser.Error) -> MalformedConfigError:
     """Map a raw :class:`configparser.Error` onto the toast envelope.
 

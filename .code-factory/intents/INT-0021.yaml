@@ -21,7 +21,7 @@ tags:
   - sqlite
 linkedIssueId: null
 createdAt: 2026-12-07T20:16:02.000Z
-updatedAt: 2026-12-07T20:16:05.514Z
+updatedAt: 2026-12-07T20:25:17.405Z
 anchorHashes:
   backend/common/core/atomic_json.py#method:INT-0021:atomic_write_json: sha256:4d9cbe22e489d70e
   backend/common/core/ui_settings_reader.py#method:INT-0021:read_ui_setting: sha256:3a36dd09996108fc
@@ -35,3 +35,17 @@ anchorHashes:
   backend/common/core/UiSettingsStore.py#method:INT-0021:write_key: sha256:4625a27bd88cbeb8
   backend/common/core/UiSettingsStore.py#method:INT-0021:delete_key: sha256:02e8a4b608e93b69
   backend/common/core/UiSettingsStore.py#method:INT-0021:invalidate: sha256:3a250c92c181c89c
+  backend/system/services/UiSettingsService.py#method:INT-0021:is_machine_key: sha256:603696d8c27a21ce
+  backend/system/services/UiSettingsService.py#method:INT-0021:_owner: sha256:55f83173ad20b049
+  backend/system/services/UiSettingsService.py#method:INT-0021:read_all: sha256:9782beb64f92b362
+  backend/system/services/UiSettingsService.py#method:INT-0021:read: sha256:a241fdf2c29fefd2
+  backend/system/services/UiSettingsService.py#method:INT-0021:write: sha256:d12fe15bbbf9f457
+  backend/system/services/UiSettingsService.py#method:INT-0021:reset: sha256:50168d9af74bb6eb
+  backend/system/services/UiSettingsService.py#method:INT-0021:_own: sha256:7d5d102704f5f8f4
+  backend/system/services/UiSettingsService.py#method:INT-0021:read_all_for: sha256:d6ebb0fa3917b63e
+  backend/system/services/UiSettingsService.py#method:INT-0021:personal_keys: sha256:c7add383da8000ca
+  backend/system/services/UiSettingsService.py#method:INT-0021:read_for: sha256:7d540477d959eddd
+  backend/system/services/UiSettingsService.py#method:INT-0021:write_for: sha256:9f76acbaffecdd48
+  backend/system/services/UiSettingsService.py#method:INT-0021:reset_for: sha256:4bc0e480ec45c085
+  backend/system/services/UiSettingsService.py#method:INT-0021:get_ui_settings_service: sha256:41a6e209511bcf71
+  backend/system/services/UiSettingsService.py#method:INT-0021:set_ui_settings_service: sha256:03aa436428f2f551

@@ -15,6 +15,7 @@ from models.machineconfig.HardwareJsonModels import Fan
 class FanWebguiMapper:
     """`net` line binding one `kind: "part"` fan onto `webgui.<id>`."""
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_lines(fan: Fan) -> list[str]:
         fan_id = fan.id

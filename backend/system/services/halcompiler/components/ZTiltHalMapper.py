@@ -23,19 +23,23 @@ RAMP_MM_PER_S = 2.0
 
 
 class ZTiltHalMapper:
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def offset_name(index: int) -> str:
         return f"ztilt-{index}"
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def ramp_name(index: int) -> str:
         return f"ztilt-ramp-{index}"
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def target_pin(index: int) -> str:
         """The machine backend's pin (``webgui.<this>``) for motor ``index``."""
         return f"ztilt-{index}"
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_fragment(z_tilt: ZTilt, fragments: list[HalFragment]) -> HalFragment:
         """Splice the offsets into ``fragments`` (in place); the new
@@ -65,6 +69,7 @@ class ZTiltHalMapper:
             fragment.nets.append(f"net ztilt-{k}-offset {ramp}.out => {offset}.offset")
         return fragment
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def _splice(
         fragments: list[HalFragment], joint: int, offset: str,

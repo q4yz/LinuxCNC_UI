@@ -23,7 +23,7 @@ tags:
   - octoprint
 linkedIssueId: null
 createdAt: 2026-12-07T20:20:47.000Z
-updatedAt: 2026-12-07T20:20:48.841Z
+updatedAt: 2026-12-07T20:25:16.579Z
 anchorHashes:
   backend/system/routers/octoprint.py#method:INT-0049:_state_text: sha256:d03b5ed72b3f9f16
   backend/system/routers/octoprint.py#method:INT-0049:version: sha256:7b076f282cdf8a44
@@ -35,3 +35,13 @@ anchorHashes:
   backend/system/routers/octoprint.py#method:INT-0049:job: sha256:e00798752dd6effd
   backend/system/routers/octoprint.py#method:INT-0049:connection: sha256:ee7619d3f031b698
   backend/system/routers/octoprint.py#method:INT-0049:upload: sha256:5795e85a1001db14
+  backend/system/services/gcode_thumbnail.py#method:INT-0049:extract_thumbnail: sha256:2c8f3764490abab9
+  backend/system/services/SlicerUploadService.py#method:INT-0049:machine_running: sha256:018cd45cf1755659
+  backend/system/services/SlicerUploadService.py#method:INT-0049:save: sha256:c110b5158137f2e4
+  backend/system/services/SlicerUploadService.py#method:INT-0049:load: sha256:b2725420963e3f9c
+  backend/system/services/SlicerUploadService.py#method:INT-0049:_setting_on: sha256:c8b4fcaa086c0b37
+  backend/system/services/SlicerUploadService.py#method:INT-0049:start_allowed: sha256:4a68d23b6f6070fc
+  backend/system/services/SlicerUploadService.py#method:INT-0049:power_cycle: sha256:c476138126d3c305
+  backend/system/services/SlicerUploadService.py#method:INT-0049:start: sha256:c962a99a30ce76ae
+  backend/system/services/SlicerUploadService.py#method:INT-0049:_post: sha256:b674975345b70a3a
+  backend/system/services/SlicerUploadService.py#method:INT-0049:get_slicer_upload_service: sha256:abf6f990a2b3033f

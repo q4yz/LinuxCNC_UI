@@ -10,6 +10,7 @@ from .TemperatureSensorHalMapper import TemperatureSensorHalMapper
 class TemperatureSensorWebguiMapper:
     """`webgui_connections.hal` side: the reading onto ``webgui.<id>``."""
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_lines(sensor: TemperatureSensor) -> list[str]:
         sensor_id = sensor.id

@@ -18,6 +18,7 @@ logger = logging.getLogger("backend.system.autostart")
 AUTOSTART_KEY = "machine.autostart"
 
 
+# @intent:INT-0080 LinuxCNC runs as a supervised session the system service can find, log and clean up
 def autostart_enabled() -> bool:
     from exceptions import NotFoundError
     from services.UiSettingsService import get_ui_settings_service
@@ -34,6 +35,7 @@ def autostart_enabled() -> bool:
         return True
 
 
+# @intent:INT-0080 LinuxCNC runs as a supervised session the system service can find, log and clean up
 def autostart_once() -> str:
     """Start the default machine when allowed; what happened (for the log and tests)."""
     from services.MachineLifecycleService import get_machine_lifecycle_service
@@ -55,6 +57,7 @@ def autostart_once() -> str:
     return "started"
 
 
+# @intent:INT-0080 LinuxCNC runs as a supervised session the system service can find, log and clean up
 def start_in_background() -> threading.Thread:
     thread = threading.Thread(target=autostart_once, name="linuxcnc-autostart", daemon=True)
     thread.start()

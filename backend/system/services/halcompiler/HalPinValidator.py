@@ -17,12 +17,14 @@ _DRIVER_PREFIXES = {"remora-spi": "remora", "remora_lpc": "remora", "remora-eth-
 
 
 class HalPinValidator:
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     @staticmethod
     def _hal_commands(text: str) -> list[list[str]]:
         """Every HAL command line's words, comments dropped."""
         return [line.split("#", 1)[0].split() for line in text.splitlines() if line.split("#", 1)[0].strip()]
 
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     @staticmethod
     def loaded_components(hal_text: str) -> set[str]:
         """Component names (= pin prefixes) a HAL file's ``loadrt`` /
@@ -48,6 +50,7 @@ class HalPinValidator:
         return names
 
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     @staticmethod
     def diagnostics(payload: dict[str, Any], machine_hal: str, user_hal: str = "") -> list[Diagnostic]:
         """``type: hal`` pins LinuxCNC would abort on, found before it starts:

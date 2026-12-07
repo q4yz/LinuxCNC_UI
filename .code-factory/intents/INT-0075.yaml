@@ -1,0 +1,116 @@
+schemaVersion: 1
+id: INT-0075
+title: Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: HalMapper
+symbolKind: class
+reason: Each feature (heaters, fans, steppers, probe, LEDs, shaping, z tilt, the ACE) needs realtime HAL in machine.hal and webgui nets in webgui_connections.hal, and both must change together without knowing other components.
+whyThisWorkedBest: A mapper per component and file returns only its own fragment (loadrt, addf with order tiers, nets, pin requests, firmware modules); the realtime half never references webgui pins, so machine.hal runs without the UI and the webgui half is applied after the machine backend is up.
+alternativesRejected:
+  - "One big generator function: every component change touched the same code."
+lessonsLearned: []
+invariants:
+  - A mapper never emits HAL text; it returns a HalFragment.
+  - machine.hal contains no webgui.* pins.
+tags:
+  - halcompiler
+  - hal
+linkedIssueId: null
+createdAt: 2026-12-07T20:25:07.000Z
+updatedAt: 2026-12-07T20:25:10.764Z
+anchorHashes:
+  backend/system/services/halcompiler/components/AceWebguiMapper.py#method:INT-0075:to_lines: sha256:8652a38932b4bd38
+  backend/system/services/halcompiler/components/Adxl345HalMapper.py#method:INT-0075:_bare: sha256:9faf206ad524ce07
+  backend/system/services/halcompiler/components/Adxl345HalMapper.py#method:INT-0075:on_node: sha256:0e428da603854560
+  backend/system/services/halcompiler/components/Adxl345HalMapper.py#method:INT-0075:to_fragment: sha256:1d424a37f8079974
+  backend/system/services/halcompiler/components/Adxl345WebguiMapper.py#method:INT-0075:to_lines: sha256:e2aea1ca506a82f8
+  backend/system/services/halcompiler/components/BedMeshHalMapper.py#method:INT-0075:offset_name: sha256:b63b7f965221c22e
+  backend/system/services/halcompiler/components/BedMeshHalMapper.py#method:INT-0075:to_fragment: sha256:efa017e03de72265
+  backend/system/services/halcompiler/components/BedMeshWebguiMapper.py#method:INT-0075:to_lines: sha256:52fee0e5c9c77d1f
+  backend/system/services/halcompiler/components/CoreXyHalMapper.py#method:INT-0075:to_fragment: sha256:be2f52360b02cebc
+  backend/system/services/halcompiler/components/DigitalSpindleHalMapper.py#method:INT-0075:request: sha256:37a46fc159754151
+  backend/system/services/halcompiler/components/DigitalSpindleHalMapper.py#method:INT-0075:build_speed_command: sha256:b6a0b810566697bd
+  backend/system/services/halcompiler/components/DigitalSpindleHalMapper.py#method:INT-0075:build_run_reverse: sha256:7514722630b885c9
+  backend/system/services/halcompiler/components/DigitalSpindleHalMapper.py#method:INT-0075:build_feedback_and_at_speed: sha256:647df5bc302415c7
+  backend/system/services/halcompiler/components/DigitalSpindleHalMapper.py#method:INT-0075:build_health: sha256:2210e92fccf6f708
+  backend/system/services/halcompiler/components/DigitalSpindleHalMapper.py#method:INT-0075:to_fragment: sha256:e860a3c6865e46fb
+  backend/system/services/halcompiler/components/EstopHalMapper.py#method:INT-0075:to_fragment: sha256:f8ef37efddef75b1
+  backend/system/services/halcompiler/components/EstopHalMapper.py#method:INT-0075:_fault_chain: sha256:2745329ebdefa39d
+  backend/system/services/halcompiler/components/EstopHalMapper.py#method:INT-0075:_out_chain: sha256:92bfff8cd2de9a5b
+  backend/system/services/halcompiler/components/EstopHalMapper.py#method:INT-0075:_owns_iocontrol_chain: sha256:cceb9b1cc6c80eda
+  backend/system/services/halcompiler/components/EstopWebguiMapper.py#method:INT-0075:to_lines: sha256:ddcaea0263256486
+  backend/system/services/halcompiler/components/ExtruderGuardHalMapper.py#method:INT-0075:component: sha256:a443fa3aaccf8b6e
+  backend/system/services/halcompiler/components/ExtruderGuardHalMapper.py#method:INT-0075:guarded_joint: sha256:ac4f9d248cabfa21
+  backend/system/services/halcompiler/components/ExtruderGuardHalMapper.py#method:INT-0075:to_fragment: sha256:0c437291cd557e20
+  backend/system/services/halcompiler/components/ExtruderGuardWebguiMapper.py#method:INT-0075:to_lines: sha256:6a0277eb0f06a098
+  backend/system/services/halcompiler/components/FanHalMapper.py#method:INT-0075:_fmt: sha256:7a35ed3919bc738c
+  backend/system/services/halcompiler/components/FanHalMapper.py#method:INT-0075:to_fragment: sha256:acf70e58bad04f5e
+  backend/system/services/halcompiler/components/FanHalMapper.py#method:INT-0075:_request: sha256:cac554e7978d8641
+  backend/system/services/halcompiler/components/FanHalMapper.py#method:INT-0075:_controller_fragment: sha256:03cf26034a86e5a4
+  backend/system/services/halcompiler/components/FanHalMapper.py#method:INT-0075:_temperature_fragment: sha256:321c6dfb4c102c37
+  backend/system/services/halcompiler/components/FanHalMapper.py#method:INT-0075:_part_fragment: sha256:e3b600bb1ca111d1
+  backend/system/services/halcompiler/components/FanHalMapper.py#method:INT-0075:_heater_fragment: sha256:ac15480f73fef33c
+  backend/system/services/halcompiler/components/FanWebguiMapper.py#method:INT-0075:to_lines: sha256:51e930c74ffb364b
+  backend/system/services/halcompiler/components/HeaterHalMapper.py#method:INT-0075:component: sha256:ed76b14b0c675c92
+  backend/system/services/halcompiler/components/HeaterHalMapper.py#method:INT-0075:guarded: sha256:53902068975b9180
+  backend/system/services/halcompiler/components/HeaterHalMapper.py#method:INT-0075:to_fragment: sha256:c461ef480b5f3e40
+  backend/system/services/halcompiler/components/HeaterHalMapper.py#method:INT-0075:control: sha256:94a791e2a272c5db
+  backend/system/services/halcompiler/components/HeaterHalMapper.py#method:INT-0075:_safety: sha256:0b0ce4637fd5bcb9
+  backend/system/services/halcompiler/components/HeaterHalMapper.py#method:INT-0075:_heat_ok: sha256:646eda05112105b2
+  backend/system/services/halcompiler/components/HeaterHalMapper.py#method:INT-0075:_pid_loop: sha256:0961ee46cc939895
+  backend/system/services/halcompiler/components/HeaterHalMapper.py#method:INT-0075:_watermark_loop: sha256:114421a0341c33e2
+  backend/system/services/halcompiler/components/HeaterHalMapper.py#method:INT-0075:_request: sha256:95070213f7034fac
+  backend/system/services/halcompiler/components/HeaterWebguiMapper.py#method:INT-0075:to_lines: sha256:c7d521b057a8e02e
+  backend/system/services/halcompiler/components/HeaterWebguiMapper.py#method:INT-0075:pid_tune_lines: sha256:3d0d09031c6a1d63
+  backend/system/services/halcompiler/components/InputPinHalMapper.py#method:INT-0075:halpin_set: sha256:646405ec3a1b582c
+  backend/system/services/halcompiler/components/InputPinHalMapper.py#method:INT-0075:halpin_sets: sha256:5dc13402bb0c2a91
+  backend/system/services/halcompiler/components/InputPinHalMapper.py#method:INT-0075:latched_output_ids: sha256:cac8143b28e95118
+  backend/system/services/halcompiler/components/InputPinHalMapper.py#method:INT-0075:mdi_commands: sha256:36e4cb255fa83501
+  backend/system/services/halcompiler/components/InputPinHalMapper.py#method:INT-0075:to_fragment: sha256:6aae5e65dfe144f8
+  backend/system/services/halcompiler/components/InputPinWebguiMapper.py#method:INT-0075:to_lines: sha256:6464a6ae720ea9e8
+  backend/system/services/halcompiler/components/JointShapeHalMapper.py#method:INT-0075:component: sha256:08365d8b162b7066
+  backend/system/services/halcompiler/components/JointShapeHalMapper.py#method:INT-0075:align_component: sha256:b28e2821a27a371b
+  backend/system/services/halcompiler/components/JointShapeHalMapper.py#method:INT-0075:aligned_joints: sha256:2e24e14327a5f16c
+  backend/system/services/halcompiler/components/JointShapeHalMapper.py#method:INT-0075:align_fragment: sha256:067fd07f1e66a2aa
+  backend/system/services/halcompiler/components/JointShapeHalMapper.py#method:INT-0075:shaped_joints: sha256:092894f471742874
+  backend/system/services/halcompiler/components/JointShapeHalMapper.py#method:INT-0075:ini_shaper_types: sha256:919f9739b013b909
+  backend/system/services/halcompiler/components/JointShapeHalMapper.py#method:INT-0075:to_fragment: sha256:87bf8d5f170a98ec
+  backend/system/services/halcompiler/components/JointShapeWebguiMapper.py#method:INT-0075:to_lines: sha256:0bc7d170fb79065d
+  backend/system/services/halcompiler/components/LedHalMapper.py#method:INT-0075:segment_signal: sha256:a82c474feb326563
+  backend/system/services/halcompiler/components/LedHalMapper.py#method:INT-0075:segment_pin: sha256:b250857539e60007
+  backend/system/services/halcompiler/components/LedHalMapper.py#method:INT-0075:segments: sha256:3ab93b77c22cd3b0
+  backend/system/services/halcompiler/components/LedHalMapper.py#method:INT-0075:to_fragment: sha256:3a116ffb2fc5d4c6
+  backend/system/services/halcompiler/components/LedWebguiMapper.py#method:INT-0075:to_lines: sha256:6dd9a6a896ce7907
+  backend/system/services/halcompiler/components/McuResetWebguiMapper.py#method:INT-0075:to_lines: sha256:3ef0f39495da9e8a
+  backend/system/services/halcompiler/components/MotionSystemHalMapper.py#method:INT-0075:to_fragment: sha256:111724ac9337184c
+  backend/system/services/halcompiler/components/OutputLatchHalMapper.py#method:INT-0075:to_fragment: sha256:707110dd3b04fdc1
+  backend/system/services/halcompiler/components/OutputPinHalMapper.py#method:INT-0075:to_fragment: sha256:baf78c61fa0a485b
+  backend/system/services/halcompiler/components/OutputPinWebguiMapper.py#method:INT-0075:to_lines: sha256:d5f048560e5dce1f
+  backend/system/services/halcompiler/components/PauseInspectWebguiMapper.py#method:INT-0075:to_fragment: sha256:75e8c2aa9c0a530c
+  backend/system/services/halcompiler/components/PauseInspectWebguiMapper.py#method:INT-0075:to_lines: sha256:aa483aca3ca1ee85
+  backend/system/services/halcompiler/components/ProbeHalMapper.py#method:INT-0075:to_fragment: sha256:3bc8a9a85cc5e778
+  backend/system/services/halcompiler/components/ProbeHalMapper.py#method:INT-0075:_gate_to_probing_moves: sha256:cda7b73c81434820
+  backend/system/services/halcompiler/components/RemoraDriverFirmwareMapper.py#method:INT-0075:_tpwmthrs: sha256:27c355cfde49c228
+  backend/system/services/halcompiler/components/RemoraDriverFirmwareMapper.py#method:INT-0075:to_fragment: sha256:6c6b7a378e9f39b8
+  backend/system/services/halcompiler/components/RemoraFirmwareConfigMapper.py#method:INT-0075:to_config: sha256:d2fa167a4bdcde08
+  backend/system/services/halcompiler/components/RemoraFirmwareConfigMapper.py#method:INT-0075:threads: sha256:b606bc472ff86a2c
+  backend/system/services/halcompiler/components/RemoraStepperHalMapper.py#method:INT-0075:to_fragment: sha256:f268a402fb63d46a
+  backend/system/services/halcompiler/components/RemoraStepperHalMapper.py#method:INT-0075:_joint: sha256:5cbdbf18e768a3a8
+  backend/system/services/halcompiler/components/SpindleWebguiMapper.py#method:INT-0075:to_lines: sha256:f82cf48a99b764b1
+  backend/system/services/halcompiler/components/TemperatureSensorHalMapper.py#method:INT-0075:sensor_kind: sha256:d5794a72e589db02
+  backend/system/services/halcompiler/components/TemperatureSensorHalMapper.py#method:INT-0075:is_hal_sensor: sha256:00b84cd9e1870fec
+  backend/system/services/halcompiler/components/TemperatureSensorHalMapper.py#method:INT-0075:is_board_sensor: sha256:828f7c49b56afaf6
+  backend/system/services/halcompiler/components/TemperatureSensorHalMapper.py#method:INT-0075:sensor_signal: sha256:a5f998fa02790ed5
+  backend/system/services/halcompiler/components/TemperatureSensorHalMapper.py#method:INT-0075:host_load_line: sha256:8d1a93c69c6e1b9f
+  backend/system/services/halcompiler/components/TemperatureSensorHalMapper.py#method:INT-0075:unclaimed_sensors: sha256:acdf5f44c5dffb0f
+  backend/system/services/halcompiler/components/TemperatureSensorHalMapper.py#method:INT-0075:to_fragment: sha256:8c739867d7e48b9e
+  backend/system/services/halcompiler/components/TemperatureSensorWebguiMapper.py#method:INT-0075:to_lines: sha256:eb3f4cd1c4f46947
+  backend/system/services/halcompiler/components/ZTiltHalMapper.py#method:INT-0075:offset_name: sha256:ffa5ff73ddabc783
+  backend/system/services/halcompiler/components/ZTiltHalMapper.py#method:INT-0075:ramp_name: sha256:07599f2fe03bbabe
+  backend/system/services/halcompiler/components/ZTiltHalMapper.py#method:INT-0075:target_pin: sha256:a102585d88966d74
+  backend/system/services/halcompiler/components/ZTiltHalMapper.py#method:INT-0075:to_fragment: sha256:2954ea8cc71425ce
+  backend/system/services/halcompiler/components/ZTiltHalMapper.py#method:INT-0075:_splice: sha256:241b17a9c69810da
+  backend/system/services/halcompiler/components/ZTiltWebguiMapper.py#method:INT-0075:to_lines: sha256:999b9617ad718f8a

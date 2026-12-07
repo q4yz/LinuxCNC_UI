@@ -41,6 +41,7 @@ _PID_REQUIRED_KEYS = ("pid_Kp", "pid_Ki", "pid_Kd")
 class ValidatorsMixin:
     """Mixin implementing section keyword checks and post-parse graph validators."""
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
     def _validate_stepper_pins(graph: MachineConfigGraph) -> None:
         """Reject steppers that share any **motion** pin.
@@ -103,6 +104,7 @@ class ValidatorsMixin:
                     )
                 owners[key] = (stepper.axis, section_name)
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
     def _validate_keywords(
         section_name: str,
@@ -115,6 +117,7 @@ class ValidatorsMixin:
             if key not in allowed_keys:
                 raise UndefinedKeywordError(section_name, key)
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
     def _validate_heater_fields(
         section_name: str,
@@ -127,6 +130,7 @@ class ValidatorsMixin:
         if missing:
             raise MissingRequiredKeywordError(section_name, missing)
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
     def _validate_pid_keys_if_pid(
         section_name: str,
@@ -142,6 +146,7 @@ class ValidatorsMixin:
         if missing:
             raise MissingRequiredKeywordError(section_name, missing)
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
     def _validate_heater_uniqueness(
         graph: MachineConfigGraph,
@@ -172,6 +177,7 @@ class ValidatorsMixin:
                 raise DuplicateHeaterError(seen[canonical], section_name, canonical)
             seen[canonical] = section_name
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
     def _validate_fan_uniqueness(
         graph: MachineConfigGraph,
@@ -192,6 +198,7 @@ class ValidatorsMixin:
                 )
             seen[canonical] = section_name
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
     def _resolve_tmc_virtual_endstops(graph: MachineConfigGraph) -> None:
         """Sensorless homing: ``endstop_pin: tmc2209_stepper_x:virtual_endstop``
@@ -215,6 +222,7 @@ class ValidatorsMixin:
                                         "a StallGuard threshold 1 … 255 (sensorless homing)")
             stepper.endstop_pin = tmc.diag_pin
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
     def _resolve_virtual_endstop(graph: MachineConfigGraph) -> None:
         """Z homed on the probe (`.agent/component/probe.md`): Klipper's
@@ -253,6 +261,7 @@ class ValidatorsMixin:
                     )
                 stepper.position_endstop = z_offset
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
     def _validate_temperature_sensor_uniqueness(graph: MachineConfigGraph) -> None:
         """A ``[temperature_sensor NAME]`` must not take the id a heater's
@@ -264,6 +273,7 @@ class ValidatorsMixin:
                     heater_sensors[name], f"temperature_sensor {name}", name
                 )
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
     def _validate_spindle_uniqueness(spindle_section_order: list[str]) -> None:
         """Reject two digital-spindle sections that resolve to the same id.
@@ -283,6 +293,7 @@ class ValidatorsMixin:
                 )
             seen[canonical] = section_name
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
     def _validate_adxl345(graph: MachineConfigGraph) -> None:
         """``cs_pin``: the accelerometer of a CAN node (Remora-m8p's node
@@ -302,6 +313,7 @@ class ValidatorsMixin:
             if pin and split_pin(pin)[0] not in (None, mcu_name):
                 raise InvalidValueError("adxl345", key, pin, f"a pin of {mcu_name}, as cs_pin")
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
     def _validate_ace(graph: Any) -> None:
         """The [ace] sensors must be [input_pin] sections (they are read as
@@ -315,6 +327,7 @@ class ValidatorsMixin:
             if name and name not in graph.input_pins:
                 raise InvalidValueError(section, key, name, "the name of an [input_pin] section (the filament switch)")
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
     def _validate_pin_mcu(
         section_name: str,
@@ -340,6 +353,7 @@ class ValidatorsMixin:
                 section_name, key, mcu_name, declared_mcus
             )
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
     def _validate_all_pin_mcu_references(graph: MachineConfigGraph) -> None:
         """Walk every pin-emitting section once to enforce MCU qualifiers.

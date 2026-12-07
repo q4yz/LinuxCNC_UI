@@ -71,12 +71,14 @@ PROBE_LATCH_SIGNAL = "probe-latch"
 class RemoraRouterMapper:
     """Routes :class:`PinRequest` entries whose ``pin.mcu_id`` is this MCU."""
 
+    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
     @staticmethod
     def thermistor_curve(sensor_type: str | None) -> tuple[int, int, int] | None:
         """``(beta, r0, t0)`` for a ``temperature_sensors[].type``, or
         ``None`` when no curve is known (see ``_THERMISTOR_CURVES``)."""
         return _THERMISTOR_CURVES.get(str(sensor_type or "").strip().lower())
 
+    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
     @staticmethod
     def base_fragment(target: RouterMcu) -> HalFragment:
         """§ 3 — component load, E-stop/SPI chain, thread attachment,
@@ -172,6 +174,7 @@ class RemoraRouterMapper:
 
         return fragment
 
+    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
     @staticmethod
     def _driver_params(mcu: McuInfo) -> list[str]:
         """``loadrt remora-spi`` parameters for the declared host side.
@@ -204,6 +207,7 @@ class RemoraRouterMapper:
                 driver.append(f"{param}={value}")
         return driver
 
+    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
     @staticmethod
     def config_sync_line(mcu: McuInfo, config_file: str) -> str | None:
         """``loadusr -w remora-upload --sync ... config_<mcu>.txt``.
@@ -231,12 +235,14 @@ class RemoraRouterMapper:
         args = RemoraRouterMapper.link_args(mcu)
         return f"loadusr -w {' '.join(['remora-upload', '--sync', *args, config_file])}"
 
+    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
     @staticmethod
     def sync_script_name(config_file: str) -> str:
         """``config_mcu.txt`` -> ``sync_config_mcu.sh``."""
         stem = config_file[:-4] if config_file.endswith(".txt") else config_file
         return f"sync_{stem}.sh"
 
+    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
     @staticmethod
     def config_sync_script(mcu: McuInfo, config_file: str) -> str | None:
         """The sync with its retry at :data:`SYNC_FALLBACK_HZ`, as a shell
@@ -256,6 +262,7 @@ class RemoraRouterMapper:
             f"exec {slow}\n"
         )
 
+    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
     @staticmethod
     def link_args(mcu: McuInfo) -> list[str]:
         """``remora-upload`` options for the link the driver line uses —
@@ -272,6 +279,7 @@ class RemoraRouterMapper:
             args += ["-s", str(mcu.spi_freq)]
         return args
 
+    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
     @staticmethod
     def route(requests: list[PinRequest], reserved_input: int | None = None) -> HalFragment:
         """§ 4 — digital inputs (endstops, E-stop `fault_pin`, ...) +

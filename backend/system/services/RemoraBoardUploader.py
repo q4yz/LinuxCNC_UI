@@ -35,12 +35,14 @@ _PROGRESS = re.compile(r"^\s*\d{1,3}%\s*$")
 logger = logging.getLogger("backend.services.RemoraBoardUploader")
 
 
+# @intent:INT-0081 Configs and firmware go to a Remora board with remora-upload under the lifecycle lock
 def compact_output(output: str) -> str:
     """The tool's output without its progress lines (``\r`` / ``42%``)."""
     lines = [line.rstrip() for line in re.split(r"[\r\n]+", output)]
     return "\n".join(line for line in lines if line.strip() and not _PROGRESS.match(line))
 
 
+# @intent:INT-0081 Configs and firmware go to a Remora board with remora-upload under the lifecycle lock
 def is_board_file(name: str) -> bool:
     """``config_<mcu>.txt`` or ``firmware.bin`` — what the board accepts."""
     return name == FIRMWARE_FILE or bool(_CONFIG_FILE.match(name))
@@ -50,6 +52,7 @@ class RemoraBoardUploader:
     def __init__(self, tool: Optional[str] = None) -> None:
         self._tool = tool or os.environ.get("REMORA_UPLOAD_TOOL") or shutil.which("remora-upload")
 
+    # @intent:INT-0081 Configs and firmware go to a Remora board with remora-upload under the lifecycle lock
     def upload(self, file: Path) -> str:
         """Upload ``file`` to its machine's board; a one-line result (the
         tool's output, without its progress, goes to the log)."""
@@ -78,6 +81,7 @@ class RemoraBoardUploader:
             return f"Firmware uploaded to {mcu.id}: the board reboots and flashes it (about 15 s)."
         return f"{file.name} uploaded to {mcu.id} as config.txt: the board reboots with it."
 
+    # @intent:INT-0081 Configs and firmware go to a Remora board with remora-upload under the lifecycle lock
     @staticmethod
     def _board(file: Path) -> McuInfo:
         """The remora-spi MCU ``file`` belongs to, from ``hardware.json`` next to it."""

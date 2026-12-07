@@ -34,10 +34,12 @@ _STATE_TEXT = {
 }
 
 
+# @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
 def _num(value: Any) -> str:
     return f"{value:.1f}" if isinstance(value, (int, float)) else "?"
 
 
+# @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
 def render(state: dict[str, Any] | None, snapshot: dict[str, Any] | None, now: float | None = None) -> str:
     """The block the model sees (``state``: ``GET /machine_state/state``,
     ``snapshot``: ``GET /base-thread/snapshot``; None = not reachable)."""
@@ -72,6 +74,7 @@ def render(state: dict[str, Any] | None, snapshot: dict[str, Any] | None, now: f
     return "\n".join(lines)
 
 
+# @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
 async def _get(client: httpx.AsyncClient, path: str) -> dict[str, Any] | None:
     try:
         response = await client.get(path)
@@ -82,6 +85,7 @@ async def _get(client: httpx.AsyncClient, path: str) -> dict[str, Any] | None:
         return None
 
 
+# @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
 async def machine_summary(base_url: str | None = None, transport: httpx.AsyncBaseTransport | None = None) -> str:
     """The ``<machine_state>`` block, read now."""
     async with httpx.AsyncClient(

@@ -33,6 +33,7 @@ from .HeaterHalMapper import HeaterHalMapper
 class HeaterWebguiMapper:
     """`net` lines binding one heater's setpoint/reading onto `webgui.*`."""
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_lines(heater: Tool) -> list[str]:
         heater_id = heater.id
@@ -48,6 +49,7 @@ class HeaterWebguiMapper:
         lines.append("")
         return lines
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def pid_tune_lines(heater: Tool) -> list[str]:
         """``webgui_connections.hal``: the PID_CALIBRATE relay pins of a PID

@@ -49,11 +49,13 @@ DEFAULT_MIN_EXTRUDE_TEMP = 170.0
 
 
 class ExtruderGuardHalMapper:
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def component(tool_id: str) -> str:
         """The tool's ``extruder`` component instance."""
         return f"extruder-{tool_id}"
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def guarded_joint(tool: Tool, joints: Iterable[Stepper]) -> Optional[int]:
         """The extruder ``tool``'s joint number when it gets a guard (a sensor
@@ -62,6 +64,7 @@ class ExtruderGuardHalMapper:
             return None
         return next((j.joint_number for j in joints if j.id == tool.id), None)
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_fragment(
         tool: Tool, joint_number: int, flow: bool = False, xy_joints: tuple[int, int] | None = None,

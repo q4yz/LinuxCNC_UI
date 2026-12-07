@@ -386,6 +386,7 @@ class UnknownVfdPinError(ValueError):
 class VfdRs485RouterMapper:
     """Routes :class:`PinRequest` entries whose ``pin.mcu_id`` is this MCU."""
 
+    # @intent:INT-0011 VFD pin_ids map to vfdmod pins verified on a real machine
     @staticmethod
     def base_fragment(target: RouterMcu) -> HalFragment:
         """§ 3 — the userspace component load plus its `vfd.ini` sidecar.
@@ -424,6 +425,7 @@ class VfdRs485RouterMapper:
             files={config_file: ini},
         )
 
+    # @intent:INT-0011 VFD pin_ids map to vfdmod pins verified on a real machine
     @staticmethod
     def route(requests: list[PinRequest]) -> HalFragment:
         """§ 4 — one `net` per request, `not` stage inserted for an inverted pin."""
@@ -445,6 +447,7 @@ class VfdRs485RouterMapper:
                 fragment.nets.append(f"net {request.signal} <= {hal_pin}")
         return fragment
 
+    # @intent:INT-0011 VFD pin_ids map to vfdmod pins verified on a real machine
     @staticmethod
     def _route_inverted(fragment: HalFragment, request: PinRequest, hal_pin: str, direction: str) -> None:
         """`vfdmod` has no invert parameter — an explicit `not` stage instead.

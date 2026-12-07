@@ -77,6 +77,7 @@ class PauseInspectWebguiMapper:
     #: module docstring for the single-spindle-only caveat.
     _SPINDLE_INDEX = 0
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_fragment() -> HalFragment:
         """The realtime half, in ``machine.hal`` (``HalAssembler``, on the
@@ -110,6 +111,7 @@ class PauseInspectWebguiMapper:
             ],
         )
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_lines() -> list[str]:
         """The ``webgui`` / ``halui`` half, in ``webgui_connections.hal``:

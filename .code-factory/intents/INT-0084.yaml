@@ -1,0 +1,43 @@
+schemaVersion: 1
+id: INT-0084
+title: Updates run as a detached script that reports progress through a status file
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: UpdateService
+symbolKind: module
+reason: The update restarts the very service that started it, and an offline machine must not fail the update card.
+whyThisWorkedBest: update.sh records each step in a status file the UI polls, writing done only after the restarted services answer; the version comes from git describe and the latest release is fetched with a short, cached timeout.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - An offline machine reports no latest release instead of an error.
+tags:
+  - update
+linkedIssueId: null
+createdAt: 2026-12-07T20:25:07.000Z
+updatedAt: 2026-12-07T20:25:16.166Z
+anchorHashes:
+  backend/system/services/UpdateService.py#method:INT-0084:status: sha256:e7d601d353918d2d
+  backend/system/services/UpdateService.py#method:INT-0084:start: sha256:51cfd37e56aec124
+  backend/system/services/UpdateService.py#method:INT-0084:_start: sha256:043b65fcff935fbd
+  backend/system/services/UpdateService.py#method:INT-0084:_launch: sha256:6401665916f8386d
+  backend/system/services/UpdateService.py#method:INT-0084:_write_status: sha256:70f9b1613dca32b4
+  backend/system/services/UpdateService.py#method:INT-0084:_read: sha256:83c66a15f558ebc5
+  backend/system/services/UpdateService.py#method:INT-0084:_is_stale: sha256:9eb43837394582ec
+  backend/system/services/UpdateService.py#method:INT-0084:get_update_service: sha256:34f83ef5e441bee1
+  backend/system/services/UpdateService.py#method:INT-0084:set_update_service: sha256:d4dce5826a877c5d
+  backend/system/services/VersionService.py#method:INT-0084:parse_version: sha256:3bbf5b7705e58ed2
+  backend/system/services/VersionService.py#method:INT-0084:_git: sha256:63416e238a531760
+  backend/system/services/VersionService.py#method:INT-0084:commit: sha256:a1d494964948c1c7
+  backend/system/services/VersionService.py#method:INT-0084:describe: sha256:a92734ebf6ac6b89
+  backend/system/services/VersionService.py#method:INT-0084:nearest_tag: sha256:224a514e68a0ffd9
+  backend/system/services/VersionService.py#method:INT-0084:repo_slug: sha256:d22bccb7bcefcaf8
+  backend/system/services/VersionService.py#method:INT-0084:_fetch_latest: sha256:e80c4dbc2a231550
+  backend/system/services/VersionService.py#method:INT-0084:latest_release: sha256:70a002fa0f68a175
+  backend/system/services/VersionService.py#method:INT-0084:_fetch_releases: sha256:4956e6a3096e4892
+  backend/system/services/VersionService.py#method:INT-0084:releases: sha256:e75169daf73c6c0d
+  backend/system/services/VersionService.py#method:INT-0084:release_available: sha256:fd36a76cd3c1ab9f
+  backend/system/services/VersionService.py#method:INT-0084:get_version_service: sha256:69057439198f1917
+  backend/system/services/VersionService.py#method:INT-0084:set_version_service: sha256:22f42b34f8cef1c1

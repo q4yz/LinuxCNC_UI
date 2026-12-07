@@ -22,6 +22,8 @@ tags:
   - homing
 linkedIssueId: null
 createdAt: 2026-12-06T23:14:33.249Z
-updatedAt: 2026-12-07T19:08:55.613Z
+updatedAt: 2026-12-07T20:25:11.289Z
 anchorHashes:
   backend/system/services/halcompiler/components/StepperHalMapper.py#method:INT-0010:to_fragment: sha256:7d8f654e44ce21db
+  backend/system/services/halcompiler/components/StepperHalMapper.py#method:INT-0010:_joint: sha256:406d8b693ee3822b
+  backend/system/services/halcompiler/components/StepperHalMapper.py#method:INT-0010:_pin_export: sha256:9bb7925beb37433d

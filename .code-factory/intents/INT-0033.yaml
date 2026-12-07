@@ -18,9 +18,24 @@ tags:
   - bed-mesh
 linkedIssueId: null
 createdAt: 2026-12-07T20:16:02.000Z
-updatedAt: 2026-12-07T20:16:10.319Z
+updatedAt: 2026-12-07T20:25:16.987Z
 anchorHashes:
   backend/common/core/bed_mesh_file.py#method:INT-0033:format_grid: sha256:7778842426f2d748
   backend/common/core/bed_mesh_file.py#method:INT-0033:write_mesh: sha256:2ac66e2fb5743d81
   backend/common/core/bed_mesh_file.py#method:INT-0033:shift_mesh_file: sha256:0bfa65f8bd58082e
   backend/common/core/bed_mesh_file.py#method:INT-0033:shift_active_mesh: sha256:6943275d2ac84e3e
+  backend/system/services/BedMeshService.py#method:INT-0033:list: sha256:90b790dbfc26c266
+  backend/system/services/BedMeshService.py#method:INT-0033:active_name: sha256:2490cdcd891da001
+  backend/system/services/BedMeshService.py#method:INT-0033:read: sha256:dda7e1826e218707
+  backend/system/services/BedMeshService.py#method:INT-0033:defaults: sha256:75b34ed9f2d92dd6
+  backend/system/services/BedMeshService.py#method:INT-0033:defaults_for: sha256:ebf152ad07131751
+  backend/system/services/BedMeshService.py#method:INT-0033:save: sha256:b69f56a986bdea87
+  backend/system/services/BedMeshService.py#method:INT-0033:create: sha256:fe2fc464d0284b43
+  backend/system/services/BedMeshService.py#method:INT-0033:delete: sha256:546d81fc00b5f86c
+  backend/system/services/BedMeshService.py#method:INT-0033:activate: sha256:cc21293cb7ec3492
+  backend/system/services/BedMeshService.py#method:INT-0033:ensure_active: sha256:9abc635d018d9deb
+  backend/system/services/BedMeshService.py#method:INT-0033:_path: sha256:5147b36cbdb34063
+  backend/system/services/BedMeshService.py#method:INT-0033:_format: sha256:ad786bea6639a352
+  backend/system/services/BedMeshService.py#method:INT-0033:_parse: sha256:723de76a4458c21c
+  backend/system/services/BedMeshService.py#method:INT-0033:_check_grid: sha256:76ce09b6f28a329f
+  backend/system/services/BedMeshService.py#method:INT-0033:get_bed_mesh_service: sha256:0cc8040fdba6fcbb

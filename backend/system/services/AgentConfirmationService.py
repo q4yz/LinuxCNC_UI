@@ -53,6 +53,7 @@ class AgentConfirmationService:
         self._timeout = timeout
         self._items: dict[str, Confirmation] = {}
 
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     def _prune(self, now: float) -> None:
         for item in list(self._items.values()):
             if item.decision is Decision.PENDING and item.expires <= now:
@@ -60,15 +61,18 @@ class AgentConfirmationService:
             if item.decided is not None and now - item.decided > KEEP_DECIDED:
                 del self._items[item.id]
 
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     def _decide(self, item: Confirmation, decision: Decision, reason: str = "") -> None:
         item.decision, item.decided, item.reason = decision, time.time(), reason
         item._event.set()
         logger.info("Assistant action %s %s: %s %s", item.id, decision.value, item.method, item.path)
 
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     def list(self) -> list[Confirmation]:
         self._prune(time.time())
         return sorted(self._items.values(), key=lambda c: c.created)
 
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     async def request(
         self, *, tool: str, summary: str, method: str, path: str, arguments: dict[str, Any], permission: str
     ) -> Confirmation:
@@ -98,6 +102,7 @@ class AgentConfirmationService:
             raise
         return item
 
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     def answer(self, confirmation_id: str, approve: bool, reason: str = "") -> Confirmation:
         """Approve or deny. ``KeyError``: unknown; ``ValueError``: already decided."""
         self._prune(time.time())
@@ -111,6 +116,7 @@ class AgentConfirmationService:
 _service = AgentConfirmationService()
 
 
+# @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
 def get_agent_confirmation_service() -> AgentConfirmationService:
     return _service
 

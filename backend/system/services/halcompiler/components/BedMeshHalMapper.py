@@ -39,10 +39,12 @@ MAX_RATE_MM_PER_S = 5.0
 
 
 class BedMeshHalMapper:
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def offset_name(index: int) -> str:
         return f"zmesh-{index}"
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_fragment(z_joints: list[int], fragments: list[HalFragment]) -> HalFragment:
         """Splice the offset into every Z joint of ``fragments`` (in place);

@@ -52,6 +52,7 @@ from ..mcus.RemoraCanMapper import RemoraCanMapper
 class EstopHalMapper:
     """The `[estop]` component's optional physical E-stop chain."""
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_fragment(
         estop: Estop | None, mcus_by_id: Mapping[str, McuInfo]
@@ -68,6 +69,7 @@ class EstopHalMapper:
 
     # -- physical chain ----------------------------------------------------- #
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def _fault_chain(
         fragment: HalFragment, fault_pin: str, mcus_by_id: Mapping[str, McuInfo]
@@ -94,6 +96,7 @@ class EstopHalMapper:
             ]
         )
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def _out_chain(
         fragment: HalFragment,
@@ -115,6 +118,7 @@ class EstopHalMapper:
         if owns_chain:
             fragment.nets.append("net estop-out <= iocontrol.0.user-enable-out")
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def _owns_iocontrol_chain(
         pin_string: str, mcus_by_id: Mapping[str, McuInfo]

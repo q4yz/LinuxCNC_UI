@@ -53,6 +53,7 @@ from models.machineconfig.HalFragmentModels import (
 class RemoraStepperHalMapper:
     """Per-axis HAL: position loop, home switch. No stepgen, no step/dir nets."""
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_fragment(
         axis: Axis,
@@ -93,6 +94,7 @@ class RemoraStepperHalMapper:
 
         return fragment
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def _joint(fragment: HalFragment, joint: Stepper, corexy: bool = False) -> None:
         n = joint.joint_number

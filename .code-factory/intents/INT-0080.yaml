@@ -1,0 +1,38 @@
+schemaVersion: 1
+id: INT-0080
+title: LinuxCNC runs as a supervised session the system service can find, log and clean up
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: linuxcnc_process
+symbolKind: module
+reason: The system service starts and stops LinuxCNC, must recognise a session it did not start (after its own restart) and show the logs of both.
+whyThisWorkedBest: /proc discovery classifies session ownership; logs are tagged by source and read as bounded tails; autostart starts the default machine on boot, always in E-stop.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - LinuxCNC always comes up in E-stop.
+tags:
+  - lifecycle
+  - linuxcnc
+linkedIssueId: null
+createdAt: 2026-12-07T20:25:07.000Z
+updatedAt: 2026-12-07T20:25:14.248Z
+anchorHashes:
+  backend/system/services/lifecycle_logs.py#method:INT-0080:tag_linuxcnc_line: sha256:cac753a6a74de364
+  backend/system/services/lifecycle_logs.py#method:INT-0080:tag_ui_line: sha256:c9ba1f1d69dafc41
+  backend/system/services/lifecycle_logs.py#method:INT-0080:linuxcnc_sources: sha256:b18570201d68731f
+  backend/system/services/lifecycle_logs.py#method:INT-0080:read_log_tail: sha256:04a4cdd31bfa7d4e
+  backend/system/services/lifecycle_logs.py#method:INT-0080:merged_tail: sha256:d5c82fcbce050318
+  backend/system/services/linuxcnc_process.py#method:INT-0080:is_zombie: sha256:3e140b1c7f4b656c
+  backend/system/services/linuxcnc_process.py#method:INT-0080:cmdline: sha256:d539c484223816b7
+  backend/system/services/linuxcnc_process.py#method:INT-0080:running_inis: sha256:5da8f337cb6c216f
+  backend/system/services/linuxcnc_process.py#method:INT-0080:is_ui_ini: sha256:7366679968b4850c
+  backend/system/services/linuxcnc_process.py#method:INT-0080:session_owner: sha256:da18e1c0f0b81e96
+  backend/system/services/linuxcnc_process.py#method:INT-0080:linuxcnc_pids: sha256:a14c80dd300467f6
+  backend/system/services/linuxcnc_process.py#method:INT-0080:error_dialog_pids: sha256:06eb48bab2021f31
+  backend/system/services/linuxcnc_process.py#method:INT-0080:close_error_dialogs: sha256:a333dee39ff0371c
+  backend/system/services/MachineAutostart.py#method:INT-0080:autostart_enabled: sha256:9312cceea3652f40
+  backend/system/services/MachineAutostart.py#method:INT-0080:autostart_once: sha256:f43f861762890885
+  backend/system/services/MachineAutostart.py#method:INT-0080:start_in_background: sha256:1c096cc923496296

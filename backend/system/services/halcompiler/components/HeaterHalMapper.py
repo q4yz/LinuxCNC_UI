@@ -55,16 +55,19 @@ _DEFAULT_MAX_POWER = 100.0
 class HeaterHalMapper:
     """PID or watermark control loop, sensor reading, optional fan export."""
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def component(heater_id: str) -> str:
         """The heater's ``heater`` safety component instance."""
         return f"heater-{heater_id}"
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def guarded(heater: Tool, sensor: TemperatureSensor | None) -> bool:
         """The heater gets the ``heater`` component (it needs a sensor)."""
         return sensor is not None
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_fragment(
         heater: Tool,
@@ -111,6 +114,7 @@ class HeaterHalMapper:
 
         return fragment
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def control(heater: Tool) -> str:
         """``pid`` (Klipper's default) or ``watermark``."""
@@ -118,6 +122,7 @@ class HeaterHalMapper:
 
     # -- E-stop, min / max temperature, thermal runaway ------------------- #
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def _safety(
         fragment: HalFragment,
@@ -163,6 +168,7 @@ class HeaterHalMapper:
             fragment.nets.append(f"net {fault_in} => {comp}.fault-in")
         fragment.nets.append(f"net {fault_out} <= {comp}.fault-out")
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def _heat_ok(fragment: HalFragment, heater_id: str) -> None:
         """No sensor (no ``heater`` component): ``<id>-heat-ok`` = the board
@@ -180,6 +186,7 @@ class HeaterHalMapper:
 
     # -- control loops ----------------------------------------------------- #
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def _pid_loop(fragment: HalFragment, heater_id: str, sensor_id: str | None, loop_out: str) -> None:
         section = heater_ini_section(heater_id)
@@ -217,6 +224,7 @@ class HeaterHalMapper:
             ]
         )
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def _watermark_loop(
         fragment: HalFragment, heater: Tool, heater_id: str, sensor_id: str | None, loop_out: str
@@ -271,6 +279,7 @@ class HeaterHalMapper:
 
     # -- shared -------------------------------------------------------------- #
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def _request(
         fragment: HalFragment,

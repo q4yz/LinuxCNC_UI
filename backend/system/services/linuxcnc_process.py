@@ -42,6 +42,7 @@ _ERROR_DIALOG = "show_errors.tcl"
 _ERROR_DIALOG_EXIT_SECONDS = 3.0
 
 
+# @intent:INT-0080 LinuxCNC runs as a supervised session the system service can find, log and clean up
 def is_zombie(pid: int) -> bool:
     """``True`` for an exited-but-unreaped process.
 
@@ -61,6 +62,7 @@ def is_zombie(pid: int) -> bool:
     return bool(rest) and rest[0] == "Z"
 
 
+# @intent:INT-0080 LinuxCNC runs as a supervised session the system service can find, log and clean up
 def cmdline(pid: int) -> List[str]:
     """``/proc/<pid>/cmdline`` split into arguments; ``[]`` when unreadable."""
     try:
@@ -70,6 +72,7 @@ def cmdline(pid: int) -> List[str]:
     return [arg.decode("utf-8", errors="replace") for arg in raw.split(b"\0") if arg]
 
 
+# @intent:INT-0080 LinuxCNC runs as a supervised session the system service can find, log and clean up
 def running_inis(
     pids: List[int],
     *,
@@ -89,6 +92,7 @@ def running_inis(
     return sorted(inis)
 
 
+# @intent:INT-0080 LinuxCNC runs as a supervised session the system service can find, log and clean up
 def is_ui_ini(ini: str) -> bool:
     """An INI under ``machine_config/machines/`` — a machine generated for
     this UI, whose session loads the ``webgui`` machine backend
@@ -103,6 +107,7 @@ def is_ui_ini(ini: str) -> bool:
     return True
 
 
+# @intent:INT-0080 LinuxCNC runs as a supervised session the system service can find, log and clean up
 def session_owner(
     pids: List[int],
     *,
@@ -124,6 +129,7 @@ def session_owner(
     return "ui" if inis and all(check_ui_ini(ini) for ini in inis) else "external"
 
 
+# @intent:INT-0080 LinuxCNC runs as a supervised session the system service can find, log and clean up
 def linuxcnc_pids(
     *,
     check_zombie: Callable[[int], bool] = is_zombie,
@@ -151,6 +157,7 @@ def linuxcnc_pids(
     return sorted(pid for pid in pids if not check_zombie(pid))
 
 
+# @intent:INT-0080 LinuxCNC runs as a supervised session the system service can find, log and clean up
 def error_dialog_pids() -> List[int]:
     """Pids of LinuxCNC's failed-session dialog (``[]`` when none / no ``pgrep``)."""
     try:
@@ -168,6 +175,7 @@ def error_dialog_pids() -> List[int]:
     return sorted({int(line) for line in result.stdout.split() if line.isdigit()})
 
 
+# @intent:INT-0080 LinuxCNC runs as a supervised session the system service can find, log and clean up
 def close_error_dialogs(
     *,
     get_dialog_pids: Callable[[], List[int]] = error_dialog_pids,

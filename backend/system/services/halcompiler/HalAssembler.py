@@ -107,6 +107,7 @@ class HalAssembler:
             str(p) for p in (payload.get("duplicate_pin_overrides") or [])
         )
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def assemble(self) -> HalFragment:
         capability_class = self._capability_class()
         component_fragments = (
@@ -152,6 +153,7 @@ class HalAssembler:
 
     # -- capability class --------------------------------------------------- #
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _capability_class(self) -> CapabilityClass:
         """The motion MCU's class, read off a joint's own ``step_pin``.
 
@@ -176,6 +178,7 @@ class HalAssembler:
                 return resolved
         return CapabilityClass.STEP_DIR
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _motion_mcu_ids(self) -> set[str]:
         """Every MCU that owns at least one joint's ``step_pin`` — a CAN
         node's hub for a node joint.
@@ -192,6 +195,7 @@ class HalAssembler:
 
     # -- pass 1: components ---------------------------------------------- #
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _corexy_joints(self) -> tuple[int, int] | None:
         """The X / Y joint numbers of a ``kinematics: corexy`` machine
         (validated: one joint each, `MachineValidator._check_corexy`)."""
@@ -200,12 +204,14 @@ class HalAssembler:
         by_id = {a.id: a.joint_numbers for a in self._axes}
         return by_id["x"][0], by_id["y"][0]
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _xy_joints(self) -> tuple[int, int] | None:
         """The first X and Y joint (Cartesian joints, before any CoreXY
         mixing): their ``vel-cmd`` is the head's X / Y speed."""
         first = {a.id.lower(): a.joint_numbers[0] for a in self._axes if a.joint_numbers}
         return (first["x"], first["y"]) if "x" in first and "y" in first else None
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     @staticmethod
     def _share_writers(fragments: list[HalFragment]) -> None:
         """A pin can be on one signal only: a later ``net <sig> <out-pin> =>
@@ -228,6 +234,7 @@ class HalAssembler:
                     rewritten.append(line)
             fragment.nets = rewritten
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def velocity_extruder(self) -> str | None:
         """The extruder that does velocity extrusion (core.velocity_extrusion):
         the first one whose position goes through the Remora component (one
@@ -239,6 +246,7 @@ class HalAssembler:
                 return tool.id
         return None
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _flow_joints(self, capability_class: CapabilityClass) -> frozenset[int]:
         """Extruder joints whose position goes through the Remora
         ``extruder`` component (flow %) — Remora boards only."""
@@ -247,6 +255,7 @@ class HalAssembler:
         joints = (ExtruderGuardHalMapper.guarded_joint(t, self._joints) for t in self._tools)
         return frozenset(j for j in joints if j is not None)
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _component_fragments(self, capability_class: CapabilityClass) -> list[HalFragment]:
         mapper = _STEPPER_MAPPERS.get(capability_class, StepperHalMapper)
         self._shaped = JointShapeHalMapper.shaped_joints(self._payload)
@@ -279,6 +288,7 @@ class HalAssembler:
             fragments.append(CoreXyHalMapper.to_fragment(*corexy, shaped=shaped_corexy))
         return fragments
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _spindle_fragments(self) -> list[HalFragment]:
         """One fragment per digital spindle — independent of motion class.
 
@@ -290,6 +300,7 @@ class HalAssembler:
             DigitalSpindleHalMapper.to_fragment(tool) for tool in self._tools if tool.type == "spindle_digital"
         ]
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _heater_fragments(self) -> list[HalFragment]:
         """One fragment per heater-shaped tool — thermal half only.
 
@@ -322,11 +333,13 @@ class HalAssembler:
                     velocity_extrusion=tool.id == self.velocity_extruder()))
         return fragments
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _sensor_fragments(self) -> list[HalFragment]:
         """One fragment per temperature sensor no heater reads — a heater's
         own sensor is already wired by ``HeaterHalMapper``."""
         return [TemperatureSensorHalMapper.to_fragment(s) for s in TemperatureSensorHalMapper.unclaimed_sensors(self._payload)]
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _fan_fragments(self) -> list[HalFragment]:
         """One fragment per fan — always its own direct pin route.
 
@@ -342,6 +355,7 @@ class HalAssembler:
             FanHalMapper.to_fragment(fan, self._tools_by_id, self._sensors_by_id) for fan in self._fans
         ]
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _pause_inspect_fragments(self) -> list[HalFragment]:
         """Pause & Inspect's realtime half (the lift + the live Z offset on
         Z's external offset), on the same gate as its webgui half."""
@@ -349,6 +363,7 @@ class HalAssembler:
             return []
         return [PauseInspectWebguiMapper.to_fragment()]
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _estop_fragment(self) -> HalFragment:
         """Always present, independent of motion class — the UI pulse
         chain needs no hardware, and the optional physical chain
@@ -356,6 +371,7 @@ class HalAssembler:
         ``EstopHalMapper._owns_iocontrol_chain``)."""
         return EstopHalMapper.to_fragment(HardwareRecords.estop(self._payload), self._mcus_by_id)
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _io_pin_fragments(self) -> list[HalFragment]:
         """``[output_pin]`` / ``[input_pin]``, any MCU that can route them."""
         sets = InputPinHalMapper.halpin_sets(self._input_pins)
@@ -363,6 +379,7 @@ class HalAssembler:
             OutputPinHalMapper.to_fragment(p, [s for s in sets if s.output_id == p.id]) for p in self._output_pins
         ] + [InputPinHalMapper.to_fragment(p) for p in self._input_pins]
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _with_output_pin_period(self, module: dict[str, object]) -> dict[str, object]:
         """An ``[output_pin]`` PWM module gets ``"Period us"`` from its
         ``cycle_time`` (seconds)."""
@@ -371,10 +388,12 @@ class HalAssembler:
             return module
         return {**module, "Period us": round(output_pin.cycle_time * 1_000_000)}
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _z_joints(self) -> list[int]:
         """Every joint of the Z axis (several with Z tilt)."""
         return [j for axis in self._axes if axis.id.lower() == "z" for j in axis.joint_numbers]
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _probe_fragment(self) -> HalFragment:
         """A no-op empty fragment when the machine declared no
         ``[probe]`` at all — unlike estop, that's the normal case, not
@@ -394,6 +413,7 @@ class HalAssembler:
             latch_joint=self._probe_latch_joint(probe.pin if probe is not None else None),
         )
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _probe_latch_joint(self, probe_pin: str | None) -> int | None:
         """Z's first joint when the probe pin and that joint's step generator
         are on the same Remora SPI board (the board latches the step count at
@@ -418,6 +438,7 @@ class HalAssembler:
             return None
         return number
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _driver_fragments(self, capability_class: CapabilityClass) -> list[HalFragment]:
         """A `TMC2209` firmware module per joint whose driver has a UART pin.
 
@@ -432,6 +453,7 @@ class HalAssembler:
         fragment = RemoraDriverFirmwareMapper.to_fragment(self._joints, self._drivers_by_id)
         return [fragment] if fragment.firmware_modules else []
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _merge_override_duplicates(self, fragments: list[HalFragment]) -> None:
         """Make an operator-permitted shared physical pin actually valid HAL.
 
@@ -479,12 +501,14 @@ class HalAssembler:
                 for r in fragment.requests
             ]
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     @staticmethod
     def _rename_signal(net_line: str, renames: dict[str, str]) -> str:
         return " ".join(renames.get(token, token) for token in net_line.split())
 
     # -- firmware sidecars -------------------------------------------------- #
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _render_firmware_configs(self, fragment: HalFragment) -> None:
         """Group every :class:`FirmwareModuleRequest` by MCU into ``config_<id>.txt``.
 
@@ -538,6 +562,7 @@ class HalAssembler:
                     if script is not None:
                         fragment.files[RemoraRouterMapper.sync_script_name(config_file)] = script
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _with_heater_temp_limits(self, modules: list[dict[str, object]]) -> list[dict[str, object]]:
         """Stamp ``Temp PV[i]``, ``Min Temp``, and ``Max Temp`` onto every
         heater ``PWM`` module whose paired ``Temperature`` module lives on
@@ -573,6 +598,7 @@ class HalAssembler:
 
     # -- pass 2: routing --------------------------------------------------- #
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     @staticmethod
     def _deduplicated_requests(fragments: list[HalFragment]) -> list[PinRequest]:
         """Same signal requested twice (a shared endstop) routes once.
@@ -587,6 +613,7 @@ class HalAssembler:
                 by_signal.setdefault(request.signal, request)
         return list(by_signal.values())
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _routing_mcu_id(self, mcu_id: str) -> str:
         """A CAN node's pins route through its hub (one shared bit-space,
         `RemoraCanMapper`); every other MCU routes its own."""
@@ -595,16 +622,19 @@ class HalAssembler:
             return RemoraCanMapper.hub_of(mcu, self._mcus_by_id) or mcu_id
         return mcu_id
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _is_node(self, mcu_id: str) -> bool:
         mcu = self._mcus_by_id.get(mcu_id)
         return mcu is not None and RemoraCanMapper.is_node(mcu.connection)
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _can_status_bit(self, mcu_id: str) -> int | None:
         mcu = self._mcus_by_id.get(mcu_id)
         if mcu is None or mcu.connection != "remora-spi":
             return None
         return RemoraCanMapper.status_bit(mcu, RemoraCanMapper.nodes_of(mcu_id, self._mcus_by_id))
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _route(self, requests: list[PinRequest]) -> tuple[list[HalFragment], list[HalFragment]]:
         by_mcu: dict[str, list[PinRequest]] = {}
         for request in requests:
@@ -640,11 +670,13 @@ class HalAssembler:
                 routes.append(router.route(mcu_requests))
         return bases, routes
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _guarded_heater_ids(self) -> list[str]:
         """The heaters that get the ``heater`` safety component (a sensor)."""
         return [tool.id for tool in self._tools if tool.type in ("extruder", "heated_bed")
                 and HeaterHalMapper.guarded(tool, self._sensors_by_id.get(tool.sensor or ""))]
 
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _router_mcu(self, mcu: McuInfo, mcu_requests: list[PinRequest]) -> RouterMcu:
         """The MCU for its router's ``base_fragment``, with what the rest of
         the machine says about it.
@@ -674,6 +706,7 @@ class HalAssembler:
             spindle_max_rpm=spindle.max_rpm if spindle else None,
         )
 
+# @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
 def assemble_machine(payload: dict[str, Any]) -> HalFragment:
     """Convenience wrapper — one call, the fully joined fragment."""
     return HalAssembler(payload).assemble()

@@ -1,0 +1,33 @@
+schemaVersion: 1
+id: INT-0073
+title: The system backend stays up while the machine is down and owns config, files and the lifecycle
+status: ACTIVE
+language: python
+framework: fastapi
+layer: app
+symbolName: main
+symbolKind: module
+reason: Operators must edit profiles, upload programs, update the system and start or switch the machine even when LinuxCNC or the machine backend is down.
+whyThisWorkedBest: Splitting the backend in two keeps every config and file domain in an always-running service, and only what needs a live LinuxCNC session in the machine backend. The lifespan diagnostic probes the boot path step by step, because a SIGILL cannot be caught in Python.
+alternativesRejected:
+  - "One backend inside LinuxCNC: unreachable whenever LinuxCNC is stopped or crashed."
+lessonsLearned: []
+invariants:
+  - The system backend never needs a running LinuxCNC to start.
+tags:
+  - app
+  - system-backend
+linkedIssueId: null
+createdAt: 2026-12-07T20:25:07.000Z
+updatedAt: 2026-12-07T20:25:08.538Z
+anchorHashes:
+  backend/system/main.py#method:INT-0073:lifespan: sha256:96c3f732cf9e6610
+  backend/system/main.py#method:INT-0073:register_machineconfig_exception_handlers: sha256:f1f45258f4313d12
+  backend/system/main.py#method:INT-0073:read_root: sha256:c650619ec945f0e3
+  backend/system/scripts/diag_lifespan_steps.py#method:INT-0073:_banner: sha256:2f3c3a9ec9c44e84
+  backend/system/scripts/diag_lifespan_steps.py#method:INT-0073:_run: sha256:d936295d4724a112
+  backend/system/scripts/diag_lifespan_steps.py#method:INT-0073:_probe_pydantic_core: sha256:014df42134e8d30f
+  backend/system/scripts/diag_lifespan_steps.py#method:INT-0073:_probe_model_rebuild: sha256:5876278a3078923f
+  backend/system/scripts/diag_lifespan_steps.py#method:INT-0073:_probe_machineconfig_router: sha256:f26b06da00640a26
+  backend/system/scripts/diag_lifespan_steps.py#method:INT-0073:_probe_openapi_schema: sha256:45ae16bc5c348c2f
+  backend/system/scripts/diag_lifespan_steps.py#method:INT-0073:main: sha256:2c841f21fb72d1b7

@@ -68,6 +68,7 @@ _DEFAULT_HOMING_SPEED = 20.0
 _HOMING_TPWMTHRS_HEADROOM = 1.25
 
 
+# @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
 def _tpwmthrs(joint: Stepper, driver: Driver, stall: int) -> int:
     """TMC2209 ``TPWMTHRS`` register value (0 = StealthChop at all speeds).
 
@@ -99,6 +100,7 @@ def _tpwmthrs(joint: Stepper, driver: Driver, stall: int) -> int:
 class RemoraDriverFirmwareMapper:
     """One `TMC2209` firmware module per joint whose driver has a UART pin."""
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_fragment(joints: list[Stepper], drivers_by_id: Mapping[str, Driver]) -> HalFragment:
         fragment = HalFragment()

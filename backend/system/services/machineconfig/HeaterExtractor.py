@@ -50,6 +50,7 @@ class HardwareHeater(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def derive_heater_name(section_name: str) -> str:
     """Return the canonical heater name for a Klipper section header.
 
@@ -86,6 +87,7 @@ def derive_heater_name(section_name: str) -> str:
 class HeaterExtractor:
     """Static extractor: turn a parsed graph into a sorted list of dicts."""
 
+    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
     @staticmethod
     def extract(graph: MachineConfigGraph) -> list[HardwareHeater]:
         """Return every heater on the graph, sorted by canonical name.
@@ -114,6 +116,7 @@ class HeaterExtractor:
             for h in sorted(graph.heaters.values(), key=lambda x: x.name)
         ]
 
+    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
     @staticmethod
     def to_dicts(graph: MachineConfigGraph) -> list[dict[str, Any]]:
         """Convenience wrapper that returns plain dicts for JSON dumps.

@@ -33,10 +33,12 @@ MACHINE_KEYS = (
 )
 
 
+# @intent:INT-0021 UI settings are namespaced JSON values in users.db; the frontend owns their types and defaults
 def is_machine_key(key: str) -> bool:
     return any(key.startswith(k) if k.endswith(".") else key == k for k in MACHINE_KEYS)
 
 
+# @intent:INT-0021 UI settings are namespaced JSON values in users.db; the frontend owns their types and defaults
 def _owner(name: str, role: str) -> str:
     """The DB scope a caller's writes belong to: ``name`` for users,
     :data:`SHARED_SETTINGS_OWNER` (``""``) for admins."""
@@ -47,9 +49,11 @@ class UiSettingsService:
     def __init__(self, store: Optional[UiSettingsStore] = None) -> None:
         self._store = store if store is not None else UiSettingsStore()
 
+    # @intent:INT-0021 UI settings are namespaced JSON values in users.db; the frontend owns their types and defaults
     def read_all(self) -> Dict[str, Any]:
         return self._store.read_all()
 
+    # @intent:INT-0021 UI settings are namespaced JSON values in users.db; the frontend owns their types and defaults
     def read(self, key: str) -> Any:
         try:
             if not self._store.has_key(key):
@@ -58,6 +62,7 @@ class UiSettingsService:
         except InvalidSettingKeyError as exc:
             raise BadRequestError(str(exc)) from exc
 
+    # @intent:INT-0021 UI settings are namespaced JSON values in users.db; the frontend owns their types and defaults
     def write(self, key: str, value: Any, *, owner: str = SHARED_SETTINGS_OWNER) -> Any:
         """Persist ``value`` under ``owner`` and return what was stored."""
         try:
@@ -65,6 +70,7 @@ class UiSettingsService:
         except (InvalidSettingKeyError, SettingValueTooLargeError) as exc:
             raise BadRequestError(str(exc)) from exc
 
+    # @intent:INT-0021 UI settings are namespaced JSON values in users.db; the frontend owns their types and defaults
     def reset(self, key: str, *, owner: str = SHARED_SETTINGS_OWNER) -> None:
         try:
             self._store.delete_key(key, owner=owner)
@@ -73,30 +79,36 @@ class UiSettingsService:
 
     # -- per caller -------------------------------------------------------- #
 
+    # @intent:INT-0021 UI settings are namespaced JSON values in users.db; the frontend owns their types and defaults
     def _own(self, name: str, role: str) -> Dict[str, Any]:
         who = _owner(name, role)
         if who == SHARED_SETTINGS_OWNER:
             return {}
         return {k: v for k, v in self._store.read_all(owner=who).items() if not is_machine_key(k)}
 
+    # @intent:INT-0021 UI settings are namespaced JSON values in users.db; the frontend owns their types and defaults
     def read_all_for(self, name: str, role: str) -> Dict[str, Any]:
         return {**self.read_all(), **self._own(name, role)}
 
+    # @intent:INT-0021 UI settings are namespaced JSON values in users.db; the frontend owns their types and defaults
     def personal_keys(self, name: str, role: str) -> List[str]:
         return sorted(self._own(name, role))
 
+    # @intent:INT-0021 UI settings are namespaced JSON values in users.db; the frontend owns their types and defaults
     def read_for(self, name: str, role: str, key: str) -> Any:
         own = self._own(name, role)
         if key in own:
             return own[key]
         return self.read(key)
 
+    # @intent:INT-0021 UI settings are namespaced JSON values in users.db; the frontend owns their types and defaults
     def write_for(self, name: str, role: str, key: str, value: Any) -> Any:
         who = _owner(name, role)
         if who != SHARED_SETTINGS_OWNER and is_machine_key(key):
             raise HTTPException(403, f"{key!r} is set by the admin for the whole machine")
         return self.write(key, value, owner=who)
 
+    # @intent:INT-0021 UI settings are namespaced JSON values in users.db; the frontend owns their types and defaults
     def reset_for(self, name: str, role: str, key: str) -> None:
         """A user: back to the admin's value; an admin: the shared value unset."""
         self.reset(key, owner=_owner(name, role))
@@ -105,6 +117,7 @@ class UiSettingsService:
 _SERVICE_INSTANCE: Optional[UiSettingsService] = None
 
 
+# @intent:INT-0021 UI settings are namespaced JSON values in users.db; the frontend owns their types and defaults
 def get_ui_settings_service() -> UiSettingsService:
     """Process-wide service (lazy). Tests swap it via :func:`set_ui_settings_service`."""
     global _SERVICE_INSTANCE
@@ -113,6 +126,7 @@ def get_ui_settings_service() -> UiSettingsService:
     return _SERVICE_INSTANCE
 
 
+# @intent:INT-0021 UI settings are namespaced JSON values in users.db; the frontend owns their types and defaults
 def set_ui_settings_service(service: Optional[UiSettingsService]) -> None:
     global _SERVICE_INSTANCE
     _SERVICE_INSTANCE = service

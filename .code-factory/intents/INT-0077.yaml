@@ -1,0 +1,111 @@
+schemaVersion: 1
+id: INT-0077
+title: printer.cfg is parsed into a strict dataclass graph with actionable errors
+status: ACTIVE
+language: python
+framework: fastapi
+layer: parser
+symbolName: MachineConfigParser
+symbolKind: class
+reason: Operators write Klipper-style printer.cfg files; mistakes must be reported with the section and option before anything is generated.
+whyThisWorkedBest: A parser built from section mixins (motion, IO, MCU, calibration) with typed option readers produces a validated graph; cross-section validators resolve references (virtual endstops, MCUs) once, and errors are structured so the UI can point at the line.
+alternativesRejected:
+  - "configparser dicts passed around: every consumer re-validated and re-coerced values."
+lessonsLearned: []
+invariants:
+  - Unknown sections and options are errors, not ignored.
+tags:
+  - config
+  - parser
+  - klipper
+linkedIssueId: null
+createdAt: 2026-12-07T20:25:07.000Z
+updatedAt: 2026-12-07T20:25:12.328Z
+anchorHashes:
+  backend/system/machineconfig_schema.py#method:INT-0077:schema_for_section: sha256:360ebcdcc742f06c
+  backend/system/services/machineconfig/parser/core.py#method:INT-0077:parse: sha256:e6f1b892b42d8cd0
+  backend/system/services/machineconfig/parser/core.py#method:INT-0077:parse_string: sha256:c97676d62b4fc35c
+  backend/system/services/machineconfig/parser/core.py#method:INT-0077:_new_ini_parser: sha256:6519afdcaf78cf08
+  backend/system/services/machineconfig/parser/core.py#method:INT-0077:_build_graph: sha256:304e2119ea85ee1d
+  backend/system/services/machineconfig/parser/core.py#method:INT-0077:parse_config: sha256:ba0747312cc20361
+  backend/system/services/machineconfig/parser/errors.py#method:INT-0077:to_dict: sha256:20e37b36b66a5d1b
+  backend/system/services/machineconfig/parser/errors.py#method:INT-0077:_wrap_configparser_error: sha256:2ef85db66125af0e
+  backend/system/services/machineconfig/parser/naming.py#method:INT-0077:chip_for_board: sha256:58e119175160d60d
+  backend/system/services/machineconfig/parser/naming.py#method:INT-0077:split_pin: sha256:37a7711a8815cdd1
+  backend/system/services/machineconfig/parser/naming.py#method:INT-0077:_strip_modifiers: sha256:d3d2409f32607fb4
+  backend/system/services/machineconfig/parser/naming.py#method:INT-0077:derive_heater_name: sha256:fbbf173ffa412463
+  backend/system/services/machineconfig/parser/naming.py#method:INT-0077:derive_heater_sensor_id: sha256:59fc5778f45931b4
+  backend/system/services/machineconfig/parser/naming.py#method:INT-0077:derive_fan_name: sha256:2761772a4c1352b3
+  backend/system/services/machineconfig/parser/naming.py#method:INT-0077:derive_axis_letter: sha256:845ba8fd70d9ab46
+  backend/system/services/machineconfig/parser/naming.py#method:INT-0077:derive_spindle_name: sha256:90c202cddaff314a
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0077:_optional_string: sha256:b4b5a5b2ca848ddb
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0077:_required_string: sha256:b989bd62592911b8
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0077:_optional_float: sha256:efa879133e43579f
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0077:_optional_int: sha256:b7b5df573ad7dac1
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0077:_strict_bool: sha256:436a963df99dda65
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0077:_positive_or_none: sha256:2b415c1cb0535b37
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0077:_non_negative: sha256:235005064cb1703a
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0077:_max_power: sha256:ab2d20fffd0ac207
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0077:_gear_ratio: sha256:57816c4a65b39394
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0077:_optional_bool: sha256:1b0ded669dc56e3d
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0077:_ngc_lines: sha256:7db6dfd861fc6f3c
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0077:_drop_indented_comments: sha256:bfabc0497bfc017c
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0077:_option_present: sha256:56778174776381e7
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0077:_find_section_name_for_mcu: sha256:5a97d77e33df54c1
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0077:_option_stripped: sha256:18456905fce3af36
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_xy_list: sha256:687e2886271494ff
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_z_tilt: sha256:fb2fb5f45e434708
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_homing_override: sha256:6a50383b2649522c
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_input_shaper: sha256:5fcda0a3aaaffa86
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_skew: sha256:06fe7d296c60e590
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_adxl345: sha256:b4a14e4a45a75af6
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_float_section: sha256:1b7b53bd400edbfc
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_ace: sha256:6b35ae56cf5636d6
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_ams: sha256:fcb625407d3fc442
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_ams_pin: sha256:c12f06431ef82e77
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_ams_slot: sha256:7f9cc2647eb5efde
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_finish_ams: sha256:4d1ca0d9edc63fef
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_safe_z_home: sha256:da8d607682db80ba
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_bed_mesh: sha256:e43ebcf0a998782b
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_bed_mesh_probing: sha256:a72b0c23e1a2e5d7
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_probe: sha256:a7a3933a82c53812
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0077:_parse_heater: sha256:a6b8ff27f642f009
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0077:_parse_spindle_analog: sha256:8ac4cb85da8e5319
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0077:_parse_spindle_digital: sha256:b832d819416d11a5
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0077:_parse_duplicate_pin_override: sha256:56ae4fbf8d282cfc
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0077:_parse_estop: sha256:de673f23ecf19868
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0077:_parse_output_pin: sha256:26fa6209ca888382
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0077:_parse_input_pin: sha256:fd3186b623647d20
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0077:_parse_temperature_sensor: sha256:e96da4294f117022
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0077:_halpin_sets: sha256:f748d372583d8a6d
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0077:_parse_neopixel: sha256:fb0fde4c03ad0781
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0077:_parse_fan: sha256:1a816f15ab65135e
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0077:_parse_heater_fan: sha256:9e6f107d860b906e
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0077:_speed: sha256:e9ed4738b2f2be0f
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0077:_parse_controller_fan: sha256:4cd19d7d7378d7c7
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0077:_parse_temperature_fan: sha256:b7180ae7e3842ee0
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0077:_log_ignored_fan_keys: sha256:e2abe3efd1d3f604
+  backend/system/services/machineconfig/parser/sections_mcu.py#method:INT-0077:_parse_mcu: sha256:36f1db47b9b3f7aa
+  backend/system/services/machineconfig/parser/sections_mcu.py#method:INT-0077:_step_rate: sha256:fb360507702d83b3
+  backend/system/services/machineconfig/parser/sections_mcu.py#method:INT-0077:_parse_can: sha256:bac539ede6058622
+  backend/system/services/machineconfig/parser/sections_mcu.py#method:INT-0077:_parse_parity: sha256:6361f9fde6caf4d9
+  backend/system/services/machineconfig/parser/sections_motion.py#method:INT-0077:_parse_printer: sha256:d07e53e6fa3b4b37
+  backend/system/services/machineconfig/parser/sections_motion.py#method:INT-0077:_parse_stepper: sha256:043d45a61c7138e8
+  backend/system/services/machineconfig/parser/sections_motion.py#method:INT-0077:_parse_endstop: sha256:7d139ff0971081d2
+  backend/system/services/machineconfig/parser/sections_motion.py#method:INT-0077:_parse_extruder: sha256:436df980543cfec1
+  backend/system/services/machineconfig/parser/sections_motion.py#method:INT-0077:_parse_tmc2209: sha256:79725b13250f9197
+  backend/system/services/machineconfig/parser/sections_motion.py#method:INT-0077:_sgthrs: sha256:dd271070910dee93
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0077:_validate_stepper_pins: sha256:5f9c6e05c049eb92
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0077:_validate_keywords: sha256:d0f6505e15772614
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0077:_validate_heater_fields: sha256:e132c3a55d012326
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0077:_validate_pid_keys_if_pid: sha256:e7905f27ca2e34f4
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0077:_validate_heater_uniqueness: sha256:234da65465786373
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0077:_validate_fan_uniqueness: sha256:9cef5500e9eb18b4
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0077:_resolve_tmc_virtual_endstops: sha256:115462f4f731dbab
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0077:_resolve_virtual_endstop: sha256:37fc6fe53e6ea599
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0077:_validate_temperature_sensor_uniqueness: sha256:4eab0ac6d8d5123b
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0077:_validate_spindle_uniqueness: sha256:490a0f3b3b6585e8
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0077:_validate_adxl345: sha256:b3923ca875115c5b
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0077:_validate_ace: sha256:64d814b87b712acb
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0077:_validate_pin_mcu: sha256:d7d077d0e3afd8d3
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0077:_validate_all_pin_mcu_references: sha256:b985364c6195e335

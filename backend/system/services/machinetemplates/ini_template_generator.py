@@ -118,6 +118,7 @@ ARC_BLEND = {
 LINEAR_AXES = frozenset("XYZUVW")
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _traj_max_velocity(axes: List[Axis], corexy: bool = False) -> float:
     """``[TRAJ] MAX_LINEAR_VELOCITY``: the fastest linear axis (rotary
     A/B/C, e.g. an extruder, never sets the path speed), on CoreXY at
@@ -132,6 +133,7 @@ def _traj_max_velocity(axes: List[Axis], corexy: bool = False) -> float:
     return min(cap, corexy_cap) if corexy_cap is not None else cap
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _corexy_path_cap(axes: List[Axis]) -> float | None:
     """The fastest path a CoreXY's belt motors can follow (mm/s).
 
@@ -151,6 +153,7 @@ def _corexy_path_cap(axes: List[Axis]) -> float | None:
     return min(caps) / math.sqrt(2) if caps else None
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _fmt(value: float) -> str:
     """Format a float without noisy trailing precision (``100.0``, not
     ``100.00000001`` or a bare ``100``)."""
@@ -158,20 +161,24 @@ def _fmt(value: float) -> str:
     return text if "." in text else f"{text}.0"
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _posix(path) -> str:
     return str(path).replace("\\", "/")
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _coordinates(axes: List[Axis]) -> str:
     """``trivkins coordinates=`` string — one letter per joint, so a
     dual-motor axis repeats its letter (e.g. ``XYYZ``)."""
     return "".join(axis.letter * max(len(axis.joints), 1) for axis in axes)
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _joint_count(axes: List[Axis]) -> int:
     return sum(max(len(axis.joints), 1) for axis in axes)
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _render_axis_section(axis: Axis, accel_scale: float = 1.0) -> List[str]:
     """``accel_scale``: CoreXY X / Y (0.5) — a belt motor sees up to
     ``a_X + a_Y``, so halving the Cartesian axis acceleration keeps each
@@ -192,6 +199,7 @@ def _render_axis_section(axis: Axis, accel_scale: float = 1.0) -> List[str]:
     return lines
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _render_joint_section(joint, accel_scale: float = 1.0, motor_accel_factor: float = 1.0) -> List[str]:
     """``accel_scale``: CoreXY X / Y (0.5) so ``a_X + a_Y <= max_accel``.
     ``motor_accel_factor``: CoreXY X / Y (2.0) — ``STEPGEN_MAXACCEL`` is the
@@ -218,6 +226,7 @@ def _render_joint_section(joint, accel_scale: float = 1.0, motor_accel_factor: f
     ]
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _render_heater_section(tool: Dict[str, Any]) -> List[str]:
     """A `[<SECTION>]PID_*` block for one PID-controlled heater.
 
@@ -252,6 +261,7 @@ def _render_heater_section(tool: Dict[str, Any]) -> List[str]:
     ]
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _ui_home(axes: List[Axis]) -> List[str]:
     """``X = <HOME>`` ... for X, Y, Z: the first joint's ``HOME`` (0 for
     an axis the machine does not have) — read by ``g28.ngc``."""
@@ -271,6 +281,7 @@ _ACE_NGC_KEYS = (
 )
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _ace_section(ace: Ace) -> List[str]:
     """``[ACE]`` for ``ace_change.ngc``: positions and lengths, the cutter
     flag, and the motion I/O channels of the backend handshake."""
@@ -289,6 +300,7 @@ def _ace_section(ace: Ace) -> List[str]:
     ]
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def render_ini_template(
     machine_name: str,
     axes: List[Axis],

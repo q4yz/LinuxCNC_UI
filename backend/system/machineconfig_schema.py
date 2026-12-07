@@ -575,6 +575,7 @@ _SPINDLE_DIGITAL_SECTION = re.compile(
 )
 
 
+# @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
 def schema_for_section(section: str) -> SectionSchema | None:
     """Return the schema matching ``section``, or ``None`` if unsupported."""
 

@@ -16,6 +16,7 @@ class McuAssembly:
     mcus: list[dict[str, Any]]
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def build_mcu_inventory(graph: MachineConfigGraph) -> McuAssembly:
     """Extract ``hal_type`` and build ``mcus[]`` from ``graph``."""
     # HAL type from the MCU section if present. With multi-MCU the

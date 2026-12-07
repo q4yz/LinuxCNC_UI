@@ -27,6 +27,7 @@ _STEP_DIR_TYPE = "0"
 class MotionSystemHalMapper:
     """`[KINS]`/`[EMCMOT]` loadrt plus, on class A, the `stepgen` bank."""
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_fragment(joint_count: int, capability_class: CapabilityClass) -> HalFragment:
         fragment = HalFragment(

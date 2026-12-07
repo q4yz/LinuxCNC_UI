@@ -33,6 +33,7 @@ A_CMD, B_CMD, X_FB, Y_FB = "corexy-a", "corexy-b", "corexy-x", "corexy-y"
 
 
 class CoreXyHalMapper:
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_fragment(x: int, y: int, shaped: bool = False) -> HalFragment:
         """``x`` / ``y``: the joint numbers of the X and Y axes. ``shaped``:

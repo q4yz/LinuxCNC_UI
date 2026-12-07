@@ -21,6 +21,35 @@ tags:
   - concurrency
 linkedIssueId: null
 createdAt: 2026-12-06T23:09:57.981Z
-updatedAt: 2026-12-07T19:08:54.322Z
+updatedAt: 2026-12-07T20:25:13.696Z
 anchorHashes:
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:_linuxcnc_sources: sha256:34cb7a58ade0a5c8
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:running_inis: sha256:fce2c00ac5313f2d
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:session_owner: sha256:4fa2d83839578e80
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:linuxcnc_pids: sha256:b1716fd2a044428e
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:close_error_dialogs: sha256:e5787c1a9f71723b
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:_launcher_exited: sha256:206717b8d9475462
   backend/system/services/MachineLifecycleService.py#method:INT-0007:_exclusive: sha256:e9632abd63145112
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:is_running: sha256:fdd8762129b95e01
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:_default_machine_file: sha256:dae31c350a797150
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:default_machine: sha256:ba88cd468b7f3995
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:machine_ini: sha256:b3b53496caea9bad
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:default_ini: sha256:9addc2575f8cb653
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:set_default_machine: sha256:af637f54f36e173f
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:_read_log_tail: sha256:596db4ff57809782
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:console_log: sha256:6f0a1186767db083
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:_merged_tail: sha256:bf01621229f43377
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:status: sha256:0d5a445a3c03fc39
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:start: sha256:6559f52d06c33098
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:_start: sha256:c5237e8f09df8672
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:_calibrated: sha256:342e6665c13c186d
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:_calibrate_boards: sha256:6e68c6953523f28b
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:_reap: sha256:d7be0c306320126d
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:stop: sha256:3c6fab116e3306bb
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:_stop: sha256:966cb9724c2eaee0
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:_signal_all: sha256:8977344907934022
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:_wait_for_exit: sha256:fa7b9afb0ab5225a
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:upload_to_board: sha256:4ad46b281d4d9027
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:switch: sha256:bb4b7219bdfb590a
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:_select_generated_machine: sha256:6deb1e5354ec1f73
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:get_machine_lifecycle_service: sha256:d5e70d5197417581

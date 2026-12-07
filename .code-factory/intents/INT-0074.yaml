@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0074
+title: The HAL compiler turns hardware.json into machine.hal in two passes
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: compile_machine_hal
+symbolKind: function
+reason: Every machine needs a working machine.hal from its profile; hand-written HAL did not scale to the supported components and boards.
+whyThisWorkedBest: Pass 1 lets every component mapper return a HalFragment with pin requests; pass 2 lets each MCU's router bind them to physical pins; the assembler orders and renders. Checks that need the HAL text run after assembly.
+alternativesRejected:
+  - "Templates with placeholders: cannot express per-board pin routing or addf order."
+lessonsLearned: []
+invariants:
+  - Compilation is pure; it reads hardware.json and returns text.
+tags:
+  - halcompiler
+linkedIssueId: null
+createdAt: 2026-12-07T20:25:07.000Z
+updatedAt: 2026-12-07T20:25:10.377Z
+anchorHashes:
+  backend/system/services/halcompiler/__init__.py#method:INT-0074:compile_machine_hal: sha256:ca4b49c9ba25ff08
+  backend/system/services/halcompiler/__init__.py#method:INT-0074:render_webgui_connections: sha256:4240b6c7f7c458fa
+  backend/system/services/halcompiler/__init__.py#method:INT-0074:_fan_pin_is_shared: sha256:0d7bf81f9349b845

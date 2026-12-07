@@ -37,6 +37,7 @@ from .parser.errors import MissingEstopSectionError
 logger = logging.getLogger("backend.services.machineconfig.hardware_json_generator")
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def build_hardware_json(
     graph: MachineConfigGraph,
     machine_name: str,
@@ -118,6 +119,7 @@ def build_hardware_json(
     return serialised
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def write_hardware_json(
     path: Path,
     graph: MachineConfigGraph,

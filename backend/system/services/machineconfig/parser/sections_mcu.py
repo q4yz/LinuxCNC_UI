@@ -22,6 +22,7 @@ from .primitives import _option_present
 class McuSectionsMixin:
     """Mixin parsing ``[mcu]`` and ``[mcu NAME]`` sections."""
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _parse_mcu(
         self,
         section_name: str,
@@ -121,6 +122,7 @@ class McuSectionsMixin:
             **can,
         )
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _step_rate(self, section_name: str, section: configparser.SectionProxy, connection: str) -> int | None:
         """``step_rate``: the step rate (steps/s per motor) ``remora-spi``
         allows, apart from the firmware's base thread. Only for firmware
@@ -139,6 +141,7 @@ class McuSectionsMixin:
             )
         return rate
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _parse_can(
         self,
         section_name: str,
@@ -180,6 +183,7 @@ class McuSectionsMixin:
             "mandatory": mandatory,
         }
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _parse_parity(
         self,
         section_name: str,

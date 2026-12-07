@@ -89,6 +89,7 @@ class StepperHalMapper:
 
         return fragment
 
+    # @intent:INT-0010 Home switches are wired per joint; the signal is named after the endstop
     @staticmethod
     def _joint(fragment: HalFragment, axis_id: str, joint: Stepper, index: int) -> None:
         n = joint.joint_number
@@ -150,6 +151,7 @@ class StepperHalMapper:
                 )
             )
 
+    # @intent:INT-0010 Home switches are wired per joint; the signal is named after the endstop
     @staticmethod
     def _pin_export(
         fragment: HalFragment,

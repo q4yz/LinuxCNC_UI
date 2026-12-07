@@ -8,6 +8,7 @@ from models.machineconfig.InputPinActionModels import MdiCommand
 
 
 class InputPinWebguiMapper:
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_lines(input_pin: InputPin, commands: list[MdiCommand]) -> list[str]:
         pin_id = input_pin.id

@@ -55,6 +55,7 @@ class MachineConfigParser(
     def __init__(self, source_path: str | Path | None = None) -> None:
         self.source_path = Path(source_path) if source_path is not None else None
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def parse(self, source_path: str | Path | None = None) -> MachineConfigGraph:
         """Read ``source_path``, validate it, and return its linked graph."""
 
@@ -72,6 +73,7 @@ class MachineConfigParser(
             raise _wrap_configparser_error(exc) from exc
         return self._build_graph(parser)
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def parse_string(
         self,
         content: str,
@@ -87,6 +89,7 @@ class MachineConfigParser(
             raise _wrap_configparser_error(exc) from exc
         return self._build_graph(parser)
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
     def _new_ini_parser() -> configparser.ConfigParser:
         parser = configparser.ConfigParser(
@@ -100,6 +103,7 @@ class MachineConfigParser(
         parser.optionxform = str  # documented configparser case-sensitivity idiom
         return parser
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _build_graph(self, parser: configparser.ConfigParser) -> MachineConfigGraph:
         graph = MachineConfigGraph()
         pending_endstops: list[tuple[str, str, configparser.SectionProxy]] = []
@@ -290,6 +294,7 @@ class MachineConfigParser(
 KlipperConfigParser = MachineConfigParser
 
 
+# @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
 def parse_config(source_path: str | Path) -> MachineConfigGraph:
     """Parse ``source_path`` using :class:`MachineConfigParser`."""
 

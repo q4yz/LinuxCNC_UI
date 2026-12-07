@@ -8,6 +8,7 @@ from .ExtruderGuardHalMapper import ExtruderGuardHalMapper
 
 
 class ExtruderGuardWebguiMapper:
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_lines(tool: Tool, velocity_extrusion: bool = False) -> list[str]:
         tool_id = tool.id

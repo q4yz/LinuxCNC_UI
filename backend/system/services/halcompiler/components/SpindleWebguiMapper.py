@@ -51,6 +51,7 @@ _READOUTS: tuple[tuple[str, str, str], ...] = (
 class SpindleWebguiMapper:
     """`net` lines binding one spindle's status onto its `webgui.*` pins."""
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_lines(spindle: Tool) -> list[str]:
         spindle_id = spindle.id

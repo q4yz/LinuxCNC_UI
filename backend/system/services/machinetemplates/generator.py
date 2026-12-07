@@ -157,6 +157,7 @@ WEBGUI_CONNECTIONS_HEADER = """\
 """
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _render_webgui_connections_starter(payload: Dict[str, Any]) -> str:
     """The seed content written for ``webgui_connections.hal`` on
     every generation.
@@ -204,6 +205,7 @@ TOOL_TABLE_TEMPLATE = (
 )
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _compile_machine(
     machine_name: str, payload: Dict[str, Any], user_hal: str = ""
 ) -> tuple[str, Dict[str, str]]:
@@ -308,10 +310,12 @@ class GenerateResult:
     files: List[str] = field(default_factory=list)
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _posix(path: Path) -> str:
     return str(path).replace("\\", "/")
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _normalize_target(target_folder: str) -> str:
     """Normalize the optional target folder to a clean relative prefix."""
     parts = [p for p in (target_folder or "").replace("\\", "/").split("/") if p]
@@ -320,11 +324,13 @@ def _normalize_target(target_folder: str) -> str:
     return "/".join(parts)
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _machine_configs_relpath(machine_name: str, target_folder: str) -> str:
     prefix = f"{target_folder}/" if target_folder else ""
     return f"{prefix}{machine_name}/configs"
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def resolve_machine_configs_dir(
     machine_service: MachineFileService, machine_path: str
 ) -> Path:
@@ -345,6 +351,7 @@ def resolve_machine_configs_dir(
     return target / "configs"
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def generate_machine_templates(
     profile_path: str,
     target_folder: str = "",
@@ -451,6 +458,7 @@ def generate_machine_templates(
     return result
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _backup(configs_dir: Path) -> Optional[Path]:
     """The old ``configs/`` as ``configs.previous/`` (replacing an older
     one) before a regenerate replaces it; ``None`` for a new machine."""
@@ -465,6 +473,7 @@ def _backup(configs_dir: Path) -> Optional[Path]:
     return backup
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _restore(backup: Path, configs_dir: Path) -> None:
     """A regenerate that failed while writing: the old files back."""
     import shutil
@@ -475,6 +484,7 @@ def _restore(backup: Path, configs_dir: Path) -> None:
     shutil.copytree(backup, configs_dir, symlinks=True)
 
 
+# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _write_machine(
     configs_dir: Path, configs_rel: str, machine_name: str, target_folder: str, source: Path,
     payload: Dict[str, Any], axes: Any, hal_text: str, mcu_sidecar_files: Dict[str, str],

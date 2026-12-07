@@ -72,6 +72,7 @@ MOTION_TYPE_PROBING = 5
 class ProbeHalMapper:
     """Wires the probe and the tool-length sensor into `motion.probe-input`."""
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_fragment(
         probe: Probe | None,
@@ -120,6 +121,7 @@ class ProbeHalMapper:
         fragment.nets.append(f"net probe-or-out {OR_NAME}.out => {MOTION_PROBE_INPUT}")
         return fragment
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def _gate_to_probing_moves(fragment: HalFragment) -> str:
         """Passes ``probe-in`` only while ``motion.motion-type`` is

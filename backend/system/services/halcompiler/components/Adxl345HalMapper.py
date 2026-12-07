@@ -33,16 +33,19 @@ SAMPLER = "sampler.0"
 SAMPLER_DEPTH = 4000
 
 
+# @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
 def _bare(pin: str | None) -> str | None:
     return PinStringMapper.from_string(pin).pin_id if pin else None
 
 
 class Adxl345HalMapper:
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def on_node(adxl: Adxl345 | None) -> bool:
         """The accelerometer sits on a CAN node (``cs_pin``), not the host's SPI."""
         return adxl is not None and bool(adxl.cs_pin)
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_fragment(adxl: Adxl345 | None) -> HalFragment:
         fragment = HalFragment()

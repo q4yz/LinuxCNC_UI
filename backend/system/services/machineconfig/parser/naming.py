@@ -20,6 +20,7 @@ _LPC_BOARD = re.compile(
 )
 
 
+# @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
 def chip_for_board(board: str | None) -> str | None:
     """``"lpc17xx"`` for an LPC1768 / LPC1769 board name, else ``None``
     (STM32, the default): the Remora router loads ``remora_lpc`` instead
@@ -27,6 +28,7 @@ def chip_for_board(board: str | None) -> str | None:
     return "lpc17xx" if board and _LPC_BOARD.search(board) else None
 
 
+# @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
 def split_pin(pin: str | None) -> tuple[str | None, str | None]:
     """Split a Klipper multi-MCU pin reference into ``(mcu_name, raw)``.
 
@@ -51,6 +53,7 @@ def split_pin(pin: str | None) -> tuple[str | None, str | None]:
     formats contain a colon, but the convention keeps us future-safe).
     """
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _strip_modifiers(text: str) -> str:
         return text.lstrip("".join(sorted(_PIN_MODIFIERS)))
 
@@ -67,6 +70,7 @@ def split_pin(pin: str | None) -> tuple[str | None, str | None]:
     return (mcu_part, rest)
 
 
+# @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
 def derive_heater_name(section_name: str) -> str:
     """Return the canonical heater name for a Klipper section header.
 
@@ -98,6 +102,7 @@ def derive_heater_name(section_name: str) -> str:
     return f"{kind}_{instance.replace(' ', '_')}"
 
 
+# @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
 def derive_heater_sensor_id(heater_name: str) -> str:
     """The ``temperature_sensors[].id`` a heater's own sensor gets.
 
@@ -111,6 +116,7 @@ def derive_heater_sensor_id(heater_name: str) -> str:
     return heater_name
 
 
+# @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
 def derive_fan_name(section_name: str) -> str:
     """Return the canonical fan id for a Klipper section header.
 
@@ -129,6 +135,7 @@ def derive_fan_name(section_name: str) -> str:
     return f"{kind}_{instance.replace(' ', '_')}"
 
 
+# @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
 def derive_axis_letter(stepper_object_name: str) -> str:
     """Return the base axis letter for a ``[stepper_<name>]`` section.
 
@@ -151,6 +158,7 @@ def derive_axis_letter(stepper_object_name: str) -> str:
     return stripped or stepper_object_name
 
 
+# @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
 def derive_spindle_name(section_name: str) -> str:
     """Return the canonical digital-spindle id for a Klipper section header.
 

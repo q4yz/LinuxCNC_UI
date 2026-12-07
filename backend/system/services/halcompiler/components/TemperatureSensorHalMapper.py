@@ -45,6 +45,7 @@ RPI_MONITOR_COMMAND = "python3 /usr/local/bin/rpi-monitor 1.0"
 class TemperatureSensorHalMapper:
     """`machine.hal` side: where the reading comes from."""
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def sensor_kind(sensor_type: str | None) -> str:
         """``hal`` / ``temperature_host`` / ``temperature_mcu``, or
@@ -52,16 +53,19 @@ class TemperatureSensorHalMapper:
         kind = str(sensor_type or "").strip().lower()
         return kind if kind in (HAL, HOST, MCU) else "thermistor"
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def is_hal_sensor(sensor_type: str | None) -> bool:
         """``type: hal`` — ``pin`` is a HAL name, not a board pin."""
         return TemperatureSensorHalMapper.sensor_kind(sensor_type) == HAL
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def is_board_sensor(sensor_type: str | None) -> bool:
         """A thermistor on a board pin — the only kind whose ``pin`` is one."""
         return TemperatureSensorHalMapper.sensor_kind(sensor_type) == "thermistor"
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def sensor_signal(sensor: TemperatureSensor) -> str:
         """The HAL signal carrying the reading: the operator's own signal for
@@ -70,6 +74,7 @@ class TemperatureSensorHalMapper:
             return sensor.pin
         return f"{sensor.id}-PV"
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def host_load_line(sensor: TemperatureSensor) -> str:
         """``loadusr -Wn rpi-monitor ...`` for a ``temperature_host`` sensor;
@@ -79,12 +84,14 @@ class TemperatureSensorHalMapper:
         env = f"env RPI_MONITOR_TEMP_FILE=/sys/class/thermal/thermal_zone{zone}/temp " if zone is not None else ""
         return f"loadusr -Wn rpi-monitor {env}{RPI_MONITOR_COMMAND}"
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def unclaimed_sensors(payload: dict[str, Any]) -> list[TemperatureSensor]:
         """``temperature_sensors[]`` no ``tools[].sensor`` references."""
         claimed = {t.sensor for t in HardwareRecords.tools(payload)}
         return [s for s in HardwareRecords.temperature_sensors(payload) if s.id and s.pin and s.id not in claimed]
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_fragment(sensor: TemperatureSensor) -> HalFragment:
         fragment = HalFragment()

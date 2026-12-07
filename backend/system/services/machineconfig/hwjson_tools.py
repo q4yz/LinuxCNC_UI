@@ -24,6 +24,7 @@ class ToolsAssembly:
     auto_duplicate_pin_overrides: set[str]
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def _friendly_tool_name(tool_id: str, tool_type: str) -> str:
     """Return the operator-facing chip label for a tool entry.
 
@@ -46,6 +47,7 @@ def _friendly_tool_name(tool_id: str, tool_type: str) -> str:
     return bare.replace("_", " ").title()
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def _tool_payload_from_heater(heater_section: str, h) -> dict[str, Any]:
     """Build a Tool entry from a Klipper heater-shaped section.
 
@@ -88,6 +90,7 @@ def _tool_payload_from_heater(heater_section: str, h) -> dict[str, Any]:
     }
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def _tool_payload_from_spindle_analog(spindle) -> dict[str, Any]:
     """Build a Tool entry for the ``[spindle_analog]`` section.
 
@@ -107,6 +110,7 @@ def _tool_payload_from_spindle_analog(spindle) -> dict[str, Any]:
     }
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def _tool_payload_from_spindle_digital(spindle_id: str, spindle) -> dict[str, Any]:
     """Build a Tool entry for one ``[spindle ...]`` section.
 
@@ -144,6 +148,7 @@ def _tool_payload_from_spindle_digital(spindle_id: str, spindle) -> dict[str, An
     }
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def _temperature_sensor_payload(heater_section: str, h) -> dict[str, Any]:
     """Build a temperature sensor entry from the heater's sensor_pin + sensor_type."""
 
@@ -154,6 +159,7 @@ def _temperature_sensor_payload(heater_section: str, h) -> dict[str, Any]:
     }
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def _standalone_sensor_payload(graph: MachineConfigGraph, sensor) -> dict[str, Any]:
     """``[temperature_sensor NAME]`` -> ``temperature_sensors[]``. The
     pin-less kinds get the pin they read: the host monitor's HAL pin, or
@@ -172,6 +178,7 @@ def _standalone_sensor_payload(graph: MachineConfigGraph, sensor) -> dict[str, A
     return record
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def _fan_payload(heater_section: str, h) -> dict[str, Any]:
     """Build a fan entry from a heater's heater_pin.
 
@@ -187,6 +194,7 @@ def _fan_payload(heater_section: str, h) -> dict[str, Any]:
     }
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def _standalone_fan_payload(fan_section: str, fan) -> dict[str, Any]:
     """Build a fan entry from a dedicated ``[fan]`` Klipper section.
 
@@ -218,6 +226,7 @@ def _standalone_fan_payload(fan_section: str, fan) -> dict[str, Any]:
     return payload
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def _heater_fan_payload(heater_fan_section: str, heater_fan) -> dict[str, Any]:
     """Build a fan entry from a ``[heater_fan <name>]`` Klipper section.
 
@@ -247,6 +256,7 @@ def _heater_fan_payload(heater_fan_section: str, heater_fan) -> dict[str, Any]:
     return payload
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def _common_fan_fields(payload: dict[str, Any], fan) -> dict[str, Any]:
     if fan.max_power is not None:
         payload["max_power"] = round(float(fan.max_power), 4)
@@ -255,6 +265,7 @@ def _common_fan_fields(payload: dict[str, Any], fan) -> dict[str, Any]:
     return payload
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def _controller_fan_payload(fan) -> dict[str, Any]:
     """``[controller_fan <name>]`` -> ``kind: "controller"``: runs while
     the motors are enabled (`.agent/component/fan.md`)."""
@@ -267,6 +278,7 @@ def _controller_fan_payload(fan) -> dict[str, Any]:
     return _common_fan_fields(payload, fan)
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def _temperature_fan_payload(fan) -> dict[str, Any]:
     """``[temperature_fan <name>]`` -> ``kind: "temperature"``: switched by
     its own sensor (``temperature_sensors[]`` id ``<name>``)."""
@@ -278,6 +290,7 @@ def _temperature_fan_payload(fan) -> dict[str, Any]:
     return _common_fan_fields(payload, fan)
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def build_tools_and_fans(graph: MachineConfigGraph) -> ToolsAssembly:
     """Assemble ``tools[]``, ``temperature_sensors[]``, ``fans[]``, and auto pin overrides."""
     # Tool records — one per Klipper heater-shaped section plus one

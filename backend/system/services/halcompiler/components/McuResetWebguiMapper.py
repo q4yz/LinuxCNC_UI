@@ -21,6 +21,7 @@ from mappers.mcu.McuMapper import McuMapper
 class McuResetWebguiMapper:
     """`net` line binding `webgui.<id>-reset` onto `remora.PRU-reset`."""
 
+    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_lines(mcu: McuInfo) -> list[str]:
         # McuMapper's rule (shared with the runtime, which reads dicts)
