@@ -73,9 +73,29 @@ headers have a spare GPIO and a UART TX, so the link can be wired with plain jum
 | Reset | 13 | RGB, middle pin | PD15 (`board_reset_pin`) |
 | Debug console (RX on the Pi) | 10 | TFT | PA9 (USART1 TX) |
 
-The 40-pin positions are the CB1's (chip select and reset on GPIOs, as in
-`machine_config/profiles/m8p_sb2209_minimal.cfg`); on a CM4 / Pi use CE0 (24) for chip select
-instead.
+The wiring stays the same with a CB1, CB2 or CM4 in the slot: pins 19 / 21 / 23 carry an SPI
+bus on all three, and pins 15, 13 and 10 are free GPIOs and a UART RX. Only the host side of
+the configuration changes:
+
+| 40-pin header | Use | CB1 (H616) | CB2 (RK3566) | CM4 / Pi |
+|---|---|---|---|---|
+| 19 / 21 / 23 | MOSI / MISO / SCLK | SPI1: PH7 / PH8 / PH6 | SPI1 M1: GPIO3_C1 / GPIO3_C2 / GPIO3_C3 | SPI0: GPIO10 / GPIO9 / GPIO11 |
+| 15 | Chip select (`spi_cs_pin`) | PC10 | GPIO1_A1 (gpiochip1, line 1) | GPIO22 |
+| 13 | Reset (`reset_pin`) | PC12 | GPIO1_A0 (gpiochip1, line 0) | GPIO27 |
+| 10 | Debug console RX | UART RX | UART2_RX_M0 | UART0 RX (GPIO15) |
+| 25 | GND | GND | GND | GND |
+
+- **CB1:** chip select and reset on GPIOs, as in `machine_config/profiles/m8p_sb2209_minimal.cfg`
+  (`/dev/spidev1.0`, spidev overlay).
+- **CB2:** SPI1 M1 has to be enabled with a device-tree overlay first; the spidev name follows
+  from it. Its hardware chip select, SPI1_CS0, is on pin 16 (pin 24 is a plain GPIO on the CB2).
+  UART2 is usually the kernel's serial console, so free it before using pin 10.
+- **CM4 / Pi:** `spidev0.0`. Chip select can also stay in hardware: move the yellow wire to CE0
+  (pin 24), as in the EXP2 table above. Pin 10 needs `enable_uart=1` and the serial console off.
+
+The CB2 pins are from BTT's 40-pin table for the BTT Pi 2 (the CB2 is pin-compatible with the
+CM4). Check how the `remora-spi` driver expects a non-Allwinner `spi_cs_pin` / `reset_pin`
+(line number or name, with `spi_cs_chip` / `reset_chip`) before relying on these values.
 
 :::{admonition} Needs a firmware build for SPI3
 :class: warning
