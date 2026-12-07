@@ -231,8 +231,30 @@ export class CheckoutService {
 }
 ```
 
+### Exempting paths from method coverage (`.code-factory/intentignore`)
+
+With `--require-method-intent` (or `INTENT_REQUIRE_METHODS=true` for the exported test) every
+method and function needs an `@intent` annotation. Paths listed in
+`.code-factory/intentignore` are exempt from that check — tests, generated code — while the
+anchors in them are still validated. One gitignore-like glob per line:
+
+```
+# tests and generated code need no method intents
+tests/
+frontend/generated/
+*.spec.ts
+src/gen/*.py
+```
+
+A trailing `/` means the whole directory; a pattern without a `/` (`tests/`, `*.spec.ts`)
+matches at any depth, one with a `/` inside (`frontend/generated/`, `src/gen/*.py`) from the
+repository root. `#` starts a comment line (not after a pattern), `**` matches any depth.
+
+Both `cf-intent test` and the exported standalone test read it.
+
 ## Module Layout
 
+- [src/intent-ignore.ts](src/intent-ignore.ts) — `.code-factory/intentignore`: paths exempt from method coverage
 - [src/cli.ts](src/cli.ts) — Command-line interface (`mcp`, `test`, `index`, `search`, `find-similar`, `scan`, `list`, `get`, `for-file`, `create`, `ack-drift`, `export-test`)
 - [src/mcp-server.ts](src/mcp-server.ts) — MCP `stdio` server exposing Intent DB & semantic search tools
 - [src/method-extractor.ts](src/method-extractor.ts) — Multi-language method/function block extractor & method-level intent coverage checker

@@ -148,6 +148,43 @@ function loadIntentRecords(repoRoot) {
   return map;
 }
 
+// .code-factory/intentignore (gitignore-like globs): paths exempt from method
+// coverage, e.g. tests and generated code. Their anchors are still checked.
+function compileGlob(glob) {
+  let re = '^';
+  for (let i = 0; i < glob.length; i++) {
+    const ch = glob[i];
+    if (ch === '*') {
+      if (glob[i + 1] === '*') {
+        if (glob[i + 2] === '/') { re += '(?:.*/)?'; i += 2; } else { re += '.*'; i += 1; }
+      } else re += '[^/]*';
+    } else if (ch === '?') re += '[^/]';
+    else if ('\\\\.^$|()[]{}+'.includes(ch)) re += '\\\\' + ch;
+    else re += ch;
+  }
+  return new RegExp(re + '$');
+}
+
+function loadIntentIgnore(repoRoot) {
+  const file = path.join(repoRoot, '.code-factory', 'intentignore');
+  if (!fs.existsSync(file)) return [];
+  const out = [];
+  for (const raw of fs.readFileSync(file, 'utf8').split(/\\r?\\n/)) {
+    let line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    if (line.endsWith('/')) line += '**';
+    if (!line.replace(/\\/\\*\\*$/, '').includes('/')) line = '**/' + line;
+    out.push(compileGlob(normalize(line)));
+  }
+  return out;
+}
+
+const INTENT_IGNORE = loadIntentIgnore(REPO_ROOT);
+
+function isIntentIgnored(rel) {
+  return INTENT_IGNORE.some((re) => re.test(rel));
+}
+
 function walkFiles(repoRoot) {
   const out = [];
   function walk(dir) {
@@ -335,7 +372,7 @@ function scanRepo() {
       }
     }
 
-    if (REQUIRE_METHOD_INTENT && lang) {
+    if (REQUIRE_METHOD_INTENT && lang && !isIntentIgnored(rel)) {
       for (const m of methods) {
         if (!coveredMethodLines.has(m.line)) {
           uncoveredMethods.push(\`\${rel}:\${m.line} method '\${m.name}' (\${lang}) is missing @intent:ID above it\`);

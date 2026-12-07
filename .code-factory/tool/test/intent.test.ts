@@ -9,6 +9,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { IntentRepository } from '../src/intent-repository.js';
 import { IntentScanner } from '../src/intent-scanner.js';
+import { parseIntentIgnore } from '../src/intent-ignore.js';
 import { runIntentTests } from '../src/intent-tester.js';
 import { IntentSearchService } from '../src/search-index.js';
 
@@ -321,6 +322,46 @@ describe('Code-Factory Intent DB — Scanner, Repository & Tester', () => {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   });
+  it('exempts .code-factory/intentignore paths (tests, generated code) from method coverage only', () => {
+    assert.deepEqual(parseIntentIgnore('# tests\n\ntests/\nfrontend/generated/\n*.spec.ts\nsrc/gen/*.py\n'), [
+      '**/tests/**',
+      'frontend/generated/**',
+      '**/*.spec.ts',
+      'src/gen/*.py',
+    ]);
+    const tmp = makeTempRepo();
+    try {
+      const repo = new IntentRepository();
+      repo.save(tmp, { id: 'INT-0001', title: 'Covered method', language: 'python' });
+      fs.mkdirSync(path.join(tmp, 'src'), { recursive: true });
+      fs.mkdirSync(path.join(tmp, 'backend', 'tests'), { recursive: true });
+      fs.mkdirSync(path.join(tmp, 'generated'), { recursive: true });
+      fs.writeFileSync(path.join(tmp, 'src', 'app.py'), '# @intent:INT-0001 Covered\ndef covered():\n    return 1\n', 'utf8');
+      fs.writeFileSync(path.join(tmp, 'backend', 'tests', 'test_app.py'), 'def test_covered():\n    assert True\n', 'utf8');
+      fs.writeFileSync(path.join(tmp, 'generated', 'client.ts'), 'export function call(): number {\n  return 1;\n}\n', 'utf8');
+
+      // no ignore file: the test function and the generated client count
+      const before = runIntentTests(tmp, { requireMethodIntent: true });
+      const beforeMethods = before.results.find((r) => r.type === 'INTENT_METHOD_COVERAGE');
+      assert.equal(beforeMethods?.failures.length, 2);
+
+      fs.writeFileSync(path.join(tmp, '.code-factory', 'intentignore'), '# not product code\ntests/\ngenerated/\n', 'utf8');
+      assert.equal(runIntentTests(tmp, { requireMethodIntent: true }).passed, true);
+
+      // an uncovered method outside the ignored paths still fails
+      fs.writeFileSync(path.join(tmp, 'src', 'other.py'), 'def missing():\n    return 2\n', 'utf8');
+      const after = runIntentTests(tmp, { requireMethodIntent: true });
+      const afterMethods = after.results.find((r) => r.type === 'INTENT_METHOD_COVERAGE');
+      assert.deepEqual(afterMethods?.failures.map((f) => f.filePath), ['src/other.py']);
+
+      // anchors in ignored paths are still checked
+      fs.rmSync(path.join(tmp, 'src', 'other.py'));
+      fs.writeFileSync(path.join(tmp, 'backend', 'tests', 'test_app.py'), '# @intent:INT-9999 Unknown\ndef test_covered():\n    assert True\n', 'utf8');
+      assert.equal(runIntentTests(tmp, { requireMethodIntent: true }).passed, false);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('Code-Factory Intent Embedding Search & Same-Language Merge Discovery', () => {
@@ -528,6 +569,16 @@ describe('Code-Factory Intent CLI', () => {
         failCode = (err as { status?: number }).status ?? 0;
       }
       assert.equal(failCode, 1, 'Expected exported standalone CI test to fail when a method lacks @intent');
+
+      // .code-factory/intentignore exempts the path from method coverage -> PASS again
+      fs.mkdirSync(path.join(tmp, 'src', 'tests'), { recursive: true });
+      fs.renameSync(path.join(tmp, 'src', 'pricing.ts'), path.join(tmp, 'src', 'tests', 'pricing.ts'));
+      fs.writeFileSync(path.join(tmp, '.code-factory', 'intentignore'), '# test helpers\ntests/\n', 'utf8');
+      execFileSync(process.execPath, ['--test', exportedTest], {
+        cwd: tmp,
+        env: cleanEnv,
+        encoding: 'utf8',
+      });
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

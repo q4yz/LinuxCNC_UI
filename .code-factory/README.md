@@ -43,10 +43,29 @@ was reviewed) as a warning.
 node --test .code-factory/intent.test.mjs
 ```
 
+### Strict method coverage
+
+`INTENT_REQUIRE_METHODS=true` makes every method and function an error unless an
+`@intent:` sits above it. The aim is one record per module (a file, or a cohesive
+class): every method of the module anchors to it, and a method with a decision of
+its own gets its own record. Paths in [intentignore](intentignore) (tests, the
+generated OpenAPI client) are exempt from the coverage check; their anchors are
+still checked.
+
+```bash
+INTENT_REQUIRE_METHODS=true node --test .code-factory/intent.test.mjs
+python3 .code-factory/annotate.py report backend/common      # uncovered methods per file
+python3 .code-factory/annotate.py add INT-0017 backend/common/core/users_db.py
+node .code-factory/tool/dist/cli.js ack-drift INT-0017 .     # record the drift hashes
+```
+
+`annotate.py add` puts `# @intent:ID <record title>` above each uncovered method of
+the files (above its Python decorators), taking the list from the strict test itself.
+
 ## Tooling (vendored in [tool/](tool/))
 
 The source of Code-Factory's intent tool lives in this repo, copied from
-q4yz/Code-Factory `codeFactory/intent` at commit `ffe9c64`. Build it once per checkout
+q4yz/Code-Factory `codeFactory/intent` at commit `495a9f6`. Build it once per checkout
 (`dist/` is not committed):
 
 ```bash
