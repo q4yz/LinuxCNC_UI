@@ -20,6 +20,7 @@ moves are therefore pure X / Y / Z moves:
   (over-extruded corners, seams and top layers).
 * An abort resets r (``ON_ABORT_COMMAND`` -> ``on_abort.ngc``: ``M68 E<VE_AOUT> Q0``).
 """
+# @intent-file:INT-0027 Printing moves carry velocity extrusion as a ratio, never an A axis move
 from __future__ import annotations
 
 #: motion.analog-out-NN for the extrusion ratio (the ACE uses 3).

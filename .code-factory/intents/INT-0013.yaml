@@ -21,6 +21,16 @@ tags:
   - auth
 linkedIssueId: null
 createdAt: 2026-12-06T23:14:34.185Z
-updatedAt: 2026-12-07T19:08:57.000Z
+updatedAt: 2026-12-07T20:16:03.544Z
 anchorHashes:
-  backend/common/core/auth.py#method:INT-0013:make_authorize: sha256:6f1b5a0e20a1fc2b
+  backend/common/core/auth.py#method:INT-0013:presented_token: sha256:38bb37294c29cb05
+  backend/common/core/auth.py#method:INT-0013:current_user: sha256:61c60190d39700fc
+  backend/common/core/auth.py#method:INT-0013:route_key: sha256:1ed774c208271347
+  backend/common/core/auth.py#method:INT-0013:make_authorize: sha256:e6e1db16db83c849
+  backend/common/core/auth.py#method:INT-0013:authorize: sha256:adc9c75351c39801
+  backend/common/core/auth.py#method:INT-0013:_approved: sha256:030c9e774e72d265
+  backend/common/core/auth.py#method:INT-0013:_refuse: sha256:93532dfac5c55104
+  backend/common/core/auth.py#method:INT-0013:annotate_openapi: sha256:31b8e18f746bfc5a
+  backend/common/core/permissions.py#method:INT-0013:_role: sha256:1091958cf53affb0
+  backend/common/core/permissions.py#method:INT-0013:level: sha256:958fe236628edba7
+  backend/common/core/permissions.py#method:INT-0013:permission_table_markdown: sha256:966a886305541294

@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: INT-0021
+title: UI settings are namespaced JSON values in users.db; the frontend owns their types and defaults
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: UiSettingsStore
+symbolKind: class
+reason: Shared (machine-wide) and per-user UI settings must be saved from the UI and read at once by other processes such as the camera supervisor.
+whyThisWorkedBest: One SQLite table keyed by owner ("" = shared) and namespaced key, read through WAL without caching, makes every saved value visible to every process immediately. The backend only checks key shape and value size, so a new setting needs no backend change. atomic_write_json keeps the crash-safe write for the remaining JSON stores.
+alternativesRejected:
+  - "A backend schema per setting: every UI option would need a backend change and a migration."
+  - "Per-process caches: another process would keep reading a stale value."
+lessonsLearned: []
+invariants:
+  - Keys are namespaced identifiers; values are JSON and bounded in size.
+  - The reader never caches.
+tags:
+  - settings
+  - sqlite
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:05.514Z
+anchorHashes:
+  backend/common/core/atomic_json.py#method:INT-0021:atomic_write_json: sha256:4d9cbe22e489d70e
+  backend/common/core/ui_settings_reader.py#method:INT-0021:read_ui_setting: sha256:3a36dd09996108fc
+  backend/common/core/UiSettingsStore.py#method:INT-0021:validate_key: sha256:5d507f2864cee847
+  backend/common/core/UiSettingsStore.py#method:INT-0021:validate_value: sha256:7d5065ece75b3e92
+  backend/common/core/UiSettingsStore.py#method:INT-0021:_db: sha256:8eb31d7e251adf9d
+  backend/common/core/UiSettingsStore.py#method:INT-0021:path: sha256:22fb088b0252d8b9
+  backend/common/core/UiSettingsStore.py#method:INT-0021:read_all: sha256:edbcf00dff65da3c
+  backend/common/core/UiSettingsStore.py#method:INT-0021:has_key: sha256:73f010a0eba74ca1
+  backend/common/core/UiSettingsStore.py#method:INT-0021:read_key: sha256:cd49a7b7256a18cc
+  backend/common/core/UiSettingsStore.py#method:INT-0021:write_key: sha256:4625a27bd88cbeb8
+  backend/common/core/UiSettingsStore.py#method:INT-0021:delete_key: sha256:02e8a4b608e93b69
+  backend/common/core/UiSettingsStore.py#method:INT-0021:invalidate: sha256:3a250c92c181c89c

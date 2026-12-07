@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0023
+title: Each UI backend logs to its own file and tags its lines inside LinuxCNC's log
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: ui_log
+symbolKind: module
+reason: The machine backend runs inside LinuxCNC (loadusr), so its output lands in LinuxCNC's log; the operator needs the UI log apart from LinuxCNC's.
+whyThisWorkedBest: A file per backend under logs/ plus a prefix on every stdout/stderr line (PrefixedStream) lets the log view sort or filter mixed output by source without changing how LinuxCNC captures it.
+alternativesRejected:
+  - "Silencing stdout/stderr in LinuxCNC: loses tracebacks that only appear there."
+lessonsLearned: []
+invariants:
+  - Every line written to the wrapped streams starts with the prefix, even when writes end mid-line.
+tags:
+  - logging
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:06.302Z
+anchorHashes:
+  backend/common/core/ui_log.py#method:INT-0023:write: sha256:b59249431cb3857c
+  backend/common/core/ui_log.py#method:INT-0023:tag_std_streams: sha256:992925daea37014c
+  backend/common/core/ui_log.py#method:INT-0023:setup_ui_logging: sha256:3641a783fc4aa6d4

@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: INT-0026
+title: Runs of short printing moves are merged into lines within a chord tolerance
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: merge_short_moves
+symbolKind: function
+reason: LinuxCNC 2.9 cannot blend the 0.1-0.3 mm facet lines slicers write for curved walls, so the tool nearly stops at each joint and leaves bumps.
+whyThisWorkedBest: Replacing a run with one line (or fitted arc) whose points all stay within a small distance of the chord removes the stops while keeping the shape within print tolerance, before the conversion so extrusion is summed exactly.
+alternativesRejected:
+  - "Arc fitting in the slicer: rarely fits outer walls and is not set up by every operator."
+  - "Raising LinuxCNC's naive CAM tolerance: also changes non-printing moves and other machines."
+lessonsLearned: []
+invariants:
+  - Every merged point lies within the merge tolerance of the replacing path.
+  - The total extrusion of a run is unchanged.
+tags:
+  - gcode
+  - motion
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:07.499Z
+anchorHashes:
+  backend/common/core/path_merge.py#method:INT-0026:_fmt: sha256:8a87476cff118a24
+  backend/common/core/path_merge.py#method:INT-0026:merged: sha256:d574acfd4f2e64c1
+  backend/common/core/path_merge.py#method:INT-0026:_distance_to_chord: sha256:2cc7049888b7de1a
+  backend/common/core/path_merge.py#method:INT-0026:_fits: sha256:e214628702f3b551
+  backend/common/core/path_merge.py#method:INT-0026:_fit_arc: sha256:200846c73bd2484a
+  backend/common/core/path_merge.py#method:INT-0026:merge_short_moves: sha256:994307f1b81cfefc
+  backend/common/core/path_merge.py#method:INT-0026:flush: sha256:d888e17a1fe6880f
+  backend/common/core/path_merge.py#method:INT-0026:_printing_move: sha256:17f6707aafa41895
+  backend/common/core/path_merge.py#method:INT-0026:_track: sha256:27ef81bf5b480445

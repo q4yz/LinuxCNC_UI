@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: INT-0019
+title: Agent approvals are single-use HMACs over one exact request
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: agent_approval
+symbolKind: module
+reason: An agent action that moves the machine must only run after the operator approved that exact action, not any later or modified request.
+whyThisWorkedBest: An HMAC over method, path, query and body bytes, keyed with the agent token both backends know, binds the approval to the request; an id with expiry and an in-process used-set make it single use without shared storage.
+alternativesRejected:
+  - "A boolean 'approved' flag per session: approves every following request, including different ones."
+  - "Approval state stored in the database: needs cleanup and a shared store for a short-lived check."
+lessonsLearned: []
+invariants:
+  - An approval is valid for one method + path + query + body, once, until it expires.
+tags:
+  - auth
+  - agent
+  - security
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:04.660Z
+anchorHashes:
+  backend/common/core/agent_approval.py#method:INT-0019:_message: sha256:e540cf6ff7fe36e8
+  backend/common/core/agent_approval.py#method:INT-0019:sign: sha256:b94bc73edf61ab8e
+  backend/common/core/agent_approval.py#method:INT-0019:spend: sha256:5b4b72ffb9f7a88a
+  backend/common/core/agent_approval.py#method:INT-0019:verify: sha256:eb9eb756ec50889f

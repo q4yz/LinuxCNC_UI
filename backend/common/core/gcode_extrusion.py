@@ -26,10 +26,12 @@ RATIO_HYSTERESIS = 0.02
 RATIO_DRIFT_MM = 0.005
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _ve_line(q: float, why: str) -> str:
     return f"M67 E{VE_AOUT} Q{_fmt(q)}  ; [velocity extrusion: {why}]"
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _ve_zero(state: _State) -> str:
     """``M67 E0 Q0`` and a newline when the ratio is not 0 yet (velocity
     extrusion), else ``""`` — before every move that must not extrude:
@@ -41,6 +43,7 @@ def _ve_zero(state: _State) -> str:
     return _ve_line(0.0, "no extrusion") + "\n"
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _retraction(stripped: str, state: _State, comment: str, unretract: bool) -> tuple[str, str | None]:
     """A bare ``G10`` / ``G11``: the ``[firmware_retraction]`` move on A."""
     config = state.retraction
@@ -66,6 +69,7 @@ def _retraction(stripped: str, state: _State, comment: str, unretract: bool) -> 
     return line, None
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _path_length(words: list[tuple[str, str]], state: _State, motion: int) -> float | None:
     """The move's length along its path (mm, 3D — motion.current-vel is the
     XYZ speed): a line's, or an arc's (radius × angle, helix with Z).
@@ -108,6 +112,7 @@ def _path_length(words: list[tuple[str, str]], state: _State, motion: int) -> fl
     return math.hypot(r * sweep, dz)
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _extrude(code: str, words: list[tuple[str, str]], state: _State, comment: str) -> str:
     values = dict(words)
     e = float(values["E"])
@@ -134,6 +139,7 @@ def _extrude(code: str, words: list[tuple[str, str]], state: _State, comment: st
     return prefix + converted.rstrip() + (f"  {comment}" if comment else "")
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _ve_extrude(code: str, words: list[tuple[str, str]], state: _State, comment: str, delta: float) -> str | None:
     """A move with X / Y / Z and E, velocity extrusion: the ratio (``M67``)
     when it changes, then the move without ``E``; ``None`` for an

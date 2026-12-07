@@ -1,0 +1,33 @@
+schemaVersion: 1
+id: INT-0037
+title: Agent tools are generated from the backends' live OpenAPI documents
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: tools_from_openapi
+symbolKind: function
+reason: The agent's tools must match the real API and its permissions without a hand-kept list.
+whyThisWorkedBest: Every tool is one operation; x-agent (from the route's permission) decides whether it is offered, and name, description and schema come from the document, so a new route becomes a tool with no other change.
+alternativesRejected:
+  - "A hand-written tool list: drifts from the routes and their permissions."
+lessonsLearned: []
+invariants:
+  - Operations with x-agent deny, x-mcp false, deprecated, or non-JSON/text bodies are never tools.
+tags:
+  - agent
+  - mcp
+  - openapi
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:12.041Z
+anchorHashes:
+  backend/common/core/openapi_tools.py#method:INT-0037:read_only: sha256:046956afa2ba682f
+  backend/common/core/openapi_tools.py#method:INT-0037:tool_name: sha256:a13de7c691dfc9f8
+  backend/common/core/openapi_tools.py#method:INT-0037:_text_type: sha256:d2227bf44faf73aa
+  backend/common/core/openapi_tools.py#method:INT-0037:_returns_text: sha256:e37ea83386ff14a2
+  backend/common/core/openapi_tools.py#method:INT-0037:_collect_defs: sha256:340d16ab88cf2380
+  backend/common/core/openapi_tools.py#method:INT-0037:_description: sha256:f8ec03c8e1a603cd
+  backend/common/core/openapi_tools.py#method:INT-0037:tools_from_openapi: sha256:f6f6ad7a6ae3782c
+  backend/common/core/openapi_tools.py#method:INT-0037:_tool: sha256:e402ffa693090583
+  backend/common/core/openapi_tools.py#method:INT-0037:build_request: sha256:99ed89030298af8a

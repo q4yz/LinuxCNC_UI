@@ -18,6 +18,7 @@ ENV = "LINUXCNC_UI_AGENT_TOKEN"
 TOKEN_FILE = DATA_DIR / "agent.token"
 
 
+# @intent:INT-0017 Shared secrets and service tokens live in owner-only files both backends create on first use
 @lru_cache(maxsize=1)
 def agent_token() -> str:
     from_env = os.environ.get(ENV, "").strip()
@@ -26,6 +27,7 @@ def agent_token() -> str:
     return read_or_create(TOKEN_FILE)
 
 
+# @intent:INT-0017 Shared secrets and service tokens live in owner-only files both backends create on first use
 def is_agent_token(presented: str) -> bool:
     return bool(presented) and hmac.compare_digest(presented.encode(), agent_token().encode())
 

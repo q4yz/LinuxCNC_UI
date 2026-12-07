@@ -43,6 +43,7 @@ class PrefixedStream:
         self._prefix = prefix
         self._at_line_start = True
 
+    # @intent:INT-0023 Each UI backend logs to its own file and tags its lines inside LinuxCNC's log
     def write(self, text: str) -> int:
         out = []
         for part in _LINE.findall(text):
@@ -57,6 +58,7 @@ class PrefixedStream:
         return getattr(self._stream, name)
 
 
+# @intent:INT-0023 Each UI backend logs to its own file and tags its lines inside LinuxCNC's log
 def tag_std_streams(prefix: str = UI_PREFIX) -> None:
     """Prefix every line this process writes to stdout / stderr (logging,
     uvicorn, ``print``, tracebacks). Call it before :func:`setup_ui_logging`
@@ -67,6 +69,7 @@ def tag_std_streams(prefix: str = UI_PREFIX) -> None:
             setattr(sys, name, PrefixedStream(stream, prefix))
 
 
+# @intent:INT-0023 Each UI backend logs to its own file and tags its lines inside LinuxCNC's log
 def setup_ui_logging(log_file: Optional[Path], level: int = logging.INFO) -> None:
     """Log to stderr and ``log_file`` (stderr only when ``None``).
 

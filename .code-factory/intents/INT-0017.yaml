@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0017
+title: Shared secrets and service tokens live in owner-only files both backends create on first use
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: secret_file
+symbolKind: module
+reason: Both backends, the MCP server and LinuxCNC's M-code helpers must authenticate to each other without the operator configuring anything; the M-code helpers failed as anonymous viewers once logins came (#131).
+whyThisWorkedBest: A random value in backend/data, created with an exclusive create and mode 0600, gives two backends starting together the same secret with no setup; an environment variable overrides it for tests and deployments. The token maps to a fixed role (agent -> agent, machine -> user), so the ordinary permission table limits what it can do.
+alternativesRejected:
+  - "A secret in the repo or in machine config: shared across installs and visible to anyone who can read the config."
+  - "Letting localhost calls through unauthenticated: the agent and a browser on the same host would bypass every permission."
+lessonsLearned: []
+invariants:
+  - The files are created owner-readable only, with an exclusive create so concurrent starts agree on one value.
+  - A service token never grants admin; its role comes from core.auth.current_user.
+tags:
+  - auth
+  - security
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:03.934Z
+anchorHashes:
+  backend/common/core/agent_token.py#method:INT-0017:agent_token: sha256:230b993087cc1d77
+  backend/common/core/agent_token.py#method:INT-0017:is_agent_token: sha256:6e7c85e864e570d3
+  backend/common/core/machine_token.py#method:INT-0017:machine_token: sha256:ac57eab40a921469
+  backend/common/core/machine_token.py#method:INT-0017:is_machine_token: sha256:93c2a769e01e528b
+  backend/common/core/secret_file.py#method:INT-0017:read_or_create: sha256:97a706b35804bb44

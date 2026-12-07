@@ -17,6 +17,7 @@ from core.users_db import SHARED_SETTINGS_OWNER, UserStore, get_user_store
 logger = logging.getLogger(__name__)
 
 
+# @intent:INT-0021 UI settings are namespaced JSON values in users.db; the frontend owns their types and defaults
 def read_ui_setting(key: str, default: Any = None, path: Optional[Path] = None) -> Any:
     """Return the stored shared value for ``key``, or ``default`` when unset/unreadable."""
     store = UserStore(Path(path)) if path is not None else get_user_store()

@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0018
+title: Session tokens are non-expiring HS256 JWTs revoked by the account's token_version
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: session_token
+symbolKind: module
+reason: Operators log in once per device on a machine controller; a session must survive restarts of both backends and still be revocable on password change or "log out everywhere".
+whyThisWorkedBest: A JWT signed with the shared session secret needs no session store, so both backends verify it alone. Carrying token_version (not the role) and reading the role from users.db on every request makes revocation and role changes immediate.
+alternativesRejected:
+  - "Expiring tokens with refresh: operators would be logged out mid-print on a shop-floor tablet."
+  - "Server-side session table: a second piece of shared state between the two backends."
+lessonsLearned: []
+invariants:
+  - The role is never taken from the token.
+  - A token whose ver differs from the account's token_version, or whose account is gone, is refused.
+tags:
+  - auth
+  - security
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:04.297Z
+anchorHashes:
+  backend/common/core/session_token.py#method:INT-0018:_secret: sha256:f9c07e8dc5a81ee7
+  backend/common/core/session_token.py#method:INT-0018:_b64: sha256:5ddbc3ed6076e8f4
+  backend/common/core/session_token.py#method:INT-0018:_unb64: sha256:803d4d2b6f2de3b0
+  backend/common/core/session_token.py#method:INT-0018:_sign: sha256:00b9976af454c9a5
+  backend/common/core/session_token.py#method:INT-0018:issue: sha256:f9d54b903a2ba1b8
+  backend/common/core/session_token.py#method:INT-0018:verify: sha256:143a1632a36286fb

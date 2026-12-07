@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0024
+title: Response models are filled per tier and empty tiers drop out of the JSON
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: field_masking
+symbolKind: module
+reason: One response model serves static config, dynamic state and per-thread snapshots; sending every tier on every poll wastes bandwidth and CPU.
+whyThisWorkedBest: include_if / include_static / include_both fill a field only for the requested ResponseTier and response_model_exclude_none removes the rest, so one model and one mapper serve every tier.
+alternativesRejected:
+  - "A separate response model per tier: duplicated fields that drift apart."
+lessonsLearned: []
+invariants:
+  - A field not in the requested tier is None, never a default value.
+tags:
+  - api
+  - mappers
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:06.732Z
+anchorHashes:
+  backend/common/core/field_masking.py#method:INT-0024:include_if: sha256:df6407b137db7e39
+  backend/common/core/field_masking.py#method:INT-0024:include_base: sha256:6f057aa8394ca529
+  backend/common/core/field_masking.py#method:INT-0024:include_static: sha256:5f4080e7bc0c10f4
+  backend/common/core/field_masking.py#method:INT-0024:include_both: sha256:6f916f599d74c7c0

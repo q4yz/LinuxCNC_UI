@@ -41,6 +41,7 @@ _G = re.compile(r"\bG\s*0*(\d+(?:\.\d+)?)(?![0-9])", re.IGNORECASE)
 HEAD_LINES = 8
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def fix_klipper_lines(text: str, purge: AdaptivePurge | None = None,
                       bed: tuple[float, float, float, float] | None = None) -> tuple[str, list[str]]:
     """``(text, notes)``: ``text`` with its Klipper lines made runnable
@@ -103,6 +104,7 @@ def fix_klipper_lines(text: str, purge: AdaptivePurge | None = None,
     return _with_prestart("\n".join(out), steps), notes
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _with_prestart(text: str, steps: Sequence[str]) -> str:
     """The ``; LINUXCNC_UI_PRESTART:`` line listing ``steps`` (in their run
     order), replacing the file's own or as its first line."""

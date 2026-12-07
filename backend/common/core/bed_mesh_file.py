@@ -15,12 +15,14 @@ from typing import Sequence
 ACTIVE_HEADER = "# mesh: "
 
 
+# @intent:INT-0033 Bed meshes are plain x y z grid files in gridprobe order
 def format_grid(xs: Sequence[float], ys: Sequence[float], z: Sequence[Sequence[float]]) -> str:
     return "".join(
         f"{x:g} {y:g} {z[row][col]:.4f}\n" for row, y in enumerate(ys) for col, x in enumerate(xs)
     )
 
 
+# @intent:INT-0033 Bed meshes are plain x y z grid files in gridprobe order
 def write_mesh(
     name: str, xs: Sequence[float], ys: Sequence[float], z: Sequence[Sequence[float]],
     meshes_dir: Path, active_file: Path | None = None,
@@ -37,6 +39,7 @@ def write_mesh(
     return path
 
 
+# @intent:INT-0033 Bed meshes are plain x y z grid files in gridprobe order
 def shift_mesh_file(path: Path, delta: float) -> bool:
     """Add ``delta`` (mm) to every Z height in a mesh file (preserving
     comments / ``# mesh:`` header). Returns ``True`` when shifted."""
@@ -69,6 +72,7 @@ def shift_mesh_file(path: Path, delta: float) -> bool:
     return True
 
 
+# @intent:INT-0033 Bed meshes are plain x y z grid files in gridprobe order
 def shift_active_mesh(meshes_dir: Path, active_file: Path, delta: float) -> bool:
     """Shift ``bed_mesh_active.txt`` (and its named copy in ``bed_meshes/``,
     when present) by ``delta`` mm. Returns ``True`` when shifted."""

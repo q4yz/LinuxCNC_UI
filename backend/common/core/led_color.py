@@ -14,14 +14,17 @@ from dataclasses import dataclass
 from typing import Optional
 
 
+# @intent:INT-0036 LED colours travel as one 0xRRGGBB float and SET_LED is parsed in one place
 def encode(red: float, green: float, blue: float, white: float = 0.0) -> int:
     """0-1 channels -> 0xRRGGBB (white folded into R, G, B)."""
+    # @intent:INT-0036 LED colours travel as one 0xRRGGBB float and SET_LED is parsed in one place
     def byte(value: float) -> int:
         return max(0, min(255, round((value + white) * 255)))
 
     return (byte(red) << 16) | (byte(green) << 8) | byte(blue)
 
 
+# @intent:INT-0036 LED colours travel as one 0xRRGGBB float and SET_LED is parsed in one place
 def decode(color: float) -> tuple[float, float, float]:
     value = max(0, min(0xFFFFFF, int(round(color or 0))))
     return ((value >> 16) & 0xFF) / 255.0, ((value >> 8) & 0xFF) / 255.0, (value & 0xFF) / 255.0
@@ -42,6 +45,7 @@ class SetLed:
 _PARAM = re.compile(r"([A-Za-z_]+)\s*=\s*(\S+)")
 
 
+# @intent:INT-0036 LED colours travel as one 0xRRGGBB float and SET_LED is parsed in one place
 def parse_set_led(line: str) -> Optional[SetLed]:
     """``SET_LED LED=sb RED=1 GREEN=0.5 INDEX=2`` -> :class:`SetLed`;
     ``None`` for any other line. ``TRANSMIT`` / ``SYNC`` are accepted

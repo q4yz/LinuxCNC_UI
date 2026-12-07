@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: INT-0031
+title: Z tilt is a least-squares plane; each motor moves by its pivot height minus the mean
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: z_tilt
+symbolKind: module
+reason: Multi-motor Z gantries must be levelled from probed points ([z_tilt]), and the config check and the adjustment must use the same math.
+whyThisWorkedBest: A plane fit tolerates noisy and extra points; subtracting the mean keeps the average Z where it was. The sign follows from machine Z+ meaning away from the bed.
+alternativesRejected:
+  - "Moving each motor by its nearest probe point: amplifies single-point noise."
+lessonsLearned: []
+invariants:
+  - The corrections sum to zero.
+tags:
+  - leveling
+  - math
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:09.388Z
+anchorHashes:
+  backend/common/core/z_tilt.py#method:INT-0031:_area2: sha256:d567f9e2c24b90e8
+  backend/common/core/z_tilt.py#method:INT-0031:collinear: sha256:722c7b108d939643
+  backend/common/core/z_tilt.py#method:INT-0031:_solve3: sha256:b5fe982b6d5251a8
+  backend/common/core/z_tilt.py#method:INT-0031:fit_heights: sha256:6a7d72885b81bf9a
+  backend/common/core/z_tilt.py#method:INT-0031:motor_adjustments: sha256:aa1f2863b24a1cc5

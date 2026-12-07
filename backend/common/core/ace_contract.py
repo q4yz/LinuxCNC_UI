@@ -15,6 +15,7 @@ the filament change over HAL — LinuxCNC's motion I/O, netted to the
 NGC's "already loaded" check. motmod's default 4 digital / 4 analog
 channels are enough; the ACE takes the top ones.
 """
+# @intent-file:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
 from __future__ import annotations
 
 REQUEST_DOUT = 3

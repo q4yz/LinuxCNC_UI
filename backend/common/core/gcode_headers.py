@@ -49,11 +49,13 @@ _OBJECT_END_COMMENT = re.compile(r"^\s*;\s*(?:stop printing object|MESH:NONMESH\
 _KLIPPER_NAME = re.compile(r"NAME\s*=\s*(\S+)", re.IGNORECASE)
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _fmt(value: float) -> str:
     text = f"{value:.5f}".rstrip("0").rstrip(".")
     return "0" if text in ("", "-0") else text
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _split_comment(line: str) -> tuple[str, str]:
     """``(code, comment)``; the comment keeps its leading ``;``."""
     index = line.find(";")
@@ -62,15 +64,18 @@ def _split_comment(line: str) -> tuple[str, str]:
     return line[:index], line[index:]
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _commented(code: str, reason: str, comment: str) -> str:
     return f"; {code.strip()}  ; [{reason}]{(' ' + comment) if comment else ''}"
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _words(code: str) -> list[tuple[str, str]]:
     # upper-cased once: the letters come out upper case, the numbers unchanged
     return _WORD.findall(code.upper())
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def read_objects(head: str) -> list[str]:
     """The objects of a converted file (its header line), index = the
     ``webgui.exclude-object-<index>`` pin; ``[]`` for any other file."""
@@ -84,6 +89,7 @@ def read_objects(head: str) -> list[str]:
     return []
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _object_marker(raw: str, code: str | None = None) -> tuple[str | None, str | None]:
     """``("start", name)``, ``("end", None)``, ``("define", None)`` (an
     object marker line, not converted), ``("boundary", None)`` (a layer
@@ -124,6 +130,7 @@ def _object_marker(raw: str, code: str | None = None) -> tuple[str | None, str |
     return None, None
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def read_filament(head: str) -> float | None:
     """The print's filament in mm from the converted file's head
     (:data:`FILAMENT_MARKER`), ``None`` without one."""
@@ -136,6 +143,7 @@ def read_filament(head: str) -> float | None:
     return None
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def read_bounds(head: str) -> tuple[float, float, float, float] | None:
     """The area a converted file extrudes in, ``(xmin, ymin, xmax, ymax)``;
     ``None`` for any other file."""
@@ -149,6 +157,7 @@ def read_bounds(head: str) -> tuple[float, float, float, float] | None:
     return None
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _grow_bounds(state: _State, x: float, y: float) -> None:
     if state.bounds is None:
         state.bounds = [x, y, x, y]
@@ -157,6 +166,7 @@ def _grow_bounds(state: _State, x: float, y: float) -> None:
         b[0], b[1], b[2], b[3] = min(b[0], x), min(b[1], y), max(b[2], x), max(b[3], y)
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def read_prestart(head: str) -> list[str]:
     """The steps a converted file asks to run before it starts (its
     first lines), ``[]`` for any other file."""
@@ -166,6 +176,7 @@ def read_prestart(head: str) -> list[str]:
     return []
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def prestart_bed(steps: list[str]) -> float | None:
     """The bed temperature ``steps`` heat to before probing, or ``None``."""
     for step in steps:

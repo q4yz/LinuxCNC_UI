@@ -55,6 +55,7 @@ class HomingStep:
     axes: tuple[str, ...] = field(default_factory=tuple)
 
 
+# @intent:INT-0030 Homing routines are Klipper-style G-code where G28 means home
 def _is_g28(value: str) -> bool:
     try:
         return float(value) == 28.0
@@ -62,6 +63,7 @@ def _is_g28(value: str) -> bool:
         return False
 
 
+# @intent:INT-0030 Homing routines are Klipper-style G-code where G28 means home
 def _is_g(words: list[tuple[str, str]], number: float) -> bool:
     try:
         return any(letter == "G" and float(value) == number for letter, value in words)
@@ -69,6 +71,7 @@ def _is_g(words: list[tuple[str, str]], number: float) -> bool:
         return False
 
 
+# @intent:INT-0030 Homing routines are Klipper-style G-code where G28 means home
 def parse_homing_routine(text: str) -> list[HomingStep]:
     """The routine's steps, in order. Blank and comment-only lines are
     dropped; raises :class:`HomingRoutineError` for a ``G28`` line that
@@ -108,6 +111,7 @@ def parse_homing_routine(text: str) -> list[HomingStep]:
     return steps
 
 
+# @intent:INT-0030 Homing routines are Klipper-style G-code where G28 means home
 def homed_axes(steps: list[HomingStep]) -> set[str] | None:
     """The axis letters the routine homes, or ``None`` when a bare
     ``G28`` homes them all."""

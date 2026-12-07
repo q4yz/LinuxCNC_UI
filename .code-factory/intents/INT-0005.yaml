@@ -19,6 +19,11 @@ tags:
   - events
 linkedIssueId: null
 createdAt: 2026-12-06T23:09:57.346Z
-updatedAt: 2026-12-07T19:08:53.481Z
+updatedAt: 2026-12-07T20:16:03.201Z
 anchorHashes:
+  backend/common/core/EventBus.py#method:INT-0005:subscribe: sha256:c1f71d41532bdc9c
+  backend/common/core/EventBus.py#method:INT-0005:unsubscribe: sha256:f9952c0801fdb067
   backend/common/core/EventBus.py#method:INT-0005:publish: sha256:5899d5fc2bce806f
+  backend/common/core/EventBus.py#method:INT-0005:_copy_payload: sha256:bbbeddf4ac94beb0
+  backend/common/core/EventBus.py#method:INT-0005:_safe_invoke: sha256:899deed3f593966d
+  backend/common/core/EventBus.py#method:INT-0005:clear_cache: sha256:732e921c8fd4072f

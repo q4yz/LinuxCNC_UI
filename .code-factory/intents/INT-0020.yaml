@@ -1,0 +1,55 @@
+schemaVersion: 1
+id: INT-0020
+title: Accounts live in one SQLite users.db with a default admin that always exists
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: UserStore
+symbolKind: class
+reason: Both backends need the same accounts (the system backend changes them, the machine backend checks tokens), and a fresh or locked-out controller must still be reachable.
+whyThisWorkedBest: SQLite in WAL mode is shared by two processes with transactions and no server. scrypt hashes the passwords. An empty database gets remora/remora like SSH on a fresh system, so deleting users.db is the documented way out when locked out.
+alternativesRejected:
+  - "Accounts in a JSON file: no safe concurrent writes between two processes."
+  - "No default account / setup wizard: a controller without a screen would be unreachable after a reset."
+lessonsLearned: []
+invariants:
+  - There is always at least one admin; the last admin cannot be removed or demoted.
+  - Changing a password bumps token_version, revoking that account's sessions.
+tags:
+  - auth
+  - users
+  - sqlite
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:05.076Z
+anchorHashes:
+  backend/common/core/users_db.py#method:INT-0020:hash_password: sha256:f1652d78b8fb8a7f
+  backend/common/core/users_db.py#method:INT-0020:verify_password: sha256:8dacfab019f91e89
+  backend/common/core/users_db.py#method:INT-0020:_check_name: sha256:a8543a8e7e66cfc5
+  backend/common/core/users_db.py#method:INT-0020:_check_password: sha256:c0d5cff16dc9d99e
+  backend/common/core/users_db.py#method:INT-0020:_check_role: sha256:722e25253fee00ba
+  backend/common/core/users_db.py#method:INT-0020:_migrate_legacy_settings: sha256:885142027988b974
+  backend/common/core/users_db.py#method:INT-0020:_connect: sha256:a1de0889103e8c9e
+  backend/common/core/users_db.py#method:INT-0020:_query: sha256:d9ff009ac4d4e998
+  backend/common/core/users_db.py#method:INT-0020:get: sha256:b615a0d7cfc3a400
+  backend/common/core/users_db.py#method:INT-0020:list: sha256:4f9c118a3d2c4393
+  backend/common/core/users_db.py#method:INT-0020:authenticate: sha256:b2bece50a3503b51
+  backend/common/core/users_db.py#method:INT-0020:create: sha256:38e77074f3611ba8
+  backend/common/core/users_db.py#method:INT-0020:uses_default_password: sha256:960b9cb03a70d9d5
+  backend/common/core/users_db.py#method:INT-0020:set_password: sha256:010aab0a5b84a8e3
+  backend/common/core/users_db.py#method:INT-0020:set_role: sha256:04df964e4bb8c451
+  backend/common/core/users_db.py#method:INT-0020:revoke_sessions: sha256:34e2933f1faadc10
+  backend/common/core/users_db.py#method:INT-0020:delete: sha256:e4c1d1a375bb4a67
+  backend/common/core/users_db.py#method:INT-0020:settings: sha256:234e8022ee66012d
+  backend/common/core/users_db.py#method:INT-0020:set_setting: sha256:aac68b9f1bb6d38c
+  backend/common/core/users_db.py#method:INT-0020:delete_setting: sha256:91c5ef36d2c3c961
+  backend/common/core/users_db.py#method:INT-0020:_key_hash: sha256:d2af6d7ca83ad98d
+  backend/common/core/users_db.py#method:INT-0020:create_api_key: sha256:a4ba4f4c68b2941f
+  backend/common/core/users_db.py#method:INT-0020:api_keys: sha256:6f081a94f9052285
+  backend/common/core/users_db.py#method:INT-0020:delete_api_key: sha256:1498f087be8e00fc
+  backend/common/core/users_db.py#method:INT-0020:account_for_api_key: sha256:fc18d2f7eb1b3faf
+  backend/common/core/users_db.py#method:INT-0020:_require: sha256:02d5284d228681b6
+  backend/common/core/users_db.py#method:INT-0020:_admins: sha256:9d3cc6fc3cd2d80e
+  backend/common/core/users_db.py#method:INT-0020:get_user_store: sha256:517beb82404d02a5
+  backend/common/core/users_db.py#method:INT-0020:set_user_store: sha256:ef66eae01874ee88

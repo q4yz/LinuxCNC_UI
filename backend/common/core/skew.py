@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 
 
+# @intent:INT-0032 Skew is Klipper's XY factor from the measured diagonals of the calibration print
 def skew_factor(ac: float, bd: float, ad: float) -> float:
     """``tan`` of the XY skew from the diagonals ``ac``, ``bd`` and the side
     ``ad`` of Klipper's skew calibration print (its calc_skew_factor)."""

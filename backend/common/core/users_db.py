@@ -96,6 +96,7 @@ class Account:
     token_version: int
 
 
+# @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
 def hash_password(password: str) -> str:
     salt = secrets.token_bytes(16)
     digest = hashlib.scrypt(password.encode(), salt=salt, n=_N, r=_R, p=_P, dklen=32)
@@ -103,6 +104,7 @@ def hash_password(password: str) -> str:
     return f"scrypt${_N}${_R}${_P}${b64(salt)}${b64(digest)}"
 
 
+# @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
 def verify_password(password: str, stored: str) -> bool:
     try:
         scheme, n, r, p, salt, digest = stored.split("$")
@@ -116,6 +118,7 @@ def verify_password(password: str, stored: str) -> bool:
     return hmac.compare_digest(actual, expected)
 
 
+# @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
 def _check_name(name: str) -> str:
     name = (name or "").strip()
     if not NAME_PATTERN.match(name):
@@ -123,12 +126,14 @@ def _check_name(name: str) -> str:
     return name
 
 
+# @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
 def _check_password(password: str) -> str:
     if not isinstance(password, str) or not MIN_PASSWORD <= len(password) <= MAX_PASSWORD:
         raise UserError(f"Passwords are {MIN_PASSWORD} to {MAX_PASSWORD} characters")
     return password
 
 
+# @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
 def _check_role(role: str) -> str:
     if role not in ACCOUNT_ROLES:
         raise UserError(f"Role must be one of {', '.join(ACCOUNT_ROLES)}")
@@ -141,6 +146,7 @@ class UserStore:
         self._lock = threading.Lock()
         self._ready = False
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def _migrate_legacy_settings(self, conn: sqlite3.Connection) -> None:
         """One-time import of a legacy ``settings.json`` sibling into the shared
         ``user_settings`` scope (``INSERT OR IGNORE`` so DB values win)."""
@@ -160,6 +166,7 @@ class UserStore:
                     (SHARED_SETTINGS_OWNER, key, json.dumps(value)),
                 )
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def _connect(self) -> sqlite3.Connection:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(self.path, timeout=5)
@@ -182,6 +189,7 @@ class UserStore:
             self._ready = True
         return conn
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def _query(self, sql: str, args: tuple[object, ...] = ()) -> list[tuple[object, ...]]:
         with self._lock:
             conn = self._connect()
@@ -194,6 +202,7 @@ class UserStore:
 
     # -- reading ----------------------------------------------------------- #
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def get(self, name: str) -> Account | None:
         rows = self._query("SELECT name, role, token_version FROM users WHERE name = ?", (name,))
         if not rows:
@@ -201,10 +210,12 @@ class UserStore:
         n, role, ver = rows[0]
         return Account(str(n), str(role), int(ver))  # type: ignore[call-overload]
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def list(self) -> list[Account]:
         rows = self._query("SELECT name, role, token_version FROM users ORDER BY name COLLATE NOCASE")
         return [Account(str(n), str(r), int(v)) for n, r, v in rows]  # type: ignore[call-overload]
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def authenticate(self, name: str, password: str) -> Account | None:
         rows = self._query("SELECT name, role, token_version, password_hash FROM users WHERE name = ?", (name or "",))
         if not rows:
@@ -218,6 +229,7 @@ class UserStore:
 
     # -- changing ---------------------------------------------------------- #
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def create(self, name: str, password: str, role: str) -> Account:
         name, role = _check_name(name), _check_role(role)
         digest = hash_password(_check_password(password))
@@ -230,11 +242,13 @@ class UserStore:
         assert account is not None
         return account
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def uses_default_password(self, name: str) -> bool:
         """The default account still has its default password (warn)."""
         default_name, default_password, _ = DEFAULT_USER
         return name.lower() == default_name and self.authenticate(name, default_password) is not None
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def set_password(self, name: str, password: str) -> None:
         """New password; every session token of the account ends."""
         digest = hash_password(_check_password(password))
@@ -242,6 +256,7 @@ class UserStore:
         self._query("UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE name = ?",
                     (digest, name))
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def set_role(self, name: str, role: str) -> None:
         _check_role(role)
         account = self._require(name)
@@ -249,10 +264,12 @@ class UserStore:
             raise UserError("The last admin cannot lose the admin role")
         self._query("UPDATE users SET role = ? WHERE name = ?", (role, name))
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def revoke_sessions(self, name: str) -> None:
         self._require(name)
         self._query("UPDATE users SET token_version = token_version + 1 WHERE name = ?", (name,))
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def delete(self, name: str) -> None:
         account = self._require(name)
         if account.role == "admin" and self._admins() <= 1:
@@ -263,6 +280,7 @@ class UserStore:
 
     # -- personal UI settings (services.UiSettingsService) --------------- #
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def settings(self, name: str) -> dict[str, object]:
         """The account's own settings (JSON values), ``{}`` without any."""
         rows = self._query("SELECT key, value FROM user_settings WHERE name = ?", (name,))
@@ -274,10 +292,12 @@ class UserStore:
                 continue
         return out
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def set_setting(self, name: str, key: str, value: object) -> None:
         self._query("INSERT OR REPLACE INTO user_settings (name, key, value) VALUES (?, ?, ?)",
                     (name, key, json.dumps(value)))
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def delete_setting(self, name: str, key: str) -> bool:
         with self._lock:
             conn = self._connect()
@@ -290,12 +310,14 @@ class UserStore:
 
     # -- API keys (a slicer's OctoPrint upload) ---------------------------- #
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     @staticmethod
     def _key_hash(key: str) -> str:
         import hashlib
 
         return hashlib.sha256(key.encode()).hexdigest()
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def create_api_key(self, name: str, label: str) -> tuple[str, dict[str, object]]:
         """A new key for ``name``: ``(key, row)`` — the key itself only now."""
         import secrets
@@ -311,11 +333,13 @@ class UserStore:
         rows = self._query("SELECT id FROM api_keys WHERE key_hash = ?", (self._key_hash(key),))
         return key, {"id": int(rows[0][0]), "label": label, "prefix": key[:10], "created_at": now, "last_used": None}  # type: ignore[call-overload]
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def api_keys(self, name: str) -> "List[Dict[str, object]]":
         rows = self._query(
             "SELECT id, label, prefix, created_at, last_used FROM api_keys WHERE name = ? ORDER BY id", (name,))
         return [{"id": r[0], "label": r[1], "prefix": r[2], "created_at": r[3], "last_used": r[4]} for r in rows]
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def delete_api_key(self, name: str, key_id: int) -> bool:
         with self._lock:
             conn = self._connect()
@@ -326,6 +350,7 @@ class UserStore:
             finally:
                 conn.close()
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def account_for_api_key(self, key: str) -> Account | None:
         """The account an API key belongs to (its role read now), or ``None``."""
         if not key.startswith(API_KEY_PREFIX):
@@ -338,12 +363,14 @@ class UserStore:
         self._query("UPDATE api_keys SET last_used = ? WHERE id = ?", (time.time(), key_id))
         return self.get(str(name))
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def _require(self, name: str) -> Account:
         account = self.get(name)
         if account is None:
             raise UserError(f"No user '{name}'")
         return account
 
+    # @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
     def _admins(self) -> int:
         return int(self._query("SELECT COUNT(*) FROM users WHERE role = 'admin'")[0][0])  # type: ignore[call-overload]
 
@@ -351,6 +378,7 @@ class UserStore:
 _STORE: UserStore | None = None
 
 
+# @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
 def get_user_store() -> UserStore:
     global _STORE
     if _STORE is None:
@@ -358,6 +386,7 @@ def get_user_store() -> UserStore:
     return _STORE
 
 
+# @intent:INT-0020 Accounts live in one SQLite users.db with a default admin that always exists
 def set_user_store(store: UserStore | None) -> None:
     """Tests: point both backends' checks at another database."""
     global _STORE

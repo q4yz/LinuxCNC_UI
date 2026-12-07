@@ -78,6 +78,7 @@ _OPERATE = {
 }
 
 
+# @intent:INT-0013 Every route is authorized from one table; unknown routes fail closed
 def _role(allow: set[Permission], confirm: set[Permission] = set()) -> dict[Permission, Level]:
     return {p: A if p in allow else C if p in confirm else D for p in Permission}
 
@@ -290,6 +291,7 @@ PUBLIC_PATHS = frozenset({"/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.
 BACKENDS: Mapping[str, Mapping[tuple[str, str], Permission]] = {"machine": MACHINE_ROUTES, "system": SYSTEM_ROUTES}
 
 
+# @intent:INT-0013 Every route is authorized from one table; unknown routes fail closed
 def level(role: str, permission: Permission) -> Level:
     """``role``'s level for ``permission``; an unknown role gets nothing."""
     return ROLES.get(role, {}).get(permission, Level.DENY)
@@ -329,6 +331,7 @@ _DESCRIPTIONS = {
 }
 
 
+# @intent:INT-0013 Every route is authorized from one table; unknown routes fail closed
 def permission_table_markdown() -> str:
     """``docs/reference/permissions.md`` (generated; edit this module)."""
     roles = list(ROLES)

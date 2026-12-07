@@ -200,6 +200,7 @@ class _State:
 
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def convert(
     text: str, macro_names: Iterable[str] = (), led_names: Sequence[str] = (), part_fans: int | None = None,
     retraction: FirmwareRetraction | None = None, tool_slots: int | None = None,
@@ -228,6 +229,7 @@ def convert(
     block: dict[str, int] | None = None  # the open object block: start index in out, object index
     label = 0
 
+    # @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
     def close_block() -> None:
         nonlocal block, label
         if block is None:
@@ -332,6 +334,7 @@ def convert(
     return ConversionResult(text="\n".join(out) + "\n", notes=notes)
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _limit_length(line: str) -> tuple[str, str | None]:
     """``line`` cut to :data:`MAX_LINE` (see the module docstring)."""
     if len(line) <= MAX_LINE:
@@ -347,11 +350,13 @@ _MOVE = re.compile(r"^\s*(?:N\d+\s*)?G0*[0-3](?![0-9.])", re.IGNORECASE)
 _MODAL_MOVE = re.compile(r"^\s*(?:N\d+\s*)?[XYZAIJKR]\s*[-+.\d]", re.IGNORECASE)
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _is_move(line: str) -> bool:
     code = _split_comment(line)[0]
     return bool(_MOVE.match(code) or _MODAL_MOVE.match(code))
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _track_position(words: list[tuple[str, str]], move: bool, state: _State) -> None:
     """The XYZ position after an absolute G0-G3 (relative moves lose it)."""
     for letter, value in words:
@@ -371,6 +376,7 @@ def _track_position(words: list[tuple[str, str]], move: bool, state: _State) -> 
         state.z = float(values["Z"])
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _track_feed(words: list[tuple[str, str]], move: bool, state: _State) -> None:
     """Remember the file's feed rate (a G0-G3 / bare F line's F)."""
     feed = None
@@ -384,6 +390,7 @@ def _track_feed(words: list[tuple[str, str]], move: bool, state: _State) -> None
 
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _gcode_offset(stripped: str, comment: str) -> tuple[str, str | None]:
     """Klipper's ``SET_GCODE_OFFSET Z=`` / ``Z_ADJUST=`` -> ``M185``."""
     params = {k.upper(): v for k, v in re.findall(r"([A-Za-z_]+)\s*=\s*([-+]?(?:\d+\.?\d*|\.\d+))", stripped)}
@@ -395,6 +402,7 @@ def _gcode_offset(stripped: str, comment: str) -> tuple[str, str | None]:
 
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _convert_line(raw: str, state: _State, macros: set[str],
                   parsed: tuple[str, str, list[tuple[str, str]]] | None = None) -> tuple[str, str | None]:
     """``parsed``: (code, comment, words) when the caller split it already."""
@@ -412,6 +420,7 @@ def _convert_line(raw: str, state: _State, macros: set[str],
                           parsed[2] if parsed is not None else _words(stripped))
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _tool_change(stripped: str, tool: str | None, state: _State, comment: str) -> tuple[str, str | None]:
     """``T<n>`` -> ``M640 P<n>`` on a machine with a filament unit."""
     if not state.tool_slots:
@@ -436,6 +445,7 @@ TIMELAPSE_DWELL_S = 1.0
 TIMELAPSE_MARKER = "[timelapse frame]"
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _special_line(stripped: str, upper: str, state: _State, comment: str,
                   macros: set[str]) -> tuple[str, str | None] | None:
     """Klipper keywords, a macro call, M117 — ``None`` for anything else."""
@@ -482,6 +492,7 @@ def _special_line(stripped: str, upper: str, state: _State, comment: str,
     return None
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _convert_words(raw: str, code: str, stripped: str, comment: str, state: _State,
                    words: list[tuple[str, str]]) -> tuple[str, str | None]:
     if not words:
@@ -557,6 +568,7 @@ def _convert_words(raw: str, code: str, stripped: str, comment: str, state: _Sta
     return raw, None
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _home_or_level(stripped: str, words: list[tuple[str, str]], state: _State, comment: str) -> tuple[str, str | None]:
     leveling = any(letter == "G" and float(v) == 29 for letter, v in words)
     if not state.printing:
@@ -573,6 +585,7 @@ def _home_or_level(stripped: str, words: list[tuple[str, str]], state: _State, c
     return f"o<g28> call {flags}  ; {stripped} -> to the home position" + (f" {comment}" if comment else ""), None
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _prestart_probe(stripped: str, keyword: str, state: _State, comment: str) -> tuple[str, str | None]:
     """Klipper's ``Z_TILT_ADJUST`` / ``BED_MESH_CALIBRATE [ADAPTIVE=1]`` in
     the start G-code: run before the program, like ``G29``."""
@@ -591,10 +604,12 @@ def _prestart_probe(stripped: str, keyword: str, state: _State, comment: str) ->
     return _commented(stripped, f"runs before the program: {what}", comment), None
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _led_call(color: int, chain: int, index: int, comment: str) -> str:
     return f"M183 P{color} Q{chain * 100 + index}" + (f"  {comment}" if comment else "")
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _set_led(stripped: str, state: _State, comment: str) -> tuple[str, str | None]:
     try:
         command = parse_set_led(stripped)
@@ -608,6 +623,7 @@ def _set_led(stripped: str, state: _State, comment: str) -> tuple[str, str | Non
     return _led_call(color, state.leds.index(command.led), command.index or 0, comment), None
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _m150(words: list[tuple[str, str]], comment: str) -> str:
     """Marlin ``M150 R U B W`` (0-255), ``P`` brightness, ``I`` LED (from
     0), ``S`` strip."""
@@ -619,6 +635,7 @@ def _m150(words: list[tuple[str, str]], comment: str) -> str:
     return _led_call(color, int(values.get("S", 0)), index, comment)
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _g92(stripped: str, words: list[tuple[str, str]], state: _State, comment: str) -> tuple[str, str | None]:
     values = dict(words)
     others = [f"{letter}{v}" for letter, v in words if letter in "XYZ"]
@@ -630,6 +647,7 @@ def _g92(stripped: str, words: list[tuple[str, str]], state: _State, comment: st
     return _commented(stripped, "E reset: handled by the converter", comment), None
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _dwell(words: list[tuple[str, str]], comment: str) -> str:
     values = dict(words)
     if "S" in values:
@@ -644,6 +662,7 @@ def _dwell(words: list[tuple[str, str]], comment: str) -> str:
 _MARLIN_MDI = re.compile(r"^\s*M0*(104|106|107|109|140|190|221|900)(?![0-9.])", re.IGNORECASE)
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def convert_mdi(line: str) -> str:
     """A Marlin heater / fan code typed in MDI, ``M104 S200 T1``, as the
     user M-code takes it, ``M104 P200 Q1``; every other line, and one
@@ -669,6 +688,7 @@ def convert_mdi(line: str) -> str:
     return _remapped(m, words, comment)
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _fan_index(words: list[tuple[str, str]]) -> int | None:
     """Marlin's fan index (``P``, default 0); ``None`` when it is not one."""
     raw = dict(words).get("P", "0")
@@ -679,6 +699,7 @@ def _fan_index(words: list[tuple[str, str]]) -> int | None:
     return int(value) if value >= 0 and value == int(value) else None
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def _remapped(m: int, words: list[tuple[str, str]], comment: str) -> str:
     """``M104 S200 T1`` -> ``M104 P200 Q1``; fans: ``M106 S255 P1`` -> ``M106 P255 Q1``."""
     values = dict(words)
@@ -698,6 +719,7 @@ def _remapped(m: int, words: list[tuple[str, str]], comment: str) -> str:
     return " ".join(parts) + (f"  {comment}" if comment else "")
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def ngc_name(filename: str) -> str:
     """``part.gcode`` -> ``part.ngc`` (other names unchanged)."""
     lower = filename.lower()
@@ -707,6 +729,7 @@ def ngc_name(filename: str) -> str:
     return filename
 
 
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
 def needs_conversion(filename: str) -> bool:
     return ngc_name(filename) != filename
 

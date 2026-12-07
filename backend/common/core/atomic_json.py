@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 
+# @intent:INT-0021 UI settings are namespaced JSON values in users.db; the frontend owns their types and defaults
 def atomic_write_json(path: Path, payload: Any) -> None:
     """Write ``payload`` to ``path`` via a temp file + ``os.replace``.
 

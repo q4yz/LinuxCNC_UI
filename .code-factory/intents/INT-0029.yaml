@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0029
+title: The ACE tool change is an M640 NGC contract over HAL pins with the backend
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: ace_contract
+symbolKind: module
+reason: A filament change must park and cut inside the program but load filament from the backend, without LinuxCNC aborting or racing the feeder.
+whyThisWorkedBest: Fixed motion analog/digital I/O numbers netted to webgui pins give a request/done handshake the NGC waits on with M66, so the program blocks exactly as long as the backend needs; one module holds the numbers for the NGC, the HAL and the backend.
+alternativesRejected:
+  - "Backend-driven pause/resume of the program: loses the program's position and modal state."
+lessonsLearned: []
+invariants:
+  - The slot, request and done pin numbers are defined only here.
+tags:
+  - filament
+  - ace
+  - hal
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:18.555Z
+anchorHashes:
+  backend/common/core/ace_contract.py#file:INT-0029: sha256:bc8fdbead20eb9b5

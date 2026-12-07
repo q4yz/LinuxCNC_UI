@@ -1,0 +1,69 @@
+schemaVersion: 1
+id: INT-0025
+title: Uploaded slicer G-code is converted line by line into LinuxCNC NGC
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: convert
+symbolKind: function
+reason: Slicers write Marlin/Klipper G-code that LinuxCNC rejects (E axis, unknown M-codes, G28 semantics, Klipper macros); operators must be able to print any slicer file unchanged.
+whyThisWorkedBest: A streaming line converter keeps line numbers close to the source and handles huge files. E becomes an absolute A written as a running total (no G92 offsets); M-codes map to user M-code programs; start-G-code homing and leveling move to a PRESTART header the machine backend runs; header lines (objects, bounds, filament) carry metadata for the UI. The modules form a DAG (headers -> extrusion -> converter) so helpers stay testable. ngc_klipper applies the same Klipper handling to NGC saved from the editor.
+alternativesRejected:
+  - "Converting in the slicer (post-processing script): every operator and slicer would need it set up."
+  - "REMAPping Marlin codes inside LinuxCNC: M100-M199 cannot be remapped and G28 has a fixed meaning."
+lessonsLearned: []
+invariants:
+  - A is always absolute from 0; every file that moves A starts with G92.1 and G92 A0.
+  - No output line exceeds MAX_LINE; a cut only ever falls in a comment.
+  - Unknown M-codes are commented out, never passed through (LinuxCNC would abort).
+tags:
+  - gcode
+  - converter
+  - upload
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:07.166Z
+anchorHashes:
+  backend/common/core/gcode_converter.py#method:INT-0025:convert: sha256:161a2ad5a894a7c1
+  backend/common/core/gcode_converter.py#method:INT-0025:close_block: sha256:50ccdce98f113649
+  backend/common/core/gcode_converter.py#method:INT-0025:_limit_length: sha256:a6e9bc5d0faf6cf0
+  backend/common/core/gcode_converter.py#method:INT-0025:_is_move: sha256:fea7726c0d395a57
+  backend/common/core/gcode_converter.py#method:INT-0025:_track_position: sha256:4b1d1f6913021ea4
+  backend/common/core/gcode_converter.py#method:INT-0025:_track_feed: sha256:7a6d06ee1552a07e
+  backend/common/core/gcode_converter.py#method:INT-0025:_gcode_offset: sha256:8bb39ca79a8aa78e
+  backend/common/core/gcode_converter.py#method:INT-0025:_convert_line: sha256:048211d0de74d4ec
+  backend/common/core/gcode_converter.py#method:INT-0025:_tool_change: sha256:11618321c4b81f29
+  backend/common/core/gcode_converter.py#method:INT-0025:_special_line: sha256:6c2c92eb6752716a
+  backend/common/core/gcode_converter.py#method:INT-0025:_convert_words: sha256:9be6e78b48517b35
+  backend/common/core/gcode_converter.py#method:INT-0025:_home_or_level: sha256:b0835f0cde361487
+  backend/common/core/gcode_converter.py#method:INT-0025:_prestart_probe: sha256:baf385ebb2bb445a
+  backend/common/core/gcode_converter.py#method:INT-0025:_led_call: sha256:9704af983895024f
+  backend/common/core/gcode_converter.py#method:INT-0025:_set_led: sha256:a3f2a5c59aba5cb5
+  backend/common/core/gcode_converter.py#method:INT-0025:_m150: sha256:2ee11dc6e6384d64
+  backend/common/core/gcode_converter.py#method:INT-0025:_g92: sha256:88555f357638e2fc
+  backend/common/core/gcode_converter.py#method:INT-0025:_dwell: sha256:4b0cdda4c751f8b1
+  backend/common/core/gcode_converter.py#method:INT-0025:convert_mdi: sha256:0c9d99f9541f6665
+  backend/common/core/gcode_converter.py#method:INT-0025:_fan_index: sha256:fe5a3f098a415543
+  backend/common/core/gcode_converter.py#method:INT-0025:_remapped: sha256:b64e5fd94e4ca2ad
+  backend/common/core/gcode_converter.py#method:INT-0025:ngc_name: sha256:ac78e3b55a2e6994
+  backend/common/core/gcode_converter.py#method:INT-0025:needs_conversion: sha256:73381c17301becf0
+  backend/common/core/gcode_extrusion.py#method:INT-0025:_ve_line: sha256:99e80223237d5032
+  backend/common/core/gcode_extrusion.py#method:INT-0025:_ve_zero: sha256:07a7e6220da9c717
+  backend/common/core/gcode_extrusion.py#method:INT-0025:_retraction: sha256:5fa1d08e63bef326
+  backend/common/core/gcode_extrusion.py#method:INT-0025:_path_length: sha256:20774666fc9c7e04
+  backend/common/core/gcode_extrusion.py#method:INT-0025:_extrude: sha256:15632071283aff89
+  backend/common/core/gcode_extrusion.py#method:INT-0025:_ve_extrude: sha256:75c68dcfc5cab218
+  backend/common/core/gcode_headers.py#method:INT-0025:_fmt: sha256:fb4137801f5805c1
+  backend/common/core/gcode_headers.py#method:INT-0025:_split_comment: sha256:f2bce1d2958c4bce
+  backend/common/core/gcode_headers.py#method:INT-0025:_commented: sha256:0db67f490ffd43f9
+  backend/common/core/gcode_headers.py#method:INT-0025:_words: sha256:37c48711e71e16c2
+  backend/common/core/gcode_headers.py#method:INT-0025:read_objects: sha256:d62c4c7841858790
+  backend/common/core/gcode_headers.py#method:INT-0025:_object_marker: sha256:7359f40b065ba7c8
+  backend/common/core/gcode_headers.py#method:INT-0025:read_filament: sha256:bff128f0612fa7c4
+  backend/common/core/gcode_headers.py#method:INT-0025:read_bounds: sha256:6c9078730badd7df
+  backend/common/core/gcode_headers.py#method:INT-0025:_grow_bounds: sha256:3d8ba866ea2ff4f1
+  backend/common/core/gcode_headers.py#method:INT-0025:read_prestart: sha256:c48c97ea93f1530e
+  backend/common/core/gcode_headers.py#method:INT-0025:prestart_bed: sha256:ff476d9c551c386b
+  backend/common/core/ngc_klipper.py#method:INT-0025:fix_klipper_lines: sha256:5e57a17cb24f68c5
+  backend/common/core/ngc_klipper.py#method:INT-0025:_with_prestart: sha256:00283e42a7228831

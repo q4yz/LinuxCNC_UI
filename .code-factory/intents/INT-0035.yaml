@@ -1,0 +1,54 @@
+schemaVersion: 1
+id: INT-0035
+title: Calibration prints are generated as Marlin G-code and go through the normal converter
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: calibration_prints
+symbolKind: module
+reason: Skew, pressure advance, flow, e-steps, first layer and retraction need test prints sized to the machine, and results computed from the operator's measurements.
+whyThisWorkedBest: Writing Marlin-style G-code reuses the converter's heating, homing, E -> A and M186 handling exactly as for a slicer file; each print has a matching *_result function, so print and formula stay together.
+alternativesRejected:
+  - "Shipping fixed STL/G-code files: wrong size and temperatures for other machines."
+lessonsLearned: []
+invariants:
+  - Each print stays inside the machine's travel from its profile.
+tags:
+  - calibration
+  - gcode
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:11.129Z
+anchorHashes:
+  backend/common/core/calibration_prints.py#method:INT-0035:layer: sha256:99b782aeb99e997c
+  backend/common/core/calibration_prints.py#method:INT-0035:width: sha256:fd1db35649abe10c
+  backend/common/core/calibration_prints.py#method:INT-0035:centre: sha256:5d8e606fff93aca6
+  backend/common/core/calibration_prints.py#method:INT-0035:largest: sha256:b27d8daba7fd9cf7
+  backend/common/core/calibration_prints.py#method:INT-0035:settings_from_payload: sha256:947ceed291353f6c
+  backend/common/core/calibration_prints.py#method:INT-0035:emit: sha256:d1e5f67c10bb6052
+  backend/common/core/calibration_prints.py#method:INT-0035:e_for: sha256:977733ab28470ca4
+  backend/common/core/calibration_prints.py#method:INT-0035:travel: sha256:ccb80074ac0848fb
+  backend/common/core/calibration_prints.py#method:INT-0035:layer_z: sha256:a216035592ef61f3
+  backend/common/core/calibration_prints.py#method:INT-0035:extrude: sha256:447e24828d64d5f7
+  backend/common/core/calibration_prints.py#method:INT-0035:rectangle: sha256:ec2b1128d657ab11
+  backend/common/core/calibration_prints.py#method:INT-0035:fill: sha256:2a09f1962629bb6c
+  backend/common/core/calibration_prints.py#method:INT-0035:start: sha256:fab97430c9165606
+  backend/common/core/calibration_prints.py#method:INT-0035:end: sha256:3d5ccc7a43ea7a02
+  backend/common/core/calibration_prints.py#method:INT-0035:skew_square: sha256:af8482ba50328d62
+  backend/common/core/calibration_prints.py#method:INT-0035:skew_result: sha256:9f79a941f6919475
+  backend/common/core/calibration_prints.py#method:INT-0035:pa_value: sha256:2c5766c6b9c423bf
+  backend/common/core/calibration_prints.py#method:INT-0035:pa_tower: sha256:df629b74847bc5b7
+  backend/common/core/calibration_prints.py#method:INT-0035:pa_result: sha256:3bcd7b56aa176db1
+  backend/common/core/calibration_prints.py#method:INT-0035:extrude_test: sha256:2ffb19572c4c4401
+  backend/common/core/calibration_prints.py#method:INT-0035:steps_result: sha256:155daf4ca3f89b0b
+  backend/common/core/calibration_prints.py#method:INT-0035:flow_cube: sha256:457419f34cf03da2
+  backend/common/core/calibration_prints.py#method:INT-0035:flow_result: sha256:a013faae6bad1956
+  backend/common/core/calibration_prints.py#method:INT-0035:first_layer_patches: sha256:490e524293cc0cbc
+  backend/common/core/calibration_prints.py#method:INT-0035:first_layer_result: sha256:3426238f498fec81
+  backend/common/core/calibration_prints.py#method:INT-0035:retraction_tower: sha256:cb26ee9e7079fd5d
+  backend/common/core/calibration_prints.py#method:INT-0035:retraction_result: sha256:5897b6834669bb7d
+  backend/common/core/calibration_prints.py#method:INT-0035:for_settings: sha256:ea9d8c9cc9077bb2
+  backend/common/core/calibration_prints.py#method:INT-0035:all_in_one: sha256:c8b85e7cb355e912
+  backend/common/core/calibration_prints.py#method:INT-0035:set_pa: sha256:4be8ae0e27a72bdf
+  backend/common/core/calibration_prints.py#method:INT-0035:square: sha256:9a3c240b241898bb

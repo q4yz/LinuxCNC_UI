@@ -71,6 +71,7 @@ class EventBus:
         # on "state." topics so noisy modules don't flood the bus.
         self._state_cache: Dict[str, Any] = {}
 
+    # @intent:INT-0005 Events are copied per publish; state.* repeats are dropped
     def subscribe(self, topic: str, callback: EventBusCallback) -> None:
         """Register an async callback for a specific topic.
 
@@ -82,6 +83,7 @@ class EventBus:
         self._subscribers[topic].append(callback)
         logger.debug("Subscribed to topic: %s", topic)
 
+    # @intent:INT-0005 Events are copied per publish; state.* repeats are dropped
     def unsubscribe(self, topic: str, callback: EventBusCallback) -> bool:
         """Remove a previously registered callback.
 
@@ -143,6 +145,7 @@ class EventBus:
         ]
         await asyncio.gather(*tasks)
 
+    # @intent:INT-0005 Events are copied per publish; state.* repeats are dropped
     @staticmethod
     def _copy_payload(payload: Any) -> Any:
         """Return an immutable-friendly copy of ``payload``.
@@ -164,6 +167,7 @@ class EventBus:
             return payload.model_copy(deep=True)
         return payload
 
+    # @intent:INT-0005 Events are copied per publish; state.* repeats are dropped
     async def _safe_invoke(
         self, callback: EventBusCallback, topic: str, payload: Any
     ) -> None:
@@ -179,6 +183,7 @@ class EventBus:
                 "Subscriber error on topic '%s': %s", topic, exc, exc_info=True
             )
 
+    # @intent:INT-0005 Events are copied per publish; state.* repeats are dropped
     def clear_cache(self) -> None:
         """Reset the state-topic cache.
 

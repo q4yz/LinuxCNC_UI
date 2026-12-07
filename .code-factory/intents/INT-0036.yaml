@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0036
+title: LED colours travel as one 0xRRGGBB float and SET_LED is parsed in one place
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: led_color
+symbolKind: module
+reason: The Remora RGB module takes one float set point, and both the machine backend and the upload converter must read Klipper's SET_LED.
+whyThisWorkedBest: A float's 24-bit mantissa holds RGB exactly; white is folded into R, G and B because the firmware derives W = min(R, G, B).
+alternativesRejected:
+  - "Separate R/G/B HAL pins: three times the pins and non-atomic colour changes."
+lessonsLearned: []
+invariants:
+  - encode/decode round-trip every 24-bit colour exactly.
+tags:
+  - led
+  - neopixel
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:11.610Z
+anchorHashes:
+  backend/common/core/led_color.py#method:INT-0036:encode: sha256:cf643e1dddf2a1c1
+  backend/common/core/led_color.py#method:INT-0036:byte: sha256:f36a6d5f956a6cf5
+  backend/common/core/led_color.py#method:INT-0036:decode: sha256:8f8ad624be9b2690
+  backend/common/core/led_color.py#method:INT-0036:parse_set_led: sha256:f8607ceba2d8e6c3

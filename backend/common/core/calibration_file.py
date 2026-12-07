@@ -62,10 +62,12 @@ _RETRACTION_DEFAULTS = {"retract_length": 0.0, "retract_speed": 20.0, "unretract
 INPUT_SHAPER_SECTION = "INPUT_SHAPER"
 
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def calibration_path(config_dir: Path) -> Path:
     return Path(config_dir) / FILE_NAME
 
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def _parser() -> configparser.ConfigParser:
     parser = configparser.ConfigParser(interpolation=None, strict=False)
     parser.optionxform = str
@@ -78,6 +80,7 @@ class CalibrationFile:
     def __init__(self, path: Path) -> None:
         self.path = Path(path)
 
+    # @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
     def load(self) -> Dict[str, Dict[str, str]]:
         parser = _parser()
         try:
@@ -86,6 +89,7 @@ class CalibrationFile:
             return {}
         return {section: dict(parser.items(section)) for section in parser.sections()}
 
+    # @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
     def _save(self, data: Mapping[str, Mapping[str, str]]) -> None:
         parser = _parser()
         for section, values in data.items():
@@ -98,6 +102,7 @@ class CalibrationFile:
         tmp.write_text(_HEADER + buffer.getvalue(), encoding="utf-8")
         tmp.replace(self.path)
 
+    # @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
     def update(self, values: Mapping[str, Mapping[str, Optional[Any]]]) -> None:
         """Set ``{section: {key: value}}``; ``None`` removes a key."""
         with _LOCK:
@@ -113,9 +118,11 @@ class CalibrationFile:
 
     # -- [CALIBRATION] ------------------------------------------------------ #
 
+    # @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
     def values(self) -> Dict[str, str]:
         return self.load().get(VALUES, {})
 
+    # @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
     def number(self, key: str) -> Optional[float]:
         raw = self.values().get(key)
         try:
@@ -125,14 +132,17 @@ class CalibrationFile:
 
     # -- [CALIBRATION_STATE] ------------------------------------------------ #
 
+    # @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
     def state(self, calibration_id: str) -> Dict[str, str]:
         prefix = f"{calibration_id}."
         return {k[len(prefix):]: v for k, v in self.load().get(STATE, {}).items() if k.startswith(prefix)}
 
+    # @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
     def set_state(self, calibration_id: str, **fields: Optional[Any]) -> None:
         self.update({STATE: {f"{calibration_id}.{k}": v for k, v in fields.items()}})
 
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def _text(value: Any) -> str:
     if isinstance(value, float):
         return f"{value:.6g}"
@@ -147,6 +157,7 @@ _SECTION = re.compile(r"^\s*\[([^\]]+)\]\s*$")
 _KEY = re.compile(r"^\s*([A-Za-z0-9_]+)\s*=")
 
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def ini_overrides(calibration: Mapping[str, Mapping[str, str]], payload: Mapping[str, Any],
                   machine_ini: str) -> Dict[str, Dict[str, str]]:
     """The INI keys ``calibration.ini`` sets: its INI sections, and Z's
@@ -179,6 +190,7 @@ def ini_overrides(calibration: Mapping[str, Mapping[str, str]], payload: Mapping
     return out
 
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def _ini_values(text: str) -> Dict[str, Dict[str, str]]:
     """First value of every key per section (LinuxCNC's reading)."""
     values: Dict[str, Dict[str, str]] = {}
@@ -192,6 +204,7 @@ def _ini_values(text: str) -> Dict[str, Dict[str, str]]:
     return values
 
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def z_home_offset(ini_text: str, payload: Mapping[str, Any]) -> Optional[float]:
     """The first Z joint's ``HOME_OFFSET`` from ``ini_text``, or ``None``."""
     values = _ini_values(ini_text)
@@ -208,6 +221,7 @@ def z_home_offset(ini_text: str, payload: Mapping[str, Any]) -> Optional[float]:
     return None
 
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def merge_ini(machine_ini: str, overrides: Mapping[str, Mapping[str, str]]) -> str:
     """``machine_ini`` with ``overrides`` applied line by line: a key's
     first line in its section gets the new value (later duplicates such as
@@ -218,6 +232,7 @@ def merge_ini(machine_ini: str, overrides: Mapping[str, Mapping[str, str]]) -> s
     out: List[str] = []
     section: Optional[str] = None
 
+    # @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
     def flush(current: Optional[str]) -> None:
         keys = pending.pop(current, None) if current is not None else None
         if keys:
@@ -251,6 +266,7 @@ def merge_ini(machine_ini: str, overrides: Mapping[str, Mapping[str, str]]) -> s
     return "\n".join(out).rstrip("\n") + "\n"
 
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def calibrated_ini(ini: Path, payload: Mapping[str, Any]) -> Tuple[Path, List[str]]:
     """The INI LinuxCNC should start with: ``ini`` itself without a
     ``calibration.ini`` (or nothing in it for LinuxCNC), else
@@ -274,6 +290,7 @@ def calibrated_ini(ini: Path, payload: Mapping[str, Any]) -> Tuple[Path, List[st
 # hardware.json + [CALIBRATION] (machine backend)                               #
 # --------------------------------------------------------------------------- #
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def overlay_payload(payload: Dict[str, Any], values: Mapping[str, str]) -> Dict[str, Any]:
     """A copy of ``payload`` with the ``[CALIBRATION]`` values in place of
     the profile's (only where the machine has the feature)."""
@@ -281,6 +298,7 @@ def overlay_payload(payload: Dict[str, Any], values: Mapping[str, str]) -> Dict[
         return payload
     out = copy.deepcopy(payload)
 
+    # @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
     def number(key: str) -> Optional[float]:
         try:
             return float(values[key]) if key in values else None
@@ -334,6 +352,7 @@ def overlay_payload(payload: Dict[str, Any], values: Mapping[str, str]) -> Dict[
 BOARD_MARK = "Calibration"
 
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def _tmc_modules(data: Dict[str, Any]) -> List[Dict[str, Any]]:
     modules = [m for m in data.get("Modules") or [] if isinstance(m, dict)]
     for node in (data.get("CAN") or {}).get("Nodes") or []:
@@ -341,6 +360,7 @@ def _tmc_modules(data: Dict[str, Any]) -> List[Dict[str, Any]]:
     return [m for m in modules if m.get("Type") == "TMC2209"]
 
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def patch_board_config(text: str, values: Mapping[str, str]) -> Tuple[Optional[str], Dict[str, int]]:
     """A board config (JSON) with the ``STALL_<joint>`` thresholds in its
     TMC2209 modules (``"Comment": "<joint> TMC driver"``), StealthChop on
@@ -385,6 +405,7 @@ def patch_board_config(text: str, values: Mapping[str, str]) -> Tuple[Optional[s
     return json.dumps(data, indent=2) + ("\n" if text.endswith("\n") else ""), applied
 
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def calibrate_board_configs(config_dir: Path, values: Mapping[str, str]) -> Dict[str, int]:
     """Every ``config_*.txt`` next to machine.ini: the thresholds in."""
     applied: Dict[str, int] = {}

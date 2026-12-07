@@ -25,6 +25,7 @@ TOKEN_FILE = DATA_DIR / "machine.token"
 MACHINE_USER = "linuxcnc"
 
 
+# @intent:INT-0017 Shared secrets and service tokens live in owner-only files both backends create on first use
 @lru_cache(maxsize=1)
 def machine_token() -> str:
     from_env = os.environ.get(ENV, "").strip()
@@ -33,6 +34,7 @@ def machine_token() -> str:
     return read_or_create(TOKEN_FILE)
 
 
+# @intent:INT-0017 Shared secrets and service tokens live in owner-only files both backends create on first use
 def is_machine_token(presented: str) -> bool:
     return bool(presented) and hmac.compare_digest(presented.encode(), machine_token().encode())
 

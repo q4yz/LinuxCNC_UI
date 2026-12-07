@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0027
+title: Printing moves carry velocity extrusion as a ratio, never an A axis move
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: velocity_extrusion
+symbolKind: module
+reason: LinuxCNC's planner neither blends nor looks ahead across segments with rotary (A) motion, so every printing move with A ran as a string of stops.
+whyThisWorkedBest: Writing M67 with mm of filament per mm of path and a pure XYZ move lets the planner blend freely; the Remora extruder component turns the measured tool speed into extruder steps.
+alternativesRejected:
+  - "Extruder as A on every move: no blending, visible stops at every segment."
+lessonsLearned: []
+invariants:
+  - Q0 is written before any move that does not extrude and at the end.
+  - Extruder-only moves (retract, unretract, load) still use A.
+tags:
+  - gcode
+  - extruder
+  - hal
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:18.084Z
+anchorHashes:
+  backend/common/core/velocity_extrusion.py#file:INT-0027: sha256:5e2aaf184aec35d0

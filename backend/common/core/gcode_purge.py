@@ -57,10 +57,12 @@ class PurgePoint:
     motion: int           # the modal G0 / G1 / G2 / G3 there
 
 
+# @intent:INT-0028 KAMP's LINE_PURGE becomes a purge line in front of the print area
 def placeholder(index: int) -> str:
     return f"{_PLACEHOLDER}{index}"
 
 
+# @intent:INT-0028 KAMP's LINE_PURGE becomes a purge line in front of the print area
 def placeholder_index(line: str) -> int | None:
     if not line.startswith(_PLACEHOLDER):
         return None
@@ -70,6 +72,7 @@ def placeholder_index(line: str) -> int | None:
         return None
 
 
+# @intent:INT-0028 KAMP's LINE_PURGE becomes a purge line in front of the print area
 def purge_lines(point: PurgePoint, purge: AdaptivePurge,
                 bounds: list[float] | None,
                 bed: tuple[float, float, float, float] | None) -> tuple[str, str | None]:

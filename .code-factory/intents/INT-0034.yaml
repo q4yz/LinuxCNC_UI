@@ -1,0 +1,60 @@
+schemaVersion: 1
+id: INT-0034
+title: Calibration results live in calibration.ini and override the generated profile
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: CalibrationFile
+symbolKind: class
+reason: Calibration must survive regenerating the machine config and must override values LinuxCNC reads first-wins from machine.ini.
+whyThisWorkedBest: A separate file that Generate never touches keeps results safe; INI sections are merged into machine.calibrated.ini (first value wins, so a second file could not override); [CALIBRATION] values are laid over hardware.json by the machine backend. The probe's z_offset is kept per bed temperature and interpolated.
+alternativesRejected:
+  - "Writing results into machine.ini: lost on the next Generate."
+  - "Passing a second INI after machine.ini: LinuxCNC keeps the first value."
+lessonsLearned: []
+invariants:
+  - LinuxCNC never sees the CALIBRATION and CALIBRATION_STATE sections.
+  - The file is written whole under a lock.
+tags:
+  - calibration
+  - ini
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:10.748Z
+anchorHashes:
+  backend/common/core/calibration_file.py#method:INT-0034:calibration_path: sha256:a898ff3458294326
+  backend/common/core/calibration_file.py#method:INT-0034:_parser: sha256:84877e21b059a5b3
+  backend/common/core/calibration_file.py#method:INT-0034:load: sha256:25e0a0e1a7d45f51
+  backend/common/core/calibration_file.py#method:INT-0034:_save: sha256:47c2ae90ac3f151f
+  backend/common/core/calibration_file.py#method:INT-0034:update: sha256:4d897c0df3505420
+  backend/common/core/calibration_file.py#method:INT-0034:values: sha256:cc292bed7817b065
+  backend/common/core/calibration_file.py#method:INT-0034:number: sha256:1a8e1dab2d6b94dd
+  backend/common/core/calibration_file.py#method:INT-0034:state: sha256:b0cc4dc9c1d2939f
+  backend/common/core/calibration_file.py#method:INT-0034:set_state: sha256:46224f2b4a82d68c
+  backend/common/core/calibration_file.py#method:INT-0034:_text: sha256:303328fa65b79437
+  backend/common/core/calibration_file.py#method:INT-0034:ini_overrides: sha256:3ca79f9f81da51e7
+  backend/common/core/calibration_file.py#method:INT-0034:_ini_values: sha256:e480355639567660
+  backend/common/core/calibration_file.py#method:INT-0034:z_home_offset: sha256:1403b6b0f57687b6
+  backend/common/core/calibration_file.py#method:INT-0034:merge_ini: sha256:d8995b3ed504aa90
+  backend/common/core/calibration_file.py#method:INT-0034:flush: sha256:2c5e286cf37d0290
+  backend/common/core/calibration_file.py#method:INT-0034:calibrated_ini: sha256:5f2f5055262d1b47
+  backend/common/core/calibration_file.py#method:INT-0034:overlay_payload: sha256:c353ec64b4a62aaf
+  backend/common/core/calibration_file.py#method:INT-0034:number:302: sha256:5f9d43a73f57005f
+  backend/common/core/calibration_file.py#method:INT-0034:_tmc_modules: sha256:4f773a95ce38a4fd
+  backend/common/core/calibration_file.py#method:INT-0034:patch_board_config: sha256:43b618f7bb282aaf
+  backend/common/core/calibration_file.py#method:INT-0034:calibrate_board_configs: sha256:5ce09e4d32fb5952
+  backend/common/core/probe_temperature.py#method:INT-0034:parse_points: sha256:7d99e4670d658e24
+  backend/common/core/probe_temperature.py#method:INT-0034:format_points: sha256:1207063bddef9996
+  backend/common/core/probe_temperature.py#method:INT-0034:add_point: sha256:64cffc62bb83b988
+  backend/common/core/probe_temperature.py#method:INT-0034:shift_points: sha256:4a7fadd5e878a2cf
+  backend/common/core/probe_temperature.py#method:INT-0034:is_legacy_absolute: sha256:13e2b447e2fe4b9d
+  backend/common/core/probe_temperature.py#method:INT-0034:to_relative: sha256:3ad582cbf6fc77ed
+  backend/common/core/probe_temperature.py#method:INT-0034:zero_at: sha256:799ee7a55ad13363
+  backend/common/core/probe_temperature.py#method:INT-0034:fit: sha256:6f2087a3fae1d463
+  backend/common/core/probe_temperature.py#method:INT-0034:_poly: sha256:7f3ffdb8e1e0e1ce
+  backend/common/core/probe_temperature.py#method:INT-0034:_slope: sha256:8d5a987c7c4dac46
+  backend/common/core/probe_temperature.py#method:INT-0034:value: sha256:fda22a6b167b45ce
+  backend/common/core/probe_temperature.py#method:INT-0034:outside_by: sha256:2acac0696106ecdf
+  backend/common/core/probe_temperature.py#method:INT-0034:describe: sha256:32d1a4692f234a08
+  backend/common/core/probe_temperature.py#method:INT-0034:_least_squares: sha256:fda1cb220e4de705

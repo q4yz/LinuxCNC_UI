@@ -36,6 +36,7 @@ EXTRAPOLATION_WARN_C = 15.0
 Point = tuple[float, float]
 
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def parse_points(text: str | None) -> list[Point]:
     """``"21.5:1.234 45:1.251"`` -> ``[(21.5, 1.234), (45.0, 1.251)]``
     (sorted by temperature; bad entries are skipped)."""
@@ -53,10 +54,12 @@ def parse_points(text: str | None) -> list[Point]:
     return sorted(points)
 
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def format_points(points: Iterable[Point]) -> str:
     return " ".join(f"{t:.1f}:{z:.4f}" for t, z in sorted(points))
 
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def add_point(points: Sequence[Point], temp: float, z_offset: float) -> list[Point]:
     """``points`` with ``(temp, z_offset)``: replacing one within
     :data:`MERGE_WITHIN_C`, at most :data:`MAX_POINTS` kept (the one
@@ -67,11 +70,13 @@ def add_point(points: Sequence[Point], temp: float, z_offset: float) -> list[Poi
     return sorted(kept + [(float(temp), float(z_offset))])
 
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def shift_points(points: Sequence[Point], delta: float) -> list[Point]:
     """Every point moved by ``delta`` mm."""
     return [(t, z + delta) for t, z in points]
 
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def is_legacy_absolute(points: Sequence[Point], base_z: float) -> bool:
     """Old ``calibration.ini`` files stored full ``z_offset`` values instead of
     relative thermal offsets zeroed at ``PROBE_Z_OFFSET``. Recognize them so
@@ -81,6 +86,7 @@ def is_legacy_absolute(points: Sequence[Point], base_z: float) -> bool:
     return all(z > 0.3 and abs(z - base_z) < abs(z) for _, z in points)
 
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def to_relative(points: Sequence[Point], base_z: float) -> list[Point]:
     """Ensure ``points`` are relative offsets from ``base_z`` (converts legacy
     absolute points by subtracting ``base_z``; relative points pass through)."""
@@ -89,6 +95,7 @@ def to_relative(points: Sequence[Point], base_z: float) -> list[Point]:
     return list(points)
 
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def zero_at(points: Sequence[Point], temp: float) -> list[Point]:
     """Shift ``points`` so the fitted curve evaluates to 0 at ``temp`` °C
     (preserving the probe's thermal drift shape while anchoring it to the
@@ -110,6 +117,7 @@ class OffsetCurve:
     t_max: float
     points: int
 
+    # @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
     @classmethod
     def fit(cls, points: Sequence[Point]) -> OffsetCurve | None:
         """The curve through ``points``, or ``None`` with fewer than two
@@ -132,13 +140,16 @@ class OffsetCurve:
             return None
         return cls(coeffs[0], coeffs[1], 0.0, t0, t_min, t_max, len(pts))
 
+    # @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
     def _poly(self, t: float) -> float:
         x = t - self.t0
         return self.a + self.b * x + self.c * x * x
 
+    # @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
     def _slope(self, t: float) -> float:
         return self.b + 2.0 * self.c * (t - self.t0)
 
+    # @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
     def value(self, temp: float) -> float:
         """Offset at ``temp`` °C (straight on past the ends)."""
         if temp < self.t_min:
@@ -147,10 +158,12 @@ class OffsetCurve:
             return self._poly(self.t_max) + self._slope(self.t_max) * (temp - self.t_max)
         return self._poly(temp)
 
+    # @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
     def outside_by(self, temp: float) -> float:
         """How far (°C) ``temp`` is outside the measured range (0 inside)."""
         return max(0.0, self.t_min - temp, temp - self.t_max)
 
+    # @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
     def describe(self) -> str:
         lo, hi = self.value(self.t_min), self.value(self.t_max)
         kind = "parabola" if self.points >= 3 else "line"
@@ -158,6 +171,7 @@ class OffsetCurve:
                 f"{self.t_max:.0f} °C: {hi:+.3f} mm")
 
 
+# @intent:INT-0034 Calibration results live in calibration.ini and override the generated profile
 def _least_squares(xs: Sequence[float], ys: Sequence[float], degree: int) -> list[float] | None:
     """The polynomial coefficients (constant first) of degree ``degree``
     fitted to ``xs``, ``ys``: the normal equations, Gaussian elimination."""

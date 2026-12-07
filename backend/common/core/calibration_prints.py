@@ -47,19 +47,23 @@ class PrintSettings:
     #: area (``BED_MESH_CALIBRATE ADAPTIVE=1``, on the hot bed).
     mesh: bool = False
 
+    # @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
     @property
     def layer(self) -> float:
         """~75 % of the nozzle, as Klipper's tuning prints."""
         return round(0.75 * self.nozzle, 2)
 
+    # @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
     @property
     def width(self) -> float:
         return round(1.125 * self.nozzle, 3)
 
+    # @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
     @property
     def centre(self) -> Tuple[float, float]:
         return (self.x_min + self.x_max) / 2.0, (self.y_min + self.y_max) / 2.0
 
+    # @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
     def largest(self, wanted: float) -> float:
         """``wanted`` mm, at most what fits the bed with a margin."""
         room = min(self.x_max - self.x_min, self.y_max - self.y_min) - 2 * BED_MARGIN
@@ -68,6 +72,7 @@ class PrintSettings:
         return min(float(wanted), room)
 
 
+# @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
 def settings_from_payload(payload: Mapping[str, Any], hotend: float, bed: float) -> PrintSettings:
     """The bed (X / Y travel), the nozzle and filament of the machine."""
     limits = {}
@@ -106,13 +111,16 @@ class _Writer:
     #: before the unretraction (a pause there leaves no blob).
     queued: List[str] = field(default_factory=list)
 
+    # @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
     def emit(self, line: str) -> None:
         self.lines.append(line)
 
+    # @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
     def e_for(self, length: float, width: float, height: float) -> float:
         area = math.pi * (self.s.filament / 2.0) ** 2
         return length * width * height / area
 
+    # @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
     def travel(self, x: float, y: float) -> None:
         if self.x is not None and math.hypot(x - self.x, y - (self.y or 0.0)) > 2.0 and not self.retracted:
             self.emit(f"G1 E-{self.retract_length:.3f} F{self.retract_speed * 60:g}")
@@ -120,10 +128,12 @@ class _Writer:
         self.emit(f"G0 X{x:.3f} Y{y:.3f} F{TRAVEL_SPEED * 60:g}")
         self.x, self.y = x, y
 
+    # @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
     def layer_z(self, z: float) -> None:
         self.z = z
         self.emit(f"G1 Z{z:.3f} F600")
 
+    # @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
     def extrude(self, x: float, y: float, speed: float, width: Optional[float] = None) -> None:
         if self.queued:
             self.lines += self.queued
@@ -137,12 +147,14 @@ class _Writer:
         self.emit(f"G1 X{x:.3f} Y{y:.3f} E{e:.5f} F{speed * 60:g}")
         self.x, self.y = x, y
 
+    # @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
     def rectangle(self, x0: float, y0: float, x1: float, y1: float, speed: float) -> None:
         """A closed loop from (x0, y0), counter-clockwise."""
         self.travel(x0, y0)
         for x, y in ((x1, y0), (x1, y1), (x0, y1), (x0, y0)):
             self.extrude(x, y, speed)
 
+    # @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
     def fill(self, x0: float, y0: float, x1: float, y1: float, speed: float, along_x: bool) -> None:
         """Zigzag lines, one width apart."""
         w = self.s.width
@@ -167,6 +179,7 @@ class _Writer:
                     self.extrude(x, a, speed)
                 self.extrude(x, b, speed)
 
+    # @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
     def start(self, title: str) -> None:
         s = self.s
         self.lines += [
@@ -194,6 +207,7 @@ class _Writer:
         self.retracted, self.retracted_by = True, self.retract_length
         self.layer_z(s.layer + 0.6)
 
+    # @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
     def end(self, extra: Optional[List[str]] = None) -> None:
         self.lines += [
             f"G1 E-{RETRACT * 2:g} F{RETRACT_SPEED * 60:g}",
@@ -213,6 +227,7 @@ class _Writer:
 # Skew                                                                         #
 # --------------------------------------------------------------------------- #
 
+# @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
 def skew_square(s: PrintSettings, size: float = 100.0, height: float = 3.0, perimeters: int = 4) -> str:
     """A square frame, outer corners A (front left) B C D counter-clockwise,
     a solid tab inside corner A."""
@@ -239,6 +254,7 @@ def skew_square(s: PrintSettings, size: float = 100.0, height: float = 3.0, peri
     return "\n".join(out.lines) + "\n"
 
 
+# @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
 def skew_result(ac: float, bd: float, ad: float, printed_with: float) -> float:
     """The new factor: the skew measured on a print that already had
     ``printed_with`` applied, plus that."""
@@ -249,10 +265,12 @@ def skew_result(ac: float, bd: float, ad: float, printed_with: float) -> float:
 # Pressure advance                                                             #
 # --------------------------------------------------------------------------- #
 
+# @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
 def pa_value(start: float, factor: float, height: float) -> float:
     return start + factor * height
 
 
+# @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
 def pa_tower(s: PrintSettings, size: float = 60.0, height: float = 40.0, start: float = 0.0,
              factor: float = 0.005, speed: float = 100.0, band: float = 1.0, restore: float = 0.0) -> str:
     """A single-wall square tower; pressure advance ``start + factor * z``
@@ -287,6 +305,7 @@ def pa_tower(s: PrintSettings, size: float = 60.0, height: float = 40.0, start: 
     return "\n".join(out.lines) + "\n"
 
 
+# @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
 def pa_result(start: float, factor: float, height: float) -> float:
     if height < 0:
         raise ValueError("the height cannot be negative")
@@ -297,6 +316,7 @@ def pa_result(start: float, factor: float, height: float) -> float:
 # Extruder steps (rotation_distance)                                           #
 # --------------------------------------------------------------------------- #
 
+# @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
 def extrude_test(s: PrintSettings, length: float = 100.0, speed: float = 1.0) -> str:
     """Heat, lift the nozzle clear of the bed and extrude ``length`` mm
     slowly (no slipping); mark the filament 120 mm above the extruder first."""
@@ -314,6 +334,7 @@ def extrude_test(s: PrintSettings, length: float = 100.0, speed: float = 1.0) ->
     ]) + "\n"
 
 
+# @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
 def steps_result(scale: float, requested: float, extruded: float) -> float:
     """``[JOINT_n] SCALE`` (steps per mm) that feeds ``requested`` when the
     old one fed ``extruded``."""
@@ -326,6 +347,7 @@ def steps_result(scale: float, requested: float, extruded: float) -> float:
 # Flow                                                                         #
 # --------------------------------------------------------------------------- #
 
+# @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
 def flow_cube(s: PrintSettings, size: float = 30.0, height: float = 10.0, speed: float = 40.0) -> str:
     """A single-wall cube (a brim on the first layer): its wall should be
     ``s.width`` thick."""
@@ -351,6 +373,7 @@ def flow_cube(s: PrintSettings, size: float = 30.0, height: float = 10.0, speed:
     return "\n".join(out.lines) + "\n"
 
 
+# @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
 def flow_result(flow_used: float, expected: float, measured: float) -> float:
     """The flow (%) that gives ``expected`` where ``flow_used`` gave ``measured``."""
     if measured <= 0:
@@ -362,6 +385,7 @@ def flow_result(flow_used: float, expected: float, measured: float) -> float:
 # First layer                                                                  #
 # --------------------------------------------------------------------------- #
 
+# @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
 def first_layer_patches(s: PrintSettings, size: float = 25.0) -> str:
     """One layer: a square patch in the middle (tune the live Z offset on it)
     and one near each corner (the bed mesh's / tilt's check)."""
@@ -383,6 +407,7 @@ def first_layer_patches(s: PrintSettings, size: float = 25.0) -> str:
     return "\n".join(out.lines) + "\n"
 
 
+# @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
 def first_layer_result(current: float, live_offset: float) -> float:
     """The probe's ``z_offset`` / Z's ``HOME_OFFSET`` with the live Z
     offset in it: the nozzle had to go ``live_offset`` up (+) — the
@@ -394,6 +419,7 @@ def first_layer_result(current: float, live_offset: float) -> float:
 # Retraction                                                                   #
 # --------------------------------------------------------------------------- #
 
+# @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
 def retraction_tower(s: PrintSettings, start: float = 0.0, factor: float = 0.05, height: float = 30.0,
                      speed: float = 35.0, band: float = 1.0, gap: float = 40.0) -> str:
     """Two small towers ``gap`` mm apart; every layer travels between them
@@ -425,6 +451,7 @@ def retraction_tower(s: PrintSettings, start: float = 0.0, factor: float = 0.05,
     return "\n".join(out.lines) + "\n"
 
 
+# @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
 def retraction_result(start: float, factor: float, height: float) -> float:
     if height < 0:
         raise ValueError("the height cannot be negative")
@@ -448,6 +475,7 @@ class AllInOneLayout:
     patch_centre: Tuple[float, float]
     patch_size: float
 
+    # @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
     @classmethod
     def for_settings(cls, s: PrintSettings, size: float) -> AllInOneLayout:
         f = s.largest(size)
@@ -464,6 +492,7 @@ class AllInOneLayout:
         )
 
 
+# @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
 def all_in_one(s: PrintSettings, size: float = 100.0, height: float = 30.0, *, pa_start: float = 0.0,
                pa_factor: float = 0.005, pa_fixed: float = 0.0, pa_speed: float = 100.0,
                retract_start: float = 0.0, retract_factor: float = 0.05, retract_speed: float = 35.0,
@@ -499,6 +528,7 @@ def all_in_one(s: PrintSettings, size: float = 100.0, height: float = 30.0, *, p
     pa_now = pa_fixed
     out.emit(f"SET_PRESSURE_ADVANCE ADVANCE={pa_fixed:.4f}")
 
+    # @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
     def set_pa(value: float) -> None:
         nonlocal pa_now
         # with the next extrusion: the nozzle has left the part it printed
@@ -508,6 +538,7 @@ def all_in_one(s: PrintSettings, size: float = 100.0, height: float = 30.0, *, p
             out.queued.append(f"SET_PRESSURE_ADVANCE ADVANCE={value:.4f}")
             pa_now = value
 
+    # @intent:INT-0035 Calibration prints are generated as Marlin G-code and go through the normal converter
     def square(centre: Tuple[float, float], side: float) -> Tuple[float, float, float, float]:
         return centre[0] - side / 2, centre[1] - side / 2, centre[0] + side / 2, centre[1] + side / 2
 

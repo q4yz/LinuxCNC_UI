@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0033
+title: Bed meshes are plain x y z grid files in gridprobe order
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: bed_mesh_file
+symbolKind: module
+reason: The system service lists and activates meshes while the machine backend writes probed ones; the compensation component must read the active one.
+whyThisWorkedBest: The compensation component's own format (single spaces, X fastest) needs no conversion; the active copy names its source mesh in a header comment.
+alternativesRejected:
+  - "JSON meshes converted on activation: a second format to keep in step."
+lessonsLearned: []
+invariants:
+  - Points are a regular grid, row by row, X fastest, single-space separated.
+tags:
+  - bed-mesh
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:10.319Z
+anchorHashes:
+  backend/common/core/bed_mesh_file.py#method:INT-0033:format_grid: sha256:7778842426f2d748
+  backend/common/core/bed_mesh_file.py#method:INT-0033:write_mesh: sha256:2ac66e2fb5743d81
+  backend/common/core/bed_mesh_file.py#method:INT-0033:shift_mesh_file: sha256:0bfa65f8bd58082e
+  backend/common/core/bed_mesh_file.py#method:INT-0033:shift_active_mesh: sha256:6943275d2ac84e3e

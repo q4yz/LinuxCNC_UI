@@ -50,11 +50,13 @@ class AgentTool:
     #: Path parameters that may contain ``/`` (``{filename:path}``).
     slash_params: frozenset[str] = field(default_factory=frozenset)
 
+    # @intent:INT-0037 Agent tools are generated from the backends' live OpenAPI documents
     @property
     def read_only(self) -> bool:
         return self.method == "GET"
 
 
+# @intent:INT-0037 Agent tools are generated from the backends' live OpenAPI documents
 def tool_name(backend: str, method: str, path: str) -> str:
     """``machine`` + ``POST /api/v1/modules/program/run`` -> ``machine_post_program_run``."""
     rest = path
@@ -67,6 +69,7 @@ def tool_name(backend: str, method: str, path: str) -> str:
     return name[:MAX_NAME].rstrip("_")
 
 
+# @intent:INT-0037 Agent tools are generated from the backends' live OpenAPI documents
 def _text_type(content: Mapping[str, Any] | None) -> str | None:
     for media in TEXT_TYPES:
         if content and media in content:
@@ -74,6 +77,7 @@ def _text_type(content: Mapping[str, Any] | None) -> str | None:
     return None
 
 
+# @intent:INT-0037 Agent tools are generated from the backends' live OpenAPI documents
 def _returns_text(operation: Mapping[str, Any]) -> bool:
     for code, response in (operation.get("responses") or {}).items():
         if str(code).startswith("2"):
@@ -83,6 +87,7 @@ def _returns_text(operation: Mapping[str, Any]) -> bool:
     return False
 
 
+# @intent:INT-0037 Agent tools are generated from the backends' live OpenAPI documents
 def _collect_defs(node: Any, components: Mapping[str, Any], out: dict[str, Any]) -> Any:
     """``node`` with ``#/components/schemas/X`` refs rewritten to
     ``#/$defs/X``; every referenced schema copied into ``out``."""
@@ -100,12 +105,14 @@ def _collect_defs(node: Any, components: Mapping[str, Any], out: dict[str, Any])
     return node
 
 
+# @intent:INT-0037 Agent tools are generated from the backends' live OpenAPI documents
 def _description(operation: Mapping[str, Any], permission: str, level: str) -> str:
     parts = [str(operation.get("summary") or "").strip(), str(operation.get("description") or "").strip()]
     text = "\n\n".join(p for p in parts if p)
     return f"{text}\n\n(permission: {permission}; agent: {level})".strip()
 
 
+# @intent:INT-0037 Agent tools are generated from the backends' live OpenAPI documents
 def tools_from_openapi(backend: str, schema: Mapping[str, Any], *, offer_confirm: bool = False) -> list[AgentTool]:
     """The agent's tools for one backend's OpenAPI document."""
     components = (schema.get("components") or {}).get("schemas") or {}
@@ -129,6 +136,7 @@ def tools_from_openapi(backend: str, schema: Mapping[str, Any], *, offer_confirm
     return tools
 
 
+# @intent:INT-0037 Agent tools are generated from the backends' live OpenAPI documents
 def _tool(
     backend: str, method: str, path: str, operation: Mapping[str, Any], components: Mapping[str, Any], body_type: str | None
 ) -> AgentTool:
@@ -188,6 +196,7 @@ class ToolRequest:
     text: str | None = None
 
 
+# @intent:INT-0037 Agent tools are generated from the backends' live OpenAPI documents
 def build_request(tool: AgentTool, arguments: Mapping[str, Any] | None) -> ToolRequest:
     """The REST call for a tool call. Raises ``ValueError`` on a missing
     path parameter."""

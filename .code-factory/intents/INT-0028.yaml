@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0028
+title: KAMP's LINE_PURGE becomes a purge line in front of the print area
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: purge_lines
+symbolKind: function
+reason: Klipper start G-code with KAMP ends in LINE_PURGE, which LinuxCNC cannot run; operators expect the same adaptive purge.
+whyThisWorkedBest: The converter knows the print bounds, so it writes a placeholder and replaces it with real moves sized from the machine's [adaptive_purge] (KAMP's names and defaults), clamped inside the bed.
+alternativesRejected:
+  - "A fixed purge macro: purges far from small prints and outside some beds."
+lessonsLearned: []
+invariants:
+  - The purge stays inside the X/Y travel.
+tags:
+  - gcode
+  - purge
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:08.297Z
+anchorHashes:
+  backend/common/core/gcode_purge.py#method:INT-0028:placeholder: sha256:e4f511e5e3de7595
+  backend/common/core/gcode_purge.py#method:INT-0028:placeholder_index: sha256:cdba1f6a6da48633
+  backend/common/core/gcode_purge.py#method:INT-0028:purge_lines: sha256:67bdb9aeea898545

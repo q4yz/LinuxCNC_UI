@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0030
+title: Homing routines are Klipper-style G-code where G28 means home
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: parse_homing_routine
+symbolKind: function
+reason: Operators port printer.cfg [homing_override] from Klipper; LinuxCNC's G28 means "go to stored position".
+whyThisWorkedBest: Parsing the routine into steps (home axes, z_tilt, bed_mesh, level, mdi) once, shared by the system backend's config check and the machine backend that runs it, reports a bad line with its number before the machine starts.
+alternativesRejected:
+  - "Running the routine as a LinuxCNC program: homing needs MANUAL mode and cannot run in a program."
+lessonsLearned: []
+invariants:
+  - A line that cannot run raises HomingRoutineError with its 1-based line number.
+tags:
+  - homing
+  - klipper
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:08.997Z
+anchorHashes:
+  backend/common/core/homing_routine.py#method:INT-0030:_is_g28: sha256:3f1f762a6cb58cff
+  backend/common/core/homing_routine.py#method:INT-0030:_is_g: sha256:d7a39231a35751ea
+  backend/common/core/homing_routine.py#method:INT-0030:parse_homing_routine: sha256:94a3d7e774234775
+  backend/common/core/homing_routine.py#method:INT-0030:homed_axes: sha256:fdeb93f76c499d53

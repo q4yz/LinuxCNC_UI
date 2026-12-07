@@ -1,0 +1,21 @@
+schemaVersion: 1
+id: INT-0032
+title: Skew is Klipper's XY factor from the measured diagonals of the calibration print
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: skew
+symbolKind: module
+reason: Operators measure AC, BD and AD on the skew print and expect Klipper's SET_SKEW result.
+whyThisWorkedBest: Using Klipper's formula keeps factors portable between Klipper and this machine; a joint gets x - y * factor.
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags:
+  - calibration
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:09.815Z
+anchorHashes:
+  backend/common/core/skew.py#method:INT-0032:skew_factor: sha256:73da05745c78a153
