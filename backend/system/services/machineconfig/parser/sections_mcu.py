@@ -51,7 +51,8 @@ class McuSectionsMixin:
             raise InvalidConnectionError(
                 section_name, connection_raw, ALLOWED_CONNECTION_TYPES
             )
-        serial_keys = ("baud_rate", "node_id", "parity")
+        # An io_board takes the line speed too (no Modbus node / parity).
+        serial_keys = ("node_id", "parity") if connection_raw == "io_board" else ("baud_rate", "node_id", "parity")
         if connection_raw not in ("vfd_rs485", "rs485"):
             for key in serial_keys:
                 if self._optional_string(section, key) is not None:
@@ -89,6 +90,8 @@ class McuSectionsMixin:
                         section_name, key, section[key],
                         f"unset — this keyword is only valid on a '{allowed}' MCU section",
                     )
+        if connection_raw == "io_board":
+            self._check_io_board(section_name, section, "interface")
         can = self._parse_can(section_name, section, connection_raw)
         if _option_present(section, "SPI_freq") and _option_present(section, "SPI_clk_div"):
             raise InvalidValueError(
@@ -121,6 +124,32 @@ class McuSectionsMixin:
             chip=chip_for_board(self._optional_string(section, "board")) if connection_raw == "remora-spi" else None,
             **can,
         )
+
+    # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
+    def _parse_io_board(self, section_name: str, section: configparser.SectionProxy) -> MCU:
+        """``[io_board NAME]``: an MCU with ``connection: io_board`` implied
+        and the USB serial device in ``serial`` (Klipper's key for a USB
+        MCU), so the section reads like the board it describes."""
+        self._check_io_board(section_name, section, "serial")
+        return MCU(
+            connection="io_board",
+            interface=self._optional_string(section, "serial"),
+            board=self._optional_string(section, "board"),
+            baud_rate=self._optional_int(section_name, section, "baud_rate"),
+        )
+
+    # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
+    def _check_io_board(self, section_name: str, section: configparser.SectionProxy, device_key: str) -> None:
+        """The serial device is required (the component opens exactly that
+        port); the line speed, when given, is a positive integer."""
+        if not self._optional_string(section, device_key):
+            raise InvalidValueError(
+                section_name, device_key, section.get(device_key, ""),
+                "the board's USB serial device, best /dev/serial/by-id/...",
+            )
+        baud = self._optional_int(section_name, section, "baud_rate")
+        if baud is not None and baud <= 0:
+            raise InvalidValueError(section_name, "baud_rate", str(baud), "a positive line speed, e.g. 115200")
 
     # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _step_rate(self, section_name: str, section: configparser.SectionProxy, connection: str) -> int | None:

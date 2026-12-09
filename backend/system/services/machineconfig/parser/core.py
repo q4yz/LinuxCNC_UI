@@ -130,8 +130,12 @@ class MachineConfigParser(
             section = parser[section_name]
             self._validate_keywords(section_name, section, section_schema.allowed_keys)
 
-            if section_schema.kind is SectionKind.MCU:
-                mcu = self._parse_mcu(section_name, section)
+            if section_schema.kind in (SectionKind.MCU, SectionKind.IO_BOARD):
+                mcu = (
+                    self._parse_io_board(section_name, section)
+                    if section_schema.kind is SectionKind.IO_BOARD
+                    else self._parse_mcu(section_name, section)
+                )
                 if section_schema.object_name in graph.mcus:
                     existing_section = _find_section_name_for_mcu(
                         section_schema.object_name,

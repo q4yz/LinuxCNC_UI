@@ -29,7 +29,7 @@ from typing import Any
 from ..ace.client import AceError, AceTimeout, AceUnavailable
 from ..ace.models import AceInfo, AceStatus, DryerStatus, SlotStatus
 from ..ace.transport import AceTransport
-from .protocol import (
+from io_board.protocol import (
     FLAG_DIR_INVERT,
     FLAG_ENABLE_HIGH,
     FLAG_INPUT_INVERT,

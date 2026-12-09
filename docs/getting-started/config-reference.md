@@ -16,7 +16,8 @@ The board (a Remora board on SPI, Ethernet, a CAN node, a VFD). One `[mcu]`; mor
 [mcu]
 #connection: remora-spi
 #   How the host reaches the board: remora-spi, remora-eth, remora-can (a CAN node behind a
-#   remora-spi hub), parallelport, vfd_rs485, ethercat, usb_arduino, dummy.
+#   remora-spi hub), parallelport, vfd_rs485, io_board (a slow USB IO board, see
+#   [io_board]), ethercat, usb_arduino, dummy.
 #board:
 #   The board's name (e.g. BIGTREETECH OCTOPUS). On remora-spi it also picks the
 #   firmware family: an LPC1768 / LPC1769 board (SKR v1.1 - v1.4, MKS SBASE / SGEN L,
@@ -24,7 +25,9 @@ The board (a Remora board on SPI, Ethernet, a CAN node, a VFD). One `[mcu]`; mor
 #   sync; any other name (or none) is an STM32 board.
 #interface:
 #   The transport's device: the spidev path for remora-spi, socket:// for remora-eth, a
-#   serial port for vfd_rs485.
+#   serial port for vfd_rs485 and io_board.
+#baud_rate:
+#   The serial line speed (vfd_rs485: 9600, io_board: 115200).
 #board_reset_pin:
 #   A pin on the Remora board that resets it (remora-spi / remora-eth).
 ```
@@ -77,6 +80,23 @@ canbus_uuid:
 #   The hub's MCU name; default the machine's only remora-spi MCU.
 #mandatory: True
 #   Losing the node means E-stop.
+```
+
+### [io_board]
+
+A slow IO board on USB (Remora node firmware): digital inputs, outputs and
+move-based motors, through one userspace HAL component `io-<name>`. The same as
+`[mcu <name>]` with `connection: io_board` (and `interface` for `serial`). Its pins
+are prefixed `<name>:`, e.g. `pin: ams:PB4`; `!` inverts, `^` / `~` pull up / down.
+No joints, PWM or analog pins. When the link drops, every input reads low.
+
+```ini
+[io_board ams]
+serial:
+#   The USB serial device, best /dev/serial/by-id/usb-...
+#baud_rate: 115200
+#board:
+#   The board's name, free-form.
 ```
 
 ### [estop]

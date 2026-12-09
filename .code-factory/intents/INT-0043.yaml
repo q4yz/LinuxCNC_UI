@@ -22,7 +22,7 @@ tags:
   - halcompiler
 linkedIssueId: null
 createdAt: 2026-12-07T20:18:44.000Z
-updatedAt: 2026-12-07T20:18:48.461Z
+updatedAt: 2026-12-09T17:09:54.904Z
 anchorHashes:
   backend/common/models/machineconfig/DiagnosticModels.py#method:INT-0043:is_error: sha256:b654b0ba7ce0ea25
   backend/common/models/machineconfig/HalFragmentModels.py#method:INT-0043:extend: sha256:257f1db5e7a9d4dd
@@ -78,4 +78,4 @@ anchorHashes:
   backend/common/models/machineconfig/LinuxCNCModels.py#method:INT-0043:section_name:114: sha256:b33a5129fe6c24b5
   backend/common/models/machineconfig/LinuxCNCModels.py#method:INT-0043:primary_joint: sha256:d35bd67b4f5ff206
   backend/common/models/machineconfig/PinModels.py#method:INT-0043:qualified: sha256:8dca8a5e23e94322
-  backend/common/models/machineconfig/PinModels.py#method:INT-0043:for_connection: sha256:fe200c6caaf056b0
+  backend/common/models/machineconfig/PinModels.py#method:INT-0043:for_connection: sha256:eeaec804375c8d76

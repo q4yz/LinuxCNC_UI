@@ -13,7 +13,7 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from .protocol import (  # noqa: F401 - parse_line for tests
+from io_board.protocol import (  # noqa: F401 - parse_line for tests
     PROTOCOL_VERSION,
     checksum,
     parse_line,

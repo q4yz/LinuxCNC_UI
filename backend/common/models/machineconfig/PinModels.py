@@ -87,6 +87,9 @@ class CapabilityClass(Enum):
             # A USB-serial Arduino bridge is userspace I/O only
             # (mcu_usb_arduino.md) — no motion, nothing safety-critical.
             "usb_arduino": cls.IO_ONLY,
+            # A slow USB IO node (io_board HAL component): digital I/O and
+            # move-based motors (AMS feeders) — never a LinuxCNC joint.
+            "io_board": cls.IO_ONLY,
             # Simulation target: accepts anything, drives nothing.
             "dummy": cls.POSITION,
         }.get((connection or "").strip().lower())

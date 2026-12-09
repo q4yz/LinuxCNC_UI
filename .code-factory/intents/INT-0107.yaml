@@ -1,0 +1,90 @@
+schemaVersion: 1
+id: INT-0107
+title: A slow USB IO node is an MCU driven by one userspace HAL component
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: IoBoard
+symbolKind: class
+reason: The operator wanted a slow IO card on USB (the Remora node firmware, first used by the AMS) configurable like any board — "[io_board ams]" with pins "ams:PB4" in the other sections — and its inputs, outputs and motors usable from HAL, not only from one Python service.
+whyThisWorkedBest: One userspace HAL component per board owns the serial port and exports every configured pin as io-<board>.*; the HAL compiler routes requests on an io_board MCU into that component's loadusr line and nets, like the vfdmod router does for a VFD. The board gets its whole configuration from the component's command line on every connect, so printer.cfg stays the only source, and the protocol module is shared with the AMS client.
+alternativesRejected:
+  - "The AMS's own asyncio client in the machine service: one user per port and nothing for HAL; a second board user (lights, sensors) could not share it."
+  - "A realtime HAL component: a USB serial link is not realtime; class C belongs in userspace, never in a thread."
+  - "Step/dir from HAL (a software stepgen) for the board's motors: USB latency cannot carry pulses; the board makes the steps and HAL sends moves (steps, speed, accel, stop on an input)."
+lessonsLearned: []
+invariants:
+  - "[io_board NAME] is an MCU with connection io_board; [mcu NAME] connection io_board is the same board (interface instead of serial)."
+  - "io_board is class C: a joint on it is E_MOTION_ON_IO_MCU; only digital inputs, outputs and move-based motors route to it, anything else is IoBoardPinError."
+  - The HAL component is io-<board> with '_' as '-'; it re-sends the configuration after a connect and after '! boot', and outputs and enables after '! safe'.
+  - A lost link reads every input Low and every motor stopped; a command lost in transit is retried with the same sequence number, so the board never runs it twice.
+tags:
+  - io_board
+  - hal
+  - remora
+  - usb
+linkedIssueId: null
+createdAt: 2026-12-09T17:09:50.000Z
+updatedAt: 2026-12-09T17:11:16.373Z
+anchorHashes:
+  backend/common/io_board/board.py#method:INT-0107:write: sha256:d933b37c55d3331c
+  backend/common/io_board/board.py#method:INT-0107:read_line: sha256:8c782da23a989b2c
+  backend/common/io_board/board.py#method:INT-0107:close: sha256:9e2591a171ece218
+  backend/common/io_board/board.py#method:INT-0107:_named: sha256:a9cd0befab482747
+  backend/common/io_board/board.py#method:INT-0107:from_args: sha256:5c4304ea942b382c
+  backend/common/io_board/board.py#method:INT-0107:check: sha256:018fb1c696d53792
+  backend/common/io_board/board.py#method:INT-0107:configuration: sha256:c92b41c6439cd9c3
+  backend/common/io_board/board.py#method:INT-0107:pins: sha256:cb90e5ea95c9d1f0
+  backend/common/io_board/board.py#method:INT-0107:default_pins: sha256:808bb25d19e61fd1
+  backend/common/io_board/board.py#method:INT-0107:connected: sha256:132094a8f43a1660
+  backend/common/io_board/board.py#method:INT-0107:step: sha256:f56ce6a23b2774e2
+  backend/common/io_board/board.py#method:INT-0107:close:257: sha256:b38b85f038c5f32a
+  backend/common/io_board/board.py#method:INT-0107:_connect: sha256:a21cb7f744418efa
+  backend/common/io_board/board.py#method:INT-0107:_configure: sha256:73263a2e5579099a
+  backend/common/io_board/board.py#method:INT-0107:_drop: sha256:03029f44048db4a5
+  backend/common/io_board/board.py#method:INT-0107:command: sha256:4473ef2918d1232d
+  backend/common/io_board/board.py#method:INT-0107:_event: sha256:96aa77db21ffba3e
+  backend/common/io_board/board.py#method:INT-0107:_changed: sha256:52deafeb91ab3960
+  backend/common/io_board/board.py#method:INT-0107:_rising: sha256:92692f2bbd331d22
+  backend/common/io_board/board.py#method:INT-0107:_apply: sha256:85a041cd8fefa37f
+  backend/common/io_board/board.py#method:INT-0107:_start: sha256:33e331b6de948558
+  backend/common/io_board/board.py#method:INT-0107:_poll: sha256:39759a9f30c5b079
+  backend/common/io_board/component.py#method:INT-0107:write: sha256:63e6723668d0e56a
+  backend/common/io_board/component.py#method:INT-0107:read_line: sha256:510636f727e980f3
+  backend/common/io_board/component.py#method:INT-0107:close: sha256:e602155fa1134218
+  backend/common/io_board/component.py#method:INT-0107:_hal_component: sha256:4aa9ae90d10cf50a
+  backend/common/io_board/component.py#method:INT-0107:main: sha256:1f7c1cd2c512f4df
+  backend/common/io_board/component.py#method:INT-0107:open_transport: sha256:8ce7e82080af7536
+  backend/common/io_board/component.py#method:INT-0107:stop: sha256:e66b2a29909c96ff
+  backend/common/io_board/protocol.py#method:INT-0107:checksum: sha256:5bdea1a3d2bb9c17
+  backend/common/io_board/protocol.py#method:INT-0107:encode_line: sha256:fa3b7734a03887ca
+  backend/common/io_board/protocol.py#method:INT-0107:parse_line: sha256:ca681e8604ad75f6
+  backend/common/io_board/protocol.py#method:INT-0107:pin_flags: sha256:538b34be6c0879e2
+  backend/common/io_board/protocol.py#method:INT-0107:moving: sha256:e97fa0d2731ab0ac
+  backend/common/io_board/protocol.py#method:INT-0107:enabled: sha256:aa99a619db9ea84b
+  backend/common/io_board/protocol.py#method:INT-0107:ended_on_input: sha256:6e5f74f7106e84d9
+  backend/common/io_board/protocol.py#method:INT-0107:input: sha256:48655cae30c73aef
+  backend/common/io_board/protocol.py#method:INT-0107:parse: sha256:41dac1641aab26b8
+  backend/common/io_board/sim.py#method:INT-0107:_line: sha256:1f51d24debc9471a
+  backend/common/io_board/sim.py#method:INT-0107:write: sha256:a4076741e4d8e1e8
+  backend/common/io_board/sim.py#method:INT-0107:read_line: sha256:017beb28f0b0242f
+  backend/common/io_board/sim.py#method:INT-0107:close: sha256:7d5f5eb14420b1da
+  backend/common/io_board/sim.py#method:INT-0107:reset: sha256:c41438ec50f95235
+  backend/common/io_board/sim.py#method:INT-0107:unplug: sha256:7069419736f40fec
+  backend/common/io_board/sim.py#method:INT-0107:go_safe: sha256:a4539947ea43ad60
+  backend/common/io_board/sim.py#method:INT-0107:output: sha256:42a0c9a32b19f8ae
+  backend/common/io_board/sim.py#method:INT-0107:pin_level: sha256:e138fe24f8efc27e
+  backend/common/io_board/sim.py#method:INT-0107:position: sha256:4859ed6c3f33a31c
+  backend/common/io_board/sim.py#method:INT-0107:_input: sha256:a04750a0ceb176d8
+  backend/common/io_board/sim.py#method:INT-0107:_settle: sha256:356aeb4894453904
+  backend/common/io_board/sim.py#method:INT-0107:_receive: sha256:4429223b810b734e
+  backend/common/io_board/sim.py#method:INT-0107:_command: sha256:cb76297b128f61ad
+  backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:base_fragment: sha256:b00b718b00b6fdcb
+  backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:component_name: sha256:8f92bc9e7f09bfaf
+  backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:route: sha256:5f6a42494deafdf7
+  backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:_pin_name: sha256:b28d00af3efc9b5b
+  backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:_board_pin: sha256:d6bb3d3f3df94928
+  backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:_motor: sha256:86ef248c53f9d34a
+  backend/system/services/machineconfig/parser/sections_mcu.py#method:INT-0107:_parse_io_board: sha256:b7d1e08277cdb811
+  backend/system/services/machineconfig/parser/sections_mcu.py#method:INT-0107:_check_io_board: sha256:79d8fb782683500c

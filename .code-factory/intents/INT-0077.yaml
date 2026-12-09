@@ -20,13 +20,13 @@ tags:
   - klipper
 linkedIssueId: null
 createdAt: 2026-12-07T20:25:07.000Z
-updatedAt: 2026-12-07T20:25:12.328Z
+updatedAt: 2026-12-09T17:09:54.425Z
 anchorHashes:
-  backend/system/machineconfig_schema.py#method:INT-0077:schema_for_section: sha256:360ebcdcc742f06c
+  backend/system/machineconfig_schema.py#method:INT-0077:schema_for_section: sha256:c22d2c3983277832
   backend/system/services/machineconfig/parser/core.py#method:INT-0077:parse: sha256:e6f1b892b42d8cd0
   backend/system/services/machineconfig/parser/core.py#method:INT-0077:parse_string: sha256:c97676d62b4fc35c
   backend/system/services/machineconfig/parser/core.py#method:INT-0077:_new_ini_parser: sha256:6519afdcaf78cf08
-  backend/system/services/machineconfig/parser/core.py#method:INT-0077:_build_graph: sha256:304e2119ea85ee1d
+  backend/system/services/machineconfig/parser/core.py#method:INT-0077:_build_graph: sha256:22be371095bc07cd
   backend/system/services/machineconfig/parser/core.py#method:INT-0077:parse_config: sha256:ba0747312cc20361
   backend/system/services/machineconfig/parser/errors.py#method:INT-0077:to_dict: sha256:20e37b36b66a5d1b
   backend/system/services/machineconfig/parser/errors.py#method:INT-0077:_wrap_configparser_error: sha256:2ef85db66125af0e
@@ -85,7 +85,7 @@ anchorHashes:
   backend/system/services/machineconfig/parser/sections_io.py#method:INT-0077:_parse_controller_fan: sha256:4cd19d7d7378d7c7
   backend/system/services/machineconfig/parser/sections_io.py#method:INT-0077:_parse_temperature_fan: sha256:b7180ae7e3842ee0
   backend/system/services/machineconfig/parser/sections_io.py#method:INT-0077:_log_ignored_fan_keys: sha256:e2abe3efd1d3f604
-  backend/system/services/machineconfig/parser/sections_mcu.py#method:INT-0077:_parse_mcu: sha256:36f1db47b9b3f7aa
+  backend/system/services/machineconfig/parser/sections_mcu.py#method:INT-0077:_parse_mcu: sha256:c260f8b473c38b1e
   backend/system/services/machineconfig/parser/sections_mcu.py#method:INT-0077:_step_rate: sha256:fb360507702d83b3
   backend/system/services/machineconfig/parser/sections_mcu.py#method:INT-0077:_parse_can: sha256:bac539ede6058622
   backend/system/services/machineconfig/parser/sections_mcu.py#method:INT-0077:_parse_parity: sha256:6361f9fde6caf4d9

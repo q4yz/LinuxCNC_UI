@@ -45,6 +45,7 @@ from .components.StepperHalMapper import StepperHalMapper
 from .components.PauseInspectWebguiMapper import PauseInspectWebguiMapper
 from .components.ZTiltHalMapper import ZTiltHalMapper
 from .components.TemperatureSensorHalMapper import TemperatureSensorHalMapper
+from .mcus.IoBoardRouterMapper import IoBoardRouterMapper
 from .mcus.ParportRouterMapper import ParportRouterMapper
 from .mcus.RemoraCanMapper import RemoraCanMapper
 from .mcus.RemoraRouterMapper import RemoraRouterMapper
@@ -62,6 +63,8 @@ _ROUTERS: dict[str, Any] = {
     "remora-spi": RemoraRouterMapper,
     "vfd_rs485": VfdRs485RouterMapper,
     "rs485": VfdRs485RouterMapper,
+    # A slow USB IO node: one userspace component (`io_board.md`).
+    "io_board": IoBoardRouterMapper,
 }
 
 #: Per-axis mapper for each motion capability class. IO_ONLY never
@@ -666,6 +669,9 @@ class HalAssembler:
             bases.append(router.base_fragment(self._router_mcu(mcu, mcu_requests)))
             if router is RemoraRouterMapper:
                 routes.append(router.route(mcu_requests, reserved_input=self._can_status_bit(mcu_id)))
+            elif router is IoBoardRouterMapper:
+                # The load line carries the serial device and the pin list.
+                routes.append(router.route(mcu_requests, mcu=mcu))
             else:
                 routes.append(router.route(mcu_requests))
         return bases, routes

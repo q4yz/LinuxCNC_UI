@@ -64,6 +64,7 @@ HARDWARE_MCU_CONNECTION_TYPES = frozenset(
         "parallelport",
         "ethercat",
         "usb_arduino",
+        "io_board",
         "dummy",
     }
 )
@@ -694,6 +695,7 @@ class McuInfo(BaseModel):
         "parallelport",
         "ethercat",
         "usb_arduino",
+        "io_board",
         "dummy",
     ]
     interface: str | None = None

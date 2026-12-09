@@ -39,6 +39,10 @@ ALLOWED_CONNECTION_TYPES: frozenset[str] = frozenset(
         "parallelport",
         "ethercat",
         "usb_arduino",
+        # A slow IO node on USB serial (Remora node protocol, AMS_PROTOCOL.md):
+        # driven by the userspace HAL component backend/common/io_board.
+        # Also declared as its own section, ``[io_board NAME]``.
+        "io_board",
         "dummy",
     }
 )
@@ -48,6 +52,7 @@ class SectionKind(str, Enum):
     """Supported machine-configuration section types."""
 
     MCU = "mcu"
+    IO_BOARD = "io_board"
     PRINTER = "printer"
     STEPPER = "stepper"
     ENDSTOP_SWITCH = "endstop_switch"
@@ -461,6 +466,14 @@ REMORA_CAN_HUB_KEYS = frozenset({"can_bitrate", "can_status_bit"})
 # (outputs' Safe State, inputs' Lost State) — the machine must be safe at Low.
 REMORA_CAN_NODE_KEYS = frozenset({"canbus_uuid", "can_node", "can_hub", "mandatory"})
 
+# ``[io_board NAME]``: an MCU with ``connection: io_board`` implied.
+# ``serial`` (required) is the USB serial device — best a
+# ``/dev/serial/by-id/...`` path, like Klipper's own ``serial`` key —
+# ``baud_rate`` the line speed (default 115200), ``board`` the free-form
+# board name. On ``[mcu NAME] connection: io_board`` the device is
+# ``interface`` instead of ``serial``.
+IO_BOARD_KEYS = frozenset({"serial", "baud_rate", "board"})
+
 MCU_KEYS = frozenset(
     {
         "connection",
@@ -475,6 +488,7 @@ MCU_KEYS = frozenset(
 
 SECTION_SCHEMAS: dict[SectionKind, frozenset[str]] = {
     SectionKind.MCU: MCU_KEYS,
+    SectionKind.IO_BOARD: IO_BOARD_KEYS,
     SectionKind.PRINTER: PRINTER_KEYS,
     SectionKind.STEPPER: STEPPER_KEYS,
     SectionKind.ENDSTOP_SWITCH: ENDSTOP_SWITCH_KEYS,
@@ -513,6 +527,9 @@ SECTION_SCHEMAS: dict[SectionKind, frozenset[str]] = {
 ALLOWED_KEYS = SECTION_SCHEMAS
 
 _MCU_SECTION = re.compile(r"^mcu(?:\s+(?P<name>[A-Za-z0-9_.-]+))?$")
+# [io_board ams] — always named; the name is the pin qualifier (ams:PB_4)
+# and the HAL component's name (io-ams), so no dots.
+_IO_BOARD_SECTION = re.compile(r"^io_board\s+(?P<name>[a-z][a-z0-9_]*)$")
 _STEPPER_SECTION = re.compile(r"^stepper_(?P<name>[A-Za-z0-9_]+)$")
 _ENDSTOP_SECTION = re.compile(
     r"^endstop_switch\s+(?P<name>[A-Za-z0-9_.-]+)$"
@@ -585,6 +602,14 @@ def schema_for_section(section: str) -> SectionSchema | None:
             SectionKind.MCU,
             SECTION_SCHEMAS[SectionKind.MCU],
             mcu_match.group("name") or "mcu",
+        )
+
+    io_board_match = _IO_BOARD_SECTION.fullmatch(section)
+    if io_board_match:
+        return SectionSchema(
+            SectionKind.IO_BOARD,
+            SECTION_SCHEMAS[SectionKind.IO_BOARD],
+            io_board_match.group("name"),
         )
 
     if section == "machine":

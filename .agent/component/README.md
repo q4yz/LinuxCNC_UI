@@ -39,6 +39,7 @@ capability classes, and the validation rules a compiler must enforce.
 | `mcu_can_remora.md` | `[mcu NAME]` `connection: remora-can` | **Class C** — a CAN node behind a remora-spi hub: digital I/O, Status Bit into the E-stop. |
 | `mcu_ethercat.md` | `[mcu]` `type: ethercat` | **Class B.** |
 | `mcu_vfd_rs485.md` | `[mcu]` `type: vfd_rs485` | **Class C** — carries a spindle, never a joint. |
+| `io_board.md` | `[io_board NAME]` / `[mcu NAME]` `connection: io_board` | **Class C** — a slow USB IO node (Remora node protocol): digital I/O and move-based motors through one userspace HAL component. |
 | `mcu_usb_arduino.md` | `[mcu]` `type: usb_arduino` | **Class C — I/O only.** |
 | `duplicate_pin_override.md` | `[duplicate_pin_override]` | Global directive, not a component — emits no HAL. |
 
@@ -90,7 +91,7 @@ important branch in the compiler.
 |---|---|---|---|
 | **A — step/dir realtime** | LinuxCNC software `stepgen` makes pulses; the MCU is a dumb pin driver. | `parallelport` | Needs a `base-thread` (`BASE_PERIOD`). Stepper exports `<joint>-step` / `-dir` / `-enable` for the router to bind. |
 | **B — position command** | The MCU/drive runs its own motion engine; LinuxCNC sends a position (or velocity) setpoint per servo cycle. | `remora-spi`, `ethercat` | **No `stepgen`, no `base-thread`.** `joint.N.motor-pos-cmd` is wired straight to the MCU's position pin. Physical step/dir pins live in the MCU's *own* config (Remora `config.txt`, EtherCAT slave XML) — they never appear as HAL nets. |
-| **C — I/O only** | None. | `usb_arduino`, `vfd_rs485` | Must **reject** any joint/stepper pin. Only endstops, buttons, relays, lamps, spindles, non-critical sensors. Userspace latency: `servo-thread` only, never `base-thread`. |
+| **C — I/O only** | None. | `usb_arduino`, `vfd_rs485`, `io_board` | Must **reject** any joint/stepper pin. Only endstops, buttons, relays, lamps, spindles, non-critical sensors. Userspace latency: `servo-thread` only, never `base-thread`. |
 
 **Every controller is an MCU — including a VFD.** A spindle drive sits
 on its own bus and owns addressable signals, so it is modelled the same

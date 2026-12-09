@@ -13,6 +13,6 @@ host sends the motors and sensors from ``[ams]`` / ``[ams_slot <n>]``.
 * :mod:`.sim`      — a simulated node for tests and UI work
 """
 from .client import AmsClient, AmsError
-from .protocol import AmsStatus, checksum, encode_line, parse_line, pin_flags
+from io_board.protocol import AmsStatus, checksum, encode_line, parse_line, pin_flags
 
 __all__ = ["AmsClient", "AmsError", "AmsStatus", "checksum", "encode_line", "parse_line", "pin_flags"]

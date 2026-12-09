@@ -30,6 +30,7 @@ ConnectionType = Literal[
     "parallelport",
     "ethercat",
     "usb_arduino",
+    "io_board",
     "dummy",
 ]
 
