@@ -276,7 +276,10 @@ bash "$PROJECT_DIR/scripts/configure_nginx.sh"
 #
 # scripts/update.sh runs as $REAL_USER (not root) and needs to
 # restart the system unit after pulling new code; start_network.sh
-# (boot-time cert renewal) needs the nginx reload.
+# (boot-time cert renewal) needs the nginx reload. The HAL components
+# rule lets update.sh rebuild them when the Remora-m8p fork has new
+# commits: only the root-owned copy section 1c installed, and only
+# without arguments ("") — never a script in the user-writable tree.
 echo -e "\n---> Configuring passwordless service management for $REAL_USER..."
 SUDOERS_FILE="/etc/sudoers.d/linuxcnc-ui"
 # Superseded by the consolidated rule below (re-running install.sh
@@ -289,10 +292,17 @@ $REAL_USER ALL=(ALL) NOPASSWD: /bin/systemctl restart linuxcnc-ui-system*
 $REAL_USER ALL=(ALL) NOPASSWD: /bin/systemctl stop linuxcnc-ui-system*
 $REAL_USER ALL=(ALL) NOPASSWD: /bin/systemctl start linuxcnc-ui-system*
 $REAL_USER ALL=(ALL) NOPASSWD: /bin/systemctl daemon-reload
+$REAL_USER ALL=(root) NOPASSWD: /usr/local/sbin/linuxcnc-ui-hal-components ""
 EOF
 
 # Sudoers files must have strict permissions or the system will ignore them
 chmod 0440 "$SUDOERS_FILE"
+# A broken file in sudoers.d breaks sudo altogether — never leave one.
+if ! visudo -cf "$SUDOERS_FILE" >/dev/null; then
+    echo "ERROR: $SUDOERS_FILE is invalid, removed it" >&2
+    rm -f "$SUDOERS_FILE"
+    exit 1
+fi
 
 # Grab just the first IP address for a clean display output
 DISPLAY_IP=$(echo $ALL_IPS | awk '{print $1}')

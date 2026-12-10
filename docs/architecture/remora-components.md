@@ -10,7 +10,12 @@ sudo bash scripts/install_hal_components.sh extruder     # only these
 ```
 
 The script builds the newest commit of the fork's `main` (`REMORA_REF=<branch|tag>` for
-another); `scripts/update.sh` says when the fork has new commits.
+another). Each run also installs a root-owned copy as
+`/usr/local/sbin/linuxcnc-ui-hal-components`; the sudoers rule from `install.sh` lets the
+normal user run that copy (no arguments) without a password, so `scripts/update.sh` rebuilds
+the components itself when the fork has new commits. The rule names the copy, not the script
+in the project tree, which the user can edit. When the script changes in the repo,
+`update.sh` asks for one manual `sudo` run, which refreshes the copy.
 
 | Component | Used for |
 |-----------|----------|

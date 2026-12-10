@@ -13,9 +13,15 @@
 # fixes). Override with REMORA_REPO=<git url> / REMORA_REF=<branch|tag>.
 # The source is cloned to a temp dir — nothing is written to this repo.
 #
-# install.sh runs this once. Updates run as the normal user and cannot
-# write the module directory; scripts/update.sh says when the fork has
-# new commits and this needs a re-run.
+# install.sh runs this once. Each run also installs a root-owned copy of
+# this script as /usr/local/sbin/linuxcnc-ui-hal-components, which the
+# sudoers rule from install.sh lets the normal user run without a
+# password (no arguments). scripts/update.sh runs that copy when the fork
+# has new commits, so updates rebuild the HAL components by themselves.
+# The rule names the root-owned copy, never this file: the project tree
+# belongs to the user, and a rule on a file the user can edit would be
+# root for anything. When this script changes in the repo, update.sh says
+# to run it once by hand, which refreshes the copy.
 #
 # Without it LinuxCNC stops at the first loadrt:
 #   remora-spi: dlopen: /usr/lib/linuxcnc/modules/remora-spi.so: cannot open shared object file
@@ -24,6 +30,13 @@ set -e
 if [ "$EUID" -ne 0 ]; then
     echo "Error: run as root (sudo bash $0)" >&2
     exit 1
+fi
+
+# The copy the passwordless sudoers rule runs (install.sh section 10).
+SUDO_COPY="/usr/local/sbin/linuxcnc-ui-hal-components"
+SELF="$(realpath "${BASH_SOURCE[0]}")"
+if [ "$SELF" != "$SUDO_COPY" ]; then
+    install -o root -g root -m 0755 "$SELF" "$SUDO_COPY"
 fi
 
 REMORA_REPO="${REMORA_REPO:-https://github.com/q4yz/Remora-m8p.git}"
