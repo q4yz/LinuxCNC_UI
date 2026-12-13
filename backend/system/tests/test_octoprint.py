@@ -164,11 +164,11 @@ def slow_conversion(monkeypatch):
     outcome = {"fail": False}
     original = ProgramFileService._convert_and_store
 
-    def convert(self, filename, data, macro_names):
+    def convert(self, filename, data, macro_names, **kwargs):
         assert gate.wait(10)
         if outcome["fail"]:
             raise ValueError("bad G-code")
-        return original(self, filename, data, macro_names)
+        return original(self, filename, data, macro_names, **kwargs)
 
     monkeypatch.setattr(ProgramFileService, "_convert_and_store", convert)
     return gate, outcome

@@ -45,6 +45,8 @@ The conversion runs in the background: the upload returns at once and the file l
 file as *converting…* until it is stored (a large print takes some seconds, more on a small host
 such as the BTT CB1); then the console reports it ready and it can be loaded. A file whose
 conversion failed is listed as *conversion failed* — the tooltip says why — for ten minutes.
+Conversions run one at a time, each in a low-priority process of its own, so a big upload
+never slows the machine or the rest of the UI; further uploads wait as *converting…*.
 
 A `.gcode` upload is converted for LinuxCNC and stored as `.ngc`:
 

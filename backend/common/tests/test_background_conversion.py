@@ -60,6 +60,7 @@ def test_a_failed_conversion_is_listed(service, monkeypatch):
         raise ValueError("bad G-code")
 
     monkeypatch.setattr(module, "convert", broken)
+    monkeypatch.setattr(module, "CONVERT_IN_WORKER", False)  # the patch lives in this process
     stored = service.save_upload("bad.gcode", GCODE, background=True)
     deadline = time.monotonic() + 5
     while (service.conversion_state(stored) or {}).get("error") is None and time.monotonic() < deadline:
@@ -76,3 +77,30 @@ def test_synchronous_upload_unchanged(service, tmp_path):
     assert (tmp_path / "x.ngc").exists() and service.conversion_state("x.ngc") is None
     assert service.save_upload("y.ngc", b"G0 X1\nM2\n", background=True) == "y.ngc"  # no conversion
     assert (tmp_path / "y.ngc").read_bytes() == b"G0 X1\nM2\n"
+
+
+def _wait(service, stored):
+    deadline = time.monotonic() + 30
+    while service.conversion_state(stored) and service.conversion_state(stored).get("error") is None \
+            and time.monotonic() < deadline:
+        time.sleep(0.02)
+
+
+def test_the_converter_process_writes_the_same_program(service, tmp_path):
+    inline = service.save_upload("inline.gcode", GCODE)
+    stored = service.save_upload("worker.gcode", GCODE, background=True)
+    _wait(service, stored)
+    assert service.conversion_state(stored) is None
+    assert (tmp_path / stored).read_bytes() == (tmp_path / inline).read_bytes()
+    assert not any(p.name.endswith(".part") for p in tmp_path.rglob("*"))
+
+
+def test_a_converter_process_that_dies_is_reported(service, tmp_path, monkeypatch):
+    import subprocess as sp
+
+    monkeypatch.setattr(module.subprocess, "run",
+                        lambda *a, **k: sp.CompletedProcess(a, -9, b"", b""))
+    stored = service.save_upload("oom.gcode", GCODE, background=True)
+    _wait(service, stored)
+    assert "out of memory" in service.conversion_state(stored)["error"]
+    assert not (tmp_path / stored).exists()

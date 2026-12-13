@@ -1,4 +1,9 @@
+import json
 import logging
+import os
+import pickle
+import subprocess
+import sys
 import threading
 import time
 from typing import Any, Dict, Iterable, List, Optional
@@ -18,6 +23,14 @@ _CONVERSIONS: Dict[str, Dict[str, Any]] = {}
 _CONVERSIONS_LOCK = threading.Lock()
 #: How long a failed conversion stays in the listing (s).
 FAILED_SHOWN_S = 600.0
+#: One conversion at a time, whoever uploads: two big prints converting
+#: at once ran a 1 GB board out of memory. The others wait (``converting``).
+_CONVERSION_SLOT = threading.Semaphore(1)
+#: Background conversions run in a converter process of their own
+#: (tests that patch ``convert`` in this process switch it off).
+CONVERT_IN_WORKER = True
+#: Longest a converter process may run (s).
+WORKER_TIMEOUT_S = 1800.0
 
 
 class ProgramFileService(FileService):
@@ -101,7 +114,9 @@ class ProgramFileService(FileService):
         stored = ngc_name(filename)
         started = time.monotonic()
         try:
-            self._convert_and_store(filename, data, macro_names)
+            with _CONVERSION_SLOT:
+                started = time.monotonic()
+                self._convert_and_store(filename, data, macro_names, in_worker=True)
         except Exception as exc:  # noqa: BLE001 - reported in the listing
             logger.exception("Converting %s failed", filename)
             with _CONVERSIONS_LOCK:
@@ -112,19 +127,23 @@ class ProgramFileService(FileService):
         logger.info("Converted %s in %.1f s", filename, time.monotonic() - started)
 
     # @intent:INT-0044 Every file root goes through one FileService with per-root policy
-    def _convert_and_store(self, filename: str, data: bytes, macro_names: Optional[Iterable[str]]) -> str:
+    def _convert_and_store(self, filename: str, data: bytes, macro_names: Optional[Iterable[str]],
+                           in_worker: bool = False) -> str:
+        """Convert and write ``<name>.ngc`` atomically. ``in_worker``: in a
+        converter process of its own (``core.gcode_convert_worker``) —
+        the background path; small in-process jobs (a calibration test
+        print) skip the process start."""
         names = list(macro_names) if macro_names is not None else self._macro_names()
         payload = self._machine_payload()
         retraction = HardwareRecords.firmware_retraction(payload) if payload else None
         # an ACE Pro (4 slots): the slicer's T<n> become M640 P<n> tool changes
         ace = HardwareRecords.ace(payload) if payload else None
         tool_slots = ace.slot_count if ace is not None else None
-        result = convert(data.decode("utf-8", errors="replace"), names, self._led_names(payload),
-                         self._part_fans(payload), retraction, tool_slots,
-                         velocity_extrusion=self._velocity_extrusion(payload),
-                         merge_tolerance=self._merge_tolerance(),
-                         purge=HardwareRecords.adaptive_purge(payload) if payload else None,
-                         bed=self._bed(payload))
+        args = (names, self._led_names(payload), self._part_fans(payload), retraction, tool_slots)
+        kwargs = dict(velocity_extrusion=self._velocity_extrusion(payload),
+                      merge_tolerance=self._merge_tolerance(),
+                      purge=HardwareRecords.adaptive_purge(payload) if payload else None,
+                      bed=self._bed(payload))
         stored = ngc_name(filename)
         target = self.safe_join(stored)
         if target.exists() and self._is_path_read_only(target):
@@ -132,12 +151,40 @@ class ProgramFileService(FileService):
         # written next to it and renamed: a reader never gets half a program
         target.parent.mkdir(parents=True, exist_ok=True)
         part = target.with_name(f".{target.name}.part")
-        part.write_bytes(result.text.encode("utf-8"))
-        part.replace(target)
-        logger.info("Converted %s -> %s (%d note(s))", filename, stored, len(result.notes))
-        for note in result.notes[:50]:
-            logger.info("  %s: %s", stored, note)
+        text = data.decode("utf-8", errors="replace")
+        try:
+            if in_worker and CONVERT_IN_WORKER:
+                notes, count = self._convert_in_worker(text, args, kwargs, part)
+            else:
+                result = convert(text, *args, **kwargs)
+                part.write_bytes(result.text.encode("utf-8"))
+                notes, count = [str(n) for n in result.notes[:50]], len(result.notes)
+            part.replace(target)
+        finally:
+            part.unlink(missing_ok=True)
+        logger.info("Converted %s -> %s (%d note(s))", filename, stored, count)
+        for note in notes:
+            logger.debug("  %s: %s", stored, note)
         return stored
+
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
+    @staticmethod
+    def _convert_in_worker(text: str, args: tuple[Any, ...], kwargs: Dict[str, Any], part: Path) -> tuple[List[str], int]:
+        """Run :mod:`core.gcode_convert_worker`; ``(notes, note count)``."""
+        job = pickle.dumps({"text": text, "args": args, "kwargs": kwargs, "part": str(part)})
+        env = dict(os.environ, PYTHONPATH=os.pathsep.join(p for p in sys.path if p))
+        try:
+            done = subprocess.run([sys.executable, "-m", "core.gcode_convert_worker"], input=job,
+                                  capture_output=True, env=env, timeout=WORKER_TIMEOUT_S, check=False)
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError(f"conversion took longer than {WORKER_TIMEOUT_S:.0f} s") from exc
+        if done.returncode != 0:
+            if done.returncode < 0:
+                raise RuntimeError(f"the converter was killed (signal {-done.returncode}; out of memory?)")
+            tail = done.stderr.decode("utf-8", errors="replace").strip().splitlines()[-1:] or ["no output"]
+            raise RuntimeError(tail[0])
+        reply = json.loads(done.stdout or b"{}")
+        return list(reply.get("notes") or []), int(reply.get("count") or 0)
 
     # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     @staticmethod
