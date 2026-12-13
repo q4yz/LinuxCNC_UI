@@ -186,6 +186,17 @@ class MachineLifecycleService:
         return self._process is not None and self._process.poll() is not None
 
     # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
+    def _orphaned_ui_session(self, pids: List[int]) -> bool:
+        """Helpers of a UI session whose launcher is gone, found when this
+        service did not start it (``_process`` is ``None`` after a
+        restart): the session ended while the service was down."""
+        return (
+            self._process is None
+            and session_owner(pids) == "ui"
+            and not _proc.launcher_running(pids)
+        )
+
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     @contextmanager
     def _exclusive(self, transition: SessionState) -> Iterator[None]:
         # A start right after a stop (the UI's "stop" after a failed
@@ -385,9 +396,10 @@ class MachineLifecycleService:
         """
         close_error_dialogs()
         running = linuxcnc_pids()
-        if running and self._launcher_exited():
+        if running and (self._launcher_exited() or self._orphaned_ui_session(running)):
             # What is left of a session whose launcher already exited (a
-            # failed start winding down): clear it instead of "already running".
+            # failed start winding down, or one that ended while this
+            # service was restarting): clear it instead of "already running".
             logger.info("Clearing what is left of the last session (pids %s).", running)
             self._stop(_LEFTOVER_GRACE_SECONDS)
             running = linuxcnc_pids()
@@ -431,6 +443,13 @@ class MachineLifecycleService:
         except OSError as exc:  # pragma: no cover - unwritable repo root
             raise BadRequestError(f"Cannot open console log {_CONSOLE_LOG}: {exc}") from exc
 
+        # stdin: a pipe nothing is ever written to — NOT DEVNULL: with
+        # DISPLAY = dummy LinuxCNC's display waits for ENTER ("press
+        # <ENTER> to continue") and an EOF stdin shuts the whole session
+        # down within a second. The session holds the write end itself
+        # (``pass_fds``), not this service: when the UI service dies or
+        # restarts mid-print, LinuxCNC must not see an EOF and stop.
+        stdin_read, stdin_write = os.pipe()
         try:
             process = subprocess.Popen(
                 command,
@@ -438,12 +457,11 @@ class MachineLifecycleService:
                 # against the machine's own config folder — the
                 # deprecated active/ dir is no longer part of the
                 # start path.
-                # An open pipe nothing is ever written to — NOT DEVNULL:
-                # with DISPLAY = dummy LinuxCNC's display waits for ENTER
-                # ("press <ENTER> to continue") and an EOF stdin shuts the
-                # whole session down within a second. The reaper thread
-                # holds ``process`` (and so the pipe) for the session's life.
-                stdin=subprocess.PIPE,
+                stdin=stdin_read,
+                pass_fds=(stdin_write,),
+                # The UI raised its own OOM score; LinuxCNC gets the
+                # old one back, so memory pressure kills the UI first.
+                preexec_fn=_proc.restore_session_oom_score,
                 cwd=str(ini.parent),
                 stdout=log_handle,
                 stderr=subprocess.STDOUT,
@@ -458,6 +476,9 @@ class MachineLifecycleService:
         except OSError as exc:
             log_handle.close()
             raise BadRequestError(f"Cannot start LinuxCNC: {exc}") from exc
+        finally:
+            os.close(stdin_read)
+            os.close(stdin_write)
 
         self._process = process
         logger.info(

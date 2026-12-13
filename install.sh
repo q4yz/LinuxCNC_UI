@@ -217,6 +217,10 @@ LimitMEMLOCK=infinity
 # display; it already defaults to :0 if DISPLAY is unset, but a
 # systemd unit has no environment of its own, so make it explicit.
 Environment=DISPLAY=:0
+# A restart or crash of this service must never take a running print
+# with it: only uvicorn is killed, LinuxCNC (same cgroup) keeps running
+# and holds its own stdin pipe. Under memory pressure the service raises
+# its own OOM score so the kernel kills it, not LinuxCNC.
 KillMode=process
 
 [Install]

@@ -21,7 +21,7 @@ tags:
   - concurrency
 linkedIssueId: null
 createdAt: 2026-12-06T23:09:57.981Z
-updatedAt: 2026-12-07T20:25:13.696Z
+updatedAt: 2026-12-13T15:39:40.751Z
 anchorHashes:
   backend/system/services/MachineLifecycleService.py#method:INT-0007:_linuxcnc_sources: sha256:34cb7a58ade0a5c8
   backend/system/services/MachineLifecycleService.py#method:INT-0007:running_inis: sha256:fce2c00ac5313f2d
@@ -29,6 +29,7 @@ anchorHashes:
   backend/system/services/MachineLifecycleService.py#method:INT-0007:linuxcnc_pids: sha256:b1716fd2a044428e
   backend/system/services/MachineLifecycleService.py#method:INT-0007:close_error_dialogs: sha256:e5787c1a9f71723b
   backend/system/services/MachineLifecycleService.py#method:INT-0007:_launcher_exited: sha256:206717b8d9475462
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:_orphaned_ui_session: sha256:b715f3580b0d5a95
   backend/system/services/MachineLifecycleService.py#method:INT-0007:_exclusive: sha256:e9632abd63145112
   backend/system/services/MachineLifecycleService.py#method:INT-0007:is_running: sha256:fdd8762129b95e01
   backend/system/services/MachineLifecycleService.py#method:INT-0007:_default_machine_file: sha256:dae31c350a797150
@@ -41,7 +42,7 @@ anchorHashes:
   backend/system/services/MachineLifecycleService.py#method:INT-0007:_merged_tail: sha256:bf01621229f43377
   backend/system/services/MachineLifecycleService.py#method:INT-0007:status: sha256:0d5a445a3c03fc39
   backend/system/services/MachineLifecycleService.py#method:INT-0007:start: sha256:6559f52d06c33098
-  backend/system/services/MachineLifecycleService.py#method:INT-0007:_start: sha256:c5237e8f09df8672
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:_start: sha256:5571950cae8d6c2e
   backend/system/services/MachineLifecycleService.py#method:INT-0007:_calibrated: sha256:342e6665c13c186d
   backend/system/services/MachineLifecycleService.py#method:INT-0007:_calibrate_boards: sha256:6e68c6953523f28b
   backend/system/services/MachineLifecycleService.py#method:INT-0007:_reap: sha256:d7be0c306320126d

@@ -99,7 +99,10 @@ async def lifespan(app: FastAPI):
     if "pytest" not in sys.modules:
         from core.machine_token import machine_token
         from services.MachineAutostart import start_in_background
+        from services.linuxcnc_process import deprioritise_ui_for_oom
 
+        # Under memory pressure the kernel kills the UI, not LinuxCNC.
+        deprioritise_ui_for_oom()
         machine_token()  # the file the M-code programs fall back to exists
 
         start_in_background()
