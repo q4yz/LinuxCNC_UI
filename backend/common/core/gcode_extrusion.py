@@ -27,8 +27,11 @@ RATIO_DRIFT_MM = 0.005
 
 
 # @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
-def _ve_line(q: float, why: str) -> str:
-    return f"M67 E{VE_AOUT} Q{_fmt(q)}  ; [velocity extrusion: {why}]"
+def _ve_line(q: float, why: str | None) -> str:
+    """An ``M67`` ratio line; ``why`` ``None``: no comment (the one before
+    every printing move — the comment was 9 MB of a 30 MB Benchy)."""
+    line = f"M67 E{VE_AOUT} Q{_fmt(q)}"
+    return f"{line}  ; [velocity extrusion: {why}]" if why else line
 
 
 # @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
@@ -40,7 +43,7 @@ def _ve_zero(state: _State) -> str:
     if not state.ve or state.ve_q == 0.0:
         return ""
     state.ve_q = 0.0
-    return _ve_line(0.0, "no extrusion") + "\n"
+    return _ve_line(0.0, None) + "\n"  # before every travel: no comment
 
 
 # @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
@@ -187,7 +190,7 @@ def _ve_extrude(code: str, words: list[tuple[str, str]], state: _State, comment:
                     state.ve_drift += (adjusted - ratio) * length
                     ratio = adjusted
             state.ve_q = ratio
-            prefix = _ve_line(ratio, "mm filament per mm") + "\n"
+            prefix = _ve_line(ratio, None) + "\n"
     move = re.sub(r"\s{2,}", " ", _E_WORD.sub("", code, count=1)).strip()
     if motion == 0:  # Marlin's G0 extrudes like G1; LinuxCNC's rapid never would
         move = re.sub(r"(?i)\bG0*0(?![0-9.])", "G1", move, count=1)

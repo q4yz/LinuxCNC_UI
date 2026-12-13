@@ -23,11 +23,12 @@ tags:
   - upload
 linkedIssueId: null
 createdAt: 2026-12-07T20:16:02.000Z
-updatedAt: 2026-12-07T20:16:07.166Z
+updatedAt: 2026-12-13T15:54:14.212Z
 anchorHashes:
-  backend/common/core/gcode_converter.py#method:INT-0025:convert: sha256:161a2ad5a894a7c1
-  backend/common/core/gcode_converter.py#method:INT-0025:close_block: sha256:50ccdce98f113649
+  backend/common/core/gcode_converter.py#method:INT-0025:convert: sha256:7ff712640fc54961
+  backend/common/core/gcode_converter.py#method:INT-0025:close_block: sha256:fcd3ce86280b58bb
   backend/common/core/gcode_converter.py#method:INT-0025:_limit_length: sha256:a6e9bc5d0faf6cf0
+  backend/common/core/gcode_converter.py#method:INT-0025:_is_ratio: sha256:b650739385107eaa
   backend/common/core/gcode_converter.py#method:INT-0025:_is_move: sha256:fea7726c0d395a57
   backend/common/core/gcode_converter.py#method:INT-0025:_track_position: sha256:4b1d1f6913021ea4
   backend/common/core/gcode_converter.py#method:INT-0025:_track_feed: sha256:7a6d06ee1552a07e
@@ -48,12 +49,12 @@ anchorHashes:
   backend/common/core/gcode_converter.py#method:INT-0025:_remapped: sha256:b64e5fd94e4ca2ad
   backend/common/core/gcode_converter.py#method:INT-0025:ngc_name: sha256:ac78e3b55a2e6994
   backend/common/core/gcode_converter.py#method:INT-0025:needs_conversion: sha256:73381c17301becf0
-  backend/common/core/gcode_extrusion.py#method:INT-0025:_ve_line: sha256:99e80223237d5032
-  backend/common/core/gcode_extrusion.py#method:INT-0025:_ve_zero: sha256:07a7e6220da9c717
+  backend/common/core/gcode_extrusion.py#method:INT-0025:_ve_line: sha256:fe16763145ce7e6c
+  backend/common/core/gcode_extrusion.py#method:INT-0025:_ve_zero: sha256:1a7d94ac5162bd13
   backend/common/core/gcode_extrusion.py#method:INT-0025:_retraction: sha256:5fa1d08e63bef326
   backend/common/core/gcode_extrusion.py#method:INT-0025:_path_length: sha256:20774666fc9c7e04
   backend/common/core/gcode_extrusion.py#method:INT-0025:_extrude: sha256:15632071283aff89
-  backend/common/core/gcode_extrusion.py#method:INT-0025:_ve_extrude: sha256:75c68dcfc5cab218
+  backend/common/core/gcode_extrusion.py#method:INT-0025:_ve_extrude: sha256:8b5ff9da49235750
   backend/common/core/gcode_headers.py#method:INT-0025:_fmt: sha256:fb4137801f5805c1
   backend/common/core/gcode_headers.py#method:INT-0025:_split_comment: sha256:f2bce1d2958c4bce
   backend/common/core/gcode_headers.py#method:INT-0025:_commented: sha256:0db67f490ffd43f9

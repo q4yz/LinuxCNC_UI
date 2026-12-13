@@ -246,14 +246,28 @@ def convert(
         # skip branch — printed anyway, an arc from the wrong start point
         # (LinuxCNC refuses it). The M67 lines stay: no motion, and the ratio
         # after the branch is the one the code after it expects.
+        # The ratio lines go too (only the last one matters; they were most
+        # of the skip branch's size).
         skip = [part for line in body for part in line.split("\n")
-                if not _is_move(part) and _split_comment(part)[0].strip()]
+                if not _is_move(part) and _split_comment(part)[0].strip() and not _is_ratio(part)]
         if not state.xyz_relative:
-            skip.append(f"G92 A{_fmt(state.a_total)}  ; [excluded object: A as if it had been printed]")
+            skip.append(f"G92 A{_fmt(state.a_total)}")  # A as if it had been printed
+            # Where the object's moves would have left the nozzle: the next
+            # line may be an arc (an Orca wipe), whose I / J are relative to
+            # it — from anywhere else LinuxCNC refuses it ("radius differs").
+            end = " ".join(f"{axis}{_fmt(value)}" for axis, value in
+                           (("X", state.x), ("Y", state.y), ("Z", state.z)) if value is not None)
+            if end:
+                if state.ve:
+                    skip.append(_ve_line(0.0, None))  # no extrusion on the way
+                skip.append(f"G0 {end}")
+        if state.ve and state.ve_q != 0.0:
+            skip.append(_ve_line(state.ve_q, None))  # the ratio after it
         if state.feed is not None:
-            skip.append(f"F{_fmt(state.feed)}  ; [excluded object: its last feed rate]")
+            skip.append(f"F{_fmt(state.feed)}")  # its last feed rate
         out[start:] = [
-            f"{name} if [#<_hal[webgui.exclude-object-{index}]> GT 0]  ; [object {state.objects[index]!r} excluded]",
+            f"{name} if [#<_hal[webgui.exclude-object-{index}]> GT 0]  ; [object {state.objects[index]!r} excluded:"
+            " its other lines, A and F as if printed, a travel to where it ended]",
             *skip,
             f"{name} else",
             *body,
@@ -289,7 +303,8 @@ def convert(
         move = bool(words) and bool(_MOVE.match(code))
         _track_feed(words, move, state)
         line, note = _convert_line(raw, state, macros, (code, comment, words))
-        _track_position(words, move, state)
+        # a modal move ("X20 Y10 E0.4", no G word) moves the nozzle as well
+        _track_position(words, move or bool(words and _MODAL_MOVE.match(code)), state)
         line, cut_note = _limit_length(line)
         note = note or cut_note
         out.append(line)
@@ -347,7 +362,14 @@ def _limit_length(line: str) -> tuple[str, str | None]:
 
 _MOVE = re.compile(r"^\s*(?:N\d+\s*)?G0*[0-3](?![0-9.])", re.IGNORECASE)
 #: a modal move: axis / arc words without a G (the last G0-G3 still holds)
+_RATIO = re.compile(rf"^\s*M67\s*E\s*{VE_AOUT}\b", re.IGNORECASE)
 _MODAL_MOVE = re.compile(r"^\s*(?:N\d+\s*)?[XYZAIJKR]\s*[-+.\d]", re.IGNORECASE)
+
+
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
+def _is_ratio(line: str) -> bool:
+    """A velocity extrusion ratio line (``M67 E<VE_AOUT> Q...``)."""
+    return _RATIO.match(_split_comment(line)[0]) is not None
 
 
 # @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
