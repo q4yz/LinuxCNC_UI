@@ -79,7 +79,7 @@ def test_synchronous_upload_unchanged(service, tmp_path):
     assert (tmp_path / "y.ngc").read_bytes() == b"G0 X1\nM2\n"
 
 
-def _wait(service, stored):
+def _wait_settled(service, stored):
     deadline = time.monotonic() + 30
     while service.conversion_state(stored) and service.conversion_state(stored).get("error") is None \
             and time.monotonic() < deadline:
@@ -89,7 +89,7 @@ def _wait(service, stored):
 def test_the_converter_process_writes_the_same_program(service, tmp_path):
     inline = service.save_upload("inline.gcode", GCODE)
     stored = service.save_upload("worker.gcode", GCODE, background=True)
-    _wait(service, stored)
+    _wait_settled(service, stored)
     assert service.conversion_state(stored) is None
     assert (tmp_path / stored).read_bytes() == (tmp_path / inline).read_bytes()
     assert not any(p.name.endswith(".part") for p in tmp_path.rglob("*"))
@@ -101,6 +101,6 @@ def test_a_converter_process_that_dies_is_reported(service, tmp_path, monkeypatc
     monkeypatch.setattr(module.subprocess, "run",
                         lambda *a, **k: sp.CompletedProcess(a, -9, b"", b""))
     stored = service.save_upload("oom.gcode", GCODE, background=True)
-    _wait(service, stored)
+    _wait_settled(service, stored)
     assert "out of memory" in service.conversion_state(stored)["error"]
     assert not (tmp_path / stored).exists()
