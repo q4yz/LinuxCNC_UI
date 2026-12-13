@@ -21,7 +21,7 @@ tags:
   - system-backend
 linkedIssueId: null
 createdAt: 2026-12-07T20:20:47.000Z
-updatedAt: 2026-12-07T20:20:48.383Z
+updatedAt: 2026-12-13T15:50:02.623Z
 anchorHashes:
   backend/system/routers/agent_chat.py#method:INT-0048:_config: sha256:68ebc5c149c768e9
   backend/system/routers/agent_chat.py#method:INT-0048:_conversation: sha256:dabc669ff94fd1f1
@@ -71,7 +71,7 @@ anchorHashes:
   backend/system/routers/FilesRouter.py#method:INT-0048:copy_entry: sha256:bb3c07ff10f0fc3c
   backend/system/routers/FilesRouter.py#method:INT-0048:delete_file: sha256:31df44d57e953a3a
   backend/system/routers/FilesRouter.py#method:INT-0048:get_file_thumbnail: sha256:f0ffcca61a24efbd
-  backend/system/routers/FilesRouter.py#method:INT-0048:read_file: sha256:b05ae63a8804cd10
+  backend/system/routers/FilesRouter.py#method:INT-0048:read_file: sha256:6dfcbf7bfdd13318
   backend/system/routers/FilesRouter.py#method:INT-0048:write_file: sha256:aa88a21a952f2a60
   backend/system/routers/machine_lifecycle.py#method:INT-0048:get_machine_status: sha256:cadbf64a743c6976
   backend/system/routers/machine_lifecycle.py#method:INT-0048:get_machine_log: sha256:1406e9ebdfc4f55a

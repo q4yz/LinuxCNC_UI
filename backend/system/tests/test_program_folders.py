@@ -41,8 +41,8 @@ def test_list_returns_folders_and_nested_files_without_the_empty_program(api):
 def test_read_write_and_thumbnail_work_on_subpaths(api):
     client, nc_files = api
     # Both a literal and an encoded slash reach the file.
-    assert client.get(f"{BASE}/content/project/v2/b.ngc").json() == "G0 X2\n"
-    assert client.get(f"{BASE}/content/{quote('project/v2/b.ngc', safe='')}").json() == "G0 X2\n"
+    assert client.get(f"{BASE}/content/project/v2/b.ngc").text == "G0 X2\n"
+    assert client.get(f"{BASE}/content/{quote('project/v2/b.ngc', safe='')}").text == "G0 X2\n"
 
     assert client.put(f"{BASE}/content/project/a.ngc", json={"content": "G0 X9\n"}).status_code == 200
     assert (nc_files / "project" / "a.ngc").read_text(encoding="utf-8") == "G0 X9\n"
@@ -98,3 +98,13 @@ def test_the_unload_program_cannot_be_deleted(api):
     client, nc_files = api
     assert client.delete(f"{BASE}/EmptyProgram.ngc").status_code == 403
     assert (nc_files / "EmptyProgram.ngc").exists()
+
+
+def test_program_content_is_streamed_as_plain_text(api):
+    client, _nc_files = api
+    # Not a JSON string: a 30 MB program was escaped and parsed again (§2).
+    client.put(f"{BASE}/content/plain.ngc", json={"content": 'G0 X1 ; "quoted"\n'})
+    response = client.get(f"{BASE}/content/plain.ngc")
+    assert response.headers["content-type"].startswith("text/plain")
+    assert response.text == 'G0 X1 ; "quoted"\n'
+    assert client.get(f"{BASE}/content/missing.ngc").status_code == 404

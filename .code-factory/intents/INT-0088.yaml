@@ -19,7 +19,7 @@ tags:
   - api
 linkedIssueId: null
 createdAt: 2026-12-07T20:27:54.000Z
-updatedAt: 2026-12-07T20:27:58.652Z
+updatedAt: 2026-12-13T15:50:01.536Z
 anchorHashes:
   frontend/src/core/error-format.ts#method:INT-0088:describeError: sha256:469ed8c65d16d871
   frontend/src/core/error-format.ts#method:INT-0088:describeErrorOr: sha256:c196d6363876510f
@@ -29,7 +29,8 @@ anchorHashes:
   frontend/src/facades/axisFacade.ts#method:INT-0088:home: sha256:48a50a03ff268093
   frontend/src/facades/axisFacade.ts#method:INT-0088:updateSettings: sha256:67984bbbca960626
   frontend/src/facades/filesFacade.ts#method:INT-0088:listFiles: sha256:2f581d3d4dd107da
-  frontend/src/facades/filesFacade.ts#method:INT-0088:readFile: sha256:3481414c700c3b48
+  frontend/src/facades/filesFacade.ts#method:INT-0088:readFile: sha256:b74a481afe16d786
+  frontend/src/facades/filesFacade.ts#method:INT-0088:readFileForEditor: sha256:8b7648c4db7840f2
   frontend/src/facades/filesFacade.ts#method:INT-0088:_commandResultFrom: sha256:379adf7c7ee876bd
   frontend/src/facades/filesFacade.ts#method:INT-0088:uploadFile: sha256:c288775f063ad594
   frontend/src/facades/filesFacade.ts#method:INT-0088:deleteFile: sha256:231f88d0887eb841

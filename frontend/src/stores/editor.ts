@@ -203,7 +203,7 @@ async function readProgramContent(name: string): Promise<string> {
   // A 404 is a brand-new file: the editor mounts with empty content.
   // Anything else bubbles up.
   try {
-    return await filesFacade.readFile(name)
+    return await filesFacade.readFileForEditor(name)
   } catch (error: unknown) {
     if (errorStatus(error) === 404) return ''
     throw error

@@ -34,6 +34,7 @@ import logging
 from typing import List, Optional
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from mappers.files import FileEntryMapper
@@ -295,32 +296,35 @@ def get_file_thumbnail(filename: str) -> FileThumbnailResponse:
     "/content/{filename:path}",
     summary="Read File Content",
     description=(
-        "Returns the raw text content of a G-code file. Used by the "
-        "frontend to populate the editor when the user clicks Edit."
+        "Returns the raw text content of a G-code file (``text/plain``, "
+        "streamed from disk). Used by the frontend to populate the editor "
+        "when the user clicks Edit, and by the 3D preview."
     ),
     operation_id="readFile",
-    response_model=str,
+    response_class=FileResponse,
+    responses={200: {"content": {"text/plain": {"schema": {"type": "string"}}}}},
 )
 # @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
-def read_file(filename: str) -> str:
-    """Read a G-code file's text content via :class:`ProgramFileService`.
+def read_file(filename: str) -> FileResponse:
+    """Stream a G-code file's text via :class:`ProgramFileService`.
+
+    A JSON string of a 30 MB program was built in memory, escaped and
+    parsed again on a CB1 (§2 of the overload analysis); the file now
+    goes out as it is on disk.
 
     Errors map to actionable HTTP statuses:
 
-    * ``ValueError`` (path-safety violation) â†’ ``400``
-    * ``FileNotFoundError`` â†’ ``404``
-    * any other unexpected error â†’ ``500``
+    * ``ValueError`` (path-safety violation) -> ``400``
+    * ``FileNotFoundError`` -> ``404``
     """
     service: ProgramFileService = get_program_service()
     try:
-        return service.read_file(filename)
+        target = service.resolve_program_path(filename)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail="Invalid file path.") from exc
-    except FileNotFoundError as exc:
-        raise HTTPException(status_code=404, detail="File not found.") from exc
-    except Exception as exc:  # noqa: BLE001 - last-resort guard
-        logger.error("Failed to read file %s: %s", filename, exc)
-        raise HTTPException(status_code=500, detail="Failed to read file.") from exc
+    if not target.is_file():
+        raise HTTPException(status_code=404, detail="File not found.")
+    return FileResponse(target, media_type="text/plain; charset=utf-8")
 
 
 class GCodeContentPayload(BaseModel):

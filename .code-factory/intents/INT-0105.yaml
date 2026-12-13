@@ -19,7 +19,7 @@ tags:
   - editor
 linkedIssueId: null
 createdAt: 2026-12-07T20:37:36.000Z
-updatedAt: 2026-12-07T20:37:41.285Z
+updatedAt: 2026-12-13T15:50:02.250Z
 anchorHashes:
   frontend/src/components/Editor.vue#method:INT-0105:forwardUpdate: sha256:653b58fa584600cc
   frontend/src/components/FileManager.vue#method:INT-0105:inCurrent: sha256:25b130e10ddbc25d
