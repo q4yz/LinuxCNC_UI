@@ -18,6 +18,9 @@ The machine answers the OctoPrint API slicers support:
 - **Cura** — the **OctoPrint Connection** plugin, the machine's IP, port 80, a slicer API key.
 
 *Upload* stores the file; *Upload and print* also loads it into LinuxCNC (while it runs).
+The slicer gets its answer at once, also for a long print: the file is converted in the
+background (below), and the load or start follows when it is converted. A file whose
+conversion failed is not loaded; sending the same file again while it still converts is refused.
 
 **Starting from the slicer** — switch on **Settings → Slicer → Start prints sent from the
 slicer**, and *Upload and print* starts the print like the Start button: the file's `G28` /

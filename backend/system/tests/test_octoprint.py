@@ -2,6 +2,9 @@
 OrcaSlicer / PrusaSlicer and Cura's OctoPrint plugin call to send G-code."""
 from __future__ import annotations
 
+import threading
+import time
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -58,13 +61,29 @@ def client(service):
     return TestClient(app)
 
 
-def _upload(client, name="benchy.gcode", **form):
-    return client.post(
+def _settle(timeout=10.0):
+    """Wait for the background conversion and the deferred load / start."""
+    import importlib
+
+    programs_module = importlib.import_module("domain_file_services.ProgramFileService")
+
+    deadline = time.monotonic() + timeout
+    while any(state["error"] is None for state in programs_module._CONVERSIONS.values()):
+        assert time.monotonic() < deadline, "conversion did not finish"
+        time.sleep(0.01)
+    octoprint.get_slicer_upload_service().join_pending(timeout)
+
+
+def _upload(client, name="benchy.gcode", settle=True, **form):
+    response = client.post(
         "/api/files/local",
         files={"file": (name, b"G28\nG1 X10\n", "application/octet-stream")},
         data=form,
         headers={"X-Api-Key": "anything"},
     )
+    if settle:
+        _settle()
+    return response
 
 
 def test_version_passes_the_slicers_octoprint_check(client):
@@ -133,8 +152,54 @@ def test_a_refused_start_still_reports_the_load(client, service):
     service.running = True
     service.allow_start = True
     service.run_ok = False  # e.g. not homed, machine off, a program running
-    body = _upload(client, print="true").json()
+    # an .ngc needs no conversion: load and start happen in the request
+    body = _upload(client, name="benchy.ngc", print="true").json()
     assert body["effectiveSelect"] is True and body["effectivePrint"] is False
+
+
+@pytest.fixture()
+def slow_conversion(monkeypatch):
+    """The background conversion waits until the test lets it go (or fails)."""
+    gate = threading.Event()
+    outcome = {"fail": False}
+    original = ProgramFileService._convert_and_store
+
+    def convert(self, filename, data, macro_names):
+        assert gate.wait(10)
+        if outcome["fail"]:
+            raise ValueError("bad G-code")
+        return original(self, filename, data, macro_names)
+
+    monkeypatch.setattr(ProgramFileService, "_convert_and_store", convert)
+    return gate, outcome
+
+
+def test_a_long_conversion_answers_at_once_and_starts_afterwards(client, service, programs, slow_conversion):
+    """The upload answers before the file is converted (nginx gives up after
+    60 s); the start the slicer asked for follows the conversion."""
+    gate, _ = slow_conversion
+    service.running = service.allow_start = True
+    response = _upload(client, print="true", settle=False)
+    assert response.status_code == 201
+    assert response.json()["files"]["local"]["path"] == "benchy.ngc"
+    assert response.json()["effectivePrint"] is True  # what will be tried
+    assert not (programs.root / "benchy.ngc").exists() and service.loaded == []
+    # a second upload of the same file while it converts is refused
+    assert _upload(client, settle=False).status_code == 409
+    gate.set()
+    _settle()
+    assert (programs.root / "benchy.ngc").is_file()
+    assert service.loaded == ["benchy.ngc"] and service.started == [slicer_module.RUN_ROUTE]
+
+
+def test_a_failed_conversion_is_never_loaded(client, service, programs, slow_conversion):
+    gate, outcome = slow_conversion
+    service.running = True
+    outcome["fail"] = True
+    assert _upload(client, select="true", settle=False).status_code == 201
+    gate.set()
+    service.join_pending(10)
+    assert service.loaded == [] and not (programs.root / "benchy.ngc").exists()
 
 
 def test_no_start_while_linuxcnc_is_off(client, service):
@@ -202,5 +267,6 @@ def test_power_cycle_starts_through_run_powered_with_the_slicers_key(client, ser
         headers={"X-Api-Key": "slicer-key"},
     )
     assert response.json()["effectivePrint"] is True
+    _settle()  # the start follows the background conversion
     assert service.started == ["/api/v1/modules/program/run_powered"]
     assert service.tokens == ["slicer-key", "slicer-key"]

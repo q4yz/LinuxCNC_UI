@@ -17,11 +17,21 @@ on for the job, and switched off once the job ended.
 
 The calls to the machine backend carry the slicer's API key (a login's
 token): the machine backend checks the caller like any other.
+
+A slicer's ``.gcode`` is converted to ``.ngc`` in the background
+(``ProgramFileService.save_upload(background=True)``, as the UI's own
+upload): a long print takes minutes on a small host, longer than nginx
+(and the slicer) wait for an answer. The upload answers at once; the
+load / start the slicer asked for runs on a thread once the file is
+converted (:meth:`SlicerUploadService.after_upload`), and not at all when
+the conversion fails.
 """
 from __future__ import annotations
 
 import json
 import logging
+import threading
+import time
 import urllib.request
 from functools import lru_cache
 from typing import Any, Optional
@@ -41,6 +51,9 @@ LOAD_TIMEOUT_S = 10
 ALLOW_START_KEY = "slicer.allow_start"
 #: UI setting: the slicer's start releases the E-stop and powers on, off when done.
 POWER_CYCLE_KEY = "slicer.power_cycle"
+#: How long a requested load / start waits for the background conversion (s).
+CONVERSION_WAIT_S = 3600.0
+CONVERSION_POLL_S = 0.5
 
 
 class UnsupportedFileError(ValueError):
@@ -51,6 +64,9 @@ class SlicerUploadService:
     def __init__(self, programs: ProgramFileService, machine_backend: str = MACHINE_BACKEND) -> None:
         self._programs = programs
         self._machine_backend = machine_backend
+        #: Load / start threads waiting for a conversion (:meth:`join_pending`).
+        self._pending: list[threading.Thread] = []
+        self._pending_lock = threading.Lock()
 
     # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
     def machine_running(self) -> bool:
@@ -60,7 +76,11 @@ class SlicerUploadService:
     def save(self, filename: str, directory: str, data: bytes) -> str:
         """Store ``data`` as ``directory/filename`` (overwriting, as
         OctoPrint does) and return that path relative to ``nc_files/``.
-        Only the file's own name counts; ``safe_join`` rejects ``..``."""
+        Only the file's own name counts; ``safe_join`` rejects ``..``.
+
+        A ``.gcode`` is converted in the background: the returned ``.ngc``
+        is listed as ``converting`` until it is written. ``FileExistsError``
+        while the same file is still converting from an earlier upload."""
         name = self._programs.safe_join(filename or "").name
         if not name:
             raise ValueError("empty filename")
@@ -69,9 +89,76 @@ class SlicerUploadService:
             raise UnsupportedFileError(f"{name}: only {allowed} files can be sent")
         path = "/".join(p for p in (directory.strip("/"), name) if p)
         self._programs.safe_join(path)
-        path = self._programs.save_upload(path, data)
-        logger.info("Slicer upload stored: %s (%d bytes)", path, len(data))
+        path = self._programs.save_upload(path, data, background=True)
+        logger.info("Slicer upload stored: %s (%d bytes)%s", path, len(data),
+                    ", converting" if self.converting(path) else "")
         return path
+
+    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    @staticmethod
+    def converting(path: str) -> bool:
+        """``path`` is still being converted (not failed, not done)."""
+        state = ProgramFileService.conversion_state(path)
+        return state is not None and state.get("error") is None
+
+    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    def wait_converted(self, path: str, timeout: float = CONVERSION_WAIT_S) -> bool:
+        """Wait until ``path``'s background conversion is done: ``True``
+        when the file is there, ``False`` when it failed or took too long."""
+        deadline = time.monotonic() + timeout
+        while self.converting(path):
+            if time.monotonic() >= deadline:
+                logger.warning("Slicer upload %s still converting after %.0f s", path, timeout)
+                return False
+            time.sleep(CONVERSION_POLL_S)
+        state = ProgramFileService.conversion_state(path)
+        if state is not None:
+            logger.warning("Slicer upload %s not loaded: conversion failed (%s)", path, state.get("error"))
+            return False
+        return self._programs.safe_join(path).is_file()
+
+    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    def finish(self, path: str, select: bool, print_: bool, token: str = "") -> tuple[bool, bool]:
+        """What the slicer asked for once the file is stored: ``print``
+        starts it when allowed (else loads it like ``select``); ``(loaded,
+        started)``."""
+        if print_ and self.start_allowed():
+            return self.start(path, token)
+        if select or print_:
+            return self.load(path, token), False
+        return False, False
+
+    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    def after_upload(self, path: str, select: bool, print_: bool, token: str = "") -> tuple[bool, bool]:
+        """Run :meth:`finish` now, or, while ``path`` converts, on a thread
+        once it is converted. Returns ``(loaded, started)`` — for a deferred
+        one what will be tried: LinuxCNC runs (and, for a start, the
+        operator allows it); the outcome is in the log."""
+        if not (select or print_):
+            return False, False
+        if not self.converting(path):
+            return self.finish(path, select, print_, token)
+
+        # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+        def follow_up() -> None:
+            if self.wait_converted(path):
+                loaded, started = self.finish(path, select, print_, token)
+                logger.info("Slicer upload %s converted: loaded=%s started=%s", path, loaded, started)
+
+        thread = threading.Thread(target=follow_up, name=f"slicer upload {path}", daemon=True)
+        with self._pending_lock:
+            self._pending = [t for t in self._pending if t.is_alive()] + [thread]
+        thread.start()
+        running = self.machine_running()
+        return running, running and print_ and self.start_allowed()
+
+    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    def join_pending(self, timeout: Optional[float] = None) -> None:
+        """Wait for the deferred loads / starts (tests, shutdown)."""
+        with self._pending_lock:
+            pending = list(self._pending)
+        for thread in pending:
+            thread.join(timeout)
 
     # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
     def load(self, path: str, token: str = "") -> bool:

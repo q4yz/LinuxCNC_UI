@@ -118,9 +118,12 @@ def connection() -> OctoConnection:
         "OctoPrint's upload: 'path' is a folder under nc_files/, an existing file is "
         "overwritten. 'select' / 'print' load the file into LinuxCNC when it runs; "
         "'print' also starts it when Settings -> Slicer allows it (off by default), "
-        "and with 'Power on for the job' releases the E-stop, powers on and powers off when done."
+        "and with 'Power on for the job' releases the E-stop, powers on and powers off when done. "
+        "A .gcode is converted to .ngc in the background: the answer comes at once, the load / "
+        "start follows when the file is converted (effectiveSelect / effectivePrint say what will be tried)."
     ),
-    responses={400: {"description": "Invalid file name."}, 415: {"description": "Not a G-code file."}},
+    responses={400: {"description": "Invalid file name."}, 409: {"description": "The file is still converting."},
+               415: {"description": "Not a G-code file."}},
 )
 # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
 def upload(
@@ -136,6 +139,8 @@ def upload(
         stored = service.save(file.filename or "", path, file.file.read())
     except UnsupportedFileError as exc:
         raise HTTPException(status_code=415, detail=str(exc)) from exc
+    except FileExistsError as exc:  # the same file is still converting from an earlier upload
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=f"Invalid file name: {exc}") from exc
     finally:
@@ -145,11 +150,9 @@ def upload(
 
     # The machine backend checks the slicer's login like any other caller.
     token = presented_token(request)
-    loaded = started = False
-    if print_ and service.start_allowed():
-        loaded, started = service.start(stored, token)
-    elif select or print_:
-        loaded = service.load(stored, token)
+    # A .gcode converts in the background: answer now (nginx and the slicer
+    # give up after 60 s), load / start once it is converted.
+    loaded, started = service.after_upload(stored, select, print_, token)
     base = str(request.base_url).rstrip("/")
     refs = OctoFileRefs(
         resource=f"{base}/api/files/local/{quote(stored)}",
