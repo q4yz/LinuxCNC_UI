@@ -30,8 +30,10 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import re
 import shutil
+import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -380,14 +382,34 @@ class TimelapseService:
             task.add_done_callback(self._renders.discard)
 
     # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
+    @staticmethod
+    def _deprioritise_render_child() -> None:
+        """Lower CPU priority and raise OOM score in the ffmpeg child so a
+        1 GB board kills the render rather than LinuxCNC."""
+        try:
+            os.nice(15)
+        except OSError:
+            pass
+        try:
+            with open("/proc/self/oom_score_adj", "wb") as fp:
+                fp.write(b"500")
+        except OSError:
+            pass
+
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     async def _render(self, folder: Path) -> None:
         out = folder / VIDEO_NAME
-        common = ["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(self.FPS),
+        common = ["ffmpeg", "-y", "-loglevel", "error", "-threads", "1", "-framerate", str(self.FPS),
                   "-i", str(folder / "frame_%05d.jpg"), "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"]
-        for codec in (["-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart"],
-                      ["-c:v", "mpeg4", "-q:v", "3"]):
+        spawn_kwargs: Dict[str, Any] = {}
+        if sys.platform != "win32":
+            spawn_kwargs["preexec_fn"] = self._deprioritise_render_child
+        for codec in (["-c:v", "libx264", "-preset", "veryfast", "-threads", "1",
+                       "-pix_fmt", "yuv420p", "-movflags", "+faststart"],
+                      ["-c:v", "mpeg4", "-threads", "1", "-q:v", "3"]):
             proc = await asyncio.create_subprocess_exec(
-                *common, *codec, str(out), stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE)
+                *common, *codec, str(out),
+                stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE, **spawn_kwargs)
             _, err = await proc.communicate()
             if proc.returncode == 0 and out.exists():
                 self._update_meta(folder, video=True)

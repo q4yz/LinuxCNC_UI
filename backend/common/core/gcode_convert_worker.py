@@ -31,8 +31,13 @@ NICENESS = 10
 # @intent:INT-0044 Every file root goes through one FileService with per-root policy
 def run(job: Dict[str, Any]) -> Dict[str, Any]:
     """Convert ``job`` and write the program to ``job["part"]``."""
-    from core.gcode_converter import convert
+    from core.gcode_converter import convert, convert_file
 
+    if "source" in job:
+        notes, count = convert_file(
+            Path(job["source"]), Path(job["part"]), *job["args"], **job["kwargs"], max_notes=MAX_NOTES
+        )
+        return {"notes": notes, "count": count}
     result = convert(job["text"], *job["args"], **job["kwargs"])
     Path(job["part"]).write_bytes(result.text.encode("utf-8"))
     return {"notes": [str(note) for note in result.notes[:MAX_NOTES]], "count": len(result.notes)}

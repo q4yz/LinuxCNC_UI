@@ -88,7 +88,9 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Iterable, Sequence
 
 from core.gcode_extrusion import (
@@ -128,7 +130,7 @@ from core.gcode_headers import (
     read_prestart,
 )
 from core.led_color import encode, parse_set_led
-from core.path_merge import MERGE_TOLERANCE_MM, MergeResult, merge_short_moves
+from core.path_merge import MERGE_TOLERANCE_MM, MergeResult, iter_merged_lines, merge_short_moves
 from core.velocity_extrusion import VE_AOUT, VE_MARKER
 from models.machineconfig.HardwareJsonModels import AdaptivePurge, FirmwareRetraction
 
@@ -347,6 +349,203 @@ def convert(
             steps.append(f"{PRESTART_BED}{_fmt(state.bed)}")  # probe the hot bed
         out.insert(0, f"{PRESTART_MARKER} {' '.join(steps)}")
     return ConversionResult(text="\n".join(out) + "\n", notes=notes)
+
+
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
+def _build_headers(state: _State) -> list[str]:
+    """Header lines prepended to a converted program (same order as :func:`convert`)."""
+    headers: list[str] = []
+    if state.prestart:
+        steps = [s for s in PRESTART_STEPS if s in state.prestart]
+        if state.bed > 0 and set(steps) & {"tilt", "level", "mesh", "adaptive_mesh"}:
+            steps.append(f"{PRESTART_BED}{_fmt(state.bed)}")  # probe the hot bed
+        headers.append(f"{PRESTART_MARKER} {' '.join(steps)}")
+    if state.objects or state.uses_m600 or state.a_total != 0 or state.a_used:
+        headers.append(A_CLEAR_LINE)
+        headers.append(A_ZERO_LINE)
+    if state.bounds is not None:
+        headers.append(f"{BOUNDS_MARKER} " + " ".join(_fmt(v) for v in state.bounds))
+    if state.objects:
+        headers.append(f"{OBJECTS_MARKER} {json.dumps(state.objects)}")
+    if state.filament > 0:
+        headers.append(f"{FILAMENT_MARKER} {state.filament:.1f}")
+    if state.ve:
+        headers.append(VE_MARKER)
+        headers.append(f"M68 E{VE_AOUT} Q0  ; [velocity extrusion: the ratio starts at 0]")
+    return headers
+
+
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
+def _wrap_excluded_block(body: list[str], index: int, label: int, state: _State) -> list[str]:
+    """Wrap one object's lines in ``o<exclude_N> if ... else ... endif``."""
+    name = f"o<exclude_{label}>"
+    skip = [part for line in body for part in line.split("\n")
+            if not _is_move(part) and _split_comment(part)[0].strip() and not _is_ratio(part)]
+    if not state.xyz_relative:
+        skip.append(f"G92 A{_fmt(state.a_total)}")
+        end = " ".join(f"{axis}{_fmt(value)}" for axis, value in
+                       (("X", state.x), ("Y", state.y), ("Z", state.z)) if value is not None)
+        if end:
+            if state.ve:
+                skip.append(_ve_line(0.0, None))
+            skip.append(f"G0 {end}")
+    if state.ve and state.ve_q != 0.0:
+        skip.append(_ve_line(state.ve_q, None))
+    if state.feed is not None:
+        skip.append(f"F{_fmt(state.feed)}")
+    return [
+        f"{name} if [#<_hal[webgui.exclude-object-{index}]> GT 0]  ; [object {state.objects[index]!r} excluded:"
+        " its other lines, A and F as if printed, a travel to where it ended]",
+        *skip,
+        f"{name} else",
+        *body,
+        f"{name} endif",
+    ]
+
+
+# @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
+def convert_file(
+    source: Path, destination: Path, macro_names: Iterable[str] = (), led_names: Sequence[str] = (),
+    part_fans: int | None = None, retraction: FirmwareRetraction | None = None, tool_slots: int | None = None,
+    velocity_extrusion: bool = False, merge_moves: bool = True, merge_tolerance: float = MERGE_TOLERANCE_MM,
+    purge: AdaptivePurge | None = None, bed: tuple[float, float, float, float] | None = None,
+    max_notes: int = 50,
+) -> tuple[list[str], int]:
+    """Stream-convert ``source`` into ``destination`` without loading the
+    whole program into memory. Returns ``(first max_notes notes, total note count)``.
+
+    Produces the exact same output as :func:`convert`: pass 1 streams lines
+    through :func:`core.path_merge.iter_merged_lines` into a sibling body
+    file (buffering only the current exclude-object block); pass 2 prepends
+    the few header lines and substitutes any ``LINE_PURGE`` placeholders.
+    """
+    macros = {name.lower() for name in macro_names}
+    state = _State(leds=[name.lower() for name in led_names], part_fans=part_fans, retraction=retraction,
+                   tool_slots=tool_slots, ve=velocity_extrusion)
+    notes: list[str] = []
+    note_count = 0
+    block_index: int | None = None
+    block_lines: list[str] = []
+    label = 0
+    body_path = destination.with_name(f".{destination.name}.body")
+
+    # @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
+    def add_note(text: str) -> None:
+        nonlocal note_count
+        note_count += 1
+        if len(notes) < max_notes:
+            notes.append(text)
+
+    try:
+        with source.open("r", encoding="utf-8", errors="replace") as src_fp, \
+                body_path.open("w", encoding="utf-8", newline="\n") as body_fp:
+            # @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
+            def emit(line: str) -> None:
+                if block_index is not None:
+                    block_lines.append(line)
+                else:
+                    body_fp.write(line)
+                    body_fp.write("\n")
+
+            # @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
+            def close_block() -> None:
+                nonlocal block_index, block_lines, label
+                if block_index is None:
+                    return
+                idx, body = block_index, block_lines
+                block_index, block_lines = None, []
+                if not any(_is_move(part) for line in body for part in line.split("\n")):
+                    for line in body:
+                        body_fp.write(line)
+                        body_fp.write("\n")
+                    return
+                label += 1
+                for line in _wrap_excluded_block(body, idx, label, state):
+                    body_fp.write(line)
+                    body_fp.write("\n")
+
+            raw_lines = (line.rstrip("\r\n") for line in src_fp)
+            merged_stats = [0]
+            line_stream = (
+                iter_merged_lines(raw_lines, merge_tolerance, merged_stats)
+                if merge_moves and merge_tolerance > 0
+                else enumerate(raw_lines, start=1)
+            )
+            for number, raw in line_stream:
+                code, comment = _split_comment(raw)
+                marker, object_name = _object_marker(raw, code)
+                if marker in ("start", "end", "boundary"):
+                    close_block()
+                if marker == "start" and object_name is not None:
+                    if object_name not in state.objects:
+                        if len(state.objects) < MAX_OBJECTS:
+                            state.objects.append(object_name)
+                        else:
+                            add_note(f"line {number}: more than {MAX_OBJECTS} objects: {object_name!r} cannot be excluded")
+                    emit(f"; {raw.strip()}" if code.strip() else raw)
+                    if object_name in state.objects:
+                        block_index = state.objects.index(object_name)
+                    continue
+                if marker in ("start", "end", "define"):
+                    emit(f"; {raw.strip()}" if code.strip() else raw)
+                    continue
+                words = _words(code)
+                move = bool(words) and bool(_MOVE.match(code))
+                _track_feed(words, move, state)
+                line, note = _convert_line(raw, state, macros, (code, comment, words))
+                _track_position(words, move or bool(words and _MODAL_MOVE.match(code)), state)
+                line, cut_note = _limit_length(line)
+                note = note or cut_note
+                emit(line)
+                if note:
+                    add_note(f"line {number}: {note}")
+            close_block()
+            if not state.has_end:
+                if state.ve and state.ve_q != 0.0:
+                    emit(_ve_line(0.0, "the end: no extrusion"))
+                emit("M2  ; [added: LinuxCNC needs a program end]")
+
+        if merged_stats[0]:
+            merge_note = f"{merged_stats[0]} short printing moves merged into longer lines (within {merge_tolerance:g} mm)"
+            note_count += 1
+            notes.insert(0, merge_note)
+            if len(notes) > max_notes:
+                notes.pop()
+
+        resolved_purges: list[str] = []
+        if state.purges:
+            for point in state.purges:
+                purge_text, p_note = purge_lines(point, purge or AdaptivePurge(), state.bounds, bed)
+                resolved_purges.append(purge_text)
+                if p_note:
+                    add_note(p_note)
+                else:
+                    state.a_used = True
+
+        headers = _build_headers(state)
+        if not resolved_purges:
+            with destination.open("wb") as dst_fp:
+                if headers:
+                    dst_fp.write(("\n".join(headers) + "\n").encode("utf-8"))
+                with body_path.open("rb") as src_body:
+                    shutil.copyfileobj(src_body, dst_fp, 64 * 1024)
+        else:
+            with destination.open("w", encoding="utf-8", newline="\n") as dst_fp:
+                for header in headers:
+                    dst_fp.write(header)
+                    dst_fp.write("\n")
+                with body_path.open("r", encoding="utf-8") as src_body:
+                    for raw_line in src_body:
+                        stripped = raw_line.rstrip("\n")
+                        p_idx = placeholder_index(stripped)
+                        if p_idx is not None:
+                            dst_fp.write(resolved_purges[p_idx])
+                            dst_fp.write("\n")
+                        else:
+                            dst_fp.write(raw_line)
+    finally:
+        body_path.unlink(missing_ok=True)
+    return notes, note_count
 
 
 # @intent:INT-0025 Uploaded slicer G-code is converted line by line into LinuxCNC NGC
@@ -771,6 +970,7 @@ __all__ = [
     "RATIO_HYSTERESIS",
     "REMAPPED_MCODES",
     "convert",
+    "convert_file",
     "convert_mdi",
     "needs_conversion",
     "ngc_name",

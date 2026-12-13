@@ -34,7 +34,7 @@ import threading
 import time
 import urllib.request
 from functools import lru_cache
-from typing import Any, Optional
+from typing import Any, BinaryIO, Optional
 
 from domain_file_services import ProgramFileService, get_program_service
 from services.MachineLifecycleService import linuxcnc_pids
@@ -73,14 +73,9 @@ class SlicerUploadService:
         return bool(linuxcnc_pids())
 
     # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
-    def save(self, filename: str, directory: str, data: bytes) -> str:
-        """Store ``data`` as ``directory/filename`` (overwriting, as
-        OctoPrint does) and return that path relative to ``nc_files/``.
-        Only the file's own name counts; ``safe_join`` rejects ``..``.
-
-        A ``.gcode`` is converted in the background: the returned ``.ngc``
-        is listed as ``converting`` until it is written. ``FileExistsError``
-        while the same file is still converting from an earlier upload."""
+    def save_stream(self, filename: str, directory: str, stream: BinaryIO) -> str:
+        """Stream ``stream`` to ``directory/filename`` (overwriting, as
+        OctoPrint does) and return that path relative to ``nc_files/``."""
         name = self._programs.safe_join(filename or "").name
         if not name:
             raise ValueError("empty filename")
@@ -89,10 +84,23 @@ class SlicerUploadService:
             raise UnsupportedFileError(f"{name}: only {allowed} files can be sent")
         path = "/".join(p for p in (directory.strip("/"), name) if p)
         self._programs.safe_join(path)
-        path = self._programs.save_upload(path, data, background=True)
-        logger.info("Slicer upload stored: %s (%d bytes)%s", path, len(data),
+        path, size = self._programs.save_upload_stream(path, stream, background=True)
+        logger.info("Slicer upload stored: %s (%d bytes)%s", path, size,
                     ", converting" if self.converting(path) else "")
         return path
+
+    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    def save(self, filename: str, directory: str, data: bytes) -> str:
+        """Store ``data`` as ``directory/filename`` (overwriting, as
+        OctoPrint does) and return that path relative to ``nc_files/``.
+        Only the file's own name counts; ``safe_join`` rejects ``..``.
+
+        A ``.gcode`` is converted in the background: the returned ``.ngc``
+        is listed as ``converting`` until it is written. ``FileExistsError``
+        while the same file is still converting from an earlier upload."""
+        import io
+
+        return self.save_stream(filename, directory, io.BytesIO(data))
 
     # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
     @staticmethod

@@ -91,6 +91,9 @@ async def lifespan(app: FastAPI):
             len(schema.get("paths", {})),
             len(schema.get("components", {}).get("schemas", {})),
         )
+        # Drop the cached dict so idle RAM stays small; FastAPI regenerates
+        # it on demand if /openapi.json or MCP is actually requested.
+        app.openapi_schema = None
     except Exception:  # noqa: BLE001 - we WANT every error here
         logger.exception("OpenAPI schema generation failed at startup")
 

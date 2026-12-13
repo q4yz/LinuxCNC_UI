@@ -61,6 +61,9 @@ def _get(url: str) -> bytes:
         return response.read()
 
 
+_DEFAULT_GET = _get
+
+
 # @intent:INT-0084 Updates run as a detached script that reports progress through a status file
 def release(tag: str | None) -> dict:
     """The GitHub release for ``tag`` (latest non-prerelease when ``None``)."""
@@ -82,12 +85,30 @@ def download(tag: str, out_dir: Path) -> Path:
     info = release(tag)
     out_dir.mkdir(parents=True, exist_ok=True)
     tarball = out_dir / DIST_ASSET
-    data = _get(_asset_url(info, DIST_ASSET))
     expected = _get(_asset_url(info, CHECKSUM_ASSET)).decode().split()[0].lower()
-    actual = hashlib.sha256(data).hexdigest()
-    if actual != expected:
-        raise SystemExit(f"Checksum mismatch for {DIST_ASSET}: expected {expected}, got {actual}")
-    tarball.write_bytes(data)
+    dist_url = _asset_url(info, DIST_ASSET)
+    digest = hashlib.sha256()
+    part = tarball.with_name(tarball.name + ".part")
+    try:
+        if _get is not _DEFAULT_GET:
+            data = _get(dist_url)
+            digest.update(data)
+            part.write_bytes(data)
+        else:
+            request = urllib.request.Request(dist_url, headers={
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "linuxcnc-ui-updater",
+            })
+            with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response, part.open("wb") as dst:
+                while chunk := response.read(65_536):
+                    digest.update(chunk)
+                    dst.write(chunk)
+        actual = digest.hexdigest()
+        if actual != expected:
+            raise SystemExit(f"Checksum mismatch for {DIST_ASSET}: expected {expected}, got {actual}")
+        part.replace(tarball)
+    finally:
+        part.unlink(missing_ok=True)
     return tarball
 
 

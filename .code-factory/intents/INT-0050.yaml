@@ -24,7 +24,7 @@ createdAt: 2026-12-07T20:22:22.000Z
 updatedAt: 2026-12-07T20:22:38.452Z
 anchorHashes:
   backend/machine/main.py#method:INT-0050:setup_hal_pins: sha256:a9751aa1d3dfb64e
-  backend/machine/main.py#method:INT-0050:lifespan: sha256:dff9ab7415824a0b
+  backend/machine/main.py#method:INT-0050:lifespan: sha256:6f826a5b2e5eca2d
   backend/machine/main.py#method:INT-0050:start_watchdog_if_available: sha256:e98693d0762a3e56
   backend/machine/main.py#method:INT-0050:stop_watchdog_if_running: sha256:1e6c758b21b6bf9c
   backend/machine/main.py#method:INT-0050:read_root: sha256:dedc788ff7cd2ba6

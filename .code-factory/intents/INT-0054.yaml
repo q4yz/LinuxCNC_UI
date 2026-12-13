@@ -38,9 +38,9 @@ anchorHashes:
   backend/machine/services/calibration/Adxl345.py#method:INT-0054:servo_period_s: sha256:01f1291d3a6ce1f0
   backend/machine/services/calibration/Adxl345.py#method:INT-0054:is_node: sha256:dd3c26a794ff8d9e
   backend/machine/services/calibration/ResonanceService.py#method:INT-0054:shaper_impulses: sha256:4eb88fd400d783ee
-  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:residual_vibration: sha256:e4cd58aa60d55b50
-  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:power_spectrum: sha256:b3e2fc472e4a9a6b
-  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:fit_shapers: sha256:6e438788b4d19499
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:residual_vibration: sha256:3b4883bdb292b8e8
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:power_spectrum: sha256:0a4ef22659e793be
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:fit_shapers: sha256:75df1d46a202285d
   backend/machine/services/calibration/ResonanceService.py#method:INT-0054:preload_hal_pins: sha256:e7b4b7c9687aacfd
   backend/machine/services/calibration/ResonanceService.py#method:INT-0054:apply_initial: sha256:ff8c0c511cd6f69a
   backend/machine/services/calibration/ResonanceService.py#method:INT-0054:_record: sha256:f049ff57d073f2cd

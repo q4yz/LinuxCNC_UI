@@ -233,13 +233,23 @@ class PrintTuningService(HalPinService):
             cache = self._file_cache
             if cache is not None and cache[0] == path and cache[1] == mtime:
                 return cache[2], cache[3]
+            head: List[str] = []
+            index: List[Tuple[int, Optional[float], Optional[float]]] = []
             try:
                 with open(path, encoding="utf-8", errors="ignore") as fp:
-                    lines = fp.read().splitlines()
+                    for number, raw in enumerate(fp, start=1):
+                        if number <= 5:
+                            head.append(raw.rstrip("\r\n"))
+                        match = _M73.match(raw)
+                        if match:
+                            words = dict(re.findall(r"([PR])\s*([-+]?(?:\d+\.?\d*|\.\d+))", match.group(1).upper()))
+                            if words:
+                                percent = float(words["P"]) if "P" in words else None
+                                remaining = float(words["R"]) if "R" in words else None
+                                index.append((number, percent, remaining))
             except OSError:
                 return [], []
-            objects = read_objects("\n".join(lines[:5]))
-            index = m73_index(lines)
+            objects = read_objects("\n".join(head))
             if cache is None or cache[0] != path:
                 self._reset_objects_locked()
             self._file_cache = (path, mtime, objects, index)

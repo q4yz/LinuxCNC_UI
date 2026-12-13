@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import logging
 import math
+import os
 import threading
 import time
 from dataclasses import dataclass
@@ -34,6 +35,17 @@ SHAPERS = ("zv", "mzv", "zvd", "ei")
 TEST_DAMPING = (0.075, 0.1, 0.15)
 SHAPER_DAMPING = 0.1
 FREQ_STEP = 0.2
+
+
+# @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
+def _numpy() -> Any:
+    """Lazy-import numpy with single-threaded BLAS so OpenBLAS does not
+    allocate per-core thread buffers on a 1 GB board."""
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    import numpy as np
+
+    return np
 
 
 # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
@@ -60,7 +72,7 @@ def shaper_impulses(kind: str, freq: float, damping: float = SHAPER_DAMPING) -> 
 def residual_vibration(amps: Sequence[float], times: Sequence[float], freqs: Any, damping: float) -> Any:
     """Klipper's estimate: the share of a vibration at ``freqs`` the shaper
     leaves (1 = none removed)."""
-    import numpy as np
+    np = _numpy()
 
     a, t = np.array(amps), np.array(times)
     omega = 2.0 * math.pi * np.asarray(freqs)
@@ -74,7 +86,7 @@ def residual_vibration(amps: Sequence[float], times: Sequence[float], freqs: Any
 # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
 def power_spectrum(values: Sequence[float], rate: float) -> Tuple[Any, Any]:
     """Welch PSD (Hann, 50 % overlap, ~1 s windows): (freqs, psd)."""
-    import numpy as np
+    np = _numpy()
 
     x = np.asarray(values, dtype=float)
     x = x - x.mean()
@@ -103,7 +115,7 @@ def fit_shapers(freqs: Any, psd: Any, min_freq: float, max_freq: float) -> Tuple
     """Per shaper the best frequency, and the recommendation (lowest score =
     duration × (v^1.5 + 0.2 v + 0.01), Klipper's balance of vibration and
     smoothing)."""
-    import numpy as np
+    np = _numpy()
 
     band = (freqs >= min_freq) & (freqs <= max_freq)
     f, p = freqs[band], psd[band]

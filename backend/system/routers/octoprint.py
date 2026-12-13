@@ -136,7 +136,7 @@ def upload(
 ) -> OctoUploadResponse:
     service = get_slicer_upload_service()
     try:
-        stored = service.save(file.filename or "", path, file.file.read())
+        stored = service.save_stream(file.filename or "", path, file.file)
     except UnsupportedFileError as exc:
         raise HTTPException(status_code=415, detail=str(exc)) from exc
     except FileExistsError as exc:  # the same file is still converting from an earlier upload

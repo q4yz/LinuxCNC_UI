@@ -45,7 +45,7 @@ anchorHashes:
   scripts/fetch_release.py#method:INT-0084:_get: sha256:898766b0ec7e4d8c
   scripts/fetch_release.py#method:INT-0084:release: sha256:34aa61102d468921
   scripts/fetch_release.py#method:INT-0084:_asset_url: sha256:3a3a274642097428
-  scripts/fetch_release.py#method:INT-0084:download: sha256:497be42164bd1c36
+  scripts/fetch_release.py#method:INT-0084:download: sha256:22e7c201af75583b
   scripts/fetch_release.py#method:INT-0084:main: sha256:185b1cf261005316
   scripts/update_status.py#method:INT-0084:_now: sha256:f9cae551483646d6
   scripts/update_status.py#method:INT-0084:_commit: sha256:c0148cadf72ce4f0

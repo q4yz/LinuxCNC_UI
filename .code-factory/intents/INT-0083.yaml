@@ -34,9 +34,9 @@ anchorHashes:
   backend/system/services/AssistantChatService.py#method:INT-0083:_settle: sha256:01dccb1dd384568d
   backend/system/services/AssistantChatService.py#method:INT-0083:_run: sha256:933b2cc168c24bcf
   backend/system/services/AssistantChatService.py#method:INT-0083:_state_block: sha256:171eb22859183664
-  backend/system/services/AssistantChatService.py#method:INT-0083:_loop: sha256:b29041726fc7bed7
+  backend/system/services/AssistantChatService.py#method:INT-0083:_loop: sha256:481199fb3c5f5a01
   backend/system/services/AssistantChatService.py#method:INT-0083:_close_open_tool_calls: sha256:0c8971a174848541
-  backend/system/services/AssistantChatService.py#method:INT-0083:_anthropic_client: sha256:aa827f4c10031a0b
+  backend/system/services/AssistantChatService.py#method:INT-0083:_anthropic_client: sha256:bc1631c2d1d69dad
   backend/system/services/AssistantChatService.py#method:INT-0083:_machine_summary: sha256:dfc7d2990d74a99d
   backend/system/services/AssistantChatService.py#method:INT-0083:_mcp_catalog: sha256:4e9c01df8b7cbd77
   backend/system/services/AssistantChatService.py#method:INT-0083:get_assistant_chat_service: sha256:2a65bd800bcf0b98

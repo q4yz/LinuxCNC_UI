@@ -21,18 +21,21 @@ Transport: MCP Streamable HTTP, stateless, JSON responses.
 """
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import json
 import logging
 import os
 import time
-from typing import Any, AsyncIterator, Mapping
+from typing import TYPE_CHECKING, Any, AsyncIterator, Mapping
 
 import httpx
-from mcp import types
-from mcp.server.lowlevel import Server
-from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 from starlette.types import Receive, Scope, Send
+
+if TYPE_CHECKING:
+    from mcp import types
+    from mcp.server.lowlevel import Server
+    from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 
 from core.agent_approval import HEADER as APPROVAL_HEADER, sign
 from core.agent_token import agent_token
@@ -174,11 +177,15 @@ class ToolCatalog:
 
 # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
 def _error(text: str) -> types.CallToolResult:
+    from mcp import types
+
     return types.CallToolResult(content=[types.TextContent(type="text", text=text)], is_error=True)
 
 
 # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
 def _result(response: httpx.Response) -> types.CallToolResult:
+    from mcp import types
+
     text = response.text
     structured: dict[str, Any] | None = None
     try:
@@ -201,6 +208,8 @@ def _result(response: httpx.Response) -> types.CallToolResult:
 
 # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
 def _mcp_tool(tool: AgentTool) -> types.Tool:
+    from mcp import types
+
     return types.Tool(
         name=tool.name,
         description=tool.description,
@@ -216,6 +225,9 @@ def _mcp_tool(tool: AgentTool) -> types.Tool:
 
 # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
 def build_server(catalog: ToolCatalog) -> Server[Any]:
+    from mcp import types
+    from mcp.server.lowlevel import Server
+
     # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     async def list_tools(ctx: Any, params: Any) -> types.ListToolsResult:
         return types.ListToolsResult(tools=[_mcp_tool(t) for t in (await catalog.tools()).values()])
@@ -236,13 +248,16 @@ def build_server(catalog: ToolCatalog) -> Server[Any]:
 
 class McpEndpoint:
     """The ASGI app behind ``/mcp``; :meth:`run` (in the app's lifespan)
-    starts a fresh session manager, so the app can start more than once
-    (tests)."""
+    starts the tool catalog and tears down the session manager on exit.
+    The ``mcp`` SDK and session manager are initialized lazily on the first
+    ``/mcp`` request so a 1 GB board that never uses MCP never imports it."""
 
     def __init__(self, backends: Mapping[str, str] | None = None, clients: Mapping[str, httpx.AsyncClient] | None = None):
         self._backends = dict(backends or DEFAULT_BACKENDS)
         self._clients = clients
         self._manager: StreamableHTTPSessionManager | None = None
+        self._stack: contextlib.AsyncExitStack | None = None
+        self._manager_lock: asyncio.Lock | None = None
         #: The running server's catalog (for ``/api/v1/agent/status``).
         self.catalog: ToolCatalog | None = None
 
@@ -253,22 +268,37 @@ class McpEndpoint:
             clients = self._clients or {
                 name: await stack.enter_async_context(httpx.AsyncClient(base_url=url)) for name, url in self._backends.items()
             }
-            catalog = ToolCatalog(clients)
-            manager = StreamableHTTPSessionManager(app=build_server(catalog), stateless=True, json_response=True)
-            await stack.enter_async_context(manager.run())
-            self._manager, self.catalog = manager, catalog
+            self._stack = stack
+            self._manager_lock = asyncio.Lock()
+            self.catalog = ToolCatalog(clients)
             try:
                 yield
             finally:
-                self._manager, self.catalog = None, None
+                self._manager, self.catalog, self._stack, self._manager_lock = None, None, None, None
+
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
+    async def _ensure_manager(self) -> StreamableHTTPSessionManager | None:
+        if self._manager is not None:
+            return self._manager
+        if self.catalog is None or self._stack is None or self._manager_lock is None:
+            return None
+        async with self._manager_lock:
+            if self._manager is None and self.catalog is not None and self._stack is not None:
+                from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
+
+                manager = StreamableHTTPSessionManager(app=build_server(self.catalog), stateless=True, json_response=True)
+                await self._stack.enter_async_context(manager.run())
+                self._manager = manager
+        return self._manager
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if self._manager is None:
+        manager = await self._ensure_manager()
+        if manager is None:
             body = b'{"detail":"MCP server not running"}'
             await send({"type": "http.response.start", "status": 503, "headers": [(b"content-type", b"application/json")]})
             await send({"type": "http.response.body", "body": body})
             return
-        await self._manager.handle_request(scope, receive, send)
+        await manager.handle_request(scope, receive, send)
 
 
 mcp_endpoint = McpEndpoint()

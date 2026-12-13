@@ -26,9 +26,10 @@ import logging
 import secrets
 import time
 from dataclasses import dataclass, field
-from typing import Any, Awaitable, Callable
+from typing import TYPE_CHECKING, Any, Awaitable, Callable
 
-import anthropic
+if TYPE_CHECKING:
+    import anthropic
 
 from services.AssistantConfigService import AssistantConfig, get_assistant_config_service
 
@@ -268,6 +269,8 @@ class AssistantChatService:
             for t in tools.values()
         ]
         client = self._client_factory(config)
+        import anthropic
+
         json_retries = 0
         for _ in range(MAX_ROUNDS):
             params: dict[str, Any] = {
@@ -372,7 +375,9 @@ class AssistantChatService:
 
 
 # @intent:INT-0083 The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
-def _anthropic_client(config: AssistantConfig) -> anthropic.AsyncAnthropic:
+def _anthropic_client(config: AssistantConfig) -> "anthropic.AsyncAnthropic":
+    import anthropic
+
     return anthropic.AsyncAnthropic(api_key=config.api_key)
 
 

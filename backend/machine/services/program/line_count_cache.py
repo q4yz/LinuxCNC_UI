@@ -77,21 +77,24 @@ def unregister_all() -> None:
 def count_lines(path: str) -> int:
     """Count the lines in ``path`` for use at ``register`` time.
 
-    Centralised here so the program router doesn't have to know
-    about :mod:`pathlib`; the helper swallows ``OSError`` and
-    returns ``0`` so a missing / unreadable file fails soft (the
-    frontend's progress bar will just stay at 0 %).
+    Streams in 64 KiB binary chunks so loading a multi-megabyte program
+    never allocates the full text or a list of line strings in memory.
+    Swallows ``OSError`` and returns ``0`` so a missing / unreadable file
+    fails soft (the frontend's progress bar stays at 0 %).
     """
+    lines = 0
+    last_byte: int | None = None
     try:
-        text = Path(path).read_text(encoding="utf-8", errors="replace")
+        with Path(path).open("rb") as fp:
+            while chunk := fp.read(65_536):
+                lines += chunk.count(b"\n")
+                last_byte = chunk[-1]
     except OSError as exc:
         logger.warning("Could not count lines in %s: %s", path, exc)
         return 0
-    if not text:
+    if last_byte is None:
         return 0
-    # ``splitlines`` swallows the trailing newline of the last line,
-    # matching LinuxCNC's own line-counter convention.
-    return len(text.splitlines())
+    return lines if last_byte == 10 else lines + 1
 
 
 __all__ = ["register", "lookup", "unregister_all", "count_lines"]

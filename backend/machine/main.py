@@ -213,6 +213,7 @@ async def lifespan(app: FastAPI):
             len(schema.get("paths", {})),
             len(schema.get("components", {}).get("schemas", {})),
         )
+        app.openapi_schema = None
     except Exception:  # noqa: BLE001 - we WANT every error here
         logger.exception("OpenAPI schema generation failed at startup")
 
@@ -422,7 +423,7 @@ if __name__ == "__main__":
 
     _reload = os.getenv("UVICORN_RELOAD", "").lower() in ("1", "true", "yes", "on")
     uvicorn.run(
-        "main:app",  # import-string form is required when reload=True
+        "main:app" if _reload else app,  # import-string form is only needed when reload=True
         host="0.0.0.0",
         port=8000,
         reload=_reload,

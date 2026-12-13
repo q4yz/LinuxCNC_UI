@@ -217,6 +217,8 @@ LimitMEMLOCK=infinity
 # display; it already defaults to :0 if DISPLAY is unset, but a
 # systemd unit has no environment of its own, so make it explicit.
 Environment=DISPLAY=:0
+# Keep glibc from creating a separate 64 MB arena per threadpool thread on 1 GB boards.
+Environment=MALLOC_ARENA_MAX=2
 # A restart or crash of this service must never take a running print
 # with it: only uvicorn is killed, LinuxCNC (same cgroup) keeps running
 # and holds its own stdin pipe. Under memory pressure the service raises

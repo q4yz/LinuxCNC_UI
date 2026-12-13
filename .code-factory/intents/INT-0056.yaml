@@ -39,7 +39,7 @@ anchorHashes:
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_due: sha256:5ff391332a96e8e8
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_maybe_capture: sha256:5bf4ed94d42dd1d2
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_finish: sha256:4f4923bf739e4d23
-  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_render: sha256:6be54449521ba7b4
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_render: sha256:74a5db47401d0869
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_write_meta: sha256:d527c68c18236bfc
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_update_meta: sha256:9bdfba1d90b756d6
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_read_meta: sha256:6d2318c7dc2d49d3

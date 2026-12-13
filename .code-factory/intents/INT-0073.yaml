@@ -21,7 +21,7 @@ linkedIssueId: null
 createdAt: 2026-12-07T20:25:07.000Z
 updatedAt: 2026-12-13T15:39:41.435Z
 anchorHashes:
-  backend/system/main.py#method:INT-0073:lifespan: sha256:addf84b695932fcb
+  backend/system/main.py#method:INT-0073:lifespan: sha256:6034e37e56452a69
   backend/system/main.py#method:INT-0073:register_machineconfig_exception_handlers: sha256:f1f45258f4313d12
   backend/system/main.py#method:INT-0073:read_root: sha256:c650619ec945f0e3
   backend/system/scripts/diag_lifespan_steps.py#method:INT-0073:_banner: sha256:2f3c3a9ec9c44e84

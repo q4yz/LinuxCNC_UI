@@ -32,10 +32,10 @@ anchorHashes:
   backend/system/services/AgentMcpService.py#method:INT-0082:_backend_tools: sha256:5240b059d357eeb8
   backend/system/services/AgentMcpService.py#method:INT-0082:tools: sha256:9c0b558e9adb17e7
   backend/system/services/AgentMcpService.py#method:INT-0082:call: sha256:8196e75e707b7ea9
-  backend/system/services/AgentMcpService.py#method:INT-0082:_error: sha256:bc5939b7dcb12ee8
-  backend/system/services/AgentMcpService.py#method:INT-0082:_result: sha256:38cd5ab9f4d0e31a
-  backend/system/services/AgentMcpService.py#method:INT-0082:_mcp_tool: sha256:79e7b6a2a41ecab8
-  backend/system/services/AgentMcpService.py#method:INT-0082:build_server: sha256:99945a4915d9bff5
+  backend/system/services/AgentMcpService.py#method:INT-0082:_error: sha256:19462fb1110788f6
+  backend/system/services/AgentMcpService.py#method:INT-0082:_result: sha256:714712e75b2f351a
+  backend/system/services/AgentMcpService.py#method:INT-0082:_mcp_tool: sha256:7a9c7f034f20b6a4
+  backend/system/services/AgentMcpService.py#method:INT-0082:build_server: sha256:9df4ae122e1bf46c
   backend/system/services/AgentMcpService.py#method:INT-0082:list_tools: sha256:f3573f6635841417
   backend/system/services/AgentMcpService.py#method:INT-0082:call_tool: sha256:a99b97b13c6355e7
-  backend/system/services/AgentMcpService.py#method:INT-0082:run: sha256:f5e7aeba7a0e0fbd
+  backend/system/services/AgentMcpService.py#method:INT-0082:run: sha256:b0ce0be2f71e9911

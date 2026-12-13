@@ -126,9 +126,8 @@ def upload_file(
         raise HTTPException(status_code=400, detail="Invalid filename.") from exc
 
     try:
-        payload = file.file.read()
-        # converted on a thread: a big print takes a while on a small host
-        safe_filename = service.save_upload(safe_filename, payload, background=True)
+        # streamed to disk and converted on a thread: a big print never sits in RAM
+        safe_filename, _ = service.save_upload_stream(safe_filename, file.file, background=True)
     except FileExistsError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except PermissionError as exc:

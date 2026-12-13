@@ -2,11 +2,12 @@ import json
 import logging
 import os
 import pickle
+import shutil
 import subprocess
 import sys
 import threading
 import time
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any, BinaryIO, Dict, Iterable, List, Optional
 from pathlib import Path
 
 from core.gcode_converter import convert, needs_conversion, ngc_name
@@ -31,6 +32,8 @@ _CONVERSION_SLOT = threading.Semaphore(1)
 CONVERT_IN_WORKER = True
 #: Longest a converter process may run (s).
 WORKER_TIMEOUT_S = 1800.0
+#: Chunk size used when streaming uploads to disk (bytes).
+_UPLOAD_CHUNK_BYTES = 64 * 1024
 
 
 class ProgramFileService(FileService):
@@ -64,6 +67,64 @@ class ProgramFileService(FileService):
             return fp.read(max_bytes)
 
     # @intent:INT-0044 Every file root goes through one FileService with per-root policy
+    def save_upload_stream(self, filename: str, stream: BinaryIO, macro_names: Optional[Iterable[str]] = None,
+                           background: bool = False) -> tuple[str, int]:
+        """Stream an uploaded file straight to disk without buffering the whole
+        program in memory. Returns ``(stored path, uploaded byte count)``."""
+        if not needs_conversion(filename):
+            target = self.safe_join(filename)
+            if target.exists() and self._is_path_read_only(target):
+                raise PermissionError(f"Refusing to overwrite read-only file: {filename}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            part = target.with_name(f".{target.name}.part")
+            written = 0
+            try:
+                with part.open("wb") as dst:
+                    while chunk := stream.read(_UPLOAD_CHUNK_BYTES):
+                        dst.write(chunk)
+                        written += len(chunk)
+                part.replace(target)
+            finally:
+                part.unlink(missing_ok=True)
+            return filename, written
+
+        stored = ngc_name(filename)
+        target = self.safe_join(stored)
+        if target.exists() and self._is_path_read_only(target):
+            raise PermissionError(f"Refusing to overwrite read-only file: {stored}")
+        if background:
+            with _CONVERSIONS_LOCK:
+                if (_CONVERSIONS.get(stored) or {}).get("error") is None and stored in _CONVERSIONS:
+                    raise FileExistsError(f"{stored} is still being converted")
+                _CONVERSIONS[stored] = {"started": time.time(), "error": None}
+        target.parent.mkdir(parents=True, exist_ok=True)
+        src_path = target.with_name(f".{target.name}.src")
+        written = 0
+        try:
+            with src_path.open("wb") as dst:
+                while chunk := stream.read(_UPLOAD_CHUNK_BYTES):
+                    dst.write(chunk)
+                    written += len(chunk)
+        except Exception:
+            src_path.unlink(missing_ok=True)
+            if background:
+                with _CONVERSIONS_LOCK:
+                    _CONVERSIONS.pop(stored, None)
+            raise
+        if background:
+            threading.Thread(
+                target=self._convert_in_background,
+                args=(filename, src_path, macro_names),
+                name=f"convert {stored}",
+                daemon=True,
+            ).start()
+            return stored, written
+        try:
+            return self._convert_and_store(filename, src_path, macro_names, in_worker=False), written
+        finally:
+            src_path.unlink(missing_ok=True)
+
+    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def save_upload(self, filename: str, data: bytes, macro_names: Optional[Iterable[str]] = None,
                     background: bool = False) -> str:
         """Store an upload; returns the path it was (or will be) stored under.
@@ -78,20 +139,10 @@ class ProgramFileService(FileService):
         as ``converting`` until it is written (atomically: LinuxCNC never
         sees half a program).
         """
-        if not needs_conversion(filename):
-            self.write_bytes(filename, data, overwrite=True)
-            return filename
-        if background:
-            stored = ngc_name(filename)
-            self.safe_join(stored)  # rejects a bad path now, not on the thread
-            with _CONVERSIONS_LOCK:
-                if (_CONVERSIONS.get(stored) or {}).get("error") is None and stored in _CONVERSIONS:
-                    raise FileExistsError(f"{stored} is still being converted")
-                _CONVERSIONS[stored] = {"started": time.time(), "error": None}
-            threading.Thread(target=self._convert_in_background, args=(filename, data, macro_names),
-                             name=f"convert {stored}", daemon=True).start()
-            return stored
-        return self._convert_and_store(filename, data, macro_names)
+        import io
+
+        stored, _ = self.save_upload_stream(filename, io.BytesIO(data), macro_names=macro_names, background=background)
+        return stored
 
     # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def write_file(self, filepath: str, content: str, overwrite: bool = True) -> None:
@@ -110,27 +161,29 @@ class ProgramFileService(FileService):
         super().write_file(filepath, content, overwrite)
 
     # @intent:INT-0044 Every file root goes through one FileService with per-root policy
-    def _convert_in_background(self, filename: str, data: bytes, macro_names: Optional[Iterable[str]]) -> None:
+    def _convert_in_background(self, filename: str, src_path: Path, macro_names: Optional[Iterable[str]]) -> None:
         stored = ngc_name(filename)
         started = time.monotonic()
         try:
             with _CONVERSION_SLOT:
                 started = time.monotonic()
-                self._convert_and_store(filename, data, macro_names, in_worker=True)
+                self._convert_and_store(filename, src_path, macro_names, in_worker=True)
         except Exception as exc:  # noqa: BLE001 - reported in the listing
             logger.exception("Converting %s failed", filename)
             with _CONVERSIONS_LOCK:
                 _CONVERSIONS[stored] = {"started": time.time(), "error": str(exc) or type(exc).__name__}
             return
+        finally:
+            src_path.unlink(missing_ok=True)
         with _CONVERSIONS_LOCK:
             _CONVERSIONS.pop(stored, None)
         logger.info("Converted %s in %.1f s", filename, time.monotonic() - started)
 
     # @intent:INT-0044 Every file root goes through one FileService with per-root policy
-    def _convert_and_store(self, filename: str, data: bytes, macro_names: Optional[Iterable[str]],
+    def _convert_and_store(self, filename: str, src_path: Path, macro_names: Optional[Iterable[str]],
                            in_worker: bool = False) -> str:
-        """Convert and write ``<name>.ngc`` atomically. ``in_worker``: in a
-        converter process of its own (``core.gcode_convert_worker``) —
+        """Convert ``src_path`` and write ``<name>.ngc`` atomically. ``in_worker``:
+        in a converter process of its own (``core.gcode_convert_worker``) —
         the background path; small in-process jobs (a calibration test
         print) skip the process start."""
         names = list(macro_names) if macro_names is not None else self._macro_names()
@@ -151,11 +204,11 @@ class ProgramFileService(FileService):
         # written next to it and renamed: a reader never gets half a program
         target.parent.mkdir(parents=True, exist_ok=True)
         part = target.with_name(f".{target.name}.part")
-        text = data.decode("utf-8", errors="replace")
         try:
             if in_worker and CONVERT_IN_WORKER:
-                notes, count = self._convert_in_worker(text, args, kwargs, part)
+                notes, count = self._convert_in_worker(src_path, args, kwargs, part)
             else:
+                text = src_path.read_text(encoding="utf-8", errors="replace")
                 result = convert(text, *args, **kwargs)
                 part.write_bytes(result.text.encode("utf-8"))
                 notes, count = [str(n) for n in result.notes[:50]], len(result.notes)
@@ -169,9 +222,10 @@ class ProgramFileService(FileService):
 
     # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     @staticmethod
-    def _convert_in_worker(text: str, args: tuple[Any, ...], kwargs: Dict[str, Any], part: Path) -> tuple[List[str], int]:
+    def _convert_in_worker(src_path: Path, args: tuple[Any, ...], kwargs: Dict[str, Any],
+                           part: Path) -> tuple[List[str], int]:
         """Run :mod:`core.gcode_convert_worker`; ``(notes, note count)``."""
-        job = pickle.dumps({"text": text, "args": args, "kwargs": kwargs, "part": str(part)})
+        job = pickle.dumps({"source": str(src_path), "args": args, "kwargs": kwargs, "part": str(part)})
         env = dict(os.environ, PYTHONPATH=os.pathsep.join(p for p in sys.path if p))
         try:
             done = subprocess.run([sys.executable, "-m", "core.gcode_convert_worker"], input=job,

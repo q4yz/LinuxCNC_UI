@@ -22,7 +22,7 @@ linkedIssueId: null
 createdAt: 2026-12-07T20:18:44.000Z
 updatedAt: 2026-12-13T15:47:43.141Z
 anchorHashes:
-  backend/common/core/gcode_convert_worker.py#method:INT-0044:run: sha256:f0d2fce593d25f5b
+  backend/common/core/gcode_convert_worker.py#method:INT-0044:run: sha256:b52752c5631d331d
   backend/common/core/gcode_convert_worker.py#method:INT-0044:main: sha256:d2b0d372113b029e
   backend/common/domain_file_services/ConfigFileService.py#method:INT-0044:cfg_filter: sha256:d9543d83136268bd
   backend/common/domain_file_services/FileService.py#method:INT-0044:to_dict: sha256:46c5de0d0a8c265f
@@ -49,11 +49,11 @@ anchorHashes:
   backend/common/domain_file_services/paths.py#method:INT-0044:default_machine_hardware_json: sha256:a2ad2b94c1aae71e
   backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:gcode_filter: sha256:ec353df6aa39de94
   backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:read_head: sha256:5d7f74a90bf3506b
-  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:save_upload: sha256:bd47bdbcf895719f
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:save_upload: sha256:3a46a01b4d34f924
   backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:write_file: sha256:3da4cdd515b5dc49
-  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:_convert_in_background: sha256:fb61e8e8d7cece07
-  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:_convert_and_store: sha256:a8ea778cdb3c0e19
-  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:_convert_in_worker: sha256:61224aea351625f5
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:_convert_in_background: sha256:b820d83b00d9c34d
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:_convert_and_store: sha256:4e456ac8d6fd30cd
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:_convert_in_worker: sha256:fcf6a0da484d3463
   backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:_bed: sha256:e8151a967cfcaa40
   backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:_merge_tolerance: sha256:ab1684ce6d80ba2c
   backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:_machine_payload: sha256:ef4fe7114850c5e4
