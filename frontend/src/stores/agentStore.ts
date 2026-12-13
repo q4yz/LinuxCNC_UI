@@ -17,8 +17,13 @@ import {
   type ChatMessage,
 } from "../agent/agentChat";
 
-/** How often the panel asks for the assistant's pending actions (ms). */
+/** How often the panel asks for the assistant's pending actions while
+ * the assistant is in use: panel open, a reply streaming, or an action
+ * waiting (ms). */
 export const CONFIRMATION_POLL_MS = 2000;
+/** The same while nobody uses the assistant: an external MCP client's
+ * request still unfolds the panel, a few seconds later. */
+export const CONFIRMATION_IDLE_POLL_MS = 15000;
 
 /** The assistant chat panel: open state, the conversation, sending, and
  * the assistant's actions waiting for the operator's approval. */
@@ -131,16 +136,32 @@ export const useAgentStore = defineStore("agent", () => {
     if (fresh.length > 0) open.value = true;
   }
 
+  /** Fast while the assistant is in use, slow otherwise (§4: a 2 s poll
+   * from every open browser tab, all day, kept the CB1 busy). */
+  // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
+  function confirmationPollMs(): number {
+    return open.value || busy.value || pending.value.length > 0 ? CONFIRMATION_POLL_MS : CONFIRMATION_IDLE_POLL_MS;
+  }
+
+  // Opening the panel asks at once instead of after the idle interval.
+  watch(open, (isOpen) => {
+    if (isOpen && polling) void pollTick();
+  });
+
+  // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
+  async function pollTick(): Promise<void> {
+    if (pollTimer !== null) clearTimeout(pollTimer);
+    pollTimer = null;
+    // A hidden tab asks nothing; it catches up when shown again.
+    if (typeof document === "undefined" || !document.hidden) await refreshConfirmations();
+    if (polling && pollTimer === null) pollTimer = setTimeout(() => void pollTick(), confirmationPollMs());
+  }
+
   // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
   function startPolling(): void {
     if (polling) return;
     polling = true;
-    // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
-    const tick = async () => {
-      await refreshConfirmations();
-      if (polling) pollTimer = setTimeout(tick, CONFIRMATION_POLL_MS);
-    };
-    void tick();
+    void pollTick();
   }
 
   // @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals

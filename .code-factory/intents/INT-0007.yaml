@@ -21,7 +21,7 @@ tags:
   - concurrency
 linkedIssueId: null
 createdAt: 2026-12-06T23:09:57.981Z
-updatedAt: 2026-12-13T15:39:40.751Z
+updatedAt: 2026-12-13T15:44:25.549Z
 anchorHashes:
   backend/system/services/MachineLifecycleService.py#method:INT-0007:_linuxcnc_sources: sha256:34cb7a58ade0a5c8
   backend/system/services/MachineLifecycleService.py#method:INT-0007:running_inis: sha256:fce2c00ac5313f2d
@@ -42,7 +42,7 @@ anchorHashes:
   backend/system/services/MachineLifecycleService.py#method:INT-0007:_merged_tail: sha256:bf01621229f43377
   backend/system/services/MachineLifecycleService.py#method:INT-0007:status: sha256:0d5a445a3c03fc39
   backend/system/services/MachineLifecycleService.py#method:INT-0007:start: sha256:6559f52d06c33098
-  backend/system/services/MachineLifecycleService.py#method:INT-0007:_start: sha256:5571950cae8d6c2e
+  backend/system/services/MachineLifecycleService.py#method:INT-0007:_start: sha256:2df2c0909538dcc9
   backend/system/services/MachineLifecycleService.py#method:INT-0007:_calibrated: sha256:342e6665c13c186d
   backend/system/services/MachineLifecycleService.py#method:INT-0007:_calibrate_boards: sha256:6e68c6953523f28b
   backend/system/services/MachineLifecycleService.py#method:INT-0007:_reap: sha256:d7be0c306320126d

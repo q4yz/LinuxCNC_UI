@@ -19,7 +19,7 @@ tags:
   - dto
 linkedIssueId: null
 createdAt: 2026-12-07T20:18:44.000Z
-updatedAt: 2026-12-07T20:18:47.301Z
+updatedAt: 2026-12-13T15:44:26.292Z
 anchorHashes:
   backend/common/dtos/calibration/CalibrationPinsDto.py#method:INT-0040:shaper_freq: sha256:f8bdef3ac7bd033b
   backend/common/dtos/calibration/CalibrationPinsDto.py#method:INT-0040:resonance_amp: sha256:6aa815b4ddbcc282
@@ -47,7 +47,7 @@ anchorHashes:
   backend/common/dtos/pins/ReadOnlyDynamicHalPin.py#method:INT-0040:get_direction: sha256:33105aeb8dc9e22d
   backend/common/dtos/pins/ReadOnlyDynamicHalPin.py#method:INT-0040:get_pin_name: sha256:3d2fc9ebc871ac93
   backend/common/dtos/pins/ReadWriteDynamicHalPin.py#method:INT-0040:get_value: sha256:d100ff25709d98d5
-  backend/common/dtos/pins/ReadWriteDynamicHalPin.py#method:INT-0040:set_value: sha256:19fa1c47f17b3a26
+  backend/common/dtos/pins/ReadWriteDynamicHalPin.py#method:INT-0040:set_value: sha256:6e10c8c165e9e6b9
   backend/common/dtos/pins/ReadWriteDynamicHalPin.py#method:INT-0040:get_doc_string: sha256:63666e2aab8192a8
   backend/common/dtos/pins/ReadWriteDynamicHalPin.py#method:INT-0040:get_direction: sha256:a3525087c6f1cdae
   backend/common/dtos/pins/ReadWriteDynamicHalPin.py#method:INT-0040:get_pin_name: sha256:3d2fc9ebc871ac93

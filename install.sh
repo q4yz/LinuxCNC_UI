@@ -276,6 +276,23 @@ sudo -u "$REAL_USER" chmod -R 755 "$UI_DIST_DIR"
 echo -e "\n---> Configuring Nginx..."
 bash "$PROJECT_DIR/scripts/configure_nginx.sh"
 
+# 9b. Rotate the LinuxCNC console log during long sessions. The system
+# service rotates it at every session start (over 10 MB); a session that
+# runs for weeks is covered here. LinuxCNC appends (O_APPEND), so
+# copytruncate is safe while it writes.
+echo -e "\n---> Configuring log rotation..."
+cat << EOF > /etc/logrotate.d/linuxcnc-ui
+$PROJECT_DIR/logs/linuxcnc_console.log $REAL_HOME/linuxcnc_print.txt $REAL_HOME/linuxcnc_debug.txt {
+    su $REAL_USER $REAL_USER
+    size 20M
+    rotate 2
+    compress
+    missingok
+    notifempty
+    copytruncate
+}
+EOF
+
 # 10. Configure sudoers for passwordless service management
 #
 # scripts/update.sh runs as $REAL_USER (not root) and needs to

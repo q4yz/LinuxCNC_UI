@@ -438,6 +438,7 @@ class MachineLifecycleService:
         env[MACHINE_TOKEN_ENV] = machine_token()
 
         _CONSOLE_LOG.parent.mkdir(parents=True, exist_ok=True)
+        _logs.rotate_if_large(_CONSOLE_LOG)
         try:
             log_handle = open(_CONSOLE_LOG, "a", buffering=1, encoding="utf-8")
         except OSError as exc:  # pragma: no cover - unwritable repo root

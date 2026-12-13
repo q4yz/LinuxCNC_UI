@@ -28,7 +28,7 @@ class ReadWriteDynamicHalPin(HalPin[T]):
 
         try:
             HalComponentConnection.write(self.pin, value)
-            logger.info("HAL write native -> %s = %s", full_pin_name, value)
+            logger.debug("HAL write native -> %s = %s", full_pin_name, value)
         except RuntimeError:
             logger.error("Cannot set %s: HAL component not initialized. Did you call HalPin.initialize_component()?",
                          full_pin_name)

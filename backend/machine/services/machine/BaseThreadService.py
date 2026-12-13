@@ -45,7 +45,7 @@ class BaseThreadSnapshotService:
         """Assembles the snapshot based on the requested mode."""
         started = time.monotonic()
 
-        logger.info("base_thread.snapshot: assembling dashboard payload mode=%s", mode.value)
+        logger.debug("base_thread.snapshot: assembling dashboard payload mode=%s", mode.value)
 
         # Program progress (current G-code line) has no static config, so only fetch it for BASE or ALL
         include_progress = (mode in {ResponseTier.BASE, ResponseTier.ALL})
@@ -76,7 +76,7 @@ class BaseThreadSnapshotService:
         ace = self._ace_state() if include_progress else None
 
         elapsed_ms = (time.monotonic() - started) * 1000.0
-        logger.info(
+        logger.debug(
             "base_thread.snapshot: assembled sensors=%d tools=%d in %.1fms",
             len(sensors) if sensors else 0,
             len(tools) if tools else 0,
@@ -123,7 +123,7 @@ class BaseThreadSnapshotService:
     # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
     def _tools_snapshot(self, mode: ResponseTier) -> Dict[str, ToolStateResponseModel]:
         """Build the operator-facing tool list via the tool mappers."""
-        logger.info("base_thread.snapshot: building tools overlay")
+        logger.debug("base_thread.snapshot: building tools overlay")
         out: Dict[str, ToolStateResponseModel] = {}
 
         states = self.tool_service.get_states()
@@ -146,7 +146,7 @@ class BaseThreadSnapshotService:
     # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
     def _sensors_snapshot(self, mode: ResponseTier) -> Dict[str, Union[HeaterStateResponse, TemperatureStateResponse]]:
         """Build the sensors dictionary using the strongly typed response models."""
-        logger.info("base_thread.snapshot: building sensors overlay")
+        logger.debug("base_thread.snapshot: building sensors overlay")
         out: Dict[str, Union[HeaterStateResponse, TemperatureStateResponse]] = {}
 
         states = self.temperature_service.get_states()

@@ -19,6 +19,11 @@ logger = logging.getLogger("backend.system.machine_lifecycle")
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_CONSOLE_LOG = REPO_ROOT / "logs" / "linuxcnc_console.log"
 
+#: The console log is rotated at a session start once it is this big;
+#: two old files are kept (``.1``, ``.2``). It grew to 185 MB on a CB1.
+CONSOLE_LOG_MAX_BYTES = 10 * 1024 * 1024
+CONSOLE_LOG_BACKUPS = 2
+
 #: LinuxCNC's own launcher redirects its stdout/stderr to these two
 #: files under the user's home directory the moment it decides it's
 #: not talking to an interactive terminal — which is exactly our
@@ -135,3 +140,25 @@ __all__ = [
     "tag_linuxcnc_line",
     "tag_ui_line",
 ]
+
+
+# @intent:INT-0080 LinuxCNC runs as a supervised session the system service can find, log and clean up
+def rotate_if_large(
+    path: Path, max_bytes: int = CONSOLE_LOG_MAX_BYTES, backups: int = CONSOLE_LOG_BACKUPS
+) -> bool:
+    """Move ``path`` to ``path.1`` (``.1`` to ``.2`` ...) once it is
+    ``max_bytes`` or more; ``True`` when it was rotated. Called before a
+    session opens the log, so no writer holds the old file. A rotation
+    that fails only costs the rotation."""
+    try:
+        if path.stat().st_size < max_bytes:
+            return False
+        for index in range(backups - 1, 0, -1):
+            older = path.with_name(f"{path.name}.{index}")
+            if older.exists():
+                os.replace(older, path.with_name(f"{path.name}.{index + 1}"))
+        os.replace(path, path.with_name(f"{path.name}.1"))
+    except OSError:
+        return False
+    logger.info("Rotated %s (over %d bytes).", path, max_bytes)
+    return True

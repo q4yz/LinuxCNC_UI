@@ -73,6 +73,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
   // Non-reactive internals. This fixes the old gotcha: since it's a local
   // variable and not in a `state: () => ({})` block, Vue won't wrap it in a proxy.
   let pollHandle: ReturnType<typeof setInterval> | null = null;
+  let snapshotInFlight = false;
 
   // `axes` is entirely static — every field the backend's own
   // AxisMapper exposes (id, jointNumbers, minLimit, maxLimit) is
@@ -148,6 +149,10 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
 
   // @intent:INT-0090 Pinia stores own client state and front the facades
   async function refresh(): Promise<void> {
+    // A hidden tab asks nothing, and a slow answer (a busy board) is
+    // never stacked with the next tick: one snapshot in flight at most.
+    if (snapshotInFlight || (typeof document !== "undefined" && document.hidden)) return;
+    snapshotInFlight = true;
     try {
       // The baseThreadFacade handles all data extraction and mappers now
       const snapshot = await baseThreadFacade.fetchSnapshot();
@@ -174,6 +179,8 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
       // Don't wait for the next 3 s heartbeat tick: probe now, so a
       // backend that just died gates the UI (and stops this poll) fast.
       void useMachineOnline().checkMachineOnline();
+    } finally {
+      snapshotInFlight = false;
     }
   }
 

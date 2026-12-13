@@ -39,7 +39,7 @@ class MockComponent:
         if pin_name not in self._pins:
             logger.warning("MOCK HAL: Writing to unassigned pin '%s'", pin_name)
         self.internal_hal.set_pin(f"{self.name}.{pin_name}", value)
-        logger.info("MOCK HAL Write: %s.%s = %s", self.name, pin_name, value)
+        logger.debug("MOCK HAL Write: %s.%s = %s", self.name, pin_name, value)
 
     def __getitem__(self, pin_name: str):
         """Allows reading from the pin like: val = comp['override']"""

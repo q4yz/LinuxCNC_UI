@@ -1123,3 +1123,19 @@ def test_launcher_running_needs_the_linuxcnc_launcher():
     assert launcher_running([1, 3], read_name=names.__getitem__) is True
     # An unreadable name never counts as "gone".
     assert launcher_running([1, 4], read_name=names.__getitem__) is True
+
+
+def test_the_console_log_is_rotated_once_it_is_large(tmp_path):
+    from services.lifecycle_logs import rotate_if_large
+
+    log = tmp_path / "linuxcnc_console.log"
+    log.write_text("x" * 10)
+    assert rotate_if_large(log, max_bytes=100) is False
+    log.write_text("a" * 200)
+    assert rotate_if_large(log, max_bytes=100, backups=2) is True
+    log.write_text("b" * 200)
+    assert rotate_if_large(log, max_bytes=100, backups=2) is True
+    assert not log.exists()
+    assert (tmp_path / "linuxcnc_console.log.1").read_text().startswith("b")
+    assert (tmp_path / "linuxcnc_console.log.2").read_text().startswith("a")
+    assert rotate_if_large(tmp_path / "missing.log") is False

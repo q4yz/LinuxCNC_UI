@@ -18,7 +18,7 @@ tags:
   - assistant
 linkedIssueId: null
 createdAt: 2026-12-07T20:27:54.000Z
-updatedAt: 2026-12-07T20:37:39.915Z
+updatedAt: 2026-12-13T15:44:27.316Z
 anchorHashes:
   frontend/src/agent/agentChat.ts#method:INT-0095:send: sha256:e0539bdb438c37d7
   frontend/src/agent/agentChat.ts#method:INT-0095:setAgentTransport: sha256:bedf077c2c690b1b
@@ -66,7 +66,8 @@ anchorHashes:
   frontend/src/stores/agentStore.ts#method:INT-0095:stop: sha256:49f7c76b17048203
   frontend/src/stores/agentStore.ts#method:INT-0095:clear: sha256:75d8a37616cc95e0
   frontend/src/stores/agentStore.ts#method:INT-0095:refreshConfirmations: sha256:be7a61e4b406406e
-  frontend/src/stores/agentStore.ts#method:INT-0095:startPolling: sha256:def3bb8cc1ed4677
-  frontend/src/stores/agentStore.ts#method:INT-0095:tick: sha256:e1ed53ed91719225
+  frontend/src/stores/agentStore.ts#method:INT-0095:confirmationPollMs: sha256:036f09defeeb8944
+  frontend/src/stores/agentStore.ts#method:INT-0095:pollTick: sha256:99ef863690248046
+  frontend/src/stores/agentStore.ts#method:INT-0095:startPolling: sha256:97eceef61eb82329
   frontend/src/stores/agentStore.ts#method:INT-0095:stopPolling: sha256:c5f4dbdaa762f559
   frontend/src/stores/agentStore.ts#method:INT-0095:answer: sha256:4271a533d13a305f
