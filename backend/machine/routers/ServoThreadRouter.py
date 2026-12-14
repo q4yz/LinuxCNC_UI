@@ -51,6 +51,10 @@ async def websocket_telemetry(websocket: WebSocket):
         await websocket.send_text(initial_payload)
         # The sliders every client shows the same (jog speed, ...).
         await websocket.send_text(service.get_shared_values_json())
+        # Initial 1 Hz base-thread snapshot so the dashboard populates at once.
+        base_snapshot = service.get_base_snapshot_json()
+        if base_snapshot is not None:
+            await websocket.send_text(base_snapshot)
 
         # Listen for inbound commands
         while True:

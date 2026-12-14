@@ -15,9 +15,10 @@ cnc_ini/*.txt
 log/
 .env
 
-# Backend virtual environment
+# Backend virtual environment & compiled C accelerators
 backend/venv/
 backend/.env
+backend/common/core/libgcode_fast.so
 
 # Frontend build & dependencies
 frontend/node_modules/

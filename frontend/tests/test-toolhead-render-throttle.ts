@@ -56,37 +56,10 @@ test("the position watch is not deep — position is always wholly reassigned, n
   );
 });
 
-test("one-time/rebuild paths (init, limits, toolpath load/redraw/rebuild, WCS marker) each log when triggered", () => {
+test("animate() is demand-driven and does not spam console.log on every WebGL frame", () => {
   const text = read();
-  assert.match(text, /console\.log\(['"]\[NgcViewer] initThreeJS\(\)/, "initThreeJS must log — should fire once for the shared instance's lifetime");
-  assert.match(text, /console\.log\(['"]\[NgcViewer] setMachineLimits\(\)/, "setMachineLimits must log — should fire once now that axes are static-fetched");
-  assert.match(text, /console\.log\(['"]\[NgcViewer] loadProgramToolpath\(\)/, "loadProgramToolpath must log");
-  assert.match(text, /console\.log\(['"]\[NgcViewer] redrawToolpath\(\)/, "redrawToolpath must log — must not fire during a plain jog with no loaded program");
-  assert.match(text, /console\.log\(`\[NgcViewer] replaceToolpathMesh\(\)/, "replaceToolpathMesh must log the segment count it rebuilds");
-  assert.match(text, /console\.log\(['"]\[NgcViewer] updateWcsMarker\(\)/, "updateWcsMarker must log");
-});
-
-test("the actual WebGL render call is logged with a timestamp for rate observation", () => {
-  const text = read();
-  assert.match(
-    text,
-    /console\.log\(`\[NgcViewer] renderer\.render\(\) at t=\$\{performance\.now\(\)\.toFixed\(1\)\}ms`\)/,
-    "the render() call site must log a performance.now() timestamp so real render rate can be measured",
-  );
-  const renderBlock = text.match(/if \(renderer && scene && camera\) \{[\s\S]*?\n\s*\}/)?.[0] ?? "";
-  assert.ok(renderBlock.indexOf("console.log") < renderBlock.indexOf("renderer.render(scene, camera)"), "must log immediately before the actual render call");
-});
-
-test("the toolpath-rebuild watchers log their source and payload before deciding whether to redraw", () => {
-  const text = read();
-  assert.match(
-    text,
-    /watch\(motionLine, \(line\) => \{[\s\S]{0,200}console\.log\(['"]\[NgcViewer] motionLine watch fired/,
-    "the motionLine watch must log on every fire, before the lastLoadedFilename guard",
-  );
-  assert.match(
-    text,
-    /console\.log\(['"]\[NgcViewer] g5x\/g92-offset watch fired/,
-    "the g5x/g92-offset watch must log on every fire — if this logs during a plain jog with no WCS change, that's a real reactivity bug, not just noise",
-  );
+  const animateBlock = text.match(/const animate = \(\) => \{[\s\S]*?\n\}/)?.[0] ?? "";
+  assert.ok(animateBlock, "expected to find animate()");
+  assert.doesNotMatch(animateBlock, /console\.log/, "animate() must not log on every rendered frame");
+  assert.match(animateBlock, /scheduleFrame\(\)/, "animate() must reschedule only when active work remains");
 });

@@ -13,10 +13,19 @@ from tools_constants import (
     M4_BACKWARD,
     M5_STOP,
 )
-from dtos.tools import SpindleDigitalStateDTO, SpindleAnalogStateDTO, HeaterStateDTO, ExtruderStateDTO, ToolPins
+from core.field_masking import ResponseTier
+from dtos.tools import (
+    ExtruderPins,
+    ExtruderStateDTO,
+    HeaterPins,
+    HeaterStateDTO,
+    SpindleAnalogStateDTO,
+    SpindleDigitalStateDTO,
+    ToolPins,
+)
+from mappers.tools.ExtruderMapper import ExtruderMapper
 from mappers.tools.ToolPinsMapper import ToolPinsMapper
 from mappers.tools.ToolStateMapper import ToolStateMapper
-from mappers.tools.ToolPinsMapper import ToolPinsMapper
 from services.HalPinService import HalPinService
 
 logger = logging.getLogger("backend.tools_service")
@@ -54,7 +63,22 @@ class ToolsService(HalPinService):
 
         return self._halpins_cache or []
 
-    def get_states(self) -> list[SpindleDigitalStateDTO | SpindleAnalogStateDTO | HeaterStateDTO | ExtruderStateDTO]:
+    def get_states(
+        self, mode: ResponseTier = ResponseTier.ALL
+    ) -> list[SpindleDigitalStateDTO | SpindleAnalogStateDTO | HeaterStateDTO | ExtruderStateDTO]:
+        if mode == ResponseTier.BASE:
+            out = []
+            for halpin in self.get_halpins():
+                if isinstance(halpin, HeaterPins):
+                    # Heater live values are already read once by TemperatureService.
+                    continue
+                if isinstance(halpin, ExtruderPins):
+                    out.append(ExtruderMapper.to_state_dto(halpin, include_heater=False))
+                    continue
+                state = ToolStateMapper.to_state_dto(halpin)
+                if state is not None:
+                    out.append(state)
+            return out
         states = (ToolStateMapper.to_state_dto(halpin) for halpin in self.get_halpins())
         return [state for state in states if state is not None]
 

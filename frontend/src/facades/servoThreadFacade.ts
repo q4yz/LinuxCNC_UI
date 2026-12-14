@@ -1,5 +1,6 @@
 // Servo-thread facade: the telemetry WebSocket (full state + deltas into the servo-thread store) and jog commands.
 import { useServoThreadStore } from '../stores/servoThread';
+import { useBaseThreadStore } from '../stores/baseThread';
 import { useConsoleStore } from '../stores/console';
 import { describeError } from '../core/error-format';
 import { onTokenChange, withToken } from '../core/authToken';
@@ -184,6 +185,13 @@ export class ServoThreadFacade {
                         // apply to state. Without this case every
                         // heartbeat would hit ``default`` and spam
                         // the console.
+                        break;
+                    case 'base_snapshot':
+                        // 1 Hz base-thread snapshot pushed once for all
+                        // clients — replaces per-tab HTTP polling.
+                        useBaseThreadStore().applyWsSnapshot(
+                            envelope.data as unknown as Record<string, unknown>,
+                        );
                         break;
                     default:
                         console.warn('Unknown telemetry type:', envelope.type);

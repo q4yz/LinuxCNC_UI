@@ -134,13 +134,18 @@ export const useTemperatureStore = defineStore(
                 date.getSeconds(),
             )}.${cents.toString().padStart(2, "0")}`;
 
-            history.value.push({
-                timestamp: now,
-                time: label,
-                sensors: clone(sensors.value || {}),
-            });
+            const current = sensors.value || {};
+            const copied: Record<string, ChartSensorShape> = {};
+            for (const [k, v] of Object.entries(current)) {
+                copied[k] = v.target !== undefined ? { actual: v.actual, target: v.target } : { actual: v.actual };
+            }
+
+            const buf = history.value;
+            buf.push({ timestamp: now, time: label, sensors: copied });
             const cutoff = now - windowMs.value;
-            history.value = history.value.filter((p) => p.timestamp >= cutoff);
+            let drop = 0;
+            while (drop < buf.length && buf[drop].timestamp < cutoff) drop++;
+            if (drop > 0) buf.splice(0, drop);
         }
 
         function ingest(readings: ReadingSet) {

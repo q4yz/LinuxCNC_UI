@@ -130,12 +130,23 @@ async function fetchStatic(): Promise<Snapshot> {
   }
 }
 
+/**
+ * Map a WS-pushed ``base_snapshot`` wire payload over the cached static tier.
+ * Returns ``null`` while the static tier has not loaded yet so the store can
+ * replay it as soon as ``fetchStatic()`` resolves.
+ */
+function fromBaseWire(live: Wire): Snapshot | null {
+  const fixed = staticWire;
+  if (fixed === null || !isObject(live)) return null;
+  return toSnapshot(mergeTiers(fixed, live));
+}
+
 /** Forget the static tier (the backend restarted: its config may have
  * changed) — the poll asks for everything until it is fetched again. */
 function resetStatic(): void {
   staticWire = null;
 }
 
-export const baseThreadFacade = Object.freeze({ fetchSnapshot, fetchStatic, resetStatic });
+export const baseThreadFacade = Object.freeze({ fetchSnapshot, fetchStatic, fromBaseWire, resetStatic });
 
 export default baseThreadFacade;

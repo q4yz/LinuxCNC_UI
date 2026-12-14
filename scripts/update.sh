@@ -187,6 +187,10 @@ else
     pip install $REQ_ARGS
 fi
 
+if [ -f "scripts/build_gcode_fast.sh" ]; then
+    bash "$PROJECT_DIR/scripts/build_gcode_fast.sh" || echo "Warning: G-code C accelerator build failed; using pure-Python fallback." >&2
+fi
+
 phase "stopping services"
 # Only the system service (:8001) is a systemd unit — the machine
 # backend (:8000) is spawned by the system service like a program,

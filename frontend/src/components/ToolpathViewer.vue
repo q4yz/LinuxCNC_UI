@@ -56,13 +56,18 @@ let resizeObserver: ResizeObserver | null = null;
 let worker: Worker | null = null;
 let currentJobId = 0;
 
-// Render-on-demand, same pattern (and same reasoning) as
-// ``NgcCoordinateSystemViewer.vue``: redraw only when the camera
-// moved, the mesh was rebuilt, or the container resized — not every
-// animation frame unconditionally.
+// Render-on-demand: only schedule requestAnimationFrame while a render
+// or OrbitControls damping glide is active — 0 Hz when idle.
 let needsRender = true;
+let rafId = 0;
+function scheduleRender(): void {
+  if (!rafId && renderer) {
+    rafId = requestAnimationFrame(renderLoop);
+  }
+}
 function requestRender(): void {
   needsRender = true;
+  scheduleRender();
 }
 
 const { rendererOptions, pixelRatioFor } = useRenderQuality();
@@ -90,6 +95,7 @@ function initScene(): void {
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.addEventListener("change", requestRender);
+  controls.addEventListener("start", requestRender);
 
   resizeObserver = new ResizeObserver(() => {
     if (!container || !renderer || !camera) return;
@@ -102,17 +108,20 @@ function initScene(): void {
   });
   resizeObserver.observe(container);
 
-  renderLoop();
+  requestRender();
 }
 
 function renderLoop(): void {
+  rafId = 0;
   if (!renderer || !scene || !camera || !controls) return;
-  controls.update();
+  const dampingActive = controls.update();
   if (needsRender) {
     needsRender = false;
     renderer.render(scene, camera);
   }
-  requestAnimationFrame(renderLoop);
+  if (needsRender || dampingActive) {
+    scheduleRender();
+  }
 }
 
 // --- toolpath mesh ---------------------------------------------------------
@@ -218,10 +227,15 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  if (rafId) {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
   resizeObserver?.disconnect();
   resizeObserver = null;
   clearToolpath();
   controls?.removeEventListener("change", requestRender);
+  controls?.removeEventListener("start", requestRender);
   controls?.dispose();
   controls = null;
   renderer?.dispose();

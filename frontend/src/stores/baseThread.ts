@@ -73,6 +73,12 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
   // Non-reactive internals. This fixes the old gotcha: since it's a local
   // variable and not in a `state: () => ({})` block, Vue won't wrap it in a proxy.
   let pollHandle: ReturnType<typeof setInterval> | null = null;
+  let refreshInFlight: Promise<void> | null = null;
+  // While /ws/telemetry pushes 1 Hz ``base_snapshot`` frames, skip the
+  // redundant HTTP poll; automatically fall back to HTTP if WS stops.
+  const WS_FALLBACK_AFTER_MS = 3_000;
+  let lastWsSnapshotAt = 0;
+  let pendingWsWire: Record<string, unknown> | null = null;
 
   // `axes` is entirely static — every field the backend's own
   // AxisMapper exposes (id, jointNumbers, minLimit, maxLimit) is
@@ -142,34 +148,54 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
     ace.value = state.configured ? state : null;
   }
 
-  async function refresh(): Promise<void> {
-    try {
-      // The baseThreadFacade handles all data extraction and mappers now
-      const snapshot = await baseThreadFacade.fetchSnapshot();
+  function applySnapshot(snapshot: Awaited<ReturnType<typeof baseThreadFacade.fetchSnapshot>>): void {
+    // Entity Surface. ``axes`` is deliberately NOT reassigned here
+    // — it's wholly static data, sourced once by fetchStaticAxes()
+    // below, not by the 1 Hz update.
+    progress.value = snapshot.progress;
+    readings.value = snapshot.readings;
+    toolList.value = snapshot.toolList;
+    speedOverride.value = snapshot.speedOverride;
+    io.value = snapshot.io;
+    leds.value = snapshot.leds;
+    printTuning.value = snapshot.printTuning;
+    ace.value = snapshot.ace;
 
-      // Entity Surface. ``axes`` is deliberately NOT reassigned here
-      // — it's wholly static data, sourced once by fetchStaticAxes()
-      // below, not by this 1 Hz poll. See the comment by
-      // `staticAxesLoaded` above.
-      progress.value = snapshot.progress;
-      readings.value = snapshot.readings;
-      toolList.value = snapshot.toolList;
-      speedOverride.value = snapshot.speedOverride;
-      io.value = snapshot.io;
-      leds.value = snapshot.leds;
-      printTuning.value = snapshot.printTuning;
-      ace.value = snapshot.ace;
+    timestamp.value = snapshot.timestamp;
+    connectionStatus.value = "connected";
+  }
 
-      timestamp.value = snapshot.timestamp;
-      connectionStatus.value = "connected";
-    } catch (err: unknown) {
-      // Loud logging — silent swallows have masked two regressions already.
-      console.error("[baseThread] refresh failed:", err);
-      connectionStatus.value = "error";
-      // Don't wait for the next 3 s heartbeat tick: probe now, so a
-      // backend that just died gates the UI (and stops this poll) fast.
-      void useMachineOnline().checkMachineOnline();
+  function applyWsSnapshot(wire: Record<string, unknown>): void {
+    if (!wire || typeof wire !== "object") return;
+    lastWsSnapshotAt = Date.now();
+    const snapshot = baseThreadFacade.fromBaseWire(wire);
+    if (snapshot !== null) {
+      pendingWsWire = null;
+      applySnapshot(snapshot);
+    } else {
+      pendingWsWire = wire;
     }
+  }
+
+  async function refresh(): Promise<void> {
+    if (refreshInFlight) return refreshInFlight;
+    refreshInFlight = (async () => {
+      try {
+        // The baseThreadFacade handles all data extraction and mappers now
+        const snapshot = await baseThreadFacade.fetchSnapshot();
+        applySnapshot(snapshot);
+      } catch (err: unknown) {
+        // Loud logging — silent swallows have masked two regressions already.
+        console.error("[baseThread] refresh failed:", err);
+        connectionStatus.value = "error";
+        // Don't wait for the next 3 s heartbeat tick: probe now, so a
+        // backend that just died gates the UI (and stops this poll) fast.
+        void useMachineOnline().checkMachineOnline();
+      } finally {
+        refreshInFlight = null;
+      }
+    })();
+    return refreshInFlight;
   }
 
   /**
@@ -187,6 +213,11 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
         const snapshot = await baseThreadFacade.fetchStatic();
         axes.value = snapshot.axes;
         mcus.value = snapshot.mcus;
+        if (pendingWsWire !== null) {
+          const merged = baseThreadFacade.fromBaseWire(pendingWsWire);
+          pendingWsWire = null;
+          if (merged !== null) applySnapshot(merged);
+        }
         if (maxAxisVelocity.value === null) {
           useConsoleStore().warning(
             "Axis limits: no axis reports max_velocity — speed sliders stay unsynced " +
@@ -205,18 +236,22 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
   }
 
   /**
-   * Arm the 1 Hz snapshot poll. Fires immediately so the operator
-   * sees populated data on the first frame after the machine comes
-   * online, then settles into the 1 Hz cadence.
+   * Arm the base-thread lifecycle. Fetches the static tier once; live
+   * 1 Hz updates arrive via ``/ws/telemetry`` (``base_snapshot``), and
+   * the interval only falls back to HTTP ``refresh()`` when WS frames
+   * have not arrived recently.
    */
   function armPoll(): void {
     if (pollHandle) return;
     connectionStatus.value = "connecting";
 
-    void refresh();
     void fetchStaticAxes();
+    if (Date.now() - lastWsSnapshotAt > WS_FALLBACK_AFTER_MS) {
+      void refresh();
+    }
 
     pollHandle = setInterval(() => {
+      if (Date.now() - lastWsSnapshotAt <= WS_FALLBACK_AFTER_MS) return;
       void refresh();
     }, POLL_INTERVAL_MS);
   }
@@ -241,6 +276,9 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
       clearInterval(pollHandle);
       pollHandle = null;
     }
+    refreshInFlight = null;
+    lastWsSnapshotAt = 0;
+    pendingWsWire = null;
     // the backend is down: it may come back with another config, so the
     // static tier is fetched again (and the poll asks for everything until then)
     staticAxesLoaded = false;
@@ -274,6 +312,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
     maxAxisVelocity,
     // Actions
     refresh,
+    applyWsSnapshot,
     applyIo,
     applyLeds,
     applyPrintTuning,

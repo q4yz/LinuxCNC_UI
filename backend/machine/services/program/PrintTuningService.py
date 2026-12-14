@@ -25,7 +25,7 @@ import os
 import re
 import threading
 from dataclasses import dataclass
-from typing import Any, List, Optional, Tuple
+from typing import Any, Iterable, List, Optional, Tuple
 
 from core.gcode_converter import MAX_OBJECTS, read_objects
 from dtos.pins.HalPin import HalPin
@@ -49,11 +49,13 @@ class Progress:
     remaining_min: Optional[float]
 
 
-def m73_index(lines: List[str]) -> List[Tuple[int, Optional[float], Optional[float]]]:
+def m73_index(lines: Iterable[str]) -> List[Tuple[int, Optional[float], Optional[float]]]:
     """``(line number from 1, percent, minutes left)`` of every ``M73`` with
     a ``P`` or ``R`` (also the converter's ``; M73 …`` comments)."""
     index = []
     for number, line in enumerate(lines, start=1):
+        if "73" not in line:
+            continue
         match = _M73.match(line)
         if not match:
             continue
@@ -217,12 +219,25 @@ class PrintTuningService(HalPinService):
             if cache is not None and cache[0] == path and cache[1] == mtime:
                 return cache[2], cache[3]
             try:
+                head_lines: List[str] = []
+                index: List[Tuple[int, Optional[float], Optional[float]]] = []
                 with open(path, encoding="utf-8", errors="ignore") as fp:
-                    lines = fp.read().splitlines()
+                    for number, line in enumerate(fp, start=1):
+                        if number <= 5:
+                            head_lines.append(line.rstrip("\r\n"))
+                        if "73" not in line:
+                            continue
+                        match = _M73.match(line)
+                        if not match:
+                            continue
+                        words = dict(re.findall(r"([PR])\s*([-+]?(?:\d+\.?\d*|\.\d+))", match.group(1).upper()))
+                        if words:
+                            percent = float(words["P"]) if "P" in words else None
+                            remaining = float(words["R"]) if "R" in words else None
+                            index.append((number, percent, remaining))
             except OSError:
                 return [], []
-            objects = read_objects("\n".join(lines[:5]))
-            index = m73_index(lines)
+            objects = read_objects("\n".join(head_lines))
             if cache is None or cache[0] != path:
                 self._reset_objects_locked()
             self._file_cache = (path, mtime, objects, index)

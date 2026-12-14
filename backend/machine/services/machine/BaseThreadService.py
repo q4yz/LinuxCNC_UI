@@ -44,7 +44,7 @@ class BaseThreadSnapshotService:
         """Assembles the snapshot based on the requested mode."""
         started = time.monotonic()
 
-        logger.info("base_thread.snapshot: assembling dashboard payload mode=%s", mode.value)
+        logger.debug("base_thread.snapshot: assembling dashboard payload mode=%s", mode.value)
 
         # Program progress (current G-code line) has no static config, so only fetch it for BASE or ALL
         include_progress = (mode in {ResponseTier.BASE, ResponseTier.ALL})
@@ -71,11 +71,11 @@ class BaseThreadSnapshotService:
         io = self._io_state(mode)
         leds = self._led_state() if include_progress else None
         # print tuning and the ACE Pro: live, no endpoints of their own to poll
-        print_tuning = self._print_tuning_state() if include_progress else None
+        print_tuning = self._print_tuning_state(progress) if include_progress else None
         ace = self._ace_state() if include_progress else None
 
         elapsed_ms = (time.monotonic() - started) * 1000.0
-        logger.info(
+        logger.debug(
             "base_thread.snapshot: assembled sensors=%d tools=%d in %.1fms",
             len(sensors) if sensors else 0,
             len(tools) if tools else 0,
@@ -118,10 +118,13 @@ class BaseThreadSnapshotService:
 
     def _tools_snapshot(self, mode: ResponseTier) -> Dict[str, ToolStateResponseModel]:
         """Build the operator-facing tool list via the tool mappers."""
-        logger.info("base_thread.snapshot: building tools overlay")
+        logger.debug("base_thread.snapshot: building tools overlay")
         out: Dict[str, ToolStateResponseModel] = {}
 
-        states = self.tool_service.get_states()
+        try:
+            states = self.tool_service.get_states(mode)
+        except TypeError:
+            states = self.tool_service.get_states()
         logger.debug("base_thread.snapshot: tools service returned %d state(s)", len(states))
 
         for state in states:
@@ -131,7 +134,7 @@ class BaseThreadSnapshotService:
                 # keyed by the state's id: the base tier leaves the response's out
                 out[str(state.id)] = response_model
 
-        if not states:
+        if not states and mode != ResponseTier.BASE:
             logger.warning(
                 "base_thread.snapshot: tools overlay is empty — check hardware.json "
                 "tools[] and the spindle pin subscriptions"
@@ -140,7 +143,7 @@ class BaseThreadSnapshotService:
 
     def _sensors_snapshot(self, mode: ResponseTier) -> Dict[str, Union[HeaterStateResponse, TemperatureStateResponse]]:
         """Build the sensors dictionary using the strongly typed response models."""
-        logger.info("base_thread.snapshot: building sensors overlay")
+        logger.debug("base_thread.snapshot: building sensors overlay")
         out: Dict[str, Union[HeaterStateResponse, TemperatureStateResponse]] = {}
 
         states = self.temperature_service.get_states()
@@ -192,12 +195,16 @@ class BaseThreadSnapshotService:
             return None
 
     @staticmethod
-    def _print_tuning_state() -> Optional[PrintTuningState]:
+    def _print_tuning_state(progress: Optional[ProgramProgressResponse] = None) -> Optional[PrintTuningState]:
         from mappers.print_tuning.PrintTuningMapper import PrintTuningMapper
         from services.program.PrintTuningService import get_print_tuning_service, loaded_program_line
 
         try:
-            path, line = loaded_program_line()
+            if progress is not None:
+                path = progress.file or ""
+                line = int(progress.motion_line or progress.current_line or 0)
+            else:
+                path, line = loaded_program_line()
             return PrintTuningMapper.to_response(get_print_tuning_service().state(path, line))
         except Exception as exc:  # noqa: BLE001
             logger.warning("base_thread.snapshot: print tuning state failed: %s", exc)

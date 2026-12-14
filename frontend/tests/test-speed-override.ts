@@ -38,10 +38,11 @@ test("0 % feed override (feed hold) is real; a 0 speed cap is not", () => {
   assert.equal(o.maxVelocity, null);
 });
 
-test("the store refreshes speedOverride on the 1 Hz poll", () => {
+test("the store refreshes speedOverride on every base-thread snapshot", () => {
   const store = read("stores/baseThread.ts");
-  const refresh = store.slice(store.indexOf("async function refresh"), store.indexOf("async function fetchStaticAxes"));
-  assert.match(refresh, /speedOverride\.value = snapshot\.speedOverride;/);
+  const apply = store.slice(store.indexOf("function applySnapshot"), store.indexOf("async function fetchStaticAxes"));
+  assert.match(apply, /speedOverride\.value = snapshot\.speedOverride;/);
+  assert.match(apply, /applySnapshot\(snapshot\)/);
 });
 
 test("AxisSpeedControl shows the read-back, not local state", () => {

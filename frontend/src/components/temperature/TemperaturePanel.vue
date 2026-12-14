@@ -23,8 +23,9 @@ const store = useTemperatureStore()
 // costing a fraction of what a 60 Hz requestAnimationFrame loop
 // did — rebuilding the whole ECharts option is not free, and on a
 // GPU-less Pi 4 that 6x reduction is the difference between a
-// warm CPU and a pegged one.
-const CHART_TICK_MS = 100
+// 2 Hz keeps the chart cursor moving smoothly between 1 Hz samples while
+// cutting full ECharts option rebuilds by 5x compared to 10 Hz.
+const CHART_TICK_MS = 500
 const currentTime = ref<number>(Date.now())
 let tickHandle: ReturnType<typeof setInterval> | null = null
 

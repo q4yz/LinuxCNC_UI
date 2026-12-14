@@ -29,10 +29,10 @@ class ExtruderMapper:
         )
 
     @classmethod
-    def to_state_dto(cls, halpin: ExtruderPins) -> ExtruderStateDTO:
+    def to_state_dto(cls, halpin: ExtruderPins, *, include_heater: bool = True) -> ExtruderStateDTO:
         return ExtruderStateDTO(
             id=halpin.id,
-            heater=HeaterMapper.to_state_dto(halpin.heater),
+            heater=HeaterMapper.to_state_dto(halpin.heater) if include_heater else None,
             position=OptionalMappers.as_float(halpin.position.get_value()),
         )
 
@@ -55,10 +55,15 @@ class ExtruderMapper:
 
     @classmethod
     def to_response(cls, dto, r : ResponseTier = ResponseTier.ALL) -> ExtruderStateResponse:
+        heater_resp = (
+            HeaterMapper.to_response(dto.heater, r)
+            if dto.heater is not None and r != ResponseTier.BASE
+            else None
+        )
         return ExtruderStateResponse(
             type=include_static("extruder", r),
             id=include_static(dto.id, r),
             # the heater's live values are the snapshot's sensors[<id>]
-            heater=include_static(HeaterMapper.to_response(dto.heater, r), r),
+            heater=include_static(heater_resp, r),
             position=include_base(getattr(dto, "position", 0.0), r)
         )

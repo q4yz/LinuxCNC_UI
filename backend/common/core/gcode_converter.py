@@ -220,6 +220,27 @@ def convert(
     ``purge``: the machine's ``[adaptive_purge]`` (``None``: KAMP's
     defaults) and ``bed``: its X / Y travel (xmin, ymin, xmax, ymax) for
     ``LINE_PURGE`` (``core.gcode_purge``)."""
+    from core import _gcode_fast
+
+    if _gcode_fast.AVAILABLE:
+        out_text, out_notes = _gcode_fast.convert_fast(
+            text, macro_names, led_names, part_fans, retraction, tool_slots,
+            velocity_extrusion, merge_moves, merge_tolerance, purge, bed,
+        )
+        return ConversionResult(text=out_text, notes=out_notes)
+    return _convert_py(
+        text, macro_names, led_names, part_fans, retraction, tool_slots,
+        velocity_extrusion, merge_moves, merge_tolerance, purge, bed,
+    )
+
+
+def _convert_py(
+    text: str, macro_names: Iterable[str] = (), led_names: Sequence[str] = (), part_fans: int | None = None,
+    retraction: FirmwareRetraction | None = None, tool_slots: int | None = None,
+    velocity_extrusion: bool = False, merge_moves: bool = True,
+    merge_tolerance: float = MERGE_TOLERANCE_MM,
+    purge: AdaptivePurge | None = None, bed: tuple[float, float, float, float] | None = None,
+) -> ConversionResult:
     macros = {name.lower() for name in macro_names}
     state = _State(leds=[name.lower() for name in led_names], part_fans=part_fans, retraction=retraction,
                    tool_slots=tool_slots, ve=velocity_extrusion)

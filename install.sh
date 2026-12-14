@@ -124,6 +124,7 @@ if [ -f "requirements-machine.txt" ] && [ -f "requirements-system.txt" ]; then
 elif [ -f "requirements.txt" ]; then
     sudo -u "$REAL_USER" ./venv/bin/pip install -r requirements.txt
 fi
+sudo -u "$REAL_USER" bash "$PROJECT_DIR/scripts/build_gcode_fast.sh" || echo "WARNING: G-code C accelerator build failed; using pure-Python fallback." >&2
 
 if [ "$RELEASE_MODE" -eq 1 ]; then
     # 4. Release install: unpack the frontend CI built for this tag.

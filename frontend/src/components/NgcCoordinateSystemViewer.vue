@@ -188,8 +188,14 @@ let resizeObserver: ResizeObserver | null = null
 // GPU-less target: most of the time this viewer is on screen,
 // nothing is moving, so the RAF loop below does almost no work.
 let needsRender = true
+function scheduleFrame(): void {
+  if (props.active && renderer && !animationFrameId) {
+    animationFrameId = requestAnimationFrame(animate)
+  }
+}
 function requestRender(): void {
   needsRender = true
+  scheduleFrame()
 }
 
 const { quality: renderQuality, rendererOptions, pixelRatioFor, renderScaleFor } = useRenderQuality()
@@ -351,6 +357,7 @@ onBeforeUnmount(() => {
 
   if (controls) {
     controls.removeEventListener('change', requestRender)
+    controls.removeEventListener('start', requestRender)
     controls.dispose()
   }
 
@@ -428,6 +435,7 @@ const initThreeJS = () => {
   // damping rather than an abrupt snap.
   controls.dampingFactor = 0.2
   controls.addEventListener('change', requestRender)
+  controls.addEventListener('start', requestRender)
 
   controls.enableRotate = initialFrame.enableRotate
 
@@ -511,30 +519,12 @@ const setupWatchers = () => {
       await loadProgramToolpath(newFile)
     } else clearToolpath()
   })
-  watch(motionLine, (line) => {
-    // DIAGNOSTIC: source-tagged so it's obvious which watcher asked
-    // for the rebuild below, not just that one happened.
-    console.log('[NgcViewer] motionLine watch fired ->', line)
+  watch(motionLine, () => {
     if (lastLoadedFilename) redrawToolpath()
   })
   watch(
       () => [store.status.g5xIndex, store.status.g5xOffset?.slice(0, 3), store.status.g92Offset?.slice(0, 3)],
-      (val) => {
-        // DIAGNOSTIC: this getter is only re-evaluated when
-        // g5xIndex/g5xOffset/g92Offset are reassigned (Vue's
-        // per-property dependency tracking) — normally only on an
-        // actual WCS/offset change, since the backend only includes
-        // a field in a telemetry delta when it's genuinely different.
-        // BUT the getter itself builds a brand-new array every time
-        // it runs (.slice() always copies), so if it ever DOES
-        // re-evaluate without a real value change (any code path that
-        // reassigns these fields to an unchanged value), Vue's
-        // object-identity comparison can't tell — a new array is
-        // never "equal" to the old one, so the callback fires
-        // regardless. If this logs during a plain jog (no WCS change,
-        // no program running), that mismatch is happening somewhere
-        // and this is the confirmation, not just a suspicion.
-        console.log('[NgcViewer] g5x/g92-offset watch fired ->', val)
+      () => {
         if (lastLoadedFilename) redrawToolpath()
       },
       { deep: true },
@@ -857,21 +847,11 @@ const redrawToolpath = () => {
   if (!scene || !lastLoadedFilename) return
   const segments = parsedCache.get(lastLoadedFilename)
   if (!segments) return
-  // DIAGNOSTIC: triggered by the motionLine watch (program execution
-  // progress) or the g5x/g92-offset watch (WCS/work-offset changes).
-  // Should be rare — a real program-progress tick or an actual WCS
-  // switch, not a per-telemetry-tick event. If this fires
-  // continuously (e.g. during a plain jog with no program running
-  // and no WCS change), one of those two watches is re-triggering
-  // spuriously — see the g5x/g92 watch below, which builds a fresh
-  // array on every evaluation.
-  console.log('[NgcViewer] redrawToolpath() — full toolpath mesh rebuild triggered')
   replaceToolpathMesh(segments)
   updateWcsMarker()
 }
 
 const replaceToolpathMesh = (segments: ParsedSegment[], motion: number = motionLine.value) => {
-  console.log(`[NgcViewer] replaceToolpathMesh() — rebuilding ${segments.length} segments`)
   clearToolpathMesh()
 
   const activeIdx = activeWcsIdx.value
@@ -1015,36 +995,24 @@ const updateFog = () => {
 }
 
 const animate = () => {
+  animationFrameId = 0
   if (!props.active) {
-    // Parked off-route (see App.vue's shared-instance Teleport):
-    // stop scheduling frames entirely rather than rendering an
-    // invisible canvas. The ``active`` watcher below restarts the
-    // loop the moment this instance is teleported back on screen.
-    animationFrameId = 0
     return
   }
-  animationFrameId = requestAnimationFrame(animate)
   if (cameraTween) {
     advanceCameraTween()
     needsRender = true
   }
-  // ``update()`` is cheap when damping has nothing left to settle
-  // (an early-out inside Three.js) and is what fires the ``change``
-  // listener above while it does — call it unconditionally so a
-  // still-decelerating drag keeps marking frames dirty.
-  if (controls) controls.update()
-  if (!needsRender) return
-  needsRender = false
-  if (renderer && scene && camera) {
-    updateFog()
-    // DIAGNOSTIC: the actual, ground-truth "the canvas redrew this
-    // frame" signal — every requestRender() call above only sets a
-    // flag; this is the one place that flag turns into real WebGL
-    // work. Logs with a timestamp so the interval between entries in
-    // the console (not just the count) shows the true redraw rate —
-    // e.g. two entries 100ms apart means it's redrawing at 10fps.
-    console.log(`[NgcViewer] renderer.render() at t=${performance.now().toFixed(1)}ms`)
-    renderer.render(scene, camera)
+  const dampingActive = controls ? controls.update() : false
+  if (needsRender) {
+    needsRender = false
+    if (renderer && scene && camera) {
+      updateFog()
+      renderer.render(scene, camera)
+    }
+  }
+  if (needsRender || dampingActive || cameraTween) {
+    scheduleFrame()
   }
 }
 
@@ -1056,7 +1024,6 @@ const animate = () => {
 watch(() => props.active, (isActive) => {
   if (isActive) {
     requestRender()
-    if (!animationFrameId) animate()
   } else if (animationFrameId) {
     cancelAnimationFrame(animationFrameId)
     animationFrameId = 0

@@ -46,6 +46,8 @@ RUN pip install --no-cache-dir \
         -r backend/requirements-system.txt
 
 COPY backend/ backend/
+COPY scripts/build_gcode_fast.sh scripts/build_gcode_fast.sh
+RUN bash scripts/build_gcode_fast.sh --force
 
 # Frontend source, then deps. Not split into a package.json-only
 # layer for caching — this repo's `postinstall` hook
@@ -86,6 +88,7 @@ RUN pip install --no-cache-dir \
         -r backend/requirements-system.txt
 
 COPY backend/common backend/common
+COPY --from=builder /app/backend/common/core/libgcode_fast.so /app/backend/common/core/libgcode_fast.so
 COPY backend/machine backend/machine
 COPY backend/system backend/system
 

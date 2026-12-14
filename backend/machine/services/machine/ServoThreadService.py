@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import os
 from typing import Any, Dict, List, Optional
 
 from fastapi import WebSocket
@@ -121,6 +122,20 @@ class ServoThreadService:
         """Every shared UI value, for a newly connected client (#128)."""
         return json.dumps({"type": "ui_values", "data": self.shared_values.snapshot()})
 
+    def get_base_snapshot_json(self) -> Optional[str]:
+        """Assemble the 1 Hz base-tier snapshot once as a WS envelope for all clients."""
+        from services.machine.BaseThreadService import get_base_thread_service
+
+        try:
+            snap = get_base_thread_service().get_base_response()
+            return json.dumps({
+                "type": "base_snapshot",
+                "data": snap.model_dump(mode="json", exclude_none=True),
+            })
+        except Exception as exc:  # noqa: BLE001 - never break the 10 Hz servo loop
+            loop_logger.warning("base_snapshot broadcast failed: %s", exc)
+            return None
+
     def get_current_state(self) -> Dict[str, Any]:
         """Return the full ``full_state`` payload as a dict."""
         stat = self.state_service.get_polled_stat()
@@ -238,21 +253,24 @@ class ServoThreadService:
                     for event in published:
                         await self.broadcast(json.dumps({"type": "console", "data": event}))
 
-                # 3. Compute delta and broadcast state diff
-                current_dto = self._snapshot(stat, history)
-                diff_resp = ServoThreadStateMapper.get_diff_response(current_dto, self._last_broadcast_state)
-                delta_dict = diff_resp.model_dump(exclude_none=True)
+                # 3. Compute delta and broadcast state diff (only when at
+                # least one client is listening — avoids 10 Hz DTO/diff/dump
+                # churn while the dashboard is closed).
+                if self.active_connections:
+                    current_dto = self._snapshot(stat, history)
+                    diff_resp = ServoThreadStateMapper.get_diff_response(current_dto, self._last_broadcast_state)
+                    delta_dict = diff_resp.model_dump(exclude_none=True)
 
-                if delta_dict and self.active_connections:
-                    payload_json = json.dumps({"type": "delta", "data": delta_dict})
-                    await self.broadcast(payload_json)
-                    console_logger.log_telemetry(payload_json)
+                    if delta_dict:
+                        payload_json = json.dumps({"type": "delta", "data": delta_dict})
+                        await self.broadcast(payload_json)
+                        if os.environ.get("LINUXCNC_UI_LOG_TELEMETRY", "").strip() in ("1", "true", "yes"):
+                            console_logger.log_telemetry(payload_json)
 
-                    self._last_broadcast_state = current_dto
+                        self._last_broadcast_state = current_dto
 
-                # 4. Heartbeat — one frame per second regardless of
-                # deltas, so the client can distinguish "idle machine"
-                # from "dead socket".
+                # 4. Heartbeat & 1 Hz base-thread snapshot — one frame per
+                # second regardless of deltas, computed once for all clients.
                 tick += 1
                 if tick % 10 == 0 and self.active_connections:
                     heartbeat_json = json.dumps({
@@ -260,6 +278,9 @@ class ServoThreadService:
                         "data": {"server_time": now_iso()},
                     })
                     await self.broadcast(heartbeat_json)
+                    base_snapshot_json = self.get_base_snapshot_json()
+                    if base_snapshot_json is not None:
+                        await self.broadcast(base_snapshot_json)
 
             except asyncio.CancelledError:
                 raise

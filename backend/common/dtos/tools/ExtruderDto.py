@@ -14,7 +14,7 @@ class ExtruderPins:
 @dataclass(frozen=True, slots=True)
 class ExtruderStateDTO:
     id: str
-    heater: HeaterStateDTO
+    heater: Optional[HeaterStateDTO]
     position: float = 0.0
 
 @dataclass(frozen=True, slots=True)

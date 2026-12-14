@@ -157,6 +157,15 @@ def _fit_arc(start: tuple[float, float], points: list[tuple[float, float]], end:
 def merge_short_moves(lines: list[str], tolerance: float = MERGE_TOLERANCE_MM) -> MergeResult:
     """Find the runs to merge in the slicer's ``lines`` (see the module
     docstring). ``lines`` is not changed."""
+    from core import _gcode_fast
+
+    if _gcode_fast.AVAILABLE:
+        replace, drop = _gcode_fast.merge_short_moves_fast(lines, tolerance)
+        return MergeResult(replace=replace, drop=drop)
+    return _merge_short_moves_py(lines, tolerance)
+
+
+def _merge_short_moves_py(lines: list[str], tolerance: float = MERGE_TOLERANCE_MM) -> MergeResult:
     result = MergeResult(replace={}, drop=set())
     modal = _Modal()
     run: _Run | None = None
