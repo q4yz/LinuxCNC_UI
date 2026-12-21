@@ -29,12 +29,16 @@ MOVE_DISTANCE = 10
 MOVE_SPEED = 11
 #: Stop mode: 0 none, 1 stop when stop sensor reads TRUE, 2 when FALSE.
 MOVE_STOP = 12
+#: Global motor ID for HAL feed-assist position-target following.
+FOLLOW_MOTOR = 13
 
 # -- digital outputs (M64 / M65) --------------------------------------------- #
 #: Level-ack handshake: NGC sets high to start move, waits for MOVE_DONE low.
 MOVE_START = 8
 #: Edge-ack abort: on_abort.ngc sets high, waits for abort ack, clears.
 ABORT = 9
+#: Enables HAL feed-assist (ams_feed -> io-<board>.follow.enable).
+FOLLOW_ENABLE = 10
 
 # -- digital inputs (M66 P<n>) ----------------------------------------------- #
 #: TRUE when idle / move finished; cleared to FALSE when MOVE_START acked.
@@ -68,6 +72,7 @@ _INI_KEYS: tuple[tuple[str, int], ...] = (
     ("VE_RATIO", VE_RATIO),
     ("MOVE_START", MOVE_START),
     ("ABORT", ABORT),
+    ("FOLLOW_ENABLE", FOLLOW_ENABLE),
     ("MOVE_DONE", MOVE_DONE),
     ("MOVE_ERROR", MOVE_ERROR),
     ("MOVE_ON_SENSOR", MOVE_ON_SENSOR),
@@ -76,6 +81,7 @@ _INI_KEYS: tuple[tuple[str, int], ...] = (
     ("MOVE_DISTANCE", MOVE_DISTANCE),
     ("MOVE_SPEED", MOVE_SPEED),
     ("MOVE_STOP", MOVE_STOP),
+    ("FOLLOW_MOTOR", FOLLOW_MOTOR),
     ("MOVE_MOVED", MOVE_MOVED),
     ("MOVE_ERROR_CODE", MOVE_ERROR_CODE),
 )
@@ -93,6 +99,8 @@ __all__ = [
     "ERR_LINK",
     "ERR_NO_MOTOR",
     "ERR_OK",
+    "FOLLOW_ENABLE",
+    "FOLLOW_MOTOR",
     "MOVE_DISTANCE",
     "MOVE_DONE",
     "MOVE_ERROR",

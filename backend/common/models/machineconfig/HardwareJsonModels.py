@@ -383,6 +383,19 @@ class InputPin(BaseModel):
     falling_halpin_set: list[HalpinSet] = Field(default_factory=list)
 
 
+class AnalogInput(BaseModel):
+    """``[analog_input NAME]``: a generic ADC input (0..1, optionally scaled)
+    on any MCU (``PC0`` on M8P, ``ams:PC5`` on an IO board)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    pin: str
+    scale: float = 1.0
+    offset: float = 0.0
+    update_hz: int = Field(20, ge=1, le=200)
+
+
 class BedMesh(BaseModel):
     """The machine's bed mesh (`.agent/component/bed_mesh.md`):
     ``probe_count`` is the probe grid as ``[x, y]`` points."""
@@ -545,6 +558,8 @@ class Ams(BaseModel):
     buffer_tension: float = Field(0.9, ge=0, le=1)
     buffer_speed: float = Field(10.0, gt=0)
     buffer_limit: float = Field(50.0, ge=0)
+    feed_source: str | None = None
+    feed_ratio: float = Field(1.0, ge=0.5, le=1.5)
 
     # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @property
@@ -945,9 +960,10 @@ class HardwareJson(BaseModel):
     # ``[neopixel NAME]`` chains, in declaration order. See :class:`Led`.
     leds: list[Led] = Field(default_factory=list)
 
-    # ``[output_pin NAME]`` / ``[input_pin NAME]``, in declaration order.
+    # ``[output_pin NAME]`` / ``[input_pin NAME]`` / ``[analog_input NAME]``, in declaration order.
     output_pins: list[OutputPin] = Field(default_factory=list)
     input_pins: list[InputPin] = Field(default_factory=list)
+    analog_inputs: list[AnalogInput] = Field(default_factory=list)
 
     # The tool-length sensor. ``None`` when the machine has none. See
     # :class:`ToolLengthSensor`.
@@ -1194,6 +1210,7 @@ __all__ = [
     "HardwareJson",
     "McuInfo",
     "BedMesh",
+    "AnalogInput",
     "InputPin",
     "OutputPin",
     "Probe",

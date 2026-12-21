@@ -75,13 +75,17 @@ declare -A SOURCES=(
     # loads it for a machine with [bed_mesh]:
     #   loadrt bedmesh names=bed-mesh
     [bedmesh]="BedMesh/bedmesh.comp"
+    # AMS feed-assist in realtime (high-water feed-forward, buffer trim,
+    # ratio adaptation, jam pause):
+    #   loadrt ams_feed names=ams-feed
+    [ams_feed]="AmsFeed/ams_feed.comp"
     # Not a HAL module: the tool that puts config.txt on a Remora SPI
     # board's SD card. Generated machine.hal files run it at every
     # LinuxCNC start, before `loadrt remora-spi`:
     #   loadusr -w remora-upload --sync [--spi-cs-pin PC10 -s 1000000] config_mcu.txt
     [remora-upload]="../Tools/remora-upload/remora-upload.c"
 )
-ALL=(remora-spi remora-eth-3.0 remora_lpc PIDcontroller extruder heater jointshape bedmesh nvmpg PRUencoder rpi-monitor remora-upload)
+ALL=(remora-spi remora-eth-3.0 remora_lpc PIDcontroller extruder heater jointshape bedmesh ams_feed nvmpg PRUencoder rpi-monitor remora-upload)
 # LinuxCNC runs as the normal user, so `loadusr remora-upload` does too:
 # it needs the spidev node and — for a GPIO chip select (BTT CB1) — the
 # gpiochip nodes. Raspberry Pi OS already has both groups; reuse them.

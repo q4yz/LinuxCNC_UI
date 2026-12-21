@@ -474,6 +474,26 @@ class RemoraRouterMapper:
                     )
                 )
                 pv_index += 1
+            elif request.role is PinRole.ANALOG_IN and request.analog_in is not None:
+                scale, offset, update_hz = request.analog_in
+                fragment.nets.append(f"net {request.signal} <= remora.PV.{pv_index}")
+                analog_module: dict[str, object] = {
+                    "Name": f"analog_in_{request.owner}",
+                    "Thread": "Servo",
+                    "Type": "Analog In",
+                    "Comment": request.owner,
+                    "Pin": RemoraFirmwarePinMapper.to_firmware_pin(request.pin.pin_id),
+                    "PV[i]": pv_index,
+                    "Update Hz": update_hz,
+                }
+                if scale != 1.0:
+                    analog_module["Scale"] = scale
+                if offset != 0.0:
+                    analog_module["Offset"] = offset
+                fragment.firmware_modules.append(
+                    FirmwareModuleRequest(mcu_id=request.pin.mcu_id, module=analog_module)
+                )
+                pv_index += 1
             elif request.role is PinRole.ANALOG_IN:
                 fragment.nets.append(f"net {request.signal} <= remora.PV.{pv_index}")
                 curve = RemoraRouterMapper.thermistor_curve(request.sensor_type)

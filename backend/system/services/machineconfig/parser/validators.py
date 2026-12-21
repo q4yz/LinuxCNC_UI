@@ -325,6 +325,11 @@ class ValidatorsMixin:
             name = getattr(ams, key)
             if name and name not in graph.input_pins:
                 raise InvalidValueError("ams", key, name, "the name of an [input_pin] section (the filament switch)")
+        if ams.buffer and ams.buffer not in graph.analog_inputs and ams.buffer not in graph.input_pins:
+            raise InvalidValueError(
+                "ams", "buffer", ams.buffer,
+                "the name of an [analog_input] or [input_pin] section",
+            )
 
     # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
@@ -420,7 +425,7 @@ class ValidatorsMixin:
             ValidatorsMixin._validate_pin_mcu(
                 "probe", "pin", graph.probe.pin, declared
             )
-        for name, io_pin in [*graph.output_pins.items(), *graph.input_pins.items()]:
+        for name, io_pin in [*graph.output_pins.items(), *graph.input_pins.items(), *graph.analog_inputs.items()]:
             ValidatorsMixin._validate_pin_mcu(name, "pin", io_pin.pin, declared)
         for name, led in graph.neopixels.items():
             ValidatorsMixin._validate_pin_mcu(f"neopixel {name}", "pin", led.pin, declared)

@@ -28,6 +28,7 @@ class AmsWebguiMapper:
 
         lines = ["# AMS UI manual port, status, link-loss pause, and abort"]
         primary = IoBoardRouterMapper.component_name(boards[0])
+        has_feed = ams.buffer is not None or ams.feed_source is not None
         running_net = (
             f"net ve-program-running => {primary}-disc-pause.in1"
             if program_running_defined
@@ -36,7 +37,15 @@ class AmsWebguiMapper:
         lines.extend([
             f"net {primary}-connected => webgui.ams-connected",
             running_net,
-            f"net {primary}-disc-pause {primary}-disc-pause.out => halui.program.pause",
+        ])
+        if has_feed:
+            lines.extend([
+                "net ve-program-running => ams-feed.program-running",
+                "net ams-pause ams-pause-or.out => halui.program.pause",
+            ])
+        else:
+            lines.append(f"net {primary}-disc-pause {primary}-disc-pause.out => halui.program.pause")
+        lines.extend([
             f"net ams-manual-start webgui.{c.PIN_MANUAL_START} => {primary}.manual.start",
             f"net ams-manual-motor webgui.{c.PIN_MANUAL_MOTOR} => {primary}.manual.motor",
             f"net ams-manual-distance webgui.{c.PIN_MANUAL_DISTANCE} => {primary}.manual.distance",

@@ -1,6 +1,15 @@
-; ams_assist.ngc - M644 P1 / P0: feed assist on / off (HAL feed-assist
-; enable pin, wired in Step 4).
+; ams_assist.ngc - M644 P1 Q<slot> / M644 P0: HAL feed-assist on / off
+;   P1: enable feed assist (Q = slot number, optional — defaults to current)
+;   P0: disable feed assist
 o<ams_assist> sub
-M66 E0 L0
+#<enable> = #1
+o100 if [#<enable> GT 0]
+    o110 if [EXISTS[#2]]
+        M68 E#<_ini[MOTION_IO]FOLLOW_MOTOR> Q#2
+    o110 endif
+    M64 P#<_ini[MOTION_IO]FOLLOW_ENABLE>
+o100 else
+    M65 P#<_ini[MOTION_IO]FOLLOW_ENABLE>
+o100 endif
 o<ams_assist> endsub
 M2

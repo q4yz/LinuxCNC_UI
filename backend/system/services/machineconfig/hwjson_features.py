@@ -321,6 +321,8 @@ def _ams_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
         "buffer_tension": ams.buffer_tension,
         "buffer_speed": ams.buffer_speed,
         "buffer_limit": ams.buffer_limit,
+        "feed_source": ams.feed_source,
+        "feed_ratio": ams.feed_ratio,
         "slots": [
             {
                 "index": slot.index,
@@ -437,5 +439,15 @@ def build_feature_fields(
         ),
         "output_pins": [_output_pin_payload(p) for p in graph.output_pins.values()],
         "input_pins": [_input_pin_payload(p) for p in graph.input_pins.values()],
+        "analog_inputs": [
+            {
+                "id": p.name,
+                "pin": p.pin,
+                "scale": p.scale,
+                "offset": p.offset,
+                "update_hz": p.update_hz,
+            }
+            for p in graph.analog_inputs.values()
+        ],
         "tool_length_sensor": _tool_length_sensor_payload(graph.tool_length_sensor),
     }

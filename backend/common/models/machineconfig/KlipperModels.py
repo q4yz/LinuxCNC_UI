@@ -406,6 +406,18 @@ class InputPin:
 
 
 @dataclass(slots=True)
+class AnalogInput:
+    """``[analog_input NAME]``: a generic ADC input (0..1, optionally scaled)
+    on any MCU (``PC0`` on M8P, ``ams:PC5`` on an IO board)."""
+
+    name: str
+    pin: str
+    scale: float = 1.0
+    offset: float = 0.0
+    update_hz: int = 20
+
+
+@dataclass(slots=True)
 class TemperatureSensorConfig:
     """``[temperature_sensor NAME]`` (`.agent/component/temperature_sensor.md`):
     a reading with no heater behind it, shown in the temperature plot.
@@ -624,6 +636,8 @@ class Ams:
     #: or runout (0: no limit)
     buffer_speed: float = 10.0
     buffer_limit: float = 50.0
+    feed_source: str | None = None
+    feed_ratio: float = 1.0
 
     # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @property
@@ -844,6 +858,7 @@ class MachineConfigGraph:
     neopixels: dict[str, Neopixel] = field(default_factory=dict)
     output_pins: dict[str, OutputPin] = field(default_factory=dict)
     input_pins: dict[str, InputPin] = field(default_factory=dict)
+    analog_inputs: dict[str, AnalogInput] = field(default_factory=dict)
     # ``[temperature_sensor NAME]`` sections, keyed by NAME.
     temperature_sensors: dict[str, TemperatureSensorConfig] = field(default_factory=dict)
     # The tool-length sensor. ``None`` when the section is absent.
@@ -924,6 +939,7 @@ __all__ = [
     "ZTilt",
     "Neopixel",
     "InputPin",
+    "AnalogInput",
     "TemperatureSensorConfig",
     "OutputPin",
     "ConnectionType",

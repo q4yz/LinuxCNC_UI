@@ -84,6 +84,7 @@ class SectionKind(str, Enum):
     NEOPIXEL = "neopixel"
     OUTPUT_PIN = "output_pin"
     INPUT_PIN = "input_pin"
+    ANALOG_INPUT = "analog_input"
     TEMPERATURE_SENSOR = "temperature_sensor"
 
 
@@ -292,6 +293,7 @@ AMS_KEYS = frozenset({
     "sensor_to_nozzle", "load_speed", "purge_length", "purge_speed",
     "accel", "enable_pin", "enable_output",
     "buffer", "buffer_neutral", "buffer_tension", "buffer_speed", "buffer_limit",
+    "feed_source", "feed_ratio",
 })
 AMS_SLOT_KEYS = frozenset({
     "step_pin", "dir_pin", "enable_pin", "sensor_pin",
@@ -338,6 +340,7 @@ TEMPERATURE_SENSOR_KEYS = frozenset({"sensor_type", "sensor_pin", "thermal_zone"
 INPUT_PIN_KEYS = frozenset({
     "pin", "rising_ngc", "falling_ngc", "rising_halpin_set", "falling_halpin_set",
 })
+ANALOG_INPUT_KEYS = frozenset({"pin", "scale", "offset", "update_hz"})
 # Fan sections accept ``pin``, an optional ``max_power`` (0.0–1.0,
 # the runtime's ``PWM Max`` in the Remora board JSON), and an optional
 # ``shutdown_speed`` (duty on estop/shutdown — Klipper's own field,
@@ -517,6 +520,7 @@ SECTION_SCHEMAS: dict[SectionKind, frozenset[str]] = {
     SectionKind.NEOPIXEL: NEOPIXEL_KEYS,
     SectionKind.OUTPUT_PIN: OUTPUT_PIN_KEYS,
     SectionKind.INPUT_PIN: INPUT_PIN_KEYS,
+    SectionKind.ANALOG_INPUT: ANALOG_INPUT_KEYS,
     SectionKind.TEMPERATURE_SENSOR: TEMPERATURE_SENSOR_KEYS,
 }
 
@@ -577,6 +581,7 @@ _TEMPERATURE_FAN_SECTION = re.compile(r"^temperature_fan\s+(?P<name>[A-Za-z0-9_.
 # name is the component id (webgui.<name>).
 _OUTPUT_PIN_SECTION = re.compile(r"^output_pin\s+(?P<name>[A-Za-z0-9_]+)$")
 _INPUT_PIN_SECTION = re.compile(r"^input_pin\s+(?P<name>[A-Za-z0-9_]+)$")
+_ANALOG_INPUT_SECTION = re.compile(r"^analog_input\s+(?P<name>[A-Za-z0-9_]+)$")
 # [ams_slot 0] ... [ams_slot 3]
 _AMS_SLOT_SECTION = re.compile(r"^ams_slot\s+(?P<name>\d+)$")
 # [temperature_sensor chamber] — always named; the name is the sensor id
@@ -679,6 +684,10 @@ def schema_for_section(section: str) -> SectionSchema | None:
     input_match = _INPUT_PIN_SECTION.fullmatch(section)
     if input_match:
         return SectionSchema(SectionKind.INPUT_PIN, INPUT_PIN_KEYS, input_match.group("name"))
+
+    analog_match = _ANALOG_INPUT_SECTION.fullmatch(section)
+    if analog_match:
+        return SectionSchema(SectionKind.ANALOG_INPUT, ANALOG_INPUT_KEYS, analog_match.group("name"))
 
     neopixel_match = _NEOPIXEL_SECTION.fullmatch(section)
     if neopixel_match:
@@ -796,6 +805,7 @@ __all__ = [
     "Z_TILT_KEYS",
     "NEOPIXEL_KEYS",
     "INPUT_PIN_KEYS",
+    "ANALOG_INPUT_KEYS",
     "OUTPUT_PIN_KEYS",
     "DUPLICATE_PIN_OVERRIDE_KEYS",
     "ENDSTOP_SWITCH_KEYS",

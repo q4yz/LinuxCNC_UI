@@ -114,6 +114,8 @@ class PinRequest:
     #: ``PinRole.STEP`` on an ``io_board`` MCU:
     #: ``(motor_id, steps_per_mm, accel_mm_s2, stop_signal)``.
     motor: tuple[int, float, float, str | None] | None = None
+    #: ``PinRole.ANALOG_IN`` for ``[analog_input]``: ``(scale, offset, update_hz)``.
+    analog_in: tuple[float, float, int] | None = None
 
 
 @dataclass(frozen=True, slots=True)

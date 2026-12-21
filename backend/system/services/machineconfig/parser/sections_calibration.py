@@ -190,6 +190,7 @@ class CalibrationSectionsMixin:
             "accel", "slots", "enable_pin", "enable_output",
             "buffer", "buffer_neutral", "buffer_tension",
             "buffer_speed", "buffer_limit",
+            "feed_source", "feed_ratio",
         }
         for f in dataclasses.fields(ams):
             if f.name in skip:
@@ -236,6 +237,12 @@ class CalibrationSectionsMixin:
             if limit < 0:
                 raise InvalidValueError(section_name, "buffer_limit", str(limit), "mm from 0 (0: no limit)")
             ams.buffer_limit = limit
+        ams.feed_source = self._optional_string(section, "feed_source")
+        ratio = self._optional_float(section_name, section, "feed_ratio")
+        if ratio is not None:
+            if not 0.5 <= ratio <= 1.5:
+                raise InvalidValueError(section_name, "feed_ratio", str(ratio), "a ratio from 0.5 to 1.5")
+            ams.feed_ratio = ratio
         return ams
 
     # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors

@@ -74,13 +74,48 @@ def test_ams_reaches_hardware_json_and_routes_through_io_board():
 
 
 def test_ams_options_and_buffer():
-    cfg = AMS.replace("enable_pin: !ams:PC3\n", "accel: 0\nbuffer: psf\nbuffer_neutral: 0.45\nbuffer_tension: 0.2\nbuffer_speed: 15\nbuffer_limit: 80\n")
-    ams = _payload(PRINTER + IO_BOARD + SENSORS + cfg + SLOT0.replace("sensor_pin: ^ams:PA5\n", "enable_pin: ams:PA1\n"))["ams"]
+    psf = "\n[analog_input psf]\npin: PC0\n"
+    cfg = AMS.replace(
+        "enable_pin: !ams:PC3\n",
+        "accel: 0\nbuffer: psf\nbuffer_neutral: 0.45\nbuffer_tension: 0.2\nbuffer_speed: 15\nbuffer_limit: 80\nfeed_source: extruder\nfeed_ratio: 1.02\n",
+    )
+    payload = _payload(PRINTER + IO_BOARD + SENSORS + psf + cfg + SLOT0.replace("sensor_pin: ^ams:PA5\n", "enable_pin: ams:PA1\n"))
+    ams = payload["ams"]
     assert ams["accel"] == 0.0
     assert ams["buffer"] == "psf"
+    assert ams["feed_source"] == "extruder"
+    assert ams["feed_ratio"] == pytest.approx(1.02)
     assert (ams["buffer_neutral"], ams["buffer_tension"], ams["buffer_speed"], ams["buffer_limit"]) == (0.45, 0.2, 15, 80)
     slot = ams["slots"][0]
     assert slot["enable_pin"] == "ams:PA1" and slot.get("sensor_pin") is None
+
+    # Analog input routes to remora.PV.N and generates an "Analog In" firmware module
+    fragment = assemble_machine(payload)
+    analog_mods = [m.module for m in fragment.firmware_modules if m.module.get("Type") == "Analog In"]
+    assert len(analog_mods) == 1
+    assert analog_mods[0]["Pin"] == "PC_0"
+    assert analog_mods[0]["Comment"] == "psf"
+
+    hal = compile_machine_hal(payload)
+    assert "loadrt ams_feed names=ams-feed" in hal
+    assert "net psf-in <= remora.PV." in hal
+    assert "net psf-in => ams-feed.buffer" in hal
+    assert "net ams-feed-active ams-feed.active => io-ams.follow.enable" in hal
+    assert "net ams-feed-target ams-feed.target-pos => io-ams.follow.target" in hal
+    assert "net io-follow-motor motion.analog-out-13 => io-ams.follow.motor" in hal
+    assert "net io-follow-enable motion.digital-out-10 => ams-feed.enable" in hal
+
+    webgui = render_webgui_connections(payload)
+    assert "net ve-program-running => ams-feed.program-running" in webgui
+    assert "net ams-pause ams-pause-or.out => halui.program.pause" in webgui
+
+
+def test_analog_input_on_io_board():
+    psf = "\n[analog_input psf]\npin: ams:PC5\n"
+    payload = _payload(PRINTER + IO_BOARD + SENSORS + psf + AMS + "buffer: psf\n" + SLOT0)
+    hal = compile_machine_hal(payload)
+    assert "--analog=pc5=PC_5" in hal
+    assert "net psf-in <= io-ams.analog.pc5" in hal
 
 
 @pytest.mark.parametrize("cfg, error", [
@@ -92,10 +127,12 @@ def test_ams_options_and_buffer():
     (AMS + SLOT0.replace("ams:PC2", "nope:PC2"), UndefinedMcuError),     # unknown MCU prefix
     (AMS + SLOT0.replace("sensor_pin: ^ams:PA5\n", "rotation_distance: 0\n"), InvalidValueError),
     (AMS.replace("toolhead_filament", "nope") + SLOT0, InvalidValueError),
+    (AMS + "buffer: nonexistent\n" + SLOT0, InvalidValueError),
     (AMS + "buffer_neutral: 0.5\nbuffer_tension: 0.51\n" + SLOT0, InvalidValueError),
     (AMS + "buffer_tension: 1.5\n" + SLOT0, InvalidValueError),
     (AMS + "buffer_speed: 0\n" + SLOT0, InvalidValueError),
     (AMS + "buffer_limit: -1\n" + SLOT0, InvalidValueError),
+    (AMS + "feed_ratio: 2.0\n" + SLOT0, InvalidValueError),
 ])
 def test_bad_ams_sections(cfg, error):
     with pytest.raises(error):

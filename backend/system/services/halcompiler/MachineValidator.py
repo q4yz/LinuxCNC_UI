@@ -47,6 +47,7 @@ _PIN_FIELDS: tuple[tuple[str, str, bool], ...] = (
     ("fans", "pin", False),
     ("output_pins", "pin", False),
     ("input_pins", "pin", False),
+    ("analog_inputs", "pin", False),
     ("leds", "pin", False),
 )
 

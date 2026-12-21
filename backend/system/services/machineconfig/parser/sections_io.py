@@ -15,6 +15,7 @@ from models.machineconfig import (
     ControllerFan,
     TemperatureFan,
     InputPin,
+    AnalogInput,
     Neopixel,
     OutputPin,
     SpindleAnalog,
@@ -199,6 +200,30 @@ class IoSectionsMixin:
             falling_ngc=self._ngc_lines(section, "falling_ngc"),
             rising_halpin_set=self._halpin_sets(section_name, section, "rising_halpin_set"),
             falling_halpin_set=self._halpin_sets(section_name, section, "falling_halpin_set"),
+        )
+
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    def _parse_analog_input(
+        self,
+        section_name: str,
+        name: str,
+        section: configparser.SectionProxy,
+    ) -> AnalogInput:
+        """Build an :class:`AnalogInput` (0..1 ADC reading on any MCU)."""
+        scale = self._optional_float(section_name, section, "scale")
+        scale = 1.0 if scale is None else scale
+        offset = self._optional_float(section_name, section, "offset")
+        offset = 0.0 if offset is None else offset
+        update_hz = self._optional_int(section_name, section, "update_hz")
+        update_hz = 20 if update_hz is None else update_hz
+        if not 1 <= update_hz <= 200:
+            raise InvalidValueError(section_name, "update_hz", str(update_hz), "an integer from 1 to 200")
+        return AnalogInput(
+            name=name,
+            pin=self._required_string(section_name, section, "pin"),
+            scale=scale,
+            offset=offset,
+            update_hz=update_hz,
         )
 
     # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors

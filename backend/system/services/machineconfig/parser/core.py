@@ -253,6 +253,9 @@ class MachineConfigParser(
             elif section_schema.kind is SectionKind.INPUT_PIN:
                 input_pin = self._parse_input_pin(section_name, section_schema.object_name, section)
                 graph.input_pins[input_pin.name] = input_pin
+            elif section_schema.kind is SectionKind.ANALOG_INPUT:
+                analog_in = self._parse_analog_input(section_name, section_schema.object_name, section)
+                graph.analog_inputs[analog_in.name] = analog_in
             elif section_schema.kind is SectionKind.TEMPERATURE_SENSOR:
                 sensor = self._parse_temperature_sensor(section_name, section_schema.object_name, section)
                 if sensor.name in graph.temperature_sensors:  # a [temperature_fan]'s own

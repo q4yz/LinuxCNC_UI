@@ -31,6 +31,7 @@ from .components.EstopHalMapper import EstopHalMapper
 from .components.AmsHalMapper import AmsHalMapper
 from .components.ExtruderGuardHalMapper import ExtruderGuardHalMapper
 from .components.JointShapeHalMapper import JointShapeHalMapper
+from .components.AnalogInputHalMapper import AnalogInputHalMapper
 from .components.InputPinHalMapper import InputPinHalMapper
 from .components.OutputPinHalMapper import OutputPinHalMapper
 from .components.FanHalMapper import FanHalMapper
@@ -100,6 +101,7 @@ class HalAssembler:
         self._fans_by_id = {f.id: f for f in self._fans}
         self._output_pins = HardwareRecords.output_pins(payload)
         self._input_pins = HardwareRecords.input_pins(payload)
+        self._analog_inputs = HardwareRecords.analog_inputs(payload)
         self._output_pins_by_id = {p.id: p for p in self._output_pins}
         self._tools_by_id = {t.id: t for t in self._tools}
         self._drivers_by_id = {d.id: d for d in HardwareRecords.drivers(payload)}
@@ -377,17 +379,31 @@ class HalAssembler:
 
     # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _ams_fragment(self) -> HalFragment:
-        """``[ams] enable_output``: LinuxCNC's enable state out to the AMS node."""
-        return AmsHalMapper.to_fragment(HardwareRecords.ams(self._payload), HardwareRecords.estop(self._payload),
-                                        self._mcus_by_id)
+        """``[ams]``: slot motors, toolhead sensor, optional feed assist and enable output."""
+        extruder_pos_signal: str | None = None
+        for tool in self._tools:
+            if tool.type == "extruder":
+                joint_num = ExtruderGuardHalMapper.guarded_joint(tool, self._joints)
+                if joint_num is not None:
+                    extruder_pos_signal = f"j{joint_num}pos-fb"
+                    break
+        return AmsHalMapper.to_fragment(
+            HardwareRecords.ams(self._payload),
+            HardwareRecords.estop(self._payload),
+            self._mcus_by_id,
+            extruder_pos_signal=extruder_pos_signal,
+            analog_input_ids={a.id for a in self._analog_inputs},
+        )
 
     # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _io_pin_fragments(self) -> list[HalFragment]:
-        """``[output_pin]`` / ``[input_pin]``, any MCU that can route them."""
+        """``[output_pin]`` / ``[input_pin]`` / ``[analog_input]``, any MCU that can route them."""
         sets = InputPinHalMapper.halpin_sets(self._input_pins)
-        return [
-            OutputPinHalMapper.to_fragment(p, [s for s in sets if s.output_id == p.id]) for p in self._output_pins
-        ] + [InputPinHalMapper.to_fragment(p) for p in self._input_pins]
+        return (
+            [OutputPinHalMapper.to_fragment(p, [s for s in sets if s.output_id == p.id]) for p in self._output_pins]
+            + [InputPinHalMapper.to_fragment(p) for p in self._input_pins]
+            + [AnalogInputHalMapper.to_fragment(a) for a in self._analog_inputs]
+        )
 
     # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _with_output_pin_period(self, module: dict[str, object]) -> dict[str, object]:

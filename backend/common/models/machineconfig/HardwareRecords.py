@@ -31,6 +31,7 @@ from models.machineconfig.HardwareJsonModels import (
     Ams,
     FirmwareRetraction,
     HomingOverride,
+    AnalogInput,
     InputPin,
     InputShaper,
     Led,
@@ -118,6 +119,11 @@ class HardwareRecords:
     @staticmethod
     def input_pins(payload: Mapping[str, Any]) -> list[InputPin]:
         return HardwareRecords.many(payload, "input_pins", InputPin)
+
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    @staticmethod
+    def analog_inputs(payload: Mapping[str, Any]) -> list[AnalogInput]:
+        return HardwareRecords.many(payload, "analog_inputs", AnalogInput)
 
     # -- single sections ---------------------------------------------------- #
 

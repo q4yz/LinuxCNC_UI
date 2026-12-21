@@ -87,6 +87,7 @@ class IoBoardRouterMapper:
         nets: list[str] = []
         inputs: dict[str, str] = {}
         outputs: dict[str, str] = {}
+        analogs: dict[str, str] = {}
         motors: dict[str, dict[PinRole, PinRequest]] = {}
         for request in requests:
             if request.role in _MOTOR_ROLES:
@@ -106,10 +107,14 @@ class IoBoardRouterMapper:
                     raise IoBoardPinError(f"io_board {mcu_id}: output {request.pin.raw} is used twice")
                 outputs[name] = f"{name}={_board_pin(request)}:{int(request.pin.invert)}"
                 nets.append(f"net {request.signal} => {comp}.{name}.out")
+            elif request.role is PinRole.ANALOG_IN:
+                if name not in analogs:
+                    analogs[name] = f"{name}={_board_pin(request)}"
+                nets.append(f"net {request.signal} <= {comp}.analog.{name}")
             else:
                 raise IoBoardPinError(
                     f"io_board {mcu_id}: {request.owner} asks for a {request.role.value} pin "
-                    f"({request.pin.raw}) — the board has digital inputs, outputs and motors only"
+                    f"({request.pin.raw}) — the board has digital inputs, outputs, analog inputs and motors only"
                 )
         for kind, items, limit in (("inputs", inputs, MAX_INPUTS), ("outputs", outputs, MAX_OUTPUTS),
                                    ("motors", motors, MAX_MOTORS)):
@@ -117,6 +122,7 @@ class IoBoardRouterMapper:
                 raise IoBoardPinError(f"io_board {mcu_id}: {len(items)} {kind}, the board has at most {limit}")
         args += [f"--input={text}" for text in inputs.values()]
         args += [f"--output={text}" for text in outputs.values()]
+        args += [f"--analog={text}" for text in analogs.values()]
         has_command_motors = False
         for owner, pins in motors.items():
             args.append(f"--motor={_motor(mcu_id, owner, pins)}")
@@ -160,6 +166,8 @@ class IoBoardRouterMapper:
                 f"net io-move-on-sensor {comp}.cmd.on-sensor => motion.digital-in-{motion_io.MOVE_ON_SENSOR:02d}",
                 f"net io-move-moved {comp}.cmd.moved => motion.analog-in-{motion_io.MOVE_MOVED:02d}",
                 f"net io-move-error-code {comp}.cmd.error-code => motion.analog-in-{motion_io.MOVE_ERROR_CODE:02d}",
+                # Feed-assist follow motor selection (fixed [MOTION_IO] map).
+                f"net io-follow-motor motion.analog-out-{motion_io.FOLLOW_MOTOR:02d} => {comp}.follow.motor",
             ])
 
         serial = getattr(mcu, "interface", None) or ""
