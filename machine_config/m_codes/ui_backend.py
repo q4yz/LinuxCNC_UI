@@ -15,8 +15,8 @@ a stub that hands its invocation to :func:`forward_user_mcode`::
 A program that needs another endpoint uses :class:`Backend`::
 
     api = ui_backend.Backend()
-    api.post("/api/v1/ace/change", {"slot": 2}, timeout=900)
-    state = api.get("/api/v1/ace")
+    api.post("/api/v1/ams/change", {"slot": 2}, timeout=900)
+    state = api.get("/api/v1/ams")
 
 Calls carry LinuxCNC's machine token (``LINUXCNC_UI_MACHINE_TOKEN``, set
 by the backend when it starts LinuxCNC, else ``backend/data/machine.token``);

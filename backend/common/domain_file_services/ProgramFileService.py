@@ -189,9 +189,9 @@ class ProgramFileService(FileService):
         names = list(macro_names) if macro_names is not None else self._macro_names()
         payload = self._machine_payload()
         retraction = HardwareRecords.firmware_retraction(payload) if payload else None
-        # an ACE Pro (4 slots): the slicer's T<n> become M640 P<n> tool changes
-        ace = HardwareRecords.ace(payload) if payload else None
-        tool_slots = ace.slot_count if ace is not None else None
+        # an AMS: the slicer's T<n> become M640 P<n> tool changes
+        ams = HardwareRecords.ams(payload) if payload else None
+        tool_slots = ams.slot_count if ams is not None else None
         args = (names, self._led_names(payload), self._part_fans(payload), retraction, tool_slots)
         kwargs = dict(velocity_extrusion=self._velocity_extrusion(payload),
                       merge_tolerance=self._merge_tolerance(),

@@ -312,30 +312,30 @@ def test_the_base_tier_carries_only_live_values(
         assert sensor["id"] == sid and "actual" in sensor
 
 
-def test_snapshot_carries_print_tuning_and_the_ace(
+def test_snapshot_carries_print_tuning_and_the_ams(
     tmp_data_root, clean_env, monkeypatch, tmp_path
 ):
-    """No ``GET /api/v1/print-tuning`` / ``GET /api/v1/ace`` any more: the
-    snapshot's base tier carries both (the ACE only when configured)."""
+    """No ``GET /api/v1/print-tuning`` / ``GET /api/v1/ams`` any more: the
+    snapshot's base tier carries both (the AMS only when configured)."""
     _point_hardware_config_at(monkeypatch, tmp_path)
     _reset_mock_program_state()
     _reset_line_count_cache()
-    import services.filament.AceService as ace_module
-    from models.AceModels import AceStateResponse
+    import services.filament.AmsService as ams_module
+    from models.AmsModels import AmsStateResponse
 
-    class Ace:
+    class FakeAms:
         configured = True
 
         def state(self):
-            return AceStateResponse(configured=self.configured, connected=True)
+            return AmsStateResponse(configured=self.configured, connected=True)
 
-    ace = Ace()
-    monkeypatch.setattr(ace_module, "get_ace_service", lambda: ace)
+    ams = FakeAms()
+    monkeypatch.setattr(ams_module, "get_ams_service", lambda: ams)
     client = TestClient(_bare_base_thread_app(tmp_data_root))
     body = client.get("/api/v1/base-thread/snapshot?mode=base").json()
     assert {"z_offset", "flow", "objects"} <= set(body["print_tuning"])
-    assert body["ace"]["configured"] and body["ace"]["connected"]
+    assert body["ams"]["configured"] and body["ams"]["connected"]
     static = client.get("/api/v1/base-thread/snapshot?mode=static").json()
-    assert "print_tuning" not in static and "ace" not in static
-    ace.configured = False
-    assert "ace" not in client.get("/api/v1/base-thread/snapshot?mode=base").json()
+    assert "print_tuning" not in static and "ams" not in static
+    ams.configured = False
+    assert "ams" not in client.get("/api/v1/base-thread/snapshot?mode=base").json()

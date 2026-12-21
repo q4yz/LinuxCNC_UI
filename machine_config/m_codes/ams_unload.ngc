@@ -1,0 +1,7 @@
+; ams_unload.ngc - M641: the AMS winds the loaded slot back (the
+; filament must be cut or pulled out of the extruder first). No motion.
+o<ams_unload> sub
+M66 E0 L0                            ; no read-ahead
+o<ams_ops> call [1] [-1]
+o<ams_unload> endsub
+M2

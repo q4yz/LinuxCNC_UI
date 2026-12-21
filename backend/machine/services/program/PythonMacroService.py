@@ -333,23 +333,23 @@ def default_handlers(service: PythonMacroService) -> dict[str, Callable[..., Any
 
     # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def ams_op(name: str, slot: int) -> None:
-        from core import ace_contract as contract
-        from services.filament.AceService import get_ace_service
+        from core import filament_contract as contract
+        from services.filament.AmsService import get_ams_service
 
         ops = {"change": contract.OP_CHANGE, "unload": contract.OP_UNLOAD, "load": contract.OP_LOAD,
                "feed_to_sensor": contract.OP_FEED, "assist": contract.OP_ASSIST}
         if name not in ops:
             raise MacroCallError(f"unknown AMS operation {name!r}")
         try:
-            get_ace_service().run_op_blocking(ops[name], int(slot))
+            get_ams_service().run_op_blocking(ops[name], int(slot))
         except Exception as exc:  # noqa: BLE001 - the reason goes back to the macro
             raise MacroCallError(str(getattr(exc, "detail", None) or exc)) from None
 
     # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def ams_move(slot: int, length: float, speed: float) -> None:
-        from services.filament.AceService import get_ace_service
+        from services.filament.AmsService import get_ams_service
 
-        service = get_ace_service()
+        service = get_ams_service()
         move = service.feed if length > 0 else service.unwind
         try:
             service._run_from_thread(move(int(slot), abs(float(length)), float(speed)))
@@ -358,9 +358,9 @@ def default_handlers(service: PythonMacroService) -> dict[str, Callable[..., Any
 
     # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def ams_state() -> dict[str, Any]:
-        from services.filament.AceService import get_ace_service
+        from services.filament.AmsService import get_ams_service
 
-        return get_ace_service().state().model_dump()
+        return get_ams_service().state().model_dump()
 
     # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def sensor(name: str) -> bool | None:

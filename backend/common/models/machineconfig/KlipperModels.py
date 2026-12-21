@@ -554,10 +554,6 @@ class FilamentChange:
     purge_speed: float = 2.0
 
 
-#: Where udev puts the ACE Pro's USB serial port.
-ACE_DEFAULT_SERIAL = "/dev/serial/by-id/usb-ANYCUBIC_ACE_1-if00"
-
-
 #: Where an AMS node (a Remora board over a USB-serial chip) usually appears.
 AMS_DEFAULT_SERIAL = "/dev/ttyUSB0"
 #: Slots of an AMS: as many as the tool change hand-over has (T0 ... T3).
@@ -586,10 +582,43 @@ class AmsSlot:
 
 
 @dataclass(slots=True)
-class AmsUnit:
-    """What ``[ams]`` has beyond ``[ace]``: the node's link and its motors
-    (Remora AMS node firmware, ``ams/AMS_PROTOCOL.md`` in Remora-m8p)."""
+class Ams:
+    """``[ams]`` — an AMS filament unit (mm, mm/s, s; positions in machine
+    coordinates). The tool change (``M640 P<slot>``, ``ams_change.ngc``)
+    parks, cuts, hands over, purges.
 
+    ``toolhead_sensor`` (required) / ``hub_sensor``: ``[input_pin]`` names —
+    a filament switch before the extruder gears, one at the unit's outlet.
+    ``bowden_length``: unit outlet to the toolhead sensor; the last
+    ``approach_length`` of it is fed slowly until the sensor triggers.
+    ``unload_length`` (default ``bowden_length`` + 50) is wound back after
+    the cut. No ``cutter_*`` positions: no cut (tip forming is not done).
+    ``park_x`` / ``park_y`` default to the X / Y minimum (the purge spot).
+    """
+
+    toolhead_sensor: str = ""
+    hub_sensor: str | None = None
+    serial: str = AMS_DEFAULT_SERIAL
+    bowden_length: float = 1000.0
+    feed_speed: float = 25.0
+    retract_speed: float = 25.0
+    approach_length: float = 100.0
+    approach_speed: float = 10.0
+    unload_length: float | None = None
+    timeout: float = 180.0
+    park_x: float | None = None
+    park_y: float | None = None
+    z_lift: float = 5.0
+    cutter_start_x: float | None = None
+    cutter_start_y: float | None = None
+    cutter_end_x: float | None = None
+    cutter_end_y: float | None = None
+    cutter_speed: float = 50.0
+    cut_retract: float = 30.0
+    sensor_to_nozzle: float = 60.0
+    load_speed: float = 5.0
+    purge_length: float = 40.0
+    purge_speed: float = 3.0
     baud: int = 115200
     #: mm/s² for every feed move
     accel: float = 500.0
@@ -615,49 +644,6 @@ class AmsUnit:
     @property
     def has_buffer(self) -> bool:
         return self.buffer_sensor is not None or self.buffer_input is not None
-
-
-@dataclass(slots=True)
-class Ace:
-    """``[ace]`` — an Anycubic ACE Pro filament unit (mm, mm/s, s; positions
-    in machine coordinates). The backend drives the unit; the tool change
-    (``M640 P<slot>``, ``ace_change.ngc``) parks, cuts, hands over, purges.
-
-    ``toolhead_sensor`` (required) / ``hub_sensor``: ``[input_pin]`` names —
-    a filament switch before the extruder gears, one at the unit's outlet.
-    ``bowden_length``: unit outlet to the toolhead sensor; the last
-    ``approach_length`` of it is fed slowly until the sensor triggers.
-    ``unload_length`` (default ``bowden_length`` + 50) is wound back after
-    the cut. No ``cutter_*`` positions: no cut (tip forming is not done).
-    ``park_x`` / ``park_y`` default to the X / Y minimum (the purge spot).
-    """
-
-    toolhead_sensor: str = ""
-    hub_sensor: str | None = None
-    serial: str = ACE_DEFAULT_SERIAL
-    bowden_length: float = 1000.0
-    feed_speed: float = 25.0
-    retract_speed: float = 25.0
-    approach_length: float = 100.0
-    approach_speed: float = 10.0
-    unload_length: float | None = None
-    timeout: float = 180.0
-    park_x: float | None = None
-    park_y: float | None = None
-    z_lift: float = 5.0
-    cutter_start_x: float | None = None
-    cutter_start_y: float | None = None
-    cutter_end_x: float | None = None
-    cutter_end_y: float | None = None
-    cutter_speed: float = 50.0
-    cut_retract: float = 30.0
-    sensor_to_nozzle: float = 60.0
-    load_speed: float = 5.0
-    purge_length: float = 40.0
-    purge_speed: float = 3.0
-    #: ``[ams]`` in place of ``[ace]``: a Remora AMS node drives the slots, the
-    #: rest (sensors, lengths, park, cut, purge) is the same
-    ams: AmsUnit | None = None
 
 
 @dataclass(slots=True)
@@ -861,7 +847,7 @@ class MachineConfigGraph:
     adxl345: Adxl345 | None = None
     filament_change: FilamentChange | None = None
     adaptive_purge: AdaptivePurge | None = None
-    ace: Ace | None = None
+    ams: Ams | None = None
     # ``None`` without ``[homing_override]``: plain HOME_SEQUENCE homing.
     homing_override: HomingOverride | None = None
     # ``None`` without ``[z_tilt]``.

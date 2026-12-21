@@ -9,10 +9,9 @@ from typing import Any
 
 from core.homing_routine import AXIS_LETTERS, HomingRoutineError, parse_homing_routine
 from models.machineconfig import (
-    Ace,
     Adxl345,
+    Ams,
     AmsSlot,
-    AmsUnit,
     BedMesh,
     HomingOverride,
     InputShaper,
@@ -34,14 +33,14 @@ HOST_ADXL_RATES = (400, 800, 1600, 3200)
 
 
 class CalibrationSectionsMixin:
-    """Mixin parsing z_tilt, homing_override, input_shaper, skew, adxl345, ace, safe_z_home, bed_mesh, probe."""
+    """Mixin parsing z_tilt, homing_override, input_shaper, skew, adxl345, ams, safe_z_home, bed_mesh, probe."""
 
     _SHAPER_TYPES = ("zv", "mzv", "zvd", "ei")
 
-    #: [ace] keys that may be negative (machine coordinates).
-    _ACE_SIGNED = frozenset({"park_x", "park_y", "cutter_start_x", "cutter_start_y", "cutter_end_x", "cutter_end_y"})
-    #: [ace] keys that must be above 0 (speeds, lengths a move divides by).
-    _ACE_POSITIVE = frozenset({
+    #: [ams] keys that may be negative (machine coordinates).
+    _AMS_SIGNED = frozenset({"park_x", "park_y", "cutter_start_x", "cutter_start_y", "cutter_end_x", "cutter_end_y"})
+    #: [ams] keys that must be above 0 (speeds, lengths a move divides by).
+    _AMS_POSITIVE = frozenset({
         "bowden_length", "feed_speed", "retract_speed", "approach_length", "approach_speed", "unload_length",
         "timeout", "cutter_speed", "load_speed", "purge_speed",
     })
@@ -186,63 +185,58 @@ class CalibrationSectionsMixin:
         return target
 
     # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
-    def _parse_ace(self, section_name: str, section: configparser.SectionProxy) -> Ace:
-        """``[ace]``: the strings, then every number (see :class:`Ace`)."""
-        ace = Ace(toolhead_sensor=self._required_string(section_name, section, "toolhead_sensor"))
-        ace.hub_sensor = self._optional_string(section, "hub_sensor")
-        ace.serial = self._optional_string(section, "serial") or ace.serial
-        for f in dataclasses.fields(ace):
-            if f.name in ("toolhead_sensor", "hub_sensor", "serial"):
+    def _parse_ams(self, section_name: str, section: configparser.SectionProxy) -> Ams:
+        """``[ams]``: the tool change, link and motion settings; the slots come
+        from ``[ams_slot <n>]`` (:meth:`_finish_ams`)."""
+        ams = Ams(toolhead_sensor=self._required_string(section_name, section, "toolhead_sensor"))
+        ams.hub_sensor = self._optional_string(section, "hub_sensor")
+        ams.serial = self._optional_string(section, "serial") or ams.serial
+        skip = {
+            "toolhead_sensor", "hub_sensor", "serial",
+            "baud", "accel", "slots", "enable_input", "enable_output",
+            "buffer_sensor", "buffer_input", "buffer_neutral", "buffer_tension",
+            "buffer_speed", "buffer_limit",
+        }
+        for f in dataclasses.fields(ams):
+            if f.name in skip:
                 continue
             value = self._optional_float(section_name, section, f.name)
             if value is None:
                 continue
-            if f.name in self._ACE_POSITIVE and value <= 0:
+            if f.name in self._AMS_POSITIVE and value <= 0:
                 raise InvalidValueError(section_name, f.name, str(value), "a number above 0")
-            if f.name not in self._ACE_SIGNED and value < 0:
+            if f.name not in self._AMS_SIGNED and value < 0:
                 raise InvalidValueError(section_name, f.name, str(value), "a number not below 0")
-            setattr(ace, f.name, value)
-        cutter = [ace.cutter_start_x, ace.cutter_start_y, ace.cutter_end_x, ace.cutter_end_y]
+            setattr(ams, f.name, value)
+        cutter = [ams.cutter_start_x, ams.cutter_start_y, ams.cutter_end_x, ams.cutter_end_y]
         if any(v is not None for v in cutter) and any(v is None for v in cutter):
             raise InvalidValueError(section_name, "cutter_start_x", "incomplete",
                                     "all four of cutter_start_x / _y and cutter_end_x / _y, or none")
-        if ace.approach_length >= ace.bowden_length:
-            raise InvalidValueError(section_name, "approach_length", str(ace.approach_length),
+        if ams.approach_length >= ams.bowden_length:
+            raise InvalidValueError(section_name, "approach_length", str(ams.approach_length),
                                     "shorter than bowden_length")
-        return ace
-
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
-    def _parse_ams(self, section_name: str, section: configparser.SectionProxy) -> Ace:
-        """``[ams]``: every ``[ace]`` key (the same tool change), the link
-        and the motion; the slots come from ``[ams_slot <n>]`` (:meth:`_finish_ams`)."""
-        from models.machineconfig.KlipperModels import AMS_DEFAULT_SERIAL
-
-        ace = self._parse_ace(section_name, section)
-        if self._optional_string(section, "serial") is None:
-            ace.serial = AMS_DEFAULT_SERIAL
-        unit = AmsUnit()
         baud = self._optional_int(section_name, section, "baud")
         if baud is not None:
             if baud <= 0:
                 raise InvalidValueError(section_name, "baud", str(baud), "a baud rate above 0")
-            unit.baud = baud
+            ams.baud = baud
         accel = self._optional_float(section_name, section, "accel")
         if accel is not None:
             if accel < 0:
                 raise InvalidValueError(section_name, "accel", str(accel), "a number not below 0 (0: no ramp)")
-            unit.accel = accel
-        unit.enable_input = self._ams_pin(section_name, "enable_input", self._optional_string(section, "enable_input"))
-        unit.enable_output = self._optional_string(section, "enable_output")
-        if unit.enable_output is not None and unit.enable_input is None:
-            raise InvalidValueError(section_name, "enable_output", unit.enable_output,
+            ams.accel = accel
+        ams.enable_input = self._ams_pin(section_name, "enable_input", self._optional_string(section, "enable_input"))
+        ams.enable_output = self._optional_string(section, "enable_output")
+        if ams.enable_output is not None and ams.enable_input is None:
+            raise InvalidValueError(section_name, "enable_output", ams.enable_output,
                                     "enable_input too: the AMS node pin the wire goes to")
-        unit.buffer_sensor = self._ams_pin(section_name, "buffer_sensor", self._optional_string(section, "buffer_sensor"))
-        unit.buffer_input = self._ams_pin(section_name, "buffer_input", self._optional_string(section, "buffer_input"))
-        if unit.buffer_sensor is not None and unit.buffer_input is not None:
-            raise InvalidValueError(section_name, "buffer_input", unit.buffer_input,
+        ams.buffer_sensor = self._ams_pin(section_name, "buffer_sensor", self._optional_string(section, "buffer_sensor"))
+        ams.buffer_input = self._ams_pin(section_name, "buffer_input", self._optional_string(section, "buffer_input"))
+        if ams.buffer_sensor is not None and ams.buffer_input is not None:
+            raise InvalidValueError(section_name, "buffer_input", ams.buffer_input,
                                     "buffer_sensor (analog) or buffer_input (digital), not both")
-        if unit.buffer_sensor is not None and unit.buffer_sensor[0] in "!^~":
-            raise InvalidValueError(section_name, "buffer_sensor", unit.buffer_sensor,
+        if ams.buffer_sensor is not None and ams.buffer_sensor[0] in "!^~":
+            raise InvalidValueError(section_name, "buffer_sensor", ams.buffer_sensor,
                                     "a plain pin with an ADC (an analog input is not inverted or pulled; "
                                     "buffer_neutral / buffer_tension set its direction)")
         for key in ("buffer_neutral", "buffer_tension"):
@@ -250,24 +244,23 @@ class CalibrationSectionsMixin:
             if value is not None:
                 if not 0 <= value <= 1:
                     raise InvalidValueError(section_name, key, str(value), "a reading from 0 to 1")
-                setattr(unit, key, value)
-        if abs(unit.buffer_tension - unit.buffer_neutral) < 0.02:
-            raise InvalidValueError(section_name, "buffer_tension", str(unit.buffer_tension),
+                setattr(ams, key, value)
+        if abs(ams.buffer_tension - ams.buffer_neutral) < 0.02:
+            raise InvalidValueError(section_name, "buffer_tension", str(ams.buffer_tension),
                                     "a reading clearly apart from buffer_neutral (calibrate both ends)")
         speed = self._optional_float(section_name, section, "buffer_speed")
         if speed is not None:
             if speed <= 0:
                 raise InvalidValueError(section_name, "buffer_speed", str(speed), "mm/s above 0")
-            unit.buffer_speed = speed
+            ams.buffer_speed = speed
         limit = self._optional_float(section_name, section, "buffer_limit")
         if limit is not None:
             if limit < 0:
                 raise InvalidValueError(section_name, "buffer_limit", str(limit), "mm from 0 (0: no limit)")
-            unit.buffer_limit = limit
-        ace.ams = unit
+            ams.buffer_limit = limit
         # the shared enable pin, kept for the slots that name none
         self._ams_enable = self._ams_pin(section_name, "enable_pin", self._optional_string(section, "enable_pin"))
-        return ace
+        return ams
 
     # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
@@ -308,18 +301,14 @@ class CalibrationSectionsMixin:
         return slot
 
     # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
-    def _finish_ams(self, graph: Any, slots: list[tuple[str, AmsSlot]], sections: list[str]) -> None:
-        """After every section: ``[ace]`` or ``[ams]`` (not both), the
-        ``[ams_slot <n>]`` numbered 0 ... n-1, the pins used once (motors may
-        share an enable pin), every speed within the node's step rate."""
+    def _finish_ams(self, graph: Any, slots: list[tuple[str, AmsSlot]]) -> None:
+        """After every section: ``[ams_slot <n>]`` numbered 0 ... n-1, pins
+        used once (motors may share an enable pin), every speed within the
+        node's step rate."""
         from models.machineconfig.KlipperModels import AMS_MAX_SLOTS
 
-        if "ace" in sections and "ams" in sections:
-            raise InvalidValueError("ams", "section", "[ace] and [ams]",
-                                    "one filament unit per machine: [ace] or [ams]")
-        ace = graph.ace
-        unit = ace.ams if ace is not None else None
-        if unit is None:
+        ams = graph.ams
+        if ams is None:
             if slots:
                 raise InvalidValueError(slots[0][0], "section", slots[0][0], "an [ams] section with it")
             return
@@ -333,10 +322,10 @@ class CalibrationSectionsMixin:
         enable = getattr(self, "_ams_enable", None)
         used: dict[str, str] = {}
         enables: dict[str, str] = {}
-        fastest = max(ace.feed_speed, ace.retract_speed, ace.approach_speed,
-                      unit.buffer_speed if unit.has_buffer else 0.0)
+        fastest = max(ams.feed_speed, ams.retract_speed, ams.approach_speed,
+                      ams.buffer_speed if ams.has_buffer else 0.0)
         for key in ("enable_input", "buffer_sensor", "buffer_input"):
-            pin = getattr(unit, key)
+            pin = getattr(ams, key)
             if pin is not None:
                 bare = pin.lstrip("!^~")
                 if bare in used:
@@ -364,7 +353,7 @@ class CalibrationSectionsMixin:
                 raise InvalidValueError(section_name, "microsteps", str(slot.microsteps),
                                         f"fewer steps: {fastest:g} mm/s is {rate:.0f} steps/s, the node makes "
                                         f"{AMS_MAX_STEP_RATE:.0f} at most")
-        unit.slots = [slot for _, slot in ordered]
+        ams.slots = [slot for _, slot in ordered]
 
     # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _parse_safe_z_home(self, section_name: str, section: configparser.SectionProxy) -> SafeZHome:

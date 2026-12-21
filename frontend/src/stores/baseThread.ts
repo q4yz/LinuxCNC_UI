@@ -23,7 +23,7 @@ import { useMachineOnline } from "../composables/useMachineOnline";
 
 // Entity imports for state typing and re-exporting
 import { ReadingSet } from "../entities/temperature/ReadingSet";
-import type { AceStateResponse, IoState, Led, PrintTuningState } from "../../generated/api";
+import type { AmsStateResponse, IoState, Led, PrintTuningState } from "../../generated/api";
 import { EMPTY_IO } from "../entities/baseThread/Snapshot";
 import { ToolList } from "../entities/tools/ToolList";
 import { ProgramProgress } from "../entities/progress/ProgramProgress";
@@ -57,9 +57,9 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
   // The I/O card (fans, pins, LEDs): part of the 1 Hz snapshot (no polls of their own).
   const io = shallowRef<IoState>(EMPTY_IO);
   const leds = shallowRef<Led[]>([]);
-  // Print tuning and the ACE Pro: part of the 1 Hz snapshot as well.
+  // Print tuning and the AMS: part of the 1 Hz snapshot as well.
   const printTuning = shallowRef<PrintTuningState | null>(null);
-  const ace = shallowRef<AceStateResponse | null>(null);
+  const ams = shallowRef<AmsStateResponse | null>(null);
 
   // Legacy wire shape (kept for migration window)
   const sensors = ref<Record<string, any>>({});
@@ -143,8 +143,8 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
   }
 
   // @intent:INT-0090 Pinia stores own client state and front the facades
-  function applyAce(state: AceStateResponse): void {
-    ace.value = state.configured ? state : null;
+  function applyAms(state: AmsStateResponse): void {
+    ams.value = state.configured ? state : null;
   }
 
   // @intent:INT-0090 Pinia stores own client state and front the facades
@@ -168,7 +168,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
       io.value = snapshot.io;
       leds.value = snapshot.leds;
       printTuning.value = snapshot.printTuning;
-      ace.value = snapshot.ace;
+      ams.value = snapshot.ams;
 
       timestamp.value = snapshot.timestamp;
       connectionStatus.value = "connected";
@@ -279,7 +279,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
     io,
     leds,
     printTuning,
-    ace,
+    ams,
     sensors,
     tools,
     timestamp,
@@ -293,7 +293,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
     applyIo,
     applyLeds,
     applyPrintTuning,
-    applyAce,
+    applyAms,
     start,
     stop,
   };

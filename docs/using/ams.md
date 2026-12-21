@@ -7,7 +7,7 @@ outside LinuxCNC's realtime loop; the board makes the step pulses itself.
 
 The board has no configuration of its own: the motors and sensors are in `[ams]` /
 `[ams_slot <n>]`, and the backend sends them every time it connects. A tool change is the same
-as with an [ACE Pro](ace.md) (`T<n>` → `M640 P<n>`, park, cut, swap, purge) and uses the same
+(`T<n>` → `M640 P<n>`, park, cut, swap, purge) and uses the same filament card.
 card. A machine has an `[ace]` or an `[ams]`, not both.
 
 ## The board

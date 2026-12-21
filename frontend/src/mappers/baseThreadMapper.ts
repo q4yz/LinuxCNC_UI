@@ -1,4 +1,4 @@
-import type { AceStateResponse, IoState, Led, PrintTuningState } from "../../generated/api";
+import type { AmsStateResponse, IoState, Led, PrintTuningState } from "../../generated/api";
 import { EMPTY_IO } from "../entities/baseThread/Snapshot";
 import { Snapshot } from "../entities/baseThread/Snapshot";
 import { toProgramProgress } from "./progressMapper";
@@ -104,7 +104,7 @@ export function toSnapshot(wire: unknown): Snapshot {
     io: toIoState(w.io),
     leds: Array.isArray(w.leds) ? (w.leds as Led[]) : [],
     printTuning: w.print_tuning && typeof w.print_tuning === "object" ? (w.print_tuning as PrintTuningState) : null,
-    ace: w.ace && typeof w.ace === "object" ? (w.ace as AceStateResponse) : null,
+    ams: w.ams && typeof w.ams === "object" ? (w.ams as AmsStateResponse) : null,
     timestamp: typeof w.timestamp === "string" ? w.timestamp : null,
   });
 }

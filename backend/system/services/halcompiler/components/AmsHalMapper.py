@@ -13,7 +13,7 @@ from __future__ import annotations
 from typing import Mapping
 
 from mappers.machineconfig import PinStringMapper
-from models.machineconfig.HardwareJsonModels import Ace, Estop, McuInfo
+from models.machineconfig.HardwareJsonModels import Ams, Estop, McuInfo
 from models.machineconfig.HalFragmentModels import HalFragment, PinRequest, PinRole
 
 from .EstopHalMapper import EstopHalMapper
@@ -22,9 +22,9 @@ from .EstopHalMapper import EstopHalMapper
 class AmsHalMapper:
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
-    def to_fragment(ace: Ace | None, estop: Estop | None, mcus_by_id: Mapping[str, McuInfo]) -> HalFragment:
+    def to_fragment(ams: Ams | None, estop: Estop | None, mcus_by_id: Mapping[str, McuInfo]) -> HalFragment:
         fragment = HalFragment()
-        pin = ace.ams.enable_output if ace is not None and ace.ams is not None else None
+        pin = ams.enable_output if ams is not None else None
         if not pin:
             return fragment
         owns_chain = EstopHalMapper._owns_iocontrol_chain(pin, mcus_by_id)

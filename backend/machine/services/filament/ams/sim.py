@@ -259,10 +259,10 @@ class SimulatedAmsNode:
     # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     def filament_at(self, distance_mm: float) -> bool:
         """The furthest-fed slot's tip reached ``distance_mm`` from the unit."""
-        if self.config is None or self.config.ams is None:
+        if self.config is None:
             return False
         clock = self._clock()
-        for slot in self.config.ams.slots:
+        for slot in self.config.slots:
             motor = self._motors.get(slot.index)
             if motor is not None and motor.now(clock) / slot.steps_per_mm >= distance_mm:
                 return True

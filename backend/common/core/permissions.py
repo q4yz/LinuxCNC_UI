@@ -161,12 +161,10 @@ MACHINE_ROUTES: Mapping[tuple[str, str], Permission] = {
     ("PUT", "/api/v1/calibration/{calibration_id}/reminder"): P.CALIBRATION_MANAGE,
     ("DELETE", "/api/v1/calibration/{calibration_id}/values"): P.CALIBRATION_MANAGE,
     # The ACE Pro: a tool change moves the machine; feeding / drying is the unit
-    ("POST", "/api/v1/ace/change"): P.MACHINE_MOTION,
-    ("POST", "/api/v1/ace/slots/{index}/feed"): P.HEATERS,
-    ("POST", "/api/v1/ace/slots/{index}/unwind"): P.HEATERS,
-    ("POST", "/api/v1/ace/dryer"): P.HEATERS,
-    ("DELETE", "/api/v1/ace/dryer"): P.HEATERS,
-    ("PUT", "/api/v1/ace/current"): P.MACHINE_TUNE,
+    ("POST", "/api/v1/ams/change"): P.MACHINE_MOTION,
+    ("POST", "/api/v1/ams/slots/{index}/feed"): P.HEATERS,
+    ("POST", "/api/v1/ams/slots/{index}/unwind"): P.HEATERS,
+    ("PUT", "/api/v1/ams/current"): P.MACHINE_TUNE,
     # The print statistics and the timelapses (the Files page)
     ("GET", "/api/v1/jobs"): P.MACHINE_READ,
     ("DELETE", "/api/v1/jobs/{job_id}"): P.FILES_WRITE,

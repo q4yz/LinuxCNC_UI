@@ -243,10 +243,8 @@ class MachineConfigParser(
                     if getattr(purge, key) <= 0:
                         raise InvalidValueError(section_name, key, str(getattr(purge, key)), "a number above 0")
                 graph.adaptive_purge = purge
-            elif section_schema.kind is SectionKind.ACE:
-                graph.ace = self._parse_ace(section_name, section)
             elif section_schema.kind is SectionKind.AMS:
-                graph.ace = self._parse_ams(section_name, section)
+                graph.ams = self._parse_ams(section_name, section)
             elif section_schema.kind is SectionKind.AMS_SLOT:
                 ams_slots.append((section_name, self._parse_ams_slot(section_name, section_schema.object_name, section)))
             elif section_schema.kind is SectionKind.OUTPUT_PIN:
@@ -288,8 +286,8 @@ class MachineConfigParser(
         self._validate_temperature_sensor_uniqueness(graph)
         self._validate_stepper_pins(graph)
         self._validate_all_pin_mcu_references(graph)
-        self._finish_ams(graph, ams_slots, parser.sections())
-        self._validate_ace(graph)
+        self._finish_ams(graph, ams_slots)
+        self._validate_ams(graph)
 
         return graph
 

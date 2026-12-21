@@ -28,7 +28,7 @@ from models.machineconfig.HardwareJsonModels import (
     Fan,
     AdaptivePurge,
     FilamentChange,
-    Ace,
+    Ams,
     FirmwareRetraction,
     HomingOverride,
     InputPin,
@@ -173,8 +173,8 @@ class HardwareRecords:
 
     # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @staticmethod
-    def ace(payload: Mapping[str, Any]) -> Ace | None:
-        return HardwareRecords.one(payload, "ace", Ace)
+    def ams(payload: Mapping[str, Any]) -> Ams | None:
+        return HardwareRecords.one(payload, "ams", Ams)
 
     # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @staticmethod

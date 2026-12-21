@@ -31,27 +31,23 @@ def _payload(cfg: str):
 
 def test_ams_reaches_hardware_json():
     payload = _payload(PRINTER + SENSORS + AMS + SLOT1 + SLOT0)
-    ace = payload["ace"]
-    assert ace["serial"] == "/dev/ttyUSB0" and ace["bowden_length"] == 700.0 and ace["unload_length"] == 750.0
-    ams = ace["ams"]
+    ams = payload["ams"]
+    assert ams["serial"] == "/dev/ttyUSB0" and ams["bowden_length"] == 700.0 and ams["unload_length"] == 750.0
     assert ams["baud"] == 115200 and ams["accel"] == 500.0
     assert [s["index"] for s in ams["slots"]] == [0, 1]                    # sorted
     assert ams["slots"][0] == {"index": 0, "step_pin": "PC_2", "dir_pin": "PB_9", "enable_pin": "!PC_3",
                                "sensor_pin": "^PA_5", "steps_per_mm": pytest.approx(200 * 16 / 22)}
     assert ams["slots"][1]["dir_pin"] == "!PB_7" and ams["slots"][1]["steps_per_mm"] == pytest.approx(64.0)
-    record = HardwareRecords.ace(payload)
-    assert record is not None and record.slot_count == 2 and record.ams is not None
-    # the hand-over pins as for an ACE
-    assert "webgui.ace-request" in render_webgui_connections(payload)
-    # an [ace] machine has no AMS part
-    assert HardwareRecords.ace(_payload(PRINTER + SENSORS + "\n[ace]\ntoolhead_sensor: toolhead_filament\n")).ams is None
+    record = HardwareRecords.ams(payload)
+    assert record is not None and record.slot_count == 2
+    assert "webgui.ams-request" in render_webgui_connections(payload)
 
 
 def test_ams_options():
     cfg = AMS.replace("enable_pin: !PC3\n", "serial: /dev/serial/by-id/usb-ams\nbaud: 250000\naccel: 0\n")
-    ace = _payload(PRINTER + SENSORS + cfg + SLOT0.replace("sensor_pin: ^PA5\n", "enable_pin: PA1\n"))["ace"]
-    assert ace["serial"] == "/dev/serial/by-id/usb-ams" and ace["ams"]["baud"] == 250000
-    slot = ace["ams"]["slots"][0]
+    ams = _payload(PRINTER + SENSORS + cfg + SLOT0.replace("sensor_pin: ^PA5\n", "enable_pin: PA1\n"))["ams"]
+    assert ams["serial"] == "/dev/serial/by-id/usb-ams" and ams["baud"] == 250000
+    slot = ams["slots"][0]
     assert slot["enable_pin"] == "PA_1" and slot.get("sensor_pin") is None
 
 
@@ -71,7 +67,6 @@ def test_ams_options():
     (AMS + SLOT0.replace("sensor_pin: ^PA5\n", "microsteps: 256\n"), InvalidValueError),   # too many steps/s
     (AMS + SLOT0.replace("sensor_pin: ^PA5\n", "rotation_distance: 0\n"), InvalidValueError),
     (AMS.replace("toolhead_filament", "nope") + SLOT0, InvalidValueError),
-    (AMS + SLOT0 + "\n[ace]\ntoolhead_sensor: toolhead_filament\n", InvalidValueError),   # both
     (AMS + "baud: 0\n" + SLOT0, InvalidValueError),
 ])
 def test_bad_ams_sections(cfg, error):
@@ -86,11 +81,11 @@ GATED = AMS + "enable_input: ^PA8\nenable_output: PB7\n"
 
 def test_gate_and_buffer_reach_hardware_json():
     ams = _payload(PRINTER + SENSORS + GATED + "buffer_sensor: PA4\nbuffer_neutral: 0.45\nbuffer_tension: 0.2\n"
-                   "buffer_speed: 15\nbuffer_limit: 80\n" + SLOT0)["ace"]["ams"]
+                   "buffer_speed: 15\nbuffer_limit: 80\n" + SLOT0)["ams"]
     assert ams["enable_input"] == "^PA_8" and ams["enable_output"] == "PB7"
     assert ams["buffer_sensor"] == "PA_4" and ams.get("buffer_input") is None
     assert (ams["buffer_neutral"], ams["buffer_tension"], ams["buffer_speed"], ams["buffer_limit"]) == (0.45, 0.2, 15, 80)
-    plain = _payload(PRINTER + SENSORS + AMS + SLOT0)["ace"]["ams"]
+    plain = _payload(PRINTER + SENSORS + AMS + SLOT0)["ams"]
     assert plain.get("enable_input") is None and plain["buffer_neutral"] == 0.5 and plain["buffer_limit"] == 50
 
 
@@ -115,7 +110,7 @@ def test_hal_gates_the_unit():
 
     payload = _payload(PRINTER + SENSORS + GATED + SLOT0)
     hal = render_webgui_connections(payload)
-    assert "net ace-enable halui.machine.is-on => webgui.ace-enable" in hal
+    assert "net ams-enable halui.machine.is-on => webgui.ams-enable" in hal
     fragment = assemble_machine(payload)
     routed = [r for r in fragment.requests if r.owner == "ams"]
     # a Remora board: the output joins its link-enable signal (LinuxCNC's enable state)

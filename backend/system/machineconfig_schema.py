@@ -76,7 +76,6 @@ class SectionKind(str, Enum):
     ADXL345 = "adxl345"
     FILAMENT_CHANGE = "filament_change"
     ADAPTIVE_PURGE = "adaptive_purge"
-    ACE = "ace"
     AMS = "ams"
     AMS_SLOT = "ams_slot"
     HOMING_OVERRIDE = "homing_override"
@@ -280,21 +279,17 @@ FILAMENT_CHANGE_KEYS = frozenset({
 ADAPTIVE_PURGE_KEYS = frozenset({
     "purge_height", "tip_distance", "purge_margin", "purge_amount", "flow_rate",
 })
-# Not Klipper core: the Anycubic ACE Pro filament unit (services/filament,
-# machine_config/m_codes/ace_change.ngc). The sensors are [input_pin] names.
-ACE_KEYS = frozenset({
+# Not Klipper: an AMS, a filament changer on a Remora AMS node over a serial
+# line (services/filament/ams, machine_config/m_codes/ams_change.ngc). The
+# sensors are [input_pin] names; each slot's motor and sensor is an
+# [ams_slot <n>] section (n = 0 ... 3, the slicer's T<n>).
+AMS_KEYS = frozenset({
     "serial", "toolhead_sensor", "hub_sensor",
     "bowden_length", "feed_speed", "retract_speed", "approach_length", "approach_speed", "unload_length",
     "timeout",
     "park_x", "park_y", "z_lift",
     "cutter_start_x", "cutter_start_y", "cutter_end_x", "cutter_end_y", "cutter_speed", "cut_retract",
     "sensor_to_nozzle", "load_speed", "purge_length", "purge_speed",
-})
-# Not Klipper: an AMS, a filament changer on a Remora AMS node over a serial
-# line (services/filament/ams). The same tool change as [ace] (the same keys),
-# plus the link and the motion; each slot's motor and sensor is an
-# [ams_slot <n>] section (n = 0 ... 3, the slicer's T<n>).
-AMS_KEYS = ACE_KEYS | frozenset({
     "baud", "accel", "enable_pin",
     # the E-stop gate on a wire (protocol 2): node input / host output
     "enable_input", "enable_output",
@@ -518,7 +513,6 @@ SECTION_SCHEMAS: dict[SectionKind, frozenset[str]] = {
     SectionKind.ADXL345: ADXL345_KEYS,
     SectionKind.FILAMENT_CHANGE: FILAMENT_CHANGE_KEYS,
     SectionKind.ADAPTIVE_PURGE: ADAPTIVE_PURGE_KEYS,
-    SectionKind.ACE: ACE_KEYS,
     SectionKind.AMS: AMS_KEYS,
     SectionKind.AMS_SLOT: AMS_SLOT_KEYS,
     SectionKind.HOMING_OVERRIDE: HOMING_OVERRIDE_KEYS,
@@ -667,9 +661,6 @@ def schema_for_section(section: str) -> SectionSchema | None:
 
     if section == "adaptive_purge":
         return SectionSchema(SectionKind.ADAPTIVE_PURGE, ADAPTIVE_PURGE_KEYS, "adaptive_purge")
-
-    if section == "ace":
-        return SectionSchema(SectionKind.ACE, ACE_KEYS, "ace")
 
     if section == "ams":
         return SectionSchema(SectionKind.AMS, AMS_KEYS, "ams")

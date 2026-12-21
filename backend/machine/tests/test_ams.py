@@ -1,12 +1,13 @@
 """The AMS ([ams]): the node protocol, the client against the simulated
-node, and a whole tool change through AceService's HAL hand-over."""
+node, and a whole tool change through AmsService's HAL hand-over."""
 from __future__ import annotations
 
 import asyncio
+import time
 
 import pytest
-from models.machineconfig.HardwareJsonModels import AmsJson, AmsSlotJson
-from services.filament.AceService import AcePins, AceService
+from models.machineconfig.HardwareJsonModels import Ams, AmsSlotJson
+from services.filament.AmsService import AmsPins, AmsService
 from services.filament.ams import (
     AmsClient,
     AmsError,
@@ -17,19 +18,61 @@ from services.filament.ams import (
     pin_flags,
 )
 from services.filament.ams.sim import SimulatedAmsNode
-from tests.test_ace_changer import config as ace_config
-from tests.test_ace_service import FakePin, until
 
 SPM = 100.0  # steps per mm of every simulated slot
 
 
-def config(slots: int = 4, **overrides):
-    ams = AmsJson(baud=115200, accel=500, slots=[
-        AmsSlotJson(index=i, step_pin=f"PB_{i}", dir_pin=f"!PC_{i}", enable_pin="!PC_13",
-                    sensor_pin=f"^PA_{i}", steps_per_mm=SPM)
-        for i in range(slots)])
-    return ace_config(serial="sim", bowden_length=600, approach_length=50, unload_length=650,
-                      feed_speed=100, retract_speed=100, approach_speed=50, ams=ams, **overrides)
+class FakePin:
+    def __init__(self, value=None):
+        self.value = value
+
+    def get_value(self):
+        return self.value
+
+    def set_value(self, value):
+        self.value = value
+
+
+async def until(predicate, timeout: float = 5.0):
+    deadline = time.monotonic() + timeout
+    while not predicate():
+        if time.monotonic() >= deadline:
+            raise AssertionError("condition not met in time")
+        await asyncio.sleep(0.005)
+
+
+def config(slots: int = 4, **overrides) -> Ams:
+    defaults = dict(
+        serial="sim",
+        toolhead_sensor="toolhead",
+        hub_sensor="hub",
+        bowden_length=600.0,
+        feed_speed=100.0,
+        retract_speed=100.0,
+        approach_length=50.0,
+        approach_speed=50.0,
+        unload_length=650.0,
+        timeout=30.0,
+        park_x=0.0,
+        park_y=0.0,
+        z_lift=5.0,
+        cutter=False,
+        cutter_speed=50.0,
+        cut_retract=30.0,
+        sensor_to_nozzle=60.0,
+        load_speed=5.0,
+        purge_length=40.0,
+        purge_speed=3.0,
+        baud=115200,
+        accel=500.0,
+        slots=[
+            AmsSlotJson(index=i, step_pin=f"PB_{i}", dir_pin=f"!PC_{i}", enable_pin="!PC_13",
+                        sensor_pin=f"^PA_{i}", steps_per_mm=SPM)
+            for i in range(slots)
+        ],
+    )
+    defaults.update(overrides)
+    return Ams(**defaults)
 
 
 def run(coro):
@@ -106,8 +149,6 @@ def test_client_moves_in_mm():
             await client.feed(2, 10, 10)            # no slot 2
         with pytest.raises(ValueError):
             await client.feed(0, 10, 0)
-        with pytest.raises(AmsError, match="no dryer"):
-            await client.start_drying(40, 60)
         await client.start_feed_assist(0)
         assert "ENABLE 0 0" in sim.lines[-1]
         await client.stop()
@@ -157,19 +198,19 @@ def test_tool_change_through_the_hand_over(tmp_path):
     async def go():
         cfg = config()
         sim = SimulatedAmsNode(cfg, speedup=40)
-        pins = AcePins(request=FakePin(False), slot=FakePin(0.0), done=FakePin(False), error=FakePin(False),
+        pins = AmsPins(request=FakePin(False), slot=FakePin(0.0), done=FakePin(False), error=FakePin(False),
                        current=FakePin(-1.0))
 
         def sensor(name):
             return {"toolhead": sim.filament_at(cfg.bowden_length), "hub": sim.filament_at(50)}.get(name)
 
-        service = AceService(transport_factory=lambda _cfg: sim, sensor=sensor, pins=pins, config=cfg,
+        service = AmsService(transport_factory=lambda _cfg: sim, sensor=sensor, pins=pins, config=cfg,
                              state_file=tmp_path / "ams_state.json", poll_s=0.005)
         await service.start()
         service.changer._poll_s = 0.002
         assert await service.client.wait_connected(2)
         state = service.state()
-        assert state.kind == "ams" and state.slot_count == 4 and not state.has_dryer and state.connected
+        assert state.slot_count == 4 and state.connected
 
         # M640 P2: load slot 2 to the toolhead sensor, then the motor lets go
         pins.slot.value, pins.request.value = 2.0, True
@@ -195,9 +236,6 @@ def test_tool_change_through_the_hand_over(tmp_path):
         pins.request.value = False
         await until(lambda: not pins.done.value)
 
-        # no T4 on a 4-slot AMS; the dryer commands are refused
-        with pytest.raises(Exception, match="no dryer"):
-            await service.start_drying(40, 60)
         await service.stop()
 
     run(go())
@@ -219,8 +257,8 @@ def test_status_v2_fields():
 def test_client_configures_gate_and_buffer():
     async def go():
         cfg = config(slots=2)
-        cfg.ams.enable_input = "^PA_8"
-        cfg.ams.buffer_sensor = "PA_5"
+        cfg.enable_input = "^PA_8"
+        cfg.buffer_sensor = "PA_5"
         sim = SimulatedAmsNode(cfg, speedup=50)
         client = await connected(cfg, sim)
         sent = _sent(sim)
@@ -248,7 +286,7 @@ def test_old_node_protocol():
             client = await connected(cfg, sim)  # a v1 node without the new keys: fine
             assert "protocol 1" in client.info.firmware
             await client.stop()
-            cfg.ams.enable_input = "PA_8"
+            cfg.enable_input = "PA_8"
             client = AmsClient(sim, cfg, request_timeout=0.2, reconnect_s=0.05)
             client.start()
             assert not await client.wait_connected(0.5)
@@ -282,7 +320,7 @@ def test_the_host_gate_halts_and_refuses():
 def test_the_node_gate_refuses():
     async def go():
         cfg = config(slots=1)
-        cfg.ams.enable_input = "PA_8"
+        cfg.enable_input = "PA_8"
         sim = SimulatedAmsNode(cfg, speedup=50)
         client = await connected(cfg, sim)
         sim.gate_on = False
@@ -303,8 +341,8 @@ def test_the_node_gate_refuses():
 def test_follow_and_its_limit():
     async def go():
         cfg = config(slots=1)
-        cfg.ams.buffer_input = "PA_9"
-        cfg.ams.buffer_limit = 5.0
+        cfg.buffer_input = "PA_9"
+        cfg.buffer_limit = 5.0
         sim = SimulatedAmsNode(cfg, speedup=1)
         events = []
         client = AmsClient(sim, cfg, request_timeout=0.2, reconnect_s=0.05,
@@ -334,16 +372,16 @@ def test_follow_and_its_limit():
 def test_e_stop_through_the_service(tmp_path):
     async def go():
         cfg = config(slots=2)
-        cfg.ams.buffer_input = "PA_9"
+        cfg.buffer_input = "PA_9"
         sim = SimulatedAmsNode(cfg, speedup=1)
-        pins = AcePins(request=FakePin(False), slot=FakePin(0.0), done=FakePin(False), error=FakePin(False),
+        pins = AmsPins(request=FakePin(False), slot=FakePin(0.0), done=FakePin(False), error=FakePin(False),
                        current=FakePin(-1.0), enable=FakePin(True))
         paused = []
 
         def sensor(name):
             return {"toolhead": sim.filament_at(cfg.bowden_length), "hub": sim.filament_at(50)}.get(name)
 
-        service = AceService(transport_factory=lambda _cfg: sim, sensor=sensor, pins=pins, config=cfg,
+        service = AmsService(transport_factory=lambda _cfg: sim, sensor=sensor, pins=pins, config=cfg,
                              state_file=tmp_path / "ams_state.json", poll_s=0.005,
                              enable_linked=lambda: True, pause=lambda: paused.append(True))
         await service.start()
@@ -401,9 +439,9 @@ def test_old_hal_without_the_gate(tmp_path):
     async def go():
         cfg = config(slots=1)
         sim = SimulatedAmsNode(cfg, speedup=50)
-        pins = AcePins(request=FakePin(False), slot=FakePin(0.0), done=FakePin(False), error=FakePin(False),
+        pins = AmsPins(request=FakePin(False), slot=FakePin(0.0), done=FakePin(False), error=FakePin(False),
                        current=FakePin(-1.0), enable=FakePin(False))
-        service = AceService(transport_factory=lambda _cfg: sim, pins=pins, config=cfg,
+        service = AmsService(transport_factory=lambda _cfg: sim, pins=pins, config=cfg,
                              state_file=tmp_path / "s.json", poll_s=0.005, enable_linked=lambda: False)
         await service.start()
         assert await service.client.wait_connected(2)
@@ -418,19 +456,19 @@ def test_old_hal_without_the_gate(tmp_path):
 # -- the explicit M-codes (M641 - M644) and the console's step commands ---------- #
 
 def test_operations_through_the_hand_over_and_the_console(tmp_path):
-    from core import ace_contract as c
+    from core import filament_contract as c
 
     async def go():
         cfg = config(slots=2)
-        cfg.ams.buffer_input = "PA_9"
+        cfg.buffer_input = "PA_9"
         sim = SimulatedAmsNode(cfg, speedup=40)
-        pins = AcePins(request=FakePin(False), slot=FakePin(0.0), done=FakePin(False), error=FakePin(False),
+        pins = AmsPins(request=FakePin(False), slot=FakePin(0.0), done=FakePin(False), error=FakePin(False),
                        current=FakePin(-1.0), op=FakePin(0.0))
 
         def sensor(name):
             return {"toolhead": sim.filament_at(cfg.bowden_length), "hub": sim.filament_at(50)}.get(name)
 
-        service = AceService(transport_factory=lambda _cfg: sim, sensor=sensor, pins=pins, config=cfg,
+        service = AmsService(transport_factory=lambda _cfg: sim, sensor=sensor, pins=pins, config=cfg,
                              state_file=tmp_path / "s.json", poll_s=0.005)
         await service.start()
         service.changer._poll_s = 0.002
@@ -465,10 +503,10 @@ def test_operations_through_the_hand_over_and_the_console(tmp_path):
         loop = asyncio.get_running_loop()
         await loop.run_in_executor(None, service.run_op_blocking, c.OP_LOAD, 0)
         assert service.changer.current == 0
-        assert await loop.run_in_executor(None, service.run_command, "ACE_UNLOAD")
+        assert await loop.run_in_executor(None, service.run_command, "AMS_UNLOAD")
         assert service.changer.current == c.NO_SLOT
         with pytest.raises(Exception, match="INDEX"):
-            service.run_command("ACE_LOAD")
+            service.run_command("AMS_LOAD")
         await service.stop()
 
     run(go())

@@ -136,11 +136,9 @@ const RULES: Rule[] = [
   { method: "POST", path: /\/calibration\/([^/]+)\/start$/, text: (_b, _p, m) => `Start the ${name(m[1])} calibration` },
   {
     method: "POST",
-    path: /\/ace\/change$/,
+    path: /\/ams\/change$/,
     text: (b) => (num(b.slot) === -1 ? "Unload the filament" : `Load filament from slot ${fmt(b.slot)}`),
   },
-  { method: "POST", path: /\/ace\/dryer$/, text: (b) => `Dry filament at ${fmt(b.temp, " °C")} for ${fmt(b.minutes, " min")}` },
-  { method: "DELETE", path: /\/ace\/dryer$/, text: () => "Stop drying the filament" },
   { method: "POST", path: /\/modules\/macros\/([^/]+)\/start$/, text: (_b, p, m) => `Run the macro ${decodeURIComponent(m[1])}${p.args ? ` ${str(p.args)}` : ""}` },
   { method: "POST", path: /\/modules\/macros\/([^/]+)\/stop$/, text: (_b, _p, m) => `Stop the macro ${decodeURIComponent(m[1])}` },
 ];

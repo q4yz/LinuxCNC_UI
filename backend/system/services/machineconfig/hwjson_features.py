@@ -277,67 +277,65 @@ def _filament_change_payload(graph: MachineConfigGraph) -> dict[str, Any] | None
 
 
 # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
-def _ace_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
-    """The ACE Pro (``[ace]``): the backend's values and the tool change's
-    (``ace_change.ngc`` via the INI). The park spot defaults to the X / Y
+def _ams_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
+    """The AMS (``[ams]``): the backend's values and the tool change's
+    (``ams_change.ngc`` via the INI). The park spot defaults to the X / Y
     minimum, ``unload_length`` to ``bowden_length`` + 50."""
-    ace = graph.ace
-    if ace is None:
+    ams = graph.ams
+    if ams is None:
         return None
 
     # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
     def low(letter: str) -> float:
         return float(getattr(graph.steppers.get(letter), "position_min", None) or 0.0)
 
-    cutter = ace.cutter_start_x is not None
+    cutter = ams.cutter_start_x is not None
     return {
-        "serial": ace.serial,
-        "toolhead_sensor": ace.toolhead_sensor,
-        "hub_sensor": ace.hub_sensor,
-        "bowden_length": ace.bowden_length,
-        "feed_speed": ace.feed_speed,
-        "retract_speed": ace.retract_speed,
-        "approach_length": ace.approach_length,
-        "approach_speed": ace.approach_speed,
-        "unload_length": ace.unload_length if ace.unload_length is not None else ace.bowden_length + 50.0,
-        "timeout": ace.timeout,
-        "park_x": ace.park_x if ace.park_x is not None else low("x"),
-        "park_y": ace.park_y if ace.park_y is not None else low("y"),
-        "z_lift": ace.z_lift,
+        "serial": ams.serial,
+        "toolhead_sensor": ams.toolhead_sensor,
+        "hub_sensor": ams.hub_sensor,
+        "bowden_length": ams.bowden_length,
+        "feed_speed": ams.feed_speed,
+        "retract_speed": ams.retract_speed,
+        "approach_length": ams.approach_length,
+        "approach_speed": ams.approach_speed,
+        "unload_length": ams.unload_length if ams.unload_length is not None else ams.bowden_length + 50.0,
+        "timeout": ams.timeout,
+        "park_x": ams.park_x if ams.park_x is not None else low("x"),
+        "park_y": ams.park_y if ams.park_y is not None else low("y"),
+        "z_lift": ams.z_lift,
         "cutter": cutter,
-        "cutter_start_x": ace.cutter_start_x or 0.0,
-        "cutter_start_y": ace.cutter_start_y or 0.0,
-        "cutter_end_x": ace.cutter_end_x or 0.0,
-        "cutter_end_y": ace.cutter_end_y or 0.0,
-        "cutter_speed": ace.cutter_speed,
-        "cut_retract": ace.cut_retract,
-        "sensor_to_nozzle": ace.sensor_to_nozzle,
-        "load_speed": ace.load_speed,
-        "purge_length": ace.purge_length,
-        "purge_speed": ace.purge_speed,
-        "ams": None if ace.ams is None else {
-            "baud": ace.ams.baud,
-            "accel": ace.ams.accel,
-            "enable_input": ace.ams.enable_input,
-            "enable_output": ace.ams.enable_output,
-            "buffer_sensor": ace.ams.buffer_sensor,
-            "buffer_input": ace.ams.buffer_input,
-            "buffer_neutral": ace.ams.buffer_neutral,
-            "buffer_tension": ace.ams.buffer_tension,
-            "buffer_speed": ace.ams.buffer_speed,
-            "buffer_limit": ace.ams.buffer_limit,
-            "slots": [
-                {
-                    "index": slot.index,
-                    "step_pin": slot.step_pin,
-                    "dir_pin": slot.dir_pin,
-                    "enable_pin": slot.enable_pin,
-                    "sensor_pin": slot.sensor_pin,
-                    "steps_per_mm": round(slot.steps_per_mm, 6),
-                }
-                for slot in ace.ams.slots
-            ],
-        },
+        "cutter_start_x": ams.cutter_start_x or 0.0,
+        "cutter_start_y": ams.cutter_start_y or 0.0,
+        "cutter_end_x": ams.cutter_end_x or 0.0,
+        "cutter_end_y": ams.cutter_end_y or 0.0,
+        "cutter_speed": ams.cutter_speed,
+        "cut_retract": ams.cut_retract,
+        "sensor_to_nozzle": ams.sensor_to_nozzle,
+        "load_speed": ams.load_speed,
+        "purge_length": ams.purge_length,
+        "purge_speed": ams.purge_speed,
+        "baud": ams.baud,
+        "accel": ams.accel,
+        "enable_input": ams.enable_input,
+        "enable_output": ams.enable_output,
+        "buffer_sensor": ams.buffer_sensor,
+        "buffer_input": ams.buffer_input,
+        "buffer_neutral": ams.buffer_neutral,
+        "buffer_tension": ams.buffer_tension,
+        "buffer_speed": ams.buffer_speed,
+        "buffer_limit": ams.buffer_limit,
+        "slots": [
+            {
+                "index": slot.index,
+                "step_pin": slot.step_pin,
+                "dir_pin": slot.dir_pin,
+                "enable_pin": slot.enable_pin,
+                "sensor_pin": slot.sensor_pin,
+                "steps_per_mm": round(slot.steps_per_mm, 6),
+            }
+            for slot in ams.slots
+        ],
     }
 
 
@@ -431,7 +429,7 @@ def build_feature_fields(
         "adxl345": _adxl345_payload(graph),
         "filament_change": _filament_change_payload(graph),
         "adaptive_purge": _adaptive_purge_payload(graph),
-        "ace": _ace_payload(graph),
+        "ams": _ams_payload(graph),
         "z_tilt": _z_tilt_payload(graph, axes_records),
         "z_virtual_endstop": _z_virtual_endstop_payload(graph),
         "safe_z_home": _safe_z_home_payload(graph),

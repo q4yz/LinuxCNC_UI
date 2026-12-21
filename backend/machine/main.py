@@ -67,7 +67,7 @@ from routers import (
     z_tilt as z_tilt_router,
     leds as leds_router,
     print_tuning as print_tuning_router,
-    ace as ace_router,
+    ams as ams_router,
     calibration as calibration_router,
     jobs as jobs_router,
     timelapse as timelapse_router,
@@ -187,13 +187,13 @@ async def lifespan(app: FastAPI):
 
     get_shaper_service().start_alignment()
 
-    # The ACE Pro link and its tool change hand-over (only with an [ace]).
-    from services.filament.AceService import get_ace_service
+    # The AMS link and its tool change hand-over (only with an [ams]).
+    from services.filament.AmsService import get_ams_service
 
     try:
-        await get_ace_service().start()
+        await get_ams_service().start()
     except Exception as exc:  # noqa: BLE001 - the machine must come up without its filament unit
-        logger.error("ACE start failed: %s", exc)
+        logger.error("AMS start failed: %s", exc)
 
     # The print statistics (a row per job) and the timelapse recorder.
     from services.camera.TimelapseService import get_timelapse_service
@@ -241,9 +241,9 @@ async def lifespan(app: FastAPI):
     except Exception as exc:  # noqa: BLE001 - defensive
         logger.warning("timelapse stop failed: %s", exc)
     try:
-        await asyncio.wait_for(get_ace_service().stop(), timeout=3.0)
+        await asyncio.wait_for(get_ams_service().stop(), timeout=3.0)
     except Exception as exc:  # noqa: BLE001 - defensive
-        logger.warning("ACE shutdown failed: %s", exc)
+        logger.warning("AMS shutdown failed: %s", exc)
     task_telemetry.cancel()
     try:
         await asyncio.wait_for(task_telemetry, timeout=2.0)
@@ -351,8 +351,8 @@ app.include_router(io_router.router)
 app.include_router(z_tilt_router.router)
 app.include_router(leds_router.router)
 app.include_router(print_tuning_router.router)
-# The ACE Pro filament unit ([ace]).
-app.include_router(ace_router.router)
+# The AMS filament unit ([ams]).
+app.include_router(ams_router.router)
 app.include_router(calibration_router.router)
 # The print statistics and the timelapses (the Files page).
 app.include_router(jobs_router.router)

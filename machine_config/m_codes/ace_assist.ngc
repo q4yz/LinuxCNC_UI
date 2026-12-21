@@ -1,7 +1,0 @@
-; ace_assist.ngc - M644 P1 / P0: feed assist (ACE) or the buffer (AMS) for
-; the loaded slot on / off. No motion.
-o<ace_assist> sub
-M66 E0 L0                            ; no read-ahead
-o<ace_ops> call [4] [#<p>]
-o<ace_assist> endsub
-M2

@@ -1,0 +1,7 @@
+; ams_assist.ngc - M644 P1 / P0: feed assist / buffer for
+; the loaded slot on / off. No motion.
+o<ams_assist> sub
+M66 E0 L0                            ; no read-ahead
+o<ams_ops> call [4] [#<p>]
+o<ams_assist> endsub
+M2

@@ -335,19 +335,19 @@ def test_timelapse_tick_logs_debug_when_enabled_callback_raises(tmp_path, monkey
 
 
 # --------------------------------------------------------------------------- #
-# 7. AceService._read and AceService.state sensor                             #
+# 7. AmsService._read and AmsService.state sensor                             #
 # --------------------------------------------------------------------------- #
 
 
-def test_ace_service_read_and_sensor_log_debug_on_error(caplog):
-    from services.filament.AceService import AceService
+def test_ams_service_read_and_sensor_log_debug_on_error(caplog):
+    from services.filament.AmsService import AmsService
 
     class BrokenPin:
         def get_value(self):
             raise RuntimeError("hal detached")
 
-    with caplog.at_level(logging.DEBUG, logger="backend.filament.ace_service"):
-        assert AceService._read(BrokenPin()) is None
+    with caplog.at_level(logging.DEBUG, logger="backend.filament.ams_service"):
+        assert AmsService._read(BrokenPin()) is None
 
     assert any("hal detached" in r.message for r in caplog.records)
 
@@ -355,10 +355,9 @@ def test_ace_service_read_and_sensor_log_debug_on_error(caplog):
         raise RuntimeError("sensor read failed")
 
     caplog.clear()
-    svc = AceService(sensor=broken_sensor)
+    svc = AmsService(sensor=broken_sensor)
     svc.config = SimpleNamespace(
-        slots=4,
-        feed_assist=False,
+        slots=[0, 1, 2, 3],
         toolhead_sensor="toolhead_pin",
         hub_sensor=None,
     )
@@ -368,7 +367,7 @@ def test_ace_service_read_and_sensor_log_debug_on_error(caplog):
     )
     svc.client = None
 
-    with caplog.at_level(logging.DEBUG, logger="backend.filament.ace_service"):
+    with caplog.at_level(logging.DEBUG, logger="backend.filament.ams_service"):
         resp = svc.state()
 
     assert resp.configured is True

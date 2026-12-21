@@ -66,8 +66,8 @@ class Hal:
 
 
 class Ams:
-    """The filament unit (``[ams]`` or ``[ace]``): ``m.ams``. The same
-    operations as the M-codes M641 - M644 and the console's ``ACE_*``, in
+    """The filament unit (``[ams]``): ``m.ams``. The same
+    operations as the M-codes M641 - M644 and the console's ``AMS_*``, in
     the backend — so the E-stop stops them (a call during E-stop raises
     :class:`MacroError`). Lengths in mm, speeds in mm/s."""
 

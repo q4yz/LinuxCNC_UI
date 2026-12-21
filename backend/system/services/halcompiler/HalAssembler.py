@@ -378,7 +378,7 @@ class HalAssembler:
     # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _ams_fragment(self) -> HalFragment:
         """``[ams] enable_output``: LinuxCNC's enable state out to the AMS node."""
-        return AmsHalMapper.to_fragment(HardwareRecords.ace(self._payload), HardwareRecords.estop(self._payload),
+        return AmsHalMapper.to_fragment(HardwareRecords.ams(self._payload), HardwareRecords.estop(self._payload),
                                         self._mcus_by_id)
 
     # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them

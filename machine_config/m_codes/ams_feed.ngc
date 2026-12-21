@@ -1,0 +1,7 @@
+; ams_feed.ngc - M643 P<slot>: feed the slot until the toolhead sensor
+; triggers (does not mark it loaded, no feed assist). No motion.
+o<ams_feed> sub
+M66 E0 L0                            ; no read-ahead
+o<ams_ops> call [3] [#<p>]
+o<ams_feed> endsub
+M2

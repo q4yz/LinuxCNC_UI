@@ -315,17 +315,16 @@ class ValidatorsMixin:
 
     # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
-    def _validate_ace(graph: Any) -> None:
-        """The [ace] sensors must be [input_pin] sections (they are read as
+    def _validate_ams(graph: Any) -> None:
+        """The [ams] sensors must be [input_pin] sections (they are read as
         ``webgui.<name>``)."""
-        ace = graph.ace
-        if ace is None:
+        ams = graph.ams
+        if ams is None:
             return
-        section = "ams" if ace.ams is not None else "ace"
         for key in ("toolhead_sensor", "hub_sensor"):
-            name = getattr(ace, key)
+            name = getattr(ams, key)
             if name and name not in graph.input_pins:
-                raise InvalidValueError(section, key, name, "the name of an [input_pin] section (the filament switch)")
+                raise InvalidValueError("ams", key, name, "the name of an [input_pin] section (the filament switch)")
 
     # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod

@@ -8,7 +8,7 @@ from mappers.axis.AxisMapper import AxisMapper
 from mappers.axis.SpeedOverrideMapper import SpeedOverrideMapper
 from models.AxisModels import AxisStateResponse
 from mappers.mcu.McuMapper import McuMapper
-from models.AceModels import AceStateResponse
+from models.AmsModels import AmsStateResponse
 from models.IoModels import IoState
 from models.PrintTuningModels import PrintTuningState
 from models.LedModels import Led
@@ -71,9 +71,9 @@ class BaseThreadSnapshotService:
         # dashboard needs no polls of its own (base / all tiers).
         io = self._io_state(mode)
         leds = self._led_state() if include_progress else None
-        # print tuning and the ACE Pro: live, no endpoints of their own to poll
+        # print tuning and the AMS: live, no endpoints of their own to poll
         print_tuning = self._print_tuning_state() if include_progress else None
-        ace = self._ace_state() if include_progress else None
+        ams = self._ams_state() if include_progress else None
 
         elapsed_ms = (time.monotonic() - started) * 1000.0
         logger.debug(
@@ -93,7 +93,7 @@ class BaseThreadSnapshotService:
             io=io,
             leds=leds,
             print_tuning=print_tuning,
-            ace=ace,
+            ams=ams,
         )
 
         # --- WRAPPERS ---
@@ -215,13 +215,13 @@ class BaseThreadSnapshotService:
 
     # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
     @staticmethod
-    def _ace_state() -> Optional[AceStateResponse]:
-        from services.filament.AceService import get_ace_service
+    def _ams_state() -> Optional[AmsStateResponse]:
+        from services.filament.AmsService import get_ams_service
 
         try:
-            state = get_ace_service().state()
+            state = get_ams_service().state()
         except Exception as exc:  # noqa: BLE001
-            logger.warning("base_thread.snapshot: ACE state failed: %s", exc)
+            logger.warning("base_thread.snapshot: AMS state failed: %s", exc)
             return None
         return state if state.configured else None
 

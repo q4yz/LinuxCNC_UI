@@ -505,38 +505,11 @@ class AmsSlotJson(BaseModel):
     steps_per_mm: float = Field(gt=0)
 
 
-class AmsJson(BaseModel):
-    """An AMS (``[ams]``): a Remora AMS node on ``Ace.serial`` at ``baud``
-    drives the slots' motors (accel mm/s²)."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    baud: int = Field(gt=0)
-    accel: float = Field(ge=0)
-    slots: list[AmsSlotJson] = Field(min_length=1, max_length=4)
-    #: node input that must be on for anything to move (protocol 2 ``GATE``)
-    enable_input: str | None = None
-    #: host pin driving it from ``iocontrol.0.user-enable-out`` (HAL compiler)
-    enable_output: str | None = None
-    #: the buffer: an analog node pin (ADC) or a digital node input
-    buffer_sensor: str | None = None
-    buffer_input: str | None = None
-    buffer_neutral: float = Field(0.5, ge=0, le=1)
-    buffer_tension: float = Field(0.9, ge=0, le=1)
-    buffer_speed: float = Field(10.0, gt=0)
-    buffer_limit: float = Field(50.0, ge=0)
-
-    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
-    @property
-    def has_buffer(self) -> bool:
-        return self.buffer_sensor is not None or self.buffer_input is not None
-
-
-class Ace(BaseModel):
-    """The ACE Pro filament unit (``[ace]``; mm, mm/s, s; machine
-    coordinates). The backend reads ``serial`` / the sensors / the feed
-    values; ``ace_change.ngc`` reads the motion values from the INI's
-    ``[ACE]``. ``cutter`` is false without the ``cutter_*`` positions."""
+class Ams(BaseModel):
+    """The AMS filament unit (``[ams]``; mm, mm/s, s; machine coordinates).
+    The backend reads ``serial`` / the sensors / the feed values;
+    ``ams_change.ngc`` reads the motion values from the INI's ``[AMS]``.
+    ``cutter`` is false without the ``cutter_*`` positions."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -564,13 +537,30 @@ class Ace(BaseModel):
     load_speed: float = Field(gt=0)
     purge_length: float = Field(ge=0)
     purge_speed: float = Field(gt=0)
-    #: ``[ams]`` in place of ``[ace]``: the same tool change, a Remora AMS node drives the slots
-    ams: AmsJson | None = None
+    baud: int = Field(gt=0)
+    accel: float = Field(ge=0)
+    slots: list[AmsSlotJson] = Field(min_length=1, max_length=4)
+    #: node input that must be on for anything to move (protocol 2 ``GATE``)
+    enable_input: str | None = None
+    #: host pin driving it from ``iocontrol.0.user-enable-out`` (HAL compiler)
+    enable_output: str | None = None
+    #: the buffer: an analog node pin (ADC) or a digital node input
+    buffer_sensor: str | None = None
+    buffer_input: str | None = None
+    buffer_neutral: float = Field(0.5, ge=0, le=1)
+    buffer_tension: float = Field(0.9, ge=0, le=1)
+    buffer_speed: float = Field(10.0, gt=0)
+    buffer_limit: float = Field(50.0, ge=0)
+
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    @property
+    def has_buffer(self) -> bool:
+        return self.buffer_sensor is not None or self.buffer_input is not None
 
     # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @property
     def slot_count(self) -> int:
-        return len(self.ams.slots) if self.ams is not None else 4
+        return len(self.slots)
 
 
 class ZVirtualEndstop(BaseModel):
@@ -942,8 +932,8 @@ class HardwareJson(BaseModel):
     # [adaptive_purge]: the G-code converter's LINE_PURGE (every machine
     # with an extruder; the defaults without the section).
     adaptive_purge: "AdaptivePurge | None" = None
-    # [ace]: the ACE Pro filament unit (services/filament, M640).
-    ace: "Ace | None" = None
+    # [ams]: the AMS filament unit (services/filament, M640).
+    ams: "Ams | None" = None
 
     # ``None`` without ``[homing_override]``. See :class:`HomingOverride`.
     homing_override: "HomingOverride | None" = None
@@ -1197,7 +1187,7 @@ __all__ = [
     "Axis",
     "AdaptivePurge",
     "FilamentChange",
-    "Ace",
+    "Ams",
     "FirmwareRetraction",
     "InputShaper",
     "SkewCorrection",

@@ -52,7 +52,7 @@ test("the base tier's live values over the static tier's fields, per id", () => 
     sensors: { bed: { id: "bed", type: "heater", target: 60, actual: 58.5 } },
     tools: { s: { id: "s", type: "spindle_digital", rpm: 12000 } },
     print_tuning: { z_offset: 0.05, flow: 100, objects: [] },
-    ace: { configured: true, connected: true },
+    ams: { configured: true, connected: true },
   };
   const merged = mergeTiers(STATIC, live) as Record<string, any>;
   assert.deepEqual(merged.sensors.bed, { id: "bed", type: "heater", min_temp: 0, max_temp: 110, target: 60, actual: 58.5 });
@@ -63,17 +63,17 @@ test("the base tier's live values over the static tier's fields, per id", () => 
   assert.equal(merged.mcus, STATIC.mcus);
   const snapshot = toSnapshot(merged);
   assert.equal(snapshot.printTuning?.z_offset, 0.05);
-  assert.equal(snapshot.ace?.connected, true);
-  assert.equal(toSnapshot({}).ace, null);
+  assert.equal(snapshot.ams?.connected, true);
+  assert.equal(toSnapshot({}).ams, null);
 });
 
-test("ACE and print tuning have no polls of their own any more", async () => {
+test("AMS and print tuning have no polls of their own any more", async () => {
   const { readFileSync } = await import("node:fs");
   const read = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), "utf8");
-  for (const f of ["composables/useAce.ts", "composables/usePrintTuning.ts"]) {
+  for (const f of ["composables/useAms.ts", "composables/usePrintTuning.ts"]) {
     assert.doesNotMatch(read(f), /setInterval/, f);
   }
-  assert.doesNotMatch(read("facades/aceFacade.ts"), /getAceState/);
+  assert.doesNotMatch(read("facades/amsFacade.ts"), /getAmsState/);
   const facade = read("facades/baseThreadFacade.ts");
   assert.match(facade, /getBaseThreadSnapshot\("base"\)/, "the poll asks for the base tier");
   assert.match(read("stores/baseThread.ts"), /baseThreadFacade\.resetStatic\(\)/, "re-fetched after the backend was down");
