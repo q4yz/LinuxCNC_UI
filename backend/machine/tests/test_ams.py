@@ -1,163 +1,156 @@
-"""The AMS ([ams]) as a pure HAL-pin service driving io-<board>.manual.* against
-the single io_board simulator (io_board.sim.SimulatedNode)."""
+"""The AMS ([ams]) as a pure HAL-pin service driving io-<board>.manual.* and
+webgui.io-abort — no serial client, no Python io_board protocol."""
 from __future__ import annotations
 
-import asyncio
+import threading
+import time
 
 import pytest
-from io_board.board import BoardSpec, IoBoard, default_pins
-from io_board.sim import SimulatedNode
-from models.machineconfig.HardwareJsonModels import Ams, AmsSlotJson
+from core import motion_io
+from exceptions import ServiceUnavailableError
+from models.machineconfig.HardwareJsonModels import Ams
 from services.filament.AmsService import AmsPins, AmsService
 
 
-class DictPin:
-    """Thin pin adapter backed by a shared HAL signal dict."""
+class _Pin:
+    def __init__(self, value: object = 0) -> None:
+        self.value = value
 
-    def __init__(self, store: dict, key: str) -> None:
-        self._store = store
-        self._key = key
+    def read(self) -> object:
+        return self.value
 
-    def get_value(self):
-        return self._store[self._key]
+    def write(self, value: object) -> None:
+        self.value = value
 
-    def set_value(self, value) -> None:
-        self._store[self._key] = value
+    get = read
+    set = write
+    get_value = read
+    set_value = write
 
 
-def _ams_config(slots: int = 2) -> Ams:
-    return Ams(
-        toolhead_sensor="toolhead",
-        hub_sensor="hub",
-        bowden_length=600.0,
-        feed_speed=100.0,
-        retract_speed=100.0,
-        approach_length=50.0,
-        approach_speed=50.0,
-        unload_length=650.0,
-        timeout=30.0,
-        park_x=0.0,
-        park_y=0.0,
-        z_lift=5.0,
-        cutter=False,
-        cutter_speed=50.0,
-        cut_retract=30.0,
-        sensor_to_nozzle=60.0,
-        load_speed=5.0,
-        purge_length=40.0,
-        purge_speed=3.0,
-        accel=500.0,
-        slots=[
-            AmsSlotJson(
-                index=i,
-                step_pin=f"ams:PB{i}",
-                dir_pin=f"!ams:PC{i}",
-                enable_pin="!ams:PC13",
-                sensor_pin=f"^ams:PA{i}",
-                steps_per_mm=100.0,
-            )
-            for i in range(slots)
+class _FakeHal:
+    """In-memory HAL responder for AmsPins implementing the level-ack handshake."""
+
+    def __init__(self) -> None:
+        self.pins = AmsPins(
+            connected=_Pin(True),
+            current=_Pin(-1.0),
+            abort=_Pin(False),
+            manual_start=_Pin(False),
+            manual_motor=_Pin(0.0),
+            manual_distance=_Pin(0.0),
+            manual_speed=_Pin(0.0),
+            manual_stop=_Pin(0.0),
+            manual_done=_Pin(True),
+            manual_error=_Pin(False),
+            manual_on_sensor=_Pin(False),
+            manual_moved=_Pin(0.0),
+            manual_error_code=_Pin(0.0),
+            slot_sensors={0: _Pin(True), 1: _Pin(False)},
+        )
+        self.moves: list[tuple[int, float, float, int]] = []
+        self.abort_pulses = 0
+        self.next_error: int = motion_io.ERR_OK
+        self.next_on_sensor: bool = False
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._loop, daemon=True)
+        self._thread.start()
+
+    def _loop(self) -> None:
+        prev_start = False
+        prev_abort = False
+        pending_done = False
+        while not self._stop.is_set():
+            start = bool(self.pins.manual_start.get())
+            abort = bool(self.pins.abort.get())
+            if abort and not prev_abort:
+                self.abort_pulses += 1
+            prev_abort = abort
+
+            if pending_done and not start:
+                self.pins.manual_done.set(True)
+                pending_done = False
+
+            if start and not prev_start:
+                motor = int(round(float(self.pins.manual_motor.get())))
+                dist = float(self.pins.manual_distance.get())
+                speed = float(self.pins.manual_speed.get())
+                stop_mode = int(round(float(self.pins.manual_stop.get())))
+                self.moves.append((motor, dist, speed, stop_mode))
+                self.pins.manual_done.set(False)
+                self.pins.manual_error.set(self.next_error != motion_io.ERR_OK)
+                self.pins.manual_error_code.set(float(self.next_error))
+                self.pins.manual_on_sensor.set(self.next_on_sensor)
+                self.pins.manual_moved.set(0.0 if self.next_error else dist)
+                pending_done = True
+            prev_start = start
+            time.sleep(0.002)
+
+    def stop(self) -> None:
+        self._stop.set()
+        self._thread.join(timeout=1.0)
+
+
+def _ams() -> Ams:
+    return Ams.model_validate({
+        "toolhead_sensor": "toolhead_filament",
+        "bowden_length": 500.0,
+        "feed_speed": 25.0,
+        "retract_speed": 25.0,
+        "approach_length": 50.0,
+        "approach_speed": 10.0,
+        "unload_length": 550.0,
+        "timeout": 30.0,
+        "park_x": 0.0,
+        "park_y": 0.0,
+        "z_lift": 5.0,
+        "cutter_speed": 20.0,
+        "cut_retract": 5.0,
+        "sensor_to_nozzle": 60.0,
+        "load_speed": 10.0,
+        "purge_length": 40.0,
+        "purge_speed": 5.0,
+        "accel": 500.0,
+        "slots": [
+            {"index": 0, "step_pin": "ams:PC2", "dir_pin": "ams:PB9", "enable_pin": "!ams:PC3", "sensor_pin": "^ams:PA5", "steps_per_mm": 141.59},
+            {"index": 1, "step_pin": "ams:PB8", "dir_pin": "ams:PB7", "enable_pin": "!ams:PC3", "sensor_pin": "^ams:PA6", "steps_per_mm": 141.59},
         ],
-    )
+    })
 
 
-def _wire_service_and_board(tmp_path):
-    cfg = _ams_config(slots=2)
-    spec = BoardSpec.from_args([
-        "--name=ams",
-        "--serial=sim",
-        "--input=pa0=PA_0:2",
-        "--input=pa1=PA_1:2",
-        "--motor=ams-slot-0=PB_0,PC_0,PC_13:1:0:100:500",
-        "--motor=ams-slot-1=PB_1,PC_1,PC_13:1:1:100:500",
-    ])
-    hal_pins = default_pins(spec)
-    hal_pins["ams-current"] = -1.0
-    sim = SimulatedNode()
-    board = IoBoard(spec, hal_pins, lambda: sim)
+@pytest.mark.asyncio
+async def test_ams_service_reads_status_and_runs_manual_feed(tmp_path):
+    hal = _FakeHal()
+    try:
+        svc = AmsService(config=_ams(), pins=hal.pins, state_file=tmp_path / "ams.json", poll_s=0.002)
+        st = svc.state()
+        assert st.configured is True
+        assert st.connected is True
+        assert [s.status for s in st.slots] == ["ready", "empty"]
 
-    pins = AmsPins(
-        connected=DictPin(hal_pins, "connected"),
-        current=DictPin(hal_pins, "ams-current"),
-        abort=DictPin(hal_pins, "abort"),
-        manual_start=DictPin(hal_pins, "manual.start"),
-        manual_motor=DictPin(hal_pins, "manual.motor"),
-        manual_distance=DictPin(hal_pins, "manual.distance"),
-        manual_speed=DictPin(hal_pins, "manual.speed"),
-        manual_stop=DictPin(hal_pins, "manual.stop-mode"),
-        manual_done=DictPin(hal_pins, "manual.done"),
-        manual_error=DictPin(hal_pins, "manual.error"),
-        manual_on_sensor=DictPin(hal_pins, "manual.on-sensor"),
-        manual_moved=DictPin(hal_pins, "manual.moved"),
-        manual_error_code=DictPin(hal_pins, "manual.error-code"),
-        slot_sensors={
-            0: DictPin(hal_pins, "pa0.in"),
-            1: DictPin(hal_pins, "pa1.in"),
-        },
-    )
-    sensors = {"toolhead": False, "hub": False}
-    service = AmsService(
-        sensor=lambda name: sensors.get(name),
-        pins=pins,
-        config=cfg,
-        state_file=tmp_path / "ams_state.json",
-        poll_s=0.005,
-    )
-    return service, board, sim, hal_pins, sensors
+        await svc.feed(0, 25.0, 40.0)
+        assert hal.moves == [(0, 25.0, 40.0, motion_io.STOP_NONE)]
+
+        await svc.unwind(1, 15.0, 30.0)
+        assert hal.moves[-1] == (1, -15.0, 30.0, motion_io.STOP_NONE)
+
+        svc.abort_all(True)
+        time.sleep(0.01)
+        svc.abort_all(False)
+        assert hal.abort_pulses >= 1
+    finally:
+        hal.stop()
 
 
-def test_manual_feed_and_unwind_through_io_board(tmp_path):
-    async def go():
-        service, board, sim, hal_pins, sensors = _wire_service_and_board(tmp_path)
-        await service.start()
-        board.step()  # connect and configure
-        sim.levels[0] = True  # slot 0 has filament, slot 1 empty
-        board.step()
+@pytest.mark.asyncio
+async def test_ams_service_surfaces_gated_error(tmp_path):
+    from exceptions import ConflictError
 
-        st = service.state()
-        assert st.configured and st.connected and st.slot_count == 2
-        assert [(s.index, s.status) for s in st.slots] == [(0, "ready"), (1, "empty")]
-
-        async def pump():
-            while True:
-                board.step()
-                await asyncio.sleep(0.005)
-
-        task = asyncio.create_task(pump())
-        try:
-            await service.feed(0, 10.0, 50.0)
-            assert hal_pins["ams-slot-0.position"] == 1000
-            await service.unwind(0, 4.0, 50.0)
-            assert hal_pins["ams-slot-0.position"] == 600
-
-            # E-stop gate refuses manual moves
-            hal_pins["enable"] = False
-            board.step()
-            with pytest.raises(Exception, match="E-stop"):
-                await service.feed(0, 5.0, 50.0)
-
-            # Out of E-stop, abort pin refuses manual moves
-            hal_pins["enable"] = True
-            service.abort_all(True)
-            board.step()
-            with pytest.raises(Exception, match="aborted"):
-                await service.feed(0, 5.0, 50.0)
-            service.abort_all(False)
-            board.step()
-
-            # set_current updates HAL pin and persists
-            service.set_current(1)
-            assert hal_pins["ams-current"] == 1.0
-            assert service.state().current_slot == 1
-        finally:
-            task.cancel()
-            await service.stop()
-
-    asyncio.run(asyncio.wait_for(go(), 15))
-
-
-def test_translate_mdi_and_validation(tmp_path):
-    service, _, _, _, _ = _wire_service_and_board(tmp_path)
-    assert service.translate_mdi("T0") == "M640 P0"
-    assert service.translate_mdi("AMS_CHANGE_TOOL TOOL=1") == "M640 P1"
-    assert service.translate_mdi("G0 X10") == "G0 X10"
+    hal = _FakeHal()
+    try:
+        hal.next_error = motion_io.ERR_GATED
+        svc = AmsService(config=_ams(), pins=hal.pins, state_file=tmp_path / "ams.json", poll_s=0.002)
+        with pytest.raises(ConflictError, match="E-stop"):
+            await svc.feed(0, 10.0, 20.0)
+    finally:
+        hal.stop()

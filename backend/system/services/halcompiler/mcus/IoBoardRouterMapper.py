@@ -29,7 +29,6 @@ import shlex
 from typing import Any
 
 from core import motion_io
-from domain_file_services import paths
 from mappers.machineconfig import RemoraFirmwarePinMapper
 from models.machineconfig.HalFragmentModels import (
     SERVO_THREAD,
@@ -40,9 +39,9 @@ from models.machineconfig.HalFragmentModels import (
     RouterMcu,
 )
 
-#: The component and the interpreter it runs in (replaced by the C binary in Step 5).
-_PYTHON = paths.PROJECT_ROOT / "backend" / "venv" / "bin" / "python"
-_COMPONENT = paths.PROJECT_ROOT / "backend" / "common" / "io_board" / "component.py"
+#: Compiled C userspace HAL component (Remora-m8p LinuxCNC/Components/IoBoard/io-board.c,
+#: installed to /usr/local/bin/io-board by scripts/install_hal_components.sh).
+_BINARY = "io-board"
 
 #: The board's limits.
 MAX_MOTORS = 8
@@ -172,7 +171,7 @@ class IoBoardRouterMapper:
 
         serial = getattr(mcu, "interface", None) or ""
         baud = getattr(mcu, "baud_rate", None)
-        command = [str(_PYTHON), str(_COMPONENT), f"--name={mcu_id}", f"--serial={serial}"]
+        command = [_BINARY, f"--name={mcu_id}", f"--serial={serial}"]
         if baud:
             command.append(f"--baud={baud}")
         line = " ".join(shlex.quote(part.replace("\\", "/")) for part in [*command, *args])

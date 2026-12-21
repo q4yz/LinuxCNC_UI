@@ -82,7 +82,7 @@ def test_pins_become_one_loadusr_line_and_nets(tmp_path):
     assert not [d for d in validate_machine(payload) if d.is_error]
     text = compile_machine_hal(payload)
     load = next(line for line in text.splitlines() if line.startswith("loadusr -Wn io-ams "))
-    assert "backend/common/io_board/component.py" in load
+    assert load.startswith("loadusr -Wn io-ams io-board ")
     assert "--name=ams" in load and "--serial=/dev/serial/by-id/usb-ams-if00" in load
     assert "--baud=250000" in load
     assert "--input=pa1=PA_1:3" in load  # invert + pull-up

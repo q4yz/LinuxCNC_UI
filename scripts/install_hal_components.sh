@@ -79,13 +79,16 @@ declare -A SOURCES=(
     # ratio adaptation, jam pause):
     #   loadrt ams_feed names=ams-feed
     [ams_feed]="AmsFeed/ams_feed.comp"
+    # Generic USB serial IO board userspace HAL component (REMORA_SERIAL_NODE):
+    #   loadusr -Wn io-<name> io-board --name=<name> --serial=...
+    [io-board]="IoBoard/io-board.c"
     # Not a HAL module: the tool that puts config.txt on a Remora SPI
     # board's SD card. Generated machine.hal files run it at every
     # LinuxCNC start, before `loadrt remora-spi`:
     #   loadusr -w remora-upload --sync [--spi-cs-pin PC10 -s 1000000] config_mcu.txt
     [remora-upload]="../Tools/remora-upload/remora-upload.c"
 )
-ALL=(remora-spi remora-eth-3.0 remora_lpc PIDcontroller extruder heater jointshape bedmesh ams_feed nvmpg PRUencoder rpi-monitor remora-upload)
+ALL=(remora-spi remora-eth-3.0 remora_lpc PIDcontroller extruder heater jointshape bedmesh ams_feed io-board nvmpg PRUencoder rpi-monitor remora-upload)
 # LinuxCNC runs as the normal user, so `loadusr remora-upload` does too:
 # it needs the spidev node and — for a GPIO chip select (BTT CB1) — the
 # gpiochip nodes. Raspberry Pi OS already has both groups; reuse them.
@@ -155,6 +158,16 @@ EOF
             fi
             ls /dev/spidev* >/dev/null 2>&1 \
                 || echo "NOTE: no /dev/spidev* — enable SPI (dtparam=spi=on on a Pi, the spidev overlay on a CB1) and reboot"
+        else
+            FAILED+=("$name")
+        fi
+    elif [ "$name" = "io-board" ]; then
+        if gcc -std=c99 -O2 -Wall -I/usr/include/linuxcnc \
+                -I../../Firmware/FirmwareSource/Remora-OS6/drivers/can \
+                -o "$WORK_DIR/io-board" IoBoard/io-board.c IoBoard/io_board_core.c IoBoard/io_board_sim.c \
+                -llinuxcnchal -lm \
+                && install -m 0755 "$WORK_DIR/io-board" "$USER_BIN_DIR/io-board"; then
+            INSTALLED+=("$name")
         else
             FAILED+=("$name")
         fi
