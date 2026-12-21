@@ -30,11 +30,14 @@ class MotionSystemHalMapper:
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
     def to_fragment(joint_count: int, capability_class: CapabilityClass) -> HalFragment:
+        from core import motion_io
+
         fragment = HalFragment(
             loadrt=[
                 "loadrt [KINS]KINEMATICS",
                 "loadrt [EMCMOT]EMCMOT base_period_nsec=[EMCMOT]BASE_PERIOD "
-                "servo_period_nsec=[EMCMOT]SERVO_PERIOD num_joints=[KINS]JOINTS",
+                f"servo_period_nsec=[EMCMOT]SERVO_PERIOD num_joints=[KINS]JOINTS "
+                f"num_dio={motion_io.NUM_DIO} num_aio={motion_io.NUM_AIO}",
             ],
             addf=[
                 Addf("motion-command-handler", SERVO_THREAD, order=1),

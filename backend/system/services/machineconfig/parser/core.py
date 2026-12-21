@@ -285,8 +285,8 @@ class MachineConfigParser(
         self._validate_spindle_uniqueness(spindle_section_order)
         self._validate_temperature_sensor_uniqueness(graph)
         self._validate_stepper_pins(graph)
-        self._validate_all_pin_mcu_references(graph)
         self._finish_ams(graph, ams_slots)
+        self._validate_all_pin_mcu_references(graph)
         self._validate_ams(graph)
 
         return graph

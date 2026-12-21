@@ -163,8 +163,9 @@ def render_webgui_connections(payload: dict[str, object]) -> str:
     commands = InputPinHalMapper.mdi_commands(input_pins)
     for input_pin in input_pins:
         lines.extend(InputPinWebguiMapper.to_lines(input_pin, commands))
-    if HardwareRecords.ams(payload) is not None:
-        lines.extend(AmsWebguiMapper.to_lines())
+    ams = HardwareRecords.ams(payload)
+    if ams is not None:
+        lines.extend(AmsWebguiMapper.to_lines(ams, program_running_defined=bool(velocity_extruder)))
     if not lines:
         return ""
     return "\n".join(lines).rstrip("\n") + "\n"

@@ -433,3 +433,14 @@ class ValidatorsMixin:
             ValidatorsMixin._validate_pin_mcu(
                 "tool_length_sensor", "pin", graph.tool_length_sensor.pin, declared
             )
+        if graph.ams is not None:
+            for attr in ("enable_pin", "enable_output"):
+                ValidatorsMixin._validate_pin_mcu(
+                    "ams", attr, getattr(graph.ams, attr, None), declared
+                )
+            for slot in graph.ams.slots:
+                section = f"ams_slot {slot.index}"
+                for attr in ("step_pin", "dir_pin", "enable_pin", "sensor_pin"):
+                    ValidatorsMixin._validate_pin_mcu(
+                        section, attr, getattr(slot, attr, None), declared
+                    )

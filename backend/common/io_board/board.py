@@ -1,42 +1,48 @@
 """One ``[io_board]``: its inputs, outputs and motors as HAL pins, kept in step
-with a Remora node over a serial line (``AMS_PROTOCOL.md``).
+with a Remora node over a serial line.
 
 Not realtime: the node is polled every ``period`` (STATUS), and a changed
-output, a ``start`` / ``stop`` edge or an ``enable`` change becomes one
-command. The node makes its own step pulses, so a motor is driven by moves
-(``steps``, ``speed``, ``accel``, optionally stopping on one of the board's
-inputs), never by its step pin.
+output, a ``start`` / ``stop`` edge, ``enable`` / ``abort`` or a ``cmd.*`` /
+``manual.*`` command becomes serial traffic.
 
-HAL pins (component ``io-<name>``; ``<in>`` / ``<out>`` / ``<motor>`` are the
-names given on the command line):
+HAL pins (component ``io-<name>``):
 
 ======================  ====  ===  =============================================
 pin                     type  dir
 ======================  ====  ===  =============================================
 connected               bit   out  configured and answering
+enable                  bit   in   E-stop gate (default True); False halts all
+abort                   bit   in   rising edge stops all; True refuses starts
 halt                    bit   in   rising edge: every motor stops at once
+cmd.start               bit   in   program command port (level-ack handshake)
+cmd.motor               float in   global motor number
+cmd.distance            float in   mm, signed
+cmd.speed               float in   mm/s
+cmd.stop-mode           float in   0 none, 1 stop on TRUE, 2 stop on FALSE
+cmd.done                bit   out  True when idle / done; False while moving
+cmd.error               bit   out  last move refused, aborted, or failed
+cmd.on-sensor           bit   out  ended because stop-ext reached target level
+cmd.moved               float out  mm actually moved (signed)
+cmd.error-code          float out  0 ok, 1 no motor, 2 gated, 3 aborted, 4 link
+manual.*                ...   ...  second command port (UI, lower priority)
 <in>.in / <in>.in-not   bit   out  the input (after its ``!``); Low while lost
 <out>.out               bit   in   the output (the node applies its ``!``)
-<motor>.steps           s32   in   the next move, signed (direction)
+<motor>.stop-ext        bit   in   external stop sensor (any MCU via HAL)
+<motor>.steps           s32   in   raw move, signed (legacy per-motor interface)
 <motor>.speed           float in   steps/s
-<motor>.accel           float in   steps/s², 0: start at full speed
-<motor>.stop-input      s32   in   the input (index, command-line order) that
-                                   ends the move, -1: none
-<motor>.stop-level      bit   in   ... when it reads this level
-<motor>.start           bit   in   rising edge: run the move
+<motor>.accel           float in   steps/s²
+<motor>.stop-input      s32   in   board input index, -1: none
+<motor>.stop-level      bit   in   target level
+<motor>.start           bit   in   rising edge: run the raw move
 <motor>.stop            bit   in   rising edge: decelerate and stop
-<motor>.enable          bit   in   driver enable (a move enables it too)
+<motor>.enable          bit   in   driver enable
 <motor>.position        s32   out  steps since the board was configured
 <motor>.moving          bit   out
-<motor>.done            bit   out  the last move has ended (cleared by start)
-<motor>.on-input        bit   out  ... because its stop input was reached
+<motor>.done            bit   out
+<motor>.on-input        bit   out
 <motor>.enabled         bit   out
-<motor>.error           bit   out  the board refused the last start (busy, ...)
+<motor>.error           bit   out
 ======================  ====  ===  =============================================
-
-While the link is down every input reads Low (``connected`` 0); the node
-itself stops and disables its motors and sets its outputs to their safe
-level after 1 s without a command.
 """
 from __future__ import annotations
 
@@ -46,6 +52,8 @@ import time
 from collections.abc import Callable, MutableMapping, Sequence
 from dataclasses import dataclass
 from typing import Protocol
+
+from core import motion_io
 
 from .protocol import (
     MAX_INPUTS,
@@ -59,8 +67,8 @@ from .protocol import (
 logger = logging.getLogger("io_board")
 
 DEFAULT_BAUD = 115200
-#: STATUS poll period (s): well inside the node's 1 s host watchdog
-DEFAULT_PERIOD = 0.05
+#: STATUS poll period (s): 10 ms for low-latency external sensor stop
+DEFAULT_PERIOD = 0.01
 #: how long one command waits for its reply, and how often it is sent
 REPLY_TIMEOUT = 0.3
 RETRIES = 3
@@ -114,6 +122,19 @@ class MotorSpec:
     dir: str
     enable: str
     flags: int
+    motor_id: int = -1
+    steps_per_mm: float = 1.0
+    accel: float = 500.0
+
+
+@dataclass
+class _ActivePortMove:
+    port: str  # "cmd" or "manual"
+    index: int
+    motor: MotorSpec
+    start_pos: int
+    stop_mode: int
+    stopped_by_sensor: bool = False
 
 
 @dataclass(frozen=True)
@@ -137,6 +158,23 @@ class BoardSpec:
         return name, pins, int(flags or 0)
 
     # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
+    @staticmethod
+    def _parse_motor(text: str) -> MotorSpec:
+        """``NAME=STEP,DIR,ENABLE[:FLAGS[:ID:STEPS_PER_MM:ACCEL]]``."""
+        name, sep, rest = text.partition("=")
+        if not sep or not name or not rest:
+            raise ValueError(f"expected NAME=STEP,DIR,ENABLE[:FLAGS], got {text!r}")
+        chunks = rest.split(":")
+        parts = chunks[0].split(",")
+        if len(parts) != 3:
+            raise ValueError(f"motor {name}: expected STEP,DIR,ENABLE, got {chunks[0]!r}")
+        flags = int(chunks[1]) if len(chunks) > 1 and chunks[1] else 0
+        motor_id = int(chunks[2]) if len(chunks) > 2 and chunks[2] else -1
+        steps_per_mm = float(chunks[3]) if len(chunks) > 3 and chunks[3] else 1.0
+        accel = float(chunks[4]) if len(chunks) > 4 and chunks[4] else 500.0
+        return MotorSpec(name, parts[0], parts[1], parts[2], flags, motor_id, steps_per_mm, accel)
+
+    # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
     @classmethod
     def from_args(cls, argv: Sequence[str]) -> BoardSpec:
         parser = argparse.ArgumentParser(prog="io_board", description=__doc__.split("\n\n")[0])
@@ -146,18 +184,12 @@ class BoardSpec:
         parser.add_argument("--period", type=float, default=DEFAULT_PERIOD, help="poll period (s)")
         parser.add_argument("--input", action="append", default=[], metavar="NAME=PIN[:FLAGS]")
         parser.add_argument("--output", action="append", default=[], metavar="NAME=PIN[:FLAGS]")
-        parser.add_argument("--motor", action="append", default=[], metavar="NAME=STEP,DIR,ENABLE[:FLAGS]")
+        parser.add_argument("--motor", action="append", default=[], metavar="NAME=STEP,DIR,ENABLE[:FLAGS[:ID:SPM:ACCEL]]")
         args = parser.parse_args(list(argv))
         inputs = tuple(InputSpec(*cls._named(text)) for text in args.input)
         outputs = tuple(OutputSpec(*cls._named(text)) for text in args.output)
-        motors = []
-        for text in args.motor:
-            name, pins, flags = cls._named(text)
-            parts = pins.split(",")
-            if len(parts) != 3:
-                raise ValueError(f"motor {name}: expected STEP,DIR,ENABLE, got {pins!r}")
-            motors.append(MotorSpec(name, parts[0], parts[1], parts[2], flags))
-        spec = cls(args.name, args.serial, args.baud, args.period, inputs, outputs, tuple(motors))
+        motors = tuple(cls._parse_motor(text) for text in args.motor)
+        spec = cls(args.name, args.serial, args.baud, args.period, inputs, outputs, motors)
         spec.check()
         return spec
 
@@ -184,14 +216,32 @@ class BoardSpec:
     # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
     def pins(self) -> list[tuple[str, str, str]]:
         """Every HAL pin: (name, type ``bit`` / ``s32`` / ``float``, ``in`` / ``out``)."""
-        pins = [("connected", "bit", "out"), ("halt", "bit", "in")]
+        pins: list[tuple[str, str, str]] = [
+            ("connected", "bit", "out"),
+            ("enable", "bit", "in"),
+            ("abort", "bit", "in"),
+            ("halt", "bit", "in"),
+        ]
+        for port in ("cmd", "manual"):
+            pins += [
+                (f"{port}.start", "bit", "in"),
+                (f"{port}.motor", "float", "in"),
+                (f"{port}.distance", "float", "in"),
+                (f"{port}.speed", "float", "in"),
+                (f"{port}.stop-mode", "float", "in"),
+                (f"{port}.done", "bit", "out"),
+                (f"{port}.error", "bit", "out"),
+                (f"{port}.on-sensor", "bit", "out"),
+                (f"{port}.moved", "float", "out"),
+                (f"{port}.error-code", "float", "out"),
+            ]
         for p in self.inputs:
             pins += [(f"{p.name}.in", "bit", "out"), (f"{p.name}.in-not", "bit", "out")]
         pins += [(f"{p.name}.out", "bit", "in") for p in self.outputs]
         for m in self.motors:
             pins += [(f"{m.name}.{pin}", kind, "in") for pin, kind in (
                 ("steps", "s32"), ("speed", "float"), ("accel", "float"), ("stop-input", "s32"),
-                ("stop-level", "bit"), ("start", "bit"), ("stop", "bit"), ("enable", "bit"))]
+                ("stop-level", "bit"), ("stop-ext", "bit"), ("start", "bit"), ("stop", "bit"), ("enable", "bit"))]
             pins += [(f"{m.name}.{pin}", kind, "out") for pin, kind in (
                 ("position", "s32"), ("moving", "bit"), ("done", "bit"), ("on-input", "bit"),
                 ("enabled", "bit"), ("error", "bit"))]
@@ -200,10 +250,13 @@ class BoardSpec:
 
 # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
 def default_pins(spec: BoardSpec) -> dict[str, PinValue]:
-    """The pins' start values (what HAL gives a new pin), ``stop-input`` -1."""
+    """The pins' start values: ``enable`` True, ``cmd.done`` / ``manual.done`` True, ``stop-input`` -1."""
     values: dict[str, PinValue] = {}
     for name, kind, _ in spec.pins():
         values[name] = False if kind == "bit" else 0.0 if kind == "float" else 0
+    values["enable"] = True
+    values["cmd.done"] = True
+    values["manual.done"] = True
     for m in spec.motors:
         values[f"{m.name}.stop-input"] = -1
     return values
@@ -229,8 +282,16 @@ class IoBoard:
         self._reconfigure = False
         #: in-pin values seen at the last step (edges, changes)
         self._seen: dict[str, PinValue] = {}
-        #: motors whose move is still to be reported done
+        #: motors whose raw per-motor move is still to be reported done
         self._running: set[str] = set()
+        #: active move on the program ("cmd") or UI ("manual") command port
+        self._active_move: _ActivePortMove | None = None
+        #: ports waiting for start==False before asserting done=True (level-ack)
+        self._pending_done: set[str] = set()
+        #: motor_id -> (local_index, MotorSpec)
+        self._motors_by_id: dict[int, tuple[int, MotorSpec]] = {
+            m.motor_id: (i, m) for i, m in enumerate(spec.motors) if m.motor_id >= 0
+        }
 
     # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
     @property
@@ -279,9 +340,12 @@ class IoBoard:
         for line in self.spec.configuration():
             self.command(line)
         # every output and enable is sent again by _apply
-        self._seen = {}
+        self._seen = {"enable": bool(self.pins.get("enable", True))}
         self._running.clear()
+        self._finish_active_move(error=True, error_code=motion_io.ERR_LINK)
         self.pins["connected"] = True
+        if not bool(self.pins.get("enable", True)) and self.spec.motors:
+            self.command("HALT")
 
     # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
     def _drop(self, why: str) -> None:
@@ -296,6 +360,7 @@ class IoBoard:
             self.pins[f"{m.name}.moving"] = False
             self.pins[f"{m.name}.enabled"] = False
         self._running.clear()
+        self._finish_active_move(error=True, error_code=motion_io.ERR_LINK)
 
     # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
     def command(self, command: str) -> tuple[str, ...]:
@@ -332,8 +397,6 @@ class IoBoard:
             logger.warning("io_board %s: the board restarted, configuring it again", self.spec.name)
             self._reconfigure = True
         elif kind == "safe":
-            # motors stopped and disabled: send every enable again (a HALT
-            # leaves them off until ``enable`` changes, this does not)
             logger.warning("io_board %s: the board went safe (no command for 1 s)", self.spec.name)
             for m in self.spec.motors:
                 self._seen.pop(f"{m.name}.enable", None)
@@ -355,24 +418,169 @@ class IoBoard:
         return value and not before
 
     # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
+    def _falling(self, pin: str, default: bool = False) -> bool:
+        before = bool(self._seen.get(pin, default))
+        value = bool(self.pins[pin])
+        self._seen[pin] = value
+        return (not value) and before
+
+    # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
     def _apply(self) -> None:
+        # E-stop gate (enable = False): halt all motors and cancel active moves.
+        if self._falling("enable", default=True) and self.spec.motors:
+            self.command("HALT")
+            self._running.clear()
+            self._finish_active_move(error=True, error_code=motion_io.ERR_GATED)
+
+        # Abort pin: rising edge stops every motor and cancels active moves.
+        if self._rising("abort") and self.spec.motors:
+            self.command("HALT")
+            self._running.clear()
+            self._finish_active_move(error=True, error_code=motion_io.ERR_ABORTED)
+
         if self._rising("halt") and self.spec.motors:
             self.command("HALT")
             self._running.clear()
+            self._finish_active_move(error=True, error_code=motion_io.ERR_ABORTED)
+
         for i, p in enumerate(self.spec.outputs):
             if self._changed(f"{p.name}.out"):
                 self.command(f"SET {i} {1 if self.pins[f'{p.name}.out'] else 0}")
+
+        # Flush any level-ack completions once the caller has cleared start.
+        for port in list(self._pending_done):
+            if not bool(self.pins.get(f"{port}.start", False)):
+                self._pending_done.discard(port)
+                self.pins[f"{port}.done"] = True
+
+        # Program port has priority over manual port.
+        if self._rising("cmd.start"):
+            self._start_port("cmd")
+        if self._rising("manual.start"):
+            self._start_port("manual")
+
         for i, m in enumerate(self.spec.motors):
             if self._changed(f"{m.name}.enable"):
-                self.command(f"ENABLE {i} {1 if self.pins[f'{m.name}.enable'] else 0}")
+                if bool(self.pins.get("enable", True)) or not bool(self.pins[f"{m.name}.enable"]):
+                    self.command(f"ENABLE {i} {1 if self.pins[f'{m.name}.enable'] else 0}")
             if self._rising(f"{m.name}.stop"):
                 self.command(f"STOP {i}")
             if self._rising(f"{m.name}.start"):
                 self._start(i, m)
 
     # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
+    def _complete_port(
+        self,
+        port: str,
+        *,
+        error: bool = False,
+        error_code: int = motion_io.ERR_OK,
+        on_sensor: bool = False,
+        moved_mm: float = 0.0,
+    ) -> None:
+        self.pins[f"{port}.error"] = error
+        self.pins[f"{port}.error-code"] = float(error_code)
+        self.pins[f"{port}.on-sensor"] = on_sensor
+        self.pins[f"{port}.moved"] = moved_mm
+        if bool(self.pins.get(f"{port}.start", False)):
+            self._pending_done.add(port)
+        else:
+            self._pending_done.discard(port)
+            self.pins[f"{port}.done"] = True
+
+    # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
+    def _stop_ext_triggered(self, motor: MotorSpec, stop_mode: int) -> bool:
+        if stop_mode == motion_io.STOP_ON_TRUE:
+            return bool(self.pins.get(f"{motor.name}.stop-ext", False))
+        if stop_mode == motion_io.STOP_ON_FALSE:
+            return not bool(self.pins.get(f"{motor.name}.stop-ext", False))
+        return False
+
+    # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
+    def _start_port(self, port: str) -> None:
+        motor_id = round(float(self.pins[f"{port}.motor"]))
+        entry = self._motors_by_id.get(motor_id)
+        if entry is None:
+            return  # another io-<name> board owns this motor number
+
+        # Program port preempts any running manual move; manual port is refused if program move active.
+        if port == "manual" and self._active_move is not None and self._active_move.port == "cmd":
+            self.pins["manual.done"] = False
+            self._complete_port("manual", error=True, error_code=motion_io.ERR_GATED)
+            return
+        if port == "cmd" and self._active_move is not None and self._active_move.port == "manual":
+            self.command(f"STOP {self._active_move.index}")
+            self._finish_active_move(error=True, error_code=motion_io.ERR_ABORTED)
+
+        index, motor = entry
+        # Acknowledge start by dropping done -> False.
+        self._pending_done.discard(port)
+        self.pins[f"{port}.done"] = False
+        self.pins[f"{port}.error"] = False
+        self.pins[f"{port}.on-sensor"] = False
+        self.pins[f"{port}.moved"] = 0.0
+        self.pins[f"{port}.error-code"] = 0.0
+
+        if not bool(self.pins.get("enable", True)):
+            self._complete_port(port, error=True, error_code=motion_io.ERR_GATED)
+            return
+        if bool(self.pins.get("abort", False)):
+            self._complete_port(port, error=True, error_code=motion_io.ERR_ABORTED)
+            return
+
+        stop_mode = round(float(self.pins[f"{port}.stop-mode"]))
+        # Level-triggered stop: if sensor already matches, end at once with on-sensor=True.
+        if self._stop_ext_triggered(motor, stop_mode):
+            self._complete_port(port, on_sensor=True, moved_mm=0.0)
+            return
+
+        distance = float(self.pins[f"{port}.distance"])
+        speed = abs(float(self.pins[f"{port}.speed"]))
+        steps = round(distance * motor.steps_per_mm)
+        rate = max(1, round(speed * motor.steps_per_mm))
+        accel = round(motor.accel * motor.steps_per_mm)
+        if steps == 0:
+            self._complete_port(port)
+            return
+
+        start_pos = int(self.pins.get(f"{motor.name}.position", 0))
+        try:
+            self.command(f"MOVE {index} {steps} {rate} {accel}")
+        except CommandError as exc:
+            logger.warning("io_board %s: %s %s", self.spec.name, motor.name, exc)
+            self._complete_port(port, error=True, error_code=motion_io.ERR_LINK)
+            return
+
+        self.pins[f"{motor.name}.moving"] = True
+        self._active_move = _ActivePortMove(port, index, motor, start_pos, stop_mode)
+
+    # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
+    def _finish_active_move(
+        self,
+        *,
+        error: bool = False,
+        error_code: int = motion_io.ERR_OK,
+        on_sensor: bool = False,
+        moved_mm: float = 0.0,
+    ) -> None:
+        move = self._active_move
+        if move is None:
+            return
+        self._active_move = None
+        self._complete_port(
+            move.port,
+            error=error,
+            error_code=error_code,
+            on_sensor=on_sensor,
+            moved_mm=moved_mm,
+        )
+
+    # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
     def _start(self, index: int, motor: MotorSpec) -> None:
         p = motor.name
+        if not bool(self.pins.get("enable", True)) or bool(self.pins.get("abort", False)):
+            self.pins[f"{p}.error"] = True
+            return
         command = (f"MOVE {index} {int(self.pins[f'{p}.steps'])} {float(self.pins[f'{p}.speed']):g} "
                    f"{float(self.pins[f'{p}.accel']):g}")
         stop_input = int(self.pins[f"{p}.stop-input"])
@@ -400,7 +608,6 @@ class IoBoard:
             self.pins[f"{p.name}.in"] = value
             self.pins[f"{p.name}.in-not"] = not value
         for i, p in enumerate(self.spec.outputs):
-            # the board went safe: its outputs are at their safe level
             if bool(status.outputs >> i & 1) != bool(self.pins[f"{p.name}.out"]):
                 self._seen.pop(f"{p.name}.out", None)
         for i, m in enumerate(self.spec.motors):
@@ -414,6 +621,21 @@ class IoBoard:
                 self._running.discard(m.name)
                 self.pins[f"{m.name}.done"] = True
                 self.pins[f"{m.name}.on-input"] = motor.ended_on_input
+
+        move = self._active_move
+        if move is not None and move.index < len(status.motors):
+            motor_st = status.motors[move.index]
+            if motor_st.moving and not move.stopped_by_sensor and self._stop_ext_triggered(move.motor, move.stop_mode):
+                move.stopped_by_sensor = True
+                self.command(f"STOP {move.index}")
+            if not motor_st.moving:
+                moved = (motor_st.position - move.start_pos) / move.motor.steps_per_mm
+                self._finish_active_move(
+                    error=False,
+                    error_code=motion_io.ERR_OK,
+                    on_sensor=move.stopped_by_sensor,
+                    moved_mm=moved,
+                )
 
 
 __all__ = [

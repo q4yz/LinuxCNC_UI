@@ -1,26 +1,59 @@
-"""``[ams]`` -> `webgui_connections.hal`: the tool change's handshake
-between ``ams_change.ngc`` (motion I/O) and the machine backend
-(``webgui.ams-*``), see ``core.filament_contract``."""
+"""``[ams]`` -> `webgui_connections.hal`: UI manual command port, abort button,
+connected status, and slot sensors for the AMS card.
+
+Program moves go directly from NGC (``motion.*``) to ``io-<board>.cmd.*`` in
+``machine.hal`` — no backend handshake. Manual moves (including while paused)
+go from ``webgui.ams-manual-*`` to ``io-<board>.manual.*``.
+"""
 from __future__ import annotations
 
 from core import filament_contract as c
+from mappers.machineconfig import PinStringMapper
+from models.machineconfig.HardwareJsonModels import Ams
+
+from ..mcus.IoBoardRouterMapper import IoBoardRouterMapper
 
 
 class AmsWebguiMapper:
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
-    def to_lines() -> list[str]:
-        return [
-            "# AMS tool change (M640): NGC <-> machine backend",
-            f"net ams-request motion.digital-out-{c.REQUEST_DOUT:02d} => webgui.{c.PIN_REQUEST}",
-            f"net ams-slot motion.analog-out-{c.SLOT_AOUT:02d} => webgui.{c.PIN_SLOT}",
-            f"net ams-op motion.analog-out-{c.OP_AOUT:02d} => webgui.{c.PIN_OP}",
-            f"net ams-done webgui.{c.PIN_DONE} => motion.digital-in-{c.DONE_DIN:02d}",
-            f"net ams-error webgui.{c.PIN_ERROR} => motion.digital-in-{c.ERROR_DIN:02d}",
-            "# the unit moves only out of E-stop with the machine on",
-            f"net ams-enable {c.ENABLE_SOURCE} => webgui.{c.PIN_ENABLE}",
-            "",
-        ]
+    def to_lines(ams: Ams, *, program_running_defined: bool = False) -> list[str]:
+        boards: list[str] = []
+        for slot in ams.slots:
+            mcu_id = PinStringMapper.from_string(slot.step_pin).mcu_id
+            if mcu_id and mcu_id not in boards:
+                boards.append(mcu_id)
+        if not boards:
+            return []
+
+        lines = ["# AMS UI manual port, status, link-loss pause, and abort"]
+        primary = IoBoardRouterMapper.component_name(boards[0])
+        running_net = (
+            f"net ve-program-running => {primary}-disc-pause.in1"
+            if program_running_defined
+            else f"net ve-program-running halui.program.is-running => {primary}-disc-pause.in1"
+        )
+        lines.extend([
+            f"net {primary}-connected => webgui.ams-connected",
+            running_net,
+            f"net {primary}-disc-pause {primary}-disc-pause.out => halui.program.pause",
+            f"net ams-manual-start webgui.{c.PIN_MANUAL_START} => {primary}.manual.start",
+            f"net ams-manual-motor webgui.{c.PIN_MANUAL_MOTOR} => {primary}.manual.motor",
+            f"net ams-manual-distance webgui.{c.PIN_MANUAL_DISTANCE} => {primary}.manual.distance",
+            f"net ams-manual-speed webgui.{c.PIN_MANUAL_SPEED} => {primary}.manual.speed",
+            f"net ams-manual-stop webgui.{c.PIN_MANUAL_STOP} => {primary}.manual.stop-mode",
+            f"net ams-manual-done {primary}.manual.done => webgui.{c.PIN_MANUAL_DONE}",
+            f"net ams-manual-error {primary}.manual.error => webgui.{c.PIN_MANUAL_ERROR}",
+            f"net ams-manual-on-sensor {primary}.manual.on-sensor => webgui.{c.PIN_MANUAL_ON_SENSOR}",
+            f"net ams-manual-moved {primary}.manual.moved => webgui.{c.PIN_MANUAL_MOVED}",
+            f"net ams-manual-error-code {primary}.manual.error-code => webgui.{c.PIN_MANUAL_ERROR_CODE}",
+            f"net webgui-io-abort webgui.{c.PIN_ABORT} => io-abort-or.in1",
+        ])
+        for slot in ams.slots:
+            if slot.sensor_pin:
+                lines.append(f"net ams-slot-{slot.index}-sensor => webgui.ams-slot-{slot.index}-sensor")
+        lines.append("")
+        return lines
 
 
 __all__ = ["AmsWebguiMapper"]

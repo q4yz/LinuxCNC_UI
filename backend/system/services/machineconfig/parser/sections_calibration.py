@@ -22,11 +22,6 @@ from models.machineconfig import (
 
 from .errors import InvalidValueError, MissingRequiredKeywordError
 
-#: An AMS node pin: ``PB_4`` / ``PB4``, before it ``!`` (invert), ``^`` (pull-up), ``~`` (pull-down).
-_AMS_PIN = re.compile(r"^(?P<mods>[!^~]*)\s*P(?P<port>[A-K])_?(?P<num>\d{1,2})$")
-#: The AMS node's step rate limit (half its 40 kHz tick).
-AMS_MAX_STEP_RATE = 20000.0
-
 #: ADXL345 output data rates: the node firmware's, the host driver's.
 NODE_ADXL_RATES = (100, 200, 400, 800, 1600, 3200)
 HOST_ADXL_RATES = (400, 800, 1600, 3200)
@@ -186,15 +181,14 @@ class CalibrationSectionsMixin:
 
     # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _parse_ams(self, section_name: str, section: configparser.SectionProxy) -> Ams:
-        """``[ams]``: the tool change, link and motion settings; the slots come
-        from ``[ams_slot <n>]`` (:meth:`_finish_ams`)."""
+        """``[ams]``: the tool change, buffer and motion settings; the slots
+        come from ``[ams_slot <n>]`` (:meth:`_finish_ams`)."""
         ams = Ams(toolhead_sensor=self._required_string(section_name, section, "toolhead_sensor"))
         ams.hub_sensor = self._optional_string(section, "hub_sensor")
-        ams.serial = self._optional_string(section, "serial") or ams.serial
         skip = {
-            "toolhead_sensor", "hub_sensor", "serial",
-            "baud", "accel", "slots", "enable_input", "enable_output",
-            "buffer_sensor", "buffer_input", "buffer_neutral", "buffer_tension",
+            "toolhead_sensor", "hub_sensor",
+            "accel", "slots", "enable_pin", "enable_output",
+            "buffer", "buffer_neutral", "buffer_tension",
             "buffer_speed", "buffer_limit",
         }
         for f in dataclasses.fields(ams):
@@ -215,30 +209,14 @@ class CalibrationSectionsMixin:
         if ams.approach_length >= ams.bowden_length:
             raise InvalidValueError(section_name, "approach_length", str(ams.approach_length),
                                     "shorter than bowden_length")
-        baud = self._optional_int(section_name, section, "baud")
-        if baud is not None:
-            if baud <= 0:
-                raise InvalidValueError(section_name, "baud", str(baud), "a baud rate above 0")
-            ams.baud = baud
         accel = self._optional_float(section_name, section, "accel")
         if accel is not None:
             if accel < 0:
                 raise InvalidValueError(section_name, "accel", str(accel), "a number not below 0 (0: no ramp)")
             ams.accel = accel
-        ams.enable_input = self._ams_pin(section_name, "enable_input", self._optional_string(section, "enable_input"))
+        ams.enable_pin = self._optional_string(section, "enable_pin")
         ams.enable_output = self._optional_string(section, "enable_output")
-        if ams.enable_output is not None and ams.enable_input is None:
-            raise InvalidValueError(section_name, "enable_output", ams.enable_output,
-                                    "enable_input too: the AMS node pin the wire goes to")
-        ams.buffer_sensor = self._ams_pin(section_name, "buffer_sensor", self._optional_string(section, "buffer_sensor"))
-        ams.buffer_input = self._ams_pin(section_name, "buffer_input", self._optional_string(section, "buffer_input"))
-        if ams.buffer_sensor is not None and ams.buffer_input is not None:
-            raise InvalidValueError(section_name, "buffer_input", ams.buffer_input,
-                                    "buffer_sensor (analog) or buffer_input (digital), not both")
-        if ams.buffer_sensor is not None and ams.buffer_sensor[0] in "!^~":
-            raise InvalidValueError(section_name, "buffer_sensor", ams.buffer_sensor,
-                                    "a plain pin with an ADC (an analog input is not inverted or pulled; "
-                                    "buffer_neutral / buffer_tension set its direction)")
+        ams.buffer = self._optional_string(section, "buffer")
         for key in ("buffer_neutral", "buffer_tension"):
             value = self._optional_float(section_name, section, key)
             if value is not None:
@@ -258,35 +236,15 @@ class CalibrationSectionsMixin:
             if limit < 0:
                 raise InvalidValueError(section_name, "buffer_limit", str(limit), "mm from 0 (0: no limit)")
             ams.buffer_limit = limit
-        # the shared enable pin, kept for the slots that name none
-        self._ams_enable = self._ams_pin(section_name, "enable_pin", self._optional_string(section, "enable_pin"))
         return ams
-
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
-    @staticmethod
-    def _ams_pin(section_name: str, key: str, value: str | None) -> str | None:
-        """An AMS node pin, normalised (``!^PA5`` -> ``!^PA_5``)."""
-        if value is None:
-            return None
-        match = _AMS_PIN.fullmatch(value.strip())
-        if match is None or int(match.group("num")) > 15:
-            raise InvalidValueError(section_name, key, value,
-                                    "a pin of the AMS node like PB_4 (! inverts, ^ pull-up, ~ pull-down)")
-        mods = match.group("mods")
-        if "^" in mods and "~" in mods:
-            raise InvalidValueError(section_name, key, value, "pull-up (^) or pull-down (~), not both")
-        return f"{mods}P{match.group('port')}_{int(match.group('num'))}"
 
     # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _parse_ams_slot(self, section_name: str, index: str, section: configparser.SectionProxy) -> AmsSlot:
         slot = AmsSlot(index=int(index))
-        for key in ("step_pin", "dir_pin"):
-            pin = self._ams_pin(section_name, key, self._required_string(section_name, section, key))
-            if key == "step_pin" and pin and pin[0] in "!^~":
-                raise InvalidValueError(section_name, key, pin, "a plain pin (a step pin is not inverted or pulled)")
-            setattr(slot, key, pin)
-        slot.enable_pin = self._ams_pin(section_name, "enable_pin", self._optional_string(section, "enable_pin"))
-        slot.sensor_pin = self._ams_pin(section_name, "sensor_pin", self._optional_string(section, "sensor_pin"))
+        slot.step_pin = self._required_string(section_name, section, "step_pin")
+        slot.dir_pin = self._required_string(section_name, section, "dir_pin")
+        slot.enable_pin = self._optional_string(section, "enable_pin")
+        slot.sensor_pin = self._optional_string(section, "sensor_pin")
         distance = self._optional_float(section_name, section, "rotation_distance")
         if distance is not None:
             if distance <= 0:
@@ -302,9 +260,8 @@ class CalibrationSectionsMixin:
 
     # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _finish_ams(self, graph: Any, slots: list[tuple[str, AmsSlot]]) -> None:
-        """After every section: ``[ams_slot <n>]`` numbered 0 ... n-1, pins
-        used once (motors may share an enable pin), every speed within the
-        node's step rate."""
+        """After every section: ``[ams_slot <n>]`` numbered 0 ... n-1 without
+        gaps; inherit ``[ams] enable_pin`` onto slots that omit it."""
         from models.machineconfig.KlipperModels import AMS_MAX_SLOTS
 
         ams = graph.ams
@@ -319,40 +276,9 @@ class CalibrationSectionsMixin:
         if indexes != list(range(len(indexes))) or len(indexes) > AMS_MAX_SLOTS:
             raise InvalidValueError(ordered[-1][0], "section", ", ".join(map(str, indexes)),
                                     f"slots numbered 0 ... {AMS_MAX_SLOTS - 1} without a gap")
-        enable = getattr(self, "_ams_enable", None)
-        used: dict[str, str] = {}
-        enables: dict[str, str] = {}
-        fastest = max(ams.feed_speed, ams.retract_speed, ams.approach_speed,
-                      ams.buffer_speed if ams.has_buffer else 0.0)
-        for key in ("enable_input", "buffer_sensor", "buffer_input"):
-            pin = getattr(ams, key)
-            if pin is not None:
-                bare = pin.lstrip("!^~")
-                if bare in used:
-                    raise InvalidValueError("ams", key, pin, f"a pin not used already ({used[bare]})")
-                used[bare] = f"[ams] {key}"
-        for section_name, slot in ordered:
+        for _, slot in ordered:
             if slot.enable_pin is None:
-                slot.enable_pin = enable
-            for key in ("step_pin", "dir_pin", "sensor_pin"):
-                pin = getattr(slot, key)
-                if pin is None:
-                    continue
-                bare = pin.lstrip("!^~")
-                if bare in used or bare in enables:
-                    raise InvalidValueError(section_name, key, pin, f"a pin not used already ({used.get(bare) or enables[bare]})")
-                used[bare] = f"{section_name} {key}"
-            if slot.enable_pin is not None:
-                bare = slot.enable_pin.lstrip("!^~")
-                if bare in used:
-                    raise InvalidValueError(section_name, "enable_pin", slot.enable_pin,
-                                            f"a pin not used already ({used[bare]})")
-                enables[bare] = f"{section_name} enable_pin"
-            rate = fastest * slot.steps_per_mm
-            if rate > AMS_MAX_STEP_RATE:
-                raise InvalidValueError(section_name, "microsteps", str(slot.microsteps),
-                                        f"fewer steps: {fastest:g} mm/s is {rate:.0f} steps/s, the node makes "
-                                        f"{AMS_MAX_STEP_RATE:.0f} at most")
+                slot.enable_pin = ams.enable_pin
         ams.slots = [slot for _, slot in ordered]
 
     # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors

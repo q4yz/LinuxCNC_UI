@@ -1,12 +1,9 @@
 ; ams_change.ngc - M640 P<slot>, AMS filament change (REMAP=M640 in
-; machine.ini; the values in [AMS], from the profile's [ams]). The slicer's
-; T<n> becomes M640 P<n>; P-1 unloads only.
+; machine.ini; values in [AMS] and [MOTION_IO]). The slicer's T<n> becomes
+; M640 P<n>; P-1 unloads only.
 ;   lift Z, cut (cutter_* positions) and pull the stub out of the gears,
-;   park, hand over to the machine backend (it unwinds the old slot and
-;   feeds the new one up to the toolhead sensor), then push to the nozzle,
-;   purge, go back. A failed hand-over pauses: fix it, Resume tries again.
-; The hand-over (core/filament_contract.py) is ams_ops.ngc, shared with the
-; explicit M-codes M641 - M644.
+;   park, unload old slot and feed new slot to toolhead sensor via o<io_move>,
+;   push to nozzle, purge, return.
 o<ams_change> sub
 #<slot> = #<p>
 M66 E0 L0                            ; no read-ahead: the loaded slot is read now
@@ -40,8 +37,11 @@ o<unload> if [#<current> NE -1]
   o<cut> endif
 o<unload> endif
 G53 G0 X#<_ini[AMS]PARK_X> Y#<_ini[AMS]PARK_Y>
-o<ams_ops> call [0] [#<slot>]       ; the hand-over (ams_ops.ngc); a failure pauses, Resume retries
+o<do_unload> if [#<current> GE 0]
+  o<ams_unload> call
+o<do_unload> endif
 o<load> if [#<slot> GE 0]
+  o<ams_feed> call
   G91
   G1 A#<_ini[AMS]SENSOR_TO_NOZZLE> F[#<_ini[AMS]LOAD_SPEED> * 60]
   G1 A#<_ini[AMS]PURGE_LENGTH> F[#<_ini[AMS]PURGE_SPEED> * 60]

@@ -1,0 +1,57 @@
+; io_move.ngc - one shared level-ack command channel to io-<name>
+; (core/motion_io.py). No copies: every AMS / IO-board move goes through here.
+;
+;   o<io_move> call [motor] [distance_mm] [speed_mm_s] [stop_mode] [timeout_s]
+;     stop_mode: 0 none, 1 stop when stop-ext reads TRUE, 2 when FALSE
+;
+; Results in global parameters:
+;   #<_io_move_error>      1 if timed out, refused, aborted, or failed
+;   #<_io_move_on_sensor>  1 if ended because stop sensor reached target level
+;   #<_io_move_moved>      mm actually moved (signed)
+;   #<_io_move_error_code> 0 ok, 1 no motor, 2 gated, 3 aborted, 4 link/timeout
+o<io_move> sub
+#<motor> = #1
+#<distance> = #2
+#<speed> = #3
+#<stop_mode> = #4
+#<timeout> = #5
+
+M66 E0 L0                                         ; stop read-ahead
+M68 E#<_ini[MOTION_IO]MOVE_MOTOR> Q#<motor>
+M68 E#<_ini[MOTION_IO]MOVE_DISTANCE> Q#<distance>
+M68 E#<_ini[MOTION_IO]MOVE_SPEED> Q#<speed>
+M68 E#<_ini[MOTION_IO]MOVE_STOP> Q#<stop_mode>
+
+M64 P#<_ini[MOTION_IO]MOVE_START>                 ; request start
+M66 P#<_ini[MOTION_IO]MOVE_DONE> L4 Q5            ; wait for ack (MOVE_DONE low)
+#<ack_timeout> = [#5399 EQ -1]
+M65 P#<_ini[MOTION_IO]MOVE_START>                 ; clear start after ack
+
+o<acked> if [#<ack_timeout> EQ 1]
+  #<_io_move_error> = 1
+  #<_io_move_on_sensor> = 0
+  #<_io_move_moved> = 0
+  #<_io_move_error_code> = 4
+  o<io_move> return
+o<acked> endif
+
+M66 P#<_ini[MOTION_IO]MOVE_DONE> L3 Q#<timeout>   ; wait for move completion (MOVE_DONE high)
+#<done_timeout> = [#5399 EQ -1]
+
+M66 P#<_ini[MOTION_IO]MOVE_ERROR> L0
+#<err> = #5399
+M66 P#<_ini[MOTION_IO]MOVE_ON_SENSOR> L0
+#<_io_move_on_sensor> = #5399
+M66 E#<_ini[MOTION_IO]MOVE_MOVED> L0
+#<_io_move_moved> = #5399
+M66 E#<_ini[MOTION_IO]MOVE_ERROR_CODE> L0
+#<_io_move_error_code> = #5399
+
+o<timeout_chk> if [#<done_timeout> EQ 1]
+  #<_io_move_error> = 1
+  #<_io_move_error_code> = 4
+o<timeout_chk> else
+  #<_io_move_error> = #<err>
+o<timeout_chk> endif
+o<io_move> endsub
+M2

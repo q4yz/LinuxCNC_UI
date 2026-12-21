@@ -1,7 +1,21 @@
-; ams_unload.ngc - M641: the AMS winds the loaded slot back (the
-; filament must be cut or pulled out of the extruder first). No motion.
+; ams_unload.ngc - M641: wind the loaded slot back via o<io_move> and verify
+; the toolhead sensor is clear.
 o<ams_unload> sub
-M66 E0 L0                            ; no read-ahead
-o<ams_ops> call [1] [-1]
+M66 E0 L0
+#<current> = #<_hal[webgui.ams-current]>
+o<loaded> if [#<current> LT 0]
+  o<ams_unload> return
+o<loaded> endif
+#<done> = 0
+o<try> while [#<done> EQ 0]
+  o<io_move> call [#<current>] [0 - #<_ini[AMS]UNLOAD_LENGTH>] [#<_ini[AMS]RETRACT_SPEED>] [0] [#<_ini[AMS]TIMEOUT>]
+  M66 P#<_ini[MOTION_IO]TOOLHEAD_SENSOR> L0
+  o<ok> if [#<_io_move_error> EQ 0 AND #5399 EQ 0]
+    #<done> = 1
+  o<ok> else
+    (MSG, AMS unload failed or toolhead sensor still triggered - fix it, then Resume to retry)
+    M0
+  o<ok> endif
+o<try> endwhile
 o<ams_unload> endsub
 M2

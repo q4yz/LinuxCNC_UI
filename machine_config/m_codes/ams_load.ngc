@@ -1,8 +1,7 @@
-; ams_load.ngc - M642 P<slot>: the AMS feeds the slot to the toolhead
-; sensor and takes over (feed assist / buffer). Unload first (M641) if
-; another slot is loaded. No motion: push to the nozzle and purge yourself.
+; ams_load.ngc - M642 P<slot>: feed slot to the toolhead sensor via M643.
 o<ams_load> sub
-M66 E0 L0                            ; no read-ahead
-o<ams_ops> call [2] [#<p>]
+#<slot> = #<p>
+M66 E0 L0
+o<ams_feed> call
 o<ams_load> endsub
 M2

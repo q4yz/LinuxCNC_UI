@@ -23,8 +23,8 @@ moves are therefore pure X / Y / Z moves:
 # @intent-file:INT-0027 Printing moves carry velocity extrusion as a ratio, never an A axis move
 from __future__ import annotations
 
-#: motion.analog-out-NN for the extrusion ratio (the ACE uses 3).
-VE_AOUT = 0
+from core.motion_io import VE_RATIO as VE_AOUT
+
 #: Header line of a file converted for velocity extrusion.
 VE_MARKER = "; LINUXCNC_UI_VELOCITY_EXTRUSION"
 

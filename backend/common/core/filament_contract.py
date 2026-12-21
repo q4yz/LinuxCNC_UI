@@ -1,49 +1,29 @@
-"""The AMS tool change's contract between the NGC, HAL and the backend.
+"""The AMS M-codes and webgui pin names (no backend handshake — moves go
+directly from NGC to ``io-<board>`` over ``core.motion_io``).
 
-``M640 P<slot>`` (``machine_config/m_codes/ams_change.ngc``) parks, cuts
-and then asks the machine backend (``services.filament.AmsService``) for
-the filament change over HAL — LinuxCNC's motion I/O, netted to the
-``webgui`` component in ``webgui_connections.hal``:
-
-    M68 E<SLOT_AOUT> Q<slot>   motion.analog-out-NN  -> webgui.ams-slot     (-1: unload only)
-    M64 P<REQUEST_DOUT>        motion.digital-out-NN -> webgui.ams-request  (rising edge: go)
-    M66 P<DONE_DIN> L3         webgui.ams-done       -> motion.digital-in-NN
-                               webgui.ams-error      -> motion.digital-in-NN (with done: it failed)
-    M65 P<REQUEST_DOUT>        request low: the backend clears done / error
-
-The explicit M-codes (``ams_ops.ngc``, one shared hand-over) send an
-operation on ``OP_AOUT`` -> ``webgui.ams-op`` with the same request:
-
-    0  change to the slot (M640, the whole tool change)
-    1  unload the loaded slot (M641)
-    2  load slot P (M642: to the toolhead sensor, then feed assist / buffer)
-    3  feed slot P to the toolhead sensor only (M643)
-    4  feed assist / buffer for the loaded slot on (P1) or off (P0) (M644)
-
-``webgui.ams-enable`` is ``halui.machine.is-on`` (out of E-stop and the
-machine on): while it is FALSE the backend halts the unit, aborts a change
-and refuses every move.
-
-``webgui.ams-current`` is the loaded slot (-1 none, -2 unknown) for the
-NGC's "already loaded" check.
+* ``M640 P<slot>`` (``ams_change.ngc``) — park, cut, unload, load, push, purge.
+* ``M641`` (``ams_unload.ngc``) — unload the loaded slot.
+* ``M642 P<slot>`` (``ams_load.ngc``) — feed slot to toolhead sensor, mark loaded, assist on.
+* ``M643 P<slot>`` (``ams_feed.ngc``) — feed slot to toolhead sensor only.
+* ``M644 P<0|1>`` (``ams_assist.ngc``) — feed assist for loaded slot on / off.
 """
 # @intent-file:INT-0029 The AMS tool change is an M640 NGC contract over HAL pins
 from __future__ import annotations
 
-REQUEST_DOUT = 3
-SLOT_AOUT = 3
-OP_AOUT = 2
-DONE_DIN = 3
-ERROR_DIN = 2
-
-PIN_REQUEST = "ams-request"
-PIN_SLOT = "ams-slot"
-PIN_DONE = "ams-done"
-PIN_ERROR = "ams-error"
 PIN_CURRENT = "ams-current"
-PIN_ENABLE = "ams-enable"
-PIN_OP = "ams-op"
-ENABLE_SOURCE = "halui.machine.is-on"
+PIN_ABORT = "io-abort"
+
+# Manual command port driven by webgui (works while paused)
+PIN_MANUAL_START = "ams-manual-start"
+PIN_MANUAL_MOTOR = "ams-manual-motor"
+PIN_MANUAL_DISTANCE = "ams-manual-distance"
+PIN_MANUAL_SPEED = "ams-manual-speed"
+PIN_MANUAL_STOP = "ams-manual-stop"
+PIN_MANUAL_DONE = "ams-manual-done"
+PIN_MANUAL_ERROR = "ams-manual-error"
+PIN_MANUAL_ON_SENSOR = "ams-manual-on-sensor"
+PIN_MANUAL_MOVED = "ams-manual-moved"
+PIN_MANUAL_ERROR_CODE = "ams-manual-error-code"
 
 NO_SLOT = -1
 UNKNOWN_SLOT = -2
@@ -63,8 +43,27 @@ REMAPS = [REMAP, *(f"REMAP={code} modalgroup=10{f' argspec={spec}' if spec else 
                    for code, (_, ngc, spec) in OP_CODES.items())]
 
 __all__ = [
-    "DONE_DIN", "ENABLE_SOURCE", "ERROR_DIN", "OP_AOUT", "OP_ASSIST", "OP_CHANGE", "OP_CODES",
-    "OP_FEED", "OP_LOAD", "OP_UNLOAD", "PIN_OP", "REMAPS", "M_CODE", "NO_SLOT", "PIN_CURRENT",
-    "PIN_DONE", "PIN_ENABLE", "PIN_ERROR", "PIN_REQUEST", "PIN_SLOT",
-    "REMAP", "REQUEST_DOUT", "SLOT_AOUT", "UNKNOWN_SLOT",
+    "M_CODE",
+    "NO_SLOT",
+    "OP_ASSIST",
+    "OP_CHANGE",
+    "OP_CODES",
+    "OP_FEED",
+    "OP_LOAD",
+    "OP_UNLOAD",
+    "PIN_ABORT",
+    "PIN_CURRENT",
+    "PIN_MANUAL_DISTANCE",
+    "PIN_MANUAL_DONE",
+    "PIN_MANUAL_ERROR",
+    "PIN_MANUAL_ERROR_CODE",
+    "PIN_MANUAL_MOTOR",
+    "PIN_MANUAL_MOVED",
+    "PIN_MANUAL_ON_SENSOR",
+    "PIN_MANUAL_SPEED",
+    "PIN_MANUAL_START",
+    "PIN_MANUAL_STOP",
+    "REMAP",
+    "REMAPS",
+    "UNKNOWN_SLOT",
 ]

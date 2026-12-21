@@ -554,8 +554,6 @@ class FilamentChange:
     purge_speed: float = 2.0
 
 
-#: Where an AMS node (a Remora board over a USB-serial chip) usually appears.
-AMS_DEFAULT_SERIAL = "/dev/ttyUSB0"
 #: Slots of an AMS: as many as the tool change hand-over has (T0 ... T3).
 AMS_MAX_SLOTS = 4
 
@@ -563,8 +561,8 @@ AMS_MAX_SLOTS = 4
 @dataclass(slots=True)
 class AmsSlot:
     """``[ams_slot <n>]`` — one slot of an AMS: its feed motor and its
-    filament sensor, pins of the AMS node (``PB_4``, ``!`` inverts, ``^``
-    pull-up, ``~`` pull-down). ``enable_pin`` defaults to ``[ams]``'s."""
+    filament sensor as ordinary MCU-prefixed pins (``ams:PC2``, ``!ams:PB9``).
+    ``enable_pin`` defaults to ``[ams]``'s."""
 
     index: int
     step_pin: str = ""
@@ -584,21 +582,12 @@ class AmsSlot:
 @dataclass(slots=True)
 class Ams:
     """``[ams]`` — an AMS filament unit (mm, mm/s, s; positions in machine
-    coordinates). The tool change (``M640 P<slot>``, ``ams_change.ngc``)
-    parks, cuts, hands over, purges.
-
-    ``toolhead_sensor`` (required) / ``hub_sensor``: ``[input_pin]`` names —
-    a filament switch before the extruder gears, one at the unit's outlet.
-    ``bowden_length``: unit outlet to the toolhead sensor; the last
-    ``approach_length`` of it is fed slowly until the sensor triggers.
-    ``unload_length`` (default ``bowden_length`` + 50) is wound back after
-    the cut. No ``cutter_*`` positions: no cut (tip forming is not done).
-    ``park_x`` / ``park_y`` default to the X / Y minimum (the purge spot).
+    coordinates). All motors and sensors live on ``[io_board]`` / other MCUs;
+    the tool change (``M640 P<slot>``, ``ams_change.ngc``) runs in HAL / NGC.
     """
 
     toolhead_sensor: str = ""
     hub_sensor: str | None = None
-    serial: str = AMS_DEFAULT_SERIAL
     bowden_length: float = 1000.0
     feed_speed: float = 25.0
     retract_speed: float = 25.0
@@ -619,19 +608,15 @@ class Ams:
     load_speed: float = 5.0
     purge_length: float = 40.0
     purge_speed: float = 3.0
-    baud: int = 115200
     #: mm/s² for every feed move
     accel: float = 500.0
-    slots: list[AmsSlot] = field(default_factory=list)
-    #: a node input that must be on for any motor to move (the host's E-stop
-    #: chain on a wire, ``GATE``); ``enable_output`` is the host pin that
-    #: drives it (``iocontrol.0.user-enable-out``)
-    enable_input: str | None = None
+    #: default enable pin inherited by slots that omit enable_pin
+    enable_pin: str | None = None
+    #: optional host pin driving an IO board's hardware eStop input
     enable_output: str | None = None
-    #: the buffer between the AMS and the toolhead: an analog sensor (a node
-    #: pin with an ADC, e.g. FYSETC PSF) or a digital input (on: needs filament)
-    buffer_sensor: str | None = None
-    buffer_input: str | None = None
+    slots: list[AmsSlot] = field(default_factory=list)
+    #: optional name of an [analog_input] or [input_pin] buffer sensor
+    buffer: str | None = None
     #: analog readings (0 ... 1): at rest, and at the tension end (full speed)
     buffer_neutral: float = 0.5
     buffer_tension: float = 0.9
@@ -643,7 +628,7 @@ class Ams:
     # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @property
     def has_buffer(self) -> bool:
-        return self.buffer_sensor is not None or self.buffer_input is not None
+        return self.buffer is not None
 
 
 @dataclass(slots=True)

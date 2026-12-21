@@ -507,13 +507,11 @@ class AmsSlotJson(BaseModel):
 
 class Ams(BaseModel):
     """The AMS filament unit (``[ams]``; mm, mm/s, s; machine coordinates).
-    The backend reads ``serial`` / the sensors / the feed values;
-    ``ams_change.ngc`` reads the motion values from the INI's ``[AMS]``.
-    ``cutter`` is false without the ``cutter_*`` positions."""
+    All motors and sensors route through ``[io_board]`` / other MCUs in HAL;
+    ``ams_change.ngc`` reads the motion values from the INI's ``[AMS]``."""
 
     model_config = ConfigDict(extra="forbid")
 
-    serial: str
     toolhead_sensor: str
     hub_sensor: str | None = None
     bowden_length: float = Field(gt=0)
@@ -537,16 +535,12 @@ class Ams(BaseModel):
     load_speed: float = Field(gt=0)
     purge_length: float = Field(ge=0)
     purge_speed: float = Field(gt=0)
-    baud: int = Field(gt=0)
     accel: float = Field(ge=0)
     slots: list[AmsSlotJson] = Field(min_length=1, max_length=4)
-    #: node input that must be on for anything to move (protocol 2 ``GATE``)
-    enable_input: str | None = None
-    #: host pin driving it from ``iocontrol.0.user-enable-out`` (HAL compiler)
+    #: optional host pin driving an IO board's hardware eStop input
     enable_output: str | None = None
-    #: the buffer: an analog node pin (ADC) or a digital node input
-    buffer_sensor: str | None = None
-    buffer_input: str | None = None
+    #: optional name of an [analog_input] or [input_pin] buffer sensor
+    buffer: str | None = None
     buffer_neutral: float = Field(0.5, ge=0, le=1)
     buffer_tension: float = Field(0.9, ge=0, le=1)
     buffer_speed: float = Field(10.0, gt=0)
@@ -555,7 +549,7 @@ class Ams(BaseModel):
     # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @property
     def has_buffer(self) -> bool:
-        return self.buffer_sensor is not None or self.buffer_input is not None
+        return self.buffer is not None
 
     # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @property

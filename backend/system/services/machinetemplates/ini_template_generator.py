@@ -274,8 +274,9 @@ def _ui_home(axes: List[Axis]) -> List[str]:
     return lines
 
 
-#: [ams] values the tool change's NGC reads (the rest is the backend's).
+#: [ams] values the tool change's NGC reads.
 _AMS_NGC_KEYS = (
+    "bowden_length", "feed_speed", "retract_speed", "approach_length", "approach_speed", "unload_length",
     "park_x", "park_y", "z_lift", "cutter_start_x", "cutter_start_y", "cutter_end_x", "cutter_end_y",
     "cutter_speed", "cut_retract", "sensor_to_nozzle", "load_speed", "purge_length", "purge_speed", "timeout",
 )
@@ -283,20 +284,14 @@ _AMS_NGC_KEYS = (
 
 # @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
 def _ams_section(ams: Ams) -> List[str]:
-    """``[AMS]`` for ``ams_change.ngc``: positions and lengths, the cutter
-    flag, and the motion I/O channels of the backend handshake."""
-    from core import filament_contract
-
+    """``[AMS]`` for ``ams_change.ngc`` / ``ams_load.ngc`` / ``ams_unload.ngc``:
+    positions, lengths, speeds, slot count and cutter flag."""
     values = ams.model_dump()
     return [
         "[AMS]",
         *(f"{k.upper()} = {_fmt(values[k])}" for k in _AMS_NGC_KEYS),
         f"CUTTER = {1 if ams.cutter else 0}",
-        f"REQUEST_OUTPUT = {filament_contract.REQUEST_DOUT}",
-        f"SLOT_OUTPUT = {filament_contract.SLOT_AOUT}",
-        f"OP_OUTPUT = {filament_contract.OP_AOUT}",
-        f"DONE_INPUT = {filament_contract.DONE_DIN}",
-        f"ERROR_INPUT = {filament_contract.ERROR_DIN}",
+        f"SLOTS = {ams.slot_count}",
         "",
     ]
 
@@ -403,10 +398,12 @@ def render_ini_template(
         "[UI_HOME]",
         *_ui_home(axes),
         "",
+        # Fixed motion I/O channel map (num_dio=16 num_aio=16).
+        *__import__("core.motion_io", fromlist=["ini_lines"]).ini_lines(),
         # M600 (m_codes/m600.ngc reads these; REMAP=M600 above).
         *(["[FILAMENT_CHANGE]", *(f"{k.upper()} = {_fmt(v)}" for k, v in filament_change.model_dump().items()), ""]
           if filament_change else []),
-        # M640 P<slot> (m_codes/ams_change.ngc reads these; the backend the rest).
+        # M640 P<slot> (m_codes/ams_change.ngc reads these).
         *(_ams_section(ams) if ams else []),
         "[EMCMOT]",
         "EMCMOT = motmod",

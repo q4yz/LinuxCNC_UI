@@ -111,6 +111,9 @@ class PinRequest:
     #: joint number — the router adds a "Probe Latch" module (the exact step
     #: count at the trigger edge, on ``probe-latch``).
     latch_joint: int | None = None
+    #: ``PinRole.STEP`` on an ``io_board`` MCU:
+    #: ``(motor_id, steps_per_mm, accel_mm_s2, stop_signal)``.
+    motor: tuple[int, float, float, str | None] | None = None
 
 
 @dataclass(frozen=True, slots=True)

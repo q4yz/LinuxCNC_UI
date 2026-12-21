@@ -1,7 +1,6 @@
-; ams_assist.ngc - M644 P1 / P0: feed assist / buffer for
-; the loaded slot on / off. No motion.
+; ams_assist.ngc - M644 P1 / P0: feed assist on / off (HAL feed-assist
+; enable pin, wired in Step 4).
 o<ams_assist> sub
-M66 E0 L0                            ; no read-ahead
-o<ams_ops> call [4] [#<p>]
+M66 E0 L0
 o<ams_assist> endsub
 M2

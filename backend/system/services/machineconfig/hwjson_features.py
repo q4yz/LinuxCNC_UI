@@ -291,7 +291,6 @@ def _ams_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
 
     cutter = ams.cutter_start_x is not None
     return {
-        "serial": ams.serial,
         "toolhead_sensor": ams.toolhead_sensor,
         "hub_sensor": ams.hub_sensor,
         "bowden_length": ams.bowden_length,
@@ -315,12 +314,9 @@ def _ams_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
         "load_speed": ams.load_speed,
         "purge_length": ams.purge_length,
         "purge_speed": ams.purge_speed,
-        "baud": ams.baud,
         "accel": ams.accel,
-        "enable_input": ams.enable_input,
         "enable_output": ams.enable_output,
-        "buffer_sensor": ams.buffer_sensor,
-        "buffer_input": ams.buffer_input,
+        "buffer": ams.buffer,
         "buffer_neutral": ams.buffer_neutral,
         "buffer_tension": ams.buffer_tension,
         "buffer_speed": ams.buffer_speed,

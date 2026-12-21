@@ -1,5 +1,5 @@
-"""[ams] / [ams_slot <n>] (a Remora AMS node): parsing, hardware.json,
-and the same tool change outputs as [ace] (INI, HAL)."""
+"""[ams] / [ams_slot <n>] as pure users of [io_board] pins:
+parsing, hardware.json, HAL compilation (IoBoardRouterMapper), and webgui nets."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -9,16 +9,18 @@ from MachineConfigParser import (
     InvalidValueError,
     MachineConfigParser,
     MissingRequiredKeywordError,
+    UndefinedMcuError,
 )
 from models.machineconfig.HardwareRecords import HardwareRecords
-from services.halcompiler import render_webgui_connections
+from services.halcompiler import assemble_machine, compile_machine_hal, render_webgui_connections
 from services.machineconfig.hardware_json_generator import build_hardware_json
 
 PRINTER = Path("tests/fixtures/profiles/full_klipper.cfg").read_text()
+IO_BOARD = "\n[io_board ams]\nserial: /dev/serial/by-id/usb-ams\nbaud_rate: 250000\n"
 SENSORS = "\n[input_pin toolhead_filament]\npin: ^PG11\n"
-AMS = "\n[ams]\ntoolhead_sensor: toolhead_filament\nbowden_length: 700\nenable_pin: !PC3\n"
-SLOT0 = "\n[ams_slot 0]\nstep_pin: PC2\ndir_pin: PB9\nsensor_pin: ^PA5\n"
-SLOT1 = "\n[ams_slot 1]\nstep_pin: PB8\ndir_pin: !PB_7\nsensor_pin: ^PA6\nrotation_distance: 25\nmicrosteps: 8\n"
+AMS = "\n[ams]\ntoolhead_sensor: toolhead_filament\nbowden_length: 700\nenable_pin: !ams:PC3\n"
+SLOT0 = "\n[ams_slot 0]\nstep_pin: ams:PC2\ndir_pin: ams:PB9\nsensor_pin: ^ams:PA5\n"
+SLOT1 = "\n[ams_slot 1]\nstep_pin: ams:PB8\ndir_pin: !ams:PB7\nsensor_pin: ^ams:PA6\nrotation_distance: 25\nmicrosteps: 8\n"
 
 
 def _graph(cfg: str):
@@ -29,92 +31,80 @@ def _payload(cfg: str):
     return build_hardware_json(_graph(cfg), "m")
 
 
-def test_ams_reaches_hardware_json():
-    payload = _payload(PRINTER + SENSORS + AMS + SLOT1 + SLOT0)
+def test_ams_reaches_hardware_json_and_routes_through_io_board():
+    payload = _payload(PRINTER + IO_BOARD + SENSORS + AMS + SLOT1 + SLOT0)
     ams = payload["ams"]
-    assert ams["serial"] == "/dev/ttyUSB0" and ams["bowden_length"] == 700.0 and ams["unload_length"] == 750.0
-    assert ams["baud"] == 115200 and ams["accel"] == 500.0
-    assert [s["index"] for s in ams["slots"]] == [0, 1]                    # sorted
-    assert ams["slots"][0] == {"index": 0, "step_pin": "PC_2", "dir_pin": "PB_9", "enable_pin": "!PC_3",
-                               "sensor_pin": "^PA_5", "steps_per_mm": pytest.approx(200 * 16 / 22)}
-    assert ams["slots"][1]["dir_pin"] == "!PB_7" and ams["slots"][1]["steps_per_mm"] == pytest.approx(64.0)
+    assert ams["bowden_length"] == 700.0 and ams["unload_length"] == 750.0
+    assert ams["accel"] == 500.0
+    assert [s["index"] for s in ams["slots"]] == [0, 1]  # sorted
+    assert ams["slots"][0] == {
+        "index": 0,
+        "step_pin": "ams:PC2",
+        "dir_pin": "ams:PB9",
+        "enable_pin": "!ams:PC3",
+        "sensor_pin": "^ams:PA5",
+        "steps_per_mm": pytest.approx(200 * 16 / 22),
+    }
+    assert ams["slots"][1]["dir_pin"] == "!ams:PB7"
+    assert ams["slots"][1]["steps_per_mm"] == pytest.approx(64.0)
+
     record = HardwareRecords.ams(payload)
     assert record is not None and record.slot_count == 2
-    assert "webgui.ams-request" in render_webgui_connections(payload)
+
+    hal = compile_machine_hal(payload)
+    assert "num_dio=16 num_aio=16" in hal
+    assert "loadusr -Wn io-ams " in hal
+    assert "--motor=ams-slot-0=PC_2,PB_9,PC_3:0:0:" in hal
+    assert "--motor=ams-slot-1=PB_8,PB_7,PC_3:1:1:64:500" in hal
+    assert "net user-enable-out => io-ams.enable" in hal
+    assert "net io-ams-connected io-ams.connected => io-ams-disc.in" in hal
+    assert "net io-ams-disconnected io-ams-disc.out => io-ams-disc-pause.in0" in hal
+    assert "net io-abort io-abort-or.out => io-ams.abort" in hal
+    assert "net io-move-start motion.digital-out-08 => io-ams.cmd.start" in hal
+    assert "net io-move-done io-ams.cmd.done => motion.digital-in-08" in hal
+    assert "net toolhead_filament-in => motion.digital-in-11" in hal
+    assert "net toolhead_filament-in => io-ams.ams-slot-0.stop-ext" in hal
+
+    webgui = render_webgui_connections(payload)
+    assert "net io-ams-connected => webgui.ams-connected" in webgui
+    assert "net io-ams-disc-pause io-ams-disc-pause.out => halui.program.pause" in webgui
+    assert "net ams-manual-start webgui.ams-manual-start => io-ams.manual.start" in webgui
+    assert "net webgui-io-abort webgui.io-abort => io-abort-or.in1" in webgui
+    assert "net ams-slot-0-sensor => webgui.ams-slot-0-sensor" in webgui
 
 
-def test_ams_options():
-    cfg = AMS.replace("enable_pin: !PC3\n", "serial: /dev/serial/by-id/usb-ams\nbaud: 250000\naccel: 0\n")
-    ams = _payload(PRINTER + SENSORS + cfg + SLOT0.replace("sensor_pin: ^PA5\n", "enable_pin: PA1\n"))["ams"]
-    assert ams["serial"] == "/dev/serial/by-id/usb-ams" and ams["baud"] == 250000
+def test_ams_options_and_buffer():
+    cfg = AMS.replace("enable_pin: !ams:PC3\n", "accel: 0\nbuffer: psf\nbuffer_neutral: 0.45\nbuffer_tension: 0.2\nbuffer_speed: 15\nbuffer_limit: 80\n")
+    ams = _payload(PRINTER + IO_BOARD + SENSORS + cfg + SLOT0.replace("sensor_pin: ^ams:PA5\n", "enable_pin: ams:PA1\n"))["ams"]
+    assert ams["accel"] == 0.0
+    assert ams["buffer"] == "psf"
+    assert (ams["buffer_neutral"], ams["buffer_tension"], ams["buffer_speed"], ams["buffer_limit"]) == (0.45, 0.2, 15, 80)
     slot = ams["slots"][0]
-    assert slot["enable_pin"] == "PA_1" and slot.get("sensor_pin") is None
+    assert slot["enable_pin"] == "ams:PA1" and slot.get("sensor_pin") is None
 
 
 @pytest.mark.parametrize("cfg, error", [
     (AMS, InvalidValueError),                                            # no slot
     (SLOT0, InvalidValueError),                                          # a slot without [ams]
     (AMS + SLOT1, InvalidValueError),                                    # slots not from 0
-    (AMS + SLOT0 + "\n[ams_slot 4]\nstep_pin: PA1\ndir_pin: PA2\n", InvalidValueError),
-    (AMS + "\n[ams_slot 0]\nstep_pin: PC2\n", MissingRequiredKeywordError),
-    (AMS + SLOT0.replace("PC2", "PZ2"), InvalidValueError),              # no such port
-    (AMS + SLOT0.replace("PC2", "PC16"), InvalidValueError),
-    (AMS + SLOT0.replace("PC2", "!PC2"), InvalidValueError),             # an inverted step pin
-    (AMS + SLOT0.replace("^PA5", "^~PA5"), InvalidValueError),
-    (AMS + SLOT0.replace("PB9", "PC2"), InvalidValueError),              # step = dir
-    (AMS + SLOT0.replace("^PA5", "PC3"), InvalidValueError),             # sensor on the enable pin
-    (AMS + SLOT0 + SLOT1.replace("PB8", "PC2"), InvalidValueError),      # a step pin twice
-    (AMS + SLOT0.replace("sensor_pin: ^PA5\n", "microsteps: 256\n"), InvalidValueError),   # too many steps/s
-    (AMS + SLOT0.replace("sensor_pin: ^PA5\n", "rotation_distance: 0\n"), InvalidValueError),
+    (AMS + SLOT0 + "\n[ams_slot 4]\nstep_pin: ams:PA1\ndir_pin: ams:PA2\n", InvalidValueError),
+    (AMS + "\n[ams_slot 0]\nstep_pin: ams:PC2\n", MissingRequiredKeywordError),
+    (AMS + SLOT0.replace("ams:PC2", "nope:PC2"), UndefinedMcuError),     # unknown MCU prefix
+    (AMS + SLOT0.replace("sensor_pin: ^ams:PA5\n", "rotation_distance: 0\n"), InvalidValueError),
     (AMS.replace("toolhead_filament", "nope") + SLOT0, InvalidValueError),
-    (AMS + "baud: 0\n" + SLOT0, InvalidValueError),
+    (AMS + "buffer_neutral: 0.5\nbuffer_tension: 0.51\n" + SLOT0, InvalidValueError),
+    (AMS + "buffer_tension: 1.5\n" + SLOT0, InvalidValueError),
+    (AMS + "buffer_speed: 0\n" + SLOT0, InvalidValueError),
+    (AMS + "buffer_limit: -1\n" + SLOT0, InvalidValueError),
 ])
 def test_bad_ams_sections(cfg, error):
     with pytest.raises(error):
-        _graph(PRINTER + SENSORS + cfg)
+        _graph(PRINTER + IO_BOARD + SENSORS + cfg)
 
 
-# -- protocol 2: the E-stop gate and the buffer ---------------------------------- #
-
-GATED = AMS + "enable_input: ^PA8\nenable_output: PB7\n"
-
-
-def test_gate_and_buffer_reach_hardware_json():
-    ams = _payload(PRINTER + SENSORS + GATED + "buffer_sensor: PA4\nbuffer_neutral: 0.45\nbuffer_tension: 0.2\n"
-                   "buffer_speed: 15\nbuffer_limit: 80\n" + SLOT0)["ams"]
-    assert ams["enable_input"] == "^PA_8" and ams["enable_output"] == "PB7"
-    assert ams["buffer_sensor"] == "PA_4" and ams.get("buffer_input") is None
-    assert (ams["buffer_neutral"], ams["buffer_tension"], ams["buffer_speed"], ams["buffer_limit"]) == (0.45, 0.2, 15, 80)
-    plain = _payload(PRINTER + SENSORS + AMS + SLOT0)["ams"]
-    assert plain.get("enable_input") is None and plain["buffer_neutral"] == 0.5 and plain["buffer_limit"] == 50
-
-
-@pytest.mark.parametrize("extra", [
-    "enable_output: PB7\n",                                  # no enable_input to wire it to
-    "buffer_sensor: PA4\nbuffer_input: PA7\n",               # both
-    "buffer_sensor: !PA4\n",                                 # an analog pin is plain
-    "buffer_neutral: 0.5\nbuffer_tension: 0.51\n",           # no span
-    "buffer_tension: 1.5\n",
-    "buffer_speed: 0\n",
-    "buffer_limit: -1\n",
-    "enable_input: PA5\n",                                   # slot 0's sensor pin
-    "buffer_input: PC2\n",                                   # slot 0's step pin
-])
-def test_bad_gate_and_buffer(extra):
-    with pytest.raises(InvalidValueError):
-        _graph(PRINTER + SENSORS + AMS + extra + SLOT0)
-
-
-def test_hal_gates_the_unit():
-    from services.halcompiler import assemble_machine
-
-    payload = _payload(PRINTER + SENSORS + GATED + SLOT0)
-    hal = render_webgui_connections(payload)
-    assert "net ams-enable halui.machine.is-on => webgui.ams-enable" in hal
+def test_optional_hardware_enable_output():
+    payload = _payload(PRINTER + IO_BOARD + SENSORS + AMS + "enable_output: PB7\n" + SLOT0)
     fragment = assemble_machine(payload)
     routed = [r for r in fragment.requests if r.owner == "ams"]
-    # a Remora board: the output joins its link-enable signal (LinuxCNC's enable state)
     assert [(r.signal, r.pin.pin_id) for r in routed] == [("user-enable-out", "PB7")]
     assert any(n.startswith("net user-enable-out => remora.output.") for n in fragment.nets)
-    assert "net estop-out <= iocontrol.0.user-enable-out" not in fragment.nets
-    assert all("ams" not in r.owner for r in assemble_machine(_payload(PRINTER + SENSORS + AMS + SLOT0)).requests)

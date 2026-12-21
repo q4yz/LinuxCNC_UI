@@ -1,0 +1,114 @@
+"""Fixed LinuxCNC motion I/O channel map (``num_dio=16 num_aio=16``).
+
+Every machine gets the same 16 digital and 16 analog motion I/O channels;
+the HAL compiler never allocates indices. Exported into ``machine.ini`` as
+``[MOTION_IO]`` so NGC subroutines reference ``#<_ini[MOTION_IO]MOVE_START>``
+rather than literal numbers.
+
+* ``analog-out-00``: ``VE_RATIO`` — velocity extrusion ratio (fixed at 00;
+  converted ``.ngc`` files emit ``M67 E0`` literally).
+* ``digital-out-00..07``, ``digital-in-00..07``, ``analog-out-01..07``,
+  ``analog-in-00..07``: reserved for user M62–M68 commands.
+* ``digital-out-08..09``, ``digital-in-08..11``, ``analog-out-09..12``,
+  ``analog-in-08..09``: generic IO-board motor command channel & toolhead
+  filament sensor.
+"""
+from __future__ import annotations
+
+NUM_DIO = 16
+NUM_AIO = 16
+
+# -- analog outputs (M67 / M68) ---------------------------------------------- #
+#: Velocity extrusion ratio (stays at 00: converted .ngc files emit M67 E0).
+VE_RATIO = 0
+#: Global IO-board motor number (0..n across all IO boards).
+MOVE_MOTOR = 9
+#: Signed move distance in mm.
+MOVE_DISTANCE = 10
+#: Move speed in mm/s (accel comes from the board's loadusr config).
+MOVE_SPEED = 11
+#: Stop mode: 0 none, 1 stop when stop sensor reads TRUE, 2 when FALSE.
+MOVE_STOP = 12
+
+# -- digital outputs (M64 / M65) --------------------------------------------- #
+#: Level-ack handshake: NGC sets high to start move, waits for MOVE_DONE low.
+MOVE_START = 8
+#: Edge-ack abort: on_abort.ngc sets high, waits for abort ack, clears.
+ABORT = 9
+
+# -- digital inputs (M66 P<n>) ----------------------------------------------- #
+#: TRUE when idle / move finished; cleared to FALSE when MOVE_START acked.
+MOVE_DONE = 8
+#: TRUE if the last move was refused, aborted, or failed.
+MOVE_ERROR = 9
+#: TRUE if the last move stopped because its stop sensor reached the target level.
+MOVE_ON_SENSOR = 10
+#: Toolhead filament sensor (for checks in NGC).
+TOOLHEAD_SENSOR = 11
+
+# -- analog inputs (M66 E<n> L0) --------------------------------------------- #
+#: Distance actually moved by the last move in mm (signed).
+MOVE_MOVED = 8
+#: Error code of the last move (0 = ok, 1 = no motor, 2 = gated, 3 = aborted, 4 = link/board error).
+MOVE_ERROR_CODE = 9
+
+# -- stop modes -------------------------------------------------------------- #
+STOP_NONE = 0
+STOP_ON_TRUE = 1
+STOP_ON_FALSE = 2
+
+# -- error codes ------------------------------------------------------------- #
+ERR_OK = 0
+ERR_NO_MOTOR = 1
+ERR_GATED = 2
+ERR_ABORTED = 3
+ERR_LINK = 4
+
+_INI_KEYS: tuple[tuple[str, int], ...] = (
+    ("VE_RATIO", VE_RATIO),
+    ("MOVE_START", MOVE_START),
+    ("ABORT", ABORT),
+    ("MOVE_DONE", MOVE_DONE),
+    ("MOVE_ERROR", MOVE_ERROR),
+    ("MOVE_ON_SENSOR", MOVE_ON_SENSOR),
+    ("TOOLHEAD_SENSOR", TOOLHEAD_SENSOR),
+    ("MOVE_MOTOR", MOVE_MOTOR),
+    ("MOVE_DISTANCE", MOVE_DISTANCE),
+    ("MOVE_SPEED", MOVE_SPEED),
+    ("MOVE_STOP", MOVE_STOP),
+    ("MOVE_MOVED", MOVE_MOVED),
+    ("MOVE_ERROR_CODE", MOVE_ERROR_CODE),
+)
+
+
+def ini_lines() -> list[str]:
+    """``[MOTION_IO]`` section lines for ``machine.ini``."""
+    return ["[MOTION_IO]", *(f"{name} = {value}" for name, value in _INI_KEYS), ""]
+
+
+__all__ = [
+    "ABORT",
+    "ERR_ABORTED",
+    "ERR_GATED",
+    "ERR_LINK",
+    "ERR_NO_MOTOR",
+    "ERR_OK",
+    "MOVE_DISTANCE",
+    "MOVE_DONE",
+    "MOVE_ERROR",
+    "MOVE_ERROR_CODE",
+    "MOVE_MOTOR",
+    "MOVE_MOVED",
+    "MOVE_ON_SENSOR",
+    "MOVE_SPEED",
+    "MOVE_START",
+    "MOVE_STOP",
+    "NUM_AIO",
+    "NUM_DIO",
+    "STOP_NONE",
+    "STOP_ON_FALSE",
+    "STOP_ON_TRUE",
+    "TOOLHEAD_SENSOR",
+    "VE_RATIO",
+    "ini_lines",
+]

@@ -279,22 +279,19 @@ FILAMENT_CHANGE_KEYS = frozenset({
 ADAPTIVE_PURGE_KEYS = frozenset({
     "purge_height", "tip_distance", "purge_margin", "purge_amount", "flow_rate",
 })
-# Not Klipper: an AMS, a filament changer on a Remora AMS node over a serial
-# line (services/filament/ams, machine_config/m_codes/ams_change.ngc). The
-# sensors are [input_pin] names; each slot's motor and sensor is an
-# [ams_slot <n>] section (n = 0 ... 3, the slicer's T<n>).
+# Not Klipper: an AMS, a filament changer using [io_board] pins
+# (machine_config/m_codes/ams_change.ngc). The sensors are [input_pin] names;
+# each slot's motor and sensor is an [ams_slot <n>] section (n = 0 ... 3,
+# the slicer's T<n>) with ordinary MCU-prefixed pins (e.g. ams:PC2).
 AMS_KEYS = frozenset({
-    "serial", "toolhead_sensor", "hub_sensor",
+    "toolhead_sensor", "hub_sensor",
     "bowden_length", "feed_speed", "retract_speed", "approach_length", "approach_speed", "unload_length",
     "timeout",
     "park_x", "park_y", "z_lift",
     "cutter_start_x", "cutter_start_y", "cutter_end_x", "cutter_end_y", "cutter_speed", "cut_retract",
     "sensor_to_nozzle", "load_speed", "purge_length", "purge_speed",
-    "baud", "accel", "enable_pin",
-    # the E-stop gate on a wire (protocol 2): node input / host output
-    "enable_input", "enable_output",
-    # the buffer (protocol 2): analog sensor or digital input on the node
-    "buffer_sensor", "buffer_input", "buffer_neutral", "buffer_tension", "buffer_speed", "buffer_limit",
+    "accel", "enable_pin", "enable_output",
+    "buffer", "buffer_neutral", "buffer_tension", "buffer_speed", "buffer_limit",
 })
 AMS_SLOT_KEYS = frozenset({
     "step_pin", "dir_pin", "enable_pin", "sensor_pin",

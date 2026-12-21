@@ -230,3 +230,73 @@ def test_component_creates_hal_pins_and_runs_on_the_simulator(monkeypatch: pytes
         component.main(["--sim", *ARGS])
     assert made["name"] == "io-ams" and made["ready"] is True and made["exit"] is True
     assert pins["door.in"] == (1, 32) and pins["slot1.steps"] == (2, 16) and pins["slot1.speed"] == (3, 16)
+
+
+def test_cmd_port_level_ack_and_stop_ext_level_trigger() -> None:
+    board, node, pins, clock = make([
+        "--name", "ams", "--serial", "/dev/ttyUSB0",
+        "--motor=slot0=PC_2,PB_9,PC_3:0:0:100:500",
+    ])
+    board.step()
+    assert pins["cmd.done"] is True
+
+    # Stop-by-level: sensor already TRUE when stop-mode=1 -> ack (done=False), then done=True after start cleared
+    pins["slot0.stop-ext"] = True
+    pins.update({"cmd.motor": 0.0, "cmd.distance": 50.0, "cmd.speed": 20.0, "cmd.stop-mode": 1.0, "cmd.start": True})
+    board.step()
+    assert pins["cmd.done"] is False  # ack!
+    pins["cmd.start"] = False
+    board.step()
+    assert pins["cmd.done"] is True and pins["cmd.on-sensor"] is True and pins["cmd.moved"] == 0.0
+    assert pins["cmd.error"] is False
+
+    # Sensor clears -> move starts, done drops False (ack), then sensor triggers mid-move -> STOP + moved reported
+    pins["slot0.stop-ext"] = False
+    pins.update({"cmd.distance": 100.0, "cmd.speed": 10.0, "cmd.stop-mode": 1.0, "cmd.start": True})
+    board.step()
+    assert pins["cmd.done"] is False
+    pins["cmd.start"] = False
+    clock.now += 0.5
+    board.step()
+    assert pins["cmd.done"] is False
+    pins["slot0.stop-ext"] = True
+    board.step()
+    clock.now += 0.1
+    board.step()
+    assert pins["cmd.done"] is True and pins["cmd.on-sensor"] is True and pins["cmd.moved"] > 0.0
+
+
+def test_enable_gate_abort_and_manual_preemption() -> None:
+    board, node, pins, clock = make([
+        "--name", "ams", "--serial", "/dev/ttyUSB0",
+        "--motor=slot0=PC_2,PB_9,PC_3:0:0:100:500",
+    ])
+    board.step()
+
+    # Start a manual move, then preempt it with a program cmd move
+    pins.update({"manual.motor": 0.0, "manual.distance": 100.0, "manual.speed": 10.0, "manual.stop-mode": 0.0, "manual.start": True})
+    board.step()
+    assert pins["manual.done"] is False
+    pins["manual.start"] = False
+
+    pins.update({"cmd.motor": 0.0, "cmd.distance": 20.0, "cmd.speed": 10.0, "cmd.stop-mode": 0.0, "cmd.start": True})
+    board.step()
+    assert pins["manual.done"] is True and pins["manual.error"] is True and pins["manual.error-code"] == 3.0
+    assert pins["cmd.done"] is False
+    pins["cmd.start"] = False
+
+    # E-stop gate (enable=False) halts active cmd move with ERR_GATED (2)
+    pins["enable"] = False
+    board.step()
+    assert pins["cmd.done"] is True and pins["cmd.error"] is True and pins["cmd.error-code"] == 2.0
+
+    # Abort pin refuses starts while TRUE (ack low, then done+error after start cleared)
+    pins["enable"] = True
+    pins["abort"] = True
+    board.step()
+    pins["cmd.start"] = True
+    board.step()
+    assert pins["cmd.done"] is False
+    pins["cmd.start"] = False
+    board.step()
+    assert pins["cmd.done"] is True and pins["cmd.error"] is True and pins["cmd.error-code"] == 3.0
