@@ -1,62 +1,10 @@
 #!/usr/bin/env python3
-"""User M-code forwarder for LinuxCNC (M104, M106, M107, M109, M140, M180-M186, M190).
-
-LinuxCNC 2.9 cannot REMAP M100-M199: each code is an executable in
-``[RS274NGC] USER_M_PATH`` invoked with P and Q as argv[1..2] (-1 when
-omitted). All logic lives in the machine backend (``POST /api/v1/mcode``);
-this script simply forwards the invocation with the machine token.
-"""
-import json
+"""User M-code (M100-M199, LinuxCNC cannot REMAP them): done by the machine
+backend. The file's name is the code; ui_backend.py beside it sends it."""
 import os
 import sys
-import urllib.error
-import urllib.request
 
-BACKEND = "http://127.0.0.1:8000"
-WAIT_CODES = {"M109", "M181", "M190"}
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import ui_backend  # noqa: E402
 
-
-def token():
-    value = os.environ.get("LINUXCNC_UI_MACHINE_TOKEN", "").strip()
-    if value:
-        return value
-    here = os.path.dirname(os.path.realpath(sys.argv[0]))
-    path = os.path.join(here, "..", "..", "backend", "data", "machine.token")
-    try:
-        with open(path, encoding="utf-8") as fp:
-            return fp.read().strip()
-    except OSError:
-        return ""
-
-
-def main(argv):
-    code = os.path.basename(argv[0]).upper()
-    p_given = len(argv) > 1
-    p = float(argv[1]) if p_given else 0.0
-    q = float(argv[2]) if len(argv) > 2 else 0.0
-    headers = {"Content-Type": "application/json"}
-    credential = token()
-    if credential:
-        headers["Authorization"] = "Bearer " + credential
-    body = json.dumps({"code": code, "p": p, "q": q, "p_given": p_given}).encode("utf-8")
-    req = urllib.request.Request(BACKEND + "/api/v1/mcode", data=body, method="POST", headers=headers)
-    timeout = 1860 if code in WAIT_CODES else 10
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            resp.read()
-        return 0
-    except urllib.error.HTTPError as exc:
-        detail = ""
-        try:
-            detail = json.loads(exc.read().decode("utf-8", "replace")).get("detail", "")
-        except Exception:
-            pass
-        print("%s: %s" % (code, detail or exc), file=sys.stderr)
-        return 1
-    except OSError as exc:
-        print("%s: the machine backend did not take it (%s)" % (code, exc), file=sys.stderr)
-        return 1
-
-
-if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+sys.exit(ui_backend.forward_user_mcode(sys.argv))

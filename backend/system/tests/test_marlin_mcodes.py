@@ -23,6 +23,10 @@ def test_marlin_codes_are_executable_user_mcodes():
         path = M_CODES / name
         assert path.is_file() and os.access(path, os.X_OK), name
         assert path.read_bytes() == helper, f"{name} is not the same script as M180"
+    # a stub: the request is built by ui_backend.py, not by every copy
+    stub = helper.decode()
+    assert "import ui_backend" in stub and "ui_backend.forward_user_mcode(sys.argv)" in stub
+    assert "urllib" not in stub and len(stub.splitlines()) < 15
     for gone in ("m104.ngc", "m106.ngc", "m107.ngc", "m109.ngc", "m140.ngc", "m190.ngc", "M150"):
         assert not (M_CODES / gone).exists(), gone
     assert "#<_ini[UI_HOME]X>" in (M_CODES / "g28.ngc").read_text()
@@ -114,3 +118,64 @@ def test_forwarder_surfaces_backend_error_detail(tmp_path):
     result, err = _run_helper(tmp_path, "M109", "200", "3", http_error=(400, "this machine has no extruder 3"))
     assert result["code"] == 1
     assert "M109: this machine has no extruder 3" in err
+
+
+def _module():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("ui_backend", M_CODES / "ui_backend.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_backend_client_for_other_programs(monkeypatch):
+    """ui_backend.Backend: what a custom M-code / AMS step program calls."""
+    import io
+    import urllib.error
+
+    ui_backend = _module()
+    seen = []
+
+    class Resp:
+        def __init__(self, body):
+            self.body = body
+
+        def read(self):
+            return self.body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def urlopen(req, timeout=0):
+        seen.append((req.get_method(), req.full_url, req.data and json.loads(req.data),
+                     req.get_header("Authorization"), timeout))
+        if req.full_url.endswith("/refused"):
+            raise urllib.error.HTTPError(req.full_url, 409, "Conflict", {}, io.BytesIO(b'{"detail": "E-stop"}'))
+        if req.full_url.endswith("/down"):
+            raise urllib.error.URLError("connection refused")
+        return Resp(b'{"current_slot": 2}' if req.get_method() == "GET" else b"")
+
+    monkeypatch.setattr(ui_backend.urllib.request, "urlopen", urlopen)
+    api = ui_backend.Backend(token="t0k")
+    assert api.get("/api/v1/ace") == {"current_slot": 2}
+    assert api.post("/api/v1/ace/change", {"slot": 2}, timeout=900) is None
+    api.mcode("m190", 60)
+    assert seen == [
+        ("GET", "http://127.0.0.1:8000/api/v1/ace", None, "Bearer t0k", 10.0),
+        ("POST", "http://127.0.0.1:8000/api/v1/ace/change", {"slot": 2}, "Bearer t0k", 900),
+        ("POST", "http://127.0.0.1:8000/api/v1/mcode", {"code": "M190", "p": 60.0, "q": 0.0, "p_given": True},
+         "Bearer t0k", 1860.0),
+    ]
+    for path, text in (("/refused", "E-stop"), ("/down", "did not take it")):
+        try:
+            api.post(path)
+        except ui_backend.BackendError as exc:
+            assert text in str(exc)
+        else:
+            raise AssertionError(path)
+    monkeypatch.setenv("LINUXCNC_UI_MACHINE_TOKEN", "env-token")
+    assert ui_backend.Backend().token == "env-token"

@@ -1,0 +1,36 @@
+schemaVersion: 1
+id: INT-0108
+title: Programs LinuxCNC starts reach the machine backend through one client module
+status: ACTIVE
+language: python
+framework: none
+layer: integration
+symbolName: Backend
+symbolKind: class
+reason: The thirteen user M-code programs (M104 ... M190) were byte-identical copies that each built the HTTP request, the token lookup and the error handling themselves; the operator wanted an API so an M-code does not build requests by hand, and new programs (custom M-codes, AMS steps) can call the backend the same way.
+whyThisWorkedBest: One standard-library module beside the programs (machine_config/m_codes/ui_backend.py) holds the token lookup, the JSON call with the machine token, the backend's error detail and the user M-code forwarder; each M-code is a four-line stub that imports it by its own directory, so it works under LinuxCNC's Python and in isolated mode without installing anything.
+alternativesRejected:
+  - "A package installed into LinuxCNC's Python: one more install step on the board, and the stubs would break on an update until it ran."
+  - "Keep the copies: every change (timeouts, headers) had to be made thirteen times and the test only compared them byte for byte."
+  - "REMAP the codes to NGC: LinuxCNC 2.9 silently ignores REMAP in M100-M199."
+lessonsLearned: []
+invariants:
+  - A user M-code is the stub; its name is the code, P and Q are argv[1..2], omitted P is p_given false.
+  - "[object Object]"
+  - M109, M181 and M190 wait up to 1860 s, every other call 10 s by default.
+  - The module uses the standard library only.
+tags:
+  - mcode
+  - linuxcnc
+  - api
+linkedIssueId: null
+createdAt: 2026-12-21T02:00:00.000Z
+updatedAt: 2026-12-21T00:41:53.481Z
+anchorHashes:
+  machine_config/m_codes/ui_backend.py#method:INT-0108:machine_token: sha256:9faac6ae7526ede8
+  machine_config/m_codes/ui_backend.py#method:INT-0108:request: sha256:c3520faba8348abb
+  machine_config/m_codes/ui_backend.py#method:INT-0108:get: sha256:bded3596c3a79f11
+  machine_config/m_codes/ui_backend.py#method:INT-0108:post: sha256:82eac92dd22f9b8f
+  machine_config/m_codes/ui_backend.py#method:INT-0108:mcode: sha256:16b121912b385a1d
+  machine_config/m_codes/ui_backend.py#method:INT-0108:_detail: sha256:aa758fc9ea224298
+  machine_config/m_codes/ui_backend.py#method:INT-0108:forward_user_mcode: sha256:c84b05c6b4aa85a8

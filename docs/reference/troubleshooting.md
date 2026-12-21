@@ -23,6 +23,23 @@ Check they exist and are executable (`ls -l machine_config/m_codes/M1*`), that t
 `[RS274NGC] USER_M_PATH` points there, and restart LinuxCNC — `USER_M_PATH` is only read at
 start. In the console, `S` works (`M106 S128`); it is converted to `P`.
 
+Each of these programs is a short stub; the request to the machine backend (with LinuxCNC's
+machine token, timeouts and the backend's error text) is in `machine_config/m_codes/ui_backend.py`
+beside them, which must be there too. A program of your own can use it the same way:
+
+```python
+#!/usr/bin/env python3
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import ui_backend
+
+api = ui_backend.Backend()
+try:
+    api.post("/api/v1/ace/change", {"slot": int(float(sys.argv[1]))}, timeout=900)
+except ui_backend.BackendError as exc:
+    sys.exit(f"M187: {exc}")
+```
+
 ## "extrude below minimum temp"
 
 The cold-extrusion guard stopped an extruder move: heat the hotend above `min_extrude_temp`
