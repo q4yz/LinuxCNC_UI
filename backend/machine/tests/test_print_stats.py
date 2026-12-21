@@ -340,3 +340,77 @@ def test_grab_frame_falls_back_to_detected_camera_when_no_default(monkeypatch):
     assert tried == ["/dev/video0", "http://cam.local/stream"]
     assert frame == b"\xff\xd8hello\xff\xd9"
     assert released == ["http://cam.local/stream"]
+
+
+def test_video_filter_applies_mirror_and_rotation():
+    from services.camera.TimelapseService import video_filter
+
+    even = "scale=trunc(iw/2)*2:trunc(ih/2)*2"
+    assert video_filter(0, False) == even
+    assert video_filter(90, False) == f"transpose=1,{even}"
+    assert video_filter(180, False) == f"hflip,vflip,{even}"
+    assert video_filter(270, False) == f"transpose=2,{even}"
+    assert video_filter(0, True) == f"hflip,{even}"
+    assert video_filter(180, True) == f"hflip,hflip,vflip,{even}"
+
+
+def test_camera_orientation_reads_camera_preferences(monkeypatch):
+    from services.camera import TimelapseService as tl_mod
+
+    prefs = {
+        "/dev/video0": {"rotate": 180, "mirror": True, "customName": "Nozzle"},
+        "/dev/video2": {"rotate": 90, "mirror": False},
+    }
+    monkeypatch.setattr("core.ui_settings_reader.read_ui_setting", lambda key, default=None: prefs if key == "camera.preferences" else default)
+    monkeypatch.setattr("routers.camera._supervisor.read_default_device_id", lambda: "/dev/video0")
+    assert tl_mod.camera_orientation() == (180, True)
+    assert tl_mod.camera_orientation("/dev/video2") == (90, False)
+    assert tl_mod.camera_orientation("/dev/video9") == (0, False)
+
+
+def test_timelapse_records_orientation_in_meta_and_passes_filter_to_ffmpeg(tmp_path, monkeypatch):
+    import services.program.JobTracker as tracker_mod
+    from services.camera import TimelapseService as tl_mod
+
+    tracker, _, wall, _ = _tracker()
+    monkeypatch.setattr(tracker_mod, "_tracker", tracker)
+    monkeypatch.setattr("shutil.which", lambda name: "/usr/bin/ffmpeg" if name == "ffmpeg" else None)
+
+    ffmpeg_calls: list[tuple[str, ...]] = []
+
+    class FakeProc:
+        returncode = 0
+
+        async def communicate(self):
+            return b"", b""
+
+    async def fake_exec(*args, **kwargs):
+        ffmpeg_calls.append(args)
+        Path(args[-1]).write_bytes(b"mp4")
+        return FakeProc()
+
+    monkeypatch.setattr(tl_mod.asyncio, "create_subprocess_exec", fake_exec)
+    service = TimelapseService(
+        tmp_path / "tl",
+        grabber=_jpeg,
+        enabled=lambda: True,
+        orientation=lambda: (180, True),
+    )
+    program = _program(tmp_path)
+
+    async def run():
+        wall.t += 60
+        tracker.start("part.ngc", program)
+        await service.tick()
+        tracker.stop()
+        await service.tick()
+
+    asyncio.run(run())
+    items = service.list()
+    assert len(items) == 1
+    assert items[0]["rotate"] == 180
+    assert items[0]["mirror"] is True
+    assert len(ffmpeg_calls) == 1
+    vf_idx = ffmpeg_calls[0].index("-vf")
+    assert ffmpeg_calls[0][vf_idx + 1] == tl_mod.video_filter(180, True)
+

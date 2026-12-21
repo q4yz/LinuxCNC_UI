@@ -44,8 +44,16 @@ from services.program.JobTracker import Job, get_job_tracker
 logger = logging.getLogger("backend.services.camera.TimelapseService")
 
 SETTING_ENABLED = "timelapse.enabled"
+SETTING_CAMERA_PREFERENCES = "camera.preferences"
 VIDEO_NAME = "timelapse.mp4"
 META_NAME = "meta.json"
+_ROTATE_VALUES = frozenset({0, 90, 180, 270})
+_ROTATE_VF: Dict[int, tuple[str, ...]] = {
+    0: (),
+    90: ("transpose=1",),
+    180: ("hflip", "vflip"),
+    270: ("transpose=2",),
+}
 _LAYER = re.compile(r"^\s*;\s*(?:LAYER_CHANGE|CHANGE_LAYER|LAYER:\s*-?\d+)\s*$", re.IGNORECASE)
 #: a slicer timelapse frame in a converted file: the converter's marked
 #: dwell, a macro call of that name, or (a file converted before) the
@@ -58,6 +66,39 @@ _ID = re.compile(r"^[A-Za-z0-9_.-]+$")
 _SOI, _EOI = b"\xff\xd8", b"\xff\xd9"
 
 FrameGrabber = Callable[[], Awaitable[Optional[bytes]]]
+
+
+# @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
+def camera_orientation(camera_id: Optional[str] = None) -> tuple[int, bool]:
+    """Read ``(rotate, mirror)`` for the timelapse camera from ``camera.preferences``
+    so rendered timelapses match the live CameraViewer orientation."""
+    from core.ui_settings_reader import read_ui_setting
+
+    prefs = read_ui_setting(SETTING_CAMERA_PREFERENCES, {})
+    if not isinstance(prefs, dict):
+        return (0, False)
+    ids = [camera_id] if camera_id else _candidate_camera_ids()
+    for cid in ids:
+        row = prefs.get(cid)
+        if isinstance(row, dict):
+            raw_rot = row.get("rotate", 0)
+            rotate = int(raw_rot) if isinstance(raw_rot, (int, float)) and int(raw_rot) in _ROTATE_VALUES else 0
+            mirror = row.get("mirror") is True
+            return (rotate, mirror)
+    return (0, False)
+
+
+# @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
+def video_filter(rotate: int = 0, mirror: bool = False) -> str:
+    """Build the ffmpeg ``-vf`` chain matching CameraViewer's CSS
+    ``rotate(Rdeg) scaleX(-1)`` (mirror first, then clockwise rotation, then even dimensions)."""
+    filters: List[str] = []
+    if mirror:
+        filters.append("hflip")
+    rot = rotate if rotate in _ROTATE_VALUES else 0
+    filters.extend(_ROTATE_VF[rot])
+    filters.append("scale=trunc(iw/2)*2:trunc(ih/2)*2")
+    return ",".join(filters)
 
 
 # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
@@ -226,11 +267,13 @@ class TimelapseService:
 
     def __init__(self, root: Path, grabber: FrameGrabber = grab_frame,
                  enabled: Optional[Callable[[], bool]] = None,
-                 clock: Callable[[], float] = time.time) -> None:
+                 clock: Callable[[], float] = time.time,
+                 orientation: Optional[Callable[[], tuple[int, bool]]] = None) -> None:
         self.root = Path(root)
         self._grab = grabber
         self._enabled = enabled or self._setting_enabled
         self._clock = clock
+        self._orientation = orientation or camera_orientation
         self._rec: Optional[_Recording] = None
         self._task: Optional["asyncio.Task[None]"] = None
         self._renders: set["asyncio.Task[None]"] = set()
@@ -296,10 +339,15 @@ class TimelapseService:
         stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(job.started_at))
         folder = self.root / f"{stamp}-{_safe_stem(job.file)}"
         folder.mkdir(parents=True, exist_ok=True)
+        rotate, mirror = (0, False)
+        try:
+            rotate, mirror = self._orientation()
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("TimelapseService: failed to read camera orientation: %s", exc)
         rec = _Recording(job=job, folder=folder, layers=layer_lines(job.path), points=slicer_frames(job.path))
         rec.meta = {"id": folder.name, "file": job.file, "started_at": job.started_at, "ended_at": None,
                     "frames": 0, "layers": len(rec.layers), "fps": self.FPS, "video": False, "recording": True,
-                    "saved": False, "mode": rec.mode}
+                    "saved": False, "mode": rec.mode, "rotate": rotate, "mirror": mirror}
         self._write_meta(rec)
         logger.info("timelapse: recording %s (%s: %d layers, %d slicer frames)",
                     job.file, rec.mode, len(rec.layers), len(rec.points))
@@ -399,8 +447,10 @@ class TimelapseService:
     # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     async def _render(self, folder: Path) -> None:
         out = folder / VIDEO_NAME
+        meta = self._read_meta(folder) or {}
+        vf = video_filter(int(meta.get("rotate") or 0), bool(meta.get("mirror")))
         common = ["ffmpeg", "-y", "-loglevel", "error", "-threads", "1", "-framerate", str(self.FPS),
-                  "-i", str(folder / "frame_%05d.jpg"), "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"]
+                  "-i", str(folder / "frame_%05d.jpg"), "-vf", vf]
         spawn_kwargs: Dict[str, Any] = {}
         if sys.platform != "win32":
             spawn_kwargs["preexec_fn"] = self._deprioritise_render_child

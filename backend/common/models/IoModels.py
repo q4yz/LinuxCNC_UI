@@ -25,10 +25,16 @@ class IoInput(BaseModel):
     value: Optional[bool] = Field(None, description="Not in the static tier.")
 
 
+class IoAnalogInput(BaseModel):
+    id: str
+    value: Optional[float] = Field(None, description="Analog input reading. Not in the static tier.")
+
+
 class IoState(BaseModel):
     fans: List[IoFan] = Field(default_factory=list)
     outputs: List[IoOutput] = Field(default_factory=list)
     inputs: List[IoInput] = Field(default_factory=list)
+    analog_inputs: List[IoAnalogInput] = Field(default_factory=list)
 
 
 class IoSetRequest(BaseModel):

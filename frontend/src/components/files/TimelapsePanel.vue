@@ -166,6 +166,17 @@ function duration(item: Timelapse): string {
   return h ? `${h} h ${m} min` : `${m} min`
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+function frameTransform(item: Timelapse): string {
+  const rotate = item.rotate ?? 0
+  const mirror = Boolean(item.mirror)
+  if (!rotate && !mirror) return 'none'
+  const parts: string[] = []
+  if (rotate) parts.push(`rotate(${rotate}deg)`)
+  if (mirror) parts.push('scaleX(-1)')
+  return parts.join(' ')
+}
+
 onMounted(async () => {
   await load()
   // a print that starts, adds frames or ends shows up without a reload
@@ -221,13 +232,14 @@ onBeforeUnmount(() => {
               class="overflow-hidden rounded-md bg-gray-900/60 ring-1 ring-gray-700"
               :data-test="`timelapse-${item.id}`"
           >
-            <button type="button" class="relative block w-full" :aria-label="`Play ${item.file}`" @click="show(item)">
+            <button type="button" class="relative block w-full overflow-hidden bg-black" :aria-label="`Play ${item.file}`" @click="show(item)">
               <img
                   v-if="item.frames"
                   :src="timelapseFacade.frameUrl(item.id, item.frames)"
                   :alt="`Last frame of ${item.file}`"
                   loading="lazy"
                   class="aspect-video w-full bg-black object-contain"
+                  :style="{ transform: frameTransform(item) }"
               >
               <div v-else class="flex aspect-video w-full items-center justify-center bg-black text-xs text-gray-500">
                 waiting for the first frame…
@@ -296,13 +308,14 @@ onBeforeUnmount(() => {
               class="flex items-center gap-3 py-2"
               :data-test="`timelapse-${item.id}`"
           >
-            <button type="button" class="shrink-0" :aria-label="`Play ${item.file}`" @click="show(item)">
+            <button type="button" class="shrink-0 overflow-hidden rounded bg-black" :aria-label="`Play ${item.file}`" @click="show(item)">
               <img
                   v-if="item.frames"
                   :src="timelapseFacade.frameUrl(item.id, item.frames)"
                   :alt="`Last frame of ${item.file}`"
                   loading="lazy"
                   class="aspect-video w-28 rounded bg-black object-contain"
+                  :style="{ transform: frameTransform(item) }"
               >
             </button>
             <div class="min-w-0 flex-1">
@@ -361,7 +374,9 @@ onBeforeUnmount(() => {
               class="max-h-[70vh] w-full bg-black"
           />
           <template v-else>
-            <img v-if="open.frames > 0" :src="frameSrc" :alt="`Frame ${frame}`" class="max-h-[70vh] w-full bg-black object-contain">
+            <div v-if="open.frames > 0" class="overflow-hidden bg-black">
+              <img :src="frameSrc" :alt="`Frame ${frame}`" class="max-h-[70vh] w-full bg-black object-contain" :style="{ transform: frameTransform(open) }">
+            </div>
             <div v-else class="flex aspect-video w-full items-center justify-center bg-black text-sm text-gray-500">
               Waiting for the first frame…
             </div>

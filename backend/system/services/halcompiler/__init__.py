@@ -30,6 +30,7 @@ from .components.ExtruderGuardWebguiMapper import ExtruderGuardWebguiMapper
 from .components.FanWebguiMapper import FanWebguiMapper
 from .components.HeaterWebguiMapper import HeaterWebguiMapper
 from .components.InputPinHalMapper import InputPinHalMapper
+from .components.AnalogInputWebguiMapper import AnalogInputWebguiMapper
 from .components.InputPinWebguiMapper import InputPinWebguiMapper
 from .components.AmsWebguiMapper import AmsWebguiMapper
 from .components.JointShapeHalMapper import JointShapeHalMapper
@@ -163,6 +164,8 @@ def render_webgui_connections(payload: dict[str, object]) -> str:
     commands = InputPinHalMapper.mdi_commands(input_pins)
     for input_pin in input_pins:
         lines.extend(InputPinWebguiMapper.to_lines(input_pin, commands))
+    for analog_in in HardwareRecords.analog_inputs(payload):
+        lines.extend(AnalogInputWebguiMapper.to_lines(analog_in))
     ams = HardwareRecords.ams(payload)
     if ams is not None:
         lines.extend(AmsWebguiMapper.to_lines(ams, program_running_defined=bool(velocity_extruder)))

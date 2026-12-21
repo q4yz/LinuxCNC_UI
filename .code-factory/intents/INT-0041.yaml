@@ -20,7 +20,7 @@ tags:
   - architecture
 linkedIssueId: null
 createdAt: 2026-12-07T20:18:44.000Z
-updatedAt: 2026-12-22T16:52:38.092Z
+updatedAt: 2026-12-22T23:47:34.356Z
 anchorHashes:
   backend/common/mappers/axis/AxisMapper.py#method:INT-0041:_positive: sha256:2986707e1713c99b
   backend/common/mappers/axis/AxisMapper.py#method:INT-0041:from_dict_to_dto: sha256:5cee6d480c0d07bb
@@ -46,10 +46,10 @@ anchorHashes:
   backend/common/mappers/HalMapper.py#method:INT-0041:to_pin_resource: sha256:443b1a285050fb2d
   backend/common/mappers/HalMapper.py#method:INT-0041:to_signal_resource: sha256:0a8fbb2f5ee9b851
   backend/common/mappers/HalMapper.py#method:INT-0041:to_layout: sha256:7f7f35916cff5116
-  backend/common/mappers/io/IoMapper.py#method:INT-0041:from_dict_to_IoPins: sha256:2114822e57fbaf0f
+  backend/common/mappers/io/IoMapper.py#method:INT-0041:from_dict_to_IoPins: sha256:e1f21f089a0b325e
   backend/common/mappers/io/IoMapper.py#method:INT-0041:output_value: sha256:00321623770f1629
-  backend/common/mappers/io/IoMapper.py#method:INT-0041:to_state_dto: sha256:53c3f53d14438983
-  backend/common/mappers/io/IoMapper.py#method:INT-0041:to_response: sha256:e919fc9ef6a8f6cb
+  backend/common/mappers/io/IoMapper.py#method:INT-0041:to_state_dto: sha256:f92cf4d288cee630
+  backend/common/mappers/io/IoMapper.py#method:INT-0041:to_response: sha256:b950579217966bdf
   backend/common/mappers/leds/LedMapper.py#method:INT-0041:from_dict_to_LedPins: sha256:edd040a7057af449
   backend/common/mappers/leds/LedMapper.py#method:INT-0041:to_state_dto: sha256:9aab5c9cb735840a
   backend/common/mappers/leds/LedMapper.py#method:INT-0041:to_response: sha256:8b1855b8ab0cde17
