@@ -7,9 +7,12 @@ Host -> node ``<seq> <COMMAND> [args] *XX``, node -> host ``<seq> ok
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
-PROTOCOL_VERSION = 1
+#: what this host speaks: 2 adds GATE, ADC, FOLLOW (``AMS_PROTOCOL.md``)
+PROTOCOL_VERSION = 2
+#: the oldest node it still talks to (without those three)
+MIN_PROTOCOL_VERSION = 1
 LINE_MAX = 120
 
 # MOTOR flags
@@ -26,10 +29,15 @@ FLAG_OUTPUT_SAFE_HIGH = 2
 MAX_MOTORS = 8
 MAX_INPUTS = 16
 MAX_OUTPUTS = 8
+MAX_ANALOG = 4
+#: STATUS / FOLLOW: 0 ... 1 as 0 ... 10000
+ANALOG_SCALE = 10000
 # STATUS motor flags
 MOTOR_MOVING = 1
 MOTOR_ENABLED = 2
 MOTOR_ON_INPUT = 4
+MOTOR_FOLLOWING = 8
+MOTOR_LIMIT = 16
 
 
 # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
@@ -115,6 +123,16 @@ class MotorStatus:
     def ended_on_input(self) -> bool:
         return bool(self.flags & MOTOR_ON_INPUT)
 
+    # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
+    @property
+    def following(self) -> bool:
+        return bool(self.flags & MOTOR_FOLLOWING)
+
+    # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
+    @property
+    def limit_hit(self) -> bool:
+        return bool(self.flags & MOTOR_LIMIT)
+
 
 @dataclass(frozen=True)
 class AmsStatus:
@@ -122,10 +140,18 @@ class AmsStatus:
     inputs: int
     outputs: int
     motors: tuple[MotorStatus, ...]
+    #: analog channel -> 0 ... 1 (protocol 2)
+    analog: dict[int, float] = field(default_factory=dict)
 
     # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
     def input(self, index: int) -> bool:
         return bool(self.inputs >> index & 1)
+
+    # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
+    @property
+    def gated(self) -> bool:
+        """The node's enable input (``GATE``) is off: nothing moves."""
+        return self.state == "gated"
 
     # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
     @classmethod
@@ -133,10 +159,15 @@ class AmsStatus:
         if len(fields) < 3:
             raise ValueError(f"node STATUS: {' '.join(fields)!r}")
         motors = []
-        for field in fields[3:]:
-            position, _, flags = field.partition(":")
+        analog: dict[int, float] = {}
+        for item in fields[3:]:
+            if item.startswith("a"):
+                channel, _, value = item[1:].partition(":")
+                analog[int(channel)] = int(value) / ANALOG_SCALE
+                continue
+            position, _, flags = item.partition(":")
             motors.append(MotorStatus(int(position), int(flags or 0)))
-        return cls(fields[0], int(fields[1], 16), int(fields[2], 16), tuple(motors))
+        return cls(fields[0], int(fields[1], 16), int(fields[2], 16), tuple(motors), analog)
 
 
 __all__ = [
@@ -145,10 +176,15 @@ __all__ = [
     "FLAG_INPUT_INVERT",
     "FLAG_OUTPUT_INVERT",
     "FLAG_OUTPUT_SAFE_HIGH",
+    "ANALOG_SCALE",
+    "MAX_ANALOG",
     "MAX_INPUTS",
     "MAX_MOTORS",
     "MAX_OUTPUTS",
+    "MIN_PROTOCOL_VERSION",
     "MOTOR_ENABLED",
+    "MOTOR_FOLLOWING",
+    "MOTOR_LIMIT",
     "MOTOR_MOVING",
     "MOTOR_ON_INPUT",
     "PROTOCOL_VERSION",

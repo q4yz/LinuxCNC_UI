@@ -19,7 +19,7 @@ tags:
   - hardware-json
 linkedIssueId: null
 createdAt: 2026-12-07T20:25:07.000Z
-updatedAt: 2026-12-07T20:25:12.775Z
+updatedAt: 2026-12-21T00:14:31.070Z
 anchorHashes:
   backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_get_float: sha256:bbb82fddc0af1fdd
   backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:stepgen_scale: sha256:231da6e51805d8b0
@@ -67,7 +67,7 @@ anchorHashes:
   backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_adaptive_purge_payload: sha256:2630e16bf837a7ad
   backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_filament_change_payload: sha256:ccf9c16831e2190f
   backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:low: sha256:dfffef80807023d3
-  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_ace_payload: sha256:66c1aa9d5e5bd18f
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_ace_payload: sha256:d3ce58c69473d138
   backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:low:289: sha256:dfffef80807023d3
   backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_bed_mesh_payload: sha256:f50d846a16e5fed5
   backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:travel: sha256:be78bcb1f9154e92

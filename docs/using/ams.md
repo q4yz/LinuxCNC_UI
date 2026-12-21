@@ -57,6 +57,18 @@ approach_speed: 15
 # ... and every other [ace] key: park_x / park_y, z_lift, cutter_*, cut_retract,
 #     sensor_to_nozzle, load_speed, purge_length, purge_speed, unload_length, timeout
 
+# E-stop wire (protocol 2, optional): the AMS stops while enable_input is low
+# enable_input: ^PA8               # AMS board pin
+# enable_output: PB7               # printer board pin, follows LinuxCNC's enable state
+
+# buffer (protocol 2, optional): one of
+# buffer_sensor: PC5               # analog (e.g. FYSETC PSF Hall sensor), ADC pin
+# buffer_input: ^PA7               # digital: on = buffer under tension, feed
+# buffer_neutral: 0.5              # analog reading at rest (0 ... 1)
+# buffer_tension: 0.9              # analog reading fully pulled (below neutral: reversed sensor)
+# buffer_speed: 10                 # mm/s at full demand
+# buffer_limit: 50                 # mm fed at full demand without relief -> jam / runout (0: off)
+
 [ams_slot 0]
 step_pin: PC2
 dir_pin: PB9                       # `!` reverses the motor
@@ -84,9 +96,45 @@ that needs more is refused (fewer microsteps).
   backend or the cable goes away for 1 s, the board stops and disables every motor.
 - **Load:** feed `bowden_length - approach_length` fast, then slowly until the toolhead sensor
   triggers; then the slot's motor is **released**, so the extruder pulls the filament through
-  it while printing. **Unload:** wind `unload_length` back, the sensors must be clear.
+  it while printing. With a buffer the motor **follows the buffer** instead (below). **Unload:** wind `unload_length` back, the sensors must be clear.
 - A slot with a sensor that sees no filament is "empty" and cannot be loaded; a slot without a
   sensor counts as loaded (the toolhead sensor decides).
 - The card shows "AMS", only the configured slots and no dryer; the console's `ACE_FEED` /
   `ACE_RETRACT` move a slot by hand, the drying commands are refused.
 - Without the board (no HAL, or `LINUXCNC_UI_ACE_SIM=1`) the backend runs a simulated one.
+
+## E-stop
+
+The AMS moves only while the machine is out of E-stop and on (`halui.machine.is-on`, netted to
+`webgui.ace-enable` in `webgui_connections.hal`). When it drops the backend sends `HALT`, aborts a
+running tool change (the NGC gets the error; after the reset Resume retries) and refuses every
+move — the card's buttons, `ACE_FEED` / `ACE_RETRACT`, load and unload — until it is back. A HAL
+generated before this existed has no `ace-enable` signal: the unit then moves as before and the
+log says to regenerate the machine.
+
+That gate needs the backend. For a stop that does not, wire `enable_output` (a printer board pin
+that follows LinuxCNC's enable state, like the heaters' enable) to `enable_input` on the AMS
+board: while that input is low the AMS firmware stops and disables every motor by itself and
+refuses moves (`gated`). It is active high, so a cut wire or a dead printer board stops the AMS
+too. Both pins are 3.3 V logic; join the grounds.
+
+## Buffer
+
+A buffer between the AMS and the toolhead lets the AMS feed as the extruder pulls instead of the
+extruder dragging the filament through a released motor. The AMS board runs the loop itself
+(`FOLLOW`), so USB latency does not matter.
+
+- **Analog** (`buffer_sensor`, e.g. the FYSETC PSF's linear Hall sensor): the feed speed is
+  proportional, 0 at `buffer_neutral`, `buffer_speed` at `buffer_tension`. Calibrate both from
+  the card's *buffer* reading (rest, then pulled fully). Feed the sensor from **3.3 V**: the ADC
+  takes 3.3 V at most. On a Creality V4.3.1 the thermistor inputs `PC5` (TH0) and `PC4` (TB) are
+  ADC pins; their pull-up resistor shifts the reading, which the calibration absorbs.
+- **Digital** (`buffer_input`): on = feed at `buffer_speed`, off = stop.
+- It only feeds, never pulls back; a paused or finished print pulls nothing, so nothing has to
+  be stopped. E-stop, `HALT`, an unload and the 1 s watchdog end it; it starts again after an
+  E-stop reset and a reconnect while a slot is loaded.
+- **Safety:** if the buffer stays at full demand for `buffer_limit` mm (a jam, the spool ran
+  out), the AMS stops that motor and the backend **pauses the print** with a message.
+
+The protocol-2 keys need the AMS firmware with protocol 2 (Remora-m8p `ams`); an older board is
+still accepted without them.

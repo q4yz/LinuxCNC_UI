@@ -20,13 +20,14 @@ tags:
   - hal
 linkedIssueId: null
 createdAt: 2026-12-07T20:25:07.000Z
-updatedAt: 2026-12-07T20:25:10.764Z
+updatedAt: 2026-12-21T00:14:22.722Z
 anchorHashes:
-  backend/system/services/halcompiler/components/AceWebguiMapper.py#method:INT-0075:to_lines: sha256:8652a38932b4bd38
+  backend/system/services/halcompiler/components/AceWebguiMapper.py#method:INT-0075:to_lines: sha256:caa1e40ba051e3fb
   backend/system/services/halcompiler/components/Adxl345HalMapper.py#method:INT-0075:_bare: sha256:9faf206ad524ce07
   backend/system/services/halcompiler/components/Adxl345HalMapper.py#method:INT-0075:on_node: sha256:0e428da603854560
   backend/system/services/halcompiler/components/Adxl345HalMapper.py#method:INT-0075:to_fragment: sha256:1d424a37f8079974
   backend/system/services/halcompiler/components/Adxl345WebguiMapper.py#method:INT-0075:to_lines: sha256:e2aea1ca506a82f8
+  backend/system/services/halcompiler/components/AmsHalMapper.py#method:INT-0075:to_fragment: sha256:1020fcc12cd89ed5
   backend/system/services/halcompiler/components/BedMeshHalMapper.py#method:INT-0075:offset_name: sha256:b63b7f965221c22e
   backend/system/services/halcompiler/components/BedMeshHalMapper.py#method:INT-0075:to_fragment: sha256:efa017e03de72265
   backend/system/services/halcompiler/components/BedMeshWebguiMapper.py#method:INT-0075:to_lines: sha256:52fee0e5c9c77d1f

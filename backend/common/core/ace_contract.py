@@ -11,6 +11,10 @@ the filament change over HAL — LinuxCNC's motion I/O, netted to the
                                webgui.ace-error      -> motion.digital-in-NN (with done: it failed)
     M65 P<REQUEST_DOUT>        request low: the backend clears done / error
 
+``webgui.ace-enable`` is ``halui.machine.is-on`` (out of E-stop and the
+machine on): while it is FALSE the backend halts the unit, aborts a change
+and refuses every move.
+
 ``webgui.ace-current`` is the loaded slot (-1 none, -2 unknown) for the
 NGC's "already loaded" check. motmod's default 4 digital / 4 analog
 channels are enough; the ACE takes the top ones.
@@ -28,6 +32,8 @@ PIN_SLOT = "ace-slot"
 PIN_DONE = "ace-done"
 PIN_ERROR = "ace-error"
 PIN_CURRENT = "ace-current"
+PIN_ENABLE = "ace-enable"
+ENABLE_SOURCE = "halui.machine.is-on"
 
 NO_SLOT = -1
 UNKNOWN_SLOT = -2
@@ -36,6 +42,6 @@ M_CODE = "M640"
 REMAP = f"REMAP={M_CODE} modalgroup=10 argspec=P ngc=ace_change"
 
 __all__ = [
-    "DONE_DIN", "ERROR_DIN", "M_CODE", "NO_SLOT", "PIN_CURRENT", "PIN_DONE", "PIN_ERROR", "PIN_REQUEST", "PIN_SLOT",
+    "DONE_DIN", "ENABLE_SOURCE", "ERROR_DIN", "M_CODE", "NO_SLOT", "PIN_CURRENT", "PIN_DONE", "PIN_ENABLE", "PIN_ERROR", "PIN_REQUEST", "PIN_SLOT",
     "REMAP", "REQUEST_DOUT", "SLOT_AOUT", "UNKNOWN_SLOT",
 ]

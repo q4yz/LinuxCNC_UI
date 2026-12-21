@@ -22,12 +22,13 @@ tags:
   - halcompiler
 linkedIssueId: null
 createdAt: 2026-12-07T20:18:44.000Z
-updatedAt: 2026-12-09T17:09:54.904Z
+updatedAt: 2026-12-21T00:14:22.376Z
 anchorHashes:
   backend/common/models/machineconfig/DiagnosticModels.py#method:INT-0043:is_error: sha256:b654b0ba7ce0ea25
   backend/common/models/machineconfig/HalFragmentModels.py#method:INT-0043:extend: sha256:257f1db5e7a9d4dd
   backend/common/models/machineconfig/HalFragmentModels.py#method:INT-0043:combine: sha256:ca4337d7a351f7e3
   backend/common/models/machineconfig/HardwareJsonModels.py#method:INT-0043:_validate_endstop_exclusive: sha256:d650559633e6b5ec
+  backend/common/models/machineconfig/HardwareJsonModels.py#method:INT-0043:has_buffer: sha256:ae7094118ce54a23
   backend/common/models/machineconfig/HardwareJsonModels.py#method:INT-0043:slot_count: sha256:0203aee383dbae74
   backend/common/models/machineconfig/HardwareJsonModels.py#method:INT-0043:_validate_references: sha256:715c2c803a95d585
   backend/common/models/machineconfig/HardwareJsonModels.py#method:INT-0043:_check_unique_ids: sha256:bb72efa288ecdd18
@@ -70,6 +71,7 @@ anchorHashes:
   backend/common/models/machineconfig/KlipperModels.py#method:INT-0043:is_hal: sha256:df1d2937b9e0dbd2
   backend/common/models/machineconfig/KlipperModels.py#method:INT-0043:is_board_pin: sha256:537e60979c549e1f
   backend/common/models/machineconfig/KlipperModels.py#method:INT-0043:steps_per_mm: sha256:ad1154801fcdbd2f
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0043:has_buffer: sha256:ae7094118ce54a23
   backend/common/models/machineconfig/KlipperModels.py#method:INT-0043:hal_type: sha256:93330b9776ff2e94
   backend/common/models/machineconfig/KlipperModels.py#method:INT-0043:mcu: sha256:56b37ec1e258a5f9
   backend/common/models/machineconfig/KlipperModels.py#method:INT-0043:spindle_digital: sha256:56d16f0cb93f16bb

@@ -50,3 +50,11 @@ test("an AMS ([ams]): its name, only its slots, no dryer", () => {
   assert.match(panel, /Array\.from\(\{ length: SLOT_COUNT\.value \}/);
   assert.match(panel, /<div v-if="hasDryer"[^>]*data-testid="ace-dryer"/);
 });
+
+test("E-stop stops the unit: no change or feed until reset; the buffer reading shows", () => {
+  assert.match(panel, /const unitEnabled = computed\(\(\) => state\.value\?\.enabled !== false\)/);
+  assert.match(panel, /const canChange = computed\(\(\) => unitEnabled\.value &&/);
+  assert.match(panel, /const canUnit = computed\(\(\) => unitEnabled\.value &&/);
+  assert.match(panel, /data-testid="ace-gated"/);
+  assert.match(panel, /data-testid="ace-buffer"/);
+});

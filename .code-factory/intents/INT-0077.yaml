@@ -20,7 +20,7 @@ tags:
   - klipper
 linkedIssueId: null
 createdAt: 2026-12-07T20:25:07.000Z
-updatedAt: 2026-12-09T17:09:54.425Z
+updatedAt: 2026-12-21T00:14:31.427Z
 anchorHashes:
   backend/system/machineconfig_schema.py#method:INT-0077:schema_for_section: sha256:c22d2c3983277832
   backend/system/services/machineconfig/parser/core.py#method:INT-0077:parse: sha256:e6f1b892b42d8cd0
@@ -61,10 +61,10 @@ anchorHashes:
   backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_adxl345: sha256:b4a14e4a45a75af6
   backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_float_section: sha256:1b7b53bd400edbfc
   backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_ace: sha256:6b35ae56cf5636d6
-  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_ams: sha256:fcb625407d3fc442
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_ams: sha256:e4e9de51e23a2936
   backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_ams_pin: sha256:c12f06431ef82e77
   backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_ams_slot: sha256:7f9cc2647eb5efde
-  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_finish_ams: sha256:4d1ca0d9edc63fef
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_finish_ams: sha256:1ed2d371f41c255d
   backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_safe_z_home: sha256:da8d607682db80ba
   backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_parse_bed_mesh: sha256:e43ebcf0a998782b
   backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0077:_bed_mesh_probing: sha256:a72b0c23e1a2e5d7

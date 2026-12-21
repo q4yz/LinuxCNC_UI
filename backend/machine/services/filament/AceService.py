@@ -15,6 +15,18 @@ change hand-over, manual moves, the dryer.
 * **AMS** (``[ams]`` in place of ``[ace]``, ``config.ams``): a Remora AMS
   node (:mod:`.ams`) drives the slots; the hand-over, the sensors, the
   commands and the UI are the same, there is no dryer. Simulated as above.
+* **E-stop gate**: ``webgui.ace-enable`` (``halui.machine.is-on``). FALSE
+  stops the unit (AMS: ``HALT``; ACE: stop every slot), aborts a running
+  change (the NGC gets ``ace-error``) and refuses every move until it is
+  TRUE again; an AMS also checks it in :meth:`AmsClient._guard`. A HAL
+  generated before the pin existed has no ``ace-enable`` signal: the unit
+  then moves as before, with a warning to regenerate the machine.
+* **Buffer** (AMS, ``buffer_sensor`` / ``buffer_input``): after a load the
+  node follows the buffer (``FOLLOW``) instead of letting the motor go. It
+  feeds only while the buffer asks for filament, so a paused or finished
+  print needs nothing stopped; the buffer staying under tension past
+  ``buffer_limit`` (a jam, the spool ran out) stops it and pauses the
+  print. Following starts again after an E-stop reset and a reconnect.
 * **Commands**: a tool change is ``M640 P<slot>`` (from the UI it goes
   through MDI, so the motion half runs too); console: ``T<n>`` /
   ``ACE_CHANGE_TOOL TOOL=<n>`` (-> ``M640``), ``ACE_FEED`` / ``ACE_RETRACT
@@ -64,6 +76,8 @@ class AcePins:
     done: Any
     error: Any
     current: Any
+    #: ``webgui.ace-enable``; None: no gate (tests, no HAL)
+    enable: Any = None
 
 
 class AceService(HalPinService):
@@ -76,6 +90,8 @@ class AceService(HalPinService):
         config: Ace | None = None,
         state_file: Path | None = None,
         poll_s: float = POLL_S,
+        enable_linked: Callable[[], bool] | None = None,
+        pause: Callable[[], None] | None = None,
     ) -> None:
         self.config = config
         self._pins = pins
@@ -83,6 +99,11 @@ class AceService(HalPinService):
         self._sensor = sensor
         self._state_file = Path(state_file or os.environ.get(STATE_ENV) or DEFAULT_STATE_FILE)
         self._poll_s = poll_s
+        self._enable_linked = enable_linked
+        self._linked: bool | None = None
+        self._pause = pause
+        #: the machine is out of E-stop and on (``webgui.ace-enable``)
+        self.enabled = True
         self.client: AceClient | AmsClient | None = None
         self.changer: AceChanger | None = None
         self._sim: Any = None
@@ -113,6 +134,8 @@ class AceService(HalPinService):
             error=ReadWriteDynamicHalPin(contract.PIN_ERROR, HalDataType.BIT, "ACE: ... and failed"),
             current=ReadWriteDynamicHalPin(contract.PIN_CURRENT, HalDataType.FLOAT,
                                            "ACE: the loaded slot (-1 none, -2 unknown)"),
+            enable=ReadOnlyDynamicHalPin(contract.PIN_ENABLE, HalDataType.BIT,
+                                         "ACE: the unit may move (out of E-stop, machine on)"),
         )
 
     # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
@@ -172,7 +195,8 @@ class AceService(HalPinService):
         self._loop = asyncio.get_running_loop()
         transport = self._make_transport(self.config)
         if self.is_ams:
-            self.client = AmsClient(transport, self.config, on_connection=self._on_connection)
+            self.client = AmsClient(transport, self.config, on_connection=self._on_connection,
+                                    on_event=self._on_node_event)
         else:
             self.client = AceClient(transport, on_connection=self._on_connection)
         self.changer = AceChanger(self.client, self.config, self._sensor or self._default_sensor,
@@ -234,6 +258,7 @@ class AceService(HalPinService):
             self.last_error = ""
             if self.changer is not None:
                 self.changer.reconcile()
+            self._spawn(self._resume_follow())
         elif self.client is not None:
             self.last_error = f"{self.label} not connected: {self.client.last_error or 'no link'}"
 
@@ -266,6 +291,9 @@ class AceService(HalPinService):
             await asyncio.sleep(self._poll_s)
             if self._pins is None:
                 continue
+            enabled = self._read_enable()
+            if enabled != self.enabled:
+                await self._set_enabled(enabled)
             requested = bool(self._read(self._pins.request))
             if requested and not was_requested and (self._job is None or self._job.done()):
                 slot_value = self._read(self._pins.slot)
@@ -282,6 +310,8 @@ class AceService(HalPinService):
         assert self.changer is not None and self._pins is not None
         failed = False
         try:
+            if not self.enabled:
+                raise AceChangeError("the machine is in E-stop or off")
             if not 0 <= slot < self.slot_count and slot != contract.NO_SLOT:
                 raise AceChangeError(f"M640 P{slot}: the slot is 0-{self.slot_count - 1} (or -1 to unload)")
             await self.changer.change(slot)
@@ -290,6 +320,13 @@ class AceService(HalPinService):
             failed = True
             self.last_error = str(exc)
             self._console(f"{self.label}: {exc}", error=True)
+        except asyncio.CancelledError:
+            if self.enabled:
+                raise
+            failed = True  # aborted by the E-stop
+            self.last_error = f"{self.label}: the change was aborted by the E-stop"
+            self._console(self.last_error, error=True)
+            self.changer.reconcile()
         except Exception as exc:
             failed = True
             self.last_error = f"{self.label}: unexpected error: {exc}"
@@ -297,6 +334,103 @@ class AceService(HalPinService):
             self._console(self.last_error, error=True)
         self._write(self._pins.error, failed)
         self._write(self._pins.done, True)
+
+    # -- the E-stop gate ----------------------------------------------------- #
+
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
+    def _read_enable(self) -> bool:
+        """``webgui.ace-enable``; True without the pin or its net (old HAL)."""
+        if self._pins is None or self._pins.enable is None:
+            return True
+        if self._linked is None:
+            self._linked = (self._enable_linked or self._default_enable_linked)()
+            if not self._linked:
+                logger.warning("%s: no E-stop gate in HAL (no 'ace-enable' signal): regenerate the machine "
+                               "so the unit stops in E-stop", self.label)
+        if not self._linked:
+            return True
+        return bool(self._read(self._pins.enable))
+
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
+    @staticmethod
+    def _default_enable_linked() -> bool:
+        from hardware.Connection import read_hal_pin
+
+        return read_hal_pin(contract.PIN_ENABLE) is not None
+
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
+    async def _set_enabled(self, enabled: bool) -> None:
+        self.enabled = enabled
+        if enabled:
+            logger.info("%s: enabled (out of E-stop)", self.label)
+            await self._resume_follow()
+            return
+        logger.warning("%s: E-stop: stopping the unit", self.label)
+        if self._job is not None and not self._job.done():
+            self._job.cancel()
+        client = self.client
+        if isinstance(client, AmsClient):
+            await client.set_enabled(False)
+        elif client is not None and client.connected:
+            for index in range(self.slot_count):
+                for stop in (client.stop_feed, client.stop_unwind):
+                    with contextlib.suppress(AceError, AceTimeout, AceUnavailable):
+                        await stop(index)
+
+    # -- the buffer ------------------------------------------------------------ #
+
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
+    async def _resume_follow(self) -> None:
+        """Out of E-stop / reconnected: the AMS follows the buffer for the loaded slot again."""
+        client = self.client
+        if not isinstance(client, AmsClient):
+            return
+        await client.set_enabled(self.enabled)
+        current = self.changer.current if self.changer is not None else contract.NO_SLOT
+        if not (self.enabled and client.connected and client.has_buffer and current >= 0) or self.changing:
+            return
+        try:
+            await client.start_follow(current)
+            logger.info("AMS: following the buffer for T%d", current)
+        except (AceError, AceTimeout, AceUnavailable, ValueError) as exc:
+            logger.warning("AMS: could not follow the buffer for T%d: %s", current, exc)
+
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
+    def _on_node_event(self, kind: str, fields: tuple[str, ...]) -> None:
+        if kind == "follow" and len(fields) >= 2 and fields[1] == "limit":
+            ams = self.config.ams if self.config is not None else None
+            limit = ams.buffer_limit if ams is not None else 0.0
+            self.last_error = (f"AMS: T{fields[0]}: the buffer stayed under tension for "
+                               f"{limit:g} mm: a jam or the spool ran out. "
+                               "The print is paused; fix it, then Resume")
+            self._console(self.last_error, error=True)
+            self._pause_print()
+
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
+    def _pause_print(self) -> None:
+        # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
+        def run() -> None:
+            try:
+                if self._pause is not None:
+                    self._pause()
+                    return
+                from services.program.ProgramService import get_program_lifecycle_service
+
+                get_program_lifecycle_service().pause_program()
+            except Exception as exc:  # noqa: BLE001 - nothing running to pause
+                logger.warning("AMS: pausing the print failed: %s", exc)
+
+        if self._loop is not None:
+            self._loop.run_in_executor(None, run)
+        else:
+            run()
+
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
+    def _spawn(self, coro: Any) -> None:
+        if self._loop is None:
+            coro.close()
+            return
+        self._loop.create_task(coro)
 
     # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     @staticmethod
@@ -320,6 +454,7 @@ class AceService(HalPinService):
         if self.config is None:
             return AceStateResponse(configured=False)
         client, changer = self.client, self.changer
+        ams = client if isinstance(client, AmsClient) else None
         status = client.status if client is not None else None
         info = client.info if client is not None else None
 
@@ -356,6 +491,9 @@ class AceService(HalPinService):
             toolhead_sensor=sensor(self.config.toolhead_sensor),
             hub_sensor=sensor(self.config.hub_sensor),
             last_error=self.last_error,
+            enabled=self.enabled and not (ams is not None and ams.gated),
+            buffer=ams.buffer_value() if ams is not None else None,
+            following=ams.following is not None if ams is not None else False,
         )
 
     # -- commands (REST / console) ------------------------------------------- #
@@ -368,6 +506,8 @@ class AceService(HalPinService):
             raise ServiceUnavailableError(f"The {self.label} is not connected ({self.last_error or 'no link'}).")
         if self.changing:
             raise ConflictError("A tool change is running.")
+        if not self.enabled:
+            raise ConflictError(f"The machine is in E-stop or off: the {self.label} does not move.")
         return self.client
 
     # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing

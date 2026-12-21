@@ -514,6 +514,22 @@ class AmsJson(BaseModel):
     baud: int = Field(gt=0)
     accel: float = Field(ge=0)
     slots: list[AmsSlotJson] = Field(min_length=1, max_length=4)
+    #: node input that must be on for anything to move (protocol 2 ``GATE``)
+    enable_input: str | None = None
+    #: host pin driving it from ``iocontrol.0.user-enable-out`` (HAL compiler)
+    enable_output: str | None = None
+    #: the buffer: an analog node pin (ADC) or a digital node input
+    buffer_sensor: str | None = None
+    buffer_input: str | None = None
+    buffer_neutral: float = Field(0.5, ge=0, le=1)
+    buffer_tension: float = Field(0.9, ge=0, le=1)
+    buffer_speed: float = Field(10.0, gt=0)
+    buffer_limit: float = Field(50.0, ge=0)
+
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    @property
+    def has_buffer(self) -> bool:
+        return self.buffer_sensor is not None or self.buffer_input is not None
 
 
 class Ace(BaseModel):

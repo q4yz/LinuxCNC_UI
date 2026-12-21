@@ -77,3 +77,49 @@ def test_ams_options():
 def test_bad_ams_sections(cfg, error):
     with pytest.raises(error):
         _graph(PRINTER + SENSORS + cfg)
+
+
+# -- protocol 2: the E-stop gate and the buffer ---------------------------------- #
+
+GATED = AMS + "enable_input: ^PA8\nenable_output: PB7\n"
+
+
+def test_gate_and_buffer_reach_hardware_json():
+    ams = _payload(PRINTER + SENSORS + GATED + "buffer_sensor: PA4\nbuffer_neutral: 0.45\nbuffer_tension: 0.2\n"
+                   "buffer_speed: 15\nbuffer_limit: 80\n" + SLOT0)["ace"]["ams"]
+    assert ams["enable_input"] == "^PA_8" and ams["enable_output"] == "PB7"
+    assert ams["buffer_sensor"] == "PA_4" and ams.get("buffer_input") is None
+    assert (ams["buffer_neutral"], ams["buffer_tension"], ams["buffer_speed"], ams["buffer_limit"]) == (0.45, 0.2, 15, 80)
+    plain = _payload(PRINTER + SENSORS + AMS + SLOT0)["ace"]["ams"]
+    assert plain.get("enable_input") is None and plain["buffer_neutral"] == 0.5 and plain["buffer_limit"] == 50
+
+
+@pytest.mark.parametrize("extra", [
+    "enable_output: PB7\n",                                  # no enable_input to wire it to
+    "buffer_sensor: PA4\nbuffer_input: PA7\n",               # both
+    "buffer_sensor: !PA4\n",                                 # an analog pin is plain
+    "buffer_neutral: 0.5\nbuffer_tension: 0.51\n",           # no span
+    "buffer_tension: 1.5\n",
+    "buffer_speed: 0\n",
+    "buffer_limit: -1\n",
+    "enable_input: PA5\n",                                   # slot 0's sensor pin
+    "buffer_input: PC2\n",                                   # slot 0's step pin
+])
+def test_bad_gate_and_buffer(extra):
+    with pytest.raises(InvalidValueError):
+        _graph(PRINTER + SENSORS + AMS + extra + SLOT0)
+
+
+def test_hal_gates_the_unit():
+    from services.halcompiler import assemble_machine
+
+    payload = _payload(PRINTER + SENSORS + GATED + SLOT0)
+    hal = render_webgui_connections(payload)
+    assert "net ace-enable halui.machine.is-on => webgui.ace-enable" in hal
+    fragment = assemble_machine(payload)
+    routed = [r for r in fragment.requests if r.owner == "ams"]
+    # a Remora board: the output joins its link-enable signal (LinuxCNC's enable state)
+    assert [(r.signal, r.pin.pin_id) for r in routed] == [("user-enable-out", "PB7")]
+    assert any(n.startswith("net user-enable-out => remora.output.") for n in fragment.nets)
+    assert "net estop-out <= iocontrol.0.user-enable-out" not in fragment.nets
+    assert all("ams" not in r.owner for r in assemble_machine(_payload(PRINTER + SENSORS + AMS + SLOT0)).requests)

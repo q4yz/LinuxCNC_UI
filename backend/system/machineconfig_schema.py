@@ -294,7 +294,13 @@ ACE_KEYS = frozenset({
 # line (services/filament/ams). The same tool change as [ace] (the same keys),
 # plus the link and the motion; each slot's motor and sensor is an
 # [ams_slot <n>] section (n = 0 ... 3, the slicer's T<n>).
-AMS_KEYS = ACE_KEYS | frozenset({"baud", "accel", "enable_pin"})
+AMS_KEYS = ACE_KEYS | frozenset({
+    "baud", "accel", "enable_pin",
+    # the E-stop gate on a wire (protocol 2): node input / host output
+    "enable_input", "enable_output",
+    # the buffer (protocol 2): analog sensor or digital input on the node
+    "buffer_sensor", "buffer_input", "buffer_neutral", "buffer_tension", "buffer_speed", "buffer_limit",
+})
 AMS_SLOT_KEYS = frozenset({
     "step_pin", "dir_pin", "enable_pin", "sensor_pin",
     "rotation_distance", "microsteps", "full_steps_per_rotation",

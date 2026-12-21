@@ -20,6 +20,6 @@ tags:
   - hal
 linkedIssueId: null
 createdAt: 2026-12-07T20:16:02.000Z
-updatedAt: 2026-12-07T20:16:18.555Z
+updatedAt: 2026-12-21T00:14:20.648Z
 anchorHashes:
-  backend/common/core/ace_contract.py#file:INT-0029: sha256:bc8fdbead20eb9b5
+  backend/common/core/ace_contract.py#file:INT-0029: sha256:92037245e3e39558

@@ -40,6 +40,11 @@ class AceStateResponse(BaseModel):
     toolhead_sensor: bool | None = Field(None, description="Filament at the toolhead sensor (None: unreadable).")
     hub_sensor: bool | None = Field(None, description="Filament at the hub sensor (None: none or unreadable).")
     last_error: str = Field("", description="The last failed change or the link error.")
+    enabled: bool = Field(True, description="The unit may move: out of E-stop, the machine on (and the AMS "
+                                            "enable input on).")
+    buffer: float | bool | None = Field(None, description="AMS buffer sensor: 0 ... 1 (analog) or on / off "
+                                                          "(digital); None: no buffer.")
+    following: bool = Field(False, description="The AMS feeds the loaded slot as the buffer asks.")
 
 
 class AceChangeRequest(BaseModel):

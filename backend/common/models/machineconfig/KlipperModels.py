@@ -594,6 +594,27 @@ class AmsUnit:
     #: mm/s² for every feed move
     accel: float = 500.0
     slots: list[AmsSlot] = field(default_factory=list)
+    #: a node input that must be on for any motor to move (the host's E-stop
+    #: chain on a wire, ``GATE``); ``enable_output`` is the host pin that
+    #: drives it (``iocontrol.0.user-enable-out``)
+    enable_input: str | None = None
+    enable_output: str | None = None
+    #: the buffer between the AMS and the toolhead: an analog sensor (a node
+    #: pin with an ADC, e.g. FYSETC PSF) or a digital input (on: needs filament)
+    buffer_sensor: str | None = None
+    buffer_input: str | None = None
+    #: analog readings (0 ... 1): at rest, and at the tension end (full speed)
+    buffer_neutral: float = 0.5
+    buffer_tension: float = 0.9
+    #: mm/s at full demand; mm fed at full demand before it counts as a jam
+    #: or runout (0: no limit)
+    buffer_speed: float = 10.0
+    buffer_limit: float = 50.0
+
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    @property
+    def has_buffer(self) -> bool:
+        return self.buffer_sensor is not None or self.buffer_input is not None
 
 
 @dataclass(slots=True)

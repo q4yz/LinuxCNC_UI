@@ -318,6 +318,14 @@ def _ace_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
         "ams": None if ace.ams is None else {
             "baud": ace.ams.baud,
             "accel": ace.ams.accel,
+            "enable_input": ace.ams.enable_input,
+            "enable_output": ace.ams.enable_output,
+            "buffer_sensor": ace.ams.buffer_sensor,
+            "buffer_input": ace.ams.buffer_input,
+            "buffer_neutral": ace.ams.buffer_neutral,
+            "buffer_tension": ace.ams.buffer_tension,
+            "buffer_speed": ace.ams.buffer_speed,
+            "buffer_limit": ace.ams.buffer_limit,
             "slots": [
                 {
                     "index": slot.index,

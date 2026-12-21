@@ -231,6 +231,39 @@ class CalibrationSectionsMixin:
             if accel < 0:
                 raise InvalidValueError(section_name, "accel", str(accel), "a number not below 0 (0: no ramp)")
             unit.accel = accel
+        unit.enable_input = self._ams_pin(section_name, "enable_input", self._optional_string(section, "enable_input"))
+        unit.enable_output = self._optional_string(section, "enable_output")
+        if unit.enable_output is not None and unit.enable_input is None:
+            raise InvalidValueError(section_name, "enable_output", unit.enable_output,
+                                    "enable_input too: the AMS node pin the wire goes to")
+        unit.buffer_sensor = self._ams_pin(section_name, "buffer_sensor", self._optional_string(section, "buffer_sensor"))
+        unit.buffer_input = self._ams_pin(section_name, "buffer_input", self._optional_string(section, "buffer_input"))
+        if unit.buffer_sensor is not None and unit.buffer_input is not None:
+            raise InvalidValueError(section_name, "buffer_input", unit.buffer_input,
+                                    "buffer_sensor (analog) or buffer_input (digital), not both")
+        if unit.buffer_sensor is not None and unit.buffer_sensor[0] in "!^~":
+            raise InvalidValueError(section_name, "buffer_sensor", unit.buffer_sensor,
+                                    "a plain pin with an ADC (an analog input is not inverted or pulled; "
+                                    "buffer_neutral / buffer_tension set its direction)")
+        for key in ("buffer_neutral", "buffer_tension"):
+            value = self._optional_float(section_name, section, key)
+            if value is not None:
+                if not 0 <= value <= 1:
+                    raise InvalidValueError(section_name, key, str(value), "a reading from 0 to 1")
+                setattr(unit, key, value)
+        if abs(unit.buffer_tension - unit.buffer_neutral) < 0.02:
+            raise InvalidValueError(section_name, "buffer_tension", str(unit.buffer_tension),
+                                    "a reading clearly apart from buffer_neutral (calibrate both ends)")
+        speed = self._optional_float(section_name, section, "buffer_speed")
+        if speed is not None:
+            if speed <= 0:
+                raise InvalidValueError(section_name, "buffer_speed", str(speed), "mm/s above 0")
+            unit.buffer_speed = speed
+        limit = self._optional_float(section_name, section, "buffer_limit")
+        if limit is not None:
+            if limit < 0:
+                raise InvalidValueError(section_name, "buffer_limit", str(limit), "mm from 0 (0: no limit)")
+            unit.buffer_limit = limit
         ace.ams = unit
         # the shared enable pin, kept for the slots that name none
         self._ams_enable = self._ams_pin(section_name, "enable_pin", self._optional_string(section, "enable_pin"))
@@ -300,7 +333,15 @@ class CalibrationSectionsMixin:
         enable = getattr(self, "_ams_enable", None)
         used: dict[str, str] = {}
         enables: dict[str, str] = {}
-        fastest = max(ace.feed_speed, ace.retract_speed, ace.approach_speed)
+        fastest = max(ace.feed_speed, ace.retract_speed, ace.approach_speed,
+                      unit.buffer_speed if unit.has_buffer else 0.0)
+        for key in ("enable_input", "buffer_sensor", "buffer_input"):
+            pin = getattr(unit, key)
+            if pin is not None:
+                bare = pin.lstrip("!^~")
+                if bare in used:
+                    raise InvalidValueError("ams", key, pin, f"a pin not used already ({used[bare]})")
+                used[bare] = f"[ams] {key}"
         for section_name, slot in ordered:
             if slot.enable_pin is None:
                 slot.enable_pin = enable

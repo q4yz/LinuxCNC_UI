@@ -26,7 +26,7 @@ tags:
   - usb
 linkedIssueId: null
 createdAt: 2026-12-09T17:09:50.000Z
-updatedAt: 2026-12-09T17:11:16.373Z
+updatedAt: 2026-12-21T00:14:21.005Z
 anchorHashes:
   backend/common/io_board/board.py#method:INT-0107:write: sha256:d933b37c55d3331c
   backend/common/io_board/board.py#method:INT-0107:read_line: sha256:8c782da23a989b2c
@@ -64,8 +64,11 @@ anchorHashes:
   backend/common/io_board/protocol.py#method:INT-0107:moving: sha256:e97fa0d2731ab0ac
   backend/common/io_board/protocol.py#method:INT-0107:enabled: sha256:aa99a619db9ea84b
   backend/common/io_board/protocol.py#method:INT-0107:ended_on_input: sha256:6e5f74f7106e84d9
+  backend/common/io_board/protocol.py#method:INT-0107:following: sha256:7caffff10c32439c
+  backend/common/io_board/protocol.py#method:INT-0107:limit_hit: sha256:164df829b453078b
   backend/common/io_board/protocol.py#method:INT-0107:input: sha256:48655cae30c73aef
-  backend/common/io_board/protocol.py#method:INT-0107:parse: sha256:41dac1641aab26b8
+  backend/common/io_board/protocol.py#method:INT-0107:gated: sha256:6c2710812efa0b11
+  backend/common/io_board/protocol.py#method:INT-0107:parse: sha256:dbe46295b5af28d6
   backend/common/io_board/sim.py#method:INT-0107:_line: sha256:1f51d24debc9471a
   backend/common/io_board/sim.py#method:INT-0107:write: sha256:a4076741e4d8e1e8
   backend/common/io_board/sim.py#method:INT-0107:read_line: sha256:017beb28f0b0242f

@@ -28,6 +28,7 @@ from .components.BedMeshHalMapper import BedMeshHalMapper
 from .components.CoreXyHalMapper import CoreXyHalMapper
 from .components.DigitalSpindleHalMapper import DigitalSpindleHalMapper
 from .components.EstopHalMapper import EstopHalMapper
+from .components.AmsHalMapper import AmsHalMapper
 from .components.ExtruderGuardHalMapper import ExtruderGuardHalMapper
 from .components.JointShapeHalMapper import JointShapeHalMapper
 from .components.InputPinHalMapper import InputPinHalMapper
@@ -122,7 +123,7 @@ class HalAssembler:
             + [Adxl345HalMapper.to_fragment(HardwareRecords.adxl345(self._payload))]
             + self._fan_fragments()
             + self._driver_fragments(capability_class)
-            + [self._estop_fragment(), self._probe_fragment()]
+            + [self._estop_fragment(), self._ams_fragment(), self._probe_fragment()]
             + self._pause_inspect_fragments()
             + self._io_pin_fragments()
         )
@@ -373,6 +374,12 @@ class HalAssembler:
         decides its own MCU-class gating internally (see
         ``EstopHalMapper._owns_iocontrol_chain``)."""
         return EstopHalMapper.to_fragment(HardwareRecords.estop(self._payload), self._mcus_by_id)
+
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
+    def _ams_fragment(self) -> HalFragment:
+        """``[ams] enable_output``: LinuxCNC's enable state out to the AMS node."""
+        return AmsHalMapper.to_fragment(HardwareRecords.ace(self._payload), HardwareRecords.estop(self._payload),
+                                        self._mcus_by_id)
 
     # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _io_pin_fragments(self) -> list[HalFragment]:

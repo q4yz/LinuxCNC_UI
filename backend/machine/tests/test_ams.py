@@ -201,3 +201,215 @@ def test_tool_change_through_the_hand_over(tmp_path):
         await service.stop()
 
     run(go())
+
+
+# -- protocol 2: the E-stop gate, analog input, the buffer ------------------------ #
+
+def _sent(sim):
+    return [line.rsplit(" *", 1)[0].split(" ", 1)[1] for line in sim.lines]
+
+
+def test_status_v2_fields():
+    status = AmsStatus.parse(("gated", "0", "0", "10:8", "20:16", "a0:5000", "a2:10000"))
+    assert status.gated and status.motors[0].following and status.motors[1].limit_hit
+    assert status.analog == {0: 0.5, 2: 1.0}
+    assert not AmsStatus.parse(("run", "0", "0")).gated
+
+
+def test_client_configures_gate_and_buffer():
+    async def go():
+        cfg = config(slots=2)
+        cfg.ams.enable_input = "^PA_8"
+        cfg.ams.buffer_sensor = "PA_5"
+        sim = SimulatedAmsNode(cfg, speedup=50)
+        client = await connected(cfg, sim)
+        sent = _sent(sim)
+        assert "GATE PA_8 2" in sent and "ADC 0 PA_5" in sent
+        assert sent.index("GATE PA_8 2") < sent.index("COMMIT")
+        sim.analog[0] = 0.25
+        await client.get_status()
+        assert client.buffer_value() == 0.25
+        # FOLLOW from the buffer settings: neutral 0.5, tension 0.9, 10 mm/s, 50 mm, accel 500
+        assert client.follow_command(1) == "FOLLOW 1 A0 5000 4000 1000 50000 5000"
+        await client.stop()
+
+    run(go())
+
+
+def test_old_node_protocol():
+    async def go():
+        cfg = config(slots=1)
+        sim = SimulatedAmsNode(cfg, speedup=50)
+        import services.filament.ams.sim as sim_module
+
+        original = sim_module.PROTOCOL_VERSION
+        sim_module.PROTOCOL_VERSION = 1
+        try:
+            client = await connected(cfg, sim)  # a v1 node without the new keys: fine
+            assert "protocol 1" in client.info.firmware
+            await client.stop()
+            cfg.ams.enable_input = "PA_8"
+            client = AmsClient(sim, cfg, request_timeout=0.2, reconnect_s=0.05)
+            client.start()
+            assert not await client.wait_connected(0.5)
+            assert "update the AMS firmware" in client.last_error
+            await client.stop()
+        finally:
+            sim_module.PROTOCOL_VERSION = original
+
+    run(go())
+
+
+def test_the_host_gate_halts_and_refuses():
+    async def go():
+        cfg = config(slots=2)
+        sim = SimulatedAmsNode(cfg, speedup=5)
+        client = await connected(cfg, sim)
+        await client.feed(0, 100, 10)
+        await client.set_enabled(False)
+        assert "HALT" in _sent(sim)
+        assert not (await client.get_status()).slots[0].status == "busy"
+        assert (await client.get_status()).ready
+        with pytest.raises(AmsError, match="E-stop"):
+            await client.feed(0, 10, 10)
+        await client.set_enabled(True)
+        await client.feed(0, 1, 10)
+        await client.stop()
+
+    run(go())
+
+
+def test_the_node_gate_refuses():
+    async def go():
+        cfg = config(slots=1)
+        cfg.ams.enable_input = "PA_8"
+        sim = SimulatedAmsNode(cfg, speedup=50)
+        client = await connected(cfg, sim)
+        sim.gate_on = False
+        await client.get_status()
+        assert client.gated
+        with pytest.raises(AmsError, match="enable input"):
+            await client.feed(0, 10, 10)
+        with pytest.raises(AmsError, match="gate"):  # the node refuses it as well
+            await client.command("MOVE 0 100 100 0")
+        sim.gate_on = True
+        await client.get_status()
+        await client.feed(0, 1, 10)
+        await client.stop()
+
+    run(go())
+
+
+def test_follow_and_its_limit():
+    async def go():
+        cfg = config(slots=1)
+        cfg.ams.buffer_input = "PA_9"
+        cfg.ams.buffer_limit = 5.0
+        sim = SimulatedAmsNode(cfg, speedup=1)
+        events = []
+        client = AmsClient(sim, cfg, request_timeout=0.2, reconnect_s=0.05,
+                           on_event=lambda kind, fields: events.append((kind, fields)))
+        client.start()
+        assert await client.wait_connected(2)
+        assert "INPUT 8 PA_9 0" in _sent(sim)
+        await client.start_feed_assist(0)  # with a buffer: FOLLOW, not the motor let go
+        assert client.following == 0 and "FOLLOW 0 I8 0 1 1000 50000 500" in _sent(sim)
+        assert not any(line.startswith("ENABLE 0 0") for line in _sent(sim))
+        sim.input_levels[8] = True       # the buffer under tension: full speed
+        sim.tick(0.3)                    # 300 steps fed, under the 500-step limit
+        await client.get_status()
+        assert client.following == 0 and sim._motors[0].position == pytest.approx(300)
+        sim.tick(0.3)                    # past it: a jam / the spool ran out
+        await until(lambda: events)
+        assert events == [("follow", ("0", "limit"))] and client.following is None
+        with pytest.raises(AmsError, match="busy"):  # a following motor refuses MOVE ...
+            sim._motors[0].follow = ("I8", 0, 1, 1.0, 0)
+            await client.command("MOVE 0 1 1 0")
+        await client.stop_feed_assist(0)  # ... stop_feed_assist only ends a FOLLOW it started
+        await client.stop()
+
+    run(go())
+
+
+def test_e_stop_through_the_service(tmp_path):
+    async def go():
+        cfg = config(slots=2)
+        cfg.ams.buffer_input = "PA_9"
+        sim = SimulatedAmsNode(cfg, speedup=1)
+        pins = AcePins(request=FakePin(False), slot=FakePin(0.0), done=FakePin(False), error=FakePin(False),
+                       current=FakePin(-1.0), enable=FakePin(True))
+        paused = []
+
+        def sensor(name):
+            return {"toolhead": sim.filament_at(cfg.bowden_length), "hub": sim.filament_at(50)}.get(name)
+
+        service = AceService(transport_factory=lambda _cfg: sim, sensor=sensor, pins=pins, config=cfg,
+                             state_file=tmp_path / "ams_state.json", poll_s=0.005,
+                             enable_linked=lambda: True, pause=lambda: paused.append(True))
+        await service.start()
+        assert await service.client.wait_connected(2)
+
+        # E-stop on: ACE_FEED is refused
+        pins.enable.value = False
+        await until(lambda: not service.enabled)
+        with pytest.raises(Exception, match="E-stop"):
+            await service.feed(0, 10, 10)
+        assert not service.state().enabled
+
+        # reset: works again; a feed running, then E-stop: it stops
+        pins.enable.value = True
+        await until(lambda: service.enabled)
+        await service.feed(0, 500, 10)
+        assert service.client.status.status == "busy"
+        pins.enable.value = False
+        await until(lambda: not service.enabled)
+        assert (await service.client.get_status()).ready
+
+        # a change running when the E-stop comes: aborted, the NGC gets the error
+        pins.enable.value = True
+        await until(lambda: service.enabled)
+        pins.slot.value, pins.request.value = 1.0, True
+        await until(lambda: service.changing)
+        await asyncio.sleep(0.05)
+        pins.enable.value = False
+        await until(lambda: pins.done.value)
+        assert pins.error.value is True and "E-stop" in service.last_error
+        pins.request.value = False
+        await until(lambda: not pins.done.value)
+
+        # a change while in E-stop is refused at once
+        pins.request.value = True
+        await until(lambda: pins.done.value)
+        assert pins.error.value is True and "E-stop" in service.last_error
+        pins.request.value = False
+        await until(lambda: not pins.done.value)
+
+        # loaded slot + buffer: following again after the reset; the limit pauses the print
+        service.changer.set_current(1)
+        pins.enable.value = True
+        await until(lambda: service.client.following == 1)
+        assert service.state().following
+        service._on_node_event("follow", ("1", "limit"))
+        await until(lambda: paused)
+        assert "jam or the spool ran out" in service.last_error
+        await service.stop()
+
+    run(go())
+
+
+def test_old_hal_without_the_gate(tmp_path):
+    async def go():
+        cfg = config(slots=1)
+        sim = SimulatedAmsNode(cfg, speedup=50)
+        pins = AcePins(request=FakePin(False), slot=FakePin(0.0), done=FakePin(False), error=FakePin(False),
+                       current=FakePin(-1.0), enable=FakePin(False))
+        service = AceService(transport_factory=lambda _cfg: sim, pins=pins, config=cfg,
+                             state_file=tmp_path / "s.json", poll_s=0.005, enable_linked=lambda: False)
+        await service.start()
+        assert await service.client.wait_connected(2)
+        await asyncio.sleep(0.05)
+        assert service.enabled  # no 'ace-enable' signal: moves as before (with a warning)
+        await service.feed(0, 1, 10)
+        await service.stop()
+
+    run(go())

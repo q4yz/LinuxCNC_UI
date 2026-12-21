@@ -15,7 +15,15 @@ and speeds are mm and mm/s, turned into steps with each slot's
 * **Retries.** A command without an answer is sent again with the same
   ``seq``: the node answers the repeat without running it twice.
 * **Feed assist** is the motor let go: after a load the extruder pulls the
-  filament through the slot's released drive.
+  filament through the slot's released drive. With a buffer
+  (``buffer_sensor`` / ``buffer_input``, protocol 2) the node follows it
+  instead (``FOLLOW``): it feeds as the buffer asks, and stops with
+  ``! follow <i> limit`` when the buffer stays under tension (a jam, the
+  spool ran out).
+* **The gate.** :meth:`AmsClient.set_enabled` is the host's E-stop state
+  (``webgui.ace-enable``): off sends ``HALT`` and every move is refused
+  until it is on again; the node's own ``GATE`` input (``enable_input``)
+  refuses them too. Every move goes through :meth:`AmsClient._guard`.
 """
 from __future__ import annotations
 
@@ -33,6 +41,7 @@ from io_board.protocol import (
     FLAG_DIR_INVERT,
     FLAG_ENABLE_HIGH,
     FLAG_INPUT_INVERT,
+    MIN_PROTOCOL_VERSION,
     PROTOCOL_VERSION,
     AmsStatus,
     encode_line,
@@ -50,6 +59,9 @@ KEEPALIVE_S = 0.25
 RECONNECT_S = 2.0
 MAX_LENGTH_MM = 3000.0
 MAX_SPEED_MM_S = 200.0
+#: the node input / analog channel the buffer is configured on
+BUFFER_INPUT = 8
+BUFFER_ADC = 0
 
 
 class AmsError(AceError):
@@ -58,6 +70,13 @@ class AmsError(AceError):
     def __init__(self, command: str, code: str, text: str) -> None:
         RuntimeError.__init__(self, f"AMS {command}: {code} ({text})" if text else f"AMS {command}: {code}")
         self.method, self.code, self.msg = command, code, text
+
+
+class AmsGated(AmsError):
+    """A move while the machine is in E-stop (the host gate or the node's ``GATE``)."""
+
+    def __init__(self, command: str, text: str) -> None:
+        super().__init__(command, "gate", text)
 
 
 # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
@@ -76,6 +95,7 @@ class AmsClient:
         keepalive_s: float = KEEPALIVE_S,
         reconnect_s: float = RECONNECT_S,
         on_connection: Callable[[bool], None] | None = None,
+        on_event: Callable[[str, tuple[str, ...]], None] | None = None,
     ) -> None:
         self._transport = transport
         self.config = config
@@ -84,6 +104,7 @@ class AmsClient:
         self._keepalive_s = keepalive_s
         self._reconnect_s = reconnect_s
         self._on_connection = on_connection
+        self._on_event = on_event
         self._lock = asyncio.Lock()
         self._seq = 0
         self._pending: tuple[int, asyncio.Future[Any]] | None = None
@@ -99,7 +120,14 @@ class AmsClient:
         self.status: AceStatus | None = None
         self.node: AmsStatus | None = None
         self.board = ""
+        self.protocol = 0
         self.last_error = ""
+        #: the host's gate (``webgui.ace-enable``); off: nothing moves
+        self.enabled = True
+        #: the slot the node follows the buffer for (``FOLLOW``), else None
+        self.following: int | None = None
+        #: the last ``! follow <i> limit``: the buffer stayed under tension
+        self.follow_limit: int | None = None
 
     # -- lifecycle ------------------------------------------------------- #
 
@@ -163,9 +191,15 @@ class AmsClient:
         hello = await self.command("HELLO")
         if len(hello) < 3 or hello[0] != "ams":
             raise AmsError("HELLO", "protocol", f"not an AMS node: {' '.join(hello)}")
-        if int(hello[1]) != PROTOCOL_VERSION:
-            raise AmsError("HELLO", "protocol", f"node protocol {hello[1]}, the host speaks {PROTOCOL_VERSION}")
-        self.board = hello[2]
+        version = int(hello[1])
+        if not MIN_PROTOCOL_VERSION <= version <= PROTOCOL_VERSION:
+            raise AmsError("HELLO", "protocol", f"node protocol {version}, the host speaks "
+                                                f"{MIN_PROTOCOL_VERSION}-{PROTOCOL_VERSION}")
+        ams = self.config.ams
+        if version < 2 and (ams.enable_input or ams.has_buffer):
+            raise AmsError("HELLO", "protocol", f"node protocol {version}: enable_input and the buffer need "
+                                                "protocol 2, update the AMS firmware")
+        self.board, self.protocol = hello[2], version
         await self.command("CLEAR")
         for slot in self._slots:
             step, _, _ = pin_flags(slot.step_pin)
@@ -179,10 +213,21 @@ class AmsClient:
             if slot.sensor_pin:
                 pin, invert, pull = pin_flags(slot.sensor_pin)
                 await self.command(f"INPUT {slot.index} {pin} {(FLAG_INPUT_INVERT if invert else 0) | pull << 1}")
+        if ams.enable_input:
+            pin, invert, pull = pin_flags(ams.enable_input)
+            await self.command(f"GATE {pin} {(FLAG_INPUT_INVERT if invert else 0) | pull << 1}")
+        if ams.buffer_sensor:
+            await self.command(f"ADC {BUFFER_ADC} {pin_flags(ams.buffer_sensor)[0]}")
+        if ams.buffer_input:
+            pin, invert, pull = pin_flags(ams.buffer_input)
+            await self.command(f"INPUT {BUFFER_INPUT} {pin} {(FLAG_INPUT_INVERT if invert else 0) | pull << 1}")
         await self.command("COMMIT")
         self._rebooted = False
         self._actions.clear()
-        self.info = AceInfo(model="Remora AMS", firmware=f"{self.board} (protocol {PROTOCOL_VERSION})",
+        self.following = None
+        if not self.enabled:
+            await self.command("HALT")
+        self.info = AceInfo(model="Remora AMS", firmware=f"{self.board} (protocol {version})",
                             boot_firmware="", slots=len(self._slots))
         await self.get_status()
         logger.info("AMS connected: %s, %d slots", self.board, len(self._slots))
@@ -235,6 +280,19 @@ class AmsClient:
             elif line.kind == "safe":
                 self.last_error = "the AMS node stopped its motors: the host was silent for 1 s"
                 logger.warning("AMS: %s", self.last_error)
+                self.following = None
+            elif line.kind == "gated":
+                logger.warning("AMS: the enable input is off (E-stop): motors stopped")
+                self.following = None
+            elif line.kind == "ungated":
+                logger.info("AMS: the enable input is on again")
+            elif line.kind == "follow" and len(line.fields) >= 2 and line.fields[1] == "limit":
+                with contextlib.suppress(ValueError):
+                    self.follow_limit = int(line.fields[0])
+                self.following = None
+                logger.warning("AMS: slot %s: the buffer stayed under tension (jam or runout)", line.fields[0])
+            if self._on_event is not None:
+                self._on_event(line.kind, line.fields)
             return
         if self._pending is not None and self._pending[0] == line.seq and not self._pending[1].done():
             self._pending[1].set_result(line)
@@ -299,10 +357,93 @@ class AmsClient:
         if not 0 < speed <= MAX_SPEED_MM_S:
             raise ValueError(f"speed must be 0 < speed <= {MAX_SPEED_MM_S:g} mm/s, got {speed!r}")
 
+    # -- the gate ------------------------------------------------------------ #
+
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
+    @property
+    def gated(self) -> bool:
+        """Nothing may move: the host gate is off or the node's ``GATE`` input is."""
+        return not self.enabled or (self.node is not None and self.node.gated)
+
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
+    def _guard(self, command: str) -> None:
+        """The one check every move passes (``MOVE``, ``FOLLOW``)."""
+        if not self.enabled:
+            raise AmsGated(command, "the machine is in E-stop or off")
+        if self.node is not None and self.node.gated:
+            raise AmsGated(command, "the AMS enable input is off (E-stop)")
+
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
+    async def set_enabled(self, enabled: bool) -> None:
+        """The host's E-stop state; off halts the node at once."""
+        was, self.enabled = self.enabled, enabled
+        if enabled or not was:
+            return
+        self.following = None
+        self._actions.clear()
+        if self._link:
+            try:
+                await self.command("HALT")
+            except (AceError, AceTimeout, AceUnavailable) as exc:
+                logger.warning("AMS: HALT on E-stop failed: %s", exc)
+
+    # -- the buffer ------------------------------------------------------------ #
+
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
+    @property
+    def has_buffer(self) -> bool:
+        return bool(self.config is not None and self.config.ams is not None and self.config.ams.has_buffer)
+
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
+    def follow_command(self, index: int) -> str:
+        """``FOLLOW`` for slot ``index`` from the ``[ams] buffer_*`` settings."""
+        ams, slot = self.config.ams, self._slot(index)
+        if ams.buffer_sensor:
+            source = f"A{BUFFER_ADC}"
+            setpoint = round(ams.buffer_neutral * 10000)
+            band = round((ams.buffer_tension - ams.buffer_neutral) * 10000)
+        else:
+            source, setpoint, band = f"I{BUFFER_INPUT}", 0, 1
+        speed = max(1, round(ams.buffer_speed * slot.steps_per_mm))
+        accel = round(ams.accel * slot.steps_per_mm)
+        limit = round(ams.buffer_limit * slot.steps_per_mm)
+        return f"FOLLOW {index} {source} {setpoint} {band} {speed} {accel} {limit}"
+
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
+    async def start_follow(self, index: int) -> None:
+        """The node feeds slot ``index`` as the buffer asks."""
+        if not self.has_buffer:
+            raise AmsError("FOLLOW", "config", "no buffer_sensor / buffer_input in [ams]")
+        self._guard("FOLLOW")
+        await self.command(self.follow_command(index))
+        self.following, self.follow_limit = index, None
+
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
+    async def stop_follow(self) -> None:
+        index, self.following = self.following, None
+        if index is not None and self._link:
+            await self.command(f"FOLLOW {index} 0")
+
+    # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
+    def buffer_value(self) -> float | bool | None:
+        """The buffer sensor now: 0 ... 1 (analog) or on / off (digital)."""
+        if self.node is None or not self.has_buffer:
+            return None
+        if self.config.ams.buffer_sensor:
+            return self.node.analog.get(BUFFER_ADC)
+        return self.node.input(BUFFER_INPUT)
+
+    # -- status ------------------------------------------------------------ #
+
     # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def get_status(self) -> AceStatus:
         node = AmsStatus.parse(await self.command("STATUS"))
         self.node = node
+        if self.following is not None and self.following < len(node.motors) \
+                and not node.motors[self.following].following:
+            if node.motors[self.following].limit_hit:
+                self.follow_limit = self.following
+            self.following = None  # ended on the node (gate, watchdog, limit)
         moving = [i for i, m in enumerate(node.motors) if m.moving]
         for index in list(self._actions):
             if index not in moving:
@@ -318,7 +459,8 @@ class AmsClient:
         self.status = AceStatus(
             status="busy" if moving else "ready", action=action, temp=None, fan_speed=None,
             feed_assist_count=0, dryer=DryerStatus("stop"), slots=tuple(slots),
-            raw={"state": node.state, "positions": [m.position for m in node.motors]},
+            raw={"state": node.state, "positions": [m.position for m in node.motors],
+                 "analog": dict(node.analog), "following": self.following, "gated": self.gated},
         )
         return self.status
 
@@ -330,6 +472,9 @@ class AmsClient:
     async def _move(self, index: int, length: float, speed: float, action: str) -> None:
         slot = self._slot(index)
         self._check(abs(length), speed)
+        self._guard("MOVE")
+        if self.following == index:
+            await self.stop_follow()
         accel = self.config.ams.accel
         steps = round(length * slot.steps_per_mm)
         rate = max(1, round(speed * slot.steps_per_mm))
@@ -359,13 +504,19 @@ class AmsClient:
 
     # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def start_feed_assist(self, index: int) -> None:
-        """The motor let go: the extruder pulls the filament through the slot's drive."""
+        """With a buffer the node follows it; without, the motor is let go and
+        the extruder pulls the filament through the slot's drive."""
         self._slot(index)
+        if self.has_buffer:
+            await self.start_follow(index)
+            return
         await self.command(f"ENABLE {index} 0")
 
     # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def stop_feed_assist(self, index: int) -> None:
         self._slot(index)
+        if self.following == index:
+            await self.stop_follow()
 
     # @intent:INT-0016 An AMS (Remora AMS node) runs behind the ACE's client interface
     async def start_drying(self, temp_c: float, duration_min: int, fan_rpm: int = 0) -> None:
@@ -387,4 +538,4 @@ class AmsClient:
             await asyncio.sleep(poll_s)
 
 
-__all__ = ["AmsClient", "AmsError"]
+__all__ = ["BUFFER_ADC", "BUFFER_INPUT", "AmsClient", "AmsError", "AmsGated"]

@@ -50,11 +50,19 @@ const slots = computed(() =>
 
 // A change moves the machine through MDI: only while it stands still.
 const machineIdle = computed(() => ([SystemState.IDLE, SystemState.LOADED] as string[]).includes(systemState.value));
-const canChange = computed(() =>
+const canChange = computed(() => unitEnabled.value &&
   connected.value && !changing.value && !busy.value && machineIdle.value && auth.can("machine.motion"));
-const canUnit = computed(() => connected.value && !changing.value && !busy.value && auth.can("heaters.control"));
+const canUnit = computed(() => unitEnabled.value && connected.value && !changing.value && !busy.value && auth.can("heaters.control"));
+// FALSE in E-stop / machine off: the backend refuses every move
+const unitEnabled = computed(() => state.value?.enabled !== false);
+const bufferText = computed(() => {
+  const value = state.value?.buffer;
+  if (value === null || value === undefined) return "";
+  return typeof value === "boolean" ? (value ? "tension" : "slack") : value.toFixed(3);
+});
 const changeHint = computed(() => {
   if (!connected.value) return `The ${isAms.value ? "AMS" : "ACE"} is not connected`;
+  if (!unitEnabled.value) return "E-stop: the unit does not move";
   if (changing.value) return "A tool change is running";
   if (!machineIdle.value) return "Only while the machine is on and idle (a print changes by itself)";
   if (!auth.can("machine.motion")) return "Log in to change filament";
@@ -112,6 +120,10 @@ const manualSpeed = ref(20);
     </template>
 
     <div class="space-y-4 p-4 text-sm">
+      <div v-if="connected && !unitEnabled" class="rounded border border-red-700 bg-red-950/50 px-3 py-2 text-red-100"
+           data-testid="ace-gated">
+        E-stop: the {{ isAms ? "AMS" : "ACE" }} is stopped and does not move until the machine is reset and on.
+      </div>
       <!-- the change in progress / the last error -->
       <div v-if="changing" class="rounded border border-blue-700 bg-blue-950/60 px-3 py-2 text-blue-100" data-testid="ace-changing">
         Tool change: {{ state?.step || "working" }} …
@@ -176,6 +188,11 @@ const manualSpeed = ref(20);
         <span v-if="state?.hub_sensor !== null && state?.hub_sensor !== undefined"
               class="rounded px-2 py-0.5" :class="sensorClass(state?.hub_sensor)">
           hub: {{ sensorText(state?.hub_sensor) }}
+        </span>
+        <span v-if="bufferText" class="rounded bg-gray-800 px-2 py-0.5"
+              :title="state?.following ? 'The AMS feeds as the buffer asks' : 'Buffer sensor (calibrate buffer_neutral / buffer_tension from it)'"
+              data-testid="ace-buffer">
+          buffer: {{ bufferText }}{{ state?.following ? " · following" : "" }}
         </span>
         <span class="flex-1" />
         <BaseButton
