@@ -135,7 +135,7 @@ class Machine:
     def __init__(self, link: _Link, args: list[Any]) -> None:
         self._link = link
         self.hal = Hal(link)
-        #: the filament unit (``[ams]`` / ``[ace]``)
+        #: the filament unit (``[ams]``)
         self.ams = Ams(link)
         #: Numbers the macro was started with (a macro button, the console).
         self.args = args

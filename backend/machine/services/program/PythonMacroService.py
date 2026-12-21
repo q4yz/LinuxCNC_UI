@@ -13,9 +13,8 @@ lines and are carried out by the backend:
   without a writer).
 * ``heater``, ``state``, ``console``.
 * ``ams_op`` / ``ams_move`` / ``ams_state`` — the filament unit, through
-  ``AceService`` (``run_op``: the same operations as M641 - M644, the
-  E-stop gate in one place); ``sensor`` an ``[input_pin]``; ``pause``
-  the running print.
+  ``AmsService`` (HAL pins, gated by ``io-<board>.enable``); ``sensor``
+  an ``[input_pin]``; ``pause`` the running print.
 
 One macro at a time (shared with ``.ngc``). Editing macros
 is ``macros.write`` (admins), running them ``macros.run``.
