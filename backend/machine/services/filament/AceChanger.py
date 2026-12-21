@@ -146,9 +146,41 @@ class AceChanger:
 
     # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def load(self, slot: int) -> None:
-        cfg = self.config
         self.step = f"loading T{slot}"
         logger.info("ACE: load slot %d", slot)
+        await self._to_sensor(slot)
+        await self.client.start_feed_assist(slot)
+        self.set_current(slot)
+
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
+    async def feed_to_sensor(self, slot: int) -> None:
+        """M643: feed ``slot`` to the toolhead sensor; not marked loaded, no feed assist."""
+        try:
+            self.step = f"feeding T{slot} to the sensor"
+            await self._to_sensor(slot)
+        except (AceError, AceTimeout, AceUnavailable) as exc:
+            text = str(exc)
+            raise AceChangeError(text if text.startswith("AMS") else f"ACE: {text}") from exc
+        finally:
+            self.step = ""
+
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
+    async def assist(self, on: bool) -> None:
+        """M644: feed assist (ACE) / the buffer (AMS) for the loaded slot on or off."""
+        if self._current < 0:
+            raise AceChangeError("no slot is loaded (M642 P<slot> first)")
+        try:
+            if on:
+                await self.client.start_feed_assist(self._current)
+            else:
+                await self.client.stop_feed_assist(self._current)
+        except (AceError, AceTimeout, AceUnavailable) as exc:
+            text = str(exc)
+            raise AceChangeError(text if text.startswith("AMS") else f"ACE: {text}") from exc
+
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
+    async def _to_sensor(self, slot: int) -> None:
+        cfg = self.config
         status = await self.client.get_status()
         slots = {s.index: s for s in status.slots}
         if slot not in slots or not slots[slot].has_filament:
@@ -163,8 +195,6 @@ class AceChanger:
             if not await self._approach(slot):
                 await self._unwind_after_failure(slot, cfg.bowden_length)
                 raise AceChangeError(f"T{slot}: the filament did not reach the toolhead sensor")
-        await self.client.start_feed_assist(slot)
-        self.set_current(slot)
 
     # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
     async def _approach(self, slot: int) -> bool:

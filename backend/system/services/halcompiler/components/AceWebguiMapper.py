@@ -14,6 +14,7 @@ class AceWebguiMapper:
             "# ACE Pro tool change (M640): NGC <-> machine backend",
             f"net ace-request motion.digital-out-{c.REQUEST_DOUT:02d} => webgui.{c.PIN_REQUEST}",
             f"net ace-slot motion.analog-out-{c.SLOT_AOUT:02d} => webgui.{c.PIN_SLOT}",
+            f"net ace-op motion.analog-out-{c.OP_AOUT:02d} => webgui.{c.PIN_OP}",
             f"net ace-done webgui.{c.PIN_DONE} => motion.digital-in-{c.DONE_DIN:02d}",
             f"net ace-error webgui.{c.PIN_ERROR} => motion.digital-in-{c.ERROR_DIN:02d}",
             "# the unit moves only out of E-stop with the machine on",

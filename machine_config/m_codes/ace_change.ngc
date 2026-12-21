@@ -5,9 +5,8 @@
 ;   park, hand over to the machine backend (it unwinds the old slot and
 ;   feeds the new one up to the toolhead sensor), then push to the nozzle,
 ;   purge, go back. A failed hand-over pauses: fix it, Resume tries again.
-; The hand-over (core/ace_contract.py): slot on analog out SLOT_OUTPUT,
-; request on digital out REQUEST_OUTPUT, wait for DONE_INPUT, ERROR_INPUT
-; set with it = failed.
+; The hand-over (core/ace_contract.py) is ace_ops.ngc, shared with the
+; explicit M-codes M641 - M644.
 o<ace_change> sub
 #<slot> = #<p>
 M66 E0 L0                            ; no read-ahead: the loaded slot is read now
@@ -41,22 +40,7 @@ o<unload> if [#<current> NE -1]
   o<cut> endif
 o<unload> endif
 G53 G0 X#<_ini[ACE]PARK_X> Y#<_ini[ACE]PARK_Y>
-#<done> = 0
-o<try> while [#<done> EQ 0]
-  M68 E#<_ini[ACE]SLOT_OUTPUT> Q#<slot>
-  M64 P#<_ini[ACE]REQUEST_OUTPUT>
-  M66 P#<_ini[ACE]DONE_INPUT> L3 Q#<_ini[ACE]TIMEOUT>
-  #<timed_out> = [#5399 EQ -1]
-  M66 P#<_ini[ACE]ERROR_INPUT> L0
-  #<failed> = #5399
-  M65 P#<_ini[ACE]REQUEST_OUTPUT>
-  o<ok> if [#<timed_out> EQ 0 AND #<failed> EQ 0]
-    #<done> = 1
-  o<ok> else
-    (MSG, ACE filament change failed - see the console. Fix it, then Resume to try again)
-    M0
-  o<ok> endif
-o<try> endwhile
+o<ace_ops> call [0] [#<slot>]       ; the hand-over (ace_ops.ngc); a failure pauses, Resume retries
 o<load> if [#<slot> GE 0]
   G91
   G1 A#<_ini[ACE]SENSOR_TO_NOZZLE> F[#<_ini[ACE]LOAD_SPEED> * 60]

@@ -1,0 +1,7 @@
+; ace_unload.ngc - M641: the ACE / AMS winds the loaded slot back (the
+; filament must be cut or pulled out of the extruder first). No motion.
+o<ace_unload> sub
+M66 E0 L0                            ; no read-ahead
+o<ace_ops> call [1] [-1]
+o<ace_unload> endsub
+M2

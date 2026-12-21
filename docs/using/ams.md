@@ -138,3 +138,34 @@ extruder dragging the filament through a released motor. The AMS board runs the 
 
 The protocol-2 keys need the AMS firmware with protocol 2 (Remora-m8p `ams`); an older board is
 still accepted without them.
+
+## Step by step: M-codes and macros
+
+`M640 P<n>` (and the slicer's `T<n>`) runs the whole change: lift, cut, park, the hand-over,
+push to the nozzle, purge, back. To build your own change, the backend half is also available
+as single steps. None of them moves the axes; a failed step pauses with a message, and Resume
+tries the same step again (as for M640). They work the same for an ACE Pro.
+
+| M-code | Console | Macro | What it does |
+| --- | --- | --- | --- |
+| `M641` | `ACE_UNLOAD` | `m.ams.unload()` | wind the loaded slot back (cut / pull it out of the extruder first) |
+| `M642 P<n>` | `ACE_LOAD INDEX=<n>` | `m.ams.load(n)` | feed to the toolhead sensor, then feed assist / the buffer; refused while another slot is loaded |
+| `M643 P<n>` | `ACE_FEED_TO_SENSOR INDEX=<n>` | `m.ams.feed_to_sensor(n)` | feed to the toolhead sensor only (not marked loaded) |
+| `M644 P1` / `P0` | `ACE_ASSIST ON=1` / `0` | `m.ams.buffer(True / False)` | feed assist / the buffer for the loaded slot on / off |
+| | `ACE_FEED` / `ACE_RETRACT INDEX= LENGTH= SPEED=` | `m.ams.feed(n, mm, mm_s)` / `m.ams.retract(...)` | move a slot's filament |
+
+In a Python macro (`macros/<name>.py`) there are also `m.ams.change(n)`, `m.ams.state()`,
+`m.ams.current()`, `m.ams.wait_idle()`, `m.sensor("<input_pin>")`,
+`m.wait_sensor("<input_pin>", True, timeout=…)`, `m.pause("<message>")`, and the heaters
+(`m.heater`, `m.temp`). Every one of these goes through the same backend code, so the E-stop
+gate applies everywhere: during E-stop a call raises `MacroError`.
+
+```python
+def run(m):
+    m.heater("extruder", 230)
+    m.mdi("G53 G0 X10 Y250")           # park
+    m.ams.unload()
+    m.ams.load(m.args[0] if m.args else 0)
+    m.wait_until(lambda: m.temp("extruder") > 225, timeout=300)
+    m.mdi("G91 G1 A60 F600 G90")       # to the nozzle and purge
+```

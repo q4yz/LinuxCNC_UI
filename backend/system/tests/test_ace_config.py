@@ -85,21 +85,46 @@ def test_hal_nets_the_handshake():
     # the sensors are ordinary input pins the backend reads
     assert "net toolhead_filament-in => webgui.toolhead_filament" in hal
     assert "ace-request" not in render_webgui_connections(_payload(PRINTER))
+    assert "net ace-enable halui.machine.is-on => webgui.ace-enable" in hal
 
 
 def test_ace_change_ngc_reads_every_ini_value_and_the_handshake():
     ngc = (M_CODES / "ace_change.ngc").read_text()
+    ops = (M_CODES / "ace_ops.ngc").read_text()
     assert ngc.startswith("; ace_change.ngc") and "o<ace_change> sub" in ngc and "o<ace_change> endsub" in ngc
     keys = ("PARK_X", "PARK_Y", "Z_LIFT", "CUTTER", "CUTTER_START_X", "CUTTER_START_Y", "CUTTER_END_X",
             "CUTTER_END_Y", "CUTTER_SPEED", "CUT_RETRACT", "SENSOR_TO_NOZZLE", "LOAD_SPEED", "PURGE_LENGTH",
-            "PURGE_SPEED", "TIMEOUT", "REQUEST_OUTPUT", "SLOT_OUTPUT", "DONE_INPUT", "ERROR_INPUT")
+            "PURGE_SPEED")
     for key in keys:
         assert f"#<_ini[ACE]{key}>" in ngc, key
+    for key in ("TIMEOUT", "REQUEST_OUTPUT", "SLOT_OUTPUT", "OP_OUTPUT", "DONE_INPUT", "ERROR_INPUT"):
+        assert f"#<_ini[ACE]{key}>" in ops, key
     assert f"#<_hal[webgui.{ace_contract.PIN_CURRENT}]>" in ngc
-    # request up, wait for done, read error, request down; a failure pauses and retries
-    assert ngc.index("M64 P") < ngc.index("M66 P#<_ini[ACE]DONE_INPUT> L3") < ngc.index("M65 P")
-    assert "o<try> while" in ngc and "M0" in ngc
+    assert "o<ace_ops> call [0] [#<slot>]" in ngc
+    # op + slot, request up, wait for done, read error, request down; a failure pauses and retries
+    assert ops.index("M68 E#<_ini[ACE]OP_OUTPUT>") < ops.index("M64 P") \
+        < ops.index("M66 P#<_ini[ACE]DONE_INPUT> L3") < ops.index("M65 P")
+    assert "o<try> while" in ops and "M0" in ops and "o<ace_ops> sub" in ops
     assert "G92 A#<a>" in ngc and "M70" in ngc and "M72" in ngc
+
+
+def test_the_explicit_m_codes():
+    for code, (op, name, spec) in ace_contract.OP_CODES.items():
+        ngc = (M_CODES / f"{name}.ngc").read_text()
+        assert f"o<{name}> sub" in ngc and f"o<{name}> endsub" in ngc, code
+        assert f"o<ace_ops> call [{op}] [{'#<p>' if spec else -1}]" in ngc, code
+        assert f"REMAP={code} modalgroup=10" in "\n".join(ace_contract.REMAPS)
+    assert ace_contract.OP_AOUT not in (ace_contract.SLOT_AOUT, 0)  # 0: velocity extrusion
+    hal = render_webgui_connections(_payload(PRINTER + SENSORS + ACE))
+    assert f"net ace-op motion.analog-out-0{ace_contract.OP_AOUT} => webgui.ace-op" in hal
+    graph = _graph(PRINTER + SENSORS + ACE)
+    axes = AxisBuilder(graph, policy=AxisMappingPolicy.SPLIT_INTO_MULTIPLE_JOINTS).build()
+    payload = build_hardware_json(graph, "m")
+    ini = render_ini_template("m", axes, payload["tools"], remaps=ace_contract.REMAPS,
+                              ace=HardwareRecords.ace(payload))
+    assert "REMAP=M642 modalgroup=10 argspec=P ngc=ace_load" in ini and "REMAP=M641 modalgroup=10 ngc=ace_unload" in ini
+    assert f"\nOP_OUTPUT = {ace_contract.OP_AOUT}" in ini
+
 
 
 def test_a_machine_with_an_ace_generates(tmp_path):

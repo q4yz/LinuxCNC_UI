@@ -294,6 +294,7 @@ def _ace_section(ace: Ace) -> List[str]:
         f"CUTTER = {1 if ace.cutter else 0}",
         f"REQUEST_OUTPUT = {ace_contract.REQUEST_DOUT}",
         f"SLOT_OUTPUT = {ace_contract.SLOT_AOUT}",
+        f"OP_OUTPUT = {ace_contract.OP_AOUT}",
         f"DONE_INPUT = {ace_contract.DONE_DIN}",
         f"ERROR_INPUT = {ace_contract.ERROR_DIN}",
         "",

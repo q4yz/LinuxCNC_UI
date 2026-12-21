@@ -499,7 +499,7 @@ def _write_machine(
     ace = HardwareRecords.ace(payload)
     from core import ace_contract
 
-    remaps = [*([M600_REMAP] if filament_change else []), *([ace_contract.REMAP] if ace else [])] or None
+    remaps = [*([M600_REMAP] if filament_change else []), *(ace_contract.REMAPS if ace else [])] or None
 
     # 1. Verbatim source copy (provenance).
     (configs_dir / "machine.cfg").write_bytes(source.read_bytes())

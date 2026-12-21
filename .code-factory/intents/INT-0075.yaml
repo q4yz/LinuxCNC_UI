@@ -20,9 +20,9 @@ tags:
   - hal
 linkedIssueId: null
 createdAt: 2026-12-07T20:25:07.000Z
-updatedAt: 2026-12-21T00:14:22.722Z
+updatedAt: 2026-12-21T00:21:06.079Z
 anchorHashes:
-  backend/system/services/halcompiler/components/AceWebguiMapper.py#method:INT-0075:to_lines: sha256:caa1e40ba051e3fb
+  backend/system/services/halcompiler/components/AceWebguiMapper.py#method:INT-0075:to_lines: sha256:db2ea5ded10be029
   backend/system/services/halcompiler/components/Adxl345HalMapper.py#method:INT-0075:_bare: sha256:9faf206ad524ce07
   backend/system/services/halcompiler/components/Adxl345HalMapper.py#method:INT-0075:on_node: sha256:0e428da603854560
   backend/system/services/halcompiler/components/Adxl345HalMapper.py#method:INT-0075:to_fragment: sha256:1d424a37f8079974

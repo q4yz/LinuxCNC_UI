@@ -413,3 +413,62 @@ def test_old_hal_without_the_gate(tmp_path):
         await service.stop()
 
     run(go())
+
+
+# -- the explicit M-codes (M641 - M644) and the console's step commands ---------- #
+
+def test_operations_through_the_hand_over_and_the_console(tmp_path):
+    from core import ace_contract as c
+
+    async def go():
+        cfg = config(slots=2)
+        cfg.ams.buffer_input = "PA_9"
+        sim = SimulatedAmsNode(cfg, speedup=40)
+        pins = AcePins(request=FakePin(False), slot=FakePin(0.0), done=FakePin(False), error=FakePin(False),
+                       current=FakePin(-1.0), op=FakePin(0.0))
+
+        def sensor(name):
+            return {"toolhead": sim.filament_at(cfg.bowden_length), "hub": sim.filament_at(50)}.get(name)
+
+        service = AceService(transport_factory=lambda _cfg: sim, sensor=sensor, pins=pins, config=cfg,
+                             state_file=tmp_path / "s.json", poll_s=0.005)
+        await service.start()
+        service.changer._poll_s = 0.002
+        assert await service.client.wait_connected(2)
+
+        async def op(code, slot):
+            pins.op.value, pins.slot.value, pins.request.value = float(code), float(slot), True
+            await until(lambda: pins.done.value, 30)
+            failed = pins.error.value
+            pins.request.value = False
+            await until(lambda: not pins.done.value)
+            return failed
+
+        # M643 P0: to the sensor, not loaded, not following
+        assert await op(c.OP_FEED, 0) is False, service.last_error
+        assert sim.filament_at(cfg.bowden_length) and service.changer.current == c.NO_SLOT
+        assert service.client.following is None
+        sim._motors[0].position = 0.0   # wound back by hand
+        # M642 P1: loaded, following the buffer
+        assert await op(c.OP_LOAD, 1) is False, service.last_error
+        assert pins.current.value == 1.0 and service.client.following == 1
+        # M642 P0 while T1 is loaded: refused, the print pauses (error)
+        assert await op(c.OP_LOAD, 0) is True and "unload it first (M641)" in service.last_error
+        # M644 P0 / P1
+        assert await op(c.OP_ASSIST, 0) is False and service.client.following is None
+        assert await op(c.OP_ASSIST, 1) is False and service.client.following == 1
+        # M641
+        assert await op(c.OP_UNLOAD, -1) is False and pins.current.value == -1.0
+        assert await op(c.OP_ASSIST, 1) is True and "no slot is loaded" in service.last_error
+
+        # the same from a macro / the console (from a worker thread)
+        loop = asyncio.get_running_loop()
+        await loop.run_in_executor(None, service.run_op_blocking, c.OP_LOAD, 0)
+        assert service.changer.current == 0
+        assert await loop.run_in_executor(None, service.run_command, "ACE_UNLOAD")
+        assert service.changer.current == c.NO_SLOT
+        with pytest.raises(Exception, match="INDEX"):
+            service.run_command("ACE_LOAD")
+        await service.stop()
+
+    run(go())

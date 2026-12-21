@@ -12,6 +12,10 @@ lines and are carried out by the backend:
   else drives (the UI's ``webgui.*`` pins, an unconnected input, a signal
   without a writer).
 * ``heater``, ``state``, ``console``.
+* ``ams_op`` / ``ams_move`` / ``ams_state`` — the filament unit, through
+  ``AceService`` (``run_op``: the same operations as M641 - M644, the
+  E-stop gate in one place); ``sensor`` an ``[input_pin]``; ``pause``
+  the running print.
 
 One macro at a time (shared with ``.ngc``). Editing macros
 is ``macros.write`` (admins), running them ``macros.run``.
@@ -327,8 +331,54 @@ def default_handlers(service: PythonMacroService) -> dict[str, Callable[..., Any
 
         execute_sync_cmd("abort")
 
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
+    def ams_op(name: str, slot: int) -> None:
+        from core import ace_contract as contract
+        from services.filament.AceService import get_ace_service
+
+        ops = {"change": contract.OP_CHANGE, "unload": contract.OP_UNLOAD, "load": contract.OP_LOAD,
+               "feed_to_sensor": contract.OP_FEED, "assist": contract.OP_ASSIST}
+        if name not in ops:
+            raise MacroCallError(f"unknown AMS operation {name!r}")
+        try:
+            get_ace_service().run_op_blocking(ops[name], int(slot))
+        except Exception as exc:  # noqa: BLE001 - the reason goes back to the macro
+            raise MacroCallError(str(getattr(exc, "detail", None) or exc)) from None
+
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
+    def ams_move(slot: int, length: float, speed: float) -> None:
+        from services.filament.AceService import get_ace_service
+
+        service = get_ace_service()
+        move = service.feed if length > 0 else service.unwind
+        try:
+            service._run_from_thread(move(int(slot), abs(float(length)), float(speed)))
+        except Exception as exc:  # noqa: BLE001
+            raise MacroCallError(str(getattr(exc, "detail", None) or exc)) from None
+
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
+    def ams_state() -> dict[str, Any]:
+        from services.filament.AceService import get_ace_service
+
+        return get_ace_service().state().model_dump()
+
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
+    def sensor(name: str) -> bool | None:
+        from services.io.IoService import get_io_service
+
+        return get_io_service().input_value(str(name))
+
+    # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
+    def pause(message: str = "") -> None:
+        from services.program.ProgramService import get_program_lifecycle_service
+
+        if message:
+            _console(message, "warning")
+        get_program_lifecycle_service().pause_program()
+
     return {"console": console, "mdi": mdi, "hal_get": hal_get, "hal_set": hal_set, "heater": heater,
-            "state": state, "_abort_motion": abort_motion}
+            "state": state, "_abort_motion": abort_motion, "ams_op": ams_op, "ams_move": ams_move,
+            "ams_state": ams_state, "sensor": sensor, "pause": pause}
 
 
 _SERVICE: PythonMacroService | None = None

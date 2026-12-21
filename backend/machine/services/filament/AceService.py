@@ -31,7 +31,10 @@ change hand-over, manual moves, the dryer.
   through MDI, so the motion half runs too); console: ``T<n>`` /
   ``ACE_CHANGE_TOOL TOOL=<n>`` (-> ``M640``), ``ACE_FEED`` / ``ACE_RETRACT
   INDEX= LENGTH= SPEED=``, ``ACE_START_DRYING TEMP= DURATION=``,
-  ``ACE_STOP_DRYING``.
+  ``ACE_STOP_DRYING``; the steps of a change one by one (the M-codes'
+  operations, :meth:`AceService.run_op`): ``ACE_LOAD INDEX=`` (M642),
+  ``ACE_UNLOAD`` (M641), ``ACE_FEED_TO_SENSOR INDEX=`` (M643),
+  ``ACE_ASSIST ON=1|0`` (M644). Python macros call the same (``m.ams``).
 """
 from __future__ import annotations
 
@@ -66,6 +69,13 @@ STATE_ENV = "LINUXCNC_UI_ACE_STATE"
 DEFAULT_STATE_FILE = DATA_DIR / "ace_state.json"
 POLL_S = 0.05
 _PARAM = re.compile(r"([A-Za-z_]+)\s*=\s*([-+]?(?:\d+\.?\d*|\.\d+))")
+#: console word -> (operation, needs INDEX=); ``ACE_ASSIST ON=1|0``
+_OP_COMMANDS = {
+    "ACE_LOAD": (contract.OP_LOAD, True),
+    "ACE_UNLOAD": (contract.OP_UNLOAD, False),
+    "ACE_FEED_TO_SENSOR": (contract.OP_FEED, True),
+    "ACE_ASSIST": (contract.OP_ASSIST, False),
+}
 _TOOL = re.compile(r"^\s*T\s*(\d+)\s*$", re.IGNORECASE)
 
 
@@ -76,6 +86,8 @@ class AcePins:
     done: Any
     error: Any
     current: Any
+    #: ``webgui.ace-op``: the operation (``contract.OP_*``); None: always a change
+    op: Any = None
     #: ``webgui.ace-enable``; None: no gate (tests, no HAL)
     enable: Any = None
 
@@ -109,7 +121,7 @@ class AceService(HalPinService):
         self._sim: Any = None
         self._loop: asyncio.AbstractEventLoop | None = None
         self._watch: asyncio.Task[None] | None = None
-        self._job: asyncio.Task[None] | None = None
+        self._job: asyncio.Task[Any] | None = None
         self.last_error = ""
 
     # -- HAL --------------------------------------------------------------- #
@@ -134,6 +146,8 @@ class AceService(HalPinService):
             error=ReadWriteDynamicHalPin(contract.PIN_ERROR, HalDataType.BIT, "ACE: ... and failed"),
             current=ReadWriteDynamicHalPin(contract.PIN_CURRENT, HalDataType.FLOAT,
                                            "ACE: the loaded slot (-1 none, -2 unknown)"),
+            op=ReadOnlyDynamicHalPin(contract.PIN_OP, HalDataType.FLOAT,
+                                     "ACE: the operation (0 change, 1 unload, 2 load, 3 feed, 4 assist)"),
             enable=ReadOnlyDynamicHalPin(contract.PIN_ENABLE, HalDataType.BIT,
                                          "ACE: the unit may move (out of E-stop, machine on)"),
         )
@@ -298,42 +312,86 @@ class AceService(HalPinService):
             if requested and not was_requested and (self._job is None or self._job.done()):
                 slot_value = self._read(self._pins.slot)
                 slot = round(float(slot_value)) if slot_value is not None else contract.NO_SLOT
-                self._job = asyncio.get_running_loop().create_task(self._serve(slot), name="ace-change")
+                op_value = self._read(self._pins.op) if self._pins.op is not None else None
+                op = round(float(op_value)) if op_value is not None else contract.OP_CHANGE
+                self._job = asyncio.get_running_loop().create_task(self._serve(slot, op), name="ace-change")
             elif not requested and was_requested:
                 self._write(self._pins.done, False)
                 self._write(self._pins.error, False)
             was_requested = requested
 
     # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
-    async def _serve(self, slot: int) -> None:
-        """Run one change for the NGC and answer it."""
-        assert self.changer is not None and self._pins is not None
-        failed = False
+    async def _serve(self, slot: int, op: int = contract.OP_CHANGE) -> None:
+        """Run one operation for the NGC and answer it."""
+        assert self._pins is not None
+        error = await self._run_op(op, slot)
+        self._write(self._pins.error, bool(error))
+        self._write(self._pins.done, True)
+
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
+    async def _run_op(self, op: int, slot: int) -> str:
+        """One operation, the same for the M-codes, macros and the console:
+        the error text ("" when it worked), also on the console."""
+        assert self.changer is not None
         try:
-            if not self.enabled:
-                raise AceChangeError("the machine is in E-stop or off")
-            if not 0 <= slot < self.slot_count and slot != contract.NO_SLOT:
-                raise AceChangeError(f"M640 P{slot}: the slot is 0-{self.slot_count - 1} (or -1 to unload)")
-            await self.changer.change(slot)
+            await self._operate(op, slot)
             self.last_error = ""
+            return ""
         except AceChangeError as exc:
-            failed = True
-            self.last_error = str(exc)
-            self._console(f"{self.label}: {exc}", error=True)
+            self.last_error = f"{self.label}: {exc}"
         except asyncio.CancelledError:
             if self.enabled:
                 raise
-            failed = True  # aborted by the E-stop
-            self.last_error = f"{self.label}: the change was aborted by the E-stop"
-            self._console(self.last_error, error=True)
+            self.last_error = f"{self.label}: aborted by the E-stop"
             self.changer.reconcile()
         except Exception as exc:
-            failed = True
             self.last_error = f"{self.label}: unexpected error: {exc}"
-            logger.exception("ACE change failed")
-            self._console(self.last_error, error=True)
-        self._write(self._pins.error, failed)
-        self._write(self._pins.done, True)
+            logger.exception("ACE operation failed")
+        self._console(self.last_error, error=True)
+        return self.last_error
+
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
+    async def _operate(self, op: int, slot: int) -> None:
+        assert self.changer is not None
+        changer, last = self.changer, self.slot_count - 1
+        if not self.enabled:
+            raise AceChangeError("the machine is in E-stop or off")
+        if op == contract.OP_CHANGE:
+            if not 0 <= slot <= last and slot != contract.NO_SLOT:
+                raise AceChangeError(f"M640 P{slot}: the slot is 0-{last} (or -1 to unload)")
+            await changer.change(slot)
+        elif op == contract.OP_UNLOAD:
+            await changer.change(contract.NO_SLOT)
+        elif op in (contract.OP_LOAD, contract.OP_FEED):
+            if not 0 <= slot <= last:
+                raise AceChangeError(f"the slot is 0-{last}, got {slot}")
+            if op == contract.OP_FEED:
+                await changer.feed_to_sensor(slot)
+            elif changer.current >= 0 and changer.current != slot:
+                raise AceChangeError(f"T{changer.current} is loaded: unload it first (M641)")
+            else:
+                await changer.change(slot)
+        elif op == contract.OP_ASSIST:
+            await changer.assist(slot > 0)
+        else:
+            raise AceChangeError(f"unknown operation {op}")
+
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
+    async def run_op(self, op: int, slot: int = contract.NO_SLOT) -> None:
+        """An operation for a macro or the console (not the NGC): runs as the
+        job, so the E-stop aborts it and nothing else starts meanwhile."""
+        self._ready_client()
+        assert self._loop is not None
+        job = self._loop.create_task(self._run_op(op, slot), name="ace-op")
+        self._job = job
+        error = await job
+        if error:
+            raise ConflictError(error)
+
+    # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
+    def run_op_blocking(self, op: int, slot: int = contract.NO_SLOT, timeout: float = 900.0) -> None:
+        """:meth:`run_op` from a worker thread (macros, the console)."""
+        self._run_from_thread(self.run_op(op, slot), timeout=timeout)
 
     # -- the E-stop gate ----------------------------------------------------- #
 
@@ -580,6 +638,14 @@ class AceService(HalPinService):
             text = f"Drying at {params['TEMP']:g} °C for {int(params['DURATION'])} min"
         elif word == "ACE_STOP_DRYING":
             coro, text = self.stop_drying(), "Drying stopped"
+        elif word in _OP_COMMANDS:
+            op, needs_index = _OP_COMMANDS[word]
+            if needs_index and "INDEX" not in params:
+                raise BadRequestError(f"{word} INDEX=<0-{self.slot_count - 1}>")
+            slot = int(params.get("ON", 1)) if op == contract.OP_ASSIST else int(params.get("INDEX", -1))
+            self._run_from_thread(self.run_op(op, slot), timeout=900.0)
+            self._console(f"{word} done")
+            return True
         else:
             raise BadRequestError(f"Unknown ACE command {word}")
         self._run_from_thread(coro)
@@ -587,7 +653,7 @@ class AceService(HalPinService):
         return True
 
     # @intent:INT-0057 The ACE Pro is driven over its reverse-engineered framed JSON protocol with lenient parsing
-    def _run_from_thread(self, coro: Any) -> None:
+    def _run_from_thread(self, coro: Any, timeout: float = 10.0) -> None:
         if self._loop is None:
             coro.close()
             raise ConflictError("This machine has no [ace] or [ams] in its profile.")
@@ -598,7 +664,7 @@ class AceService(HalPinService):
         if running is self._loop:  # on the loop already: do not block it
             self._loop.create_task(coro)
             return
-        asyncio.run_coroutine_threadsafe(coro, self._loop).result(timeout=10)
+        asyncio.run_coroutine_threadsafe(coro, self._loop).result(timeout=timeout)
 
 
 _service: AceService | None = None

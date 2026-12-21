@@ -248,3 +248,51 @@ def test_pressing_the_e_stop_stops_a_macro_but_a_macro_started_in_e_stop_runs(mo
     stat.estop = 1  # pressed while it runs
     asyncio.run(ticks(2))
     assert stops == ["stopped by the E-stop"]
+
+
+def test_the_filament_unit_api(tmp_path):
+    """``m.ams`` / ``m.sensor`` / ``m.wait_sensor`` / ``m.pause`` become the backend calls
+    (the real handlers go to AceService.run_op: the E-stop gate in one place)."""
+    rec = Recorder()
+    handlers = rec.handlers()
+    sensors = {"toolhead": False}
+
+    def ams_op(name, slot):
+        if name == "load" and slot == 3:
+            raise MacroCallError("The machine is in E-stop or off: the AMS does not move.")
+        rec.calls.append(("ams_op", name, slot))
+        if name == "feed_to_sensor":
+            sensors["toolhead"] = True
+
+    handlers.update({
+        "ams_op": ams_op,
+        "ams_move": lambda slot, length, speed: rec.calls.append(("ams_move", slot, length, speed)),
+        "ams_state": lambda: {"current_slot": 1, "status": "ready"},
+        "sensor": lambda name: sensors.get(name),
+        "pause": lambda message="": rec.calls.append(("pause", message)),
+    })
+    service = PythonMacroService(handlers=handlers)
+    path = macro(tmp_path, "swap", """
+def run(m):
+    m.ams.unload()
+    m.ams.feed_to_sensor(2)
+    m.wait_sensor("toolhead", True, timeout=2)
+    m.ams.load(2)
+    m.ams.buffer(False)
+    m.ams.feed(2, 10, 5)
+    m.ams.retract(2, 4)
+    m.ams.wait_idle(1)
+    assert m.ams.current() == 1 and m.sensor("toolhead") is True
+    try:
+        m.ams.load(3)
+    except MacroError as exc:
+        m.pause(str(exc))
+""")
+    service.start("swap", path)
+    run_to_end(service)
+    assert service.last_error == ""
+    assert rec.calls == [
+        ("ams_op", "unload", -1), ("ams_op", "feed_to_sensor", 2), ("ams_op", "load", 2), ("ams_op", "assist", 0),
+        ("ams_move", 2, 10.0, 5.0), ("ams_move", 2, -4.0, 25.0),
+        ("pause", "The machine is in E-stop or off: the AMS does not move."),
+    ]

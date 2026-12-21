@@ -36,6 +36,9 @@ once — also in an endless loop — and aborts a move it started. A crash only 
 | `m.state()` | `estop`, `on`, `homed`, `position`, `program`, `temperatures` |
 | `m.wait_until(fn, timeout=60)` | wait until `fn()` is true |
 | `m.wait_pin("pin", True, timeout=60)` | wait until a pin has a value |
+| `m.sensor("toolhead_filament")` / `m.wait_sensor(name, True, timeout=60)` | read / wait for an `[input_pin]` |
+| `m.pause("message")` | pause the running print (Resume goes on) |
+| `m.ams.load(n)` / `unload()` / `change(n)` / `feed_to_sensor(n)` / `buffer(on)` / `feed(n, mm, mm_s)` / `retract(...)` / `state()` | the filament unit, see [AMS](ams.md) (refused in E-stop) |
 | `m.sleep(s)` | wait |
 | `m.console("text", "info")` / `print(...)` | a line in the console (`info`, `warning`, `error`) |
 | `m.args` | the numbers the macro was started with |
