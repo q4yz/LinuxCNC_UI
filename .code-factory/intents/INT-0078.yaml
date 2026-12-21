@@ -19,7 +19,7 @@ tags:
   - hardware-json
 linkedIssueId: null
 createdAt: 2026-12-07T20:25:07.000Z
-updatedAt: 2026-12-21T00:14:31.070Z
+updatedAt: 2026-12-21T16:39:45.585Z
 anchorHashes:
   backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:_get_float: sha256:bbb82fddc0af1fdd
   backend/system/services/machineconfig/AxisBuilder.py#method:INT-0078:stepgen_scale: sha256:231da6e51805d8b0
@@ -67,14 +67,14 @@ anchorHashes:
   backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_adaptive_purge_payload: sha256:2630e16bf837a7ad
   backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_filament_change_payload: sha256:ccf9c16831e2190f
   backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:low: sha256:dfffef80807023d3
-  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_ace_payload: sha256:d3ce58c69473d138
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_ams_payload: sha256:c5f5fe304b025d8c
   backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:low:289: sha256:dfffef80807023d3
   backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_bed_mesh_payload: sha256:f50d846a16e5fed5
   backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:travel: sha256:be78bcb1f9154e92
   backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_probe_payload: sha256:031c0278be837287
   backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_tool_length_sensor_payload: sha256:6c6dc598e41e7c0b
   backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:_leds_payload: sha256:65f88818f23f17af
-  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:build_feature_fields: sha256:e89aadbe45e76d00
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0078:build_feature_fields: sha256:18debe913b123d8a
   backend/system/services/machineconfig/hwjson_ids.py#method:INT-0078:_stepper_id: sha256:f0d63a655d6d6529
   backend/system/services/machineconfig/hwjson_ids.py#method:INT-0078:_driver_id: sha256:d463c9d4d124b32f
   backend/system/services/machineconfig/hwjson_ids.py#method:INT-0078:_endstop_id: sha256:b457517125eb5eb0

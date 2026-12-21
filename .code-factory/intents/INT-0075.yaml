@@ -20,14 +20,16 @@ tags:
   - hal
 linkedIssueId: null
 createdAt: 2026-12-07T20:25:07.000Z
-updatedAt: 2026-12-21T00:21:06.079Z
+updatedAt: 2026-12-21T16:39:42.632Z
 anchorHashes:
-  backend/system/services/halcompiler/components/AceWebguiMapper.py#method:INT-0075:to_lines: sha256:db2ea5ded10be029
   backend/system/services/halcompiler/components/Adxl345HalMapper.py#method:INT-0075:_bare: sha256:9faf206ad524ce07
   backend/system/services/halcompiler/components/Adxl345HalMapper.py#method:INT-0075:on_node: sha256:0e428da603854560
   backend/system/services/halcompiler/components/Adxl345HalMapper.py#method:INT-0075:to_fragment: sha256:1d424a37f8079974
   backend/system/services/halcompiler/components/Adxl345WebguiMapper.py#method:INT-0075:to_lines: sha256:e2aea1ca506a82f8
-  backend/system/services/halcompiler/components/AmsHalMapper.py#method:INT-0075:to_fragment: sha256:1020fcc12cd89ed5
+  backend/system/services/halcompiler/components/AmsHalMapper.py#method:INT-0075:has_feed_assist: sha256:efb42101d49818a0
+  backend/system/services/halcompiler/components/AmsHalMapper.py#method:INT-0075:to_fragment: sha256:eb7ddd251a4042ed
+  backend/system/services/halcompiler/components/AmsWebguiMapper.py#method:INT-0075:to_lines: sha256:3612658ad5cbef32
+  backend/system/services/halcompiler/components/AnalogInputHalMapper.py#method:INT-0075:to_fragment: sha256:6df9166e1db02b08
   backend/system/services/halcompiler/components/BedMeshHalMapper.py#method:INT-0075:offset_name: sha256:b63b7f965221c22e
   backend/system/services/halcompiler/components/BedMeshHalMapper.py#method:INT-0075:to_fragment: sha256:efa017e03de72265
   backend/system/services/halcompiler/components/BedMeshWebguiMapper.py#method:INT-0075:to_lines: sha256:52fee0e5c9c77d1f
@@ -86,7 +88,7 @@ anchorHashes:
   backend/system/services/halcompiler/components/LedHalMapper.py#method:INT-0075:to_fragment: sha256:3a116ffb2fc5d4c6
   backend/system/services/halcompiler/components/LedWebguiMapper.py#method:INT-0075:to_lines: sha256:6dd9a6a896ce7907
   backend/system/services/halcompiler/components/McuResetWebguiMapper.py#method:INT-0075:to_lines: sha256:3ef0f39495da9e8a
-  backend/system/services/halcompiler/components/MotionSystemHalMapper.py#method:INT-0075:to_fragment: sha256:111724ac9337184c
+  backend/system/services/halcompiler/components/MotionSystemHalMapper.py#method:INT-0075:to_fragment: sha256:66b585b3679c0e96
   backend/system/services/halcompiler/components/OutputLatchHalMapper.py#method:INT-0075:to_fragment: sha256:707110dd3b04fdc1
   backend/system/services/halcompiler/components/OutputPinHalMapper.py#method:INT-0075:to_fragment: sha256:baf78c61fa0a485b
   backend/system/services/halcompiler/components/OutputPinWebguiMapper.py#method:INT-0075:to_lines: sha256:d5f048560e5dce1f

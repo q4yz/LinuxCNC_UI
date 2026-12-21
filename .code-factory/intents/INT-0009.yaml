@@ -21,9 +21,9 @@ tags:
   - hal-compiler
 linkedIssueId: null
 createdAt: 2026-12-06T23:09:58.623Z
-updatedAt: 2026-12-21T00:14:22.024Z
+updatedAt: 2026-12-21T16:39:31.410Z
 anchorHashes:
-  backend/system/services/halcompiler/HalAssembler.py#file:INT-0009: sha256:f7fc3d5aeae87a55
+  backend/system/services/halcompiler/HalAssembler.py#file:INT-0009: sha256:7d100cb040d16a1c
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:assemble: sha256:f68ef7bb30125b40
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_capability_class: sha256:bb0c97e319a05137
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_motion_mcu_ids: sha256:abd748b17d807fc9
@@ -39,8 +39,8 @@ anchorHashes:
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_fan_fragments: sha256:573009cc50c6d3ad
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_pause_inspect_fragments: sha256:be94832e1b61406c
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_estop_fragment: sha256:d376e6a867ee72a0
-  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_ams_fragment: sha256:37df34072d09e2e6
-  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_io_pin_fragments: sha256:e00d5bb7cfccb914
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_ams_fragment: sha256:53f9275b6fa7f238
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_io_pin_fragments: sha256:5946677274979355
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_with_output_pin_period: sha256:fa483feaa144ad6b
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_z_joints: sha256:3606b224f8e85756
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_probe_fragment: sha256:dfe37c2b199e9a21

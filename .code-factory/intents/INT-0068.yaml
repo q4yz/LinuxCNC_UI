@@ -18,7 +18,7 @@ tags:
   - macros
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:32.000Z
-updatedAt: 2026-12-21T00:21:05.702Z
+updatedAt: 2026-12-21T16:39:40.625Z
 anchorHashes:
   backend/machine/services/program/macro/py_runner.py#method:INT-0068:call: sha256:2cc18577cb9ba987
   backend/machine/services/program/macro/py_runner.py#method:INT-0068:send: sha256:bfa1ee66af68b285
@@ -72,7 +72,7 @@ anchorHashes:
   backend/machine/services/program/PythonMacroService.py#method:INT-0068:_finish: sha256:cee00a9cf90b5aa7
   backend/machine/services/program/PythonMacroService.py#method:INT-0068:_console: sha256:624dee6821e1ff35
   backend/machine/services/program/PythonMacroService.py#method:INT-0068:_hal_value: sha256:29e7acfc0d39398d
-  backend/machine/services/program/PythonMacroService.py#method:INT-0068:default_handlers: sha256:b6697b8bfae46a9a
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:default_handlers: sha256:0e18886152118668
   backend/machine/services/program/PythonMacroService.py#method:INT-0068:console: sha256:4122419a023d9b01
   backend/machine/services/program/PythonMacroService.py#method:INT-0068:mdi: sha256:ee7c713e6354cd9b
   backend/machine/services/program/PythonMacroService.py#method:INT-0068:check: sha256:96d26aaf64e42f37
@@ -81,9 +81,9 @@ anchorHashes:
   backend/machine/services/program/PythonMacroService.py#method:INT-0068:heater: sha256:c925f30c64a76ded
   backend/machine/services/program/PythonMacroService.py#method:INT-0068:state: sha256:b5d51d740e545876
   backend/machine/services/program/PythonMacroService.py#method:INT-0068:abort_motion: sha256:05fe88a12c7aeb6a
-  backend/machine/services/program/PythonMacroService.py#method:INT-0068:ams_op: sha256:a2df6ccc1427ebd7
-  backend/machine/services/program/PythonMacroService.py#method:INT-0068:ams_move: sha256:029ce285e1278998
-  backend/machine/services/program/PythonMacroService.py#method:INT-0068:ams_state: sha256:59007452f6a09e78
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:ams_op: sha256:2eb17857bef6c287
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:ams_move: sha256:c0af16c8dd611a49
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:ams_state: sha256:8dbcad92f7724da4
   backend/machine/services/program/PythonMacroService.py#method:INT-0068:sensor: sha256:a1ff4c04bea54144
   backend/machine/services/program/PythonMacroService.py#method:INT-0068:pause: sha256:a0a6a1e643a19db8
   backend/machine/services/program/PythonMacroService.py#method:INT-0068:get_python_macro_service: sha256:a2dbc725e858d324

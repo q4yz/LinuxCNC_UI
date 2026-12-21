@@ -19,9 +19,9 @@ tags:
   - websocket
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:22.000Z
-updatedAt: 2026-12-13T15:44:26.624Z
+updatedAt: 2026-12-21T16:39:38.610Z
 anchorHashes:
-  backend/machine/services/machine/BaseThreadService.py#method:INT-0060:get_snapshot: sha256:7da785ed06ca9971
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0060:get_snapshot: sha256:bb36ab0c420efcc8
   backend/machine/services/machine/BaseThreadService.py#method:INT-0060:get_base_response: sha256:7d5e95321afd1b59
   backend/machine/services/machine/BaseThreadService.py#method:INT-0060:get_static_response: sha256:8003ed4877b2a75f
   backend/machine/services/machine/BaseThreadService.py#method:INT-0060:_read_progress: sha256:2dc00fcae1c9872f
@@ -31,7 +31,7 @@ anchorHashes:
   backend/machine/services/machine/BaseThreadService.py#method:INT-0060:_io_state: sha256:d5a61f1d182684a2
   backend/machine/services/machine/BaseThreadService.py#method:INT-0060:_led_state: sha256:a0c74768bcb2c248
   backend/machine/services/machine/BaseThreadService.py#method:INT-0060:_print_tuning_state: sha256:272500fefb195639
-  backend/machine/services/machine/BaseThreadService.py#method:INT-0060:_ace_state: sha256:c8d38f07c546cf6c
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0060:_ams_state: sha256:c8065c9ed6863b60
   backend/machine/services/machine/BaseThreadService.py#method:INT-0060:_mcu_state: sha256:39872a62b00011d1
   backend/machine/services/machine/BaseThreadService.py#method:INT-0060:get_base_thread_service: sha256:8d123dbd00cd0492
   backend/machine/services/machine/ServoThreadService.py#method:INT-0060:connect: sha256:3d0e0f6c7268667d

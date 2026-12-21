@@ -20,7 +20,7 @@ tags:
   - linuxcnc
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:22.000Z
-updatedAt: 2026-12-07T20:22:44.707Z
+updatedAt: 2026-12-21T16:39:39.609Z
 anchorHashes:
   backend/machine/services/machine/MachineService.py#method:INT-0063:safe_execute_gcode: sha256:f81a774a787c9ccd
   backend/machine/services/machine/MachineService.py#method:INT-0063:ensure_mdi_mode: sha256:d8cc6d8ef31e29b5
@@ -46,8 +46,8 @@ anchorHashes:
   backend/machine/services/machine/StateService.py#method:INT-0063:reset_estop: sha256:ae1fa5f29ced3387
   backend/machine/services/machine/StateService.py#method:INT-0063:set_state: sha256:b98c2ecfdc61309d
   backend/machine/services/machine/StateService.py#method:INT-0063:set_mode: sha256:7c3c535c169266cb
-  backend/machine/services/machine/StateService.py#method:INT-0063:run_mdi: sha256:587da9376aebeb11
-  backend/machine/services/machine/StateService.py#method:INT-0063:_ui_command: sha256:00ec102f014f284f
+  backend/machine/services/machine/StateService.py#method:INT-0063:run_mdi: sha256:d44ecda13c0b5213
+  backend/machine/services/machine/StateService.py#method:INT-0063:_ui_command: sha256:09d2ec856d9b7b42
   backend/machine/services/machine/StateService.py#method:INT-0063:turn_machine_on: sha256:7a378bddd119c1ef
   backend/machine/services/machine/StateService.py#method:INT-0063:trigger_estop: sha256:6aceaa1c0c8a0ec0
   backend/machine/services/machine/StateService.py#method:INT-0063:activate_estop: sha256:88aba51f4ced90fe

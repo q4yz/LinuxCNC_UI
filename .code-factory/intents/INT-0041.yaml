@@ -20,7 +20,7 @@ tags:
   - architecture
 linkedIssueId: null
 createdAt: 2026-12-07T20:18:44.000Z
-updatedAt: 2026-12-07T20:18:47.738Z
+updatedAt: 2026-12-21T16:39:34.840Z
 anchorHashes:
   backend/common/mappers/axis/AxisMapper.py#method:INT-0041:_positive: sha256:2986707e1713c99b
   backend/common/mappers/axis/AxisMapper.py#method:INT-0041:from_dict_to_dto: sha256:5cee6d480c0d07bb
@@ -29,7 +29,7 @@ anchorHashes:
   backend/common/mappers/axis/SpeedOverrideMapper.py#method:INT-0041:from_stat: sha256:6e52086fce83edd6
   backend/common/mappers/axis/SpeedOverrideMapper.py#method:INT-0041:to_response: sha256:f51ca3d862743ec2
   backend/common/mappers/BaseThreadSnapshotMapper.py#method:INT-0041:_utc_timestamp: sha256:f971e9e05403e88a
-  backend/common/mappers/BaseThreadSnapshotMapper.py#method:INT-0041:to_response: sha256:09332f29e6f1129f
+  backend/common/mappers/BaseThreadSnapshotMapper.py#method:INT-0041:to_response: sha256:a762ac77aa308d59
   backend/common/mappers/bed_mesh/BedMeshMapper.py#method:INT-0041:create_BedMeshPins: sha256:b397fc0c79520f11
   backend/common/mappers/bed_mesh/BedMeshMapper.py#method:INT-0041:pin: sha256:0a2fde6a3a819346
   backend/common/mappers/bed_mesh/BedMeshMapper.py#method:INT-0041:to_state_dto: sha256:df38a78dde4c6862

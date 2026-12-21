@@ -20,7 +20,7 @@ tags:
   - remora
 linkedIssueId: null
 createdAt: 2026-12-07T20:25:07.000Z
-updatedAt: 2026-12-07T20:25:11.824Z
+updatedAt: 2026-12-21T16:39:43.589Z
 anchorHashes:
   backend/system/services/halcompiler/mcus/ParportRouterMapper.py#method:INT-0076:base_fragment: sha256:8630544436e9bb70
   backend/system/services/halcompiler/mcus/ParportRouterMapper.py#method:INT-0076:route: sha256:6b125ebd326e94b6
@@ -42,4 +42,4 @@ anchorHashes:
   backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:sync_script_name: sha256:19050569066554b6
   backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:config_sync_script: sha256:9db028b310ec6179
   backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:link_args: sha256:568892aec96941f2
-  backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:route: sha256:120046f1419ab316
+  backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:route: sha256:9da3da7b4b02e0f7

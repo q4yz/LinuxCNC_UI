@@ -87,6 +87,7 @@ _INI_KEYS: tuple[tuple[str, int], ...] = (
 )
 
 
+# @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
 def ini_lines() -> list[str]:
     """``[MOTION_IO]`` section lines for ``machine.ini``."""
     return ["[MOTION_IO]", *(f"{name} = {value}" for name, value in _INI_KEYS), ""]

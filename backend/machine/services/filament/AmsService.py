@@ -96,6 +96,7 @@ class AmsService(HalPinService):
 
     # -- HAL --------------------------------------------------------------- #
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     def preload_hal_pins(self) -> None:
         if self.config is None:
             from models.machineconfig.HardwareRecords import HardwareRecords
@@ -133,6 +134,7 @@ class AmsService(HalPinService):
             slot_sensors=slot_sensors,
         )
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     def apply_initial(self) -> None:
         self._current = self._stored_slot()
         if self._pins is None:
@@ -141,6 +143,7 @@ class AmsService(HalPinService):
         self._write(self._pins.abort, False)
         self._write(self._pins.manual_start, False)
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     @staticmethod
     def _write(pin: Any, value: Any) -> None:
         try:
@@ -148,6 +151,7 @@ class AmsService(HalPinService):
         except Exception as exc:  # noqa: BLE001
             logger.warning("AMS: HAL write failed: %s", exc)
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     @staticmethod
     def _read(pin: Any) -> Any:
         try:
@@ -158,18 +162,22 @@ class AmsService(HalPinService):
 
     # -- lifecycle --------------------------------------------------------- #
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     @property
     def slot_count(self) -> int:
         return len(self.config.slots) if self.config is not None else 4
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     @property
     def configured(self) -> bool:
         return self.config is not None
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     @property
     def changing(self) -> bool:
         return self._busy
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     async def start(self) -> None:
         if self.config is None:
             return
@@ -179,11 +187,13 @@ class AmsService(HalPinService):
             self._write(self._pins.current, float(self._current))
         logger.info("AMS: started (HAL-only, %d slots)", self.slot_count)
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     async def stop(self) -> None:
         self._loop = None
 
     # -- loaded slot ------------------------------------------------------- #
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     def _stored_slot(self) -> int:
         try:
             value = int(json.loads(self._state_file.read_text(encoding="utf-8")).get("current_slot", contract.NO_SLOT))
@@ -192,6 +202,7 @@ class AmsService(HalPinService):
         valid = (contract.NO_SLOT, contract.UNKNOWN_SLOT, *range(self.slot_count))
         return value if value in valid else contract.NO_SLOT
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     def set_current(self, slot: int) -> None:
         """The operator says which slot is really loaded (after handling it by hand)."""
         if self.config is None:
@@ -209,11 +220,13 @@ class AmsService(HalPinService):
 
     # -- state ------------------------------------------------------------- #
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     def _default_sensor(self, name: str) -> bool | None:
         from services.io.IoService import get_io_service
 
         return get_io_service().input_value(name)
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     def _read_sensor(self, name: str | None) -> bool | None:
         if not name:
             return None
@@ -223,6 +236,7 @@ class AmsService(HalPinService):
             logger.debug("AMS: sensor %r read failed: %s", name, exc)
             return None
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     def state(self) -> AmsStateResponse:
         if self.config is None:
             return AmsStateResponse(configured=False)
@@ -258,6 +272,7 @@ class AmsService(HalPinService):
 
     # -- manual command port (works while paused) -------------------------- #
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     async def _manual_move(self, index: int, distance: float, speed: float, stop_mode: int = motion_io.STOP_NONE) -> float:
         if self.config is None:
             raise ConflictError("This machine has no [ams] in its profile.")
@@ -310,12 +325,15 @@ class AmsService(HalPinService):
         finally:
             self._busy = False
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     async def feed(self, index: int, length: float, speed: float) -> None:
         await self._manual_move(index, abs(length), speed)
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     async def unwind(self, index: int, length: float, speed: float) -> None:
         await self._manual_move(index, -abs(length), speed)
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     def abort_all(self, active: bool) -> None:
         """Drive ``webgui.io-abort`` (TRUE holds all IO-board motors stopped)."""
         if self._pins is not None:
@@ -323,6 +341,7 @@ class AmsService(HalPinService):
 
     # -- console / MDI / macro helpers ------------------------------------- #
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     def run_op_blocking(self, op: int, slot: int = contract.NO_SLOT, timeout: float = 900.0) -> None:
         """Run M640–M644 through MDI (for macros and console commands)."""
         if self.config is None:
@@ -343,6 +362,7 @@ class AmsService(HalPinService):
             raise BadRequestError(f"unknown AMS operation {op}")
         get_state_service().run_mdi(cmd)
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     def translate_mdi(self, command: str) -> str:
         """``T<n>`` / ``AMS_CHANGE_TOOL TOOL=<n>`` typed in MDI -> ``M640 P<n>``."""
         if self.config is None:
@@ -352,6 +372,7 @@ class AmsService(HalPinService):
             match = re.search(r"TOOL\s*=\s*(-?\d+)", command, re.IGNORECASE)
         return f"{contract.M_CODE} P{int(match.group(1))}" if match else command
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     def run_command(self, command: str) -> bool:
         """``AMS_FEED`` / ``AMS_RETRACT`` / ``AMS_LOAD`` / ``AMS_UNLOAD`` /
         ``AMS_FEED_TO_SENSOR`` / ``AMS_ASSIST`` typed in the console."""
@@ -377,6 +398,7 @@ class AmsService(HalPinService):
             return True
         raise BadRequestError(f"Unknown AMS command {word}")
 
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     def _run_from_thread(self, coro: Any, timeout: float = 30.0) -> None:
         if self._loop is None:
             coro.close()
@@ -394,6 +416,7 @@ class AmsService(HalPinService):
 _service: AmsService | None = None
 
 
+# @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
 def get_ams_service() -> AmsService:
     global _service
     if _service is None:

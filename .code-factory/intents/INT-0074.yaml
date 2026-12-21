@@ -18,8 +18,8 @@ tags:
   - halcompiler
 linkedIssueId: null
 createdAt: 2026-12-07T20:25:07.000Z
-updatedAt: 2026-12-07T20:25:10.377Z
+updatedAt: 2026-12-21T16:39:41.595Z
 anchorHashes:
   backend/system/services/halcompiler/__init__.py#method:INT-0074:compile_machine_hal: sha256:ca4b49c9ba25ff08
-  backend/system/services/halcompiler/__init__.py#method:INT-0074:render_webgui_connections: sha256:4240b6c7f7c458fa
+  backend/system/services/halcompiler/__init__.py#method:INT-0074:render_webgui_connections: sha256:6a2800353e5c4f63
   backend/system/services/halcompiler/__init__.py#method:INT-0074:_fan_pin_is_shared: sha256:0d7bf81f9349b845
