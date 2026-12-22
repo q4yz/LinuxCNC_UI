@@ -37,13 +37,21 @@
 - Prefer Tailwind CSS v4 utility classes and existing shared styles (see `frontend/src/ui/`). Avoid new component-scoped CSS when the design can be expressed with existing utilities.
 - Route HTTP and WebSocket access through the existing service/store patterns and the Vite `/api` and `/ws` proxies (`frontend/vite.config.mjs` — routes to machine :8000 vs system :8001 by path prefix, mirroring nginx in production); clean up timers, sockets, and Three.js/ECharts resources when components unmount.
 
-## Quality and scope
+## Quality, architecture, and scope
 
+- **Clean layered architecture, single source of truth, and stable patterns over short code.** Follow the established layer boundaries ([`.agent/context/BACKEND_LAYERS.md`](.agent/context/BACKEND_LAYERS.md): `Router → Service → DTO → Mapper → Storage`; compiler-driven HAL via `hardware.json` + MCU routers; HAL as the single source of truth for live machine state). Never duplicate a transport, pin parser, protocol, or simulator to save a few lines — converge on the existing pattern.
 - Make the smallest change that solves the requested concern; do not mix in unrelated refactors or generated build output.
 - Validate external input, return actionable API errors, and never weaken emergency-stop, jog-watchdog, file-path, or hardware-fallback safeguards.
 - There is a real, substantial pytest suite (three separate suites — see above) and a frontend `node --test` suite. `vue-tsc --build` (`npm run typecheck`) gates the frontend, and `mypy` (`backend/mypy.ini`, run once per app) gates the backend for the bare-`dict`/generic rule specifically — see [.agent/TEST.md](.agent/TEST.md). Neither gate is `--strict`: mypy's `disable_error_code` list defers pre-existing type debt unrelated to that rule, and there is still no lint banning TypeScript's explicit `any` (code review only). See the technical-debt list in [.agent/HANDOFF.md](.agent/HANDOFF.md) § 2. Run every command in [.agent/TEST.md](.agent/TEST.md) before handoff.
 
 ## Intent DB (Code-Factory)
 
-- Decisions behind code live in [.code-factory/intents/](.code-factory/intents/) and are linked from the code with `// @intent:INT-xxxx <title>` above a function (or a `#region @intent:INT-xxxx … #endregion` block). Before changing anchored code, read its record (reason, rejected alternatives, invariants); keep the invariants or update the record. See [.code-factory/README.md](.code-factory/README.md).
-- `node --test .code-factory/intent.test.mjs` (in CI) fails on an anchor without a record or an unclosed region.
+- **Purpose:** `.code-factory/intents/*.yaml` is the codebase's structured decision index and agent search engine. Use it to **find where a concern already lives** (preventing duplicate implementations) and to **check *why* a method or line exists** (reason, rejected alternatives, invariants) while keeping the source code itself concise and uncluttered.
+- **Anchor placement:** Every method and function outside `.code-factory/intentignore` must have an `@intent:INT-xxxx <title>` comment directly above it (`# @intent:INT-xxxx …` above Python decorators, `// @intent:INT-xxxx …` in TS/Vue `<script setup>`). Whole-file decisions use `@intent-file:INT-xxxx …`. Do **not** use `#region` blocks or place `@intent:` on anything other than a method/function — CI rejects them.
+- **Before editing anchored code:** Read the linked `.code-factory/intents/INT-xxxx.yaml` record first. Preserve its invariants, or update the record if the decision intentionally changed.
+- **Adding & reviewing anchors:**
+  - Anchor new methods to the module's existing record (`python3 .code-factory/annotate.py add INT-xxxx <file>`) or create a new record (`node .code-factory/tool/dist/cli.js create . …`) when introducing a distinct architectural decision.
+  - After changing an anchored method and verifying its record still holds, refresh its drift hash: `node .code-factory/tool/dist/cli.js ack-drift INT-xxxx .`.
+- **Strict CI gate:** CI runs:
+  `INTENT_REQUIRE_METHODS=true INTENT_STRICT_DRIFT=true INTENT_STRICT_ORPHANS=true node --test .code-factory/intent.test.mjs`
+  — failing on uncovered methods, unacknowledged drift, broken refs, `#region` blocks, or unreferenced active records. See [.code-factory/README.md](.code-factory/README.md).

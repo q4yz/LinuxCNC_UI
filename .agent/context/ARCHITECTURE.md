@@ -264,7 +264,8 @@ mirroring the LinuxCNC runtime split:
   Facade is mirrored on every frame via `updateStatus()`.
 * **Base thread** — `GET /api/v1/base-thread/snapshot`, 1 Hz REST.
   Bundles every slow stream the dashboard polls anyway
-  (`progress`, `sensors`, `tools`). Owned by the
+  (`progress`, `sensors`, `tools`, `axes`, `mcus`, `speed_override`,
+  `io`, `leds`, `print_tuning`, `ams`). Owned by the
   `frontend/src/stores/baseThread.ts` Pinia store.
 
 The split exists because the 10 Hz WebSocket must not carry
@@ -273,9 +274,10 @@ sensor / tool list and clog NML), and the 1 Hz snapshot must not
 become the time-critical transport (the DRO / Estop panels would
 jitter).
 
-The `baseThread` store has three top-level refs (`progress`,
-`sensors`, `tools`). Consumers read via `storeToRefs(baseThread)`
-and watch with `deep: true` so the top-level reassignment propagates
+The `baseThread` store exposes top-level refs (`progress`,
+`sensors`, `tools`, `axes`, `mcus`, `speedOverride`, `io`, `leds`,
+`printTuning`, `ams`). Consumers read via `storeToRefs(baseThread)`
+and watch with `deep: true` so top-level reassignments propagate
 across component boundaries. The store is booted once in `App.vue`
 at the top level of `<script setup>`
 (`useBaseThreadStore().start()`).
@@ -360,6 +362,7 @@ share the same contract:
 | Settings persistence | `backend/common/core/UiSettingsStore.py` (single `backend/data/settings.json`, atomic write, system service only) + `ui_settings_reader.py` (uncached reads from other processes) |
 | Backend layered pattern | `.agent/context/BACKEND_LAYERS.md` |
 | Typing discipline (no bare `dict` / `any`) | `.agent/AGENT.md` |
+| Intent DB (Code-Factory) | `.code-factory/intents/*.yaml` + `.code-factory/intent.test.mjs` (decision index, agent search, strict method coverage & drift checks in CI) |
 | Test scripts | `frontend/tests/*.mjs`, `backend/{common,machine,system}/tests/test_*.py` (run each app's suite separately — see `§ 1`) |
 | Repository agent guide | `.agent/AGENT.md` |
 | Test run script | `.agent/TEST.md` (the orchestrator runs this) |
@@ -370,7 +373,10 @@ share the same contract:
 
 The old "compile a machine to a running config" step has been
 replaced by a **template generator**
-(`backend/system/services/machinetemplates/generator.py`). Given a
+(`backend/system/services/machinetemplates/generator.py`) backed by
+the HAL compiler (`backend/system/services/halcompiler/`, with one
+MCU router per connection type: `remora-spi`, `remora-can`,
+`parport`, `io_board`, `vfd_rs485`). Given a
 machine profile's `machine.cfg` (Klipper-style source), it parses
 the config into a `MachineConfigGraph`, builds axes with
 `AxisBuilder(graph, policy=AxisMappingPolicy.SPLIT_INTO_MULTIPLE_JOINTS)`
@@ -386,8 +392,9 @@ files into `machine_config/<name>/`:
 - `custom.hal` — always `source`s `webgui_connections.hal` (hard
   rule: every generated `custom.hal` calls it).
 - `webgui_connections.hal` — the WebGUI's own HAL wiring, seeded with
-  real spindle/heater bindings (`SpindleWebguiMapper`/
-  `HeaterWebguiMapper`). Regenerated every time like every other
+  real spindle/heater/IO/AMS bindings (`SpindleWebguiMapper`,
+  `HeaterWebguiMapper`, `AnalogInputWebguiMapper`, …). Regenerated
+  every time like every other
   file — hand edits do not survive a confirmed override. The only
   protection against losing them by accident is
   `MainMachineProtectedError`: the machine currently selected as
@@ -402,10 +409,8 @@ files into `machine_config/<name>/`:
 `MachineLifecycleService.switch()` (§ 1.3) persists the selected
 machine as the default — there is no copy step; `start()` reads
 these generated files directly out of `machine_config/machines/<name>/`.
-Only trivkins-based kinematics are assumed today; multiple joints
-per axis letter are supported (see `AxisMappingPolicy` above), but
-non-trivial kinematics (e.g. real gantry coupling) are not yet
-modeled.
+Supported kinematics include `trivkins` (with multi-joint axes / gantry
+homing via `AxisMappingPolicy`) and `corexy` (`[printer] kinematics: corexy`).
 
 ### `hardware.json` v2.1 schema
 
@@ -430,7 +435,12 @@ endstops              [Endstop]            — one record per physical switch (i
 tools                 [Tool]               — operator-facing commandable entities
 temperature_sensors   [TemperatureSensor]
 fans                  [Fan]
-mcus                  [McuInfo]            — declared [mcu] / [mcu NAME] sections
+output_pins           [OutputPin]          — [output_pin NAME] switched / PWM outputs
+input_pins            [InputPin]           — [input_pin NAME] digital inputs
+analog_inputs         [AnalogInput]        — [analog_input NAME] ADC inputs (M8P or io_board)
+neopixels             [Neopixel]           — [neopixel NAME] LED chains
+mcus                  [McuInfo]            — declared [mcu] / [mcu NAME] / [io_board NAME] sections
+ams                   AmsConfig | null     — optional [ams] + [ams_slot N] filament unit
 ```
 
 Key relationships:
