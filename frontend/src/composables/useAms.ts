@@ -5,7 +5,7 @@ import { computed, ref } from "vue";
 
 import { useBaseThreadStore } from "../stores/baseThread";
 import { useConsoleStore } from "../stores/console";
-import { amsFacade, type AmsState } from "../facades/amsFacade";
+import { amsFacade, type AmsMaterial, type AmsState } from "../facades/amsFacade";
 import { describeErrorOr } from "../core/error-format";
 
 const busy = ref(false);
@@ -40,5 +40,7 @@ export function useAms() {
     unwind: (index: number, length: number, speed: number) =>
       run(`wind back T${index}`, () => amsFacade.unwind(index, length, speed)),
     setCurrent: (slot: number) => run("set the loaded slot", () => amsFacade.setCurrent(slot)),
+    setMaterial: (index: number, material: AmsMaterial | null) =>
+      run(`set the filament of T${index}`, () => amsFacade.setMaterial(index, material)),
   };
 }

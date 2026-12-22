@@ -3,9 +3,10 @@
 // Only this facade touches the generated OpenAPI client for it.
 
 import { AmsService } from "../../generated/api/index";
-import type { AmsStateResponse } from "../../generated/api/index";
+import type { AmsMaterial as AmsMaterialDto, AmsStateResponse } from "../../generated/api/index";
 
 export type AmsState = AmsStateResponse;
+export type AmsMaterial = AmsMaterialDto;
 
 export const amsFacade = {
   /** Load slot 0-3 or unload (-1) — runs M640 through MDI (park, cut, change, purge). */
@@ -16,6 +17,9 @@ export const amsFacade = {
     AmsService.amsUnwind(index, { length, speed }),
   /** After handling filament by hand: say which slot is really loaded (-1: none). */
   setCurrent: (slot: number): Promise<AmsState> => AmsService.amsSetCurrentSlot({ slot }),
+  /** What is in a slot (the slicer syncs it); null: forget it. */
+  setMaterial: (index: number, material: AmsMaterial | null): Promise<AmsState> =>
+    material ? AmsService.amsSetMaterial(index, material) : AmsService.amsClearMaterial(index),
 };
 
 export default amsFacade;

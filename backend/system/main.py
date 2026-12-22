@@ -45,6 +45,7 @@ from routers import (
     machine_lifecycle as machine_lifecycle_router,
     machineconfig as machineconfig_router,
     macros as macros_router,
+    moonraker as moonraker_router,
     octoprint as octoprint_router,
     ui_settings as ui_settings_router,
     agent_confirmations as agent_confirmations_router,
@@ -179,6 +180,8 @@ app.include_router(machine_lifecycle_router.router)
 # slicers (Orca, PrusaSlicer, Cura) send G-code through.
 app.include_router(FilesRouter.router)
 app.include_router(octoprint_router.router)
+# OrcaSlicer reads the AMS filament (Moonraker subset).
+app.include_router(moonraker_router.router)
 
 # Per-domain routers.
 for _router in _MODULE_ROUTERS:

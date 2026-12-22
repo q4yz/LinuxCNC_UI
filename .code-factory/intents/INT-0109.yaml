@@ -1,0 +1,44 @@
+schemaVersion: 1
+id: INT-0109
+title: The AMS slots' materials reach slicers through Moonraker's lane_data
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: SlicerFilamentService
+symbolKind: class
+reason: The operator wants the slicer to show the filament that is in the AMS, and to enter type and colour per slot; the hardware has no tag reader, so only the operator knows it.
+whyThisWorkedBest: OrcaSlicer's Moonraker printer agent reads the lane_data namespace over plain HTTP, so two GET routes are enough and no slicer plugin is needed. The materials are one JSON file in backend/data that the machine backend writes and the system service reads, so a sync also works while the machine is off.
+alternativesRejected:
+  - "Emulating a Happy Hare MMU: needs /printer/objects/query, a larger surface, and is only the slicer's second choice."
+  - "A full Moonraker emulation: uploads already work through the OctoPrint subset."
+  - "Keeping the materials in the UI settings: the settings belong to the frontend, and the slicer would depend on their layout."
+lessonsLearned: []
+invariants:
+  - The lane field is the tool number as text; OrcaSlicer skips a lane where it is a number.
+  - An empty material means no filament in the lane; empty slots are still listed so the tool order holds.
+  - The routes only read; they never move or heat anything.
+tags:
+  - filament
+  - ams
+  - slicer
+linkedIssueId: null
+createdAt: 2026-12-22T00:00:00.000Z
+updatedAt: 2026-12-22T13:07:59.301Z
+anchorHashes:
+  backend/common/core/filament_materials.py#method:INT-0109:materials_file: sha256:31c76a4ae5d628ce
+  backend/common/core/filament_materials.py#method:INT-0109:load_materials: sha256:e398c4e4651de35a
+  backend/common/core/filament_materials.py#method:INT-0109:save_material: sha256:6886e39acf88cebf
+  backend/machine/routers/ams.py#method:INT-0109:set_material: sha256:341347c79171e04c
+  backend/machine/routers/ams.py#method:INT-0109:clear_material: sha256:dee7849bfe4201ce
+  backend/machine/services/filament/AmsService.py#method:INT-0109:set_material: sha256:1f65dc2c566a8421
+  backend/system/routers/moonraker.py#method:INT-0109:server_info: sha256:239fccaaa2757b4b
+  backend/system/routers/moonraker.py#method:INT-0109:database_item: sha256:6aec64828538cf13
+  backend/system/services/SlicerFilamentService.py#method:INT-0109:machine_running: sha256:4fc236282a98af38
+  backend/system/services/SlicerFilamentService.py#method:INT-0109:lanes: sha256:ceb25722ad31d64e
+  backend/system/services/SlicerFilamentService.py#method:INT-0109:_snapshot: sha256:897c872db205078b
+  backend/system/services/SlicerFilamentService.py#method:INT-0109:get_slicer_filament_service: sha256:d3c424065c5b37c9
+  frontend/src/components/filament/AmsMaterialEditor.vue#method:INT-0109:applyTypeDefaults: sha256:917e63d167c53f4f
+  frontend/src/components/filament/AmsMaterialEditor.vue#method:INT-0109:save: sha256:c2faf01384509b23
+  frontend/src/components/filament/AmsPanel.vue#method:INT-0109:storeMaterial: sha256:10fd68adb507df22
+  frontend/src/core/filamentTypes.ts#method:INT-0109:filamentType: sha256:84e6efc8dcc1fee1

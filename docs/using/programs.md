@@ -22,6 +22,9 @@ The slicer gets its answer at once, also for a long print: the file is converted
 background (below), and the load or start follows when it is converted. A file whose
 conversion failed is not loaded; sending the same file again while it still converts is refused.
 
+With an AMS, OrcaSlicer can also read which filament is in which slot:
+[Filament in the slots](ams.md#filament-in-the-slots-and-the-slicer).
+
 **Starting from the slicer** — switch on **Settings → Slicer → Start prints sent from the
 slicer**, and *Upload and print* starts the print like the Start button: the file's `G28` /
 `G29` (homing, levelling) run first, then the program. The machine must be on and idle; a

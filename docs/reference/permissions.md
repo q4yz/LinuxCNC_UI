@@ -98,6 +98,8 @@ For now every web user is **admin** (there are no logins yet).
 | GET | `/ws/_schema/telemetry` | `machine.read` | yes |
 | WS | `/ws/telemetry` | `machine.read` | yes |
 | PUT | `/api/v1/ams/current` | `machine.tune` | confirm |
+| DELETE | `/api/v1/ams/slots/{index}/material` | `machine.tune` | confirm |
+| PUT | `/api/v1/ams/slots/{index}/material` | `machine.tune` | confirm |
 | PUT | `/api/v1/bedmesh/enable` | `machine.tune` | confirm |
 | POST | `/api/v1/modules/axis/settings` | `machine.tune` | confirm |
 | PUT | `/api/v1/print-tuning` | `machine.tune` | confirm |
@@ -186,6 +188,8 @@ For now every web user is **admin** (there are no logins yet).
 | GET | `/api/v1/modules/bedmesh/meshes` | `machine.read` | yes |
 | GET | `/api/v1/modules/bedmesh/meshes/{name}` | `machine.read` | yes |
 | GET | `/api/v1/system/machine` | `machine.read` | yes |
+| GET | `/server/database/item` | `machine.read` | yes |
+| GET | `/server/info` | `machine.read` | yes |
 | GET | `/api/v1/modules/macros` | `macros.read` | yes |
 | GET | `/api/v1/modules/macros/{name}` | `macros.read` | yes |
 | GET | `/api/v1/modules/macros/{name}/content` | `macros.read` | yes |

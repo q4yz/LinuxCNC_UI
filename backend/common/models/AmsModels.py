@@ -4,9 +4,21 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 
+class AmsMaterial(BaseModel):
+    """What the operator put in a slot; the slicer's filament sync reads it."""
+
+    material: str = Field(..., min_length=1, max_length=32, pattern=r"^[A-Za-z0-9][A-Za-z0-9 +\-]*$",
+                          description="The type as slicers name it: PLA, PETG, ABS, TPU, PLA-CF, ...")
+    color: str = Field("#FFFFFF", pattern=r"^#[0-9A-Fa-f]{6}$", description="'#RRGGBB'.")
+    name: str = Field("", max_length=64, description="Brand or note (shown on the card).")
+    nozzle_temp: int = Field(0, ge=0, le=500, description="°C; 0: the slicer's own.")
+    bed_temp: int = Field(0, ge=0, le=200, description="°C; 0: the slicer's own.")
+
+
 class AmsSlotResponse(BaseModel):
     index: int = Field(..., description="0-based; the slicer's T<index>.")
     status: str = Field(..., description="'ready' = filament there, 'empty', or what the unit reports.")
+    material: AmsMaterial | None = Field(None, description="What is in it (None: not entered).")
 
 
 class AmsStateResponse(BaseModel):
@@ -45,6 +57,6 @@ class AmsCurrentRequest(BaseModel):
 
 
 __all__ = [
-    "AmsChangeRequest", "AmsCurrentRequest", "AmsMoveRequest",
+    "AmsChangeRequest", "AmsCurrentRequest", "AmsMaterial", "AmsMoveRequest",
     "AmsSlotResponse", "AmsStateResponse",
 ]

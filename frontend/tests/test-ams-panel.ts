@@ -51,3 +51,16 @@ test("E-stop stops the unit: no change or feed until reset; the buffer reading s
   assert.match(panel, /data-testid="ams-gated"/);
   assert.match(panel, /data-testid="ams-buffer"/);
 });
+
+test("a slot's filament is set on the card, through the facade", () => {
+  assert.match(panel, /<AmsMaterialEditor/);
+  assert.match(panel, /:disabled="!auth\.can\('machine\.tune'\)"/);
+  assert.match(read("facades/amsFacade.ts"), /AmsService\.amsSetMaterial\(index, material\) : AmsService\.amsClearMaterial\(index\)/);
+});
+
+test("known filament types bring start temperatures; names pass the backend's check", async () => {
+  const { FILAMENT_TYPES, filamentType } = await import(pathToFileURL(resolve(src, "core/filamentTypes.ts")).href);
+  assert.equal(filamentType(" petg ")?.nozzle, 240);
+  assert.equal(filamentType("unobtainium"), undefined);
+  for (const type of FILAMENT_TYPES) assert.match(type.name, /^[A-Z0-9][A-Z0-9 +-]{0,31}$/);
+});

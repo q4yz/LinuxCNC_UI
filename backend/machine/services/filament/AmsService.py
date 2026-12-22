@@ -27,9 +27,10 @@ from typing import Any
 from core import filament_contract as contract
 from core import motion_io
 from core.atomic_json import atomic_write_json
+from core.filament_materials import load_materials, save_material
 from core.secret_file import DATA_DIR
 from exceptions import BadRequestError, ConflictError, ServiceUnavailableError
-from models.AmsModels import AmsSlotResponse, AmsStateResponse
+from models.AmsModels import AmsMaterial, AmsSlotResponse, AmsStateResponse
 from models.machineconfig.HardwareJsonModels import Ams
 from services.HalPinService import HalPinService
 
@@ -82,12 +83,15 @@ class AmsService(HalPinService):
         pins: AmsPins | None = None,
         config: Ams | None = None,
         state_file: Path | None = None,
+        materials_file: Path | None = None,
         poll_s: float = 0.01,
     ) -> None:
         self.config = config
         self._pins = pins
         self._sensor = sensor
         self._state_file = Path(state_file or os.environ.get(STATE_ENV) or DEFAULT_STATE_FILE)
+        self._materials_file = materials_file
+        self._materials = load_materials(materials_file)
         self._poll_s = poll_s
         self._loop: asyncio.AbstractEventLoop | None = None
         self._current = contract.NO_SLOT
@@ -218,6 +222,19 @@ class AmsService(HalPinService):
         except OSError as exc:
             logger.warning("AMS: could not store the loaded slot: %s", exc)
 
+    # @intent:INT-0109 The AMS slots' materials reach slicers through Moonraker's lane_data
+    def set_material(self, index: int, material: AmsMaterial | None) -> None:
+        """The operator says what is in a slot (``None``: forget it). Allowed
+        at any time, also while a print runs: nothing moves."""
+        if self.config is None:
+            raise ConflictError("This machine has no [ams] in its profile.")
+        if not 0 <= index < self.slot_count:
+            raise BadRequestError(f"slot must be 0-{self.slot_count - 1}, got {index}")
+        try:
+            self._materials = save_material(index, material, self._materials_file)
+        except OSError as exc:
+            raise ServiceUnavailableError(f"The material could not be stored: {exc}") from exc
+
     # -- state ------------------------------------------------------------- #
 
     # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
@@ -249,7 +266,7 @@ class AmsService(HalPinService):
                 status = "ready" if bool(self._read(pin)) else "empty"
             else:
                 status = "ready"
-            slots.append(AmsSlotResponse(index=idx, status=status))
+            slots.append(AmsSlotResponse(index=idx, status=status, material=self._materials.get(idx)))
         return AmsStateResponse(
             configured=True,
             slot_count=self.slot_count,

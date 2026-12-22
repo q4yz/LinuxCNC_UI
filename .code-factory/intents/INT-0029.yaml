@@ -20,7 +20,7 @@ tags:
   - hal
 linkedIssueId: null
 createdAt: 2026-12-07T20:16:02.000Z
-updatedAt: 2026-12-21T16:39:33.669Z
+updatedAt: 2026-12-22T13:07:58.723Z
 anchorHashes:
   backend/common/core/filament_contract.py#file:INT-0029: sha256:8346863ca9bc4fb1
   backend/common/core/motion_io.py#method:INT-0029:ini_lines: sha256:9fbe53769f70771d
@@ -37,7 +37,7 @@ anchorHashes:
   backend/machine/services/filament/AmsService.py#method:INT-0029:set_current: sha256:d990eaac397b7c78
   backend/machine/services/filament/AmsService.py#method:INT-0029:_default_sensor: sha256:02632b6e6560e98a
   backend/machine/services/filament/AmsService.py#method:INT-0029:_read_sensor: sha256:efe192779650778c
-  backend/machine/services/filament/AmsService.py#method:INT-0029:state: sha256:880a0000ac7098f0
+  backend/machine/services/filament/AmsService.py#method:INT-0029:state: sha256:bbb4fb36bb6e3ba3
   backend/machine/services/filament/AmsService.py#method:INT-0029:_manual_move: sha256:f98fd6372d7888bd
   backend/machine/services/filament/AmsService.py#method:INT-0029:feed: sha256:86eec349df59747a
   backend/machine/services/filament/AmsService.py#method:INT-0029:unwind: sha256:8ea4f8e55d8ecb7e

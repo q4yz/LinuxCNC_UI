@@ -7,6 +7,7 @@ _AUTH_DIR = _tempfile.mkdtemp(prefix="linuxcnc-ui-auth-")
 _os.environ.setdefault("LINUXCNC_UI_USERS_DB", _os.path.join(_AUTH_DIR, "users.db"))
 _os.environ.setdefault("LINUXCNC_UI_SESSION_SECRET", "test-session-secret")
 _os.environ.setdefault("LINUXCNC_UI_AMS_STATE", _os.path.join(_AUTH_DIR, "ams_state.json"))
+_os.environ.setdefault("LINUXCNC_UI_AMS_MATERIALS", _os.path.join(_AUTH_DIR, "ams_materials.json"))
 
 """Shared pytest fixtures for the machine-backend tests.
 

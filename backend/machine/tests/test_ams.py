@@ -7,7 +7,8 @@ import time
 
 import pytest
 from core import motion_io
-from exceptions import ServiceUnavailableError
+from exceptions import BadRequestError, ConflictError, ServiceUnavailableError
+from models.AmsModels import AmsMaterial
 from models.machineconfig.HardwareJsonModels import Ams
 from services.filament.AmsService import AmsPins, AmsService
 
@@ -154,3 +155,30 @@ async def test_ams_service_surfaces_gated_error(tmp_path):
             await svc.feed(0, 10.0, 20.0)
     finally:
         hal.stop()
+
+
+def test_the_material_of_a_slot_is_stored_and_reported(tmp_path):
+    path = tmp_path / "materials.json"
+    svc = AmsService(config=_ams(), state_file=tmp_path / "ams.json", materials_file=path)
+    assert svc.state().slots[0].material is None
+
+    petg = AmsMaterial(material="PETG", color="#FF8800", nozzle_temp=240, bed_temp=75)
+    svc.set_material(1, petg)
+    assert [s.material for s in svc.state().slots] == [None, petg]
+
+    again = AmsService(config=_ams(), state_file=tmp_path / "ams.json", materials_file=path)
+    assert again.state().slots[1].material == petg
+    again.set_material(1, None)
+    assert again.state().slots[1].material is None
+
+    with pytest.raises(BadRequestError):
+        svc.set_material(2, petg)
+    with pytest.raises(ConflictError):
+        AmsService(materials_file=path).set_material(0, petg)
+
+
+@pytest.mark.parametrize("bad", [{"material": ""}, {"material": 'PLA"'}, {"material": "PLA", "color": "red"},
+                                 {"material": "PLA", "nozzle_temp": 900}])
+def test_a_material_the_slicer_could_not_read_is_refused(bad):
+    with pytest.raises(ValueError):
+        AmsMaterial.model_validate(bad)

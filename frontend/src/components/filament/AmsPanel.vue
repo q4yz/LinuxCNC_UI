@@ -9,6 +9,8 @@ import { storeToRefs } from "pinia";
 
 import BaseButton from "../../ui/BaseButton.vue";
 import BaseCard from "../../ui/BaseCard.vue";
+import AmsMaterialEditor from "./AmsMaterialEditor.vue";
+import type { AmsMaterial } from "../../facades/amsFacade";
 import { useAms } from "../../composables/useAms";
 import { useAuthStore } from "../../stores/authStore";
 import { SystemState, useMachineStore } from "../../stores/stateFacade";
@@ -35,6 +37,7 @@ const slots = computed(() =>
       index,
       ready: slot?.status === "ready",
       status: slot?.status || "—",
+      material: slot?.material ?? null,
     };
   }),
 );
@@ -83,6 +86,14 @@ const correction = ref<number>(NO_SLOT);
 // @intent:INT-0106 Machine cards show store state and send commands through facades
 async function applyCorrection() {
   await ams.setCurrent(correction.value);
+}
+
+// -- what is in a slot (the slicer syncs it) -- //
+const editing = ref<number | null>(null);
+// @intent:INT-0109 The AMS slots' materials reach slicers through Moonraker's lane_data
+async function storeMaterial(material: AmsMaterial | null) {
+  const index = editing.value;
+  if (index !== null && (await ams.setMaterial(index, material)) && editing.value === index) editing.value = null;
 }
 
 // -- manual feed / wind back (setup) -- //
@@ -145,6 +156,21 @@ const manualSpeed = ref(20);
               <div class="truncate text-xs text-gray-400">{{ slot.ready ? "filament" : slot.status }}</div>
             </div>
           </div>
+          <button
+            type="button"
+            class="flex min-w-0 items-center gap-2 rounded border border-gray-700 px-2 py-1 text-left text-xs hover:border-gray-500 disabled:opacity-60"
+            :disabled="!auth.can('machine.tune')"
+            :title="auth.can('machine.tune') ? `Set the filament in T${slot.index} (for the slicer)` : 'Log in to set the filament'"
+            :data-testid="`ams-material-${slot.index}`"
+            @click="editing = editing === slot.index ? null : slot.index"
+          >
+            <span class="h-4 w-4 shrink-0 rounded-full border border-gray-500"
+                  :style="slot.material ? { backgroundColor: slot.material.color } : undefined" />
+            <span class="min-w-0">
+              <span class="block truncate text-gray-100">{{ slot.material?.material ?? "Set filament" }}</span>
+              <span v-if="slot.material?.name" class="block truncate text-gray-400">{{ slot.material.name }}</span>
+            </span>
+          </button>
           <span v-if="current === slot.index" class="text-xs font-semibold text-blue-300">loaded</span>
           <BaseButton
             v-else
@@ -159,6 +185,16 @@ const manualSpeed = ref(20);
           </BaseButton>
         </div>
       </div>
+
+      <AmsMaterialEditor
+        v-if="editing !== null"
+        :slot-index="editing"
+        :material="slots[editing]?.material ?? null"
+        :busy="busy"
+        @save="storeMaterial"
+        @clear="storeMaterial(null)"
+        @close="editing = null"
+      />
 
       <!-- loaded slot, sensors, unload -->
       <div class="flex flex-wrap items-center gap-2 text-xs text-gray-300">

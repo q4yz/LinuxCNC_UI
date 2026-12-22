@@ -25,6 +25,9 @@ const DEV_PROXY = {
   // OctoPrint-compatible slicer upload (backend/system/routers/octoprint.py).
   '^/api/(version|server|login|settings|printerprofiles|printer|job|connection|files)(/|\\?|$)': { target: SYSTEM_TARGET, changeOrigin: true },
 
+  // Moonraker subset: slicers read the AMS filament (backend/system/routers/moonraker.py).
+  '/server/': { target: SYSTEM_TARGET, changeOrigin: true },
+
   // Remove the trailing slashes here:
   '/api/v1/system': { target: SYSTEM_TARGET, changeOrigin: true },
   // Central UI settings — system service, so they work with the machine offline.

@@ -12,6 +12,7 @@ from fastapi import APIRouter, Path
 from models.AmsModels import (
     AmsChangeRequest,
     AmsCurrentRequest,
+    AmsMaterial,
     AmsMoveRequest,
     AmsStateResponse,
 )
@@ -62,4 +63,22 @@ async def unwind(payload: AmsMoveRequest, index: int = _INDEX) -> AmsStateRespon
 def set_current(payload: AmsCurrentRequest) -> AmsStateResponse:
     service = get_ams_service()
     service.set_current(payload.slot)
+    return service.state()
+
+
+@router.put("/slots/{index}/material", response_model=AmsStateResponse, operation_id="amsSetMaterial",
+            summary="Say what is in a slot (type, colour, temperatures) — the slicer syncs it")
+# @intent:INT-0109 The AMS slots' materials reach slicers through Moonraker's lane_data
+def set_material(payload: AmsMaterial, index: int = _INDEX) -> AmsStateResponse:
+    service = get_ams_service()
+    service.set_material(index, payload)
+    return service.state()
+
+
+@router.delete("/slots/{index}/material", response_model=AmsStateResponse, operation_id="amsClearMaterial",
+               summary="Forget what is in a slot")
+# @intent:INT-0109 The AMS slots' materials reach slicers through Moonraker's lane_data
+def clear_material(index: int = _INDEX) -> AmsStateResponse:
+    service = get_ams_service()
+    service.set_material(index, None)
     return service.state()

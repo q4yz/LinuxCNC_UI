@@ -71,7 +71,7 @@ def _api_paths(app: str, tmp_path: Path) -> List[str]:
     )
     paths = json.loads(out.read_text(encoding="utf-8"))["paths"]
     # Concrete request paths: {param} -> a sample segment.
-    return sorted(re.sub(r"\{[^}]+\}", "sample", p) for p in paths if p.startswith("/api"))
+    return sorted(re.sub(r"\{[^}]+\}", "sample", p) for p in paths if p.startswith(("/api", "/server/")))
 
 
 @pytest.fixture(scope="module")

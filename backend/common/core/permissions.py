@@ -165,6 +165,8 @@ MACHINE_ROUTES: Mapping[tuple[str, str], Permission] = {
     ("POST", "/api/v1/ams/slots/{index}/feed"): P.HEATERS,
     ("POST", "/api/v1/ams/slots/{index}/unwind"): P.HEATERS,
     ("PUT", "/api/v1/ams/current"): P.MACHINE_TUNE,
+    ("PUT", "/api/v1/ams/slots/{index}/material"): P.MACHINE_TUNE,
+    ("DELETE", "/api/v1/ams/slots/{index}/material"): P.MACHINE_TUNE,
     # The print statistics and the timelapses (the Files page)
     ("GET", "/api/v1/jobs"): P.MACHINE_READ,
     ("DELETE", "/api/v1/jobs/{job_id}"): P.FILES_WRITE,
@@ -220,6 +222,9 @@ SYSTEM_ROUTES: Mapping[tuple[str, str], Permission] = {
     ("GET", "/api/job"): P.FILES_WRITE,
     ("GET", "/api/connection"): P.FILES_WRITE,
     ("POST", "/api/files/local"): P.FILES_WRITE,
+    # Moonraker subset: a slicer reads which filament is in the AMS
+    ("GET", "/server/info"): P.MACHINE_READ,
+    ("GET", "/server/database/item"): P.MACHINE_READ,
     ("GET", f"{_MESHES}/meshes"): P.MACHINE_READ,
     ("GET", f"{_MESHES}/defaults"): P.MACHINE_READ,
     ("GET", f"{_MESHES}/meshes/{{name}}"): P.MACHINE_READ,

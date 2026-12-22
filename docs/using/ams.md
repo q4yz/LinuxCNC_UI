@@ -139,6 +139,29 @@ extruder dragging the filament through a released motor. The AMS board runs the 
 The protocol-2 keys need the AMS firmware with protocol 2 (Remora-m8p `ams`); an older board is
 still accepted without them.
 
+## Filament in the slots, and the slicer
+
+Under each slot the AMS card shows what is in it. Tap it to enter the **type** (PLA, PETG, …; pick
+one or type your own), the **colour**, a brand or note, and the **nozzle and bed temperature**.
+A known type fills in usual temperatures; 0 leaves them to the slicer. This is information
+for the slicer only: it heats nothing and does not change a running print. It is kept over a
+restart; change it when you change the spool.
+
+**OrcaSlicer** (2.3.2 or newer) reads it with its filament sync:
+
+1. Set the printer's **Printer Agent** to **Moonraker**: in 2.3.2 in the printer connection
+   dialog (the Wi-Fi symbol beside the printer), in newer versions in the printer settings,
+   *Basic information → Advanced* (switch the settings mode to Advanced to see it).
+2. Keep the host type **OctoPrint**, the hostname and the API key as they are
+   ([Programs and slicers](programs.md)): uploads still use them.
+3. Press the **sync** button in the *Filament* section of the sidebar. T0 … T3 become the slicer's filaments
+   1 … 4, with type and colour.
+
+A slot whose sensor sees no filament, or that has nothing entered, is shown as empty. The sync also
+works while LinuxCNC is off; the sensors are unknown then, so every slot shows what was entered.
+OrcaSlicer picks its *generic* preset of the type; choose your own preset afterwards if you have one.
+PrusaSlicer and Cura have no such sync.
+
 ## Step by step: M-codes and macros
 
 `M640 P<n>` (and the slicer's `T<n>`) runs the whole change: lift, cut, park, the hand-over,
