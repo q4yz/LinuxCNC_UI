@@ -55,7 +55,7 @@ const bufferText = computed(() => {
   return typeof value === "boolean" ? (value ? "tension" : "slack") : value.toFixed(3);
 });
 const changeHint = computed(() => {
-  if (!connected.value) return "The AMS is not connected";
+  if (!connected.value) return "The IO board that drives the AMS is not connected";
   if (!unitEnabled.value) return "E-stop: the unit does not move";
   if (changing.value) return "A tool change is running";
   if (!machineIdle.value) return "Only while the machine is on and idle (a print changes by itself)";
@@ -109,10 +109,10 @@ const manualSpeed = ref(20);
       <span
         class="rounded px-2 py-0.5 text-xs"
         :class="connected ? 'bg-green-800 text-green-100' : 'bg-red-900 text-red-100'"
-        :title="connected ? `${state?.model} ${state?.firmware}` : 'Not connected'"
+        :title="connected ? `${state?.model} ${state?.firmware}` : 'The IO board that drives the AMS does not answer: its USB cable, power and firmware'"
         data-testid="ams-link"
       >
-        {{ connected ? (state?.status === "busy" ? state?.action || "busy" : "ready") : "offline" }}
+        {{ connected ? (state?.status === "busy" ? state?.action || "busy" : "ready") : "IO board not connected" }}
       </span>
     </template>
 

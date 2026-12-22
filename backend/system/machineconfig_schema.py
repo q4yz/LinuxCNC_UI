@@ -470,7 +470,8 @@ REMORA_CAN_NODE_KEYS = frozenset({"canbus_uuid", "can_node", "can_hub", "mandato
 # ``[io_board NAME]``: an MCU with ``connection: io_board`` implied.
 # ``serial`` (required) is the USB serial device — best a
 # ``/dev/serial/by-id/...`` path, like Klipper's own ``serial`` key —
-# ``baud_rate`` the line speed (default 115200), ``board`` the free-form
+# ``baud_rate`` the line speed (default 250000, the node firmware's
+# fixed one), ``board`` the free-form
 # board name. On ``[mcu NAME] connection: io_board`` the device is
 # ``interface`` instead of ``serial``.
 IO_BOARD_KEYS = frozenset({"serial", "baud_rate", "board"})

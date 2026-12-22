@@ -162,7 +162,7 @@ EOF
             FAILED+=("$name")
         fi
     elif [ "$name" = "io-board" ]; then
-        if gcc -std=c99 -O2 -Wall -I/usr/include/linuxcnc \
+        if gcc -std=gnu99 -DULAPI -O2 -Wall -I/usr/include/linuxcnc \
                 -I../../Firmware/FirmwareSource/Remora-OS6/drivers/can \
                 -o "$WORK_DIR/io-board" IoBoard/io-board.c IoBoard/io_board_core.c IoBoard/io_board_sim.c \
                 -llinuxcnchal -lm \

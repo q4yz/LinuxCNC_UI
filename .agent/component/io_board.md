@@ -1,20 +1,21 @@
 # MCU: slow USB IO board (`io_board`)
 
 > **Implemented status:** a board running the Remora node firmware
-> (Remora-m8p `Firmware/FirmwareSource/Remora-OS6/ams/AMS_PROTOCOL.md`) on a
-> USB serial link. One userspace HAL component per board,
-> `backend/common/io_board/component.py`, owns the port. Router:
+> (Remora-m8p, `REMORA_SERIAL_NODE`: the CAN node protocol,
+> `drivers/can/CAN_PROTOCOL.md`, in `serialFrame.h` frames) on a USB serial
+> link. One userspace HAL component per board, the C program `io-board`
+> (Remora-m8p `LinuxCNC/Components/IoBoard`, built by
+> `scripts/install_hal_components.sh`), owns the port. Router:
 > `IoBoardRouterMapper` (`backend/system/services/halcompiler/mcus/`).
-> Tests: `backend/common/tests/test_io_board.py` (component, against
-> `io_board.sim.SimulatedNode`), `backend/system/tests/test_io_board_config.py`
-> (config -> HAL).
+> Tests: Remora-m8p `IoBoard/test/run.sh` (against the firmware's own node
+> logic), `backend/system/tests/test_io_board_config.py` (config -> HAL).
 
 ## 1. INGESTION (Hand-Written CFG)
 
 ```cfg
 [io_board ams]                 // the name prefixes its pins: ams:PB4
 serial: /dev/serial/by-id/usb-...   // required: the USB serial device
-baud_rate: 115200              // (Optional) default 115200
+baud_rate: 250000              // (Optional) leave it out: fixed in the firmware
 board: Creality V4.3.1         // (Optional) free-form name
 
 [mcu ams]                      // the same board, written as an MCU
@@ -33,6 +34,7 @@ name space (both are `mcus[]` in `hardware.json`).
 |---|---|---|
 | `DIGITAL_IN`, `ENDSTOP` | `INPUT` (16) | `io-<board>.<pin>.in` / `.in-not` |
 | `DIGITAL_OUT` | `OUTPUT` (8) | `io-<board>.<pin>.out` |
+| `ANALOG_IN` | `ANALOG` (4) | `io-<board>.analog.<pin>` (0 ... 1) |
 | `STEP` + `DIR` (+ `ENABLE`) of one owner | `MOTOR` (8), move-based | `io-<board>.<owner>.*` |
 
 Anything else (PWM, analog, LEDs, accelerometer) is `IoBoardPinError`.
@@ -43,30 +45,35 @@ active high), `^` / `~` pull up / down.
 ## 3. HAL
 
 ```hal
-loadusr -Wn io-ams <venv>/bin/python <root>/backend/common/io_board/component.py \
-    --name=ams --serial=/dev/serial/by-id/... --baud=115200 \
-    --input=pa1=PA_1:3 --output=pb4=PB_4:0 --motor=slot1=PA_0,PA_1,PC_3:1
-net door-in   <= io-ams.pa1.in
+loadusr -Wn io-ams io-board --name=ams --serial=/dev/serial/by-id/... \
+    --input=pa5=PA_5:2 --output=pb4=PB_4:0 --analog=pc5=PC_5 \
+    --motor=ams-slot-0=PC_2,PB_9,PC_3:0:0:145.45:500
+net door-in   <= io-ams.pa5.in
 net light-out => io-ams.pb4.out
 ```
 
-No `addf`: the component polls the board every 50 ms (`--period`). The
-component name is `io-<board>` with `_` -> `-` (HAL pin prefixes split at
-the first `.`). A board with no pins routed to it is not started.
+No `addf`: the component runs every 10 ms (`--period`). The component name
+is `io-<board>` with `_` -> `-` (HAL pin prefixes split at the first `.`).
+A board with no pins routed to it is not started. `--baud` is passed only
+when the profile sets `baud_rate`; the default is
+`SERIAL_NODE_BAUD_DEFAULT` in `serialFrame.h`, the firmware's.
 
-Component pins besides the per-pin ones: `connected` (out), `halt` (in, a
-rising edge stops every motor). Motor pins: in `steps` (s32, relative),
-`speed`, `accel` (steps/s, steps/s²), `stop-input` (s32, input index or -1),
-`stop-level`, `start` (rising edge: `MOVE`), `stop`, `enable`; out
-`position`, `moving`, `done`, `on-input`, `enabled`, `error`.
+Component pins besides the per-pin ones: `connected`, `rx-errors` (frames
+the board received damaged), `firmware` (its git commit, u32) out; `enable`
+(E-stop gate), `abort` in; with motors the `cmd.*`, `manual.*` and
+`follow.*` command ports.
 
 ## 4. LINK
 
-* Configured at every connect and after `! boot` (`CLEAR` ... `COMMIT`).
-* Every command is retried 3x with the same sequence number (a lost reply
-  is not executed twice).
-* The board goes to `safe` after 1 s without a command (motors stop and
-  disable, outputs at their safe level); the component re-sends outputs
-  and enables then.
-* Link lost: `connected` 0, every input reads Low, motors `moving` /
-  `enabled` 0; it reconnects every second. The machine must be safe at Low.
+* Handshake: IDENTIFY, ASSIGN, then BEGIN / MODULE / END, at every connect.
+  A frame without reply is sent again 5 times, 50 ms apart. A board that
+  kept its number (LinuxCNC restarted) stays RUNNING or SAFE; that is
+  accepted, not only PREOP.
+* `connected` follows the state in the board's heartbeat, not the mere
+  arrival of bytes: TRUE only for RUNNING. No heartbeat for 350 ms, SAFE
+  (the board heard no command for 100 ms) or an unplugged port: FALSE,
+  every input Low, the running move fails with `ERR_LINK`.
+* It reconnects by itself, a replugged port included. The machine must be
+  safe at Low.
+* A refused configuration (e.g. a pin the board needs itself) is logged
+  once and tried again every second.

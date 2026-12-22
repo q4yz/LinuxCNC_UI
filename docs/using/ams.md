@@ -12,8 +12,8 @@ card. A machine has an `[ace]` or an `[ams]`, not both.
 
 ## The board
 
-Any Remora board can run the AMS firmware (Remora-m8p, `Firmware/build.sh`,
-`ams/AMS_PROTOCOL.md`). Ready builds:
+The AMS hangs on a serial IO board (`[io_board]`) with the Remora node firmware (Remora-m8p,
+`Firmware/build.sh`). Ready builds:
 
 | Board | Firmware | Link |
 |---|---|---|
@@ -22,6 +22,21 @@ Any Remora board can run the AMS firmware (Remora-m8p, `Firmware/build.sh`,
 
 **Flashing the Creality V4.3.1:** copy `firmware.bin` to an SD card under a name the board has
 never flashed before (`ams-001.bin`, then `ams-002.bin`, …), put it in, power on, wait 20 s.
+
+Board firmware and the `io-board` HAL component belong together: update both. Firmware from before
+2026-12-22 talks at another speed and does not connect any more.
+
+### The card says "IO board not connected"
+
+LinuxCNC gets no usable answer from the board. In a terminal, with LinuxCNC running:
+
+- `halcmd show pin io-ams.connected` is the link itself, `halcmd show pin io-ams.rx-errors` the frames
+  that reached the board damaged since its reset. If that number keeps rising, bytes get lost
+  on the way (cable, or old firmware).
+- `halcmd show pin io-ams.firmware` is the board's firmware commit; 0 means it does not say (older
+  firmware).
+- LinuxCNC's own output has lines that start with `io-ams:`. They say why: the port cannot be
+  opened, a pin was refused, the board hears no commands, another protocol version.
 
 The Creality V4.3.1's pins:
 
@@ -42,11 +57,12 @@ they open).
 [input_pin toolhead_filament]      # on the printer's own Remora board, as for the ACE
 pin: ^PG11
 
+[io_board ams]                     # the board; its pins are ams:PC2, ams:PB9, ...
+serial: /dev/serial/by-id/usb-...  # ls /dev/serial/by-id
+
 [ams]
 toolhead_sensor: toolhead_filament
 # hub_sensor: ams_hub              # an [input_pin], optional
-serial: /dev/ttyUSB0               # default; better /dev/serial/by-id/...
-# baud: 115200
 enable_pin: !PC3                   # default enable pin of every slot (`!`: active low)
 accel: 500                         # mm/s² of every feed move (0: no ramp)
 bowden_length: 700                 # AMS -> toolhead sensor (mm)

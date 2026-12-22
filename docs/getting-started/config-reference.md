@@ -27,7 +27,7 @@ The board (a Remora board on SPI, Ethernet, a CAN node, a VFD). One `[mcu]`; mor
 #   The transport's device: the spidev path for remora-spi, socket:// for remora-eth, a
 #   serial port for vfd_rs485 and io_board.
 #baud_rate:
-#   The serial line speed (vfd_rs485: 9600, io_board: 115200).
+#   The serial line speed (vfd_rs485: 9600, io_board: leave it out, see [io_board]).
 #board_reset_pin:
 #   A pin on the Remora board that resets it (remora-spi / remora-eth).
 ```
@@ -88,13 +88,19 @@ A slow IO board on USB (Remora node firmware): digital inputs, outputs and
 move-based motors, through one userspace HAL component `io-<name>`. The same as
 `[mcu <name>]` with `connection: io_board` (and `interface` for `serial`). Its pins
 are prefixed `<name>:`, e.g. `pin: ams:PB4`; `!` inverts, `^` / `~` pull up / down.
-No joints, PWM or analog pins. When the link drops, every input reads low.
+No joints or PWM pins. When the link drops, every input reads low.
+
+`io-<name>.connected` is TRUE only while the board reports that it runs the configuration and hears
+the commands. `io-<name>.rx-errors` counts the frames that reached the board damaged: it must stand
+still. `io-<name>.firmware` is the git commit of the board's firmware (hexadecimal).
 
 ```ini
 [io_board ams]
 serial:
 #   The USB serial device, best /dev/serial/by-id/usb-...
-#baud_rate: 115200
+#baud_rate: 250000
+#   Leave it out. The speed is fixed in the board's firmware, 250000; another value here
+#   only breaks the link.
 #board:
 #   The board's name, free-form.
 ```
