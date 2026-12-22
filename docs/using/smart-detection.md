@@ -51,7 +51,7 @@ machine judges whether the print has failed. After three bad pictures in a row t
 picture and a warning. If you choose so, it also pauses the print. Pictures do not leave the
 machine.
 
-### Setting it up
+### Setting up the spaghetti detection
 
 1. Point the default camera (Settings → Camera) at the print, close and well lit. The part should fill
    a good share of the picture.
@@ -65,7 +65,7 @@ machine.
 A paused print keeps its **heaters on** and the nozzle stays where it is. In the notice, *It is fine:
 stop watching this print* switches the detection off until the next print starts.
 
-### What it cannot do
+### What the spaghetti detection cannot do
 
 - It recognises loose tangles well. A thin, flat mess on the bed, a small part that came loose, or a layer
   shift can go unnoticed.
