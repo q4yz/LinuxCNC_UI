@@ -18,7 +18,7 @@ tags:
   - settings
 linkedIssueId: null
 createdAt: 2026-12-07T20:27:54.000Z
-updatedAt: 2026-12-07T20:37:38.894Z
+updatedAt: 2026-12-22T13:25:11.412Z
 anchorHashes:
   frontend/src/layout/pagePanels.ts#method:INT-0096:panelDef: sha256:f4645c519e329371
   frontend/src/layout/pagePanels.ts#method:INT-0096:newUid: sha256:e56d478c9d2cf014

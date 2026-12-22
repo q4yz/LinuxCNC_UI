@@ -102,7 +102,8 @@ class AxisService(HalPinService):
             routine.start()
             return
         if routine.handles(axis):
-            # Z homes on the probe: a probe move, not LinuxCNC's own homing.
+            # Z homes on the probe (a probe move, not LinuxCNC's own
+            # homing), or the bed is checked before Z.
             from core.homing_routine import HomingStep
 
             axes = () if axis.lower() == "all" else (axis.upper(),)

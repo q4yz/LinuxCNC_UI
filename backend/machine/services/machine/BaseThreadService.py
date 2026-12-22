@@ -14,6 +14,7 @@ from models.PrintTuningModels import PrintTuningState
 from models.LedModels import Led
 from models.McuModels import McuStateResponse
 from services.machine.McuService import get_mcu_service
+from services.vision.BedCheckService import get_bed_check_service
 from services.motion.AxisService import get_axis_service
 from models.program.ProgramModels import ProgramProgressResponse
 from services.program.ProgramService import get_program_lifecycle_service
@@ -74,6 +75,7 @@ class BaseThreadSnapshotService:
         # print tuning and the AMS: live, no endpoints of their own to poll
         print_tuning = self._print_tuning_state() if include_progress else None
         ams = self._ams_state() if include_progress else None
+        bed_check = get_bed_check_service().hold() if include_progress else None
 
         elapsed_ms = (time.monotonic() - started) * 1000.0
         logger.debug(
@@ -94,6 +96,7 @@ class BaseThreadSnapshotService:
             leds=leds,
             print_tuning=print_tuning,
             ams=ams,
+            bed_check=bed_check,
         )
 
         # --- WRAPPERS ---

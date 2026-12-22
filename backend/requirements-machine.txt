@@ -11,5 +11,8 @@
 # Resonance tests (ResonanceService: the accelerometer spectrum, shaper fit).
 numpy>=1.24
 
+# Empty-bed check (services/vision): decodes the camera's JPEG.
+pillow>=10.0
+
 # USB serial transport (AMS / IO boards).
 pyserial>=3.5

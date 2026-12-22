@@ -70,6 +70,7 @@ from routers import (
     ams as ams_router,
     calibration as calibration_router,
     jobs as jobs_router,
+    bed_check as bed_check_router,
     timelapse as timelapse_router,
     mcode as mcode_router,
     mcu as mcu_router,
@@ -201,6 +202,11 @@ async def lifespan(app: FastAPI):
 
     get_job_history()
     get_timelapse_service().start()
+
+    # The empty-bed check before Z homes (off unless switched on).
+    from services.vision.BedCheckService import get_bed_check_service
+
+    get_bed_check_service().start()
 
     # Probe OpenAPI schema generation now that every router is
     # mounted. A regression that triggers a silent partial
@@ -357,6 +363,7 @@ app.include_router(calibration_router.router)
 # The print statistics and the timelapses (the Files page).
 app.include_router(jobs_router.router)
 app.include_router(timelapse_router.router)
+app.include_router(bed_check_router.router)
 
 
 # @intent:INT-0050 The machine backend creates every webgui HAL pin before ready(), then writes start values

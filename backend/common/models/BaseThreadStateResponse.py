@@ -3,6 +3,7 @@ from typing import Union, Dict, List, Optional
 from pydantic import BaseModel, Field
 
 from models.AmsModels import AmsStateResponse
+from models.BedCheckModels import BedCheckHold
 from models.AxisModels import AxisStateResponse, SpeedOverrideResponse
 from models.IoModels import IoState
 from models.LedModels import Led
@@ -90,5 +91,12 @@ class BaseThreadSnapshotResponse(BaseModel):
         description=(
             "The AMS filament unit; omitted when the machine has none. Only in the base/all "
             "tiers (the actions: /api/v1/ams)."
+        ),
+    )
+    bed_check: Optional[BedCheckHold] = Field(
+        default=None,
+        description=(
+            "The empty-bed check refused to home Z; omitted otherwise. Only in the base/all "
+            "tiers (the actions: /api/v1/bed-check)."
         ),
     )

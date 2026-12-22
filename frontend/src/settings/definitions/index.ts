@@ -8,6 +8,7 @@ import "./layout";
 import "./machine";
 import "./probing";
 import "./slicer";
+import "./smart";
 import "./units";
 
 export {};

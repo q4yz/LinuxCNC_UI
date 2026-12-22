@@ -22,6 +22,7 @@ from models.IoModels import IoState
 from models.LedModels import Led
 from models.McuModels import McuStateResponse
 from models.PrintTuningModels import PrintTuningState
+from models.BedCheckModels import BedCheckHold
 from models.program.ProgramModels import ProgramProgressResponse
 from models.TemperatureStateResponse import TemperatureStateResponse
 from mappers.tools.ToolResponseMapper import ToolStateResponseModel
@@ -55,6 +56,7 @@ class BaseThreadSnapshotMapper:
         leds: Optional[List[Led]] = None,
         print_tuning: Optional[PrintTuningState] = None,
         ams: Optional[AmsStateResponse] = None,
+        bed_check: Optional[BedCheckHold] = None,
     ) -> BaseThreadSnapshotResponse:
         """Return a snapshot whose ``None`` sub-snapshots will be
         stripped by the route's ``response_model_exclude_none=True``.
@@ -70,5 +72,6 @@ class BaseThreadSnapshotMapper:
             leds=leds,
             print_tuning=print_tuning,
             ams=ams,
+            bed_check=bed_check,
             timestamp=_utc_timestamp(),
         )

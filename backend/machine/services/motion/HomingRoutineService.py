@@ -18,15 +18,18 @@ timeout) and says why in the console log. The generator sets
 ``[TRAJ] NO_FORCE_HOMING = 1`` for such a machine so the routine's
 moves run before every joint is homed; :meth:`require_homed` keeps a
 program from starting on a machine that is not.
+
+With the empty-bed check on (``services.vision.BedCheckService``) a homing
+that includes Z homes X and Y first, then looks at the bed, then homes Z.
 """
 from __future__ import annotations
 
 import logging
 import threading
 import time
-from typing import Any, Callable, Dict, List, Optional
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional
 
-from core.homing_routine import HomingStep, parse_homing_routine
+from core.homing_routine import HomingStep, homed_axes, parse_homing_routine
 from models.machineconfig.HardwareJsonModels import SafeZHome, ZVirtualEndstop
 from exceptions import BadRequestError, ConflictError
 from hardware import dispatch_mdi, get_stat_channel, linuxcnc
@@ -34,6 +37,9 @@ from hardware.Connection import MachineState, execute_sync_cmd
 from services.machine.ConsoleLogger import LogLevel, get_console_logger
 from services.machine.HardwareConfigService import HardwareConfigService
 from services.program.MacroExecutionService import MacroExecutionService, get_macro_execution_service
+
+if TYPE_CHECKING:
+    from services.vision.BedCheckService import BedCheckService
 
 logger = logging.getLogger("backend.services.motion.HomingRoutineService")
 
@@ -54,10 +60,12 @@ class HomingRoutineService:
         config: Optional[HardwareConfigService] = None,
         macros: Optional[MacroExecutionService] = None,
         joints_of: Optional[Callable[[str], List[int]]] = None,
+        bed_check: Optional[BedCheckService] = None,
     ) -> None:
         self._config = config or HardwareConfigService()
         self._macros = macros
         self._joints_of = joints_of
+        self._bed_check = bed_check
         self._worker: Optional[threading.Thread] = None
         self._lock = threading.Lock()
 
@@ -71,9 +79,12 @@ class HomingRoutineService:
 
     # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def handles(self, axis: str) -> bool:
-        """Does homing ``axis`` go through this service — the routine, or
-        a Z that homes on the probe (``"all"`` includes Z)?"""
-        return self.applies_to(axis) or (self.virtual_z() is not None and axis.lower() in ("all", "z"))
+        """Does homing ``axis`` go through this service — the routine, a Z
+        that homes on the probe, or the bed check before Z (``"all"``
+        includes Z)?"""
+        return self.applies_to(axis) or (
+            axis.lower() in ("all", "z") and (self.virtual_z() is not None or self._bed_guard() is not None)
+        )
 
     # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     def applies_to(self, axis: str) -> bool:
@@ -188,8 +199,17 @@ class HomingRoutineService:
         console = get_console_logger()
         console.log_event(f"Running the homing routine ({len(steps)} step(s)).", level=LogLevel.INFO, source="CMD")
         self._unhome_outside_limits(stat)
+        guard = self._bed_guard()
+        homed = homed_axes(steps)
+        if homed is not None and "Z" not in homed:
+            guard = None
+        done: set[str] = set()  # homed in this run
         for step in steps:
-            if step.kind == "home":
+            if step.kind == "home" and guard is not None:
+                reason, passed = self._home_guarded(stat, step, guard, done)
+                if passed:
+                    guard = None  # once per run
+            elif step.kind == "home":
                 reason = self._home(stat, step)
             elif step.kind == "z_tilt":
                 reason = self._z_tilt(stat)
@@ -210,6 +230,63 @@ class HomingRoutineService:
                     return f"homing axis {letter.upper()} in place: {reason}"
         execute_sync_cmd("mode", 1.0, _MODE_MANUAL)
         return None
+
+    # @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+    def _bed_guard(self) -> Optional[BedCheckService]:
+        """The empty-bed check, when it is switched on."""
+        if self._bed_check is None:
+            from services.vision.BedCheckService import get_bed_check_service
+
+            self._bed_check = get_bed_check_service()
+        return self._bed_check if self._bed_check.enabled() else None
+
+    # @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+    def _home_guarded(self, stat: Any, step: HomingStep, guard: BedCheckService,
+                      done: set[str]) -> tuple[Optional[str], bool]:
+        """``step`` with the bed check in it: as soon as X and Y are homed
+        in this run — before the routine moves the head over the bed, and
+        before Z. A step that homes Z earlier homes X and Y first. The
+        reason it stopped, and whether the check passed."""
+        letters = [a.upper() for a in step.axes] or [
+            str(a.get("id", "")).upper() for a in self._config.get_axes()
+        ]
+        with_z = "Z" in letters
+        first = [l for l in letters if l != "Z"]
+        if with_z:
+            first = [l for l in ("Y", "X") if l not in first and l not in done and self._axis_joints(l)] + first
+        reason = self._home_axes(stat, first)
+        if reason is not None:
+            return reason, False
+        done.update(first)
+        if not with_z and any(l not in done and self._axis_joints(l) for l in ("X", "Y")):
+            return None, False
+        reason = guard.refuse_z_homing()
+        if reason is not None:
+            return reason, False
+        if with_z:
+            reason = self._home(stat, HomingStep(kind="home", line=step.line, axes=("Z",)))
+        return reason, True
+
+    # @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+    def start_xy(self) -> None:
+        """The homing as far as X and Y, then stop: the head where the bed
+        check looks past it. Z is not homed."""
+        steps: List[HomingStep] = []
+        missing = {l for l in ("X", "Y") if self._axis_joints(l)}
+        for step in self.routine()[0]:
+            if step.kind == "home":
+                axes = tuple(l for l in ([a.upper() for a in step.axes] or sorted(missing)) if l != "Z")
+                if not axes:
+                    break  # Z first: X and Y without the routine's Z part
+                steps.append(HomingStep(kind="home", line=step.line, axes=axes))
+                missing -= set(axes)
+                if not missing:
+                    break
+            elif step.kind == "mdi":
+                steps.append(step)
+        if missing:
+            steps.append(HomingStep(kind="home", line="G28 X Y", axes=tuple(sorted(missing))))
+        self.start(steps)
 
     # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     @staticmethod

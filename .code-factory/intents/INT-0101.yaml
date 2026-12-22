@@ -19,7 +19,7 @@ tags:
   - layout
 linkedIssueId: null
 createdAt: 2026-12-07T20:37:36.000Z
-updatedAt: 2026-12-07T20:37:37.334Z
+updatedAt: 2026-12-22T13:25:10.519Z
 anchorHashes:
   frontend/src/App.vue#method:INT-0101:startMachineTraffic: sha256:d1bf6af876e2cf1e
   frontend/src/App.vue#method:INT-0101:stopMachineTraffic: sha256:416be95f67b7d921

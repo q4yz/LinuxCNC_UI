@@ -19,13 +19,13 @@ tags:
   - pinia
 linkedIssueId: null
 createdAt: 2026-12-07T20:27:54.000Z
-updatedAt: 2026-12-21T16:39:48.417Z
+updatedAt: 2026-12-22T13:25:11.914Z
 anchorHashes:
   frontend/src/stores/baseThread.ts#method:INT-0090:applyIo: sha256:16857de8139bc125
   frontend/src/stores/baseThread.ts#method:INT-0090:applyLeds: sha256:afbbac44c86e52c6
   frontend/src/stores/baseThread.ts#method:INT-0090:applyPrintTuning: sha256:584011f379801484
   frontend/src/stores/baseThread.ts#method:INT-0090:applyAms: sha256:cea1f92671edb928
-  frontend/src/stores/baseThread.ts#method:INT-0090:refresh: sha256:0e7091501cb8c097
+  frontend/src/stores/baseThread.ts#method:INT-0090:refresh: sha256:f326a216d4de3603
   frontend/src/stores/baseThread.ts#method:INT-0090:fetchStaticAxes: sha256:084d7f4673b79f34
   frontend/src/stores/baseThread.ts#method:INT-0090:armPoll: sha256:f3fff34b83510238
   frontend/src/stores/baseThread.ts#method:INT-0090:start: sha256:7397309a1116a901

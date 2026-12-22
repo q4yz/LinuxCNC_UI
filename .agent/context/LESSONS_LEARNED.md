@@ -423,6 +423,10 @@ needs per-frame processing (e.g. an on-screen reticle), do it in
 ``ustreamer``'s user-facing overlays or in a separate frontend
 canvas — never in Python.
 
+The empty-bed check (`services/vision/`, INT-0110) is not that: it
+decodes a few single JPEGs with Pillow when a homing asks, off the event
+loop, and never touches the stream. Keep `cv2` out of it as well.
+
 ### 4.2 Dependency diagnostics for external binaries
 
 When a backend feature depends on an external binary (``ustreamer``

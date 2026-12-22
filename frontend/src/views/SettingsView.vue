@@ -40,6 +40,7 @@ const TAB_GROUPS: TabGroup[] = [
   { id: "Machine", categories: ["Machine", "Temperature", "Probing", "Slicer"] },
   { id: INTERFACE_TAB, categories: ["Page layout", "Macro Buttons"], includeViewer: true },
   { id: "Camera", categories: ["Camera"] },
+  { id: "Smart detection", categories: ["Smart detection"] },
   { id: "Assistant", categories: ["Assistant"] },
 ];
 

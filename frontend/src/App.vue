@@ -29,6 +29,7 @@ import ModalConfirmHost from './components/ModalConfirmHost.vue'
 import FloatingPanelHost from './components/FloatingPanelHost.vue'
 import ToastContainer from './components/ToastContainer.vue'
 import UpdateOverlay from './components/UpdateOverlay.vue'
+import BedCheckNotice from './components/vision/BedCheckNotice.vue'
 import { useSystemUpdateStore } from './stores/systemUpdate'
 import EStopHeader from './components/EStopHeader.vue'
 import MachineGate from './components/machine/MachineGate.vue'
@@ -174,6 +175,7 @@ onUnmounted(() => {
     <!-- Global Overlays -->
     <FloatingPanelHost />
     <AgentPanel />
+    <BedCheckNotice />
     <ModalConfirmHost />
     <UpdateOverlay />
     <ToastContainer />

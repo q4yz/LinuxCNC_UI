@@ -101,6 +101,8 @@ img/
 # The AMS: the loaded slot, and what the operator put in each slot.
 /backend/data/ams_state.json
 /backend/data/ams_materials.json
+# The empty-bed check's pictures.
+/backend/data/bed_check/
 /machine_config/example/goal/machine.cfg
 /machine_config/example/goal/machine.hal
 /machine_config/m_codes/M101

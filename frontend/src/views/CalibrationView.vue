@@ -8,6 +8,7 @@ import { calibrationFacade, type CalibrationItem } from "../facades/calibrationF
 import { printTuningFacade } from "../facades/printTuningFacade";
 import { machineLifecycleFacade } from "../facades/machineLifecycleFacade";
 import CalibrationCard from "../components/calibration/CalibrationCard.vue";
+import BedCheckSetup from "../components/vision/BedCheckSetup.vue";
 import BedMeshView from "./BedMeshView.vue";
 import { BaseButton, Icon } from "../ui";
 import { describeError } from "../core/error-format";
@@ -24,6 +25,7 @@ const loaded = ref(false);
 const unavailable = ref(false);
 const busy = ref(false);
 const meshOpen = ref(false);
+const bedCheckOpen = ref(false);
 const scroller = ref<HTMLElement | null>(null);
 let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -152,7 +154,7 @@ function scrollBy(direction: number) {
 
 // @intent:INT-0102 Views compose panels for one page and keep page-level state only
 function onKey(event: KeyboardEvent) {
-  if (event.key === "Escape") meshOpen.value = false;
+  if (event.key === "Escape") meshOpen.value = bedCheckOpen.value = false;
 }
 
 onMounted(() => {
@@ -174,6 +176,8 @@ onBeforeUnmount(() => {
         {{ due }} due
       </span>
     </h1>
+    <BaseButton v-if="loaded && !unavailable" variant="secondary" size="sm" data-testid="bed-check-open"
+                @click="bedCheckOpen = true">Empty-bed check</BaseButton>
     <!-- phones swipe; the arrows would sit under the STOP box there -->
     <div class="hidden gap-2 sm:flex">
       <BaseButton variant="secondary" size="sm" aria-label="Scroll left" @click="scrollBy(-1)">
@@ -225,6 +229,22 @@ onBeforeUnmount(() => {
         </BaseButton>
       </div>
       <BedMeshView />
+    </section>
+  </div>
+
+  <div
+    v-if="bedCheckOpen"
+    class="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-2 sm:p-6"
+    data-testid="bed-check-dialog"
+    @click.self="bedCheckOpen = false"
+  >
+    <section class="flex max-h-full w-full max-w-3xl flex-col gap-4 overflow-y-auto rounded-lg border border-gray-600 bg-gray-900 p-4">
+      <div class="flex justify-end">
+        <BaseButton variant="secondary" size="sm" @click="bedCheckOpen = false">
+          <Icon name="close" class="mr-1 h-4 w-4" /> Close
+        </BaseButton>
+      </div>
+      <BedCheckSetup />
     </section>
   </div>
 </template>

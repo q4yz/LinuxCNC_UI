@@ -1,0 +1,91 @@
+schemaVersion: 1
+id: INT-0110
+title: "Z homes only over an empty bed: X and Y home first, then one camera picture decides"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: BedCheckService
+symbolKind: class
+reason: A print left on the bed makes homing Z a crash. The operator wants a camera check before Z homes that works with the bed at any height and the head in the picture, and that can be switched off.
+whyThisWorkedBest: With X and Y homed the head always stands at the same place, away from the bed, so the check runs there inside the homing. Z is unknown then, so the bed's outline is searched along the exact projection between pictures of the empty bed low and high, and the straightened bed is compared with the empty one. Plain numpy on one picture, no model and nothing running between checks.
+alternativesRejected:
+  - "Checking before anything moves: the head may hide the bed or stand in front of it anywhere."
+  - "Only one assumed bed colour: a logo, screws or a scratch would count as objects."
+  - "A neural detector: needs training pictures and memory a 1 GB board does not have to spare."
+lessonsLearned:
+  - The bed's outline has to be placed by soft measures (edge contrast, likeness all over); counting spots over a threshold fails for a grey bed in front of a grey frame.
+invariants:
+  - Off unless switched on (smart.bed_check).
+  - "It fails safe: no camera, a dark or unclear picture or no reference refuses to home Z."
+  - The check comes after X and Y are homed and before any later line of the homing routine.
+  - Home anyway counts for one homing and expires after 10 minutes.
+tags:
+  - vision
+  - homing
+  - safety
+linkedIssueId: null
+createdAt: 2026-12-22T00:00:00.000Z
+updatedAt: 2026-12-22T13:25:08.688Z
+anchorHashes:
+  backend/machine/routers/bed_check.py#method:INT-0110:get_state: sha256:0aff917ce841afdf
+  backend/machine/routers/bed_check.py#method:INT-0110:home_xy: sha256:44c2922fe325ca61
+  backend/machine/routers/bed_check.py#method:INT-0110:take_picture: sha256:9158efe357b15a05
+  backend/machine/routers/bed_check.py#method:INT-0110:get_picture: sha256:a27ededb84bc70ca
+  backend/machine/routers/bed_check.py#method:INT-0110:add_reference: sha256:a7ee85158fd5863e
+  backend/machine/routers/bed_check.py#method:INT-0110:get_reference_picture: sha256:d69b5da4367e43ea
+  backend/machine/routers/bed_check.py#method:INT-0110:delete_reference: sha256:02fbf4fc62b9d85d
+  backend/machine/routers/bed_check.py#method:INT-0110:test: sha256:d679aa28ec6554b2
+  backend/machine/routers/bed_check.py#method:INT-0110:skip: sha256:189440c6fb30eafc
+  backend/machine/routers/bed_check.py#method:INT-0110:dismiss: sha256:06b64c456b67b091
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0110:_bed_guard: sha256:737440a6ee17eff6
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0110:_home_guarded: sha256:c67be0c0c1f23108
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0110:start_xy: sha256:404312276834fe04
+  backend/machine/services/vision/bed_compare.py#method:INT-0110:order_corners: sha256:5350ff58f4de3203
+  backend/machine/services/vision/bed_compare.py#method:INT-0110:_homography: sha256:5cc99a6911d788d7
+  backend/machine/services/vision/bed_compare.py#method:INT-0110:between: sha256:e75f4c3186d5424d
+  backend/machine/services/vision/bed_compare.py#method:INT-0110:_sample: sha256:32aa2e5b3e864de2
+  backend/machine/services/vision/bed_compare.py#method:INT-0110:_grid: sha256:c27437393421250b
+  backend/machine/services/vision/bed_compare.py#method:INT-0110:_ring: sha256:8a723a9930bebec3
+  backend/machine/services/vision/bed_compare.py#method:INT-0110:_different: sha256:34d9a74c7f7579c5
+  backend/machine/services/vision/bed_compare.py#method:INT-0110:_distance: sha256:32e6480eb9a9c570
+  backend/machine/services/vision/bed_compare.py#method:INT-0110:_largest_patch: sha256:81fcf182f43c6276
+  backend/machine/services/vision/bed_compare.py#method:INT-0110:_near: sha256:da42a33ab72b09f2
+  backend/machine/services/vision/bed_compare.py#method:INT-0110:_outlines: sha256:67ce1c8fba27496a
+  backend/machine/services/vision/bed_compare.py#method:INT-0110:_area: sha256:d444f67460ef1d3d
+  backend/machine/services/vision/bed_compare.py#method:INT-0110:compare: sha256:eb5744bddf4631e6
+  backend/machine/services/vision/bed_compare.py#method:INT-0110:_gain: sha256:b18223d649f40e8a
+  backend/machine/services/vision/bed_compare.py#method:INT-0110:_in_hidden: sha256:2152260b6071b146
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:start: sha256:2d29d6bec2aca293
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:enabled: sha256:ad0b0ffdc08fe35b
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:hold: sha256:274251b51b7aafbf
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:state: sha256:0722eaa72ae3216f
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:_skips: sha256:1cb665ef51d473fb
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:skip_next: sha256:3121ff58aabbdabf
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:dismiss: sha256:cd035df80707b36d
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:_references: sha256:f2fb070dbba4f664
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:_store: sha256:7d7dcc8924fd1ebb
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:add_reference: sha256:75e0a05c6247d360
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:delete_reference: sha256:eb5076fd6d1c9a7d
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:reference_path: sha256:0d97f81f098ca7a7
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:picture_path: sha256:0969cdd31d851191
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:_write: sha256:302d26084b62962c
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:_grab: sha256:a015c22cfb66b6c9
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:_decode: sha256:e50a6d85e25bed00
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:take_picture: sha256:e3fa57c1db815feb
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:check: sha256:89f24abe9ec2de62
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:_look: sha256:53edd0e75beecf45
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:_points: sha256:98c30053d6b63642
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:_load: sha256:20d72f69dd63d625
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:refuse_z_homing: sha256:21bd1882b448281c
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:get_bed_check_service: sha256:3489f1ef47ce877d
+  frontend/src/components/vision/BedCheckNotice.vue#method:INT-0110:answer: sha256:c7a0cc9a91ab1736
+  frontend/src/components/vision/BedCheckSetup.vue#method:INT-0110:run: sha256:527a86f719dadf6d
+  frontend/src/components/vision/BedCheckSetup.vue#method:INT-0110:forget: sha256:7d4e22b7e6da296a
+  frontend/src/components/vision/BedCheckSetup.vue#method:INT-0110:takePicture: sha256:7465764f98b9523f
+  frontend/src/components/vision/BedCheckSetup.vue#method:INT-0110:onTap: sha256:e7db514e2626a28c
+  frontend/src/components/vision/BedCheckSetup.vue#method:INT-0110:save: sha256:266ef3c060437a7c
+  frontend/src/components/vision/BedCheckSetup.vue#method:INT-0110:remove: sha256:a995a3bc20a30700
+  frontend/src/components/vision/BedCheckSetup.vue#method:INT-0110:test: sha256:2d6ef0803c97846b
+  frontend/src/components/vision/BedPicture.vue#method:INT-0110:path: sha256:4386a4bd4a7a2070
+  frontend/src/components/vision/BedPicture.vue#method:INT-0110:onClick: sha256:e775bba23c170a8f

@@ -167,6 +167,17 @@ MACHINE_ROUTES: Mapping[tuple[str, str], Permission] = {
     ("PUT", "/api/v1/ams/current"): P.MACHINE_TUNE,
     ("PUT", "/api/v1/ams/slots/{index}/material"): P.MACHINE_TUNE,
     ("DELETE", "/api/v1/ams/slots/{index}/material"): P.MACHINE_TUNE,
+    # The empty-bed check before Z homes
+    ("GET", "/api/v1/bed-check"): P.CAMERA_VIEW,
+    ("GET", "/api/v1/bed-check/picture"): P.CAMERA_VIEW,
+    ("GET", "/api/v1/bed-check/references/{reference_id}/picture"): P.CAMERA_VIEW,
+    ("POST", "/api/v1/bed-check/home-xy"): P.MACHINE_MOTION,
+    ("POST", "/api/v1/bed-check/picture"): P.CALIBRATION_MANAGE,
+    ("POST", "/api/v1/bed-check/references"): P.CALIBRATION_MANAGE,
+    ("DELETE", "/api/v1/bed-check/references/{reference_id}"): P.CALIBRATION_MANAGE,
+    ("POST", "/api/v1/bed-check/test"): P.CALIBRATION_MANAGE,
+    ("POST", "/api/v1/bed-check/skip"): P.MACHINE_MOTION,
+    ("POST", "/api/v1/bed-check/dismiss"): P.MACHINE_MOTION,
     # The print statistics and the timelapses (the Files page)
     ("GET", "/api/v1/jobs"): P.MACHINE_READ,
     ("DELETE", "/api/v1/jobs/{job_id}"): P.FILES_WRITE,

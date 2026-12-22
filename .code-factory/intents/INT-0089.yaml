@@ -18,7 +18,7 @@ tags:
   - mappers
 linkedIssueId: null
 createdAt: 2026-12-07T20:27:54.000Z
-updatedAt: 2026-12-21T16:39:47.428Z
+updatedAt: 2026-12-22T13:26:27.871Z
 anchorHashes:
   frontend/src/entities/axis/AxisState.ts#method:INT-0089:positiveOrNull: sha256:1174eea6ef3fb0c7
   frontend/src/entities/axis/SpeedOverride.ts#method:INT-0089:finiteOrNull: sha256:256f61ea3ed67a0d
@@ -71,7 +71,7 @@ anchorHashes:
   frontend/src/mappers/baseThreadMapper.ts#method:INT-0089:toMcuMap: sha256:3f5b76727dd38db4
   frontend/src/mappers/baseThreadMapper.ts#method:INT-0089:toSpeedOverride: sha256:41ba0e6a206b792f
   frontend/src/mappers/baseThreadMapper.ts#method:INT-0089:toIoState: sha256:dc0620e32dddddda
-  frontend/src/mappers/baseThreadMapper.ts#method:INT-0089:toSnapshot: sha256:a9861de37df9e07a
+  frontend/src/mappers/baseThreadMapper.ts#method:INT-0089:toSnapshot: sha256:6604b0b0d2ea3dee
   frontend/src/mappers/filesMapper.ts#method:INT-0089:toFileEntry: sha256:841d230c752032bd
   frontend/src/mappers/filesMapper.ts#method:INT-0089:toFileListing: sha256:c08b4c2e03b05856
   frontend/src/mappers/machineMapper.ts#method:INT-0089:toMachineState: sha256:1d1becac7ebae3e5

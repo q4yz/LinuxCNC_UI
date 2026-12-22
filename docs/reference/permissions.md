@@ -46,12 +46,19 @@ For now every web user is **admin** (there are no logins yet).
 
 | Method | Path | Permission | agent |
 |---|---|---|---|
+| POST | `/api/v1/bed-check/picture` | `calibration.manage` | confirm |
+| POST | `/api/v1/bed-check/references` | `calibration.manage` | confirm |
+| DELETE | `/api/v1/bed-check/references/{reference_id}` | `calibration.manage` | confirm |
+| POST | `/api/v1/bed-check/test` | `calibration.manage` | confirm |
 | PUT | `/api/v1/calibration/{calibration_id}/reminder` | `calibration.manage` | confirm |
 | DELETE | `/api/v1/calibration/{calibration_id}/values` | `calibration.manage` | confirm |
 | POST | `/api/v1/bedmesh/calibrate` | `calibration.run` | confirm |
 | POST | `/api/v1/calibration/{calibration_id}/result` | `calibration.run` | confirm |
 | POST | `/api/v1/calibration/{calibration_id}/start` | `calibration.run` | confirm |
 | POST | `/api/v1/ztilt/adjust` | `calibration.run` | confirm |
+| GET | `/api/v1/bed-check` | `camera.view` | yes |
+| GET | `/api/v1/bed-check/picture` | `camera.view` | yes |
+| GET | `/api/v1/bed-check/references/{reference_id}/picture` | `camera.view` | yes |
 | GET | `/api/v1/modules/camera/devices` | `camera.view` | yes |
 | GET | `/api/v1/modules/camera/status` | `camera.view` | yes |
 | GET | `/api/v1/modules/camera/stream` | `camera.view` | yes |
@@ -78,6 +85,9 @@ For now every web user is **admin** (there are no logins yet).
 | POST | `/api/v1/modules/tools/tools/{tool_id}/target` | `heaters.control` | confirm |
 | POST | `/api/v1/modules/machine_state/estop/activate` | `machine.estop` | yes |
 | POST | `/api/v1/ams/change` | `machine.motion` | confirm |
+| POST | `/api/v1/bed-check/dismiss` | `machine.motion` | confirm |
+| POST | `/api/v1/bed-check/home-xy` | `machine.motion` | confirm |
+| POST | `/api/v1/bed-check/skip` | `machine.motion` | confirm |
 | POST | `/api/v1/modules/axis/home` | `machine.motion` | confirm |
 | POST | `/api/v1/modules/machine_state/mdi` | `machine.motion` | confirm |
 | POST | `/api/v1/modules/machine_state/mode` | `machine.power` | confirm |

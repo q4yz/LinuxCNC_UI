@@ -19,7 +19,7 @@ tags:
   - timelapse
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:22.000Z
-updatedAt: 2026-12-07T20:22:41.446Z
+updatedAt: 2026-12-22T13:25:12.879Z
 anchorHashes:
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:layer_lines: sha256:1ffa001b5ff5de2c
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:slicer_frames: sha256:4b2f46b3112b026d
@@ -39,6 +39,7 @@ anchorHashes:
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_due: sha256:5ff391332a96e8e8
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_maybe_capture: sha256:5bf4ed94d42dd1d2
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_finish: sha256:4f4923bf739e4d23
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_deprioritise_render_child: sha256:8f2b673e72921396
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_render: sha256:74a5db47401d0869
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_write_meta: sha256:d527c68c18236bfc
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_update_meta: sha256:9bdfba1d90b756d6

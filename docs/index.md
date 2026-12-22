@@ -41,6 +41,7 @@ using/hal-tools
 using/macros
 using/accounts
 using/ams
+using/smart-detection
 ```
 
 ```{toctree}
