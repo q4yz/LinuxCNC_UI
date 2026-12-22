@@ -9,6 +9,7 @@ import { printTuningFacade } from "../facades/printTuningFacade";
 import { machineLifecycleFacade } from "../facades/machineLifecycleFacade";
 import CalibrationCard from "../components/calibration/CalibrationCard.vue";
 import BedCheckSetup from "../components/vision/BedCheckSetup.vue";
+import SpaghettiStatus from "../components/vision/SpaghettiStatus.vue";
 import BedMeshView from "./BedMeshView.vue";
 import { BaseButton, Icon } from "../ui";
 import { describeError } from "../core/error-format";
@@ -26,6 +27,7 @@ const unavailable = ref(false);
 const busy = ref(false);
 const meshOpen = ref(false);
 const bedCheckOpen = ref(false);
+const spaghettiOpen = ref(false);
 const scroller = ref<HTMLElement | null>(null);
 let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -154,7 +156,7 @@ function scrollBy(direction: number) {
 
 // @intent:INT-0102 Views compose panels for one page and keep page-level state only
 function onKey(event: KeyboardEvent) {
-  if (event.key === "Escape") meshOpen.value = bedCheckOpen.value = false;
+  if (event.key === "Escape") meshOpen.value = bedCheckOpen.value = spaghettiOpen.value = false;
 }
 
 onMounted(() => {
@@ -178,6 +180,8 @@ onBeforeUnmount(() => {
     </h1>
     <BaseButton v-if="loaded && !unavailable" variant="secondary" size="sm" data-testid="bed-check-open"
                 @click="bedCheckOpen = true">Empty-bed check</BaseButton>
+    <BaseButton v-if="loaded && !unavailable" variant="secondary" size="sm" data-testid="spaghetti-open"
+                @click="spaghettiOpen = true">Spaghetti detection</BaseButton>
     <!-- phones swipe; the arrows would sit under the STOP box there -->
     <div class="hidden gap-2 sm:flex">
       <BaseButton variant="secondary" size="sm" aria-label="Scroll left" @click="scrollBy(-1)">
@@ -245,6 +249,22 @@ onBeforeUnmount(() => {
         </BaseButton>
       </div>
       <BedCheckSetup />
+    </section>
+  </div>
+
+  <div
+    v-if="spaghettiOpen"
+    class="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-2 sm:p-6"
+    data-testid="spaghetti-dialog"
+    @click.self="spaghettiOpen = false"
+  >
+    <section class="flex max-h-full w-full max-w-xl flex-col gap-4 overflow-y-auto rounded-lg border border-gray-600 bg-gray-900 p-4">
+      <div class="flex justify-end">
+        <BaseButton variant="secondary" size="sm" @click="spaghettiOpen = false">
+          <Icon name="close" class="mr-1 h-4 w-4" /> Close
+        </BaseButton>
+      </div>
+      <SpaghettiStatus />
     </section>
   </div>
 </template>

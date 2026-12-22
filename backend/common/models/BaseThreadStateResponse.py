@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 
 from models.AmsModels import AmsStateResponse
 from models.BedCheckModels import BedCheckHold
+from models.SpaghettiModels import SpaghettiHold
 from models.AxisModels import AxisStateResponse, SpeedOverrideResponse
 from models.IoModels import IoState
 from models.LedModels import Led
@@ -98,5 +99,12 @@ class BaseThreadSnapshotResponse(BaseModel):
         description=(
             "The empty-bed check refused to home Z; omitted otherwise. Only in the base/all "
             "tiers (the actions: /api/v1/bed-check)."
+        ),
+    )
+    spaghetti: Optional[SpaghettiHold] = Field(
+        default=None,
+        description=(
+            "The running print looks failed and nobody answered yet; omitted otherwise. Only in the "
+            "base/all tiers (the actions: /api/v1/spaghetti)."
         ),
     )

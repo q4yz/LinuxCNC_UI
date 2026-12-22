@@ -19,9 +19,9 @@ tags:
   - websocket
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:22.000Z
-updatedAt: 2026-12-22T13:25:09.611Z
+updatedAt: 2026-12-22T16:52:39.177Z
 anchorHashes:
-  backend/machine/services/machine/BaseThreadService.py#method:INT-0060:get_snapshot: sha256:dd30c4078bc3ace5
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0060:get_snapshot: sha256:4609c235ba9953b9
   backend/machine/services/machine/BaseThreadService.py#method:INT-0060:get_base_response: sha256:7d5e95321afd1b59
   backend/machine/services/machine/BaseThreadService.py#method:INT-0060:get_static_response: sha256:8003ed4877b2a75f
   backend/machine/services/machine/BaseThreadService.py#method:INT-0060:_read_progress: sha256:2dc00fcae1c9872f

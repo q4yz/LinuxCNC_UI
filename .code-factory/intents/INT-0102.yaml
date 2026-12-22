@@ -18,7 +18,7 @@ tags:
   - views
 linkedIssueId: null
 createdAt: 2026-12-07T20:37:36.000Z
-updatedAt: 2026-12-22T13:25:10.969Z
+updatedAt: 2026-12-22T16:52:40.941Z
 anchorHashes:
   frontend/src/views/BedMeshView.vue#method:INT-0102:run: sha256:0d55c291333e0b02
   frontend/src/views/BedMeshView.vue#method:INT-0102:refresh: sha256:130e7e9de5c3b9ab
@@ -44,7 +44,7 @@ anchorHashes:
   frontend/src/views/CalibrationView.vue#method:INT-0102:threshold: sha256:41e9e731a0d4fdd9
   frontend/src/views/CalibrationView.vue#method:INT-0102:command: sha256:c43b0fa90920ea51
   frontend/src/views/CalibrationView.vue#method:INT-0102:scrollBy: sha256:693fcc8c45794b23
-  frontend/src/views/CalibrationView.vue#method:INT-0102:onKey: sha256:1932f54a3680b654
+  frontend/src/views/CalibrationView.vue#method:INT-0102:onKey: sha256:4d25c1c4daa63021
   frontend/src/views/ConfigView.vue#method:INT-0102:openEditor: sha256:de2bab2b6d2a293e
   frontend/src/views/EditorView.vue#method:INT-0102:loadFromRoute: sha256:3d15f97f2a431550
   frontend/src/views/EditorView.vue#method:INT-0102:promptUnsavedClose: sha256:62ace295c99b52ed

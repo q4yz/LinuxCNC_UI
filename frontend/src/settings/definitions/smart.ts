@@ -22,3 +22,46 @@ export const bedCheckSensitivity = new SelectSetting(
   ],
   { order: 1, description: "How different a spot must look from the empty bed to count as an object." },
 );
+
+/** Read by the machine backend's SpaghettiService. */
+export const spaghettiEnabled = new CheckboxSetting("Smart detection", "Spaghetti detection", "smart.spaghetti", false, {
+  order: 10,
+  description:
+    "The camera watches every print and tells when it looks failed. Switching it on downloads the detector " +
+    "(about 35 MB) to the machine. State and test: Calibration -> Spaghetti detection.",
+});
+
+export const spaghettiAction = new SelectSetting(
+  "Smart detection",
+  "Spaghetti detection: when a print looks failed",
+  "smart.spaghetti_action",
+  "warn",
+  [
+    { value: "warn", label: "Show a warning" },
+    { value: "pause", label: "Pause the print and show a warning" },
+  ],
+  { order: 11, description: "A paused print keeps its heaters on and the nozzle where it is." },
+);
+
+export const spaghettiSensitivity = new SelectSetting(
+  "Smart detection",
+  "Spaghetti detection: sensitivity",
+  "smart.spaghetti_sensitivity",
+  "normal",
+  [
+    { value: "low", label: "Low (fewer false alarms)" },
+    { value: "normal", label: "Normal" },
+    { value: "high", label: "High (sees more, more false alarms)" },
+  ],
+  { order: 12, description: "How sure the detector must be, on three pictures in a row." },
+);
+
+/** The ids are the backend's (services/vision/detectors); a new detector gets its line here. */
+export const spaghettiDetector = new SelectSetting(
+  "Smart detection",
+  "Spaghetti detection: detector",
+  "smart.spaghetti_detector",
+  "printguard_light",
+  [{ value: "printguard_light", label: "PrintGuard Light (AGPL-3.0, runs on this machine)" }],
+  { order: 13, description: "What looks at the pictures. They never leave the machine with PrintGuard Light." },
+);

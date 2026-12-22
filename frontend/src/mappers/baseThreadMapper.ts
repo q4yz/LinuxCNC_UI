@@ -1,4 +1,4 @@
-import type { AmsStateResponse, BedCheckHold, IoState, Led, PrintTuningState } from "../../generated/api";
+import type { AmsStateResponse, BedCheckHold, IoState, Led, PrintTuningState, SpaghettiHold } from "../../generated/api";
 import { EMPTY_IO } from "../entities/baseThread/Snapshot";
 import { Snapshot } from "../entities/baseThread/Snapshot";
 import { toProgramProgress } from "./progressMapper";
@@ -106,6 +106,7 @@ export function toSnapshot(wire: unknown): Snapshot {
     printTuning: w.print_tuning && typeof w.print_tuning === "object" ? (w.print_tuning as PrintTuningState) : null,
     ams: w.ams && typeof w.ams === "object" ? (w.ams as AmsStateResponse) : null,
     bedCheck: w.bed_check && typeof w.bed_check === "object" ? (w.bed_check as BedCheckHold) : null,
+    spaghetti: w.spaghetti && typeof w.spaghetti === "object" ? (w.spaghetti as SpaghettiHold) : null,
     timestamp: typeof w.timestamp === "string" ? w.timestamp : null,
   });
 }

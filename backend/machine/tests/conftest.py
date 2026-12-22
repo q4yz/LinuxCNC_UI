@@ -9,6 +9,7 @@ _os.environ.setdefault("LINUXCNC_UI_SESSION_SECRET", "test-session-secret")
 _os.environ.setdefault("LINUXCNC_UI_AMS_STATE", _os.path.join(_AUTH_DIR, "ams_state.json"))
 _os.environ.setdefault("LINUXCNC_UI_AMS_MATERIALS", _os.path.join(_AUTH_DIR, "ams_materials.json"))
 _os.environ.setdefault("LINUXCNC_UI_BED_CHECK_DIR", _os.path.join(_AUTH_DIR, "bed_check"))
+_os.environ.setdefault("LINUXCNC_UI_DETECTORS_DIR", _os.path.join(_AUTH_DIR, "detectors"))
 
 """Shared pytest fixtures for the machine-backend tests.
 

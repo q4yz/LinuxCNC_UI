@@ -23,7 +23,7 @@ import { useMachineOnline } from "../composables/useMachineOnline";
 
 // Entity imports for state typing and re-exporting
 import { ReadingSet } from "../entities/temperature/ReadingSet";
-import type { AmsStateResponse, BedCheckHold, IoState, Led, PrintTuningState } from "../../generated/api";
+import type { AmsStateResponse, BedCheckHold, IoState, Led, PrintTuningState, SpaghettiHold } from "../../generated/api";
 import { EMPTY_IO } from "../entities/baseThread/Snapshot";
 import { ToolList } from "../entities/tools/ToolList";
 import { ProgramProgress } from "../entities/progress/ProgramProgress";
@@ -62,6 +62,8 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
   const ams = shallowRef<AmsStateResponse | null>(null);
   // The empty-bed check refused to home Z (BedCheckNotice).
   const bedCheck = shallowRef<BedCheckHold | null>(null);
+  // The running print looks failed (SpaghettiNotice).
+  const spaghetti = shallowRef<SpaghettiHold | null>(null);
 
   // Legacy wire shape (kept for migration window)
   const sensors = ref<Record<string, any>>({});
@@ -172,6 +174,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
       printTuning.value = snapshot.printTuning;
       ams.value = snapshot.ams;
       bedCheck.value = snapshot.bedCheck;
+      spaghetti.value = snapshot.spaghetti;
 
       timestamp.value = snapshot.timestamp;
       connectionStatus.value = "connected";
@@ -284,6 +287,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
     printTuning,
     ams,
     bedCheck,
+    spaghetti,
     sensors,
     tools,
     timestamp,

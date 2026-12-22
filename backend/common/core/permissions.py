@@ -178,6 +178,11 @@ MACHINE_ROUTES: Mapping[tuple[str, str], Permission] = {
     ("POST", "/api/v1/bed-check/test"): P.CALIBRATION_MANAGE,
     ("POST", "/api/v1/bed-check/skip"): P.MACHINE_MOTION,
     ("POST", "/api/v1/bed-check/dismiss"): P.MACHINE_MOTION,
+    # Spaghetti detection while printing
+    ("GET", "/api/v1/spaghetti"): P.CAMERA_VIEW,
+    ("GET", "/api/v1/spaghetti/picture"): P.CAMERA_VIEW,
+    ("POST", "/api/v1/spaghetti/test"): P.CALIBRATION_MANAGE,
+    ("POST", "/api/v1/spaghetti/dismiss"): P.MACHINE_MOTION,
     # The print statistics and the timelapses (the Files page)
     ("GET", "/api/v1/jobs"): P.MACHINE_READ,
     ("DELETE", "/api/v1/jobs/{job_id}"): P.FILES_WRITE,

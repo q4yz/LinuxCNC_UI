@@ -71,6 +71,7 @@ from routers import (
     calibration as calibration_router,
     jobs as jobs_router,
     bed_check as bed_check_router,
+    spaghetti as spaghetti_router,
     timelapse as timelapse_router,
     mcode as mcode_router,
     mcu as mcu_router,
@@ -208,6 +209,11 @@ async def lifespan(app: FastAPI):
 
     get_bed_check_service().start()
 
+    # Spaghetti detection while printing (off unless switched on).
+    from services.vision.SpaghettiService import get_spaghetti_service
+
+    get_spaghetti_service().start()
+
     # Probe OpenAPI schema generation now that every router is
     # mounted. A regression that triggers a silent partial
     # generation should surface a loud traceback here rather than
@@ -246,6 +252,10 @@ async def lifespan(app: FastAPI):
         await asyncio.wait_for(get_timelapse_service().stop(), timeout=2.0)
     except Exception as exc:  # noqa: BLE001 - defensive
         logger.warning("timelapse stop failed: %s", exc)
+    try:
+        await asyncio.wait_for(get_spaghetti_service().stop(), timeout=2.0)
+    except Exception as exc:  # noqa: BLE001 - defensive
+        logger.warning("spaghetti detection stop failed: %s", exc)
     try:
         await asyncio.wait_for(get_ams_service().stop(), timeout=3.0)
     except Exception as exc:  # noqa: BLE001 - defensive
@@ -364,6 +374,7 @@ app.include_router(calibration_router.router)
 app.include_router(jobs_router.router)
 app.include_router(timelapse_router.router)
 app.include_router(bed_check_router.router)
+app.include_router(spaghetti_router.router)
 
 
 # @intent:INT-0050 The machine backend creates every webgui HAL pin before ready(), then writes start values

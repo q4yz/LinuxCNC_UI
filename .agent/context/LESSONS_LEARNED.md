@@ -426,6 +426,9 @@ canvas — never in Python.
 The empty-bed check (`services/vision/`, INT-0110) is not that: it
 decodes a few single JPEGs with Pillow when a homing asks, off the event
 loop, and never touches the stream. Keep `cv2` out of it as well.
+Spaghetti detection (INT-0111) looks at pictures all through a print, so its
+model runs in a process of its own (`detector_worker`): a SIGILL ends only
+that. Exchanging the detector: `.agent/component/failure_detector.md`.
 
 ### 4.2 Dependency diagnostics for external binaries
 

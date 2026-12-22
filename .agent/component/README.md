@@ -39,6 +39,7 @@ capability classes, and the validation rules a compiler must enforce.
 | `mcu_can_remora.md` | `[mcu NAME]` `connection: remora-can` | **Class C** — a CAN node behind a remora-spi hub: digital I/O, Status Bit into the E-stop. |
 | `mcu_ethercat.md` | `[mcu]` `type: ethercat` | **Class B.** |
 | `mcu_vfd_rs485.md` | `[mcu]` `type: vfd_rs485` | **Class C** — carries a spindle, never a joint. |
+| `failure_detector.md` | UI setting `smart.spaghetti_detector` | Not a config section: how to exchange or add the detector of the spaghetti detection. |
 | `io_board.md` | `[io_board NAME]` / `[mcu NAME]` `connection: io_board` | **Class C** — a slow USB IO node (Remora node protocol): digital I/O and move-based motors through one userspace HAL component. |
 | `mcu_usb_arduino.md` | `[mcu]` `type: usb_arduino` | **Class C — I/O only.** |
 | `duplicate_pin_override.md` | `[duplicate_pin_override]` | Global directive, not a component — emits no HAL. |

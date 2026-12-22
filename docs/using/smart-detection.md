@@ -43,3 +43,40 @@ Take new pictures after moving the camera or changing the print surface.
 - It is an aid, not a safety device.
 
 LinuxCNC must be homed through this UI: homing from another program (AXIS, `halui`) is not checked.
+
+## Spaghetti detection
+
+While a print runs, the camera takes a picture every 8 seconds, and a small neural network on the
+machine judges whether the print has failed. After three bad pictures in a row the UI shows the
+picture and a warning. If you choose so, it also pauses the print. Pictures do not leave the
+machine.
+
+### Setting it up
+
+1. Point the default camera (Settings → Camera) at the print, close and well lit. The part should fill
+   a good share of the picture.
+2. Switch on **Spaghetti detection** in **Settings → Smart detection**. The machine then downloads the
+   detector once, about 35 MB (some 85 MB on the disk), as soon as no print runs. It needs internet for that.
+3. **Calibration → Spaghetti detection** shows what it is doing. Press **Test now** with a good part
+   on the bed: it should say *Looks fine*, well below the alarm value.
+4. Leave *when a print looks failed* on **Show a warning** for a few prints. If there are no false
+   alarms, change it to **Pause the print and show a warning**.
+
+A paused print keeps its **heaters on** and the nozzle stays where it is. In the notice, *It is fine:
+stop watching this print* switches the detection off until the next print starts.
+
+### What it cannot do
+
+- It recognises loose tangles well. A thin, flat mess on the bed, a small part that came loose, or a layer
+  shift can go unnoticed.
+- Without a picture (no camera, too dark) it cannot watch. The print goes on, and the console says so.
+- It is an aid, not a safety device.
+
+### The detector and its licence
+
+The detector is the *Light* model of [PrintGuard](https://github.com/oliverbravery/PrintGuard), licensed
+under **AGPL-3.0**. It is not part of this software: it is downloaded, with its licence text, into
+`backend/data/detectors` when you switch the detection on. To remove it, switch the detection off and
+delete that folder.
+
+The detector can be exchanged. Developers find how in `.agent/component/failure_detector.md`.

@@ -1,0 +1,82 @@
+schemaVersion: 1
+id: INT-0111
+title: "Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: SpaghettiService
+symbolKind: class
+reason: A failed print wastes hours and filament when nobody looks. The operator wants the camera to notice it, a switch for it, and the detector exchangeable behind an interface.
+whyThisWorkedBest: The detector only scores one JPEG; when to look, three in a row, warning or pausing are the service's and the same for every detector. The model runs in a low-priority process that lives as long as the print, so its memory and crashes never reach the machine backend. PrintGuard's Light model is small enough for a CB1 and is downloaded on switching on, because its AGPL licence does not fit into this MIT repository.
+alternativesRejected:
+  - "The model inside the machine backend: an unknown CPU instruction or a lack of memory would end LinuxCNC's user component."
+  - "onnxruntime in requirements-machine.txt: every installation would carry it, and one without a wheel for its Python would fail to update."
+  - "A cloud service: pictures would leave the machine."
+lessonsLearned:
+  - The model only knows squares; a wide picture has to be scored in overlapping squares, else its sides are never looked at.
+invariants:
+  - Off unless switched on (smart.spaghetti); it only warns unless set to pause.
+  - A camera or detector that fails never pauses or stops a print.
+  - Nothing is downloaded before it is switched on, nor while a print runs.
+  - Detectors are reached only through FailureDetector and the DETECTORS registry.
+tags:
+  - vision
+  - program
+linkedIssueId: null
+createdAt: 2026-12-22T00:00:00.000Z
+updatedAt: 2026-12-22T16:54:08.336Z
+anchorHashes:
+  backend/machine/routers/spaghetti.py#method:INT-0111:get_state: sha256:e9c77a90fa6fb105
+  backend/machine/routers/spaghetti.py#method:INT-0111:get_picture: sha256:51b1b731bcab6732
+  backend/machine/routers/spaghetti.py#method:INT-0111:test: sha256:6fcd03499e3223df
+  backend/machine/routers/spaghetti.py#method:INT-0111:dismiss: sha256:ceae8775061388dd
+  backend/machine/services/vision/detector_worker.py#method:INT-0111:_background: sha256:f20521fa9b79d818
+  backend/machine/services/vision/detector_worker.py#method:INT-0111:too_dark: sha256:28c1cb53ff873974
+  backend/machine/services/vision/detector_worker.py#method:INT-0111:serve: sha256:ef2810b51b7f4fca
+  backend/machine/services/vision/detector_worker.py#method:INT-0111:main: sha256:49033e9c3c6f9134
+  backend/machine/services/vision/detector_worker.py#method:INT-0111:say: sha256:04ce1c96867e17b7
+  backend/machine/services/vision/DetectorProcess.py#method:INT-0111:_spawn: sha256:9e2ba4229113a37f
+  backend/machine/services/vision/DetectorProcess.py#method:INT-0111:_answer: sha256:4963c5e105136c5d
+  backend/machine/services/vision/DetectorProcess.py#method:INT-0111:install: sha256:0d048a7c2c4b8b5c
+  backend/machine/services/vision/DetectorProcess.py#method:INT-0111:look: sha256:1379f24461dc8a1f
+  backend/machine/services/vision/DetectorProcess.py#method:INT-0111:stop: sha256:677c94d682d06a9e
+  backend/machine/services/vision/detectors/base.py#method:INT-0111:installed: sha256:5c3a7daa728baffe
+  backend/machine/services/vision/detectors/base.py#method:INT-0111:install: sha256:4993d4da4a3f0969
+  backend/machine/services/vision/detectors/base.py#method:INT-0111:load: sha256:f21ac6deca0f5acb
+  backend/machine/services/vision/detectors/base.py#method:INT-0111:score: sha256:ce3287925339b920
+  backend/machine/services/vision/detectors/printguard_light.py#method:INT-0111:squares: sha256:c3f43510496aa1b2
+  backend/machine/services/vision/detectors/printguard_light.py#method:INT-0111:installed: sha256:402cb2c2476e431f
+  backend/machine/services/vision/detectors/printguard_light.py#method:INT-0111:install: sha256:c32316a0bb32a909
+  backend/machine/services/vision/detectors/printguard_light.py#method:INT-0111:_download: sha256:aaf60d1bf8ea5b66
+  backend/machine/services/vision/detectors/printguard_light.py#method:INT-0111:_install_runtime: sha256:f4c76a0bd063b123
+  backend/machine/services/vision/detectors/printguard_light.py#method:INT-0111:load: sha256:21de6f5982790af0
+  backend/machine/services/vision/detectors/printguard_light.py#method:INT-0111:score: sha256:bd47db6e3a41f11a
+  backend/machine/services/vision/detectors/printguard_light.py#method:INT-0111:_tensors: sha256:e6f69b745a7d3de0
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:program_moves: sha256:ae18eb96aa8a44b1
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:_pause: sha256:6165b7f7440ff1f2
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:_new_job: sha256:2834cde4728d121b
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:enabled: sha256:b011f263f986be9c
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:_detector: sha256:8359651eb020c6ea
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:_threshold: sha256:d587a0cf2789848e
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:hold: sha256:d99a5a4aa2d472c4
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:state: sha256:26c938c22000787b
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:picture_path: sha256:623481ec59c5c5cf
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:dismiss: sha256:178335c3cd45ef77
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:start: sha256:49c31d7dbc39b4df
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:stop: sha256:23fc8c544cdbc7db
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:_run: sha256:43c360feec4d4d2d
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:tick: sha256:348a3457ff8f417f
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:_look: sha256:b2a21035ed1208a8
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:_score_now: sha256:a7a2192f5d3dd9d9
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:_keep: sha256:dd327774d76c683e
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:_end_process: sha256:fa314c3b33fdf62a
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:_say: sha256:9518aa08836a99fa
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:_start_install: sha256:b4839b4e734bba2c
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:_run_install: sha256:25399be6c2218334
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:test: sha256:7448a0154ab9097f
+  backend/machine/services/vision/SpaghettiService.py#method:INT-0111:get_spaghetti_service: sha256:55604200b2ca77c7
+  frontend/src/components/vision/SpaghettiNotice.vue#method:INT-0111:answer: sha256:60af4da3fef2b669
+  frontend/src/components/vision/SpaghettiStatus.vue#method:INT-0111:percent: sha256:0b21b0372bb0eb15
+  frontend/src/components/vision/SpaghettiStatus.vue#method:INT-0111:refresh: sha256:80766a372d03efaf
+  frontend/src/components/vision/SpaghettiStatus.vue#method:INT-0111:test: sha256:29a6b1d47ef0171c

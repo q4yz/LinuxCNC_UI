@@ -4,7 +4,7 @@ import { ToolList } from "../tools/ToolList";
 import { AxisState } from "../axis/AxisState";
 import { McuState } from "../mcu/McuState";
 import { SpeedOverride } from "../axis/SpeedOverride";
-import type { AmsStateResponse, BedCheckHold, IoState, Led, PrintTuningState } from "../../../generated/api";
+import type { AmsStateResponse, BedCheckHold, IoState, Led, PrintTuningState, SpaghettiHold } from "../../../generated/api";
 
 /** No fans / outputs / inputs: before the first snapshot, or none configured. */
 export const EMPTY_IO: IoState = Object.freeze({ fans: [], outputs: [], inputs: [] }) as IoState;
@@ -21,6 +21,7 @@ export interface SnapshotParams {
   printTuning?: PrintTuningState | null;
   ams?: AmsStateResponse | null;
   bedCheck?: BedCheckHold | null;
+  spaghetti?: SpaghettiHold | null;
   timestamp?: string | null;
 }
 
@@ -41,6 +42,7 @@ export class Snapshot {
   readonly ams: AmsStateResponse | null;
   /** The empty-bed check refused to home Z; else ``null``. */
   readonly bedCheck: BedCheckHold | null;
+  readonly spaghetti: SpaghettiHold | null;
   readonly timestamp: string | null;
 
   constructor(params: SnapshotParams = {}) {
@@ -55,6 +57,7 @@ export class Snapshot {
     this.printTuning = params.printTuning ?? null;
     this.ams = params.ams ?? null;
     this.bedCheck = params.bedCheck ?? null;
+    this.spaghetti = params.spaghetti ?? null;
     this.timestamp = params.timestamp ?? null;
   }
 }

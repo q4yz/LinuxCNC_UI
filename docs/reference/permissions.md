@@ -52,6 +52,7 @@ For now every web user is **admin** (there are no logins yet).
 | POST | `/api/v1/bed-check/test` | `calibration.manage` | confirm |
 | PUT | `/api/v1/calibration/{calibration_id}/reminder` | `calibration.manage` | confirm |
 | DELETE | `/api/v1/calibration/{calibration_id}/values` | `calibration.manage` | confirm |
+| POST | `/api/v1/spaghetti/test` | `calibration.manage` | confirm |
 | POST | `/api/v1/bedmesh/calibrate` | `calibration.run` | confirm |
 | POST | `/api/v1/calibration/{calibration_id}/result` | `calibration.run` | confirm |
 | POST | `/api/v1/calibration/{calibration_id}/start` | `calibration.run` | confirm |
@@ -64,6 +65,8 @@ For now every web user is **admin** (there are no logins yet).
 | GET | `/api/v1/modules/camera/stream` | `camera.view` | yes |
 | GET | `/api/v1/modules/camera/stream/diagnostic` | `camera.view` | yes |
 | GET | `/api/v1/modules/camera/usb` | `camera.view` | yes |
+| GET | `/api/v1/spaghetti` | `camera.view` | yes |
+| GET | `/api/v1/spaghetti/picture` | `camera.view` | yes |
 | GET | `/api/v1/timelapse` | `camera.view` | yes |
 | GET | `/api/v1/timelapse/{timelapse_id}/frames/{index}` | `camera.view` | yes |
 | GET | `/api/v1/timelapse/{timelapse_id}/video` | `camera.view` | yes |
@@ -90,6 +93,7 @@ For now every web user is **admin** (there are no logins yet).
 | POST | `/api/v1/bed-check/skip` | `machine.motion` | confirm |
 | POST | `/api/v1/modules/axis/home` | `machine.motion` | confirm |
 | POST | `/api/v1/modules/machine_state/mdi` | `machine.motion` | confirm |
+| POST | `/api/v1/spaghetti/dismiss` | `machine.motion` | confirm |
 | POST | `/api/v1/modules/machine_state/mode` | `machine.power` | confirm |
 | POST | `/api/v1/modules/machine_state/state` | `machine.power` | confirm |
 | POST | `/api/v1/modules/program/run_powered` | `machine.power` | confirm |
