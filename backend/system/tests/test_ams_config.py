@@ -106,6 +106,7 @@ def test_ams_options_and_buffer():
     assert "net io-follow-enable motion.digital-out-10 => ams-feed.enable" in hal
 
     webgui = render_webgui_connections(payload)
+    assert "net psf-in => webgui.psf" in webgui
     assert "net ve-program-running => ams-feed.program-running" in webgui
     assert "net ams-pause ams-pause-or.out => halui.program.pause" in webgui
 

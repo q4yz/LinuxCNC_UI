@@ -84,6 +84,7 @@ export function toIoState(wire: unknown): IoState {
     fans: Array.isArray(w.fans) ? w.fans : [],
     outputs: Array.isArray(w.outputs) ? w.outputs : [],
     inputs: Array.isArray(w.inputs) ? w.inputs : [],
+    analog_inputs: Array.isArray(w.analog_inputs) ? w.analog_inputs : [],
   } as IoState;
 }
 

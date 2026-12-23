@@ -52,6 +52,8 @@ class Timelapse(BaseModel):
     saved: bool = Field(False, description="Kept: not one of the last prints a new print drops.")
     mode: str = Field("layer", description="When frames were taken: slicer (its timelapse frames), "
                                            "layer (each layer change) or interval (every 30 s).")
+    rotate: int = Field(0, description="Camera quarter-turn rotation in degrees (0, 90, 180, 270).")
+    mirror: bool = Field(False, description="Camera horizontal mirror flag.")
 
 
 class TimelapseList(BaseModel):

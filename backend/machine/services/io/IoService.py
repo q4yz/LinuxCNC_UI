@@ -46,7 +46,10 @@ class IoService(HalPinService):
             return
         self._pins = IoMapper.from_dict_to_IoPins(HardwareConfigService().load_payload())
         self._preloaded = True
-        logger.info("Preloaded %d output and %d input pins.", len(self._pins.outputs), len(self._pins.inputs))
+        logger.info(
+            "Preloaded %d output, %d input, and %d analog input pins.",
+            len(self._pins.outputs), len(self._pins.inputs), len(self._pins.analog_inputs),
+        )
 
     # @intent:INT-0059 Fans, output and input pins and LED chains are one IO surface from the profile
     def apply_initial(self) -> None:
@@ -72,6 +75,18 @@ class IoService(HalPinService):
         return None if value is None else bool(value)
 
     # @intent:INT-0059 Fans, output and input pins and LED chains are one IO surface from the profile
+    def analog_input_value(self, pin_id: str) -> float | None:
+        """An ``[analog_input]``'s reading (``None``: no such analog input, or unreadable)."""
+        pin = next((a for a in self._pins.analog_inputs if a.id == pin_id), None)
+        if pin is None:
+            return None
+        try:
+            value = pin.pin.get_value()
+        except Exception:  # noqa: BLE001 - HAL gone
+            return None
+        return None if value is None else float(value)
+
+    # @intent:INT-0059 Fans, output and input pins and LED chains are one IO surface from the profile
     def state(self) -> IoStateDTO:
         return IoMapper.to_state_dto(self._pins, get_fans_service().get_halpins())
 
@@ -89,7 +104,7 @@ class IoService(HalPinService):
         if out is not None:
             self._write(out, value)
             return self.state()
-        if any(i.id == pin_id for i in self._pins.inputs):
+        if any(i.id == pin_id for i in self._pins.inputs) or any(a.id == pin_id for a in self._pins.analog_inputs):
             raise BadRequestError(f"{pin_id!r} is an input; it cannot be set.")
         raise NotFoundError(f"No fan or output pin named {pin_id!r}.")
 

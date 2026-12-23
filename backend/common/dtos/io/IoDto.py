@@ -28,9 +28,16 @@ class IoInputPins:
 
 
 @dataclass(frozen=True, slots=True)
+class IoAnalogInputPins:
+    id: str
+    pin: HalPin[float]
+
+
+@dataclass(frozen=True, slots=True)
 class IoPins:
     outputs: tuple[IoOutputPins, ...] = ()
     inputs: tuple[IoInputPins, ...] = ()
+    analog_inputs: tuple[IoAnalogInputPins, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,10 +61,27 @@ class IoInputDTO:
 
 
 @dataclass(frozen=True, slots=True)
+class IoAnalogInputDTO:
+    id: str
+    value: float
+
+
+@dataclass(frozen=True, slots=True)
 class IoStateDTO:
     fans: tuple[IoFanDTO, ...] = ()
     outputs: tuple[IoOutputDTO, ...] = ()
     inputs: tuple[IoInputDTO, ...] = ()
+    analog_inputs: tuple[IoAnalogInputDTO, ...] = ()
 
 
-__all__ = ["IoFanDTO", "IoInputDTO", "IoInputPins", "IoOutputDTO", "IoOutputPins", "IoPins", "IoStateDTO"]
+__all__ = [
+    "IoAnalogInputDTO",
+    "IoAnalogInputPins",
+    "IoFanDTO",
+    "IoInputDTO",
+    "IoInputPins",
+    "IoOutputDTO",
+    "IoOutputPins",
+    "IoPins",
+    "IoStateDTO",
+]

@@ -30,7 +30,6 @@ the file, a constant table, a package name) uses `# @intent-file:INT-0009 …` i
 | INT-0013 | `backend/common/core/auth.py` — one permission table, fail closed |
 | INT-0014 | `backend/common/hardware/Connection/channel_cmd.py` — command dispatch lock |
 | INT-0015 | `backend/common/hardware/Connection/__init__.py` — `Connection` package name |
-| INT-0016 | `backend/machine/services/filament/ams/client.py` — AMS behind the ACE client interface |
 
 From INT-0017 on, the records are module records for strict method coverage (one per
 module or group of modules); `grep -rl "@intent:INT-0020" backend frontend` finds a record's code.

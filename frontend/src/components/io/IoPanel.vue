@@ -19,7 +19,7 @@ const { io, leds } = storeToRefs(baseThread);
 // the slider being dragged keeps its local value until it is released
 const dragging = ref<Record<string, number>>({});
 
-const hasIo = computed(() => Boolean(io.value.fans?.length || io.value.outputs?.length || io.value.inputs?.length));
+const hasIo = computed(() => Boolean(io.value.fans?.length || io.value.outputs?.length || io.value.inputs?.length || io.value.analog_inputs?.length));
 const isEmpty = computed(() => !hasIo.value && !leds.value.length);
 
 // @intent:INT-0106 Machine cards show store state and send commands through facades
@@ -104,6 +104,13 @@ function label(id: string): string {
         <span class="flex items-center gap-2 font-mono text-xs text-gray-400">
           {{ inp.value ? "on" : "off" }}
           <span class="h-3 w-3 rounded-full" :class="inp.value ? 'bg-green-400 ring-2 ring-green-400/40' : 'bg-gray-600'"></span>
+        </span>
+      </div>
+
+      <div v-for="an in io.analog_inputs" :key="an.id" class="flex items-center justify-between text-sm" :data-testid="`io-analog-${an.id}`">
+        <span class="capitalize text-gray-200">{{ label(an.id) }}</span>
+        <span class="font-mono text-xs text-gray-400">
+          {{ an.value != null ? an.value.toFixed(3) : "—" }}
         </span>
       </div>
 

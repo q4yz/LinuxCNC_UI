@@ -19,17 +19,18 @@ tags:
   - leds
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:22.000Z
-updatedAt: 2026-12-07T20:22:42.846Z
+updatedAt: 2026-12-21T23:47:19.617Z
 anchorHashes:
   backend/machine/services/io/fans_config.py#method:INT-0059:get_fans: sha256:401389439af99478
   backend/machine/services/io/FansService.py#method:INT-0059:preload_hal_pins: sha256:39bbed3fff9dc30d
   backend/machine/services/io/FansService.py#method:INT-0059:get_halpins: sha256:3318a8b0422ae829
   backend/machine/services/io/FansService.py#method:INT-0059:get_fans_service: sha256:cbbf8ebdc5d4a872
-  backend/machine/services/io/IoService.py#method:INT-0059:preload_hal_pins: sha256:7070369097ac4ff2
+  backend/machine/services/io/IoService.py#method:INT-0059:preload_hal_pins: sha256:eafe6824102bdf08
   backend/machine/services/io/IoService.py#method:INT-0059:apply_initial: sha256:5abe45ec7ac7758d
   backend/machine/services/io/IoService.py#method:INT-0059:input_value: sha256:b259917e3b4a0a8e
+  backend/machine/services/io/IoService.py#method:INT-0059:analog_input_value: sha256:ea6e4bb751c9987f
   backend/machine/services/io/IoService.py#method:INT-0059:state: sha256:1c94e14f85122395
-  backend/machine/services/io/IoService.py#method:INT-0059:set_value: sha256:e2d8a3c671b347fa
+  backend/machine/services/io/IoService.py#method:INT-0059:set_value: sha256:1c47298fd373e980
   backend/machine/services/io/IoService.py#method:INT-0059:_write: sha256:69451625bb11b2a4
   backend/machine/services/io/IoService.py#method:INT-0059:_hal_value: sha256:afe8328f178d4311
   backend/machine/services/io/IoService.py#method:INT-0059:get_io_service: sha256:8d1b788628df1302

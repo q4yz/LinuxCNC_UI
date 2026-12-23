@@ -6,8 +6,8 @@ import { McuState } from "../mcu/McuState";
 import { SpeedOverride } from "../axis/SpeedOverride";
 import type { AmsStateResponse, BedCheckHold, IoState, Led, PrintTuningState, SpaghettiHold } from "../../../generated/api";
 
-/** No fans / outputs / inputs: before the first snapshot, or none configured. */
-export const EMPTY_IO: IoState = Object.freeze({ fans: [], outputs: [], inputs: [] }) as IoState;
+/** No fans / outputs / inputs / analog inputs: before the first snapshot, or none configured. */
+export const EMPTY_IO: IoState = Object.freeze({ fans: [], outputs: [], inputs: [], analog_inputs: [] }) as IoState;
 
 export interface SnapshotParams {
   progress?: ProgramProgress;
