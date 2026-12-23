@@ -1,31 +1,6 @@
-; ams_feed.ngc - M643 P<slot>: feed slot to the toolhead sensor via o<io_move>.
-; Fast move (bowden_length - approach_length), then slow approach until
-; TOOLHEAD_SENSOR reads TRUE. On failure: unwind and pause (M0) so Resume retries.
+; ams_feed.ngc - M643 P<slot>: feed slot to the toolhead sensor only (not
+; recorded as loaded).
 o<ams_feed> sub
-#<slot> = #<p>
-M66 E0 L0
-#<fast> = [#<_ini[AMS]BOWDEN_LENGTH> - #<_ini[AMS]APPROACH_LENGTH>]
-#<approach> = [2 * #<_ini[AMS]APPROACH_LENGTH>]
-#<done> = 0
-o<try> while [#<done> EQ 0]
-  o<io_move> call [#<slot>] [#<fast>] [#<_ini[AMS]FEED_SPEED>] [1] [#<_ini[AMS]TIMEOUT>]
-  o<fast_ok> if [#<_io_move_error> EQ 0]
-    M66 P#<_ini[MOTION_IO]TOOLHEAD_SENSOR> L0
-    o<need_approach> if [#5399 EQ 0]
-      o<io_move> call [#<slot>] [#<approach>] [#<_ini[AMS]APPROACH_SPEED>] [1] [#<_ini[AMS]TIMEOUT>]
-    o<need_approach> endif
-    M66 P#<_ini[MOTION_IO]TOOLHEAD_SENSOR> L0
-    o<reached> if [#<_io_move_error> EQ 0 AND #5399 EQ 1]
-      #<done> = 1
-    o<reached> else
-      o<io_move> call [#<slot>] [0 - #<_ini[AMS]BOWDEN_LENGTH>] [#<_ini[AMS]RETRACT_SPEED>] [0] [#<_ini[AMS]TIMEOUT>]
-      (MSG, AMS feed failed to reach toolhead sensor - fix it, then Resume to retry)
-      M0
-    o<reached> endif
-  o<fast_ok> else
-    (MSG, AMS fast feed failed - fix it, then Resume to retry)
-    M0
-  o<fast_ok> endif
-o<try> endwhile
+o<ams_feed_slot> call [#<p>] [0]     ; #<p> (the REMAP's P word) exists only here
 o<ams_feed> endsub
 M2

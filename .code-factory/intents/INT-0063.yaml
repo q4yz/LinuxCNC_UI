@@ -20,7 +20,7 @@ tags:
   - linuxcnc
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:22.000Z
-updatedAt: 2026-12-21T16:39:39.609Z
+updatedAt: 2026-12-23T00:35:45.410Z
 anchorHashes:
   backend/machine/services/machine/MachineService.py#method:INT-0063:safe_execute_gcode: sha256:f81a774a787c9ccd
   backend/machine/services/machine/MachineService.py#method:INT-0063:ensure_mdi_mode: sha256:d8cc6d8ef31e29b5
@@ -32,8 +32,8 @@ anchorHashes:
   backend/machine/services/machine/McodeService.py#method:INT-0063:_read_actual_temperature: sha256:aaea4c2517f57736
   backend/machine/services/machine/McodeService.py#method:INT-0063:_hardware: sha256:a95447a3f0ad3767
   backend/machine/services/machine/McodeService.py#method:INT-0063:_log_error: sha256:3c841940fbbe2884
-  backend/machine/services/machine/McodeService.py#method:INT-0063:execute: sha256:9f00676794e81911
-  backend/machine/services/machine/McodeService.py#method:INT-0063:_dispatch: sha256:de57b7807283cb6f
+  backend/machine/services/machine/McodeService.py#method:INT-0063:execute: sha256:26900084a6a187b5
+  backend/machine/services/machine/McodeService.py#method:INT-0063:_dispatch: sha256:0e842d9ad93fd9dc
   backend/machine/services/machine/McodeService.py#method:INT-0063:get_mcode_service: sha256:eba17a0ab8d6e34a
   backend/machine/services/machine/McuService.py#method:INT-0063:preload_hal_pins: sha256:7f8fbae14c1442f7
   backend/machine/services/machine/McuService.py#method:INT-0063:get_halpins: sha256:6bb980d674ff6a63

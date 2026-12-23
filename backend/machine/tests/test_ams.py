@@ -182,3 +182,21 @@ def test_the_material_of_a_slot_is_stored_and_reported(tmp_path):
 def test_a_material_the_slicer_could_not_read_is_refused(bad):
     with pytest.raises(ValueError):
         AmsMaterial.model_validate(bad)
+
+
+def test_the_ngc_records_the_loaded_slot(tmp_path):
+    hal = _FakeHal()
+    try:
+        service = AmsService(config=_ams(), pins=hal.pins, state_file=tmp_path / "ams.json")
+        service._busy = True  # a manual move while the print is paused must not lose it
+        service.record_current(1)
+        assert hal.pins.current.get() == 1.0 and service.state().current_slot == 1
+        assert service._stored_slot() == 1
+        service.record_current(-2)
+        assert service.state().current_slot == -2
+        with pytest.raises(BadRequestError):
+            service.record_current(2)
+    finally:
+        hal.stop()
+    with pytest.raises(ConflictError):
+        AmsService(state_file=tmp_path / "none.json").record_current(0)

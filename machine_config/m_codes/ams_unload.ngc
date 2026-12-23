@@ -1,11 +1,16 @@
 ; ams_unload.ngc - M641: wind the loaded slot back via o<io_move> and verify
-; the toolhead sensor is clear.
+; the toolhead sensor is clear. M187 records it (unknown while it moves).
 o<ams_unload> sub
 M66 E0 L0
 #<current> = #<_hal[webgui.ams-current]>
+o<unknown> if [#<current> LT -1]
+  (ABORT, AMS: the loaded slot is unknown - set it on the AMS card first)
+o<unknown> endif
+o<ams_follow> call [-1]
 o<loaded> if [#<current> LT 0]
   o<ams_unload> return
 o<loaded> endif
+M187 P-2
 #<done> = 0
 o<try> while [#<done> EQ 0]
   o<io_move> call [#<current>] [0 - #<_ini[AMS]UNLOAD_LENGTH>] [#<_ini[AMS]RETRACT_SPEED>] [0] [#<_ini[AMS]TIMEOUT>]
@@ -17,5 +22,6 @@ o<try> while [#<done> EQ 0]
     M0
   o<ok> endif
 o<try> endwhile
+M187 P-1
 o<ams_unload> endsub
 M2

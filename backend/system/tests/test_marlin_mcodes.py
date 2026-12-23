@@ -19,7 +19,7 @@ def test_marlin_codes_are_executable_user_mcodes():
     """LinuxCNC 2.9 cannot REMAP M100-M199: each Marlin code is a user
     M-code program, a copy of the thin forwarder script."""
     helper = (M_CODES / "M180").read_bytes()
-    for name in (*MARLIN_USER_MCODES, "M180", "M181", "M182", "M183", "M184", "M185", "M186"):
+    for name in (*MARLIN_USER_MCODES, "M180", "M181", "M182", "M183", "M184", "M185", "M186", "M187"):
         path = M_CODES / name
         assert path.is_file() and os.access(path, os.X_OK), name
         assert path.read_bytes() == helper, f"{name} is not the same script as M180"

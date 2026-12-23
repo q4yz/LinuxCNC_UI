@@ -1,7 +1,7 @@
 """User M-code execution service (``POST /api/v1/mcode``).
 
 Centralises the Marlin / helper user M-codes (``M104``, ``M106``, ``M107``,
-``M109``, ``M140``, ``M180``–``M186``, ``M190``) inside the machine backend
+``M109``, ``M140``, ``M180``–``M187``, ``M190``) inside the machine backend
 so the executables in ``machine_config/m_codes/`` are thin forwarders rather
 than duplicating hardware.json parsing, HAL polling, and endpoint routing.
 
@@ -20,6 +20,7 @@ Supported codes:
 * ``M184 P<%>``                  flow rate (``M221 S<%>``)
 * ``M185 P<mm> Q<0|1>``          live Z offset (Q0 set, Q1 adjust)
 * ``M186 P<k>``                  pressure advance (``M900 K``)
+* ``M187 P<slot>``               the AMS slot loaded now (-1 none, -2 unknown), from ``ams_*.ngc``
 """
 from __future__ import annotations
 
@@ -27,9 +28,10 @@ import asyncio
 import time
 from typing import Any, Awaitable, Callable, Optional
 
+from core.filament_contract import RECORD_CODE
 from core.led_color import SetLed
 from dtos.tools.HeaterDto import HeaterSettingsDTO
-from exceptions.http import BadRequestError, NotFoundError
+from exceptions.http import BadRequestError, ConflictError, NotFoundError
 from services.io.IoService import get_io_service
 from services.io.LedService import get_led_service
 from services.machine.ConsoleLogger import LogLevel, get_console_logger
@@ -112,6 +114,7 @@ class McodeService:
         io_service: Any = None,
         led_service: Any = None,
         print_tuning_service: Any = None,
+        ams_service: Any = None,
         console_logger: Any = None,
         poll_interval: float = POLL_INTERVAL_S,
         timeout_s: float = TIMEOUT_S,
@@ -122,6 +125,7 @@ class McodeService:
         self._io_service = io_service
         self._led_service = led_service
         self._print_tuning_service = print_tuning_service
+        self._ams_service = ams_service
         self._console_logger = console_logger
         self._poll_interval = poll_interval
         self._timeout_s = timeout_s
@@ -152,7 +156,7 @@ class McodeService:
         orig_code = code.strip().upper()
         try:
             action = await self._dispatch(orig_code, p, q, p_given=p_given, is_disconnected=is_disconnected)
-        except (BadRequestError, NotFoundError, ValueError) as exc:
+        except (BadRequestError, ConflictError, NotFoundError, ValueError) as exc:
             message = getattr(exc, "detail", None) or str(exc)
             self._log_error(orig_code, message)
             if isinstance(exc, BadRequestError):
@@ -201,6 +205,12 @@ class McodeService:
                 tuning.set_z_offset(p_val)
             return action
 
+        if action == RECORD_CODE:
+            from services.filament.AmsService import get_ams_service
+
+            (self._ams_service or get_ams_service()).record_current(int(round(p_val)))
+            return action
+
         payload = self._hardware()
 
         if action == "M183":
@@ -228,7 +238,7 @@ class McodeService:
             return action
 
         if action not in ("M180", "M181"):
-            raise BadRequestError("run as M104, M106, M107, M109, M140, M180-M186, or M190")
+            raise BadRequestError("run as M104, M106, M107, M109, M140, M180-M187, or M190")
 
         tool_id, sensor_id = _resolve_heater(payload, q_int)
         target = max(0.0, p_val)

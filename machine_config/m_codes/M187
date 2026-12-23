@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""User M-code (M100-M199, LinuxCNC cannot REMAP them): done by the machine
+backend. The file's name is the code; ui_backend.py beside it sends it."""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import ui_backend  # noqa: E402
+
+sys.exit(ui_backend.forward_user_mcode(sys.argv))

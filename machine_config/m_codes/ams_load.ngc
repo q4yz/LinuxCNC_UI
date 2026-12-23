@@ -1,7 +1,18 @@
-; ams_load.ngc - M642 P<slot>: feed slot to the toolhead sensor via M643.
+; ams_load.ngc - M642 P<slot>: feed slot to the toolhead sensor, record it as
+; loaded (M187), feed assist on. Refused while another slot is loaded.
 o<ams_load> sub
 #<slot> = #<p>
-M66 E0 L0
-o<ams_feed> call
+M66 E0 L0                            ; no read-ahead: the loaded slot is read now
+#<current> = #<_hal[webgui.ams-current]>
+o<range> if [#<slot> LT 0 OR #<slot> GE #<_ini[AMS]SLOTS>]
+  (ABORT, AMS: M642 needs P with a slot this unit has)
+o<range> endif
+o<new> if [#<slot> NE #<current>]
+  o<occupied> if [#<current> NE -1]
+    (ABORT, AMS: another slot is loaded or the loaded slot is unknown - unload it, or set the loaded slot on the AMS card)
+  o<occupied> endif
+  o<ams_feed_slot> call [#<slot>] [1]
+o<new> endif
+o<ams_follow> call [#<slot>]
 o<ams_load> endsub
 M2

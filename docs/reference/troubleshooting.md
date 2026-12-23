@@ -35,9 +35,9 @@ import ui_backend
 
 api = ui_backend.Backend()
 try:
-    api.post("/api/v1/ace/change", {"slot": int(float(sys.argv[1]))}, timeout=900)
+    api.post("/api/v1/ams/change", {"slot": int(float(sys.argv[1]))}, timeout=900)
 except ui_backend.BackendError as exc:
-    sys.exit(f"M187: {exc}")
+    sys.exit(f"M199: {exc}")
 ```
 
 ## "extrude below minimum temp"

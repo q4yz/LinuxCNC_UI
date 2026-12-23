@@ -1,4 +1,4 @@
-"""``/api/v1/mcode`` — execute LinuxCNC user M-codes (M104–M190, M180–M186)."""
+"""``/api/v1/mcode`` — execute LinuxCNC user M-codes (M104–M190, M180–M187)."""
 from __future__ import annotations
 
 from typing import Optional

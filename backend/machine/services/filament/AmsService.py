@@ -9,7 +9,8 @@ This service only:
 * drives the ``webgui.ams-manual-*`` -> ``io-<board>.manual.*`` command port
   for manual feed / wind-back (works even while a print is paused);
 * drives ``webgui.io-abort`` for UI stop-all;
-* keeps ``webgui.ams-current`` (loaded slot: -1 none, -2 unknown).
+* keeps ``webgui.ams-current`` (loaded slot: -1 none, -2 unknown), told by the
+  NGC through the user M-code ``M187``.
 """
 from __future__ import annotations
 
@@ -213,6 +214,20 @@ class AmsService(HalPinService):
             raise ConflictError("This machine has no [ams] in its profile.")
         if self._busy:
             raise ConflictError("A tool change or manual move is running.")
+        self._store_current(slot)
+
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    def record_current(self, slot: int) -> None:
+        """``M187 P<slot>`` from the tool change's NGC: what is loaded now
+        (-2 while filament moves, so an aborted change is not guessed at)."""
+        if self.config is None:
+            raise ConflictError("This machine has no [ams] in its profile.")
+        if slot not in (contract.NO_SLOT, contract.UNKNOWN_SLOT, *range(self.slot_count)):
+            raise BadRequestError(f"M187: slot must be -2 to {self.slot_count - 1}, got {slot}")
+        self._store_current(slot)
+
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    def _store_current(self, slot: int) -> None:
         self._current = slot
         self.last_error = ""
         if self._pins is not None:

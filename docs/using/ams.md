@@ -115,8 +115,8 @@ that needs more is refused (fewer microsteps).
   it while printing. With a buffer the motor **follows the buffer** instead (below). **Unload:** wind `unload_length` back, the sensors must be clear.
 - A slot with a sensor that sees no filament is "empty" and cannot be loaded; a slot without a
   sensor counts as loaded (the toolhead sensor decides).
-- The card shows "AMS", only the configured slots and no dryer; the console's `ACE_FEED` /
-  `ACE_RETRACT` move a slot by hand, the drying commands are refused.
+- The card shows "AMS", only the configured slots and no dryer; the console's `AMS_FEED` /
+  `AMS_RETRACT` move a slot by hand, the drying commands are refused.
 - Without the board (no HAL, or `LINUXCNC_UI_ACE_SIM=1`) the backend runs a simulated one.
 
 ## E-stop
@@ -124,7 +124,7 @@ that needs more is refused (fewer microsteps).
 The AMS moves only while the machine is out of E-stop and on (`halui.machine.is-on`, netted to
 `webgui.ace-enable` in `webgui_connections.hal`). When it drops the backend sends `HALT`, aborts a
 running tool change (the NGC gets the error; after the reset Resume retries) and refuses every
-move — the card's buttons, `ACE_FEED` / `ACE_RETRACT`, load and unload — until it is back. A HAL
+move — the card's buttons, `AMS_FEED` / `AMS_RETRACT`, load and unload — until it is back. A HAL
 generated before this existed has no `ace-enable` signal: the unit then moves as before and the
 log says to regenerate the machine.
 
@@ -183,15 +183,18 @@ PrusaSlicer and Cura have no such sync.
 `M640 P<n>` (and the slicer's `T<n>`) runs the whole change: lift, cut, park, the hand-over,
 push to the nozzle, purge, back. To build your own change, the backend half is also available
 as single steps. None of them moves the axes; a failed step pauses with a message, and Resume
-tries the same step again (as for M640). They work the same for an ACE Pro.
+tries the same step again (as for M640). An unknown loaded slot (a change
+was aborted while filament moved) refuses `M640`, `M641` and `M642` until you set the slot on the AMS card.
+The steps tell the UI which slot is loaded with `M187 P<slot>` (-1 none, -2 unknown); do the
+same in a change of your own that moves filament with `o<io_move>`.
 
 | M-code | Console | Macro | What it does |
 | --- | --- | --- | --- |
-| `M641` | `ACE_UNLOAD` | `m.ams.unload()` | wind the loaded slot back (cut / pull it out of the extruder first) |
-| `M642 P<n>` | `ACE_LOAD INDEX=<n>` | `m.ams.load(n)` | feed to the toolhead sensor, then feed assist / the buffer; refused while another slot is loaded |
-| `M643 P<n>` | `ACE_FEED_TO_SENSOR INDEX=<n>` | `m.ams.feed_to_sensor(n)` | feed to the toolhead sensor only (not marked loaded) |
-| `M644 P1` / `P0` | `ACE_ASSIST ON=1` / `0` | `m.ams.buffer(True / False)` | feed assist / the buffer for the loaded slot on / off |
-| | `ACE_FEED` / `ACE_RETRACT INDEX= LENGTH= SPEED=` | `m.ams.feed(n, mm, mm_s)` / `m.ams.retract(...)` | move a slot's filament |
+| `M641` | `AMS_UNLOAD` | `m.ams.unload()` | wind the loaded slot back (cut / pull it out of the extruder first) |
+| `M642 P<n>` | `AMS_LOAD INDEX=<n>` | `m.ams.load(n)` | feed to the toolhead sensor, then feed assist / the buffer; refused while another slot is loaded |
+| `M643 P<n>` | `AMS_FEED_TO_SENSOR INDEX=<n>` | `m.ams.feed_to_sensor(n)` | feed to the toolhead sensor only (not marked loaded) |
+| `M644 P1` / `P0` | `AMS_ASSIST ON=1` / `0` | `m.ams.buffer(True / False)` | feed assist / the buffer for the loaded slot on / off |
+| | `AMS_FEED` / `AMS_RETRACT INDEX= LENGTH= SPEED=` | `m.ams.feed(n, mm, mm_s)` / `m.ams.retract(...)` | move a slot's filament |
 
 In a Python macro (`macros/<name>.py`) there are also `m.ams.change(n)`, `m.ams.state()`,
 `m.ams.current()`, `m.ams.wait_idle()`, `m.sensor("<input_pin>")`,

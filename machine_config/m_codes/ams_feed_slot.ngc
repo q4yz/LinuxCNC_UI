@@ -1,0 +1,45 @@
+; ams_feed_slot.ngc - feed a slot to the toolhead sensor via o<io_move>:
+;   o<ams_feed_slot> call [slot] [record]
+;     record 1: M187 tells the backend which slot is loaded (unknown while it moves)
+; Fast move (bowden_length - approach_length), then slow approach until
+; TOOLHEAD_SENSOR reads TRUE. On failure: unwind and pause (M0) so Resume retries.
+; A sub of its own: a REMAP's #<p> is not visible in subs it calls.
+o<ams_feed_slot> sub
+#<slot> = #1
+#<record> = #2
+M66 E0 L0
+o<moving> if [#<record> EQ 1]
+  M187 P-2
+o<moving> endif
+#<fast> = [#<_ini[AMS]BOWDEN_LENGTH> - #<_ini[AMS]APPROACH_LENGTH>]
+#<approach> = [2 * #<_ini[AMS]APPROACH_LENGTH>]
+#<done> = 0
+o<try> while [#<done> EQ 0]
+  o<io_move> call [#<slot>] [#<fast>] [#<_ini[AMS]FEED_SPEED>] [1] [#<_ini[AMS]TIMEOUT>]
+  o<fast_ok> if [#<_io_move_error> EQ 0]
+    M66 P#<_ini[MOTION_IO]TOOLHEAD_SENSOR> L0
+    o<need_approach> if [#5399 EQ 0]
+      o<io_move> call [#<slot>] [#<approach>] [#<_ini[AMS]APPROACH_SPEED>] [1] [#<_ini[AMS]TIMEOUT>]
+    o<need_approach> endif
+    M66 P#<_ini[MOTION_IO]TOOLHEAD_SENSOR> L0
+    o<reached> if [#<_io_move_error> EQ 0 AND #5399 EQ 1]
+      #<done> = 1
+    o<reached> else
+      o<io_move> call [#<slot>] [0 - #<_ini[AMS]BOWDEN_LENGTH>] [#<_ini[AMS]RETRACT_SPEED>] [0] [#<_ini[AMS]TIMEOUT>]
+      (MSG, AMS feed failed to reach toolhead sensor - fix it, then Resume to retry)
+      M0
+    o<reached> endif
+  o<fast_ok> else
+    #<moved> = #<_io_move_moved>
+    o<unwind> if [#<moved> GT 0]
+      o<io_move> call [#<slot>] [0 - #<moved>] [#<_ini[AMS]RETRACT_SPEED>] [0] [#<_ini[AMS]TIMEOUT>]
+    o<unwind> endif
+    (MSG, AMS fast feed failed - fix it, then Resume to retry)
+    M0
+  o<fast_ok> endif
+o<try> endwhile
+o<loaded> if [#<record> EQ 1]
+  M187 P#<slot>
+o<loaded> endif
+o<ams_feed_slot> endsub
+M2

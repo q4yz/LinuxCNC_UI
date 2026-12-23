@@ -22,14 +22,12 @@ tags:
   - machine-backend
 linkedIssueId: null
 createdAt: 2026-12-07T20:20:47.000Z
-updatedAt: 2026-12-07T20:20:47.994Z
+updatedAt: 2026-12-23T00:35:45.964Z
 anchorHashes:
-  backend/machine/routers/ace.py#method:INT-0047:change: sha256:1a419d878b9ddd39
-  backend/machine/routers/ace.py#method:INT-0047:feed: sha256:bd0760cda49b4df6
-  backend/machine/routers/ace.py#method:INT-0047:unwind: sha256:852de6a6c76376cd
-  backend/machine/routers/ace.py#method:INT-0047:start_drying: sha256:58cf8585bde71393
-  backend/machine/routers/ace.py#method:INT-0047:stop_drying: sha256:07d3fd24b9d14c01
-  backend/machine/routers/ace.py#method:INT-0047:set_current: sha256:d30d57414dcdcc19
+  backend/machine/routers/ams.py#method:INT-0047:change: sha256:bf9496350143e8db
+  backend/machine/routers/ams.py#method:INT-0047:feed: sha256:82ddb1aa23ea2314
+  backend/machine/routers/ams.py#method:INT-0047:unwind: sha256:143c909db288d482
+  backend/machine/routers/ams.py#method:INT-0047:set_current: sha256:bf804b5ed6761e10
   backend/machine/routers/axis.py#method:INT-0047:_home_axis_endpoint: sha256:b45c9d113167ed3e
   backend/machine/routers/axis.py#method:INT-0047:_axis_settings_endpoint: sha256:7b2772cc846aa695
   backend/machine/routers/BaseThreadRouter.py#method:INT-0047:get_base_thread_snapshot: sha256:bdd12e99fed8a0a1

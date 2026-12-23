@@ -1,15 +1,11 @@
-; ams_assist.ngc - M644 P1 Q<slot> / M644 P0: HAL feed-assist on / off
-;   P1: enable feed assist (Q = slot number, optional — defaults to current)
-;   P0: disable feed assist
+; ams_assist.ngc - M644 P1 / P0: feed assist for the loaded slot on / off.
 o<ams_assist> sub
-#<enable> = #1
-o100 if [#<enable> GT 0]
-    o110 if [EXISTS[#2]]
-        M68 E#<_ini[MOTION_IO]FOLLOW_MOTOR> Q#2
-    o110 endif
-    M64 P#<_ini[MOTION_IO]FOLLOW_ENABLE>
-o100 else
-    M65 P#<_ini[MOTION_IO]FOLLOW_ENABLE>
-o100 endif
+#<on> = #<p>
+M66 E0 L0                            ; no read-ahead: the loaded slot is read now
+o<switch> if [#<on> GT 0]
+  o<ams_follow> call [#<_hal[webgui.ams-current]>]
+o<switch> else
+  o<ams_follow> call [-1]
+o<switch> endif
 o<ams_assist> endsub
 M2

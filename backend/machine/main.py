@@ -358,7 +358,7 @@ for _router in _MODULE_ROUTERS:
 # Macros execution (the CRUD half lives in the system service).
 app.include_router(macro_start_router.router)
 
-# User M-codes (M104-M190, M180-M186).
+# User M-codes (M104-M190, M180-M187).
 app.include_router(mcode_router.router)
 # MCU actions (reset). The MCU list rides on the base-thread snapshot.
 app.include_router(mcu_router.router)
