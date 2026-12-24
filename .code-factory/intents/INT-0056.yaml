@@ -19,16 +19,16 @@ tags:
   - timelapse
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:22.000Z
-updatedAt: 2026-12-22T23:47:35.340Z
+updatedAt: 2026-12-24T15:38:00.575Z
 anchorHashes:
-  backend/machine/services/camera/TimelapseService.py#method:INT-0056:camera_orientation: sha256:2c31850216426a20
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:camera_orientation: sha256:8ab3c8c7951f56e2
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:video_filter: sha256:24c4bcb7a64ea909
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:layer_lines: sha256:1ffa001b5ff5de2c
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:slicer_frames: sha256:4b2f46b3112b026d
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:cut_jpeg: sha256:3dbcd50548f67641
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_candidate_camera_ids: sha256:4153ff7686f9bfe3
-  backend/machine/services/camera/TimelapseService.py#method:INT-0056:grab_frame: sha256:51ff93300740639b
-  backend/machine/services/camera/TimelapseService.py#method:INT-0056:read: sha256:6549dd837fbb5f68
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:grab_frame: sha256:3a072e45749accd2
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:read: sha256:c0a3ccb759da8669
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:mode: sha256:74d7016ef90f32ec
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_safe_stem: sha256:eccd71c82bc192d6
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_setting_enabled: sha256:9b4c5aae59a58a5c
@@ -36,11 +36,12 @@ anchorHashes:
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:stop: sha256:84e9244aea148e20
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_run: sha256:8827e2ab3adbc8ee
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:tick: sha256:220839a87dc23b16
-  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_begin: sha256:be3615e239b06737
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_begin: sha256:e9104e1f223996eb
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_read_orientation: sha256:ff43e9f67a1dcc87
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_drop_old_recent: sha256:9d3a05b4e16882c9
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_due: sha256:5ff391332a96e8e8
-  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_maybe_capture: sha256:5bf4ed94d42dd1d2
-  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_finish: sha256:4f4923bf739e4d23
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_maybe_capture: sha256:be4db1560c0317e8
+  backend/machine/services/camera/TimelapseService.py#method:INT-0056:_finish: sha256:2947530ee447ee3b
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_deprioritise_render_child: sha256:8f2b673e72921396
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_render: sha256:10aa6f9a0a579265
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:_write_meta: sha256:d527c68c18236bfc

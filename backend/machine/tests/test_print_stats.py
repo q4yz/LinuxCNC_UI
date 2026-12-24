@@ -333,6 +333,7 @@ def test_grab_frame_falls_back_to_detected_camera_when_no_default(monkeypatch):
             raise RuntimeError("usb busy")
         return "multipart/x-mixed-replace", fake_chunks(), object(), camera_id
 
+    monkeypatch.setattr(tl_mod, "_last_camera_id", None)
     monkeypatch.setattr(camera_router, "_subscribe_camera", fake_subscribe)
     monkeypatch.setattr(MjpegFanout, "release", classmethod(lambda cls, url, sub: released.append(url)))
 
@@ -340,6 +341,7 @@ def test_grab_frame_falls_back_to_detected_camera_when_no_default(monkeypatch):
     assert tried == ["/dev/video0", "http://cam.local/stream"]
     assert frame == b"\xff\xd8hello\xff\xd9"
     assert released == ["http://cam.local/stream"]
+    assert tl_mod._last_camera_id == "http://cam.local/stream"
 
 
 def test_video_filter_applies_mirror_and_rotation():
@@ -354,8 +356,46 @@ def test_video_filter_applies_mirror_and_rotation():
     assert video_filter(180, True) == f"hflip,hflip,vflip,{even}"
 
 
+def test_the_recording_cameras_orientation_counts(monkeypatch):
+    """Not another camera's: neither one that merely has a setting, nor the
+    default when its stream did not open."""
+    from services.camera import TimelapseService as tl_mod
+
+    monkeypatch.setattr("core.ui_settings_reader.read_ui_setting", lambda key, default=None: {"cam2": {"rotate": 180}})
+    monkeypatch.setattr(tl_mod, "_candidate_camera_ids", lambda: ["cam1", "cam2"])
+    monkeypatch.setattr(tl_mod, "_last_camera_id", None)
+    assert tl_mod.camera_orientation() == (0, False)
+    monkeypatch.setattr(tl_mod, "_last_camera_id", "cam2")  # cam1 failed: grab_frame fell back
+    assert tl_mod.camera_orientation() == (180, False)
+
+
+def test_an_orientation_changed_during_the_print_is_used(tmp_path, monkeypatch):
+    import services.program.JobTracker as tracker_mod
+
+    tracker, _, wall, _ = _tracker()
+    monkeypatch.setattr(tracker_mod, "_tracker", tracker)
+    monkeypatch.setattr("shutil.which", lambda name: None)
+    now = [(0, False)]
+    service = TimelapseService(tmp_path / "tl", grabber=_jpeg, enabled=lambda: True, orientation=lambda: now[0])
+    program = _program(tmp_path)
+
+    async def run():
+        wall.t += 60
+        tracker.start("part.ngc", program)
+        await service.tick()
+        now[0] = (90, True)
+        tracker.stop()
+        await service.tick()
+
+    asyncio.run(run())
+    item = service.list()[0]
+    assert (item["rotate"], item["mirror"]) == (90, True)
+
+
 def test_camera_orientation_reads_camera_preferences(monkeypatch):
     from services.camera import TimelapseService as tl_mod
+
+    monkeypatch.setattr(tl_mod, "_last_camera_id", None)
 
     prefs = {
         "/dev/video0": {"rotate": 180, "mirror": True, "customName": "Nozzle"},

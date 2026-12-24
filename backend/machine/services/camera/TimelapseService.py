@@ -67,25 +67,28 @@ _SOI, _EOI = b"\xff\xd8", b"\xff\xd9"
 
 FrameGrabber = Callable[[], Awaitable[Optional[bytes]]]
 
+#: the camera :func:`grab_frame` took its last frame from
+_last_camera_id: Optional[str] = None
+
 
 # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
 def camera_orientation(camera_id: Optional[str] = None) -> tuple[int, bool]:
     """Read ``(rotate, mirror)`` for the timelapse camera from ``camera.preferences``
-    so rendered timelapses match the live CameraViewer orientation."""
+    so rendered timelapses match the live CameraViewer orientation: the
+    camera the last frame came from, before one the first that would be
+    tried. A camera without a stored row is upright."""
     from core.ui_settings_reader import read_ui_setting
 
     prefs = read_ui_setting(SETTING_CAMERA_PREFERENCES, {})
     if not isinstance(prefs, dict):
         return (0, False)
-    ids = [camera_id] if camera_id else _candidate_camera_ids()
-    for cid in ids:
-        row = prefs.get(cid)
-        if isinstance(row, dict):
-            raw_rot = row.get("rotate", 0)
-            rotate = int(raw_rot) if isinstance(raw_rot, (int, float)) and int(raw_rot) in _ROTATE_VALUES else 0
-            mirror = row.get("mirror") is True
-            return (rotate, mirror)
-    return (0, False)
+    cid = camera_id or _last_camera_id or next(iter(_candidate_camera_ids()), None)
+    row = prefs.get(cid) if cid else None
+    if not isinstance(row, dict):
+        return (0, False)
+    raw_rot = row.get("rotate", 0)
+    rotate = int(raw_rot) if isinstance(raw_rot, (int, float)) and int(raw_rot) in _ROTATE_VALUES else 0
+    return (rotate, row.get("mirror") is True)
 
 
 # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
@@ -211,10 +214,12 @@ async def grab_frame(timeout: float = 4.0) -> Optional[bytes]:
         # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
         async def read() -> Optional[bytes]:
             nonlocal buffer
+            global _last_camera_id
             async for chunk in iterator:
                 buffer += chunk
                 frame = cut_jpeg(buffer)
                 if frame is not None:
+                    _last_camera_id = camera_id
                     return frame
                 if len(buffer) > 8_000_000:
                     buffer = buffer[-4_000_000:]
@@ -339,19 +344,26 @@ class TimelapseService:
         stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(job.started_at))
         folder = self.root / f"{stamp}-{_safe_stem(job.file)}"
         folder.mkdir(parents=True, exist_ok=True)
-        rotate, mirror = (0, False)
-        try:
-            rotate, mirror = self._orientation()
-        except Exception as exc:  # noqa: BLE001
-            logger.debug("TimelapseService: failed to read camera orientation: %s", exc)
         rec = _Recording(job=job, folder=folder, layers=layer_lines(job.path), points=slicer_frames(job.path))
         rec.meta = {"id": folder.name, "file": job.file, "started_at": job.started_at, "ended_at": None,
                     "frames": 0, "layers": len(rec.layers), "fps": self.FPS, "video": False, "recording": True,
-                    "saved": False, "mode": rec.mode, "rotate": rotate, "mirror": mirror}
+                    "saved": False, "mode": rec.mode, "rotate": 0, "mirror": False}
+        self._read_orientation(rec)
         self._write_meta(rec)
         logger.info("timelapse: recording %s (%s: %d layers, %d slicer frames)",
                     job.file, rec.mode, len(rec.layers), len(rec.points))
         return rec
+
+    # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
+    def _read_orientation(self, rec: _Recording) -> None:
+        """The recording camera's setting now: read with every frame, so the
+        camera really used counts, and a change during the print."""
+        try:
+            rotate, mirror = self._orientation()
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("TimelapseService: failed to read camera orientation: %s", exc)
+            return
+        rec.meta.update(rotate=rotate, mirror=mirror)
 
     # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
     def _drop_old_recent(self) -> None:
@@ -409,6 +421,7 @@ class TimelapseService:
         rec.frames += 1
         (rec.folder / f"frame_{rec.frames:05d}.jpg").write_bytes(frame)
         rec.meta["frames"] = rec.frames
+        self._read_orientation(rec)
         self._write_meta(rec)
 
     # @intent:INT-0056 Timelapse frames are taken at the slicer's frame points or layer changes and assembled per job
@@ -422,6 +435,7 @@ class TimelapseService:
             shutil.rmtree(rec.folder, ignore_errors=True)
             logger.info("timelapse: no frames for %s (no camera?)", rec.job.file)
             return
+        self._read_orientation(rec)
         rec.meta.update(frames=rec.frames, ended_at=self._clock(), recording=False)
         self._write_meta(rec)
         if rec.frames >= 2 and shutil.which("ffmpeg"):

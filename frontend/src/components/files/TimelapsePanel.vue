@@ -173,6 +173,8 @@ function frameTransform(item: Timelapse): string {
   if (!rotate && !mirror) return 'none'
   const parts: string[] = []
   if (rotate) parts.push(`rotate(${rotate}deg)`)
+  // a quarter turn of the 16:9 box is taller than the box: shrink it to fit
+  if (rotate % 180) parts.push('scale(0.5625)')
   if (mirror) parts.push('scaleX(-1)')
   return parts.join(' ')
 }
@@ -374,8 +376,8 @@ onBeforeUnmount(() => {
               class="max-h-[70vh] w-full bg-black"
           />
           <template v-else>
-            <div v-if="open.frames > 0" class="overflow-hidden bg-black">
-              <img :src="frameSrc" :alt="`Frame ${frame}`" class="max-h-[70vh] w-full bg-black object-contain" :style="{ transform: frameTransform(open) }">
+            <div v-if="open.frames > 0" class="mx-auto w-full max-w-[calc(70vh*16/9)] overflow-hidden bg-black">
+              <img :src="frameSrc" :alt="`Frame ${frame}`" class="aspect-video w-full bg-black object-contain" :style="{ transform: frameTransform(open) }">
             </div>
             <div v-else class="flex aspect-video w-full items-center justify-center bg-black text-sm text-gray-500">
               Waiting for the first frame…
