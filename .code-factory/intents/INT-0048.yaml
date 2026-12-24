@@ -21,7 +21,7 @@ tags:
   - system-backend
 linkedIssueId: null
 createdAt: 2026-12-07T20:20:47.000Z
-updatedAt: 2026-12-13T15:50:02.623Z
+updatedAt: 2026-12-24T14:34:31.535Z
 anchorHashes:
   backend/system/routers/agent_chat.py#method:INT-0048:_config: sha256:68ebc5c149c768e9
   backend/system/routers/agent_chat.py#method:INT-0048:_conversation: sha256:dabc669ff94fd1f1
@@ -103,11 +103,11 @@ anchorHashes:
   backend/system/routers/machineconfig.py#method:INT-0048:copy_machines_entry: sha256:8acd2cf2c88ba63f
   backend/system/routers/machineconfig.py#method:INT-0048:rename_machine_entry: sha256:821a9e704ac29911
   backend/system/routers/machineconfig.py#method:INT-0048:delete_machine_entry: sha256:e8e289cc3e8ff66f
-  backend/system/routers/machineconfig.py#method:INT-0048:_validate_mcode_name: sha256:000db842ea9aa528
+  backend/system/routers/machineconfig.py#method:INT-0048:_validate_mcode_name: sha256:4b283bb2ce4fbbf7
   backend/system/routers/machineconfig.py#method:INT-0048:list_mcodes: sha256:7f9e32609b5ec42e
-  backend/system/routers/machineconfig.py#method:INT-0048:read_mcode: sha256:28819f40292a79c2
-  backend/system/routers/machineconfig.py#method:INT-0048:write_mcode: sha256:c5c69220d5d593f4
-  backend/system/routers/machineconfig.py#method:INT-0048:delete_mcode: sha256:3e2c88266f727acf
+  backend/system/routers/machineconfig.py#method:INT-0048:read_mcode: sha256:9bed242716d886d2
+  backend/system/routers/machineconfig.py#method:INT-0048:write_mcode: sha256:63150a588765d532
+  backend/system/routers/machineconfig.py#method:INT-0048:delete_mcode: sha256:1589acd890983a85
   backend/system/routers/macros.py#method:INT-0048:list_macros: sha256:875fa8ee0d36fdc0
   backend/system/routers/macros.py#method:INT-0048:read_macro: sha256:6fafcb577479913e
   backend/system/routers/macros.py#method:INT-0048:write_macro: sha256:7a27af5bbdb31a1a

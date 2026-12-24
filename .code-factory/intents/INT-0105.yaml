@@ -19,7 +19,7 @@ tags:
   - editor
 linkedIssueId: null
 createdAt: 2026-12-07T20:37:36.000Z
-updatedAt: 2026-12-13T15:50:02.250Z
+updatedAt: 2026-12-24T14:34:32.281Z
 anchorHashes:
   frontend/src/components/Editor.vue#method:INT-0105:forwardUpdate: sha256:653b58fa584600cc
   frontend/src/components/FileManager.vue#method:INT-0105:inCurrent: sha256:25b130e10ddbc25d
@@ -66,6 +66,7 @@ anchorHashes:
   frontend/src/components/files/TimelapsePanel.vue#method:INT-0105:close: sha256:2cd58b0cdd027cf2
   frontend/src/components/files/TimelapsePanel.vue#method:INT-0105:when: sha256:8bb9683af28177c4
   frontend/src/components/files/TimelapsePanel.vue#method:INT-0105:duration: sha256:8a7c90ae39f4a169
+  frontend/src/components/files/TimelapsePanel.vue#method:INT-0105:frameTransform: sha256:68afab34873cc046
   frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:isMachineFolder: sha256:a7a2b10ccd7ea433
   frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:isBoardFile: sha256:d4de11652c6a1ca9
   frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:uploadToBoard: sha256:aaa365fab7c0dfaf
@@ -113,6 +114,6 @@ anchorHashes:
   frontend/src/components/macros/McodeManagerPanel.vue#method:INT-0105:openEditor: sha256:6b62e90619405070
   frontend/src/components/macros/McodeManagerPanel.vue#method:INT-0105:deleteMacro: sha256:aee3900e1805748a
   frontend/src/components/macros/McodeManagerPanel.vue#method:INT-0105:startCreate: sha256:3249375d807c2a5b
-  frontend/src/components/macros/McodeManagerPanel.vue#method:INT-0105:commitCreate: sha256:1e3b99f21f413d28
+  frontend/src/components/macros/McodeManagerPanel.vue#method:INT-0105:commitCreate: sha256:2688f7d6ae1711ad
   frontend/src/components/macros/McodePanel.vue#method:INT-0105:onRefresh: sha256:6ba5e9cb28cba80b
   frontend/src/components/macros/McodePanel.vue#method:INT-0105:onDelete: sha256:a351f88728a78d07

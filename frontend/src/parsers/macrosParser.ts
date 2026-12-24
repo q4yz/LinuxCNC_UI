@@ -1,6 +1,6 @@
 // Macro name rules, the same as the backend's ``MacroStorage`` /
 // ``MCodeFileService``: ``ngc`` / ``py`` names ``^[A-Za-z0-9._-]{1,64}$``,
-// M-codes M100..M199. (The ``.macro`` format and its parser were removed:
+// M-codes M100..M199 or a REMAP's ``<name>.ngc``. (The ``.macro`` format and its parser were removed:
 // macros are ``.ngc`` and ``.py``.)
 
 import type { MacroKind } from "../stores/macrosTypes";
@@ -32,21 +32,48 @@ export function validateMacroName(name: string): string {
  */
 export const MCODE_NAME_REGEX = /^M1\d{2}$/;
 
+/** Every file the M-code list shows (``MCodeFileService.FILE_NAME``): the
+ * programs above and the ``.ngc`` subroutines behind M600 and M640..M644. */
+export const MCODE_FILE_REGEX = /^(?:M1\d{2}|[a-z][a-z0-9_]{0,59}\.ngc)$/;
+
+/** The code LinuxCNC runs each ``.ngc`` for (its REMAPs in machine.ini). */
+const REMAPPED_MCODES: Readonly<Record<string, string>> = {
+  "m600.ngc": "M600",
+  "ams_change.ngc": "M640",
+  "ams_unload.ngc": "M641",
+  "ams_load.ngc": "M642",
+  "ams_feed.ngc": "M643",
+  "ams_assist.ngc": "M644",
+};
+
+/** What the list calls a file: ``M640 · ams_change.ngc``. */
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
+export function mcodeLabel(name: string): string {
+  const code = REMAPPED_MCODES[name];
+  return code ? `${code} · ${name}` : name;
+}
+
+/** "M-code", or "subroutine" for a file only other M-codes call. */
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
+export function mcodeBadge(name: string): string {
+  return MCODE_NAME_REGEX.test(name) || REMAPPED_MCODES[name] ? "M-code" : "subroutine";
+}
+
 /**
  * Kind-aware name validator. ``ngc`` and ``py`` use the
  * ``^[A-Za-z0-9._-]{1,64}$`` regex (same as
  * ``MacroStorage._validate``); ``mcode`` uses the canonical LinuxCNC
- * range M100..M199 (``^M1\d{2}$``). Out-of-range names throw so the
+ * range M100..M199 or a REMAP's ``.ngc``. Out-of-range names throw so the
  * UI surfaces the same error the backend would. Returns the trimmed
  * name (unchanged on success).
  */
 // @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 export function validateMacroKindName(kind: MacroKind, name: string): string {
   if (kind === "mcode") {
-    if (!MCODE_NAME_REGEX.test(name)) {
+    if (!MCODE_FILE_REGEX.test(name)) {
       throw new Error(
         `invalid M-code name: ${JSON.stringify(name)} ` +
-        '(must match ^M1\\d{2}$ — i.e. M100..M199)',
+        '(M100..M199 or <name>.ngc)',
       );
     }
     return name;

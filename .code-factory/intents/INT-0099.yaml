@@ -18,7 +18,7 @@ tags:
   - parser
 linkedIssueId: null
 createdAt: 2026-12-07T20:27:54.000Z
-updatedAt: 2026-12-07T20:28:04.193Z
+updatedAt: 2026-12-24T14:34:31.898Z
 anchorHashes:
   frontend/src/parsers/gcodeParser.ts#method:INT-0099:workMoves: sha256:837423269a8f77fd
   frontend/src/parsers/gcodeParser.ts#method:INT-0099:vec3: sha256:eafd8b84fd1d5c75
@@ -32,4 +32,6 @@ anchorHashes:
   frontend/src/parsers/gcodeParser.ts#method:INT-0099:parseToken: sha256:6e1ea58006fcab47
   frontend/src/parsers/gcodeParser.ts#method:INT-0099:push: sha256:3bc1cc94590d37cc
   frontend/src/parsers/macrosParser.ts#method:INT-0099:validateMacroName: sha256:3879a399e3395a99
-  frontend/src/parsers/macrosParser.ts#method:INT-0099:validateMacroKindName: sha256:8f8519ec7268c0ad
+  frontend/src/parsers/macrosParser.ts#method:INT-0099:mcodeLabel: sha256:a2b8fb9087f03c3c
+  frontend/src/parsers/macrosParser.ts#method:INT-0099:mcodeBadge: sha256:b43a76e3099c44fd
+  frontend/src/parsers/macrosParser.ts#method:INT-0099:validateMacroKindName: sha256:d248f9cc08cb9f68

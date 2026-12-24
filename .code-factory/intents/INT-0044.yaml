@@ -20,7 +20,7 @@ tags:
   - api
 linkedIssueId: null
 createdAt: 2026-12-07T20:18:44.000Z
-updatedAt: 2026-12-21T16:39:36.745Z
+updatedAt: 2026-12-24T14:34:31.166Z
 anchorHashes:
   backend/common/core/gcode_convert_worker.py#method:INT-0044:run: sha256:b52752c5631d331d
   backend/common/core/gcode_convert_worker.py#method:INT-0044:main: sha256:d2b0d372113b029e
@@ -44,7 +44,8 @@ anchorHashes:
   backend/common/domain_file_services/FileService.py#method:INT-0044:copy: sha256:dd3d8a38e6d70265
   backend/common/domain_file_services/FileService.py#method:INT-0044:rename: sha256:63c6a0d04f7e4ab3
   backend/common/domain_file_services/MacroFileService.py#method:INT-0044:macro_filter: sha256:28cdbed5a9df70fb
-  backend/common/domain_file_services/MCodeFileService.py#method:INT-0044:mcode_filter: sha256:2c18af012b3c0395
+  backend/common/domain_file_services/MCodeFileService.py#method:INT-0044:mcode_filter: sha256:d5fe554e88e3f1b5
+  backend/common/domain_file_services/MCodeFileService.py#method:INT-0044:write_file: sha256:f5165a020e63a4a5
   backend/common/domain_file_services/paths.py#method:INT-0044:_read_default_machine_name: sha256:69322fd4e7422da5
   backend/common/domain_file_services/paths.py#method:INT-0044:default_machine_hardware_json: sha256:a2ad2b94c1aae71e
   backend/common/domain_file_services/ProgramFileService.py#method:INT-0044:gcode_filter: sha256:ec353df6aa39de94
@@ -86,15 +87,15 @@ anchorHashes:
   backend/common/storage/MacroStorage.py#method:INT-0044:write: sha256:79a1abb4d312a8f0
   backend/common/storage/MacroStorage.py#method:INT-0044:delete: sha256:d6162753b13bc274
   backend/system/services/MacroService.py#method:INT-0044:_validate_kind: sha256:d2ae4b2c123c88ff
-  backend/system/services/MacroService.py#method:INT-0044:_validate_mcode_name: sha256:42be57771ee71b71
+  backend/system/services/MacroService.py#method:INT-0044:_validate_mcode_name: sha256:2b3759e7a20d135a
   backend/system/services/MacroService.py#method:INT-0044:_get_service: sha256:61c2ceee67a2fe5c
   backend/system/services/MacroService.py#method:INT-0044:_resolve_filename: sha256:2a385b583aa241a6
   backend/system/services/MacroService.py#method:INT-0044:_storage_size: sha256:8dc5aaa7a238eeec
   backend/system/services/MacroService.py#method:INT-0044:_list_item: sha256:7acc52afc6c96734
-  backend/system/services/MacroService.py#method:INT-0044:list_macros: sha256:c103252ff87b77c4
+  backend/system/services/MacroService.py#method:INT-0044:list_macros: sha256:7f299f8d96b7b2e9
   backend/system/services/MacroService.py#method:INT-0044:read_macro: sha256:866bb7ac2cf686b7
   backend/system/services/MacroService.py#method:INT-0044:write_macro: sha256:f8ef7ee5764afbfb
-  backend/system/services/MacroService.py#method:INT-0044:delete_macro: sha256:f29e85f4906e34d4
+  backend/system/services/MacroService.py#method:INT-0044:delete_macro: sha256:e3c6e2686ebdea4e
   backend/system/services/MacroService.py#method:INT-0044:read_macro_content: sha256:834074193da41967
   backend/system/services/MacroService.py#method:INT-0044:write_macro_content: sha256:4b24a4dc572e0c11
   backend/system/services/MacroService.py#method:INT-0044:get_macros_service: sha256:bf3ea02f28847ca8

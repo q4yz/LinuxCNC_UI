@@ -762,26 +762,24 @@ def delete_machine_entry(path: str, recursive: bool = False) -> StatusMessage:
 # :class:`MCodeFileService`, so a single source-of-truth owns the
 # filesystem state.
 #
-# Name validation is the strict ``M100.M199`` range
-# (regex ``^M1\d{2}$``). Out-of-range names return ``400`` here and
-# ``400`` from the macros router; the regex and the
-# :class:`MCodeFileService.mcode_filter` listing filter must agree.
-
-
-_MCODE_NAME_PATTERN = MCodeFileService.MCODE_NAME
+# Names: ``M100``-``M199`` programs and the REMAPs' ``.ngc`` files
+# (:class:`MCodeFileService`'s two patterns, also used by the macros
+# router); anything else is a ``400``.
 
 
 # @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
-def _validate_mcode_name(name: str) -> str:
-    """Return ``name`` if it matches the ``M100.M199`` regex.
+def _validate_mcode_name(name: str, *, program_only: bool = False) -> str:
+    """Return ``name`` if it is ``M100``-``M199`` or, unless
+    ``program_only`` (delete), a REMAP's ``<name>.ngc``.
 
     Raises:
         HTTPException: ``400`` for anything that doesn't match.
     """
-    if not _MCODE_NAME_PATTERN.match(name):
+    allowed = MCodeFileService.MCODE_NAME if program_only else MCodeFileService.FILE_NAME
+    if not allowed.match(name):
         raise BadRequestError(
             f"invalid M-code name: {name!r} "
-            "(must match ^M1\\d{2}$ — i.e. M100.M199)"
+            + ("(only M100-M199 can be deleted)" if program_only else "(M100-M199 or <name>.ngc)")
         )
     return name
 
@@ -790,8 +788,8 @@ def _validate_mcode_name(name: str) -> str:
     "/m-codes/list",
     summary="List M-codes",
     description=(
-        "Return every ``M<num>`` file under ``machine_config/m_codes/`` "
-        "(LinuxCNC's ``USER_M_PATH``). Sorted by name."
+        "Return every ``M<num>`` program and ``.ngc`` subroutine under "
+        "``machine_config/m_codes/`` (LinuxCNC's ``USER_M_PATH``). Sorted by name."
     ),
     response_model=MCodeListResponse,
     operation_id="listMCodes",
@@ -827,7 +825,7 @@ def list_mcodes() -> MCodeListResponse:
 def read_mcode(
     path: str = Query(
         ...,
-        description="Bare M-code name, e.g. ``M101``. Must match ``^M1\\d{2}$``.",
+        description="``M100``-``M199`` or a REMAP's file, e.g. ``ams_change.ngc``.",
     ),
 ) -> MCodeContentResponse:
     """Read a single M-code file by relative name."""
@@ -865,7 +863,7 @@ def write_mcode(
     payload: MCodeWriteRequest = Body(...),
     path: str = Query(
         ...,
-        description="Bare M-code name, e.g. ``M101``. Must match ``^M1\\d{2}$``.",
+        description="``M100``-``M199`` or a REMAP's file, e.g. ``ams_change.ngc``.",
     ),
 ) -> MCodeStatusMessage:
     """Write an M-code file atomically."""
@@ -912,7 +910,7 @@ def delete_mcode(
     ),
 ) -> Response:
     """Delete the named M-code from disk."""
-    _validate_mcode_name(name)
+    _validate_mcode_name(name, program_only=True)
     service: MCodeFileService = get_mcode_service()
     try:
         target = service.safe_join(name)

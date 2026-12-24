@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Dashboard M-code panel. Lists LinuxCNC's custom-M-code files in
-// the canonical ``M100..M199`` range from
+// the canonical ``M100..M199`` range and the REMAPs' ``.ngc`` files from
 // ``<repo>/machine_config/m_codes/``. Each row carries name + size
 // + Edit / Delete; there's no "Run" button because the
 // interpreter dispatches M-codes itself on ``M<num>`` MDI calls.
@@ -18,6 +18,7 @@ import { computed, onMounted } from "vue";
 import { storeToRefs } from "pinia";
 
 import { useMacrosStore, MACRO_KIND } from "../../stores/macrosStore";
+import { MCODE_NAME_REGEX, mcodeBadge, mcodeLabel } from "../../parsers/macrosParser";
 import { openInEditor } from "../../helpers/openInEditor";
 import type { MacroEntry } from "../../stores/macrosTypes";
 import { BaseButton, Icon } from "../../ui/index.ts";
@@ -82,9 +83,9 @@ async function onDelete(name: string): Promise<void> {
       >
         <div class="min-w-0">
           <div class="font-mono text-sm font-semibold text-gray-100 truncate flex items-center gap-2">
-            <span class="text-yellow-300">M</span><span>{{ row.name.slice(1) }}</span>
+            <span class="truncate">{{ mcodeLabel(row.name) }}</span>
             <span class="text-[10px] px-1.5 py-0.5 rounded bg-yellow-700/40 text-yellow-200 uppercase tracking-wider">
-              M-code
+              {{ mcodeBadge(row.name) }}
             </span>
           </div>
           <div class="text-xs text-gray-500">
@@ -100,6 +101,7 @@ async function onDelete(name: string): Promise<void> {
             Edit
           </BaseButton>
           <BaseButton
+            v-if="MCODE_NAME_REGEX.test(row.name)"
             variant="danger"
             size="sm"
             :disabled="isBusy"

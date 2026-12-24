@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Machine Config → M-codes sub-panel. Mirror of ``MacroManagerPanel``
-// for the ``machine_config/m_codes/`` root. The names follow the
+// for the ``machine_config/m_codes/`` root (the REMAPs' ``.ngc`` files
+// are listed and editable, not deletable). New names follow the
 // strict LinuxCNC range ``M100..M199`` (regex ``^M1\d{2}$``) so the
 // create-dialog form is a single name field with no kind picker —
 // there is only one kind.
@@ -19,7 +20,7 @@ import { storeToRefs } from "pinia";
 
 import { useMacrosStore, MACRO_KIND } from "../../stores/macrosStore";
 import { ModalButtonStyle, useConfirm } from "../../core/confirm";
-import { validateMacroKindName, MCODE_NAME_REGEX } from "../../parsers/macrosParser";
+import { validateMacroKindName, MCODE_NAME_REGEX, mcodeBadge, mcodeLabel } from "../../parsers/macrosParser";
 import { openInEditor } from "../../helpers/openInEditor";
 import type { MacroEntry } from "../../stores/macrosTypes";
 import {BaseButton, Icon} from "../../ui/index.ts";
@@ -78,6 +79,7 @@ async function commitCreate(): Promise<void> {
   const name = createName.value.trim();
   try {
     validateMacroKindName(MACRO_KIND.MCODE, name);
+    if (!MCODE_NAME_REGEX.test(name)) throw new Error("A new M-code is named M100..M199.");
   } catch (error: unknown) {
     createError.value = error instanceof Error ? error.message : String(error);
     return;
@@ -133,9 +135,9 @@ watch(() => store.lastError, (value) => {
       >
         <div class="min-w-0">
           <div class="font-mono text-sm font-semibold text-gray-100 truncate flex items-center gap-2">
-            <span class="text-yellow-300">M</span>{{ row.name.slice(1) }}
+            <span class="truncate">{{ mcodeLabel(row.name) }}</span>
             <span class="text-[10px] px-1.5 py-0.5 rounded bg-yellow-700/40 text-yellow-200 uppercase tracking-wider">
-              M-code
+              {{ mcodeBadge(row.name) }}
             </span>
           </div>
           <div class="text-xs text-gray-400">
@@ -153,6 +155,7 @@ watch(() => store.lastError, (value) => {
             <Icon name="edit"  />
           </BaseButton>
           <BaseButton
+            v-if="MCODE_NAME_REGEX.test(row.name)"
             variant="secondary"
             size="sm"
             :disabled="isBusy"

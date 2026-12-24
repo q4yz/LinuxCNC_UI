@@ -8,13 +8,13 @@ channel — lives in the machine backend's
 :class:`services.program.MacroExecutionService` (machine).
 """
 import logging
-import re
 
 from exceptions import BadRequestError, NotFoundError
 
 
 from domain_file_services import get_macro_service, get_mcode_service
 from domain_file_services.FileService import FileMetadata
+from domain_file_services.MCodeFileService import MCodeFileService
 from mappers.files import FileEntryMapper
 from models.MacroModels import MacroContentResponse, MacroListItem, MacroListResponse, MacroWriteResponse
 from storage.MacroStorage import VALID_KINDS, MacroKind
@@ -30,7 +30,6 @@ class MacrosService:
         # We now grab the lazily-instantiated services via the factories
         self._macro_service = get_macro_service()
         self._mcode_service = get_mcode_service()
-        self._MCODE_RE = re.compile(r"^M1\d{2}$")
 
     # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def _validate_kind(self, kind: str) -> str:
@@ -40,8 +39,8 @@ class MacrosService:
 
     # @intent:INT-0044 Every file root goes through one FileService with per-root policy
     def _validate_mcode_name(self, name: str) -> str:
-        if not self._MCODE_RE.match(name):
-            raise BadRequestError(f"Invalid M-code name: {name!r} (must match ^M1\\d{{2}}$)")
+        if not MCodeFileService.FILE_NAME.match(name):
+            raise BadRequestError(f"Invalid M-code name: {name!r} (M100-M199 or <name>.ngc)")
         return name
 
     # @intent:INT-0044 Every file root goes through one FileService with per-root policy
@@ -88,8 +87,7 @@ class MacrosService:
                 continue
 
             if kind == MacroKind.MCODE:
-                if self._MCODE_RE.match(entry.name):
-                    items.append(self._list_item(entry, entry.name, kind))
+                items.append(self._list_item(entry, entry.name, kind))
             else:
                 ext = f".{kind}"
                 if entry.name.endswith(ext):
@@ -131,6 +129,8 @@ class MacrosService:
         self._validate_kind(kind)
         service = self._get_service(kind)
         filename = self._resolve_filename(name, kind)
+        if kind == MacroKind.MCODE and not MCodeFileService.MCODE_NAME.match(name):
+            raise BadRequestError(f"{name} belongs to a built-in M-code and cannot be deleted")
 
         try:
             target = service.safe_join(filename)

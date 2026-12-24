@@ -34,7 +34,7 @@ a row); three columns starts off.
 | Axis speed | speed multiplier (feed override), max speed |
 | Console | log and MDI — {doc}`console-commands` |
 | Camera | the camera stream |
-| Macros & NGC, M-Codes | run macros / user M-codes |
+| Macros & NGC, M-Codes | run macros; view and edit the M-codes: M100–M199 and the `.ngc` files behind `M600` and `M640`–`M644` |
 
 The jog speed and the max speed are shown in **mm/s** or **mm/min**, as chosen under **Settings →
 Machine → Speed unit** (mm/s by default; each account its own). Display only: a G-code `F` word

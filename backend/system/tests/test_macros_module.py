@@ -591,6 +591,39 @@ class TestMacrosMCodeKind:
         )
         assert resp.status_code == 400
 
+    def test_remap_subroutines_are_listed_and_editable_not_deletable(
+        self, tmp_data_root, clean_env, isolated_storage, isolated_mcodes
+    ):
+        client = self._client(tmp_data_root, isolated_storage, isolated_mcodes)
+        root = isolated_mcodes["root"]
+        (root / "ams_change.ngc").write_text("o<ams_change> sub\n")
+        (root / "ui_backend.py").write_text("")
+        url = "/api/v1/modules/macros/"
+        assert [r["macro_name"] for r in client.get(f"{url}?kind=mcode").json()["macros"]] == ["ams_change.ngc"]
+        assert client.put(f"{url}ams_change.ngc?kind=mcode", content="M2\n").status_code == 200
+        assert client.get(f"{url}ams_change.ngc?kind=mcode").text == "M2\n"
+        assert client.delete(f"{url}ams_change.ngc?kind=mcode").status_code == 400
+        assert client.get(f"{url}ui_backend.py?kind=mcode").status_code == 400
+
+    def test_a_new_mcode_is_executable(
+        self, tmp_data_root, clean_env, isolated_storage, isolated_mcodes
+    ):
+        """LinuxCNC skips a user M-code program without the x bit."""
+        client = self._client(tmp_data_root, isolated_storage, isolated_mcodes)
+        client.put("/api/v1/modules/macros/M101?kind=mcode", content="#!/bin/sh\n")
+        assert (isolated_mcodes["root"] / "M101").stat().st_mode & 0o111 == 0o111
+
+    def test_every_shipped_mcode_is_visible(self):
+        """REMAP targets and everything in machine_config/m_codes/ are listed."""
+        from core import filament_contract as contract
+        from domain_file_services import MCodeFileService
+
+        service = MCodeFileService()
+        listed = {entry.name for entry in service.list_files() if entry.kind == "file"}
+        on_disk = {p.name for p in service.root.iterdir() if p.is_file()} - {"ui_backend.py"}
+        assert listed == on_disk
+        assert {"m600.ngc", "ams_change.ngc", *(f"{ngc}.ngc" for _, ngc, _ in contract.OP_CODES.values())} <= listed
+
     def test_get_and_delete_round_trip(
         self, tmp_data_root, clean_env, isolated_storage, isolated_mcodes
     ):
