@@ -19,7 +19,7 @@ tags:
   - cards
 linkedIssueId: null
 createdAt: 2026-12-07T20:37:36.000Z
-updatedAt: 2026-12-07T20:37:41.778Z
+updatedAt: 2026-12-24T16:21:25.728Z
 anchorHashes:
   frontend/src/components/ActivePrintWidget.vue#method:INT-0106:fetchFiles: sha256:44fdfa5281428981
   frontend/src/components/ActivePrintWidget.vue#method:INT-0106:isLoadedFile: sha256:1a9239d9703db29a
@@ -71,9 +71,9 @@ anchorHashes:
   frontend/src/components/debug/HalPinStatePanel.vue#method:INT-0106:load: sha256:4397289ad6edc09d
   frontend/src/components/debug/HalPinStatePanel.vue#method:INT-0106:pollLoop: sha256:2d300ee171a0c93e
   frontend/src/components/debug/HalPinStatePanel.vue#method:INT-0106:onVisibilityChange: sha256:879bc76bee0682ac
-  frontend/src/components/filament/AcePanel.vue#method:INT-0106:sensorClass: sha256:7685570c2027ea67
-  frontend/src/components/filament/AcePanel.vue#method:INT-0106:sensorText: sha256:a1175fff00a054dc
-  frontend/src/components/filament/AcePanel.vue#method:INT-0106:applyCorrection: sha256:0846c557e74a96aa
+  frontend/src/components/filament/AmsPanel.vue#method:INT-0106:sensorClass: sha256:7685570c2027ea67
+  frontend/src/components/filament/AmsPanel.vue#method:INT-0106:sensorText: sha256:a1175fff00a054dc
+  frontend/src/components/filament/AmsPanel.vue#method:INT-0106:applyCorrection: sha256:3ff553062f1f57b1
   frontend/src/components/io/IoPanel.vue#method:INT-0106:shown: sha256:94010293faf14d8a
   frontend/src/components/io/IoPanel.vue#method:INT-0106:onDrag: sha256:0d43f53af61a7a2b
   frontend/src/components/io/IoPanel.vue#method:INT-0106:send: sha256:ccb69de481d1e791

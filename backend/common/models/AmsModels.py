@@ -36,12 +36,11 @@ class AmsStateResponse(BaseModel):
     toolhead_sensor: bool | None = Field(None, description="Filament at the toolhead sensor (None: unreadable).")
     hub_sensor: bool | None = Field(None, description="Filament at the hub sensor (None: none or unreadable).")
     last_error: str = Field("", description="The last failed change or the link error.")
-    enabled: bool = Field(True, description="The unit may move: out of E-stop, the machine on (and the AMS "
-                                            "enable input on).")
+    enabled: bool = Field(True, description="The unit may move: LinuxCNC is out of E-stop.")
     buffer: float | bool | None = Field(None, description="AMS buffer sensor: the [analog_input]'s reading, or "
                                                           "for an [input_pin] true = under tension; None: no "
                                                           "buffer, or unreadable.")
-    following: bool = Field(False, description="The AMS feeds the loaded slot as the buffer asks.")
+    following: bool = Field(False, description="The loaded slot's motor follows the extruder (feed assist on).")
 
 
 class AmsChangeRequest(BaseModel):

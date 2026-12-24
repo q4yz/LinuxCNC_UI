@@ -58,6 +58,13 @@ _ERR_TEXT = {
 }
 
 
+#: ``io-<board>.<motor>.mode`` while the motor follows the extruder / buffer
+#: (IO_MODE_FOLLOW in the io-board component)
+_MODE_FOLLOW = 2
+#: LinuxCNC's ``task_state`` in E-stop
+_TASK_ESTOP = 1
+
+
 @dataclass
 class AmsPins:
     connected: Any
@@ -74,6 +81,7 @@ class AmsPins:
     manual_moved: Any
     manual_error_code: Any
     slot_sensors: dict[int, Any] = field(default_factory=dict)
+    slot_modes: dict[int, Any] = field(default_factory=dict)
 
 
 class AmsService(HalPinService):
@@ -82,6 +90,7 @@ class AmsService(HalPinService):
         *,
         sensor: Callable[[str], bool | None] | None = None,
         analog: Callable[[str], float | None] | None = None,
+        task_state: Callable[[], int | None] | None = None,
         pins: AmsPins | None = None,
         config: Ams | None = None,
         state_file: Path | None = None,
@@ -92,6 +101,7 @@ class AmsService(HalPinService):
         self._pins = pins
         self._sensor = sensor
         self._analog = analog
+        self._task_state = task_state
         self._state_file = Path(state_file or os.environ.get(STATE_ENV) or DEFAULT_STATE_FILE)
         self._materials_file = materials_file
         self._materials = load_materials(materials_file)
@@ -123,6 +133,13 @@ class AmsService(HalPinService):
             for slot in self.config.slots
             if slot.sensor_pin
         }
+        slot_modes = {
+            slot.index: ReadOnlyDynamicHalPin(
+                f"ams-slot-{slot.index}-mode", HalDataType.S32,
+                f"AMS slot {slot.index} motor: 0 idle, 1 move, 2 follows the extruder"
+            )
+            for slot in self.config.slots
+        }
         self._pins = AmsPins(
             connected=ReadOnlyDynamicHalPin("ams-connected", HalDataType.BIT, "AMS IO board connected"),
             current=ReadWriteDynamicHalPin(contract.PIN_CURRENT, HalDataType.FLOAT,
@@ -139,6 +156,7 @@ class AmsService(HalPinService):
             manual_moved=ReadOnlyDynamicHalPin(contract.PIN_MANUAL_MOVED, HalDataType.FLOAT, "AMS manual moved (mm)"),
             manual_error_code=ReadOnlyDynamicHalPin(contract.PIN_MANUAL_ERROR_CODE, HalDataType.FLOAT, "AMS manual error code"),
             slot_sensors=slot_sensors,
+            slot_modes=slot_modes,
         )
 
     # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
@@ -298,6 +316,35 @@ class AmsService(HalPinService):
         return on == (self.config.buffer_tension > self.config.buffer_neutral)
 
     # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    def _default_task_state(self) -> int | None:
+        from hardware.Connection import get_stat_channel
+
+        stat = get_stat_channel()
+        if stat is None:
+            return None
+        stat.poll()
+        return int(stat.task_state)
+
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    def _out_of_estop(self) -> bool:
+        """The board's own gate is ``io-<board>.enable``, FALSE in E-stop only
+        (a machine that is merely off does not stop it). Without LinuxCNC's
+        state: ``True``, the board still refuses."""
+        try:
+            return (self._task_state or self._default_task_state)() != _TASK_ESTOP
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("AMS: task state read failed: %s", exc)
+            return True
+
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    def _is_following(self) -> bool:
+        """A slot's motor really follows. Not ``ams-feed.active``: that only
+        asks for it, also in E-stop, without a link or after a manual move."""
+        if self._pins is None:
+            return False
+        return any(self._read(pin) == _MODE_FOLLOW for pin in self._pins.slot_modes.values())
+
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     def state(self) -> AmsStateResponse:
         if self.config is None:
             return AmsStateResponse(configured=False)
@@ -326,9 +373,9 @@ class AmsService(HalPinService):
             toolhead_sensor=self._read_sensor(self.config.toolhead_sensor),
             hub_sensor=self._read_sensor(self.config.hub_sensor),
             last_error=self.last_error,
-            enabled=True,
+            enabled=self._out_of_estop(),
             buffer=self._read_buffer(),
-            following=False,
+            following=self._is_following(),
         )
 
     # -- manual command port (works while paused) -------------------------- #

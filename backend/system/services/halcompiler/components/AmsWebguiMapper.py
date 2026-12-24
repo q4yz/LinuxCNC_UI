@@ -1,5 +1,5 @@
 """``[ams]`` -> `webgui_connections.hal`: UI manual command port, abort button,
-connected status, and slot sensors for the AMS card.
+connected status, slot sensors and motor modes for the AMS card.
 
 Program moves go directly from NGC (``motion.*``) to ``io-<board>.cmd.*`` in
 ``machine.hal`` — no backend handshake. Manual moves (including while paused)
@@ -59,6 +59,12 @@ class AmsWebguiMapper:
             f"net webgui-io-abort webgui.{c.PIN_ABORT} => io-abort-or.in1",
         ])
         for slot in ams.slots:
+            board = PinStringMapper.from_string(slot.step_pin).mcu_id
+            if board:
+                lines.append(
+                    f"net ams-slot-{slot.index}-mode {IoBoardRouterMapper.component_name(board)}.ams-slot-{slot.index}.mode"
+                    f" => webgui.ams-slot-{slot.index}-mode"
+                )
             if slot.sensor_pin:
                 lines.append(f"net ams-slot-{slot.index}-sensor => webgui.ams-slot-{slot.index}-sensor")
         lines.append("")

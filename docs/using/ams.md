@@ -63,7 +63,7 @@ serial: /dev/serial/by-id/usb-...  # ls /dev/serial/by-id
 [ams]
 toolhead_sensor: toolhead_filament
 # hub_sensor: ams_hub              # an [input_pin], optional
-enable_pin: !PC3                   # default enable pin of every slot (`!`: active low)
+enable_pin: !ams:PC3               # default enable pin of every slot (`!`: active low)
 accel: 500                         # mm/s² of every feed move (0: no ramp)
 bowden_length: 700                 # AMS -> toolhead sensor (mm)
 approach_length: 80
@@ -73,9 +73,7 @@ approach_speed: 15
 # ... and every other [ace] key: park_x / park_y, z_lift, cutter_*, cut_retract,
 #     sensor_to_nozzle, load_speed, purge_length, purge_speed, unload_length, timeout
 
-# E-stop wire (protocol 2, optional): the AMS stops while enable_input is low
-# enable_input: ^PA8               # AMS board pin
-# enable_output: PB7               # printer board pin, follows LinuxCNC's enable state
+# enable_output: PB7               # optional: a printer board pin that is on while out of E-stop (see E-stop)
 
 # buffer (optional): the name of an [analog_input] or [input_pin] section
 # buffer: ams_buffer
@@ -84,30 +82,32 @@ approach_speed: 15
 # buffer_limit: 50                 # mm pulled at full tension without relief -> jam / runout (0: off)
 
 [ams_slot 0]
-step_pin: PC2
-dir_pin: PB9                       # `!` reverses the motor
-sensor_pin: ^PA5                   # filament in this slot (optional)
+step_pin: ams:PC2
+dir_pin: ams:PB9                   # `!` reverses the motor
+sensor_pin: ^ams:PA5               # filament in this slot (optional)
 rotation_distance: 22.6            # mm of filament per motor turn (drive gear circumference)
 microsteps: 16
 # full_steps_per_rotation: 200
-# enable_pin: !PC3                 # if it differs from [ams]'s
+# enable_pin: !ams:PC3             # if it differs from [ams]'s
 
 [ams_slot 1]
-step_pin: PB8
-dir_pin: PB7
-sensor_pin: ^PA6
+step_pin: ams:PB8
+dir_pin: ams:PB7
+sensor_pin: ^ams:PA6
 rotation_distance: 22.6
 microsteps: 16
 ```
 
-Slots are numbered from 0 without gaps (`T0` … `T3`). Pins are the AMS board's: `PB4` or `PB_4`,
+Slots are numbered from 0 without gaps (`T0` … `T3`). Every slot pin needs the board's name in
+front (`ams:PB4` or `ams:PB_4`): without it the pin is the **printer** board's. In front of the name,
 `!` inverts, `^` pull-up, `~` pull-down. The board makes up to 20000 steps/s per motor; a speed
 that needs more is refused (fewer microsteps).
 
 ## How it runs
 
-- On connect the backend sends the slots and polls the board several times a second. If the
-  backend or the cable goes away for 1 s, the board stops and disables every motor.
+- The `io-board` component configures the board whenever it connects and sends it a command
+  every few milliseconds. If LinuxCNC or the cable goes away, the board stops and disables every
+  motor after 0.1 s, and a running print is paused.
 - **Load:** feed `bowden_length - approach_length` fast, then slowly until the toolhead sensor
   triggers; then the slot's motor is **released**, so the extruder pulls the filament through
   it while printing. With a buffer the motor **follows the buffer** instead (below). **Unload:** wind `unload_length` back, the sensors must be clear.
@@ -119,18 +119,24 @@ that needs more is refused (fewer microsteps).
 
 ## E-stop
 
-The AMS moves only while the machine is out of E-stop and on (`halui.machine.is-on`, netted to
-`webgui.ace-enable` in `webgui_connections.hal`). When it drops the backend sends `HALT`, aborts a
-running tool change (the NGC gets the error; after the reset Resume retries) and refuses every
-move — the card's buttons, `AMS_FEED` / `AMS_RETRACT`, load and unload — until it is back. A HAL
-generated before this existed has no `ace-enable` signal: the unit then moves as before and the
-log says to regenerate the machine.
+In E-stop the AMS stops at once: LinuxCNC takes away the board's enable (`io-ams.enable`), and the
+board halts every motor and switches its drivers off. This runs in HAL and does not need the UI.
+Until E-stop is reset the board refuses every move, and the card says *E-stop: the AMS is stopped*.
 
-That gate needs the backend. For a stop that does not, wire `enable_output` (a printer board pin
-that follows LinuxCNC's enable state, like the heaters' enable) to `enable_input` on the AMS
-board: while that input is low the AMS firmware stops and disables every motor by itself and
-refuses moves (`gated`). It is active high, so a cut wire or a dead printer board stops the AMS
-too. Both pins are 3.3 V logic; join the grounds.
+- **A tool change that was running is aborted**, like the rest of the program. If filament was
+  moving, the loaded slot is then unknown: check it and set it on the card before the next change.
+- **After the reset** nothing is fed by itself. If feed assist was on, the loaded slot's motor
+  follows the extruder again (the card shows *following*); `M644 P0` switches that off.
+- **Machine off** without E-stop does not stop the AMS: the card can still move a slot.
+- **Cable or LinuxCNC gone:** the board stops by itself after 0.1 s.
+
+The AMS board has no E-stop input of its own; an `enable_input` in `[ams]` is refused. If you want
+the motors to lose power as well, set `enable_output` to a pin of the **printer's** board. It is on
+while LinuxCNC is out of E-stop and off in E-stop. Let it switch a relay or MOSFET in the AMS motor
+supply that is open while the pin is off, so a cut wire also stops the motors. A board pin cannot
+drive a relay coil directly: use a driver module, and join the grounds.
+
+After adding `enable_output`, generate the machine again and restart LinuxCNC.
 
 ## Buffer
 

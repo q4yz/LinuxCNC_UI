@@ -44,7 +44,7 @@ const slots = computed(() =>
 
 // A change moves the machine through MDI: only while it stands still.
 const machineIdle = computed(() => ([SystemState.IDLE, SystemState.LOADED] as string[]).includes(systemState.value));
-// FALSE in E-stop / machine off: the backend refuses every move
+// FALSE in E-stop: the board refuses every move
 const unitEnabled = computed(() => state.value?.enabled !== false);
 const canChange = computed(() => unitEnabled.value &&
   connected.value && !changing.value && !busy.value && machineIdle.value && auth.can("machine.motion"));
@@ -119,7 +119,7 @@ const manualSpeed = ref(20);
     <div class="space-y-4 p-4 text-sm">
       <div v-if="connected && !unitEnabled" class="rounded border border-red-700 bg-red-950/50 px-3 py-2 text-red-100"
            data-testid="ams-gated">
-        E-stop: the AMS is stopped and does not move until the machine is reset and on.
+        E-stop: the AMS is stopped and does not move until E-stop is reset.
       </div>
       <!-- the change in progress / the last error -->
       <div v-if="changing" class="rounded border border-blue-700 bg-blue-950/60 px-3 py-2 text-blue-100" data-testid="ams-changing">
@@ -206,10 +206,10 @@ const manualSpeed = ref(20);
               class="rounded px-2 py-0.5" :class="sensorClass(state?.hub_sensor)">
           hub: {{ sensorText(state?.hub_sensor) }}
         </span>
-        <span v-if="bufferText" class="rounded bg-gray-800 px-2 py-0.5"
-              :title="state?.following ? 'The AMS feeds as the buffer asks' : 'Buffer sensor (calibrate buffer_neutral / buffer_tension from it)'"
+        <span v-if="bufferText || state?.following" class="rounded bg-gray-800 px-2 py-0.5"
+              :title="state?.following ? 'The AMS motor follows the extruder' : 'Buffer sensor (calibrate buffer_neutral / buffer_tension from it)'"
               data-testid="ams-buffer">
-          buffer: {{ bufferText }}{{ state?.following ? " · following" : "" }}
+          {{ [bufferText && `buffer: ${bufferText}`, state?.following && "following"].filter(Boolean).join(" · ") }}
         </span>
         <span class="flex-1" />
         <BaseButton

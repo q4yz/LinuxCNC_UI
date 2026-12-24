@@ -221,3 +221,19 @@ def test_the_card_gets_the_buffer_reading(tmp_path, analog, switch, tension, sho
     assert buffer == shown and type(buffer) is type(shown)
     assert asked == ["ams_buffer"]
     assert AmsService(config=_ams(), state_file=tmp_path / "ams.json").state().buffer is None
+
+
+def test_following_and_enabled_are_the_real_state(tmp_path):
+    hal = _FakeHal()
+    try:
+        task = [4]
+        service = AmsService(config=_ams(), pins=hal.pins, state_file=tmp_path / "ams.json", task_state=lambda: task[0])
+        assert service.state().following is False  # a HAL without the mode pins
+        hal.pins.slot_modes = {0: _Pin(0), 1: _Pin(1)}
+        assert (service.state().following, service.state().enabled) == (False, True)  # a move is no following
+        hal.pins.slot_modes[1].set(2)
+        assert service.state().following is True
+        for task[0], enabled in ((1, False), (2, True), (3, True)):  # E-stop; reset; off
+            assert service.state().enabled is enabled
+    finally:
+        hal.stop()

@@ -20,7 +20,7 @@ tags:
   - hal
 linkedIssueId: null
 createdAt: 2026-12-07T20:25:07.000Z
-updatedAt: 2026-12-21T16:39:42.632Z
+updatedAt: 2026-12-24T16:21:25.357Z
 anchorHashes:
   backend/system/services/halcompiler/components/Adxl345HalMapper.py#method:INT-0075:_bare: sha256:9faf206ad524ce07
   backend/system/services/halcompiler/components/Adxl345HalMapper.py#method:INT-0075:on_node: sha256:0e428da603854560
@@ -28,8 +28,9 @@ anchorHashes:
   backend/system/services/halcompiler/components/Adxl345WebguiMapper.py#method:INT-0075:to_lines: sha256:e2aea1ca506a82f8
   backend/system/services/halcompiler/components/AmsHalMapper.py#method:INT-0075:has_feed_assist: sha256:efb42101d49818a0
   backend/system/services/halcompiler/components/AmsHalMapper.py#method:INT-0075:to_fragment: sha256:eb7ddd251a4042ed
-  backend/system/services/halcompiler/components/AmsWebguiMapper.py#method:INT-0075:to_lines: sha256:3612658ad5cbef32
+  backend/system/services/halcompiler/components/AmsWebguiMapper.py#method:INT-0075:to_lines: sha256:317fb9548014bb45
   backend/system/services/halcompiler/components/AnalogInputHalMapper.py#method:INT-0075:to_fragment: sha256:6df9166e1db02b08
+  backend/system/services/halcompiler/components/AnalogInputWebguiMapper.py#method:INT-0075:to_lines: sha256:830f6029bfe86b2b
   backend/system/services/halcompiler/components/BedMeshHalMapper.py#method:INT-0075:offset_name: sha256:b63b7f965221c22e
   backend/system/services/halcompiler/components/BedMeshHalMapper.py#method:INT-0075:to_fragment: sha256:efa017e03de72265
   backend/system/services/halcompiler/components/BedMeshWebguiMapper.py#method:INT-0075:to_lines: sha256:52fee0e5c9c77d1f

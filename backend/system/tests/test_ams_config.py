@@ -71,6 +71,8 @@ def test_ams_reaches_hardware_json_and_routes_through_io_board():
     assert "net ams-manual-start webgui.ams-manual-start => io-ams.manual.start" in webgui
     assert "net webgui-io-abort webgui.io-abort => io-abort-or.in1" in webgui
     assert "net ams-slot-0-sensor => webgui.ams-slot-0-sensor" in webgui
+    assert "net ams-slot-0-mode io-ams.ams-slot-0.mode => webgui.ams-slot-0-mode" in webgui
+    assert "net ams-slot-1-mode io-ams.ams-slot-1.mode => webgui.ams-slot-1-mode" in webgui
 
 
 def test_ams_options_and_buffer():
