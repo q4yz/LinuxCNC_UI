@@ -200,3 +200,24 @@ def test_the_ngc_records_the_loaded_slot(tmp_path):
         hal.stop()
     with pytest.raises(ConflictError):
         AmsService(state_file=tmp_path / "none.json").record_current(0)
+
+
+@pytest.mark.parametrize("analog, switch, tension, shown", [
+    (0.4567, None, 0.9, 0.4567),   # [analog_input]
+    (0.0, None, 0.9, 0.0),         # a reading of 0 is a reading
+    (None, True, 0.9, True),       # [input_pin]: on = under tension
+    (None, True, 0.1, False),      # ... reversed, as ams_feed.comp reads it
+    (None, None, 0.9, None),       # unreadable
+])
+def test_the_card_gets_the_buffer_reading(tmp_path, analog, switch, tension, shown):
+    config = _ams().model_copy(update={"buffer": "ams_buffer", "buffer_tension": tension})
+    asked: list[str] = []
+    service = AmsService(
+        config=config, state_file=tmp_path / "ams.json",
+        analog=lambda name: (asked.append(name), analog)[1],
+        sensor=lambda name: switch if name == "ams_buffer" else None,
+    )
+    buffer = service.state().buffer
+    assert buffer == shown and type(buffer) is type(shown)
+    assert asked == ["ams_buffer"]
+    assert AmsService(config=_ams(), state_file=tmp_path / "ams.json").state().buffer is None

@@ -77,13 +77,11 @@ approach_speed: 15
 # enable_input: ^PA8               # AMS board pin
 # enable_output: PB7               # printer board pin, follows LinuxCNC's enable state
 
-# buffer (protocol 2, optional): one of
-# buffer_sensor: PC5               # analog (e.g. FYSETC PSF Hall sensor), ADC pin
-# buffer_input: ^PA7               # digital: on = buffer under tension, feed
+# buffer (optional): the name of an [analog_input] or [input_pin] section
+# buffer: ams_buffer
 # buffer_neutral: 0.5              # analog reading at rest (0 ... 1)
 # buffer_tension: 0.9              # analog reading fully pulled (below neutral: reversed sensor)
-# buffer_speed: 10                 # mm/s at full demand
-# buffer_limit: 50                 # mm fed at full demand without relief -> jam / runout (0: off)
+# buffer_limit: 50                 # mm pulled at full tension without relief -> jam / runout (0: off)
 
 [ams_slot 0]
 step_pin: PC2
@@ -137,23 +135,33 @@ too. Both pins are 3.3 V logic; join the grounds.
 ## Buffer
 
 A buffer between the AMS and the toolhead lets the AMS feed as the extruder pulls instead of the
-extruder dragging the filament through a released motor. The AMS board runs the loop itself
-(`FOLLOW`), so USB latency does not matter.
+extruder dragging the filament through a released motor. LinuxCNC runs the loop in realtime
+(the `ams_feed` component): the loaded slot's motor follows the extruder, and the buffer corrects it.
 
-- **Analog** (`buffer_sensor`, e.g. the FYSETC PSF's linear Hall sensor): the feed speed is
-  proportional, 0 at `buffer_neutral`, `buffer_speed` at `buffer_tension`. Calibrate both from
-  the card's *buffer* reading (rest, then pulled fully). Feed the sensor from **3.3 V**: the ADC
-  takes 3.3 V at most. On a Creality V4.3.1 the thermistor inputs `PC5` (TH0) and `PC4` (TB) are
+Give the sensor its own section and name it in `[ams]`:
+
+```ini
+[analog_input ams_buffer]          # or [input_pin ams_buffer] for a switch
+pin: ams:PC5
+
+[ams]
+buffer: ams_buffer
+buffer_neutral: 0.5
+buffer_tension: 0.9
+buffer_limit: 50
+```
+
+- **Analog** (`[analog_input]`, e.g. the FYSETC PSF's linear Hall sensor): calibrate
+  `buffer_neutral` (at rest) and `buffer_tension` (pulled fully) from the *buffer* reading on the
+  AMS card; the I/O card shows the same value. Feed the sensor from **3.3 V**: the ADC takes
+  3.3 V at most. On a Creality V4.3.1 the thermistor inputs `PC5` (TH0) and `PC4` (TB) are
   ADC pins; their pull-up resistor shifts the reading, which the calibration absorbs.
-- **Digital** (`buffer_input`): on = feed at `buffer_speed`, off = stop.
-- It only feeds, never pulls back; a paused or finished print pulls nothing, so nothing has to
-  be stopped. E-stop, `HALT`, an unload and the 1 s watchdog end it; it starts again after an
-  E-stop reset and a reconnect while a slot is loaded.
-- **Safety:** if the buffer stays at full demand for `buffer_limit` mm (a jam, the spool ran
-  out), the AMS stops that motor and the backend **pauses the print** with a message.
+- **Digital** (`[input_pin]`): the card shows *tension* or *slack*. On means tension; if yours is
+  the other way round, invert the pin with `!`.
+- **Safety:** if the buffer stays at full tension for `buffer_limit` mm (a jam, the spool ran
+  out), the print is **paused**.
 
-The protocol-2 keys need the AMS firmware with protocol 2 (Remora-m8p `ams`); an older board is
-still accepted without them.
+After changing these, generate the machine again and restart LinuxCNC.
 
 ## Filament in the slots, and the slicer
 

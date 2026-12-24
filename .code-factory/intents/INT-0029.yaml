@@ -20,7 +20,7 @@ tags:
   - hal
 linkedIssueId: null
 createdAt: 2026-12-07T20:16:02.000Z
-updatedAt: 2026-12-23T00:35:44.877Z
+updatedAt: 2026-12-24T15:41:27.668Z
 anchorHashes:
   backend/common/core/filament_contract.py#file:INT-0029: sha256:7410a36ecd665952
   backend/common/core/motion_io.py#method:INT-0029:ini_lines: sha256:9fbe53769f70771d
@@ -39,7 +39,9 @@ anchorHashes:
   backend/machine/services/filament/AmsService.py#method:INT-0029:_store_current: sha256:4fabbd7a1e8a130a
   backend/machine/services/filament/AmsService.py#method:INT-0029:_default_sensor: sha256:02632b6e6560e98a
   backend/machine/services/filament/AmsService.py#method:INT-0029:_read_sensor: sha256:efe192779650778c
-  backend/machine/services/filament/AmsService.py#method:INT-0029:state: sha256:bbb4fb36bb6e3ba3
+  backend/machine/services/filament/AmsService.py#method:INT-0029:_default_analog: sha256:7fa4a4546be98ba4
+  backend/machine/services/filament/AmsService.py#method:INT-0029:_read_buffer: sha256:81e59aa8161b0c4c
+  backend/machine/services/filament/AmsService.py#method:INT-0029:state: sha256:c2819ceda77af5f7
   backend/machine/services/filament/AmsService.py#method:INT-0029:_manual_move: sha256:f98fd6372d7888bd
   backend/machine/services/filament/AmsService.py#method:INT-0029:feed: sha256:86eec349df59747a
   backend/machine/services/filament/AmsService.py#method:INT-0029:unwind: sha256:8ea4f8e55d8ecb7e

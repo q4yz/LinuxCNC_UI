@@ -81,6 +81,7 @@ class AmsService(HalPinService):
         self,
         *,
         sensor: Callable[[str], bool | None] | None = None,
+        analog: Callable[[str], float | None] | None = None,
         pins: AmsPins | None = None,
         config: Ams | None = None,
         state_file: Path | None = None,
@@ -90,6 +91,7 @@ class AmsService(HalPinService):
         self.config = config
         self._pins = pins
         self._sensor = sensor
+        self._analog = analog
         self._state_file = Path(state_file or os.environ.get(STATE_ENV) or DEFAULT_STATE_FILE)
         self._materials_file = materials_file
         self._materials = load_materials(materials_file)
@@ -269,6 +271,33 @@ class AmsService(HalPinService):
             return None
 
     # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    def _default_analog(self, name: str) -> float | None:
+        from services.io.IoService import get_io_service
+
+        return get_io_service().analog_input_value(name)
+
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    def _read_buffer(self) -> float | bool | None:
+        """The ``buffer`` sensor: an [analog_input]'s reading, or for an
+        [input_pin] whether the buffer is under tension (``None``: no buffer,
+        or unreadable)."""
+        name = self.config.buffer if self.config is not None else None
+        if not name:
+            return None
+        try:
+            reading = (self._analog or self._default_analog)(name)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("AMS: buffer %r read failed: %s", name, exc)
+            return None
+        if reading is not None:
+            return reading
+        on = self._read_sensor(name)
+        if on is None or self.config is None:
+            return None
+        # the same sense as ams_feed.comp: on = 1, off = 0
+        return on == (self.config.buffer_tension > self.config.buffer_neutral)
+
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     def state(self) -> AmsStateResponse:
         if self.config is None:
             return AmsStateResponse(configured=False)
@@ -298,7 +327,7 @@ class AmsService(HalPinService):
             hub_sensor=self._read_sensor(self.config.hub_sensor),
             last_error=self.last_error,
             enabled=True,
-            buffer=None,
+            buffer=self._read_buffer(),
             following=False,
         )
 

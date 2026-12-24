@@ -360,6 +360,7 @@ def test_ams_service_read_and_sensor_log_debug_on_error(caplog):
         slots=[0, 1, 2, 3],
         toolhead_sensor="toolhead_pin",
         hub_sensor=None,
+        buffer=None,
     )
     svc.changer = SimpleNamespace(
         current=-1,

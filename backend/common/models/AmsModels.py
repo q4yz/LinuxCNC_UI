@@ -38,8 +38,9 @@ class AmsStateResponse(BaseModel):
     last_error: str = Field("", description="The last failed change or the link error.")
     enabled: bool = Field(True, description="The unit may move: out of E-stop, the machine on (and the AMS "
                                             "enable input on).")
-    buffer: float | bool | None = Field(None, description="AMS buffer sensor: 0 ... 1 (analog) or on / off "
-                                                          "(digital); None: no buffer.")
+    buffer: float | bool | None = Field(None, description="AMS buffer sensor: the [analog_input]'s reading, or "
+                                                          "for an [input_pin] true = under tension; None: no "
+                                                          "buffer, or unreadable.")
     following: bool = Field(False, description="The AMS feeds the loaded slot as the buffer asks.")
 
 
