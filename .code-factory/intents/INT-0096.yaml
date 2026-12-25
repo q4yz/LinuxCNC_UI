@@ -18,7 +18,7 @@ tags:
   - settings
 linkedIssueId: null
 createdAt: 2026-12-07T20:27:54.000Z
-updatedAt: 2026-12-22T13:25:11.412Z
+updatedAt: 2026-12-25T14:42:37.143Z
 anchorHashes:
   frontend/src/layout/pagePanels.ts#method:INT-0096:panelDef: sha256:f4645c519e329371
   frontend/src/layout/pagePanels.ts#method:INT-0096:newUid: sha256:e56d478c9d2cf014
@@ -82,6 +82,7 @@ anchorHashes:
   frontend/src/settings/types/CheckboxSetting.ts#method:INT-0096:validate: sha256:6a276208a35d5346
   frontend/src/settings/types/IpCameraUrlSetting.ts#method:INT-0096:problem: sha256:3fea3d5b16683adf
   frontend/src/settings/types/IpCameraUrlSetting.ts#method:INT-0096:validate: sha256:06457c805923b1b0
+  frontend/src/settings/types/MachinePartsSetting.ts#method:INT-0096:validate: sha256:b2b4756d541b4f49
   frontend/src/settings/types/MacroButtonsSetting.ts#method:INT-0096:validate: sha256:e444190cc108659a
   frontend/src/settings/types/NumberSetting.ts#method:INT-0096:validate: sha256:541734f756ecdf84
   frontend/src/settings/types/PageLayoutSetting.ts#method:INT-0096:validate: sha256:8ae58dc26aaeecc5

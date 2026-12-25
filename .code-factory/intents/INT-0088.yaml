@@ -19,7 +19,7 @@ tags:
   - api
 linkedIssueId: null
 createdAt: 2026-12-07T20:27:54.000Z
-updatedAt: 2026-12-22T13:25:12.421Z
+updatedAt: 2026-12-25T14:42:36.542Z
 anchorHashes:
   frontend/src/core/error-format.ts#method:INT-0088:describeError: sha256:469ed8c65d16d871
   frontend/src/core/error-format.ts#method:INT-0088:describeErrorOr: sha256:c196d6363876510f

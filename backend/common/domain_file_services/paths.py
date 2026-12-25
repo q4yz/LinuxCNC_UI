@@ -43,6 +43,10 @@ JOB_HISTORY_DB = _BACKEND_ROOT / "data" / "job_history.db"
 #: (``services.camera.TimelapseService``).
 TIMELAPSE_DIR = _BACKEND_ROOT / "data" / "timelapse"
 
+#: The 3D models of the machine's parts for the 3D viewer
+#: (``MachineModelFileService``).
+MACHINE_MODELS_DIR = _BACKEND_ROOT / "data" / "machine_models"
+
 #: The system update script and the log it appends to.
 UPDATE_SCRIPT = _PROJECT_ROOT / "scripts" / "update.sh"
 UPDATE_LOG_FILE = _PROJECT_ROOT / "update.log"

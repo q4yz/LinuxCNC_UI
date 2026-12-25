@@ -43,6 +43,7 @@ from routers import (
     bed_mesh as bed_mesh_router,
     SystemRouter,
     machine_lifecycle as machine_lifecycle_router,
+    machine_models as machine_models_router,
     machineconfig as machineconfig_router,
     macros as macros_router,
     moonraker as moonraker_router,
@@ -175,6 +176,8 @@ app.include_router(agent_confirmations_router.router)
 # The in-app assistant (chat + its API key / model).
 app.include_router(agent_chat_router.router)
 app.include_router(machine_lifecycle_router.router)
+# The 3D models of the machine's parts (3D viewer).
+app.include_router(machine_models_router.router)
 
 # Program file uploads (nc_files/), and the OctoPrint-compatible API
 # slicers (Orca, PrusaSlicer, Cura) send G-code through.

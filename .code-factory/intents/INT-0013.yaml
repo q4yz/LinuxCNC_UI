@@ -21,7 +21,7 @@ tags:
   - auth
 linkedIssueId: null
 createdAt: 2026-12-06T23:14:34.185Z
-updatedAt: 2026-12-07T20:16:03.544Z
+updatedAt: 2026-12-25T14:42:36.049Z
 anchorHashes:
   backend/common/core/auth.py#method:INT-0013:presented_token: sha256:38bb37294c29cb05
   backend/common/core/auth.py#method:INT-0013:current_user: sha256:61c60190d39700fc

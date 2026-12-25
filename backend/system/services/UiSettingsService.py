@@ -25,11 +25,12 @@ from core.UiSettingsStore import (
 from core.users_db import SHARED_SETTINGS_OWNER
 from exceptions import BadRequestError, NotFoundError
 
-#: Machine-wide settings (a backend reads them from the shared set): exact
+#: Machine-wide settings (a backend reads them from the shared set, or
+#: they describe the machine itself): exact
 #: keys, or a namespace ending in ".".
 MACHINE_KEYS = (
     "camera.ip_camera_url", "camera.default_device_id", "machine.autostart", "assistant.", "slicer.",
-    "timelapse.enabled",
+    "timelapse.enabled", "viewer.machine_parts",
 )
 
 

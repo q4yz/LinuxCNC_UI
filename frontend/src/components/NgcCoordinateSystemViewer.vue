@@ -19,6 +19,9 @@ import { MacroButton } from '../ui'
 import { macroButtons } from '../settings/definitions/machine'
 import { useRenderQuality } from '../composables/useRenderQuality'
 import { useViewerGridSetting } from '../composables/useViewerGridSetting'
+import { machineModelsFacade } from '../facades/machineModelsFacade'
+import { MachineBody, bodyLights } from '../helpers/machineBody'
+import { machineParts } from '../settings/definitions/viewer'
 
 
 // --- Interfaces & Types ---
@@ -152,6 +155,21 @@ watch(printedOnly, (on) => {
   if (lastLoadedFilename) redrawToolpath()
 })
 
+// The "Machine" checkbox (only with parts in Settings > 3D machine model):
+// the machine's own parts, moving with the axes. Per browser: a weak tablet
+// may leave them out.
+const SHOW_MACHINE_KEY = 'ngcViewer.showMachine'
+// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+const readShowMachine = (): boolean => {
+  try { return localStorage.getItem(SHOW_MACHINE_KEY) !== '0' } catch { return true }
+}
+const showMachine = ref(readShowMachine())
+watch(showMachine, (on) => {
+  try { localStorage.setItem(SHOW_MACHINE_KEY, on ? '1' : '0') } catch { /* private mode */ }
+})
+const hasMachineParts = computed(() => (machineParts.value ?? []).some((part) => part.visible))
+const shownParts = computed(() => (showMachine.value ? machineParts.value ?? [] : []))
+
 // The printed (pink) part: only forward while a program runs — LinuxCNC's
 // motion_line reads 0 during M-codes, waits and sub-programs, which
 // flipped the whole toolpath blue and back (helpers/printedLine.ts).
@@ -174,6 +192,11 @@ let controls: OrbitControls | null = null
 let toolheadGroup: THREE.Group | null = null
 let toolheadMesh: THREE.Mesh | null = null
 let limitsGroup: THREE.Group | null = null
+// What lies on the bed: toolpath, grid, origins. Moves with the part that
+// carries the print; stays put without one.
+let workGroup: THREE.Group | null = null
+let machineBody: MachineBody | null = null
+let bodyFramed = false
 let gridMesh: THREE.LineSegments | null = null
 let toolpathLine: THREE.LineSegments | null = null
 let wcsMarkerGroup: THREE.Group | null = null
@@ -340,6 +363,8 @@ onBeforeUnmount(() => {
   if (animationFrameId) cancelAnimationFrame(animationFrameId)
   if (resizeObserver && container.value) resizeObserver.unobserve(container.value)
   if (renderer) renderer.dispose()
+  machineBody?.dispose()
+  machineBody = null
 
   if (scene) {
     scene.traverse((object: THREE.Object3D) => {
@@ -397,7 +422,10 @@ const initThreeJS = () => {
 
   const cncSpace = new THREE.Group()
   cncSpace.rotation.x = -Math.PI / 2
-  scene.add(cncSpace)
+  scene.add(cncSpace, ...bodyLights())
+  workGroup = new THREE.Group()
+  machineBody = new MachineBody(machineModelsFacade.load, onBodyChanged)
+  cncSpace.add(workGroup, machineBody.group)
 
   const initialFrame = cameraFrameFor(cameraMode.value, cameraDistance.value)
 
@@ -448,7 +476,7 @@ const initThreeJS = () => {
   renderer.domElement.style.touchAction = 'pan-y'
 
   const axesHelper = new THREE.AxesHelper(100)
-  cncSpace.add(axesHelper)
+  workGroup.add(axesHelper)
 
   toolheadGroup = new THREE.Group()
   const geometry = new THREE.ConeGeometry(5, 20, 16)
@@ -470,10 +498,10 @@ const initThreeJS = () => {
   updateToolheadPosition()
 
   limitsGroup = new THREE.Group()
-  cncSpace.add(limitsGroup)
+  workGroup.add(limitsGroup)
 
   wcsMarkerGroup = new THREE.Group()
-  cncSpace.add(wcsMarkerGroup)
+  workGroup.add(wcsMarkerGroup)
 
   resizeObserver = new ResizeObserver(entries => {
     if (!renderer || !camera) return
@@ -493,7 +521,13 @@ const initThreeJS = () => {
 const updateToolheadPosition = () => {
   if (!toolheadGroup || !store.status.position) return
   const [x, y, z] = store.status.position
-  toolheadGroup.position.set(x, y, z)
+  // a part that carries the print takes the toolpath along, and the head
+  // stands where it does on the machine: with a bed at -Z it stays at one
+  // height, with the nozzle still on the print
+  machineBody?.setPosition([x, y, z])
+  const [dx, dy, dz] = machineBody?.printOffset() ?? [0, 0, 0]
+  workGroup?.position.set(dx, dy, dz)
+  toolheadGroup.position.set(x + dx, y + dy, z + dz)
   // DIAGNOSTIC: no dead-zone/throttle any more — this fires on every
   // position update the servo thread delivers (up to 10 Hz), exactly
   // as often as requestRender() gets called for it. console.count
@@ -503,8 +537,27 @@ const updateToolheadPosition = () => {
   requestRender()
 }
 
+// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+function onBodyChanged(loaded: boolean): void {
+  requestRender()
+  // all models are there: step back so the whole machine is in the picture
+  if (loaded && !bodyFramed && machineBody?.settled() && machineBody.bounds()) {
+    bodyFramed = true
+    setCameraMode(cameraMode.value)
+  }
+}
+
+// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+const syncMachineBody = () => {
+  // the models are only fetched once the viewer is on screen
+  if (!machineBody || !props.active) return
+  machineBody.setParts(shownParts.value)
+  updateToolheadPosition()
+}
+
 // @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 const setupWatchers = () => {
+  watch([shownParts, () => props.active], syncMachineBody, { immediate: true })
   // Not `{ deep: true }` — ServoThreadState.patch() always reassigns
   // `position` as a whole new array on change (`[...delta.position]`),
   // never mutates it in place, so a shallow reference-change watch
@@ -638,13 +691,20 @@ const setCameraMode = (mode: CameraMode) => {
   if (renderer) {
     renderer.domElement.style.touchAction = mode === 'free' ? 'none' : 'pan-y'
   }
+  const target = new THREE.Vector3(0, 0, 0)
+  const body = machineBody?.bounds()?.getBoundingSphere(new THREE.Sphere())
+  if (body) {
+    // the whole machine, seen from the same direction (45 degree lens)
+    target.copy(body.center)
+    frame.pos.setLength(Math.max(frame.pos.length(), body.radius * 2.6)).add(target)
+  }
   cameraTween = {
     startTime: performance.now(),
     duration: 400,
     fromPos: camera.position.clone(),
     toPos: frame.pos,
     fromTarget: controls.target.clone(),
-    toTarget: new THREE.Vector3(0, 0, 0),
+    toTarget: target,
   }
   requestRender()
 }
@@ -952,7 +1012,7 @@ const replaceToolpathMesh = (segments: ParsedSegment[], motion: number = motionL
   geometry.computeBoundingSphere()
   const material = new THREE.LineBasicMaterial({ vertexColors: true, fog: true })
   toolpathLine = new THREE.LineSegments(geometry, material)
-  if (scene) scene.children[0].add(toolpathLine)
+  workGroup?.add(toolpathLine)
   requestRender()
 }
 
@@ -1157,6 +1217,14 @@ watch(showGrid, (visible) => {
     >
       <input v-model="printedOnly" type="checkbox" tabindex="-1" class="h-3.5 w-3.5 accent-blue-500">
       Printed only
+    </label>
+    <label
+      v-if="hasMachineParts"
+      class="absolute top-[5.5rem] left-4 flex items-center gap-2 bg-gray-900/80 backdrop-blur border border-gray-700 rounded-lg px-2.5 py-1 text-xs text-gray-300 cursor-pointer select-none pointer-events-auto"
+      data-test="viewer-show-machine"
+    >
+      <input v-model="showMachine" type="checkbox" tabindex="-1" class="h-3.5 w-3.5 accent-blue-500">
+      Machine
     </label>
 
     <!-- Direction buttons (bigger touch targets) -->

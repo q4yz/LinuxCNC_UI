@@ -21,7 +21,7 @@ tags:
   - sqlite
 linkedIssueId: null
 createdAt: 2026-12-07T20:16:02.000Z
-updatedAt: 2026-12-07T20:25:17.405Z
+updatedAt: 2026-12-25T14:42:35.444Z
 anchorHashes:
   backend/common/core/atomic_json.py#method:INT-0021:atomic_write_json: sha256:4d9cbe22e489d70e
   backend/common/core/ui_settings_reader.py#method:INT-0021:read_ui_setting: sha256:3a36dd09996108fc

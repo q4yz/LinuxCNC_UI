@@ -10,5 +10,6 @@ import "./probing";
 import "./slicer";
 import "./smart";
 import "./units";
+import "./viewer";
 
 export {};

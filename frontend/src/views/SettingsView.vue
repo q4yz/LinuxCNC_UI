@@ -38,7 +38,7 @@ interface TabGroup {
 // category not listed here still appears automatically as its own tab.
 const TAB_GROUPS: TabGroup[] = [
   { id: "Machine", categories: ["Machine", "Temperature", "Probing", "Slicer"] },
-  { id: INTERFACE_TAB, categories: ["Page layout", "Macro Buttons"], includeViewer: true },
+  { id: INTERFACE_TAB, categories: ["3D machine model", "Page layout", "Macro Buttons"], includeViewer: true },
   { id: "Camera", categories: ["Camera"] },
   { id: "Smart detection", categories: ["Smart detection"] },
   { id: "Assistant", categories: ["Assistant"] },

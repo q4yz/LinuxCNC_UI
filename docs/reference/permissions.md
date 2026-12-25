@@ -179,6 +179,8 @@ For now every web user is **admin** (there are no logins yet).
 | POST | `/api/v1/modules/machineconfig/profiles/folder` | `config.write` | - |
 | PUT | `/api/v1/modules/machineconfig/profiles/rename` | `config.write` | - |
 | POST | `/api/v1/modules/machineconfig/profiles/upload` | `config.write` | - |
+| POST | `/api/v1/system/machine-models` | `config.write` | - |
+| DELETE | `/api/v1/system/machine-models/{file}` | `config.write` | - |
 | POST | `/api/v1/system/machine/default` | `config.write` | - |
 | GET | `/api/v1/programs` | `files.read` | yes |
 | GET | `/api/v1/programs/content/{filename:path}` | `files.read` | yes |
@@ -217,6 +219,7 @@ For now every web user is **admin** (there are no logins yet).
 | GET | `/api/v1/agent/status` | `settings.read` | yes |
 | GET | `/api/v1/settings` | `settings.read` | yes |
 | GET | `/api/v1/settings/{key}` | `settings.read` | yes |
+| GET | `/api/v1/system/machine-models/{file}` | `settings.read` | yes |
 | PUT | `/api/v1/agent/config` | `settings.write` | - |
 | DELETE | `/api/v1/settings/{key}` | `settings.write` | - |
 | PUT | `/api/v1/settings/{key}` | `settings.write` | - |

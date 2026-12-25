@@ -11,6 +11,7 @@ from typing import Optional, Dict
 from .FileService import FileService
 from .ConfigFileService import ConfigFileService
 from .MachineFileService import MachineFileService
+from .MachineModelFileService import MachineModelFileService
 from .MCodeFileService import MCodeFileService
 from .MacroFileService import MacroFileService
 from .ProgramFileService import ProgramFileService
@@ -57,6 +58,15 @@ def get_machine_service(root: Optional[Path] = None) -> MachineFileService:
     return _SERVICE_CACHE[key]
 
 # @intent:INT-0044 Every file root goes through one FileService with per-root policy
+def get_machine_model_service(root: Optional[Path] = None) -> MachineModelFileService:
+    key = _cache_key(MachineModelFileService, root)
+    if key not in _SERVICE_CACHE:
+        _SERVICE_CACHE[key] = MachineModelFileService(root=root)
+    service = _SERVICE_CACHE[key]
+    assert isinstance(service, MachineModelFileService)
+    return service
+
+# @intent:INT-0044 Every file root goes through one FileService with per-root policy
 def reset_service_cache() -> None:
     _SERVICE_CACHE.clear()
 
@@ -64,9 +74,11 @@ __all__ = [
     "ConfigFileService",
     "MCodeFileService",
     "MachineFileService",
+    "MachineModelFileService",
     "MacroFileService",
     "ProgramFileService",
     "get_config_service",
+    "get_machine_model_service",
     "get_machine_service",
     "get_mcode_service",
     "get_program_service",

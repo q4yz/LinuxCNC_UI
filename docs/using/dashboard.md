@@ -48,12 +48,38 @@ stays mm/min.
   the part that already ran; off, the whole program.
 - **Jog buttons:** in the flat views, the viewer's jog buttons and keys are locked while a
   program runs or is paused, or the machine is busy (MDI, homing, a macro).
+- **Machine:** shows your own machine around the print, once its parts are set up (next section).
+  Off, only the program and the nozzle marker. Each browser remembers its choice.
 
 Machine panels only appear while the machine backend is reachable (LinuxCNC running); the
 console always shows — it explains why the machine is offline.
 
 Both pages stay loaded in the background: a panel placed on both — or twice on one page — runs
 that many times (for the camera, that many streams).
+
+## Your machine in the 3D viewer
+
+**Settings → Interface → 3D machine model** (admins): upload a model for each part of the machine
+that moves on its own, and choose what moves it.
+
+1. **Upload model** (or drop files): STL, OBJ or 3MF, up to 50 MB. STEP is not supported; export
+   an STL from the CAD program. Few triangles keep a tablet or an old phone fast.
+2. **Moved by:** any of **+X −X +Y −Y +Z −Z**, also several axes. None = *Static*. At X0 Y0 Z0 no
+   part is moved; at Z100 a **+Z** part is 100 mm higher and a **−Z** part 100 mm lower.
+3. **The print lies on this part:** tick it for the bed. The toolpath, the grid and the origins
+   then move with it, so the nozzle stays on the print. Only one part can have it.
+4. **Position, rotation, scale:** where the model sits when the machine is at X0 Y0 Z0. A CAD
+   export in metres needs scale 1000, one in inches 25.4.
+5. Move the sliders under the preview to try it. They do not move the machine.
+
+| Part | CoreXY, bed goes down | Bed slinger |
+|---|---|---|
+| Frame | static | static |
+| Beam | +Y | +Z |
+| Print head | +X +Y | +X +Z |
+| Bed (carries the print) | −Z | −Y |
+
+The parts are stored on the machine and are the same for every browser and machine profile.
 
 ## Custom buttons
 

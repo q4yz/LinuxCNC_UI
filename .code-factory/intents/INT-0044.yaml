@@ -20,7 +20,7 @@ tags:
   - api
 linkedIssueId: null
 createdAt: 2026-12-07T20:18:44.000Z
-updatedAt: 2026-12-24T14:34:31.166Z
+updatedAt: 2026-12-25T14:42:34.372Z
 anchorHashes:
   backend/common/core/gcode_convert_worker.py#method:INT-0044:run: sha256:b52752c5631d331d
   backend/common/core/gcode_convert_worker.py#method:INT-0044:main: sha256:d2b0d372113b029e
@@ -43,6 +43,9 @@ anchorHashes:
   backend/common/domain_file_services/FileService.py#method:INT-0044:copy_tree: sha256:2acd1ff35d9b0ad9
   backend/common/domain_file_services/FileService.py#method:INT-0044:copy: sha256:dd3d8a38e6d70265
   backend/common/domain_file_services/FileService.py#method:INT-0044:rename: sha256:63c6a0d04f7e4ab3
+  backend/common/domain_file_services/MachineModelFileService.py#method:INT-0044:model_filter: sha256:dbc5c8f8e067d034
+  backend/common/domain_file_services/MachineModelFileService.py#method:INT-0044:save_model: sha256:ee01ee4e6784b5c4
+  backend/common/domain_file_services/MachineModelFileService.py#method:INT-0044:model_path: sha256:c19e324ecf007cc3
   backend/common/domain_file_services/MacroFileService.py#method:INT-0044:macro_filter: sha256:28cdbed5a9df70fb
   backend/common/domain_file_services/MCodeFileService.py#method:INT-0044:mcode_filter: sha256:d5fe554e88e3f1b5
   backend/common/domain_file_services/MCodeFileService.py#method:INT-0044:write_file: sha256:f5165a020e63a4a5
@@ -75,6 +78,7 @@ anchorHashes:
   backend/common/domain_file_services/service_factory.py#method:INT-0044:get_mcode_service: sha256:8de2da3c04b75d30
   backend/common/domain_file_services/service_factory.py#method:INT-0044:get_macro_service: sha256:eb24eff27759d798
   backend/common/domain_file_services/service_factory.py#method:INT-0044:get_machine_service: sha256:a0394e206a3415c7
+  backend/common/domain_file_services/service_factory.py#method:INT-0044:get_machine_model_service: sha256:cb8c3f7bf402e8f4
   backend/common/domain_file_services/service_factory.py#method:INT-0044:reset_service_cache: sha256:b9ac020e0f3b2eaa
   backend/common/storage/MacroStorage.py#method:INT-0044:_extension_for: sha256:4771c7e11fa21f00
   backend/common/storage/MacroStorage.py#method:INT-0044:default_storage_root: sha256:c1912e7420486818

@@ -1,0 +1,68 @@
+schemaVersion: 1
+id: INT-0112
+title: "The machine body: uploaded models that move by the axis directions the operator picks"
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: MachineBody
+symbolKind: class
+reason: "The 3D viewer showed only the toolpath and a marker. The operator wants to see their own machine: any model, static or moved by any of +X -X +Y -Y +Z -Z, also several axes at once."
+whyThisWorkedBest: A part's displacement is one sign per axis times the machine position, so a CoreXY bed (-Z), a beam (+Y) and a head (+X +Y) are the same rule. The part that carries the print also displaces the toolpath, the grid and the marker, so the nozzle stays on the print whichever side of the machine moves.
+alternativesRejected:
+  - "Kinematics presets (CoreXY, bedslinger): every other machine would need a new preset."
+  - "Moving only the models: with a bed at -Z the marker and the toolpath stayed at +Z, twice the distance apart."
+lessonsLearned: []
+invariants:
+  - At position 0 0 0 no part is displaced.
+  - Without parts (or with the machine hidden) the viewer shows exactly the toolpath, grid and marker as before.
+  - At most one part carries the print.
+tags:
+  - 3d
+  - viewer
+  - settings
+linkedIssueId: null
+createdAt: 2026-12-25T14:37:15.858Z
+updatedAt: 2026-12-25T14:43:49.545Z
+anchorHashes:
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0112:readShowMachine: sha256:94acad41295f0fc6
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0112:onBodyChanged: sha256:ea1d4ef39b164265
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0112:syncMachineBody: sha256:b7de292e272459cc
+  frontend/src/components/viewer/MachineBodyPreview.vue#method:INT-0112:draw: sha256:ec6b057610d159ae
+  frontend/src/components/viewer/MachineBodyPreview.vue#method:INT-0112:move: sha256:5e46a8a838a73f13
+  frontend/src/components/viewer/MachineBodyPreview.vue#method:INT-0112:fit: sha256:24a4092d172b2dd0
+  frontend/src/components/viewer/MachineBodyPreview.vue#method:INT-0112:onChanged: sha256:0e2a36c2cae92d0b
+  frontend/src/components/viewer/MachineBodyPreview.vue#method:INT-0112:report: sha256:e5a4d1653f1858d0
+  frontend/src/helpers/machineBody.ts#method:INT-0112:setParts: sha256:754040d042318d75
+  frontend/src/helpers/machineBody.ts#method:INT-0112:setPosition: sha256:f7ccb429223d457a
+  frontend/src/helpers/machineBody.ts#method:INT-0112:printOffset: sha256:fa91c91992f6c4b7
+  frontend/src/helpers/machineBody.ts#method:INT-0112:info: sha256:e44fac4aaf66db6c
+  frontend/src/helpers/machineBody.ts#method:INT-0112:settled: sha256:5f633f1ecc4f0c4e
+  frontend/src/helpers/machineBody.ts#method:INT-0112:bounds: sha256:61b98b30dd04db61
+  frontend/src/helpers/machineBody.ts#method:INT-0112:dispose: sha256:e7a4deac37c637cd
+  frontend/src/helpers/machineBody.ts#method:INT-0112:move: sha256:edb9a1922b1282ab
+  frontend/src/helpers/machineBody.ts#method:INT-0112:add: sha256:b9f62b9a3bf13990
+  frontend/src/helpers/machineBody.ts#method:INT-0112:fill: sha256:7a7e3d82266e351d
+  frontend/src/helpers/machineBody.ts#method:INT-0112:drop: sha256:8084967d70b61088
+  frontend/src/helpers/machineBody.ts#method:INT-0112:bodyLights: sha256:93c42e78ff1b19ba
+  frontend/src/helpers/machineParts.ts#method:INT-0112:finite: sha256:0e3cc917b836bd44
+  frontend/src/helpers/machineParts.ts#method:INT-0112:vec3: sha256:15593e3dda29e293
+  frontend/src/helpers/machineParts.ts#method:INT-0112:sign: sha256:3818feb78b7034a5
+  frontend/src/helpers/machineParts.ts#method:INT-0112:normaliseParts: sha256:a003d5bc4d3c8ff2
+  frontend/src/helpers/machineParts.ts#method:INT-0112:newPart: sha256:887658b0dde82a4c
+  frontend/src/helpers/machineParts.ts#method:INT-0112:toggleDirection: sha256:8f74369c2da4a574
+  frontend/src/helpers/machineParts.ts#method:INT-0112:motionText: sha256:1aaba42084806ed1
+  frontend/src/helpers/machineParts.ts#method:INT-0112:partDisplacement: sha256:804a1f07ae5578c4
+  frontend/src/helpers/machineParts.ts#method:INT-0112:printDisplacement: sha256:16ad0e3ff771d939
+  frontend/src/helpers/modelLoader.ts#method:INT-0112:parseModel: sha256:fbbfc27769c6929b
+  frontend/src/helpers/modelLoader.ts#method:INT-0112:surfaces: sha256:097cb6490b8ebefb
+  frontend/src/settings/components/SettingMachineParts.vue#method:INT-0112:save: sha256:ca5f1c3fa1520a47
+  frontend/src/settings/components/SettingMachineParts.vue#method:INT-0112:change: sha256:dc0121368b98c844
+  frontend/src/settings/components/SettingMachineParts.vue#method:INT-0112:onNumber: sha256:1dcbd5965021b29c
+  frontend/src/settings/components/SettingMachineParts.vue#method:INT-0112:setPlace: sha256:11968bb3e2652df6
+  frontend/src/settings/components/SettingMachineParts.vue#method:INT-0112:setCarrier: sha256:a2ddb2aa87523c73
+  frontend/src/settings/components/SettingMachineParts.vue#method:INT-0112:upload: sha256:1fbb9be96bc18a14
+  frontend/src/settings/components/SettingMachineParts.vue#method:INT-0112:onRejected: sha256:038e7a3c41c31120
+  frontend/src/settings/components/SettingMachineParts.vue#method:INT-0112:remove: sha256:3d747b3ec9a97a8c
+  frontend/src/settings/components/SettingMachineParts.vue#method:INT-0112:modelText: sha256:2e67cb4a848fac64
+  frontend/src/settings/components/SettingMachineParts.vue#method:INT-0112:pressed: sha256:9690fc9e450a0234

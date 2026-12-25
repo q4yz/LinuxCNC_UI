@@ -21,7 +21,7 @@ tags:
   - system-backend
 linkedIssueId: null
 createdAt: 2026-12-07T20:20:47.000Z
-updatedAt: 2026-12-24T14:34:31.535Z
+updatedAt: 2026-12-25T14:42:34.924Z
 anchorHashes:
   backend/system/routers/agent_chat.py#method:INT-0048:_config: sha256:68ebc5c149c768e9
   backend/system/routers/agent_chat.py#method:INT-0048:_conversation: sha256:dabc669ff94fd1f1
@@ -79,6 +79,9 @@ anchorHashes:
   backend/system/routers/machine_lifecycle.py#method:INT-0048:set_default_machine: sha256:5c505861a98131aa
   backend/system/routers/machine_lifecycle.py#method:INT-0048:stop_machine: sha256:abe61e20543ed9a1
   backend/system/routers/machine_lifecycle.py#method:INT-0048:switch_machine: sha256:1ece7660f2a40494
+  backend/system/routers/machine_models.py#method:INT-0048:upload_model: sha256:87fb4237bc7e6915
+  backend/system/routers/machine_models.py#method:INT-0048:read_model: sha256:ae4059688069bf5f
+  backend/system/routers/machine_models.py#method:INT-0048:delete_model: sha256:f7d712bb0ba06233
   backend/system/routers/machineconfig.py#method:INT-0048:register_exception_handlers: sha256:7b412ad871ff10bc
   backend/system/routers/machineconfig.py#method:INT-0048:_config_validation_exception_handler: sha256:27e71d4b3e139781
   backend/system/routers/machineconfig.py#method:INT-0048:_has_marker: sha256:0bf0f611880bf671
