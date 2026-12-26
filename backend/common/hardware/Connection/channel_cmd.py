@@ -1,31 +1,31 @@
-"""Shared LinuxCNC command channel and thread-safe execution dispatchers.
+"""Shared LinuxCNC command channels and thread-safe execution dispatchers.
 
-``command`` (write/dispatch + ``wait_complete``) stays a single shared
-channel, deliberately not split per-thread like ``stat``/
-``error_channel`` — dispatching is operator-paced, not a hot polling
-path, and ``wait_complete()``'s "did *my* command finish" tracking
-assumes one in-flight command per object; giving every caller an
-independent ``command`` channel would need its own synchronization
-story (a lock around dispatch + ``wait_complete`` as one atomic unit)
-that read-only ``stat``/``error_channel`` simply doesn't need.
+LinuxCNC's module keeps Python's GIL while it sends and in
+``wait_complete()``. On a real machine a command channel is therefore a
+process of its own (``command_process.CommandProcess``); the mock is
+called directly. Calling ``linuxcnc.command()`` in this process would
+freeze the telemetry, the jog watchdog and every stop with it.
 
-``_cmd_lock`` serializes every dispatch+``wait_complete`` round-trip
-through the shared ``command`` channel — real LinuxCNC task processes
-one command at a time anyway, and ``wait_complete()``'s completion
-tracking assumes one in-flight command per channel object. Without
-this, two threads dispatching concurrently on the same ``command``
-object can each observe the *other's* completion. Held for the whole
-round-trip (including ``execute_gcode``'s MDI mode-switch preamble,
-not just the final ``wait_complete``) so a mode switch from one call
-can never interleave with another call's dispatch. NOT reentrant —
-``_switch_to_mdi_mode``/``_wait_for_completion`` never acquire it
-themselves, only the top-level ``execute_gcode``/``execute_sync_cmd``
-callers do, exactly once each.
+Two lanes, each with its own channel and lock:
+
+* the normal lane: ``_cmd_lock`` is held over each whole round-trip (the
+  MDI mode switch, the dispatch, ``wait_complete``), as ``wait_complete``
+  tracks one command per channel. NOT reentrant: only the public
+  functions take it, once each.
+* the stop lane (:func:`execute_stop_cmd`): jog stop, abort, pause,
+  E-stop. It never waits for the normal lane. LinuxCNC's command buffer is
+  a queue, so neither lane overwrites the other's command.
+
+A routine of several MDI lines runs in :func:`stoppable_sequence`: after an
+abort or E-stop its next line is refused. LinuxCNC only drops the line it
+runs, and is ready for the next one at once.
 """
 from __future__ import annotations
 
 import threading
-from typing import Any, Dict, Optional
+import time
+from contextlib import contextmanager
+from typing import Any, Dict, Iterator, Optional
 
 from .errors import (
     CommandError,
@@ -36,20 +36,103 @@ from .errors import (
 
 from core.NonRepeatingLogger import NonRepeatingLogger
 
-from .core import MachineMode, RcsStatus, _LazyChannel
+from .command_process import CommandProcess
+from .core import USE_MOCK, MachineMode, RcsStatus, _LazyChannel
 from .channel_stat import get_stat_channel
 
 logger = NonRepeatingLogger("backend.hardware.connection.channel_cmd")
 
-_cmd_ch = _LazyChannel("command")
+_cmd_ch = _LazyChannel("command", None if USE_MOCK else CommandProcess)
+_stop_ch = _LazyChannel("command", None if USE_MOCK else CommandProcess)
 # @intent-file:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
 _cmd_lock = threading.Lock()
+_stop_lock = threading.Lock()
+_stop_count_lock = threading.Lock()
+#: Aborts and E-stops sent so far, and the count a sequence started at.
+_stops = 0
+_sequence = threading.local()
+#: G91 in ``stat.gcodes`` (ten times the number).
+_G91 = 910
 
 
 # @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
 def get_cmd_channel() -> Optional[Any]:
     """Retrieve the underlying LinuxCNC command channel (shared)."""
     return _cmd_ch.get()
+
+
+# @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+def get_stop_channel() -> Optional[Any]:
+    """The stop lane's command channel."""
+    return _stop_ch.get()
+
+
+# @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+def connect_command_channels() -> None:
+    """Start both command processes in the background: the first stop must
+    not wait for one to start."""
+
+    # @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+    def connect() -> None:
+        while not (_stop_ch.get() and _cmd_ch.get()):
+            time.sleep(1.0)
+
+    if not USE_MOCK:
+        threading.Thread(target=connect, name="command-channels", daemon=True).start()
+
+
+# @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+@contextmanager
+def stoppable_sequence() -> Iterator[None]:
+    """The MDI lines this thread sends belong together: after an abort or
+    E-stop the rest of its commands is refused. Also a decorator."""
+    if getattr(_sequence, "stops", None) is not None:
+        yield
+        return
+    _sequence.stops = _stops
+    try:
+        yield
+    finally:
+        stopped = sequence_stopped()
+        _sequence.stops = None
+        if stopped:
+            _leave_relative_mode()
+
+
+# @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+def _leave_relative_mode() -> None:
+    """A stopped sequence never got to its own G90: the operator's next
+    absolute move would be a relative one."""
+    stat = get_stat_channel()
+    if stat is None:
+        return
+    try:
+        stat.poll()
+        if not stat.estop and _G91 in stat.gcodes:
+            dispatch_mdi("G90")
+    except Exception as exc:  # noqa: BLE001 - the sequence has its own reason to report
+        logger.error("G90 after the stop failed: %s", exc)
+
+
+# @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+def sequence_stopped() -> bool:
+    """An abort or E-stop was sent since this thread's sequence began."""
+    begun = getattr(_sequence, "stops", None)
+    return begun is not None and begun != _stops
+
+
+# @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+def _refuse_if_stopped() -> None:
+    if sequence_stopped():
+        raise CommandRejectedError("stopped by the operator")
+
+
+# @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+def _abort_if_stopped() -> None:
+    """The stop overtook the command that was just sent: stop that too."""
+    if sequence_stopped():
+        _run(get_stop_channel(), _stop_lock, "abort", 0)
+        _refuse_if_stopped()
 
 
 # @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
@@ -163,7 +246,7 @@ def dispatch_mdi(gcode: str, ack_timeout: float = 1.0) -> Optional[int]:
     mode switch, the dispatch and a short acknowledgement wait — never
     for the move itself. A long MDI move (a macro's ``G1``, a probe)
     would otherwise hold the lock for its whole duration and stall
-    every other command, including a jog stop. Callers that need
+    every other command. Callers that need
     sequential execution wait for the interpreter to go idle
     themselves, outside the lock (see ``MacroExecutionService``).
 
@@ -192,6 +275,7 @@ def dispatch_mdi(gcode: str, ack_timeout: float = 1.0) -> Optional[int]:
     try:
         with _cmd_lock:
             _switch_to_mdi_mode(stat, cmd)
+            _refuse_if_stopped()
             cmd.mdi(gcode)
             result = cmd.wait_complete(ack_timeout)
             serial = getattr(cmd, "serial", None)
@@ -201,6 +285,7 @@ def dispatch_mdi(gcode: str, ack_timeout: float = 1.0) -> Optional[int]:
         logger.error("MDI dispatch failed: %s", e)
         raise CommandError(str(e))
 
+    _abort_if_stopped()
     if result == RcsStatus.ERROR:
         raise CommandRejectedError(f"G-code execution error: {gcode}")
     return serial
@@ -225,7 +310,24 @@ def execute_sync_cmd(cmd_name: str, timeout: float = 0, *args) -> Dict[str, str]
         CommandRejectedError (400): If the command returns an execution error.
         CommandTimeoutError (408): If the command exceeds `timeout`.
     """
-    cmd = get_cmd_channel()
+    _refuse_if_stopped()
+    result = _run(get_cmd_channel(), _cmd_lock, cmd_name, timeout, *args)
+    _abort_if_stopped()
+    return result
+
+
+# @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+def execute_stop_cmd(cmd_name: str, timeout: float = 0, *args) -> Dict[str, str]:
+    """:func:`execute_sync_cmd` on the stop lane, for what stops the machine."""
+    global _stops
+    if cmd_name in ("abort", "state"):
+        with _stop_count_lock:
+            _stops += 1
+    return _run(get_stop_channel(), _stop_lock, cmd_name, timeout, *args)
+
+
+# @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+def _run(cmd: Optional[Any], lock: threading.Lock, cmd_name: str, timeout: float, *args) -> Dict[str, str]:
     if cmd is None:
         raise LinuxCNCUnavailableError("LinuxCNC is not running. Start LinuxCNC and retry.")
 
@@ -237,7 +339,7 @@ def execute_sync_cmd(cmd_name: str, timeout: float = 0, *args) -> Dict[str, str]
 
     # 2. Execute and wait
     try:
-        with _cmd_lock:
+        with lock:
             func(*args)
             _wait_for_completion(cmd, timeout)
         return {"status": "success"}
@@ -260,5 +362,10 @@ __all__ = [
     "execute_gcode",
     "dispatch_mdi",
     "execute_sync_cmd",
+    "execute_stop_cmd",
+    "connect_command_channels",
+    "stoppable_sequence",
+    "sequence_stopped",
+    "get_stop_channel",
     "ensure_mdi_mode",
 ]

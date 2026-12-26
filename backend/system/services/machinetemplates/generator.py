@@ -65,6 +65,7 @@ from domain_file_services.MachineFileService import MachineFileService
 from models.machineconfig.HardwareRecords import HardwareRecords
 from services.halcompiler.components.InputPinHalMapper import InputPinHalMapper
 from services.halcompiler.components.JointShapeHalMapper import JointShapeHalMapper
+from services.halcompiler.components.MotionSystemHalMapper import BASE_PERIOD_REF
 from services.halcompiler import (
     MachineValidator,
     UnsupportedMcuError,
@@ -528,6 +529,7 @@ def _write_machine(
             ams=ams,
             io_steppers=HardwareRecords.io_steppers(payload),
             shaper_types=JointShapeHalMapper.ini_shaper_types(payload),
+            base_thread=BASE_PERIOD_REF in hal_text,
         ),
         encoding="utf-8",
     )

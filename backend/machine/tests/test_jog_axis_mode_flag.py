@@ -82,6 +82,7 @@ def recording_client(monkeypatch):
     """Install a recording ``execute_sync_cmd`` and return it."""
     client = _RecordingClient()
     monkeypatch.setattr(jog_service, "execute_sync_cmd", client)
+    monkeypatch.setattr(jog_service, "execute_stop_cmd", client)
     return client
 
 

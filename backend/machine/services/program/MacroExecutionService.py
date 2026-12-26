@@ -18,7 +18,7 @@ from exceptions import BadRequestError, ConflictError, NotFoundError
 
 from domain_file_services import get_macro_service, get_mcode_service
 from hardware import dispatch_mdi, get_stat_channel, linuxcnc
-from hardware.Connection import MachineMode, MachineState, RcsStatus
+from hardware.Connection import MachineMode, MachineState, RcsStatus, sequence_stopped, stoppable_sequence
 from storage.MacroStorage import VALID_KINDS, MacroKind
 from services.machine.ConsoleLogger import get_console_logger, LogLevel
 
@@ -192,6 +192,7 @@ class MacroExecutionService:
         return bool(self._python().stop("stopped by the operator"))
 
     # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
+    @stoppable_sequence()
     def _run_worker(self, name: str, lines: List[str]) -> None:
         """Thread entry point — never lets an exception escape silently."""
         try:
@@ -248,6 +249,8 @@ class MacroExecutionService:
         """
         while True:
             stat.poll()
+            if sequence_stopped():
+                return "stopped by the operator."
             if stat.estop:
                 return "machine entered E-Stop during dispatch."
             if stat.task_state != MachineState.ON.value:

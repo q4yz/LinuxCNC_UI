@@ -20,7 +20,8 @@ import asyncio
 import logging
 import time
 import warnings
-from typing import List, Optional, Any, Tuple
+from contextlib import contextmanager, nullcontext
+from typing import Iterator, List, Optional, Any, Tuple
 
 from exceptions import ConflictError, ServiceUnavailableError
 
@@ -30,7 +31,7 @@ from dtos.pins.HalPin import HalDataType, HalPin
 from dtos.pins.ReadWriteDynamicHalPin import ReadWriteDynamicHalPin
 from dtos.pins.UnconnectedHalPin import UnconnectedHalPin
 from dtos.state.MachineStateDto import MachineState
-from hardware import execute_sync_cmd, linuxcnc, get_stat_channel, get_cmd_channel, is_linuxcnc_connected, \
+from hardware import execute_stop_cmd, execute_sync_cmd, linuxcnc, get_stat_channel, get_cmd_channel, is_linuxcnc_connected, \
     get_error_channel
 from hardware.Connection import message_severity, read_error_history
 from models.state.StateModels import StateSnapshotResponse
@@ -146,7 +147,10 @@ class StateService(HalPinService):
             self.reset_estop()
             return
         code = self._resolve(self._STATE_CODES, name)
-        execute_sync_cmd("state", 3.0, code)
+        # "on" waits its turn; E-stop and power off never do.
+        send = execute_sync_cmd if name == "on" else execute_stop_cmd
+        with self._estop_pin_held() if name == "estop" else nullcontext():
+            send("state", 3.0, code)
         warnings.warn(
             "StateService.set_state() is deprecated and will be removed. "
             "Use specific methods instead.",
@@ -279,9 +283,26 @@ class StateService(HalPinService):
         execute_sync_cmd("state", 3.0, getattr(linuxcnc, "STATE_ON", 3))
 
     # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
+    @contextmanager
+    def _estop_pin_held(self) -> Iterator[None]:
+        """``webgui.estop`` too: it stops motion in HAL when LinuxCNC does
+        not take the command."""
+        if self._Estop is None:
+            yield
+            return
+        self._Estop.pressed.set_value(True)
+        begun = time.monotonic()
+        try:
+            yield
+        finally:
+            time.sleep(max(0.0, 0.05 - (time.monotonic() - begun)))
+            self._Estop.pressed.set_value(False)
+
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def trigger_estop(self) -> None:
         """Forces an immediate emergency stop."""
-        execute_sync_cmd("state", 3.0, getattr(linuxcnc, "STATE_ESTOP", 1))
+        with self._estop_pin_held():
+            execute_stop_cmd("state", 3.0, getattr(linuxcnc, "STATE_ESTOP", 1))
 
     # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     async def activate_estop(self) -> None:

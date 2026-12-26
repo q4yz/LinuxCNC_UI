@@ -133,6 +133,12 @@ the shared `requirements.txt`.
 - **Never block the event loop:** NML/HAL calls that can wait go through
   `asyncio.to_thread`; `_cmd_lock` serialises commands. Telemetry, jog
   watchdog and health share the loop.
+- **Never call `linuxcnc.command()` in the backend process:** the module
+  holds the GIL while it sends and in `wait_complete()`; one hanging
+  `milltask` froze everything, stops included. `channel_cmd` sends through
+  `CommandProcess`; whatever stops the machine uses `execute_stop_cmd`.
+- **A routine of several MDI lines runs in `stoppable_sequence()`**, or an
+  abort only drops its current line.
 - **Jog watchdog is safety code:** fixed 500 ms constant, monotonic
   clock, no lifetime cap, every iteration guarded. Keep the frontend
   keep-alive (250 ms) well below it.

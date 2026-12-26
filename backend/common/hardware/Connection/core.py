@@ -78,9 +78,9 @@ class _LazyChannel:
     INITIAL_BACKOFF_S = 1.0
     MAX_BACKOFF_S = 30.0
 
-    def __init__(self, ctor_name: str) -> None:
+    def __init__(self, ctor_name: str, ctor: Optional[Callable[[], Any]] = None) -> None:
         self._ctor_name = ctor_name
-        self._ctor: Callable[[], Any] = getattr(linuxcnc, ctor_name)
+        self._ctor: Callable[[], Any] = ctor or getattr(linuxcnc, ctor_name)
         self._cached: Optional[Any] = None
         self._lock = threading.Lock()
         self._last_error_at: Optional[float] = None

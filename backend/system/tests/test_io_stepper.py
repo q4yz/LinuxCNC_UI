@@ -117,8 +117,9 @@ def test_motors_on_several_boards_share_the_command_channel(third: bool):
     assert hal.count("--others=") == 2 + third and hal.count("--others=all") == 1 + third
     assert _group(r"--others=(\S+)", hal) == ("11,12" if third else "11")
     assert "net door_closed-in => io-box.io-stepper-door.stop-ext" in hal
-    for once in ("names=io-abort-or", "addf io-abort-or", "=> io-abort-or.in0", "addf io-done"):
+    for once in ("addf io-abort-or", "=> io-abort-or.in0", "addf io-done"):
         assert hal.count(once) == 1, once
+    assert len(re.findall(r"^loadrt or2 names=\S*\bio-abort-or\b", hal, re.M)) == 1
     # one writer per signal, every pin on one signal
     pins = [(w, words[1]) for words in (line.split() for line in hal.splitlines()) if words[:1] == ["net"]
             for w in words[2:] if "." in w]

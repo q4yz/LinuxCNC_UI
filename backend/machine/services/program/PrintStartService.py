@@ -32,7 +32,7 @@ from core.gcode_converter import read_prestart
 from core.gcode_headers import prestart_bed
 from exceptions import BaseAPIException, ConflictError
 from hardware import get_stat_channel, linuxcnc
-from hardware.Connection import execute_sync_cmd
+from hardware.Connection import execute_sync_cmd, stoppable_sequence
 from services.machine.ConsoleLogger import LogLevel, get_console_logger
 
 logger = logging.getLogger("backend.services.program.PrintStartService")
@@ -87,6 +87,7 @@ class PrintStartService:
             self._worker.start()
 
     # @intent:INT-0069 A converted print's prestart steps run before the program starts
+    @stoppable_sequence()
     def _run(self, steps: List[str], line_number: int) -> None:
         console = get_console_logger()
         try:

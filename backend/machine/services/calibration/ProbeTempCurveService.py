@@ -26,6 +26,7 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 from exceptions import BadRequestError, ConflictError
+from hardware.Connection import stoppable_sequence
 
 logger = logging.getLogger("backend.services.calibration.ProbeTempCurveService")
 
@@ -342,6 +343,7 @@ class ProbeTempCurveService:
         self._thread.start()
 
     # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
+    @stoppable_sequence()
     def _loop(self) -> None:
         while self.is_active():
             try:

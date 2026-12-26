@@ -326,9 +326,9 @@ def default_handlers(service: PythonMacroService) -> dict[str, Callable[..., Any
 
     # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def abort_motion() -> None:
-        from hardware import execute_sync_cmd
+        from hardware import execute_stop_cmd
 
-        execute_sync_cmd("abort")
+        execute_stop_cmd("abort")
 
     # @intent:INT-0068 Macros run off the event loop; Python macros run isolated in their own process
     def ams_op(name: str, slot: int) -> None:

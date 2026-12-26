@@ -20,6 +20,10 @@ from models.machineconfig.HalFragmentModels import (
 )
 from models.machineconfig.PinModels import CapabilityClass
 
+#: In machine.hal only when the machine has a base thread; the INI's
+#: BASE_PERIOD follows it.
+BASE_PERIOD_REF = "[EMCMOT]BASE_PERIOD"
+
 #: `stepgen` step_type 0 = step/dir (the only type this compiler emits).
 _STEP_DIR_TYPE = "0"
 
@@ -29,14 +33,16 @@ class MotionSystemHalMapper:
 
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
-    def to_fragment(joint_count: int, capability_class: CapabilityClass) -> HalFragment:
+    def to_fragment(joint_count: int, capability_class: CapabilityClass,
+                    base_thread: bool = True) -> HalFragment:
         from core import motion_io
 
         fragment = HalFragment(
             loadrt=[
                 "loadrt [KINS]KINEMATICS",
-                "loadrt [EMCMOT]EMCMOT base_period_nsec=[EMCMOT]BASE_PERIOD "
-                f"servo_period_nsec=[EMCMOT]SERVO_PERIOD num_joints=[KINS]JOINTS "
+                "loadrt [EMCMOT]EMCMOT "
+                + (f"base_period_nsec={BASE_PERIOD_REF} " if base_thread else "")
+                + f"servo_period_nsec=[EMCMOT]SERVO_PERIOD num_joints=[KINS]JOINTS "
                 f"num_dio={motion_io.NUM_DIO} num_aio={motion_io.NUM_AIO}",
             ],
             addf=[
@@ -63,4 +69,4 @@ class MotionSystemHalMapper:
         return fragment
 
 
-__all__ = ["MotionSystemHalMapper"]
+__all__ = ["BASE_PERIOD_REF", "MotionSystemHalMapper"]

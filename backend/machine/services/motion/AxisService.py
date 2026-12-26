@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from typing import Optional, List, Dict, Any, Literal
 
 from dtos.axis.AxisDto import AxisStateDTO
@@ -21,10 +22,18 @@ from hardware.Connection import execute_sync_cmd, get_stat_channel, linuxcnc
 from mappers.axis.AxisMapper import AxisMapper
 from mappers.axis.SpeedOverrideMapper import SpeedOverrideMapper
 from services.machine.HardwareConfigService import HardwareConfigService
-from hal_service.JogService import jog_keepalive, jog_axis, jog_stop
+from hal_service.JogService import claim_jog, jog_keepalive, jog_axis, jog_stop
 from services.HalPinService import HalPinService
 
 logger = logging.getLogger("backend.services.motion.AxisService")
+
+_JOG_THREAD = ThreadPoolExecutor(max_workers=1, thread_name_prefix="jog")
+
+
+# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
+def _log_failed_jog(jog: "asyncio.Future[None]") -> None:
+    if not jog.cancelled() and jog.exception() is not None:
+        logger.error("Jog failed: %s", jog.exception())
 
 
 class AxisService(HalPinService):
@@ -180,9 +189,15 @@ class AxisService(HalPinService):
                 except (TypeError, ValueError):
                     logger.warning("jog_axis: dropping bad axis/velocity pair %r=%r", axis, velocity)
 
-            # Worker thread: jog_axis takes the shared command lock and
-            # sleeps; doing that on the event loop froze telemetry.
-            await asyncio.to_thread(jog_axis, coerced, distance)
+            # A worker thread, as it waits for LinuxCNC — one, so jogs keep
+            # their order. A continuous jog is not awaited: this socket's
+            # next message is its keep-alive or its stop.
+            loop = asyncio.get_running_loop()
+            if distance != 0:
+                await loop.run_in_executor(_JOG_THREAD, jog_axis, coerced, distance)
+                return True
+            claims = claim_jog([axis for axis, velocity in coerced.items() if velocity != 0])
+            loop.run_in_executor(_JOG_THREAD, jog_axis, coerced, distance, claims).add_done_callback(_log_failed_jog)
             return True
 
         if mtype == "jog_stop":

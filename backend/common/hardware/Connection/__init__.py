@@ -1,7 +1,7 @@
 """Hardware connection layer — package facade.
 
 Split out of the historical monolithic ``hardware/Connection.py`` into
-four files with a strictly unidirectional dependency graph:
+files with a strictly unidirectional dependency graph:
 
   * ``core.py`` — mock fallbacks, enums, the lazy NML channel wrapper
     (``_LazyChannel``), and the HAL pin read choke point.
@@ -9,8 +9,8 @@ four files with a strictly unidirectional dependency graph:
   * ``channel_error.py`` — thread-local ``error_channel`` management
     + error-history retrieval (depends on ``channel_stat`` for its
     own ``stat.poll()`` call).
-  * ``channel_cmd.py`` — the shared ``command`` channel, the dispatch
-    lock, and the public ``execute_gcode``/``execute_sync_cmd``
+  * ``channel_cmd.py`` — the normal and the stop command lane, their
+    locks, and the public ``execute_gcode``/``execute_sync_cmd``
     dispatchers (depends on ``channel_stat`` for the MDI-mode-switch
     preamble).
 
@@ -53,6 +53,10 @@ from .channel_cmd import (
     execute_gcode,
     dispatch_mdi,
     execute_sync_cmd,
+    execute_stop_cmd,
+    connect_command_channels,
+    stoppable_sequence,
+    sequence_stopped,
     ensure_mdi_mode,
 )
 from .errors import (
@@ -82,6 +86,10 @@ __all__ = [
     "linuxcnc",
     "is_linuxcnc_connected",
     "execute_sync_cmd",
+    "execute_stop_cmd",
+    "connect_command_channels",
+    "stoppable_sequence",
+    "sequence_stopped",
     "execute_gcode",
     "dispatch_mdi",
     "ensure_mdi_mode",

@@ -19,7 +19,7 @@ tags:
   - probe
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:22.000Z
-updatedAt: 2026-12-07T20:22:39.984Z
+updatedAt: 2026-12-26T19:34:53.013Z
 anchorHashes:
   backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0053:z_offset: sha256:d22bf3a168dc88be
   backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0053:_words: sha256:2568da715a158831
@@ -28,7 +28,7 @@ anchorHashes:
   backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0053:join: sha256:e577938432903855
   backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0053:run_command: sha256:d0374fb65cf1b84e
   backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0053:_spawn: sha256:aa515755fbb31887
-  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0053:_run_worker: sha256:11cd654e983aa890
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0053:_run_worker: sha256:e0dbc6a5d7c2b568
   backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0053:start: sha256:cc14b53e76af7c25
   backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0053:testz: sha256:7b9d376f67d321bb
   backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0053:accept: sha256:2defb36d505dcd52
@@ -59,7 +59,7 @@ anchorHashes:
   backend/machine/services/calibration/ProbeTempCurveService.py#method:INT-0053:_record: sha256:318f98f825ebb9db
   backend/machine/services/calibration/ProbeTempCurveService.py#method:INT-0053:_console: sha256:fc76741131a4fc74
   backend/machine/services/calibration/ProbeTempCurveService.py#method:INT-0053:_spawn: sha256:c340f171e562aa7a
-  backend/machine/services/calibration/ProbeTempCurveService.py#method:INT-0053:_loop: sha256:fa9a7c63f20966a3
+  backend/machine/services/calibration/ProbeTempCurveService.py#method:INT-0053:_loop: sha256:bda3df67949502b0
   backend/machine/services/calibration/ProbeTempCurveService.py#method:INT-0053:_round: sha256:ddfe7845182da5d2
   backend/machine/services/calibration/ProbeTempCurveService.py#method:INT-0053:_machine_on: sha256:633536a570160a36
   backend/machine/services/calibration/ProbeTempCurveService.py#method:INT-0053:_load_payload: sha256:5798dfca24115db7

@@ -33,7 +33,7 @@ from core.homing_routine import HomingStep, homed_axes, parse_homing_routine
 from models.machineconfig.HardwareJsonModels import SafeZHome, ZVirtualEndstop
 from exceptions import BadRequestError, ConflictError
 from hardware import dispatch_mdi, get_stat_channel, linuxcnc
-from hardware.Connection import MachineState, execute_sync_cmd
+from hardware.Connection import MachineState, execute_sync_cmd, stoppable_sequence
 from services.machine.ConsoleLogger import LogLevel, get_console_logger
 from services.machine.HardwareConfigService import HardwareConfigService
 from services.program.MacroExecutionService import MacroExecutionService, get_macro_execution_service
@@ -173,6 +173,7 @@ class HomingRoutineService:
             self._worker.start()
 
     # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
+    @stoppable_sequence()
     def _run_worker(self, steps: List[HomingStep], in_place: Optional[List[str]] = None) -> None:
         console = get_console_logger()
         try:

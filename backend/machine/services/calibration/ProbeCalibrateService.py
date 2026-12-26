@@ -23,6 +23,7 @@ from typing import Any, Callable, Optional
 
 from exceptions import BadRequestError, ConflictError
 from hardware import get_stat_channel
+from hardware.Connection import stoppable_sequence
 from services.machine.ConsoleLogger import LogLevel, get_console_logger
 from services.machine.HardwareConfigService import HardwareConfigService
 from services.motion.Probing import (
@@ -154,6 +155,7 @@ class ProbeCalibrateService:
             self._worker.start()
 
     # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
+    @stoppable_sequence()
     def _run_worker(self, work: Callable[[], Any]) -> None:
         try:
             work()

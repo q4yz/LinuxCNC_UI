@@ -18,7 +18,7 @@ import json
 from typing import Any
 
 from mappers.machineconfig import PinStringMapper
-from models.machineconfig.HalFragmentModels import HalFragment, PinRequest, PinRole, RouterMcu, combine
+from models.machineconfig.HalFragmentModels import BASE_THREAD, HalFragment, PinRequest, PinRole, RouterMcu, combine
 from models.machineconfig.HardwareJsonModels import McuInfo
 from models.machineconfig.PinModels import CapabilityClass
 
@@ -31,6 +31,7 @@ from .components.EstopHalMapper import EstopHalMapper
 from .components.AmsHalMapper import AmsHalMapper
 from .components.IoStepperHalMapper import IoStepperHalMapper
 from .components.ExtruderGuardHalMapper import ExtruderGuardHalMapper
+from .components.JogGuardHalMapper import JogGuardHalMapper
 from .components.JointShapeHalMapper import JointShapeHalMapper
 from .components.AnalogInputHalMapper import AnalogInputHalMapper
 from .components.InputPinHalMapper import InputPinHalMapper
@@ -146,10 +147,13 @@ class HalAssembler:
             component_fragments.insert(0, JointShapeHalMapper.align_fragment(aligned, component_fragments))
         self._merge_override_duplicates(component_fragments)
         self._share_writers(component_fragments)
-        motion = MotionSystemHalMapper.to_fragment(len(self._joints_by_number), capability_class)
-
         requests = self._deduplicated_requests(component_fragments)
         router_bases, router_routes = self._route(requests)
+
+        # Only software step pulses and the parallel port need it.
+        base_thread = capability_class is CapabilityClass.STEP_DIR or any(
+            a.thread == BASE_THREAD for f in [*router_bases, *component_fragments, *router_routes] for a in f.addf)
+        motion = MotionSystemHalMapper.to_fragment(len(self._joints_by_number), capability_class, base_thread)
 
         # Order per README § 4: loadrt (motion, then MCU drivers) -> addf
         # -> setp -> component-local nets -> router nets. combine()
@@ -366,10 +370,11 @@ class HalAssembler:
     # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _pause_inspect_fragments(self) -> list[HalFragment]:
         """Pause & Inspect's realtime half (the lift + the live Z offset on
-        Z's external offset), on the same gate as its webgui half."""
+        Z's external offset) and the jog guard's, on the same gate as their
+        webgui halves."""
         if HardwareRecords.estop(self._payload) is None:
             return []
-        return [PauseInspectWebguiMapper.to_fragment()]
+        return [PauseInspectWebguiMapper.to_fragment(), JogGuardHalMapper.to_fragment()]
 
     # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _estop_fragment(self) -> HalFragment:

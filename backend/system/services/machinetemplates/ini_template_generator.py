@@ -309,6 +309,7 @@ def render_ini_template(
     ams: Ams | None = None,
     io_steppers: Sequence[IoStepperJson] = (),
     shaper_types: Dict[str, int] | None = None,
+    base_thread: bool = False,
 ) -> str:
     """Render a live, loadable ``machine.ini``.
 
@@ -411,7 +412,7 @@ def render_ini_template(
         "[EMCMOT]",
         "EMCMOT = motmod",
         "COMM_TIMEOUT = 30.0",
-        "BASE_PERIOD = 100000",
+        *(["BASE_PERIOD = 100000"] if base_thread else []),
         "SERVO_PERIOD = 1000000",
         "",
         "[HAL]",

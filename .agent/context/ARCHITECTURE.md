@@ -127,6 +127,12 @@ schedules its keep-alive at `keepalive_interval_ms` (default
 **250 ms**). The 2:1 cadence is the documented contract; breaking
 the cadence is a safety regression.
 
+Behind it is the realtime jog guard (`JogGuardHalMapper`, driven by
+`services/motion/JogGuard.py`): `webgui.jog-heartbeat` changes only when a
+browser keep-alive arrives; 0.5 s without a change during a jog stops it in
+HAL (`motion.jog-stop`, then `motion.enable`), without this process and
+without `milltask`.
+
 ### 1.3 Machine process lifecycle
 
 `backend/system/services/MachineLifecycleService.py` owns the

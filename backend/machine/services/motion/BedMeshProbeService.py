@@ -25,7 +25,7 @@ from core.bed_mesh_file import write_mesh
 from domain_file_services import paths
 from exceptions import BadRequestError, ConflictError
 from hardware import get_stat_channel
-from hardware.Connection import MachineState, read_hal_pin
+from hardware.Connection import MachineState, read_hal_pin, stoppable_sequence
 from services.motion.BedMeshService import get_bed_mesh_service
 from services.machine.ConsoleLogger import LogLevel, get_console_logger
 from services.machine.HardwareConfigService import HardwareConfigService
@@ -161,6 +161,7 @@ class BedMeshProbeService:
         del settings  # checked above, read again by run()
 
     # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    @stoppable_sequence()
     def _run_worker(self, profile: str, adaptive: bool = False) -> None:
         try:
             self.run(get_stat_channel(), profile, adaptive)

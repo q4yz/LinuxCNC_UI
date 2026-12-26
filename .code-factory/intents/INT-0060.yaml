@@ -19,7 +19,7 @@ tags:
   - websocket
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:22.000Z
-updatedAt: 2026-12-22T16:52:39.177Z
+updatedAt: 2026-12-26T19:34:53.639Z
 anchorHashes:
   backend/machine/services/machine/BaseThreadService.py#method:INT-0060:get_snapshot: sha256:4609c235ba9953b9
   backend/machine/services/machine/BaseThreadService.py#method:INT-0060:get_base_response: sha256:7d5e95321afd1b59
@@ -44,7 +44,7 @@ anchorHashes:
   backend/machine/services/machine/ServoThreadService.py#method:INT-0060:get_shared_values_json: sha256:a1288c4b390d0dec
   backend/machine/services/machine/ServoThreadService.py#method:INT-0060:get_current_state: sha256:d38d230b86e2c023
   backend/machine/services/machine/ServoThreadService.py#method:INT-0060:dispatch_inbound: sha256:9dc06efc6b5fdf8d
-  backend/machine/services/machine/ServoThreadService.py#method:INT-0060:telemetry_loop: sha256:d997aa7998873491
+  backend/machine/services/machine/ServoThreadService.py#method:INT-0060:telemetry_loop: sha256:ee1ba82c2f910b55
   backend/machine/services/machine/ServoThreadService.py#method:INT-0060:get_servo_thread_service: sha256:66c3376ba453e79a
   backend/machine/services/machine/SharedUiValues.py#method:INT-0060:_valid_value: sha256:d9ba5c51a454da6d
   backend/machine/services/machine/SharedUiValues.py#method:INT-0060:set: sha256:2cc6b3f8b7c065dc

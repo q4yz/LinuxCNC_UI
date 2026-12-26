@@ -52,6 +52,7 @@ from domain_file_services.paths import UI_MACHINE_LOG_FILE
 from dtos.pins.HalPin import HalPin
 from exceptions import register_command_error_handler
 from hardware import HAS_HAL, get_stat_channel
+from hardware.Connection import connect_command_channels
 from hardware.mock.LinuxCNCMock import mock_system
 from hardware.mock.seed import reseed_from_hardware_json
 from routers import (
@@ -176,6 +177,9 @@ async def lifespan(app: FastAPI):
     task_telemetry = asyncio.create_task(
         get_servo_thread_service().telemetry_loop()
     )
+
+    # The processes that send to LinuxCNC (one only for stops).
+    connect_command_channels()
 
     # Per-domain lifecycle hooks.
     start_watchdog_if_available()

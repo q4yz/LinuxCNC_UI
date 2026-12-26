@@ -15,6 +15,9 @@
 >   reset has its own edge cases a Python-owned pulse doesn't). The
 >   router endpoint (`POST /estop/activate`,
 >   `backend/machine/routers/state.py`) is `async` and `await`s it.
+>   The same signal pulls `motion.enable` low through the jog guard
+>   (`JogGuardHalMapper`), so motion stops even when `halui` or
+>   `milltask` hang.
 > * `EstopHalMapper` (`backend/system/services/halcompiler/
 >   components/EstopHalMapper.py`) emits the § 3 physical chain into
 >   `machine.hal` when `fault_pin`/`out_pin` are declared — and

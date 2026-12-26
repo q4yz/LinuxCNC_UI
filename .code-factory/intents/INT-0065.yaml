@@ -20,7 +20,7 @@ tags:
   - z-tilt
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:32.000Z
-updatedAt: 2026-12-07T20:22:33.664Z
+updatedAt: 2026-12-26T19:34:55.413Z
 anchorHashes:
   backend/machine/services/motion/BedMeshLoader.py#method:INT-0065:parse_mesh: sha256:b61835d05acb861d
   backend/machine/services/motion/BedMeshLoader.py#method:INT-0065:_bed_mesh_pins: sha256:a252374dc7b0427d
@@ -42,7 +42,7 @@ anchorHashes:
   backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:is_running: sha256:59920996ad515b50
   backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:join: sha256:35ac00f2c83ac8c6
   backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:start: sha256:aa9e37da03941365
-  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:_run_worker: sha256:49b6fcde1599acf6
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:_run_worker: sha256:b7f76f1f6cda81df
   backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:run: sha256:26a15fd5e1b45602
   backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:measured: sha256:2ba93a5cb26bf6e9
   backend/machine/services/motion/BedMeshProbeService.py#method:INT-0065:run_command: sha256:ba5b2db4429cf140
@@ -59,8 +59,8 @@ anchorHashes:
   backend/machine/services/motion/BedMeshService.py#method:INT-0065:get_bed_mesh_service: sha256:14570fa49ccf820f
   backend/machine/services/motion/LevelingService.py#method:INT-0065:level: sha256:3ed39c1605a8f139
   backend/machine/services/motion/LevelingService.py#method:INT-0065:is_running: sha256:4961d19961aa3d54
-  backend/machine/services/motion/LevelingService.py#method:INT-0065:start: sha256:a41c17d50c0c8f88
-  backend/machine/services/motion/LevelingService.py#method:INT-0065:run: sha256:f09286cf73a7edc0
+  backend/machine/services/motion/LevelingService.py#method:INT-0065:start: sha256:d245b62feedc6f19
+  backend/machine/services/motion/LevelingService.py#method:INT-0065:run: sha256:4ce33e2dcc05bca8
   backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:spi_counters: sha256:dd72dac3e2f707f3
   backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:maximum: sha256:24cb0f3fa102f4e2
   backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:minimum: sha256:74fc593994a7ae48
@@ -73,7 +73,7 @@ anchorHashes:
   backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:is_running: sha256:59920996ad515b50
   backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:join: sha256:35ac00f2c83ac8c6
   backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:start: sha256:e44ad1063332079d
-  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:_run_worker: sha256:38c3fce8e794aff3
+  backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:_run_worker: sha256:39ffd82b661fe1d6
   backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:run_command: sha256:5d6900e19a3cbd6c
   backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:run: sha256:f5b4541bbf1a2e78
   backend/machine/services/motion/ProbeAccuracyService.py#method:INT-0065:_released_start: sha256:8823681d7e9e5487
@@ -107,7 +107,7 @@ anchorHashes:
   backend/machine/services/motion/ZTiltService.py#method:INT-0065:is_running: sha256:59920996ad515b50
   backend/machine/services/motion/ZTiltService.py#method:INT-0065:join: sha256:35ac00f2c83ac8c6
   backend/machine/services/motion/ZTiltService.py#method:INT-0065:start: sha256:1be7ecc2c4a40cfc
-  backend/machine/services/motion/ZTiltService.py#method:INT-0065:_run_worker: sha256:4c3270f486e6199a
+  backend/machine/services/motion/ZTiltService.py#method:INT-0065:_run_worker: sha256:e07271d538de23bb
   backend/machine/services/motion/ZTiltService.py#method:INT-0065:run: sha256:4654fa6b5ab441ec
   backend/machine/services/motion/ZTiltService.py#method:INT-0065:done: sha256:24c901d7b8be18a9
   backend/machine/services/motion/ZTiltService.py#method:INT-0065:_compensation_off: sha256:d23887e923e68e5f

@@ -213,7 +213,8 @@ class ServoThreadService:
 
                         macro = get_python_macro_service()
                         if macro.is_running() and not macro.aborting:
-                            macro.stop("stopped by the E-stop")
+                            # It ends a process and sends an abort: not on this loop.
+                            await asyncio.to_thread(macro.stop, "stopped by the E-stop")
                     self._was_estop = estop
 
                 # 2. Process and broadcast new errors instantly

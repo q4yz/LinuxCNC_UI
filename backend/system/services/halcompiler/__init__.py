@@ -34,6 +34,7 @@ from .components.AnalogInputWebguiMapper import AnalogInputWebguiMapper
 from .components.InputPinWebguiMapper import InputPinWebguiMapper
 from .components.AmsWebguiMapper import AmsWebguiMapper
 from .components.JointShapeHalMapper import JointShapeHalMapper
+from .components.JogGuardHalMapper import JogGuardHalMapper
 from .components.JointShapeWebguiMapper import JointShapeWebguiMapper
 from .components.LedWebguiMapper import LedWebguiMapper
 from .components.McuResetWebguiMapper import McuResetWebguiMapper
@@ -123,6 +124,7 @@ def render_webgui_connections(payload: dict[str, object]) -> str:
         # the mesh is realtime now (bedmesh): Z's external offset is the
         # lift's and the live Z offset's alone
         lines.extend(PauseInspectWebguiMapper.to_lines())
+        lines.extend(JogGuardHalMapper.to_lines())
         if bed_mesh:
             lines.extend(BedMeshWebguiMapper.to_lines())
     joints = HardwareRecords.joints(payload)

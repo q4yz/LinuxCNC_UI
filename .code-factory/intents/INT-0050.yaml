@@ -21,10 +21,10 @@ tags:
   - machine-backend
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:22.000Z
-updatedAt: 2026-12-22T16:52:38.644Z
+updatedAt: 2026-12-26T19:34:52.320Z
 anchorHashes:
   backend/machine/main.py#method:INT-0050:setup_hal_pins: sha256:a9751aa1d3dfb64e
-  backend/machine/main.py#method:INT-0050:lifespan: sha256:95debc9d5f83f92e
+  backend/machine/main.py#method:INT-0050:lifespan: sha256:36bd6144f91d7175
   backend/machine/main.py#method:INT-0050:start_watchdog_if_available: sha256:e98693d0762a3e56
   backend/machine/main.py#method:INT-0050:stop_watchdog_if_running: sha256:1e6c758b21b6bf9c
   backend/machine/main.py#method:INT-0050:read_root: sha256:dedc788ff7cd2ba6
@@ -32,4 +32,4 @@ anchorHashes:
   backend/machine/main.py#method:INT-0050:_linuxcnc_reachable: sha256:1272d64e42f9efa1
   backend/machine/services/HalPinService.py#method:INT-0050:preload_hal_pins: sha256:caf17da24cadd93c
   backend/machine/services/HalPinService.py#method:INT-0050:apply_initial: sha256:6ff51647c9efb88c
-  backend/machine/services/HalPinServices.py#method:INT-0050:hal_pin_services: sha256:a1ccf3abdbff1729
+  backend/machine/services/HalPinServices.py#method:INT-0050:hal_pin_services: sha256:e2c19d83fd895966

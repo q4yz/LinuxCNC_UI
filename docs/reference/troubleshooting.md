@@ -54,3 +54,22 @@ The probe did not trigger before Z's lower limit (`[stepper_z] position_min`). C
 
 *cannot open shared object file* — a Remora component is missing:
 {doc}`../architecture/remora-components`.
+
+## "LinuxCNC does not take commands (milltask does not answer)"
+
+LinuxCNC's task controller hangs. The realtime part goes on, so a running program or macro can
+keep moving; the on-screen E-stop still switches motion off.
+
+1. Cut the motor power.
+2. Do not restart LinuxCNC yet: the reason is lost with it. In a terminal, save what it hangs in:
+
+   ```bash
+   sudo gdb -p $(pgrep -x milltask) -batch -ex "thread apply all bt" > ~/milltask.txt
+   ```
+
+3. Restart LinuxCNC and report the file.
+
+## "This machine's HAL has no jog guard"
+
+In the machine service's log: the machine was generated before the guard existed. Generate it
+again and restart LinuxCNC. See {doc}`../using/jogging`.

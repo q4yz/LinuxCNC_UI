@@ -28,7 +28,7 @@ from dtos.z_tilt.ZTiltDto import ZTiltPins, ZTiltStateDTO
 from mappers.z_tilt.ZTiltMapper import ZTiltMapper
 from exceptions import BadRequestError, ConflictError
 from hardware import get_stat_channel
-from hardware.Connection import MachineState, read_hal_pin
+from hardware.Connection import MachineState, read_hal_pin, stoppable_sequence
 from services.machine.ConsoleLogger import LogLevel, get_console_logger
 from services.machine.HardwareConfigService import HardwareConfigService
 from services.motion.Probing import (
@@ -119,6 +119,7 @@ class ZTiltService(HalPinService):
             self._worker.start()
 
     # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    @stoppable_sequence()
     def _run_worker(self) -> None:
         console = get_console_logger()
         try:

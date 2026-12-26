@@ -23,7 +23,7 @@ from typing import Any, Dict, List, Optional
 
 from exceptions import BadRequestError, ConflictError
 from hardware import get_stat_channel
-from hardware.Connection import MachineState
+from hardware.Connection import MachineState, stoppable_sequence
 from services.machine.ConsoleLogger import LogLevel, get_console_logger
 from services.machine.HardwareConfigService import HardwareConfigService
 from services.motion.Probing import (
@@ -179,6 +179,7 @@ class ProbeAccuracyService:
             self._worker.start()
 
     # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    @stoppable_sequence()
     def _run_worker(self, request: ProbeAccuracyRequest) -> None:
         try:
             self.run(get_stat_channel(), request)

@@ -20,7 +20,7 @@ from typing import Optional
 from dtos.PauseInspect import PauseInspectPin
 from dtos.pins.HalPin import HalDataType
 from dtos.pins.ReadWriteDynamicHalPin import ReadWriteDynamicHalPin
-from hardware.Connection import execute_sync_cmd, linuxcnc, get_stat_channel, get_cmd_channel
+from hardware.Connection import execute_stop_cmd, execute_sync_cmd, linuxcnc, get_stat_channel, get_cmd_channel
 from models.program.ProgramModels import ProgramProgressResponse
 from services.program.line_count_cache import lookup as lookup_line_count
 from services.HalPinService import HalPinService
@@ -177,11 +177,11 @@ class ProgramService(HalPinService):
         from services.program.JobTracker import get_job_tracker
 
         get_job_tracker().stop()
-        execute_sync_cmd("abort")
+        execute_stop_cmd("abort")
 
     # @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
     def pause_program(self) -> None:
-        execute_sync_cmd("auto", 0, getattr(linuxcnc, "AUTO_PAUSE", 1))
+        execute_stop_cmd("auto", 0, getattr(linuxcnc, "AUTO_PAUSE", 1))
 
     # @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
     def pause_inspect(self) -> None:

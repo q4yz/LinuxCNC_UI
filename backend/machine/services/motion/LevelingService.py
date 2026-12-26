@@ -11,6 +11,7 @@ from typing import Any, Optional
 
 from exceptions import BaseAPIException, ConflictError
 from hardware import get_stat_channel
+from hardware.Connection import stoppable_sequence
 from services.machine.ConsoleLogger import LogLevel, get_console_logger
 
 logger = logging.getLogger("backend.services.motion.LevelingService")
@@ -72,6 +73,7 @@ def start(busy: bool = False) -> None:
             raise ConflictError("Leveling is already running.")
 
         # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+        @stoppable_sequence()
         def run() -> None:
             reason = level(get_stat_channel())
             if reason is not None:
