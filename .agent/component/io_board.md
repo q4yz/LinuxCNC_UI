@@ -63,6 +63,25 @@ the board received damaged), `firmware` (its git commit, u32) out; `enable`
 (E-stop gate), `abort` in; with motors the `cmd.*`, `manual.*` and
 `follow.*` command ports.
 
+### Motors: one command channel, a move per motor
+
+AMS slots have the motor ids 0 ... 3, `[io_stepper NAME]` (`IoStepperHalMapper`) 10, 11, ... in file
+order; the INI has them as `[IO_STEPPER] NAME = id`. No AMS is needed.
+
+`cmd.stop-mode` carries the operation in its tens (`core/motion_io.py`): 0 move, 10 start, 20 wait
+(`cmd.speed` = timeout in s), 30 stop. The NGC side is `io_move.ngc`; `io_move_start` / `_wait` / `_stop`
+call it. So the `[MOTION_IO]` map and `machine.hal` have no extra pins.
+
+* The move and its result belong to the motor, a port only waits for them. A started move
+  runs beside `io_move` and feed-follow. A second command on it is `ERR_BUSY` (5).
+* Abort, E-stop and link loss end every motor's move.
+* Several boards with motors: every board gets every command; `--others=` lists the
+  other boards' ids (`all` on all boards but the first), which it acknowledges without a result.
+  `_joined_results` merges the answers: `done` through a flipflop (rises when all are done, falls
+  when all have seen the start), errors by OR, numbers by sum. Feed-follow is on the primary board.
+* Pins: every motor pin is its own (`E_PIN_CONFLICT`), but an enable pin listed in
+  `[duplicate_pin_override]`; `!` must be the same everywhere (`E_SHARED_ENABLE_POLARITY`).
+
 ## 4. LINK
 
 * Handshake: IDENTIFY, ASSIGN, then BEGIN / MODULE / END, at every connect.

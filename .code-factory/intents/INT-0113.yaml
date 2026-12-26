@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: INT-0113
+title: An [io_stepper] is a purpose-free motor that macros start, wait for and stop
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: IoStepperHalMapper
+symbolKind: class
+reason: The spool rewind motor must turn while an AMS slot retracts, and later motors (a door, a flap) have other uses. io_move waits for its motor, so nothing could run beside it.
+whyThisWorkedBest: The motor is only pins, steps and a fixed number; what it is for is written in a macro. The command (start, wait, stop) travels in the tens of the existing stop-mode value and the board component keeps each move's result per motor, so neither the [MOTION_IO] map nor machine.hal changes for machines without one.
+alternativesRejected:
+  - "A rewind option in [ams] or a hook macro: ties the motor to one use."
+  - "Coupling two motors in io-board: the ratio and the moment belong to the macro."
+  - "New motion pins per operation: num_dio/num_aio and every machine.hal would change."
+lessonsLearned: []
+invariants:
+  - A profile without [io_stepper] generates the same machine.hal and machine.ini as before.
+  - Motor ids are outside the AMS slots' 0-3 and match [IO_STEPPER] in machine.ini.
+  - A started move and a move of another motor never end each other; abort, E-stop and link loss end all.
+tags:
+  - io-board
+  - stepper
+  - macros
+linkedIssueId: null
+createdAt: 2026-12-26T13:46:06.315Z
+updatedAt: 2026-12-26T13:46:18.210Z
+anchorHashes:
+  backend/system/services/halcompiler/components/IoStepperHalMapper.py#method:INT-0113:to_fragment: sha256:273554c778588c65

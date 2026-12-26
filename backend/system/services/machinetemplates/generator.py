@@ -526,6 +526,7 @@ def _write_machine(
             remaps=remaps,
             filament_change=filament_change,
             ams=ams,
+            io_steppers=HardwareRecords.io_steppers(payload),
             shaper_types=JointShapeHalMapper.ini_shaper_types(payload),
         ),
         encoding="utf-8",

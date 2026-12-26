@@ -21,12 +21,12 @@ tags:
   - validation
 linkedIssueId: null
 createdAt: 2026-12-06T23:14:33.871Z
-updatedAt: 2026-12-07T20:25:09.469Z
+updatedAt: 2026-12-26T13:46:15.391Z
 anchorHashes:
   backend/system/services/halcompiler/HalPinValidator.py#method:INT-0012:_hal_commands: sha256:9d29ad48ce2c24e9
   backend/system/services/halcompiler/HalPinValidator.py#method:INT-0012:loaded_components: sha256:ddb2c61e72790786
   backend/system/services/halcompiler/HalPinValidator.py#method:INT-0012:diagnostics: sha256:818f9571bd3590e3
-  backend/system/services/halcompiler/MachineValidator.py#method:INT-0012:validate: sha256:4dde86dcb2087bf1
+  backend/system/services/halcompiler/MachineValidator.py#method:INT-0012:validate: sha256:8749a59284992605
   backend/system/services/halcompiler/MachineValidator.py#method:INT-0012:has_errors: sha256:73c1be0bd0af1b68
   backend/system/services/halcompiler/MachineValidator.py#method:INT-0012:_records: sha256:f72f8a0aac63055a
   backend/system/services/halcompiler/MachineValidator.py#method:INT-0012:_mcu_connections: sha256:1ffb8802f70611ad
@@ -38,6 +38,8 @@ anchorHashes:
   backend/system/services/halcompiler/MachineValidator.py#method:INT-0012:_check_mcus: sha256:a2275e8a11c8f5cc
   backend/system/services/halcompiler/MachineValidator.py#method:INT-0012:_check_pins: sha256:93d7d19851745121
   backend/system/services/halcompiler/MachineValidator.py#method:INT-0012:_check_pin_conflict: sha256:cd7598f72e7dd108
+  backend/system/services/halcompiler/MachineValidator.py#method:INT-0012:_io_motor_pins: sha256:a4c415a78a30278b
+  backend/system/services/halcompiler/MachineValidator.py#method:INT-0012:_check_io_steppers: sha256:1b0bae18d03ec4f8
   backend/system/services/halcompiler/MachineValidator.py#method:INT-0012:_check_can: sha256:b14f83e83d4a3787
   backend/system/services/halcompiler/MachineValidator.py#method:INT-0012:_check_can_pwm: sha256:3981b30a86f2ed3a
   backend/system/services/halcompiler/MachineValidator.py#method:INT-0012:_check_can_sensors: sha256:7b1a9bbe37d36bf7

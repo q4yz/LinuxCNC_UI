@@ -78,6 +78,7 @@ class SectionKind(str, Enum):
     ADAPTIVE_PURGE = "adaptive_purge"
     AMS = "ams"
     AMS_SLOT = "ams_slot"
+    IO_STEPPER = "io_stepper"
     HOMING_OVERRIDE = "homing_override"
     SAFE_Z_HOME = "safe_z_home"
     Z_TILT = "z_tilt"
@@ -299,6 +300,12 @@ AMS_SLOT_KEYS = frozenset({
     "step_pin", "dir_pin", "enable_pin", "sensor_pin",
     "rotation_distance", "microsteps", "full_steps_per_rotation",
 })
+# Not Klipper: a motor on an [io_board] that macros move (io_move*.ngc); no
+# joint and no AMS slot. Units are rotation_distance's (mm, degrees, ...).
+IO_STEPPER_KEYS = frozenset({
+    "step_pin", "dir_pin", "enable_pin",
+    "rotation_distance", "microsteps", "full_steps_per_rotation", "accel", "stop_sensor",
+})
 BED_MESH_KEYS = frozenset({
     "probe_count", "mesh_min", "mesh_max", "speed", "horizontal_move_z",
     "probe_speed", "zero_reference_position",
@@ -516,6 +523,7 @@ SECTION_SCHEMAS: dict[SectionKind, frozenset[str]] = {
     SectionKind.ADAPTIVE_PURGE: ADAPTIVE_PURGE_KEYS,
     SectionKind.AMS: AMS_KEYS,
     SectionKind.AMS_SLOT: AMS_SLOT_KEYS,
+    SectionKind.IO_STEPPER: IO_STEPPER_KEYS,
     SectionKind.HOMING_OVERRIDE: HOMING_OVERRIDE_KEYS,
     SectionKind.Z_TILT: Z_TILT_KEYS,
     SectionKind.NEOPIXEL: NEOPIXEL_KEYS,
@@ -585,6 +593,9 @@ _INPUT_PIN_SECTION = re.compile(r"^input_pin\s+(?P<name>[A-Za-z0-9_]+)$")
 _ANALOG_INPUT_SECTION = re.compile(r"^analog_input\s+(?P<name>[A-Za-z0-9_]+)$")
 # [ams_slot 0] ... [ams_slot 3]
 _AMS_SLOT_SECTION = re.compile(r"^ams_slot\s+(?P<name>\d+)$")
+# [io_stepper rewind] — always named: [IO_STEPPER]REWIND in the INI, and part
+# of a HAL pin name (47 characters at most).
+_IO_STEPPER_SECTION = re.compile(r"^io_stepper\s+(?P<name>[a-z][a-z0-9_]{0,15})$")
 # [temperature_sensor chamber] — always named; the name is the sensor id
 # (webgui.<name>), so it takes the hardware.json id pattern directly.
 # [neopixel sb_leds] — always named; the name is the LED id.
@@ -671,6 +682,10 @@ def schema_for_section(section: str) -> SectionSchema | None:
     ams_slot_match = _AMS_SLOT_SECTION.fullmatch(section)
     if ams_slot_match:
         return SectionSchema(SectionKind.AMS_SLOT, AMS_SLOT_KEYS, ams_slot_match.group("name"))
+
+    io_stepper_match = _IO_STEPPER_SECTION.fullmatch(section)
+    if io_stepper_match:
+        return SectionSchema(SectionKind.IO_STEPPER, IO_STEPPER_KEYS, io_stepper_match.group("name"))
 
     if section == "homing_override":
         return SectionSchema(SectionKind.HOMING_OVERRIDE, HOMING_OVERRIDE_KEYS, "homing_override")

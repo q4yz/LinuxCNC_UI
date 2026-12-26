@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import re
 import shlex
-from typing import Any
+from typing import Any, Mapping
 
 from core import motion_io
 from mappers.machineconfig import RemoraFirmwarePinMapper
@@ -52,6 +52,16 @@ _INPUT_ROLES = (PinRole.DIGITAL_IN, PinRole.ENDSTOP)
 _MOTOR_ROLES = (PinRole.STEP, PinRole.DIR, PinRole.ENABLE)
 
 
+#: ``cmd.<pin>`` -> the motion pin it reports on (fixed [MOTION_IO] map).
+_RESULTS = {
+    "done": f"motion.digital-in-{motion_io.MOVE_DONE:02d}",
+    "error": f"motion.digital-in-{motion_io.MOVE_ERROR:02d}",
+    "on-sensor": f"motion.digital-in-{motion_io.MOVE_ON_SENSOR:02d}",
+    "moved": f"motion.analog-in-{motion_io.MOVE_MOVED:02d}",
+    "error-code": f"motion.analog-in-{motion_io.MOVE_ERROR_CODE:02d}",
+}
+
+
 class IoBoardPinError(ValueError):
     """A request an io_board cannot carry (role, limit, missing motor pin)."""
 
@@ -74,8 +84,21 @@ class IoBoardRouterMapper:
 
     # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
     @staticmethod
-    def route(requests: list[PinRequest], *, mcu: Any) -> HalFragment:
-        """One ``loadusr -Wn io-<board>`` line and the HAL nets."""
+    def command_motors(requests_by_board: Mapping[str, list[PinRequest]]) -> dict[str, list[int]]:
+        """Board -> the numbers of its motors on the ``[MOTION_IO]`` command
+        channel; boards without one are left out."""
+        numbers = {
+            board: [request.motor[0] for request in requests if request.role is PinRole.STEP and request.motor]
+            for board, requests in requests_by_board.items()
+        }
+        return {board: motors for board, motors in numbers.items() if motors}
+
+    # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
+    @staticmethod
+    def route(requests: list[PinRequest], *, mcu: Any, boards: Mapping[str, list[int]] | None = None) -> HalFragment:
+        """One ``loadusr -Wn io-<board>`` line and the HAL nets. ``boards``:
+        :meth:`command_motors` of the machine (several boards share the one
+        command channel, :func:`_joined_results`)."""
         if not requests:
             return HalFragment()
         mcu_id = str(mcu.id)
@@ -133,18 +156,20 @@ class IoBoardRouterMapper:
                     motor_name = _motor_name(owner)
                     nets.append(f"net {stop_signal} => {comp}.{motor_name}.stop-ext")
 
+        others = {board: motors for board, motors in (boards or {}).items() if board != mcu_id}
+        first = next(iter(boards or {}), mcu_id) == mcu_id
         if has_command_motors:
             # E-stop gate (single source: the existing enable chain).
             nets.append(f"net user-enable-out => {comp}.enable")
             # Link-loss pause: !connected AND halui.program.is-running => halui.program.pause
             # (halui half is wired in webgui_connections.hal).
             loadrt.extend([
-                "loadrt or2 names=io-abort-or",
+                *(["loadrt or2 names=io-abort-or"] if first else []),
                 f"loadrt not names={comp}-disc",
                 f"loadrt and2 names={comp}-disc-pause",
             ])
             addf.extend([
-                Addf("io-abort-or", SERVO_THREAD, order=1),
+                *([Addf("io-abort-or", SERVO_THREAD, order=1)] if first else []),
                 Addf(f"{comp}-disc", SERVO_THREAD, order=1),
                 Addf(f"{comp}-disc-pause", SERVO_THREAD, order=2),
             ])
@@ -152,7 +177,7 @@ class IoBoardRouterMapper:
                 f"net {comp}-connected {comp}.connected => {comp}-disc.in",
                 f"net {comp}-disconnected {comp}-disc.out => {comp}-disc-pause.in0",
                 # Abort OR-gate: motion ABORT (on_abort.ngc) OR UI stop-all (webgui.io-abort).
-                f"net io-abort-motion motion.digital-out-{motion_io.ABORT:02d} => io-abort-or.in0",
+                *([f"net io-abort-motion motion.digital-out-{motion_io.ABORT:02d} => io-abort-or.in0"] if first else []),
                 f"net io-abort io-abort-or.out => {comp}.abort",
                 # Program command channel (fixed [MOTION_IO] map).
                 f"net io-move-start motion.digital-out-{motion_io.MOVE_START:02d} => {comp}.cmd.start",
@@ -160,14 +185,23 @@ class IoBoardRouterMapper:
                 f"net io-move-distance motion.analog-out-{motion_io.MOVE_DISTANCE:02d} => {comp}.cmd.distance",
                 f"net io-move-speed motion.analog-out-{motion_io.MOVE_SPEED:02d} => {comp}.cmd.speed",
                 f"net io-move-stop motion.analog-out-{motion_io.MOVE_STOP:02d} => {comp}.cmd.stop-mode",
-                f"net io-move-done {comp}.cmd.done => motion.digital-in-{motion_io.MOVE_DONE:02d}",
-                f"net io-move-error {comp}.cmd.error => motion.digital-in-{motion_io.MOVE_ERROR:02d}",
-                f"net io-move-on-sensor {comp}.cmd.on-sensor => motion.digital-in-{motion_io.MOVE_ON_SENSOR:02d}",
-                f"net io-move-moved {comp}.cmd.moved => motion.analog-in-{motion_io.MOVE_MOVED:02d}",
-                f"net io-move-error-code {comp}.cmd.error-code => motion.analog-in-{motion_io.MOVE_ERROR_CODE:02d}",
+                *([] if others else [
+                    f"net io-move-{pin} {comp}.cmd.{pin} => {target}" for pin, target in _RESULTS.items()
+                ]),
                 # Feed-assist follow motor selection (fixed [MOTION_IO] map).
                 f"net io-follow-motor motion.analog-out-{motion_io.FOLLOW_MOTOR:02d} => {comp}.follow.motor",
             ])
+
+            if others and first:
+                joined = _joined_results([IoBoardRouterMapper.component_name(board) for board in boards or {}])
+                loadrt += joined.loadrt
+                addf += joined.addf
+                nets += joined.nets
+            if others:
+                # Every board acknowledges every command; one of them says
+                # so when nobody has the motor.
+                theirs = ",".join(str(n) for motors in others.values() for n in motors)
+                args.append(f"--others={theirs if first else 'all'}")
 
         serial = getattr(mcu, "interface", None) or ""
         baud = getattr(mcu, "baud_rate", None)
@@ -176,6 +210,40 @@ class IoBoardRouterMapper:
             command.append(f"--baud={baud}")
         line = " ".join(shlex.quote(part.replace("\\", "/")) for part in [*command, *args])
         return HalFragment(loadrt=loadrt, loadusr=[f"loadusr -Wn {comp} {line}"], addf=addf, nets=nets)
+
+
+# @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
+def _joined_results(comps: list[str]) -> HalFragment:
+    """Several boards on the one command channel: the board without the motor
+    answers "no error, moved 0", so OR and sum give the owner's result. ``done``
+    falls when every board has seen the start and rises when every board is
+    done (a flipflop between the two): no board misses a command."""
+    fragment = HalFragment()
+
+    # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
+    def chain(kind: str, name: str, pin: str) -> str:
+        """in0 of the k-th is the (k-1)-th's out; returns the last out pin."""
+        names = [f"io-{name}-{k}" for k in range(1, len(comps))]
+        fragment.loadrt.append(f"loadrt {kind} names={','.join(names)}")
+        previous = f"{comps[0]}.cmd.{pin}"
+        for k, (gate, comp) in enumerate(zip(names, comps[1:]), start=1):
+            fragment.addf.append(Addf(gate, SERVO_THREAD, order=1))
+            nets[previous] = [*nets.get(previous, []), f"{gate}.in0"]
+            nets[f"{comp}.cmd.{pin}"] = [*nets.get(f"{comp}.cmd.{pin}", []), f"{gate}.in1"]
+            previous = f"{gate}.out"
+        return previous
+
+    nets: dict[str, list[str]] = {}
+    nets[chain("and2", "all-done", "done")] = ["io-done.set"]
+    nets[chain("or2", "any-done", "done")] = ["io-none-done.in"]
+    nets["io-none-done.out"] = ["io-done.reset"]
+    nets["io-done.out"] = [_RESULTS["done"]]
+    fragment.loadrt += ["loadrt not names=io-none-done", "loadrt flipflop names=io-done"]
+    fragment.addf += [Addf("io-none-done", SERVO_THREAD, order=1), Addf("io-done", SERVO_THREAD, order=1)]
+    for kind, pin in (("or2", "error"), ("or2", "on-sensor"), ("sum2", "moved"), ("sum2", "error-code")):
+        nets[chain(kind, f"any-{pin}", pin)] = [_RESULTS[pin]]
+    fragment.nets = [f"net {writer.replace('.', '-')} {writer} => {' '.join(readers)}" for writer, readers in nets.items()]
+    return fragment
 
 
 # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component

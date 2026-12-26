@@ -1,0 +1,10 @@
+; io_move_wait.ngc - wait until the motor's move is over (o<io_move_start>).
+;
+;   o<io_move_wait> call [motor] [timeout_s]
+;
+; Results as o<io_move>, of this motor's last move. A timeout is error code 4
+; with the length so far; the motor runs on.
+o<io_move_wait> sub
+o<io_move> call [#1] [0] [#2] [20] [#2 + 5]
+o<io_move_wait> endsub
+M2

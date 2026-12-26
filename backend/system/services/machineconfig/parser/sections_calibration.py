@@ -12,6 +12,7 @@ from models.machineconfig import (
     Adxl345,
     Ams,
     AmsSlot,
+    IoStepper,
     BedMesh,
     HomingOverride,
     InputShaper,
@@ -264,6 +265,27 @@ class CalibrationSectionsMixin:
                     raise InvalidValueError(section_name, key, str(value), "a whole number above 0")
                 setattr(slot, key, value)
         return slot
+
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    def _parse_io_stepper(self, section_name: str, name: str, section: configparser.SectionProxy) -> IoStepper:
+        motor = IoStepper(name=name)
+        motor.step_pin = self._required_string(section_name, section, "step_pin")
+        motor.dir_pin = self._required_string(section_name, section, "dir_pin")
+        motor.enable_pin = self._optional_string(section, "enable_pin")
+        motor.stop_sensor = self._optional_string(section, "stop_sensor")
+        distance = self._optional_float(section_name, section, "rotation_distance")
+        if distance is None or distance <= 0:
+            raise InvalidValueError(section_name, "rotation_distance", "" if distance is None else str(distance),
+                                    "the travel per motor turn, above 0, in the unit you want (mm, degrees)")
+        motor.rotation_distance = distance
+        for key in ("microsteps", "full_steps_per_rotation"):
+            value = self._optional_int(section_name, section, key)
+            if value is not None:
+                if value <= 0:
+                    raise InvalidValueError(section_name, key, str(value), "a whole number above 0")
+                setattr(motor, key, value)
+        motor.accel = self._non_negative(section_name, section, "accel", motor.accel)
+        return motor
 
     # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _finish_ams(self, graph: Any, slots: list[tuple[str, AmsSlot]]) -> None:

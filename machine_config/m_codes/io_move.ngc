@@ -3,12 +3,15 @@
 ;
 ;   o<io_move> call [motor] [distance_mm] [speed_mm_s] [stop_mode] [timeout_s]
 ;     stop_mode: 0 none, 1 stop when stop-ext reads TRUE, 2 when FALSE
+;     (10 / 20 / 30 added: start only, wait, stop - use o<io_move_start>,
+;     o<io_move_wait>, o<io_move_stop>)
 ;
 ; Results in global parameters:
 ;   #<_io_move_error>      1 if timed out, refused, aborted, or failed
 ;   #<_io_move_on_sensor>  1 if ended because stop sensor reached target level
 ;   #<_io_move_moved>      mm actually moved (signed)
-;   #<_io_move_error_code> 0 ok, 1 no motor, 2 gated, 3 aborted, 4 link/timeout
+;   #<_io_move_error_code> 0 ok, 1 no motor, 2 gated, 3 aborted, 4 link/timeout,
+;                          5 the motor still runs a started move
 o<io_move> sub
 #<motor> = #1
 #<distance> = #2

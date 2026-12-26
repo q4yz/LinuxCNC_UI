@@ -592,6 +592,28 @@ class AmsSlot:
 
 
 @dataclass(slots=True)
+class IoStepper:
+    """``[io_stepper <name>]`` — a motor on an ``[io_board]`` that macros move
+    (``io_move*.ngc``). Lengths, speeds and ``accel`` are in the unit of
+    ``rotation_distance``; ``stop_sensor`` names an ``[input_pin]``."""
+
+    name: str
+    step_pin: str = ""
+    dir_pin: str = ""
+    enable_pin: str | None = None
+    rotation_distance: float = 0.0
+    microsteps: int = 16
+    full_steps_per_rotation: int = 200
+    accel: float = 500.0
+    stop_sensor: str | None = None
+
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    @property
+    def steps_per_unit(self) -> float:
+        return self.full_steps_per_rotation * self.microsteps / self.rotation_distance
+
+
+@dataclass(slots=True)
 class Ams:
     """``[ams]`` — an AMS filament unit (mm, mm/s, s; positions in machine
     coordinates). All motors and sensors live on ``[io_board]`` / other MCUs;
@@ -879,6 +901,7 @@ class MachineConfigGraph:
     heater_fans: dict[str, HeaterFan] = field(default_factory=dict)
     controller_fans: dict[str, ControllerFan] = field(default_factory=dict)
     temperature_fans: dict[str, TemperatureFan] = field(default_factory=dict)
+    io_steppers: dict[str, IoStepper] = field(default_factory=dict)
     # Multiple MCUs. The key is the section's object name
     # (``"mcu"`` for the bare ``[mcu]`` form, ``"a"`` for ``[mcu a]``).
     mcus: dict[str, MCU] = field(default_factory=dict)

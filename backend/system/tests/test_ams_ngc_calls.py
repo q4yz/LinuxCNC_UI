@@ -13,7 +13,7 @@ from core import motion_io
 from services.machinetemplates.ini_template_generator import _AMS_NGC_KEYS
 
 M_CODES = Path(__file__).resolve().parents[3] / "machine_config" / "m_codes"
-FILES = sorted([*M_CODES.glob("ams_*.ngc"), M_CODES / "io_move.ngc", M_CODES / "on_abort.ngc"])
+FILES = sorted([*M_CODES.glob("ams_*.ngc"), *M_CODES.glob("io_*.ngc"), M_CODES / "on_abort.ngc"])
 SUBS = {path.stem for path in FILES}
 #: ngc -> the words its REMAP passes as #<letter>
 REMAPPED = {"ams_change": "P", **{ngc: spec for _, ngc, spec in contract.OP_CODES.values()}}

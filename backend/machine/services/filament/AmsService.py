@@ -55,6 +55,7 @@ _ERR_TEXT = {
     motion_io.ERR_GATED: "the machine is in E-stop or off (or a program move is running)",
     motion_io.ERR_ABORTED: "aborted",
     motion_io.ERR_LINK: "IO board link or command error",
+    motion_io.ERR_BUSY: "the motor still runs another move",
 }
 
 

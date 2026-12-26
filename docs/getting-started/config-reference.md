@@ -648,6 +648,36 @@ pin:
 #   <output_pin>, <value> lines — in HAL, also while a program runs.
 ```
 
+### [io_stepper]
+
+A motor on an `[io_board]` that macros move, also while another motor of the board runs (an AMS
+slot). It has no purpose of its own: it is no joint and no AMS slot. The calls are in
+{doc}`../using/macros`. A board has at most 8 motors, the AMS slots included.
+
+```ini
+[io_stepper rewind]
+#   The name: a small letter, then small letters, digits and _ (at most 16).
+step_pin:
+dir_pin:
+#enable_pin:
+#   All on the same [io_board], e.g. ams:PB6; ! inverts. Motors may share the enable pin (the
+#   Creality boards have one for all drivers: they are energised together). List it in
+#   [duplicate_pin_override] then, and write it the same way, with or without !, everywhere.
+rotation_distance:
+#   Travel per motor turn. Its unit is the unit of every length, speed and accel of this
+#   motor: mm, or 360 for degrees.
+#microsteps: 16
+#full_steps_per_rotation: 200
+#accel: 500
+#   0: no ramp.
+#stop_sensor:
+#   The name of an [input_pin], on any board, that can end a move. Without it a move ends
+#   only at its distance.
+```
+
+The position is unknown after a power cycle; something like a door needs a switch at one end
+at least.
+
 ### [duplicate_pin_override]
 
 ```ini

@@ -34,6 +34,7 @@ from models.machineconfig.HardwareJsonModels import (
     AnalogInput,
     InputPin,
     InputShaper,
+    IoStepperJson,
     Led,
     McuInfo,
     OutputPin,
@@ -119,6 +120,11 @@ class HardwareRecords:
     @staticmethod
     def input_pins(payload: Mapping[str, Any]) -> list[InputPin]:
         return HardwareRecords.many(payload, "input_pins", InputPin)
+
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    @staticmethod
+    def io_steppers(payload: Mapping[str, Any]) -> list[IoStepperJson]:
+        return HardwareRecords.many(payload, "io_steppers", IoStepperJson)
 
     # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @staticmethod

@@ -61,3 +61,40 @@ There are only these two kinds: the old `.macro` format (G-code lines with `{ �
 was removed. A list of G-code lines is an `.ngc` subroutine; anything with logic, waiting or
 the UI's own commands (`Z_TILT_ADJUST`, `SET_LED`, …) is a `.py` macro (`m.mdi()`). Old
 `.macro` files in `macros/` are ignored.
+
+## Motors on an IO board
+
+A motor from `[io_stepper <name>]` ({doc}`../getting-started/config-reference`) is moved from G-code, M-codes
+and `.ngc` macros. Its number is `#<_ini[IO_STEPPER]<NAME>>`, with the name in capitals; the AMS slots
+are 0 … 3.
+
+| Call | What it does |
+| --- | --- |
+| `o<io_move> call [motor] [distance] [speed] [stop_mode] [timeout_s]` | move and wait for the end |
+| `o<io_move_start> call [motor] [distance] [speed] [stop_mode]` | start the move and go on at once |
+| `o<io_move_wait> call [motor] [timeout_s]` | wait for the end of a started move |
+| `o<io_move_stop> call [motor]` | stop this motor, on its ramp |
+
+`stop_mode`: 0 runs the whole distance, 1 also stops when the stop sensor turns on, 2 when it turns off.
+
+After every call `#<_io_move_error>` is 0 or 1 and `#<_io_move_error_code>` says why: 1 no such
+motor, 2 E-stop or machine off, 3 aborted, 4 IO board link lost or timeout, 5 the motor still runs
+another move. After `io_move`, `io_move_wait` and `io_move_stop`, `#<_io_move_moved>` is the length moved and
+`#<_io_move_on_sensor>` is 1 when the sensor ended the move. Check the error yourself: the
+calls do not stop the program.
+
+A started move runs beside `io_move`, the feed assist and moves of other motors; neither ends the
+other. It runs on after the program's end. Abort, E-stop and a lost link stop every motor.
+
+### Example: wind the spool up while the AMS retracts
+
+In `machine_config/m_codes/ams_unload.ngc`, directly before the line that retracts the filament
+(`o<io_move> call …` with `UNLOAD_LENGTH`):
+
+```text
+o<io_move_start> call [#<_ini[IO_STEPPER]REWIND>] [#<_ini[AMS]UNLOAD_LENGTH>] [#<_ini[AMS]RETRACT_SPEED>] [0]
+```
+
+An update keeps such a change in `machine_config/m_codes`, also when it brings a new version of the
+file. Only if both changed the same lines does the update stop, before it changes anything, and
+name the file.

@@ -90,6 +90,7 @@ class MachineValidator:
         self._pins = self._parsed_pins()
         self._check_mcus()
         self._check_pins()
+        self._check_io_steppers()
         self._check_can()
         self._check_references()
         self._check_io_ids()
@@ -289,6 +290,51 @@ class MachineValidator:
             f"and {owner}.{field}.",
             owner,
         )
+
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
+    def _io_motor_pins(self, prefix: str, records: list[dict[str, Any]], key: str) -> list[tuple[ParsedPin, str, str]]:
+        """``(pin, owner, field)`` of an IO board's motor records."""
+        out: list[tuple[ParsedPin, str, str]] = []
+        for record in records:
+            owner = f"{prefix} {record.get(key)}"
+            for field in ("step_pin", "dir_pin", "enable_pin", "sensor_pin"):
+                raw = record.get(field)
+                try:
+                    if raw:
+                        out.append((PinStringMapper.from_string(raw), owner, field))
+                except ValueError as exc:
+                    self._error("E_MALFORMED_PIN", str(exc), owner)
+        return out
+
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
+    def _check_io_steppers(self) -> None:
+        """An ``[io_stepper]``'s pins against every other pin. The board
+        shares only an enable pin, between motors, when
+        ``[duplicate_pin_override]`` lists it (``E_PIN_CONFLICT`` otherwise)
+        and with one polarity (``E_SHARED_ENABLE_POLARITY``)."""
+        steppers = self._io_motor_pins("io_stepper", self._records("io_steppers"), "id")
+        if not steppers:
+            return
+        ams = self._payload.get("ams")
+        slots = [s for s in ams.get("slots") or [] if isinstance(s, dict)] if isinstance(ams, dict) else []
+        motors = [*self._io_motor_pins("ams_slot", slots, "index"), *steppers]
+        others = [(pin, owner, field) for pin, owner, field, _ in self._pins]
+        for index, (pin, owner, field) in enumerate(steppers):
+            earlier = motors[: len(motors) - len(steppers) + index]
+            for other, other_owner, other_field in [*others, *earlier]:
+                if other.qualified != pin.qualified:
+                    continue
+                both = f"{other_owner}.{other_field} and {owner}.{field}"
+                is_motor = other_owner.startswith(("ams_slot ", "io_stepper "))
+                if not (is_motor and field == other_field == "enable_pin" and owner != other_owner):
+                    self._error("E_PIN_CONFLICT", f"{pin.qualified} is claimed by both {both}; an IO board "
+                                                  "shares only the enable pin of its motors.", owner)
+                elif pin.qualified not in self._duplicate_pin_overrides:
+                    self._error("E_PIN_CONFLICT", f"{pin.qualified} is claimed by both {both}. If the motors share "
+                                                  "it, list it in [duplicate_pin_override] pins.", owner)
+                elif pin.invert != other.invert:
+                    self._error("E_SHARED_ENABLE_POLARITY", f"{both} share {pin.qualified}, one with '!' and one "
+                                                            "without: write it the same way in both.", owner)
 
     # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_can(self) -> None:

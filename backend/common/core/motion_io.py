@@ -27,7 +27,8 @@ MOVE_MOTOR = 9
 MOVE_DISTANCE = 10
 #: Move speed in mm/s (accel comes from the board's loadusr config).
 MOVE_SPEED = 11
-#: Stop mode: 0 none, 1 stop when stop sensor reads TRUE, 2 when FALSE.
+#: Stop mode: 0 none, 1 stop when stop sensor reads TRUE, 2 when FALSE; plus
+#: OP_START / OP_WAIT / OP_STOP (io_move_start.ngc, io_move_wait.ngc, io_move_stop.ngc).
 MOVE_STOP = 12
 #: Global motor ID for HAL feed-assist position-target following.
 FOLLOW_MOTOR = 13
@@ -53,13 +54,22 @@ TOOLHEAD_SENSOR = 11
 # -- analog inputs (M66 E<n> L0) --------------------------------------------- #
 #: Distance actually moved by the last move in mm (signed).
 MOVE_MOVED = 8
-#: Error code of the last move (0 = ok, 1 = no motor, 2 = gated, 3 = aborted, 4 = link/board error).
+#: Error code of the last move (0 = ok, 1 = no motor, 2 = gated, 3 = aborted, 4 = link/board error or timeout,
+#: 5 = the motor still runs another move).
 MOVE_ERROR_CODE = 9
 
 # -- stop modes -------------------------------------------------------------- #
 STOP_NONE = 0
 STOP_ON_TRUE = 1
 STOP_ON_FALSE = 2
+#: Added to the stop mode: return once the move is accepted / wait for the
+#: motor's move (MOVE_SPEED is the timeout in s) / stop the motor.
+OP_START = 10
+OP_WAIT = 20
+OP_STOP = 30
+
+#: The first [io_stepper]'s motor number; the AMS slots have 0 ... 3.
+IO_STEPPER_FIRST_MOTOR = 10
 
 # -- error codes ------------------------------------------------------------- #
 ERR_OK = 0
@@ -67,6 +77,7 @@ ERR_NO_MOTOR = 1
 ERR_GATED = 2
 ERR_ABORTED = 3
 ERR_LINK = 4
+ERR_BUSY = 5
 
 _INI_KEYS: tuple[tuple[str, int], ...] = (
     ("VE_RATIO", VE_RATIO),
@@ -96,12 +107,14 @@ def ini_lines() -> list[str]:
 __all__ = [
     "ABORT",
     "ERR_ABORTED",
+    "ERR_BUSY",
     "ERR_GATED",
     "ERR_LINK",
     "ERR_NO_MOTOR",
     "ERR_OK",
     "FOLLOW_ENABLE",
     "FOLLOW_MOTOR",
+    "IO_STEPPER_FIRST_MOTOR",
     "MOVE_DISTANCE",
     "MOVE_DONE",
     "MOVE_ERROR",
@@ -114,6 +127,9 @@ __all__ = [
     "MOVE_STOP",
     "NUM_AIO",
     "NUM_DIO",
+    "OP_START",
+    "OP_STOP",
+    "OP_WAIT",
     "STOP_NONE",
     "STOP_ON_FALSE",
     "STOP_ON_TRUE",

@@ -132,6 +132,8 @@ template's § 4 adds its own local ones (`E_HEATER_ID_PREFIX`,
   `[duplicate_pin_override]` (`duplicate_pin_override.md`) for the
   rarer case of two genuinely independent entities sharing one pin on
   purpose.
+* `E_SHARED_ENABLE_POLARITY` — motors of an IO board share an enable pin,
+  one with `!` and one without (`io_board.md` § 3).
 
 **Motion**
 

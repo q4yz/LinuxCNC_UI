@@ -247,6 +247,9 @@ class MachineConfigParser(
                 graph.ams = self._parse_ams(section_name, section)
             elif section_schema.kind is SectionKind.AMS_SLOT:
                 ams_slots.append((section_name, self._parse_ams_slot(section_name, section_schema.object_name, section)))
+            elif section_schema.kind is SectionKind.IO_STEPPER:
+                graph.io_steppers[section_schema.object_name] = self._parse_io_stepper(
+                    section_name, section_schema.object_name, section)
             elif section_schema.kind is SectionKind.OUTPUT_PIN:
                 output_pin = self._parse_output_pin(section_name, section_schema.object_name, section)
                 graph.output_pins[output_pin.name] = output_pin
@@ -291,6 +294,7 @@ class MachineConfigParser(
         self._finish_ams(graph, ams_slots)
         self._validate_all_pin_mcu_references(graph)
         self._validate_ams(graph)
+        self._validate_io_steppers(graph)
 
         return graph
 

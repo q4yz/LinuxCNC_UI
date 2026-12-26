@@ -200,7 +200,8 @@ as single steps. None of them moves the axes; a failed step pauses with a messag
 tries the same step again (as for M640). An unknown loaded slot (a change
 was aborted while filament moved) refuses `M640`, `M641` and `M642` until you set the slot on the AMS card.
 The steps tell the UI which slot is loaded with `M187 P<slot>` (-1 none, -2 unknown); do the
-same in a change of your own that moves filament with `o<io_move>`.
+same in a change of your own that moves filament with `o<io_move>`. A second motor can run at the same time,
+e.g. to wind the spool up while unloading: {doc}`macros`.
 
 | M-code | Console | Macro | What it does |
 | --- | --- | --- | --- |

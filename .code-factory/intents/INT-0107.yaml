@@ -26,11 +26,14 @@ tags:
   - usb
 linkedIssueId: null
 createdAt: 2026-12-09T17:09:50.000Z
-updatedAt: 2026-12-21T16:39:49.304Z
+updatedAt: 2026-12-26T13:46:17.781Z
 anchorHashes:
   backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:base_fragment: sha256:b00b718b00b6fdcb
   backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:component_name: sha256:8f92bc9e7f09bfaf
-  backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:route: sha256:c8e41f588920dff6
+  backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:command_motors: sha256:33cb5aaca92cf094
+  backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:route: sha256:cef36690125e036c
+  backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:_joined_results: sha256:1d21a8ef282561b3
+  backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:chain: sha256:8f100c07f7677ace
   backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:_pin_name: sha256:b28d00af3efc9b5b
   backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:_motor_name: sha256:6eb0403cedfe6115
   backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:_board_pin: sha256:d6bb3d3f3df94928

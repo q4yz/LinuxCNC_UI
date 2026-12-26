@@ -333,6 +333,28 @@ class ValidatorsMixin:
 
     # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
+    def _validate_io_steppers(graph: Any) -> None:
+        """An [io_stepper] has all its pins on one [io_board]; its
+        ``stop_sensor`` is an [input_pin], on any board."""
+        for name, motor in graph.io_steppers.items():
+            section = f"io_stepper {name}"
+            board: str | None = None
+            for key in ("step_pin", "dir_pin", "enable_pin"):
+                pin = getattr(motor, key)
+                if not pin:
+                    continue
+                mcu_name, _ = split_pin(pin)
+                mcu = graph.mcus.get(mcu_name or "mcu")
+                if mcu is None or mcu.connection != "io_board":
+                    raise InvalidValueError(section, key, pin, "a pin of an [io_board] (<board>:PB6)")
+                board = board or mcu_name
+                if mcu_name != board:
+                    raise InvalidValueError(section, key, pin, f"a pin of {board}, as step_pin")
+            if motor.stop_sensor and motor.stop_sensor not in graph.input_pins:
+                raise InvalidValueError(section, "stop_sensor", motor.stop_sensor, "the name of an [input_pin] section")
+
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    @staticmethod
     def _validate_pin_mcu(
         section_name: str,
         key: str,
@@ -438,6 +460,9 @@ class ValidatorsMixin:
             ValidatorsMixin._validate_pin_mcu(
                 "tool_length_sensor", "pin", graph.tool_length_sensor.pin, declared
             )
+        for name, motor in graph.io_steppers.items():
+            for attr in ("step_pin", "dir_pin", "enable_pin"):
+                ValidatorsMixin._validate_pin_mcu(f"io_stepper {name}", attr, getattr(motor, attr), declared)
         if graph.ams is not None:
             for attr in ("enable_pin", "enable_output"):
                 ValidatorsMixin._validate_pin_mcu(

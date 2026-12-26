@@ -21,10 +21,10 @@ tags:
   - hal-compiler
 linkedIssueId: null
 createdAt: 2026-12-06T23:09:58.623Z
-updatedAt: 2026-12-21T16:39:31.410Z
+updatedAt: 2026-12-26T13:46:14.907Z
 anchorHashes:
-  backend/system/services/halcompiler/HalAssembler.py#file:INT-0009: sha256:7d100cb040d16a1c
-  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:assemble: sha256:f68ef7bb30125b40
+  backend/system/services/halcompiler/HalAssembler.py#file:INT-0009: sha256:3aa3560d0d3d1f7e
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:assemble: sha256:76f5a19b96768996
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_capability_class: sha256:bb0c97e319a05137
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_motion_mcu_ids: sha256:abd748b17d807fc9
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_corexy_joints: sha256:8a2157a21cec5e07
@@ -46,7 +46,8 @@ anchorHashes:
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_probe_fragment: sha256:dfe37c2b199e9a21
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_probe_latch_joint: sha256:245139e10bf4e279
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_driver_fragments: sha256:4291382783d12414
-  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_merge_override_duplicates: sha256:15fd56c628411512
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_merge_override_duplicates: sha256:06a6bed8ddc8843a
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_is_io_board_motor: sha256:b1602f2d6f1dce10
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_rename_signal: sha256:ea20c7ff007a5e8c
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_render_firmware_configs: sha256:4c3f217d82066b81
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_with_heater_temp_limits: sha256:b100d4bb188c6273
@@ -54,7 +55,7 @@ anchorHashes:
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_routing_mcu_id: sha256:41a243c174405ce1
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_is_node: sha256:98d270f45e7b6532
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_can_status_bit: sha256:f4e8fda0671f883b
-  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_route: sha256:c1708d43eb1d00b6
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_route: sha256:93302eccdd1f8939
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_guarded_heater_ids: sha256:fd3cf0db94936c4c
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_router_mcu: sha256:f1f7d89feda78fc3
   backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:assemble_machine: sha256:38fcaa52b0f64c71

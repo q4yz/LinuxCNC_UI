@@ -18,12 +18,12 @@ from __future__ import annotations
 
 import math
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Sequence
 
 from domain_file_services import paths
 from mappers.machineconfig import heater_ini_section
 
-from models.machineconfig.HardwareJsonModels import Ams, FilamentChange
+from models.machineconfig.HardwareJsonModels import Ams, FilamentChange, IoStepperJson
 from models.machineconfig.LinuxCNCModels import Axis
 
 #: Documented defaults for PID fields no schema carries yet — see
@@ -307,6 +307,7 @@ def render_ini_template(
     remaps: List[str] | None = None,
     filament_change: FilamentChange | None = None,
     ams: Ams | None = None,
+    io_steppers: Sequence[IoStepperJson] = (),
     shaper_types: Dict[str, int] | None = None,
 ) -> str:
     """Render a live, loadable ``machine.ini``.
@@ -405,6 +406,8 @@ def render_ini_template(
           if filament_change else []),
         # M640 P<slot> (m_codes/ams_change.ngc reads these).
         *(_ams_section(ams) if ams else []),
+        # The motor numbers for o<io_move*>: #<_ini[IO_STEPPER]REWIND>.
+        *(["[IO_STEPPER]", *(f"{m.id.upper()} = {m.motor_id}" for m in io_steppers), ""] if io_steppers else []),
         "[EMCMOT]",
         "EMCMOT = motmod",
         "COMM_TIMEOUT = 30.0",

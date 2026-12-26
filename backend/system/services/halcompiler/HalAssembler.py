@@ -18,7 +18,7 @@ import json
 from typing import Any
 
 from mappers.machineconfig import PinStringMapper
-from models.machineconfig.HalFragmentModels import HalFragment, PinRequest, RouterMcu, combine
+from models.machineconfig.HalFragmentModels import HalFragment, PinRequest, PinRole, RouterMcu, combine
 from models.machineconfig.HardwareJsonModels import McuInfo
 from models.machineconfig.PinModels import CapabilityClass
 
@@ -29,6 +29,7 @@ from .components.CoreXyHalMapper import CoreXyHalMapper
 from .components.DigitalSpindleHalMapper import DigitalSpindleHalMapper
 from .components.EstopHalMapper import EstopHalMapper
 from .components.AmsHalMapper import AmsHalMapper
+from .components.IoStepperHalMapper import IoStepperHalMapper
 from .components.ExtruderGuardHalMapper import ExtruderGuardHalMapper
 from .components.JointShapeHalMapper import JointShapeHalMapper
 from .components.AnalogInputHalMapper import AnalogInputHalMapper
@@ -126,6 +127,7 @@ class HalAssembler:
             + self._fan_fragments()
             + self._driver_fragments(capability_class)
             + [self._estop_fragment(), self._ams_fragment(), self._probe_fragment()]
+            + [IoStepperHalMapper.to_fragment(m) for m in HardwareRecords.io_steppers(self._payload)]
             + self._pause_inspect_fragments()
             + self._io_pin_fragments()
         )
@@ -506,6 +508,8 @@ class HalAssembler:
         by_pin: dict[str, list[str]] = {}
         for fragment in fragments:
             for request in fragment.requests:
+                if self._is_io_board_motor(request):
+                    continue  # no HAL signal: every motor names its own pins to the board
                 if request.pin.qualified in self._duplicate_pin_overrides:
                     signals = by_pin.setdefault(request.pin.qualified, [])
                     if request.signal not in signals:
@@ -523,9 +527,20 @@ class HalAssembler:
         for fragment in fragments:
             fragment.nets = [self._rename_signal(line, renames) for line in fragment.nets]
             fragment.requests = [
-                dataclasses.replace(r, signal=renames[r.signal]) if r.signal in renames else r
+                dataclasses.replace(
+                    r,
+                    signal=renames.get(r.signal, r.signal),
+                    # an IO-board motor's stop sensor is a signal too
+                    motor=(*r.motor[:3], renames.get(r.motor[3], r.motor[3])) if r.motor else None,
+                )
                 for r in fragment.requests
             ]
+
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
+    def _is_io_board_motor(self, request: PinRequest) -> bool:
+        mcu = self._mcus_by_id.get(request.pin.mcu_id)
+        return (mcu is not None and mcu.connection == "io_board"
+                and request.role in (PinRole.STEP, PinRole.DIR, PinRole.ENABLE))
 
     # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     @staticmethod
@@ -677,6 +692,10 @@ class HalAssembler:
         for mcu_id in self._motion_mcu_ids():
             by_mcu.setdefault(mcu_id, [])
 
+        io_motors = IoBoardRouterMapper.command_motors({
+            mcu_id: mcu_requests for mcu_id, mcu_requests in by_mcu.items()
+            if mcu_id in self._mcus_by_id and self._mcus_by_id[mcu_id].connection == "io_board"
+        })
         bases: list[HalFragment] = []
         routes: list[HalFragment] = []
         for mcu_id, mcu_requests in by_mcu.items():
@@ -694,7 +713,7 @@ class HalAssembler:
                 routes.append(router.route(mcu_requests, reserved_input=self._can_status_bit(mcu_id)))
             elif router is IoBoardRouterMapper:
                 # The load line carries the serial device and the pin list.
-                routes.append(router.route(mcu_requests, mcu=mcu))
+                routes.append(router.route(mcu_requests, mcu=mcu, boards=io_motors))
             else:
                 routes.append(router.route(mcu_requests))
         return bases, routes

@@ -1,0 +1,15 @@
+; io_move_start.ngc - start a move and go on: it runs beside the program and
+; beside moves of other motors (o<io_move>, the feed assist).
+;
+;   o<io_move_start> call [motor] [distance] [speed] [stop_mode]
+;     as o<io_move>; an [io_stepper]'s motor is #<_ini[IO_STEPPER]NAME>
+;
+; #<_io_move_error> 1 if it was not accepted (#<_io_move_error_code> 5: the
+; motor still runs another move). The end of the move: o<io_move_wait>.
+o<io_move_start> sub
+o<io_move> call [#1] [#2] [#3] [10 + #4] [5]
+o<refused> if [#<_io_move_error> NE 0]
+  (DEBUG, io_move_start: motor #1 not started, error #<_io_move_error_code>)
+o<refused> endif
+o<io_move_start> endsub
+M2

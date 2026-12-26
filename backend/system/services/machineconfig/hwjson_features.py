@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from core import motion_io
 from core.homing_routine import homed_axes, parse_homing_routine
 from core.z_tilt import collinear
 from models.machineconfig import AdaptivePurge, Extruder, FilamentChange, MachineConfigGraph
@@ -439,6 +440,19 @@ def build_feature_fields(
         ),
         "output_pins": [_output_pin_payload(p) for p in graph.output_pins.values()],
         "input_pins": [_input_pin_payload(p) for p in graph.input_pins.values()],
+        "io_steppers": [
+            {
+                "id": m.name,
+                "motor_id": motion_io.IO_STEPPER_FIRST_MOTOR + index,
+                "step_pin": m.step_pin,
+                "dir_pin": m.dir_pin,
+                "enable_pin": m.enable_pin,
+                "steps_per_unit": m.steps_per_unit,
+                "accel": m.accel,
+                "stop_sensor": m.stop_sensor,
+            }
+            for index, m in enumerate(graph.io_steppers.values())
+        ],
         "analog_inputs": [
             {
                 "id": p.name,

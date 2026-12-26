@@ -518,6 +518,22 @@ class AmsSlotJson(BaseModel):
     steps_per_mm: float = Field(gt=0)
 
 
+class IoStepperJson(BaseModel):
+    """A motor on an ``[io_board]`` for macros (``[io_stepper <name>]``):
+    ``motor_id`` is its number in ``o<io_move*>``, outside the AMS slots'."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    motor_id: int = Field(ge=4)
+    step_pin: str
+    dir_pin: str
+    enable_pin: str | None = None
+    steps_per_unit: float = Field(gt=0)
+    accel: float = Field(ge=0)
+    stop_sensor: str | None = None
+
+
 class Ams(BaseModel):
     """The AMS filament unit (``[ams]``; mm, mm/s, s; machine coordinates).
     All motors and sensors route through ``[io_board]`` / other MCUs in HAL;
@@ -963,6 +979,7 @@ class HardwareJson(BaseModel):
     # ``[output_pin NAME]`` / ``[input_pin NAME]`` / ``[analog_input NAME]``, in declaration order.
     output_pins: list[OutputPin] = Field(default_factory=list)
     input_pins: list[InputPin] = Field(default_factory=list)
+    io_steppers: list[IoStepperJson] = Field(default_factory=list)
     analog_inputs: list[AnalogInput] = Field(default_factory=list)
 
     # The tool-length sensor. ``None`` when the machine has none. See
