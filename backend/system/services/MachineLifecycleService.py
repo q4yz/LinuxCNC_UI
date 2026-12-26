@@ -150,6 +150,12 @@ def linuxcnc_pids() -> List[int]:
     return _proc.linuxcnc_pids(check_zombie=_is_zombie)
 
 
+# @intent:INT-0008 Launch with linuxcnc -r and stdbuf so crash output reaches our log
+def kernel_is_realtime() -> bool:
+    """A PREEMPT_RT kernel (its version string says so)."""
+    return "PREEMPT_RT" in os.uname().version
+
+
 # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
 def close_error_dialogs() -> bool:
     """Close the failed-session dialog so the launcher exits."""
@@ -431,6 +437,10 @@ class MachineLifecycleService:
         # LinuxCNC opens its GUI on the console display; a systemd
         # service has no DISPLAY of its own, so default to :0.
         env.setdefault("DISPLAY", ":0")
+        # LinuxCNC also wants /sys/kernel/realtime, which not every
+        # PREEMPT_RT kernel has, and else runs without realtime priority.
+        if kernel_is_realtime():
+            env.setdefault("LINUXCNC_FORCE_REALTIME", "1")
         # The G-code's M-code programs (M104, M106, M190 ...) call the
         # machine backend with it (core.machine_token).
         from core.machine_token import ENV as MACHINE_TOKEN_ENV, machine_token

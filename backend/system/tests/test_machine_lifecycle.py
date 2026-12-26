@@ -1139,3 +1139,27 @@ def test_the_console_log_is_rotated_once_it_is_large(tmp_path):
     assert (tmp_path / "linuxcnc_console.log.1").read_text().startswith("b")
     assert (tmp_path / "linuxcnc_console.log.2").read_text().startswith("a")
     assert rotate_if_large(tmp_path / "missing.log") is False
+
+
+@pytest.mark.parametrize(("version", "own", "expected"), [
+    ("#1 SMP PREEMPT_RT Debian 6.12", None, "1"),
+    ("#1 SMP PREEMPT Debian 6.12", None, None),
+    ("#1 SMP PREEMPT_RT Debian 6.12", "0", "0"),
+])
+def test_start_forces_realtime_only_on_a_realtime_kernel(
+    no_processes, isolated_machines_root, monkeypatch, tmp_path, version, own, expected
+):
+    _make_machine(isolated_machines_root["machines"], "PrintNC")
+    _patch_launch(monkeypatch, tmp_path)
+    monkeypatch.setattr(mls_module.os, "uname", lambda: SimpleNamespace(version=version))
+    monkeypatch.delenv("LINUXCNC_FORCE_REALTIME", raising=False)
+    if own is not None:
+        monkeypatch.setenv("LINUXCNC_FORCE_REALTIME", own)
+    seen: dict = {}
+    monkeypatch.setattr(
+        mls_module.subprocess,
+        "Popen",
+        lambda command, **kwargs: seen.update(kwargs) or _FakePopen(command, pid=1234),
+    )
+    _service().start(machine="PrintNC")
+    assert seen["env"].get("LINUXCNC_FORCE_REALTIME") == expected
