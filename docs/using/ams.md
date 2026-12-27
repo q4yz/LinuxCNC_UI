@@ -113,6 +113,8 @@ that needs more is refused (fewer microsteps).
   it while printing. With a buffer the motor **follows the buffer** instead (below). **Unload:** wind `unload_length` back, the sensors must be clear.
 - A slot with a sensor that sees no filament is "empty" and cannot be loaded; a slot without a
   sensor counts as loaded (the toolhead sensor decides).
+- A tool change typed or clicked while X or Y is not homed homes these two first. Z is not homed:
+  a print may be on the bed.
 - The card shows "AMS", only the configured slots and no dryer; the console's `AMS_FEED` /
   `AMS_RETRACT` move a slot by hand, the drying commands are refused.
 - Without the board (no HAL, or `LINUXCNC_UI_ACE_SIM=1`) the backend runs a simulated one.

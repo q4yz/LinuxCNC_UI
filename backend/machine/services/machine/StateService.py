@@ -34,6 +34,7 @@ from dtos.state.MachineStateDto import MachineState
 from hardware import execute_stop_cmd, execute_sync_cmd, linuxcnc, get_stat_channel, get_cmd_channel, is_linuxcnc_connected, \
     get_error_channel
 from hardware.Connection import message_severity, read_error_history
+from hardware.Connection.errors import CommandStillRunningError
 from models.state.StateModels import StateSnapshotResponse
 from services.HalPinService import HalPinService
 
@@ -180,6 +181,8 @@ class StateService(HalPinService):
 
         # an AMS: T<n> / AMS_CHANGE_TOOL TOOL=<n> are tool changes (M640 P<n>)
         command = get_ams_service().translate_mdi(command)
+        if get_ams_service().home_xy_first(command, lambda: self.run_mdi(command)):
+            return
         if self._ui_command(command):
             return
         from core.gcode_converter import convert_mdi
@@ -190,7 +193,10 @@ class StateService(HalPinService):
             command = converted
         logger.info("Running MDI: %s", command)
         execute_sync_cmd("mode", 5.0, getattr(linuxcnc, "MODE_MDI", 3))
-        execute_sync_cmd("mdi", 1.0, command)
+        try:
+            execute_sync_cmd("mdi", 1.0, command)  # a refusal comes within the second
+        except CommandStillRunningError:
+            pass  # a long move, a tool change: it runs
 
     # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     @staticmethod

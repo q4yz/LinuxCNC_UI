@@ -139,10 +139,11 @@ class HomingRoutineService:
         return self._run(steps, in_place)
 
     # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
-    def start(self, steps: Optional[List[HomingStep]] = None) -> None:
+    def start(self, steps: Optional[List[HomingStep]] = None, then: Optional[Callable[[], None]] = None) -> None:
         """Check the machine and start the routine (or ``steps``, e.g. an
         MDI ``G28 X``) on a worker thread; returns at once. Progress and
-        failures go to the console log."""
+        failures go to the console log. ``then`` runs on the worker after
+        the last step, only when every step succeeded."""
         override = self.override()
         if steps is None:
             if override is None:
@@ -168,13 +169,14 @@ class HomingRoutineService:
             if self.is_running():
                 raise ConflictError("The homing routine is already running.")
             self._worker = threading.Thread(
-                target=self._run_worker, args=(steps, in_place), name="homing-routine", daemon=True
+                target=self._run_worker, args=(steps, in_place, then), name="homing-routine", daemon=True
             )
             self._worker.start()
 
     # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     @stoppable_sequence()
-    def _run_worker(self, steps: List[HomingStep], in_place: Optional[List[str]] = None) -> None:
+    def _run_worker(self, steps: List[HomingStep], in_place: Optional[List[str]] = None,
+                    then: Optional[Callable[[], None]] = None) -> None:
         console = get_console_logger()
         try:
             reason = self._run(steps, in_place or [])
@@ -183,6 +185,12 @@ class HomingRoutineService:
             reason = str(exc)
         if reason is None:
             console.log_event("Homing routine finished.", level=LogLevel.INFO, source="CMD")
+            if then is not None:
+                try:
+                    then()
+                except Exception as exc:  # noqa: BLE001 - no caller left to tell
+                    logger.exception("The command after the homing failed: %s", exc)
+                    console.log_event(f"The command after the homing failed: {exc}", level=LogLevel.ERROR, source="CMD")
         else:
             console.log_event(f"Homing routine aborted: {reason}", level=LogLevel.ERROR, source="CMD")
 
@@ -269,9 +277,9 @@ class HomingRoutineService:
         return reason, True
 
     # @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
-    def start_xy(self) -> None:
+    def start_xy(self, then: Optional[Callable[[], None]] = None) -> None:
         """The homing as far as X and Y, then stop: the head where the bed
-        check looks past it. Z is not homed."""
+        check looks past it. Z is not homed. ``then``: see :meth:`start`."""
         steps: List[HomingStep] = []
         missing = {l for l in ("X", "Y") if self._axis_joints(l)}
         for step in self.routine()[0]:
@@ -287,7 +295,16 @@ class HomingRoutineService:
                 steps.append(step)
         if missing:
             steps.append(HomingStep(kind="home", line="G28 X Y", axes=tuple(sorted(missing))))
-        self.start(steps)
+        self.start(steps, then)
+
+    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
+    def xy_homed(self) -> bool:
+        """Are X and Y homed (those the machine has)? False without LinuxCNC."""
+        stat = get_stat_channel()
+        if stat is None:
+            return False
+        stat.poll()
+        return all(self._axis_homed(stat, a) for a in ("X", "Y") if self._axis_joints(a))
 
     # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
     @staticmethod

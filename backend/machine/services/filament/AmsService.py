@@ -42,6 +42,7 @@ DEFAULT_STATE_FILE = DATA_DIR / "ams_state.json"
 MAX_LENGTH_MM = 3000.0
 MAX_SPEED_MM_S = 200.0
 _PARAM = re.compile(r"([A-Za-z_]+)\s*=\s*([-+]?(?:\d+\.?\d*|\.\d+))")
+_CHANGE = re.compile(rf"^\s*{contract.M_CODE}\s*P\s*(-?\d+)\s*$", re.IGNORECASE)
 _TOOL = re.compile(r"^\s*T\s*(\d+)\s*$", re.IGNORECASE)
 _OP_COMMANDS = {
     "AMS_LOAD": (contract.OP_LOAD, True),
@@ -480,6 +481,25 @@ class AmsService(HalPinService):
         if match is None and command.strip().upper().startswith("AMS_CHANGE_TOOL"):
             match = re.search(r"TOOL\s*=\s*(-?\d+)", command, re.IGNORECASE)
         return f"{contract.M_CODE} P{int(match.group(1))}" if match else command
+
+    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    def home_xy_first(self, command: str, then: Callable[[], None]) -> bool:
+        """A typed tool change parks and cuts at machine positions, which mean
+        nothing before X and Y are homed (``NO_FORCE_HOMING``): home those two,
+        then run ``then``. Not Z: a print may be on the bed, and the change
+        only lifts Z relative to where it is. False: nothing to home."""
+        match = _CHANGE.match(command)
+        if self.config is None or match is None:
+            return False
+        if self._current in (contract.UNKNOWN_SLOT, int(match.group(1))):
+            return False  # refused, or already loaded: the change does not move the head
+        from services.motion.HomingRoutineService import get_homing_routine_service
+
+        homing = get_homing_routine_service()
+        if homing.xy_homed():
+            return False
+        homing.start_xy(then)
+        return True
 
     # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
     def run_command(self, command: str) -> bool:

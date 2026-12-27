@@ -171,3 +171,24 @@ def test_a_stopped_sequence_leaves_relative_mode(lanes, log, monkeypatch, gcodes
         cmd_mod.dispatch_mdi("G91")
         cmd_mod.execute_stop_cmd("abort")
     assert log.read_text().splitlines()[-1] == last
+
+
+@pytest.mark.parametrize("error", [None, CommandTimeoutError("milltask does not answer")])
+def test_a_long_typed_command_is_no_error_but_a_lost_one_is(monkeypatch, error):
+    import services.machine.StateService as module
+
+    class _Busy:
+        mode = staticmethod(lambda m: None)
+        wait_complete = staticmethod(lambda t: 1 if t == 5.0 else -1)
+
+        @staticmethod
+        def mdi(_line):
+            if error:
+                raise error
+
+    monkeypatch.setattr(cmd_mod, "get_cmd_channel", lambda: _Busy)
+    if error is None:
+        module.StateService().run_mdi("M640 P0")
+    else:
+        with pytest.raises(CommandTimeoutError):
+            module.StateService().run_mdi("M640 P0")

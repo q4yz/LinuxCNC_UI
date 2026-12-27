@@ -26,9 +26,9 @@ tags:
   - concurrency
 linkedIssueId: null
 createdAt: 2026-12-06T23:14:34.495Z
-updatedAt: 2026-12-26T19:34:59.448Z
+updatedAt: 2026-12-27T00:06:41.460Z
 anchorHashes:
-  backend/common/hardware/Connection/channel_cmd.py#file:INT-0014: sha256:7770fa1c4dfb855e
+  backend/common/hardware/Connection/channel_cmd.py#file:INT-0014: sha256:2fef8607d267d820
   backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:get_cmd_channel: sha256:eb9a1c288d03a919
   backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:get_stop_channel: sha256:711be8d1b7b59ebd
   backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:connect_command_channels: sha256:25fe99c67c26b8a3
@@ -39,11 +39,11 @@ anchorHashes:
   backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:_refuse_if_stopped: sha256:2c9d9de61e3b0670
   backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:_abort_if_stopped: sha256:dd7f7ea9fcf49f34
   backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:is_cmd_connected: sha256:50602a5587cc3501
-  backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:_wait_for_completion: sha256:e9e0cc29f8e8895a
+  backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:_wait_for_completion: sha256:daa6a39583e619e0
   backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:_switch_to_mdi_mode: sha256:4dd05d00a9fa2324
   backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:execute_gcode: sha256:68d10cfd1a64cc81
   backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:dispatch_mdi: sha256:ec6a0f0ee94663ee
-  backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:execute_sync_cmd: sha256:1956c0169b2ce8cf
+  backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:execute_sync_cmd: sha256:8dc57c81fbd0361e
   backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:execute_stop_cmd: sha256:01c339ba2e274ee4
   backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:_run: sha256:38282e1878002f03
   backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:ensure_mdi_mode: sha256:dd05f8edfb1d03b6

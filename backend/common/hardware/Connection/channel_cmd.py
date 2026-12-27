@@ -30,7 +30,7 @@ from typing import Any, Dict, Iterator, Optional
 from .errors import (
     CommandError,
     CommandRejectedError,
-    CommandTimeoutError,
+    CommandStillRunningError,
     LinuxCNCUnavailableError,
 )
 
@@ -155,7 +155,7 @@ def _wait_for_completion(cmd_channel: Any, timeout: float) -> None:
 
     Raises:
         CommandRejectedError (400): If the command returns an execution error.
-        CommandTimeoutError (408): If the command exceeds the timeout.
+        CommandStillRunningError (408): If the command exceeds the timeout.
     """
     if timeout <= 0:
         return
@@ -167,7 +167,7 @@ def _wait_for_completion(cmd_channel: Any, timeout: float) -> None:
     elif result == RcsStatus.ERROR:
         raise CommandRejectedError("Command execution error")
     else:
-        raise CommandTimeoutError("Command timed out")
+        raise CommandStillRunningError("Command timed out")
 
 
 # @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
@@ -311,9 +311,10 @@ def execute_sync_cmd(cmd_name: str, timeout: float = 0, *args) -> Dict[str, str]
         CommandTimeoutError (408): If the command exceeds `timeout`.
     """
     _refuse_if_stopped()
-    result = _run(get_cmd_channel(), _cmd_lock, cmd_name, timeout, *args)
-    _abort_if_stopped()
-    return result
+    try:
+        return _run(get_cmd_channel(), _cmd_lock, cmd_name, timeout, *args)
+    finally:
+        _abort_if_stopped()
 
 
 # @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip

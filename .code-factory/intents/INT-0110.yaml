@@ -26,7 +26,7 @@ tags:
   - safety
 linkedIssueId: null
 createdAt: 2026-12-22T00:00:00.000Z
-updatedAt: 2026-12-22T13:25:08.688Z
+updatedAt: 2026-12-27T00:06:41.020Z
 anchorHashes:
   backend/machine/routers/bed_check.py#method:INT-0110:get_state: sha256:0aff917ce841afdf
   backend/machine/routers/bed_check.py#method:INT-0110:home_xy: sha256:44c2922fe325ca61
@@ -40,7 +40,7 @@ anchorHashes:
   backend/machine/routers/bed_check.py#method:INT-0110:dismiss: sha256:06b64c456b67b091
   backend/machine/services/motion/HomingRoutineService.py#method:INT-0110:_bed_guard: sha256:737440a6ee17eff6
   backend/machine/services/motion/HomingRoutineService.py#method:INT-0110:_home_guarded: sha256:c67be0c0c1f23108
-  backend/machine/services/motion/HomingRoutineService.py#method:INT-0110:start_xy: sha256:404312276834fe04
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0110:start_xy: sha256:9165eefa657c7d76
   backend/machine/services/vision/bed_compare.py#method:INT-0110:order_corners: sha256:5350ff58f4de3203
   backend/machine/services/vision/bed_compare.py#method:INT-0110:_homography: sha256:5cc99a6911d788d7
   backend/machine/services/vision/bed_compare.py#method:INT-0110:between: sha256:e75f4c3186d5424d

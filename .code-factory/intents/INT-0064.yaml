@@ -18,7 +18,7 @@ tags:
   - homing
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:32.000Z
-updatedAt: 2026-12-26T19:34:54.873Z
+updatedAt: 2026-12-27T00:06:40.514Z
 anchorHashes:
   backend/machine/services/motion/AxisService.py#method:INT-0064:preload_hal_pins: sha256:35bb26409970bf38
   backend/machine/services/motion/AxisService.py#method:INT-0064:get_axis: sha256:3df9ffee1e641e3d
@@ -37,9 +37,10 @@ anchorHashes:
   backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:join: sha256:815a3866a0b7bbe8
   backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:routine: sha256:a6335f384de19718
   backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:run_blocking: sha256:bb9827c3ff7937f8
-  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:start: sha256:b25e6d7d42d90f24
-  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:_run_worker: sha256:0adf37f2052c0958
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:start: sha256:7d1c6dfc999eeb3e
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:_run_worker: sha256:a3d18478bf0fd07b
   backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:_run: sha256:92655ec566df530a
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:xy_homed: sha256:6054a520feb50f98
   backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:_unhome_outside_limits: sha256:7f476156c6781140
   backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:_z_tilt: sha256:8cd194cdfb488926
   backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:_bed_mesh: sha256:45b89e5506885064

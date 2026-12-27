@@ -237,3 +237,25 @@ def test_following_and_enabled_are_the_real_state(tmp_path):
             assert service.state().enabled is enabled
     finally:
         hal.stop()
+
+
+@pytest.mark.parametrize("command, current, homed, homes", [
+    ("M640 P0", -1, False, True),
+    ("M640 P-1", 0, False, True),
+    ("M640 P0", -1, True, False),    # X / Y are homed
+    ("M640 P0", 0, False, False),    # already loaded: the head stays
+    ("M640 P0", -2, False, False),   # unknown slot: the NGC refuses it
+    ("M641", 0, False, False),       # only the AMS motor moves
+    ("G0 X10", -1, False, False),
+])
+def test_a_typed_change_homes_x_and_y_first(tmp_path, monkeypatch, command, current, homed, homes):
+    import services.motion.HomingRoutineService as homing
+
+    started = []
+    fake = type("Homing", (), {"xy_homed": lambda self: homed, "start_xy": lambda self, then: started.append(then)})()
+    monkeypatch.setattr(homing, "get_homing_routine_service", lambda: fake)
+    svc = AmsService(config=_ams(), state_file=tmp_path / "ams.json")
+    svc._current = current
+    then = lambda: None  # noqa: E731
+    assert svc.home_xy_first(command, then) is homes
+    assert started == ([then] if homes else [])
