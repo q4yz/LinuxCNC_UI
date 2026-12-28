@@ -2,7 +2,7 @@ import logging
 from typing import List, Optional, Union
 
 from dtos.sensors.TemperatureDto import TemperatureStateDto, TemperaturePin
-from services.temperature.temperature_config import get_temperature_sensors
+from services.machine.HardwareConfigService import HardwareConfigService
 
 from mappers.temperature.TemperatureStateMapper import TemperatureStateMapper
 from mappers.temperature.TemperatureSensorMapper import TemperatureSensorMapper
@@ -46,7 +46,7 @@ class TemperatureService(HalPinService):
             out.append(heater_pins)
             used_sensor_ids.add(heater_pins.actual_temperature.get_pin_name())
 
-        sensors = get_temperature_sensors()
+        sensors = HardwareConfigService().get_temperature_sensors()
         for sensor in sensors:
             sensor_id = sensor.get("id")
 

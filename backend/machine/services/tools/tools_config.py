@@ -13,17 +13,7 @@ logger = logging.getLogger("backend.tools_service")
 
 # @intent:INT-0264 tools_config
 def get_tools() -> List[Dict[str, Any]]:
-    config_service = HardwareConfigService()
-    tools_list = config_service.get_tools()
-
-    out: List[Dict[str, Any]] = []
-    for entry in tools_list:
-        if not isinstance(entry, dict):
-            continue
-        if not isinstance(entry.get("id"), str) or not entry["id"]:
-            continue
-        out.append(entry)
-    return out
+    return HardwareConfigService().get_tools()
 
 # @intent:INT-0264 tools_config
 def get_tool(tool_id: str) -> Dict[str, Any]:

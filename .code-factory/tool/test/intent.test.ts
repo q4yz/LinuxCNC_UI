@@ -729,6 +729,9 @@ describe('Code-Factory Intent MCP Server (stdio)', () => {
       assert.equal(report.passed, true);
       assert.equal(report.scanSummary.intentCount, 3);
 
+      const similarCall = await client.callTool({ name: 'intent_find_similar', arguments: { minSimilarity: 0 } });
+      assert.match((similarCall.content as Array<{ type: string; text: string }>)[0].text, /^[\d.]+\n  INT-\d+ .+: \S+\n  INT-\d+ .+: \S+/);
+
       const searchCall = await client.callTool({
         name: 'intent_search',
         arguments: { query: 'immutable money currency value objects', language: 'typescript' },

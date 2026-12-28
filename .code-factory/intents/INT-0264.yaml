@@ -18,9 +18,9 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.487Z
-updatedAt: 2026-12-28T23:01:18.117Z
+updatedAt: 2026-12-28T23:26:20.850Z
 anchorHashes:
-  backend/machine/services/tools/tools_config.py#method:INT-0264:get_tools: sha256:c583ca1a2d107ea6
+  backend/machine/services/tools/tools_config.py#method:INT-0264:get_tools: sha256:7dcb74f65e1f16bc
   backend/machine/services/tools/tools_config.py#method:INT-0264:get_tool: sha256:d547b10749f2a016
   backend/machine/services/tools/tools_config.py#method:INT-0264:get_tool_type: sha256:cb1d7a3d6ee68f4d
   backend/machine/services/tools/tools_config.py#method:INT-0264:get_digital_spindle: sha256:57d1a5a4c66ff183

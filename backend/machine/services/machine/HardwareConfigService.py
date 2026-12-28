@@ -98,13 +98,16 @@ class HardwareConfigService:
             return {}
 
     # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
+    def _entries_with_id(self, section: str) -> List[Dict[str, Any]]:
+        """The entries of ``section[]`` that have an ``id``; the others are skipped."""
+        entries = self.load_payload().get(section)
+        if not isinstance(entries, list):
+            return []
+        return [e for e in entries if isinstance(e, dict) and isinstance(e.get("id"), str) and e["id"]]
+
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def get_tools(self) -> List[Dict[str, Any]]:
-        """Return the raw ``tools[]`` array from the payload."""
-        payload = self.load_payload()
-        raw_tools = payload.get("tools")
-        if isinstance(raw_tools, list):
-            return raw_tools
-        return []
+        return self._entries_with_id("tools")
 
     # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def get_axes(self) -> List[Dict[str, Any]]:
@@ -125,30 +128,15 @@ class HardwareConfigService:
 
     # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def get_temperature_sensors(self) -> List[Dict[str, Any]]:
-        """Return the raw ``temperature_sensors[]`` array from the payload."""
-        payload = self.load_payload()
-        raw_sensors = payload.get("temperature_sensors")
-        if isinstance(raw_sensors, list):
-            return raw_sensors
-        return []
+        return self._entries_with_id("temperature_sensors")
 
     # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def get_fans(self) -> List[Dict[str, Any]]:
-        """Return the raw ``fans[]`` array from the payload."""
-        payload = self.load_payload()
-        raw_fans = payload.get("fans")
-        if isinstance(raw_fans, list):
-            return raw_fans
-        return []
+        return self._entries_with_id("fans")
 
     # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def get_mcus(self) -> List[Dict[str, Any]]:
-        """Return the raw ``mcus[]`` array from the payload."""
-        payload = self.load_payload()
-        raw_mcus = payload.get("mcus")
-        if isinstance(raw_mcus, list):
-            return raw_mcus
-        return []
+        return self._entries_with_id("mcus")
 
 
 __all__ = ["HardwareConfigService"]

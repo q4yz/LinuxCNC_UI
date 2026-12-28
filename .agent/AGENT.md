@@ -62,6 +62,14 @@ After the edit, write down what the next agent cannot see in the code: what fail
 
 In Claude Code a hook (`.claude/settings.json` → `.code-factory/show-intent.mjs`) also shows the intents before the first edit and before `git commit`, once per session, in case nobody asked. Other agents have to ask themselves.
 
+### Merging similar code
+
+1. Find candidates with `intent_find_similar` (without MCP: `node .code-factory/intent.mjs find-similar .`). It compares the intents' words, so it is a list of places to look, not of duplicates; also grep for the line that repeats.
+2. Read both intents: is there a reason they are separate?
+3. Compare the code.
+4. No reason, same code: merge, run the tests, and combine both reasons in the intent that stays. Delete the intent of a file that is gone.
+5. They must stay separate: write why as a rule (`invariants`) in one of the intents, naming the other place, so nobody tries it again.
+
 ### Records, anchors and the CI gate
 
 - **Folder rules:** what holds for all routers, stores, HAL mappers, … is in [FOLDER_RULES.md](.agent/context/FOLDER_RULES.md). Read the section of the folder you work in.

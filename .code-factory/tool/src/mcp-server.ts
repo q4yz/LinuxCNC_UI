@@ -10,6 +10,7 @@ import { IntentScanner } from './intent-scanner.js';
 import { runIntentTests } from './intent-tester.js';
 import { exportStandaloneIntentTest } from './export-test.js';
 import { IntentSearchService } from './search-index.js';
+import type { IntentSearchHit } from './types.js';
 
 function jsonResult(data: unknown, isError = false) {
   return {
@@ -338,8 +339,9 @@ export function createIntentMcpServer(defaultRepoRoot: string = process.cwd()): 
       requireSameFramework: z.boolean().optional().describe('Also require both intents to share the same framework.'),
       minSimilarity: z.number().min(0).max(1).optional().describe('Minimum cosine similarity threshold (default 0.55).'),
       topK: z.number().int().positive().optional().describe('Maximum number of merge-candidate pairs to return (default 20).'),
+      details: z.boolean().optional().describe('Also return metadata, hashes and anchors, as JSON.'),
     },
-    async ({ repoPath, language, requireSameFramework, minSimilarity, topK }) => {
+    async ({ repoPath, language, requireSameFramework, minSimilarity, topK, details }) => {
       const root = resolveRepo(repoPath);
       const pairs = await searchService.findSimilar(root, {
         language,
@@ -347,6 +349,10 @@ export function createIntentMcpServer(defaultRepoRoot: string = process.cwd()): 
         minSimilarity,
         topK,
       });
+      if (!details) {
+        const side = (hit: IntentSearchHit) => `  ${hit.intentId} ${hit.title}${isEmptyIntent(hit) ? ' (empty)' : ''}: ${hit.files.join(', ')}`;
+        return textResult(pairs.map((pair) => `${pair.similarity}\n${side(pair.left)}\n${side(pair.right)}`).join('\n') || 'No similar intents.');
+      }
       return jsonResult({ count: pairs.length, pairs });
     }
   );

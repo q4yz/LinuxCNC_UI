@@ -47,11 +47,12 @@ reason: |-
 whyThisWorkedBest: ""
 alternativesRejected: []
 lessonsLearned: []
-invariants: []
+invariants:
+  - "_valid_dicts stays separate from HardwareConfigService._entries_with_id (same id filter): that service lives in the machine backend, which the system backend cannot import. Change both together."
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.520Z
-updatedAt: 2026-12-28T23:01:18.154Z
+updatedAt: 2026-12-28T23:26:22.736Z
 anchorHashes:
   backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:short_pin: sha256:56f61ff3c74b3fbe
   backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:total_pins: sha256:6b5f4e4f87359f31
@@ -63,6 +64,6 @@ anchorHashes:
   backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:_is_pin_container: sha256:103687f4091380e1
   backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:_describe_container: sha256:957efd34f7c177df
   backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:build_catalog_from_containers: sha256:f0c70276a477f9da
-  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:_build_default_containers: sha256:5ce4dac4c817619d
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:_build_default_containers: sha256:402e9b9608a8b785
   backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:_valid_dicts: sha256:8e74160a6d796642
   backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:build_pin_catalog: sha256:e33dde5cbb3cf0de

@@ -5,7 +5,7 @@ from typing import List, Optional
 from exceptions import ConflictError
 from dtos.mcu.McuDto import McuPins
 from mappers.mcu.McuMapper import McuMapper
-from services.machine.mcu_config import get_mcus
+from services.machine.HardwareConfigService import HardwareConfigService
 from services.HalPinService import HalPinService
 
 logger = logging.getLogger("backend.services.mcu")
@@ -32,7 +32,7 @@ class McuService(HalPinService):
         """Queue every resettable MCU's pin. Call before ``HalPin.initialize_component()``."""
         if self._halpins_cache is not None:
             return
-        self._halpins_cache = [McuMapper.from_dict_to_McuPins(mcu) for mcu in get_mcus()]
+        self._halpins_cache = [McuMapper.from_dict_to_McuPins(mcu) for mcu in HardwareConfigService().get_mcus()]
         logger.info(
             "Preloaded %d MCU(s), %d resettable.",
             len(self._halpins_cache),

@@ -42,7 +42,9 @@ def test_temperature_service_reuses_tools_services_heater_pins(monkeypatch):
     monkeypatch.setattr(
         tools_service_mod, "get_tools", lambda: [_BED_TOOL, _EXTRUDER_TOOL]
     )
-    monkeypatch.setattr(temperature_service_mod, "get_temperature_sensors", lambda: [])
+    monkeypatch.setattr(
+        temperature_service_mod.HardwareConfigService, "get_temperature_sensors", lambda self: []
+    )
 
     tools = tools_service_mod.ToolsService()
     tools.preload_hal_pins()

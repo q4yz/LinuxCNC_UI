@@ -18,9 +18,9 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.474Z
-updatedAt: 2026-12-28T23:01:18.107Z
+updatedAt: 2026-12-28T23:26:21.791Z
 anchorHashes:
-  backend/machine/services/machine/McuService.py#method:INT-0241:preload_hal_pins: sha256:5389247272b88c93
+  backend/machine/services/machine/McuService.py#method:INT-0241:preload_hal_pins: sha256:461e8f73225e8708
   backend/machine/services/machine/McuService.py#method:INT-0241:get_halpins: sha256:2b698d0bc43a3430
   backend/machine/services/machine/McuService.py#method:INT-0241:resettable_mcus: sha256:00e6d66c080352f0
   backend/machine/services/machine/McuService.py#method:INT-0241:reset_mcus: sha256:173f4a3b75237f3b

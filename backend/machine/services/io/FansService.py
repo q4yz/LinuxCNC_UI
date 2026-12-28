@@ -4,7 +4,7 @@ from typing import List, Optional
 from dtos.fans.FanDto import FanPins
 from dtos.tools import ExtruderPins, HeaterPins
 from mappers.fans.FanMapper import FanMapper
-from services.io.fans_config import get_fans
+from services.machine.HardwareConfigService import HardwareConfigService
 from services.tools.ToolsService import get_tools_service
 from services.HalPinService import HalPinService
 
@@ -48,7 +48,7 @@ class FansService(HalPinService):
                 used_fan_ids.add(fan_pin_name)
 
         out: List[FanPins] = []
-        for fan in get_fans():
+        for fan in HardwareConfigService().get_fans():
             if fan.get("id") in used_fan_ids:
                 continue
             fan_pins = FanMapper.from_dict_to_FanPins(fan)

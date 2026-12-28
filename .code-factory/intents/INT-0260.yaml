@@ -18,9 +18,9 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.486Z
-updatedAt: 2026-12-28T23:01:18.115Z
+updatedAt: 2026-12-28T23:26:22.257Z
 anchorHashes:
-  backend/machine/services/temperature/TemperatureService.py#method:INT-0260:preload_hal_pins: sha256:b07efc57a70c5432
+  backend/machine/services/temperature/TemperatureService.py#method:INT-0260:preload_hal_pins: sha256:b3885854475c5903
   backend/machine/services/temperature/TemperatureService.py#method:INT-0260:get_halpins: sha256:4a1b358656b1741c
   backend/machine/services/temperature/TemperatureService.py#method:INT-0260:get_states: sha256:a01dac9ed4c96b60
   backend/machine/services/temperature/TemperatureService.py#method:INT-0260:get_temperature_service: sha256:58c33d342d809fb3

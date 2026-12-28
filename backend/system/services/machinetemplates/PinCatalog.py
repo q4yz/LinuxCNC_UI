@@ -298,8 +298,7 @@ def _build_default_containers() -> tuple[List[Any], List[Any], List[Any]]:
     from the machine services (``ToolsService`` / ``TemperatureService``
     / ``StateService``); those now live in the machine backend and are
     not importable from the system service. ``HardwareConfigService``
-    and the ``tools_config`` / ``temperature_config``
-    modules moved to the machine backend too (2026-09), so this reads
+    and the ``tools_config`` module moved to the machine backend too (2026-09), so this reads
     the default machine's ``hardware.json`` directly — the same
     payload, filtered with the same rules the mappers used — and maps
     it with the same shared mappers as before.
