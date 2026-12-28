@@ -13,6 +13,7 @@ from services.halcompiler.HalAssembler import HalAssembler
 from models.machineconfig.HardwareRecords import HardwareRecords
 from services.halcompiler.components.InputPinHalMapper import InputPinHalMapper
 from services.machinetemplates.ini_template_generator import render_ini_template
+from tests.hal_wires import wires
 
 CFG = """
 [mcu]
@@ -88,12 +89,12 @@ def test_a_switch_is_a_digital_output_and_pwm_a_scaled_sp_channel(tmp_path):
     payload = _payload(tmp_path)
     assert not [d for d in validate_machine(payload) if d.is_error]
     text = compile_machine_hal(payload)
-    assert "net case_light-out => remora.output.00" in text
+    assert "net case_light-out => remora.output.00" in wires(text)
     assert "setp dimmable_light-scale.gain 1" in text  # scale 100 = already percent
-    assert "net dimmable_light-SP <= dimmable_light-scale.out" in text
-    assert "net dimmable_light-SP => remora.SP.0" in text
-    assert "net my_custom_button-in remora.input.00" in text
-    assert "net my_custom_button-in => my_custom_button-released.in" in text
+    assert "net dimmable_light-SP <= dimmable_light-scale.out" in wires(text)
+    assert "net dimmable_light-SP => remora.SP.0" in wires(text)
+    assert "net my_custom_button-in remora.input.00" in wires(text)
+    assert "net my_custom_button-in => my_custom_button-released.in" in wires(text)
 
     config = json.loads(HalAssembler(payload).assemble().files["config_mcu.txt"])
     pwm = next(m for m in config["Modules"] if m.get("Comment") == "dimmable_light")
@@ -107,11 +108,11 @@ def test_scale_1_pwm_goes_to_percent(tmp_path):
 
 def test_webgui_drives_outputs_reads_inputs_and_fires_the_edges(tmp_path):
     lines = render_webgui_connections(_payload(tmp_path))
-    assert "net case_light-out <= webgui.case_light" in lines
-    assert "net dimmable_light-value webgui.dimmable_light => dimmable_light-scale.in" in lines
-    assert "net my_custom_button-in => webgui.my_custom_button" in lines
-    assert "net my_custom_button-in => halui.mdi-command-00" in lines
-    assert "net my_custom_button-released my_custom_button-released.out => halui.mdi-command-01" in lines
+    assert "net case_light-out <= webgui.case_light" in wires(lines)
+    assert "net dimmable_light-value webgui.dimmable_light => dimmable_light-scale.in" in wires(lines)
+    assert "net my_custom_button-in => webgui.my_custom_button" in wires(lines)
+    assert "net my_custom_button-in => halui.mdi-command-00" in wires(lines)
+    assert "net my_custom_button-released my_custom_button-released.out => halui.mdi-command-01" in wires(lines)
 
 
 def test_the_edges_are_halui_mdi_commands_calling_subroutines(tmp_path):
@@ -166,27 +167,27 @@ def test_a_targeted_output_is_latched_last_event_wins(tmp_path):
     assert not [d for d in validate_machine(payload) if d.is_error]
     text = compile_machine_hal(payload)
     # The input edges: one pulse each.
-    assert "net door_switch-in => door_switch-rising-edge.in" in text
+    assert "net door_switch-in => door_switch-rising-edge.in" in wires(text)
     assert "setp door_switch-falling-edge.in-edge 0" in text
     # case_light: UI stage, then rising -> 1, falling -> 0, fed back.
-    assert "net case_light-ui-pulse <= case_light-ui-edge.out => case_light-set0.sel" in text
-    assert "net case_light-latched => case_light-set0.in0" in text
-    assert "net door_switch-rising => case_light-set1.sel" in text
+    assert "net case_light-ui-pulse <= case_light-ui-edge.out => case_light-set0.sel" in wires(text)
+    assert "net case_light-latched => case_light-set0.in0" in wires(text)
+    assert "net door_switch-rising => case_light-set1.sel" in wires(text)
     assert "setp case_light-set1.in1 1" in text
-    assert "net door_switch-falling => case_light-set2.sel" in text
+    assert "net door_switch-falling => case_light-set2.sel" in wires(text)
     assert "setp case_light-set2.in1 0" in text
-    assert "net case_light-latched <= case_light-set2.out" in text
+    assert "net case_light-latched <= case_light-set2.out" in wires(text)
     # switched: latched > 0.5 drives the pin; one writer only.
-    assert "net case_light-out <= case_light-on.out" in text
-    assert text.count("case_light-out <=") == 1
+    assert "net case_light-out <= case_light-on.out" in wires(text)
+    assert sum("net case_light-out " in line for line in wires(text)) == 1
     # PWM target: the latch feeds the scale.
-    assert "net dimmable_light-latched => dimmable_light-scale.in" in text
+    assert "net dimmable_light-latched => dimmable_light-scale.in" in wires(text)
 
     lines = render_webgui_connections(payload)
-    assert "net case_light-ui-value webgui.case_light => case_light-set0.in1" in lines
-    assert "net case_light-ui-set webgui.case_light-set => case_light-ui-edge.in" in lines
-    assert "net case_light-latched => webgui.case_light-state" in lines
-    assert "net case_light-out <= webgui.case_light" not in lines  # no second writer
+    assert "net case_light-ui-value webgui.case_light => case_light-set0.in1" in wires(lines)
+    assert "net case_light-ui-set webgui.case_light-set => case_light-ui-edge.in" in wires(lines)
+    assert "net case_light-latched => webgui.case_light-state" in wires(lines)
+    assert "net case_light-out <= webgui.case_light" not in wires(lines)  # no second writer
 
 
 @pytest.mark.parametrize("extra, message", [

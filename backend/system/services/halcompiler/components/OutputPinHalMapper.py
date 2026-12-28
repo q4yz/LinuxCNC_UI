@@ -9,11 +9,12 @@ the webgui half is `OutputPinWebguiMapper`).
 from __future__ import annotations
 
 from mappers.machineconfig import PinStringMapper
-from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragment, PinRequest, PinRole
+from models.machineconfig.HalFragmentModels import HalFragment, PinRequest, PinRole
 from models.machineconfig.HardwareJsonModels import OutputPin
 from models.machineconfig.InputPinActionModels import HalpinSetAction
 
 from .OutputLatchHalMapper import OutputLatchHalMapper
+from ..netlist import get_signal
 
 #: ``remora.SP.N`` is a duty in percent.
 SP_FULL_SCALE = 100.0
@@ -33,14 +34,10 @@ class OutputPinHalMapper:
                 PinRequest(signal=f"{pin_id}-out", role=PinRole.DIGITAL_OUT, pin=pin, owner=pin_id)
             )
             return fragment
-        scale = f"{pin_id}-scale"
-        gain = SP_FULL_SCALE / output_pin.scale
-        fragment.loadrt.append(f"loadrt scale names={scale}")
-        fragment.addf.append(Addf(scale, SERVO_THREAD, order=1))
-        fragment.setp.append(f"setp {scale}.gain {gain:g}")
-        fragment.nets.append(f"net {pin_id}-SP <= {scale}.out")
+        scale = fragment.load("scale", f"{pin_id}-scale", order=1, gain=f"{SP_FULL_SCALE / output_pin.scale:g}")
+        get_signal(f"{pin_id}-SP").write(f"{scale}.out")
         if sets:
-            fragment.nets.append(f"net {pin_id}-latched => {scale}.in")
+            get_signal(f"{pin_id}-latched").read(f"{scale}.in")
         fragment.requests.append(
             PinRequest(signal=f"{pin_id}-SP", role=PinRole.ANALOG_OUT, pin=pin, owner=pin_id)
         )

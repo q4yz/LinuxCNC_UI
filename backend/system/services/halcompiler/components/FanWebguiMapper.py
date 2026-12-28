@@ -10,6 +10,7 @@ operator never does.
 from __future__ import annotations
 
 from models.machineconfig.HardwareJsonModels import Fan
+from ..netlist import get_signal, section
 
 
 class FanWebguiMapper:
@@ -17,13 +18,9 @@ class FanWebguiMapper:
 
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
-    def to_lines(fan: Fan) -> list[str]:
-        fan_id = fan.id
-        return [
-            f"# Fan: {fan_id}",
-            f"net {fan_id}-SP <= webgui.{fan_id}",
-            "",
-        ]
+    def connect(fan: Fan) -> None:
+        section(f"# Fan: {fan.id}")
+        get_signal(f"{fan.id}-SP").write(f"webgui.{fan.id}")
 
 
 __all__ = ["FanWebguiMapper"]

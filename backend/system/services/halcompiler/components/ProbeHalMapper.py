@@ -50,17 +50,12 @@ from __future__ import annotations
 
 from mappers.machineconfig import PinStringMapper
 from models.machineconfig.HardwareJsonModels import Probe, ToolLengthSensor
-from models.machineconfig.HalFragmentModels import (
-    SERVO_THREAD,
-    Addf,
-    HalFragment,
-    PinRequest,
-    PinRole,
-)
+from models.machineconfig.HalFragmentModels import HalFragment, PinRequest, PinRole
+from ..netlist import Signal, get_signal
+from ..signals import PROBE_INPUT
 
 PROBE_SIGNAL = "probe-in"
 TOOL_LENGTH_SENSOR_SIGNAL = "tool-length-sensor-in"
-OR_NAME = "probe-or"
 MOTION_PROBE_INPUT = "motion.probe-input"
 MOTION_TYPE_FLOAT = "probe-mtype"
 PROBING_WINDOW = "probe-probing"
@@ -93,53 +88,34 @@ class ProbeHalMapper:
                 PinRequest(signal=PROBE_SIGNAL, role=PinRole.DIGITAL_IN,
                            pin=PinStringMapper.from_string(probe_pin), owner="probe", latch_joint=latch_joint)
             )
+            get_signal(PROBE_SIGNAL).read(*(f"joint.{j}.home-sw-in" for j in z_home_joints or []))
+            PROBE_INPUT.write(ProbeHalMapper._gate_to_probing_moves(fragment))
         if sensor_pin:
             fragment.requests.append(
                 PinRequest(signal=TOOL_LENGTH_SENSOR_SIGNAL, role=PinRole.DIGITAL_IN,
                            pin=PinStringMapper.from_string(sensor_pin), owner="tool_length_sensor")
             )
-        if not probe_pin:
-            if sensor_pin:
-                fragment.nets.append(f"net {TOOL_LENGTH_SENSOR_SIGNAL} => {MOTION_PROBE_INPUT}")
-            return fragment
-
-        if z_home_joints:
-            fragment.nets.append(
-                f"net {PROBE_SIGNAL} => " + " ".join(f"joint.{j}.home-sw-in" for j in z_home_joints)
-            )
-        probe_out = ProbeHalMapper._gate_to_probing_moves(fragment)
-        if not sensor_pin:
-            fragment.nets.append(f"net {probe_out} {PROBE_GATE}.out => {MOTION_PROBE_INPUT}")
-            return fragment
-
-        # Both switches: either one trips the probe input. The OR runs
-        # with the input stage (order 0) — before motion reads it.
-        fragment.loadrt.append(f"loadrt or2 names={OR_NAME}")
-        fragment.addf.append(Addf(OR_NAME, SERVO_THREAD, order=0))
-        fragment.nets.append(f"net {probe_out} {PROBE_GATE}.out => {OR_NAME}.in0")
-        fragment.nets.append(f"net {TOOL_LENGTH_SENSOR_SIGNAL} => {OR_NAME}.in1")
-        fragment.nets.append(f"net probe-or-out {OR_NAME}.out => {MOTION_PROBE_INPUT}")
+            PROBE_INPUT.write(get_signal(TOOL_LENGTH_SENSOR_SIGNAL))
+        # Both switches: either one trips the probe input. The OR
+        # runs after both and before motion reads it (order 0.5, signals.py).
+        PROBE_INPUT.read(MOTION_PROBE_INPUT)
         return fragment
 
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
-    def _gate_to_probing_moves(fragment: HalFragment) -> str:
+    def _gate_to_probing_moves(fragment: HalFragment) -> Signal:
         """Passes ``probe-in`` only while ``motion.motion-type`` is
         :data:`MOTION_TYPE_PROBING` (see the module docstring); returns the
-        name of the gated signal."""
-        fragment.loadrt.append(f"loadrt conv_s32_float names={MOTION_TYPE_FLOAT}")
-        fragment.loadrt.append(f"loadrt wcomp names={PROBING_WINDOW}")
-        fragment.loadrt.append(f"loadrt and2 names={PROBE_GATE}")
+        gated signal."""
         # In data-flow order, with the input stage (order 0).
-        for name in (MOTION_TYPE_FLOAT, PROBING_WINDOW, PROBE_GATE):
-            fragment.addf.append(Addf(name, SERVO_THREAD, order=0))
-        fragment.setp.append(f"setp {PROBING_WINDOW}.min {MOTION_TYPE_PROBING - 0.5}")
-        fragment.setp.append(f"setp {PROBING_WINDOW}.max {MOTION_TYPE_PROBING + 0.5}")
-        fragment.nets.append(f"net probe-motion-type motion.motion-type => {MOTION_TYPE_FLOAT}.in")
-        fragment.nets.append(f"net probe-motion-type-f {MOTION_TYPE_FLOAT}.out => {PROBING_WINDOW}.in")
-        fragment.nets.append(f"net probe-allowed {PROBING_WINDOW}.out => {PROBE_GATE}.in1")
-        fragment.nets.append(f"net {PROBE_SIGNAL} => {PROBE_GATE}.in0")
-        return "probe-gated"
+        fragment.load("conv_s32_float", MOTION_TYPE_FLOAT, order=0)
+        fragment.load("wcomp", PROBING_WINDOW, order=0, min=MOTION_TYPE_PROBING - 0.5, max=MOTION_TYPE_PROBING + 0.5)
+        fragment.load("and2", PROBE_GATE, order=0)
+        get_signal("probe-motion-type").write("motion.motion-type").read(f"{MOTION_TYPE_FLOAT}.in")
+        get_signal("probe-motion-type-f").write(f"{MOTION_TYPE_FLOAT}.out").read(f"{PROBING_WINDOW}.in")
+        get_signal("probe-allowed").write(f"{PROBING_WINDOW}.out").read(f"{PROBE_GATE}.in1")
+        get_signal(PROBE_SIGNAL).read(f"{PROBE_GATE}.in0")
+        return get_signal("probe-gated").write(f"{PROBE_GATE}.out")
 
 
 __all__ = ["ProbeHalMapper"]

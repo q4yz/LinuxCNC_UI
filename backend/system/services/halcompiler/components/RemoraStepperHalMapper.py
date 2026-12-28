@@ -42,12 +42,8 @@ from typing import Any, Mapping
 
 from mappers.machineconfig import PinStringMapper, RemoraFirmwarePinMapper
 from models.machineconfig.HardwareJsonModels import Axis, Endstop, Stepper
-from models.machineconfig.HalFragmentModels import (
-    FirmwareModuleRequest,
-    HalFragment,
-    PinRequest,
-    PinRole,
-)
+from models.machineconfig.HalFragmentModels import FirmwareModuleRequest, HalFragment, PinRequest, PinRole
+from ..netlist import get_signal
 
 
 class RemoraStepperHalMapper:
@@ -77,9 +73,7 @@ class RemoraStepperHalMapper:
                 continue
             n = joint.joint_number
             endstop_signal = f"{endstop.id}-sw"
-            fragment.nets.append(
-                f"net {endstop_signal} => joint.{n}.home-sw-in"
-            )
+            get_signal(endstop_signal).read(f"joint.{n}.home-sw-in")
             if endstop.id in requested_endstop_ids:
                 continue
             requested_endstop_ids.add(endstop.id)
@@ -99,12 +93,8 @@ class RemoraStepperHalMapper:
     def _joint(fragment: HalFragment, joint: Stepper, corexy: bool = False) -> None:
         n = joint.joint_number
 
-        fragment.setp.extend(
-            [
-                f"setp remora.joint.{n}.scale [JOINT_{n}]SCALE",
-                f"setp remora.joint.{n}.maxaccel [JOINT_{n}]STEPGEN_MAXACCEL",
-            ]
-        )
+        remora = f"remora.joint.{n}"
+        fragment.set(remora, scale=f"[JOINT_{n}]SCALE", maxaccel=f"[JOINT_{n}]STEPGEN_MAXACCEL")
         # Optional position-loop tuning — real, working values from
         # the reference config, not invented
         # (ender3.hal: `deadband` on joint 2, `pgain` on joint 3).
@@ -112,17 +102,13 @@ class RemoraStepperHalMapper:
         # reference, matching every gain elsewhere in this compiler
         # (heater PID) being re-tunable without regenerating the HAL.
         if joint.deadband is not None:
-            fragment.setp.append(f"setp remora.joint.{n}.deadband {joint.deadband}")
+            fragment.set(remora, deadband=joint.deadband)
         if joint.pgain is not None:
-            fragment.setp.append(f"setp remora.joint.{n}.pgain [JOINT_{n}]PGAIN")
+            fragment.set(remora, pgain=f"[JOINT_{n}]PGAIN")
         if not corexy:
-            fragment.nets.extend(
-                [
-                    f"net j{n}pos-cmd joint.{n}.motor-pos-cmd => remora.joint.{n}.pos-cmd",
-                    f"net j{n}pos-fb remora.joint.{n}.pos-fb => joint.{n}.motor-pos-fb",
-                ]
-            )
-        fragment.nets.append(f"net j{n}enable joint.{n}.amp-enable-out => remora.joint.{n}.enable")
+            get_signal(f"j{n}pos-cmd").write(f"joint.{n}.motor-pos-cmd").read(f"{remora}.pos-cmd")
+            get_signal(f"j{n}pos-fb").write(f"{remora}.pos-fb").read(f"joint.{n}.motor-pos-fb")
+        get_signal(f"j{n}enable").write(f"joint.{n}.amp-enable-out").read(f"{remora}.enable")
 
         step_pin = joint.step_pin
         if not step_pin:

@@ -14,6 +14,7 @@ from models.BedMeshModels import BedMeshDefaults, BedMeshGrid
 from services.BedMeshService import BedMeshService
 from services.halcompiler import compile_machine_hal, render_webgui_connections
 from services.machineconfig.hardware_json_generator import build_hardware_json
+from tests.hal_wires import wires
 
 CFG = """
 [mcu]
@@ -78,12 +79,12 @@ def test_a_bed_mesh_is_the_realtime_component_in_every_z_joint(tmp_path):
     hal = text.splitlines()
     assert "remora-compensation" not in text and "compensation." not in text
     assert "loadrt bedmesh names=bed-mesh" in hal
-    assert "net bed-mesh-x axis.x.pos-cmd => bed-mesh.x" in hal
-    assert "net bed-mesh-y axis.y.pos-cmd => bed-mesh.y" in hal
+    assert "net bed-mesh-x axis.x.pos-cmd => bed-mesh.x" in wires(hal)
+    assert "net bed-mesh-y axis.y.pos-cmd => bed-mesh.y" in wires(hal)
     z = next(a["joint_numbers"] for a in payload["axes"] if a["id"] == "z")
     offsets = " ".join(f"zmesh-{k}.offset" for k in range(len(z)))
-    assert f"net bed-mesh-offset bed-mesh.offset => {offsets}" in hal
-    assert f"net bed-mesh-z-homed joint.{z[0]}.homed => bed-mesh.homed" in hal
+    assert f"net bed-mesh-offset bed-mesh.offset => {offsets}" in wires(hal)
+    assert f"net bed-mesh-z-homed joint.{z[0]}.homed => bed-mesh.homed" in wires(hal)
     for k, joint in enumerate(z):
         assert any(l.startswith("net ") and f"joint.{joint}.motor-pos-cmd => zmesh-{k}.in" in l for l in hal)
         assert any(l.startswith("net ") and f"zmesh-{k}.fb-out => joint.{joint}.motor-pos-fb" in l for l in hal)
@@ -98,9 +99,9 @@ def test_a_bed_mesh_is_the_realtime_component_in_every_z_joint(tmp_path):
 
 def test_the_webgui_loads_the_mesh_into_the_component(tmp_path):
     lines = render_webgui_connections(_payload(tmp_path))
-    assert "net bed-mesh-enable webgui.bed-mesh-enable => bed-mesh.enable" in lines
+    assert "net bed-mesh-enable webgui.bed-mesh-enable => bed-mesh.enable" in wires(lines)
     for pin in ("load-index", "load-value", "load-strobe", "nx", "ny", "x-min", "x-max", "y-min", "y-max", "commit"):
-        assert f"net bed-mesh-{pin} webgui.bed-mesh-{pin} => bed-mesh.{pin}" in lines
+        assert f"net bed-mesh-{pin} webgui.bed-mesh-{pin} => bed-mesh.{pin}" in wires(lines)
     assert "halui.axis.x.pos-relative" not in lines
 
 

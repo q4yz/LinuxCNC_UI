@@ -31,6 +31,7 @@ from models.machineconfig.PinModels import ParsedPin
 
 from models.machineconfig.HardwareRecords import HardwareRecords
 from ..mcus.RemoraRouterMapper import MCU_TEMP_SENSOR_TYPE
+from ..netlist import get_signal
 
 HAL = "hal"
 HOST = "temperature_host"
@@ -111,7 +112,7 @@ class TemperatureSensorHalMapper:
             return fragment
         if kind == HOST:
             fragment.loadusr.append(TemperatureSensorHalMapper.host_load_line(sensor))
-            fragment.nets.append(f"net {sensor_id}-PV <= {pin}")
+            get_signal(f"{sensor_id}-PV").write(pin)
             return fragment
         if kind == HAL:
             return fragment  # wired in webgui_connections.hal, see module docstring

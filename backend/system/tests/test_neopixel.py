@@ -10,6 +10,7 @@ from MachineConfigParser import InvalidValueError, MachineConfigParser, MissingR
 from services.halcompiler import compile_machine_hal, render_webgui_connections, validate_machine
 from services.halcompiler.HalAssembler import HalAssembler
 from services.machineconfig.hardware_json_generator import build_hardware_json
+from tests.hal_wires import wires
 
 BASE = """
 [mcu]
@@ -62,8 +63,8 @@ def test_defaults_klipper():
 def test_set_points_and_rgb_module():
     payload = _payload()
     hal = compile_machine_hal(payload)
-    assert "net sb_leds-rgb0 => remora.SP.0" in hal
-    assert "net sb_leds-rgb1 => remora.SP.1" in hal
+    assert "net sb_leds-rgb0 => remora.SP.0" in wires(hal)
+    assert "net sb_leds-rgb1 => remora.SP.1" in wires(hal)
     modules = json.loads(HalAssembler(payload).assemble().files["config_mcu.txt"])["Modules"]
     assert {
         "Name": "rgb_sb_leds", "Thread": "Servo", "Type": "RGB", "Comment": "sb_leds", "Pin": "PD_3",
@@ -71,8 +72,8 @@ def test_set_points_and_rgb_module():
         "Segments": [{"First": 1, "Count": 1, "SP[i]": 0}, {"First": 2, "Count": 2, "SP[i]": 1}],
     } in modules
     lines = render_webgui_connections(payload).splitlines()
-    assert "net sb_leds-rgb0 <= webgui.led-sb_leds-0" in lines
-    assert "net sb_leds-rgb1 <= webgui.led-sb_leds-1" in lines
+    assert "net sb_leds-rgb0 <= webgui.led-sb_leds-0" in wires(lines)
+    assert "net sb_leds-rgb1 <= webgui.led-sb_leds-1" in wires(lines)
 
 
 def test_on_a_can_node():

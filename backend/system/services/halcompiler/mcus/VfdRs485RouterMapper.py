@@ -10,9 +10,9 @@ up in a fixed table rather than allocating an index the way
 
 from __future__ import annotations
 
-from typing import Any
 
-from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragment, PinRequest, RouterMcu
+from models.machineconfig.HalFragmentModels import HalFragment, PinRequest, RouterMcu
+from ..netlist import get_signal
 
 #: `pin_id` -> (the real `vfdmod` pin, direction). Verified against
 #: `machine_config/example/PrintNC-WEBGUI/webgui_connections.hal`, a
@@ -442,9 +442,9 @@ class VfdRs485RouterMapper:
             if request.pin.invert:
                 VfdRs485RouterMapper._route_inverted(fragment, request, hal_pin, direction)
             elif direction == "out":
-                fragment.nets.append(f"net {request.signal} => {hal_pin}")
+                get_signal(request.signal).read(hal_pin)
             else:
-                fragment.nets.append(f"net {request.signal} <= {hal_pin}")
+                get_signal(request.signal).write(hal_pin)
         return fragment
 
     # @intent:INT-0011 VFD pin_ids map to vfdmod pins verified on a real machine
@@ -456,17 +456,15 @@ class VfdRs485RouterMapper:
         pins routed through the same MCU never collide on one `not`
         instance.
         """
-        not_name = f"not-{request.owner}-{request.role.value}"
-        raw_signal = f"{request.signal}-raw"
-        order = 2 if direction == "out" else 0
-        fragment.loadrt.append(f"loadrt not names={not_name}")
-        fragment.addf.append(Addf(not_name, SERVO_THREAD, order=order))
+        inverter = fragment.load(
+            "not", f"not-{request.owner}-{request.role.value}", order=2 if direction == "out" else 0)
+        raw = get_signal(f"{request.signal}-raw")
         if direction == "out":
-            fragment.nets.append(f"net {request.signal} => {not_name}.in")
-            fragment.nets.append(f"net {raw_signal} {not_name}.out => {hal_pin}")
+            get_signal(request.signal).read(f"{inverter}.in")
+            raw.write(f"{inverter}.out").read(hal_pin)
         else:
-            fragment.nets.append(f"net {raw_signal} {hal_pin} => {not_name}.in")
-            fragment.nets.append(f"net {request.signal} {not_name}.out")
+            raw.write(hal_pin).read(f"{inverter}.in")
+            get_signal(request.signal).write(f"{inverter}.out")
 
 
 __all__ = ["UnknownVfdPinError", "VfdRs485RouterMapper"]

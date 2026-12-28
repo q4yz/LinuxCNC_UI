@@ -77,7 +77,7 @@ call it. So the `[MOTION_IO]` map and `machine.hal` have no extra pins.
 * Abort, E-stop and link loss end every motor's move.
 * Several boards with motors: every board gets every command; `--others=` lists the
   other boards' ids (`all` on all boards but the first), which it acknowledges without a result.
-  `_joined_results` merges the answers: `done` through a flipflop (rises when all are done, falls
+  The signals of `halcompiler/signals.py` (`IO_*`) merge the answers: `done` through a flipflop (rises when all are done, falls
   when all have seen the start), errors by OR, numbers by sum. Feed-follow is on the primary board.
 * Pins: every motor pin is its own (`E_PIN_CONFLICT`), but an enable pin listed in
   `[duplicate_pin_override]`; `!` must be the same everywhere (`E_SHARED_ENABLE_POLARITY`).

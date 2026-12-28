@@ -7,6 +7,7 @@ MCU router (parport `-in-not`, Remora `.not`) before the OR.
 
 from __future__ import annotations
 
+import re
 import pytest
 
 from machineconfig_schema import SectionKind, schema_for_section
@@ -17,11 +18,12 @@ from services.halcompiler.components.ProbeHalMapper import ProbeHalMapper
 from services.machineconfig.hardware_json_generator import build_hardware_json
 
 from tests import typed_records as typed
+from tests.hal_wires import mapped, wires
 
 
 def _probe_fragment(probe, tool_length_sensor=None, **kwargs):
     """The mapper takes typed records; the fixtures stay readable dicts."""
-    return ProbeHalMapper.to_fragment(typed.probe(probe), typed.tool_length_sensor(tool_length_sensor), **kwargs)
+    return mapped(ProbeHalMapper.to_fragment, typed.probe(probe), typed.tool_length_sensor(tool_length_sensor), **kwargs)
 
 
 
@@ -54,7 +56,7 @@ def test_unknown_keyword_raises():
 def test_sensor_alone_drives_motion_probe_input_directly():
     fragment = _probe_fragment(None, {"pin": "!par0:15"})
 
-    assert fragment.nets == ["net tool-length-sensor-in => motion.probe-input"]
+    assert wires(fragment) == ["net tool-length-sensor-in => motion.probe-input"]
     assert fragment.loadrt == []
     [request] = fragment.requests
     assert request.signal == "tool-length-sensor-in"
@@ -69,14 +71,17 @@ def test_probe_and_sensor_are_or_ed_into_motion_probe_input():
     fragment = _probe_fragment({"pin": "!par0:15"}, {"pin": "par0:13"})
 
     assert fragment.loadrt[-1] == "loadrt or2 names=probe-or"
-    assert all((a.thread, a.order) == (SERVO_THREAD, 0) for a in fragment.addf)
+    # All before motion (order 1) reads the probe input, the OR last.
+    assert all(a.thread == SERVO_THREAD and a.order < 1 for a in fragment.addf)
+    assert max(fragment.addf, key=lambda a: a.order).func == "probe-or"
     assert fragment.addf[-1].func == "probe-or"
-    assert fragment.nets[-3:] == [
+    for line in (
         "net probe-gated probe-gate.out => probe-or.in0",
         "net tool-length-sensor-in => probe-or.in1",
         "net probe-or-out probe-or.out => motion.probe-input",
-    ]
-    assert "net probe-in => probe-gate.in0" in fragment.nets
+    ):
+        assert line in wires(fragment)
+    assert "net probe-in => probe-gate.in0" in wires(fragment)
     by_signal = {r.signal: r for r in fragment.requests}
     # Each switch keeps its own polarity (NC probe, NO tool setter).
     assert by_signal["probe-in"].pin.invert is True
@@ -85,7 +90,7 @@ def test_probe_and_sensor_are_or_ed_into_motion_probe_input():
 
 def test_bare_sections_contribute_nothing():
     fragment = _probe_fragment({"pin": None}, {"pin": None})
-    assert fragment.nets == [] and fragment.requests == [] and fragment.loadrt == []
+    assert wires(fragment) == [] and fragment.requests == [] and fragment.loadrt == []
 
 
 # -- end to end: .cfg -> machine.hal --------------------------------------- #
@@ -142,19 +147,19 @@ def test_hardware_json_carries_the_sensor():
 
 def test_parport_or_uses_the_router_specific_inverted_input():
     hal = _hal(_PARPORT)
-    assert "loadrt or2 names=probe-or" in hal
+    assert re.search(r"^loadrt or2 names=.*\bprobe-or\b", hal, re.M)
     assert "addf probe-or servo-thread" in hal
-    assert "net probe-or-out probe-or.out => motion.probe-input" in hal
+    assert "net probe-or-out probe-or.out => motion.probe-input" in wires(hal)
     # `!15` -> the parport's own inverted input; `13` -> the plain one.
-    assert "net probe-in <= parport.0.pin-15-in-not" in hal
-    assert "net tool-length-sensor-in <= parport.0.pin-13-in" in hal
+    assert "net probe-in <= parport.0.pin-15-in-not" in wires(hal)
+    assert "net tool-length-sensor-in <= parport.0.pin-13-in" in wires(hal)
     assert "pin-13-in-not" not in hal
 
 
 def test_remora_or_uses_the_router_specific_inverted_input():
     hal = _hal(_REMORA)
-    assert "loadrt or2 names=probe-or" in hal
+    assert re.search(r"^loadrt or2 names=.*\bprobe-or\b", hal, re.M)
     # `!PG6` -> Remora's own inverted input; `PG9` -> the plain one.
-    assert "net probe-in remora.input.00.not" in hal
-    assert "net tool-length-sensor-in remora.input.01" in hal
+    assert "net probe-in remora.input.00.not" in wires(hal)
+    assert "net tool-length-sensor-in remora.input.01" in wires(hal)
     assert "remora.input.01.not" not in hal

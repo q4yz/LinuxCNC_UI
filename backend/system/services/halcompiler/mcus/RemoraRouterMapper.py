@@ -25,6 +25,8 @@ from models.machineconfig.HalFragmentModels import (
     PinRequest,
     PinRole,
 )
+from ..netlist import get_signal
+from ..signals import ESTOP_FAULTS
 
 #: `chip: "lpc17xx"` loads the LPC-target component instead of the
 #: default STM32 SPI one — `mcu_spi_remora.md` § 2's `computed.component`.
@@ -93,11 +95,6 @@ class RemoraRouterMapper:
 
         fragment = HalFragment(
             loadrt=loadrt,
-            nets=[
-                "net user-enable-out <= iocontrol.0.user-enable-out => remora.SPI-enable",
-                "net user-request-enable <= iocontrol.0.user-request-enable => remora.SPI-reset",
-                "net remora-status <= remora.SPI-status => iocontrol.0.emc-enable-in",
-            ],
             addf=[
                 Addf("remora.read", SERVO_THREAD, order=0),
                 # last (tier 3): after every component that works on motion's
@@ -109,52 +106,38 @@ class RemoraRouterMapper:
             ],
         )
 
+        get_signal("user-enable-out").write("iocontrol.0.user-enable-out").read("remora.SPI-enable")
+        reset = get_signal("user-request-enable").write("iocontrol.0.user-request-enable").read("remora.SPI-reset")
+        status = get_signal("remora-status").write("remora.SPI-status")
+
         # Fault sources gating LinuxCNC's enable on top of the SPI link:
         # `[estop] fault_pin` read through this board (e.g. a relay
         # contact on the motor supply) and the CAN "Status Bit" (0 while
         # a mandatory node is missing — its `.not` twin is the fault).
-        faults: list[str] = []
         if target.estop_fault:
-            faults.append("estop-fault")
-        can_status_bit = target.can_status_bit
-        if can_status_bit is not None:
-            faults.append("can-fault")
+            ESTOP_FAULTS.write(get_signal("estop-fault"))
+        if target.can_status_bit is not None:
+            ESTOP_FAULTS.write(get_signal("can-fault").write(f"remora.input.{target.can_status_bit:02d}.not"))
         # a heater's min / max temperature or thermal runaway (the heater
         # components' chain, HeaterHalMapper)
         if target.heater_fault:
-            faults.append("heater-fault")
-        if faults:
+            ESTOP_FAULTS.write(get_signal("heater-fault"))
+        if get_signal(ESTOP_FAULTS.name).writers:
             # LinuxCNC may only run while the SPI link is up AND no fault
             # is present. `estop_latch` ANDs both (`ok-in` / `fault-in`)
             # and latches a dropout until the operator resets
             # (`user-request-enable`, the same edge that re-syncs the SPI
             # link). remora.read (order 0) sets SPI-status before the
-            # latch (order 1) sees the reset; two faults are ORed first
-            # (or2 also order 1, emitted before the latch: a stable sort).
+            # latch (order 1) sees the reset; several faults are ORed before
+            # it (order 0.5, signals.py).
             fragment.loadrt.append("loadrt estop_latch")
-            # the faults ORed in a chain: estop-fault-or, estop-fault-or-2, ...
-            ors = [("estop-fault-or" if k == 0 else f"estop-fault-or-{k + 1}") for k in range(len(faults) - 1)]
-            if ors:
-                fragment.loadrt.append(f"loadrt or2 names={','.join(ors)}")
-                for name in ors:
-                    fragment.addf.append(Addf(name, SERVO_THREAD, order=1))
             fragment.addf.append(Addf("estop-latch.0", SERVO_THREAD, order=1))
-            fragment.nets = [
-                "net user-enable-out <= iocontrol.0.user-enable-out => remora.SPI-enable",
-                "net user-request-enable <= iocontrol.0.user-request-enable => remora.SPI-reset estop-latch.0.reset",
-                "net remora-status <= remora.SPI-status => estop-latch.0.ok-in",
-            ]
-            if can_status_bit is not None:
-                fragment.nets.append(f"net can-fault <= remora.input.{can_status_bit:02d}.not")
-            if ors:
-                fragment.nets += [f"net {faults[0]} => {ors[0]}.in0", f"net {faults[1]} => {ors[0]}.in1"]
-                for k in range(1, len(ors)):
-                    fragment.nets += [f"net estop-fault-or-out-{k} <= {ors[k - 1]}.out => {ors[k]}.in0",
-                                      f"net {faults[k + 1]} => {ors[k]}.in1"]
-                fragment.nets.append(f"net estop-fault-any <= {ors[-1]}.out => estop-latch.0.fault-in")
-            else:
-                fragment.nets.append(f"net {faults[0]} => estop-latch.0.fault-in")
-            fragment.nets.append("net estop-ext <= estop-latch.0.ok-out => iocontrol.0.emc-enable-in")
+            reset.read("estop-latch.0.reset")
+            status.read("estop-latch.0.ok-in")
+            ESTOP_FAULTS.read("estop-latch.0.fault-in")
+            get_signal("estop-ext").write("estop-latch.0.ok-out").read("iocontrol.0.emc-enable-in")
+        else:
+            status.read("iocontrol.0.emc-enable-in")
 
         board_reset_pin = mcu.board_reset_pin
         if board_reset_pin:
@@ -322,10 +305,7 @@ class RemoraRouterMapper:
                         "inputs on one Remora board (its nodes included)"
                     )
                 nn = f"{bit:02d}"
-                # Writer only — the component mapper already emitted the
-                # reader side (`net <signal> => joint.N....`) as a separate
-                # `net` line; HAL lets the same net name accumulate pins
-                # across statements, matching the reference file's split.
+                # Writer only — the component mapper already added the readers.
                 # The firmware's ``Pin`` string is the bare pin: no
                 # Klipper `^` / `~` / `!` prefix. Its STM32 pin parser
                 # rejects a prefixed name, the module then runs on an
@@ -337,7 +317,7 @@ class RemoraRouterMapper:
                 # to every `remora.input.NN` (same idea as parport's
                 # `-in-not`), so `!PG6` reads the `.not` pin.
                 suffix = ".not" if request.pin.invert else ""
-                fragment.nets.append(f"net {request.signal} remora.input.{nn}{suffix}")
+                get_signal(request.signal).write(f"remora.input.{nn}{suffix}")
                 name_prefix = "endstop" if request.role is PinRole.ENDSTOP else "digital_in"
                 input_module: dict[str, object] = {
                     "Name": f"{name_prefix}_{request.owner}",
@@ -361,7 +341,7 @@ class RemoraRouterMapper:
                 if request.latch_joint is not None:
                     # The touch probe, on Z's board: the exact Z step count at its
                     # trigger edge (Remora-m8p modules/probeLatch), on the next PV.
-                    fragment.nets.append(f"net {PROBE_LATCH_SIGNAL} <= remora.PV.{pv_index}")
+                    get_signal(PROBE_LATCH_SIGNAL).write(f"remora.PV.{pv_index}")
                     latch_module: dict[str, object] = {
                         "Name": "probe_latch",
                         "Thread": "Base",
@@ -385,7 +365,7 @@ class RemoraRouterMapper:
                         "(its nodes included)"
                     )
                 nn = f"{digital_out_index:02d}"
-                fragment.nets.append(f"net {request.signal} => remora.output.{nn}")
+                get_signal(request.signal).read(f"remora.output.{nn}")
                 module: dict[str, object] = {
                     "Name": f"digital_out_{request.owner}",
                     "Thread": "Servo",
@@ -403,7 +383,7 @@ class RemoraRouterMapper:
                 )
                 digital_out_index += 1
             elif request.role is PinRole.ANALOG_OUT:
-                fragment.nets.append(f"net {request.signal} => remora.SP.{sp_index}")
+                get_signal(request.signal).read(f"remora.SP.{sp_index}")
                 firmware_pin = RemoraFirmwarePinMapper.to_firmware_pin(request.pin.pin_id)
                 fragment.firmware_modules.append(
                     FirmwareModuleRequest(
@@ -422,7 +402,7 @@ class RemoraRouterMapper:
             elif request.role is PinRole.RGB and request.led is not None:
                 # One set point per segment, 0xRRGGBB; the chain is one
                 # "RGB" module (Remora-m8p modules/rgb), built below.
-                fragment.nets.append(f"net {request.signal} => remora.SP.{sp_index}")
+                get_signal(request.signal).read(f"remora.SP.{sp_index}")
                 chain_count, order, first, count = request.led
                 chain = chains.setdefault(request.owner, {
                     "mcu_id": request.pin.mcu_id,
@@ -452,7 +432,7 @@ class RemoraRouterMapper:
                     if raw:
                         accel_module[key] = RemoraFirmwarePinMapper.to_firmware_pin(raw)
                 for axis in ("x", "y"):
-                    fragment.nets.append(f"net {request.signal}-{axis} <= remora.PV.{pv_index}")
+                    get_signal(f"{request.signal}-{axis}").write(f"remora.PV.{pv_index}")
                     accel_module[f"{axis.upper()} PV[i]"] = pv_index
                     pv_index += 1
                 accel_module.update({"Axes Map": axes_map, "Range": 16, "Rate": rate})
@@ -460,7 +440,7 @@ class RemoraRouterMapper:
             elif request.role is PinRole.ANALOG_IN and request.sensor_type == MCU_TEMP_SENSOR_TYPE:
                 # The board's own die temperature ("MCU Temperature"
                 # module, Remora-m8p modules/mcuTemp) on the next free PV.
-                fragment.nets.append(f"net {request.signal} <= remora.PV.{pv_index}")
+                get_signal(request.signal).write(f"remora.PV.{pv_index}")
                 fragment.firmware_modules.append(
                     FirmwareModuleRequest(
                         mcu_id=request.pin.mcu_id,
@@ -476,7 +456,7 @@ class RemoraRouterMapper:
                 pv_index += 1
             elif request.role is PinRole.ANALOG_IN and request.analog_in is not None:
                 scale, offset, update_hz = request.analog_in
-                fragment.nets.append(f"net {request.signal} <= remora.PV.{pv_index}")
+                get_signal(request.signal).write(f"remora.PV.{pv_index}")
                 analog_module: dict[str, object] = {
                     "Name": f"analog_in_{request.owner}",
                     "Thread": "Servo",
@@ -495,7 +475,7 @@ class RemoraRouterMapper:
                 )
                 pv_index += 1
             elif request.role is PinRole.ANALOG_IN:
-                fragment.nets.append(f"net {request.signal} <= remora.PV.{pv_index}")
+                get_signal(request.signal).write(f"remora.PV.{pv_index}")
                 curve = RemoraRouterMapper.thermistor_curve(request.sensor_type)
                 if curve is not None:
                     beta, r0, t0 = curve

@@ -21,11 +21,13 @@ from typing import AbstractSet, Mapping
 
 from core import motion_io
 from mappers.machineconfig import PinStringMapper
-from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragment, PinRequest, PinRole
+from models.machineconfig.HalFragmentModels import HalFragment, PinRequest, PinRole
 from models.machineconfig.HardwareJsonModels import Ams, Estop, McuInfo
 
 from ..mcus.IoBoardRouterMapper import IoBoardRouterMapper
 from .EstopHalMapper import EstopHalMapper
+from ..netlist import get_signal
+from ..signals import AMS_PAUSE
 
 
 class AmsHalMapper:
@@ -49,9 +51,7 @@ class AmsHalMapper:
             return fragment
 
         stop_signal = f"{ams.toolhead_sensor}-in"
-        fragment.nets.append(
-            f"net {stop_signal} => motion.digital-in-{motion_io.TOOLHEAD_SENSOR:02d}"
-        )
+        get_signal(stop_signal).read(f"motion.digital-in-{motion_io.TOOLHEAD_SENSOR:02d}")
 
         primary_board: str | None = None
         for slot in ams.slots:
@@ -88,40 +88,31 @@ class AmsHalMapper:
                 ))
 
         if AmsHalMapper.has_feed_assist(ams) and primary_board is not None:
-            fragment.loadrt.extend([
-                "loadrt ams_feed names=ams-feed",
-                "loadrt or2 names=ams-pause-or",
-            ])
-            fragment.addf.extend([
-                Addf("ams-feed", SERVO_THREAD, order=2),
-                Addf("ams-pause-or", SERVO_THREAD, order=3),
-            ])
-            fragment.setp.extend([
-                f"setp ams-feed.buffer-neutral {ams.buffer_neutral:g}",
-                f"setp ams-feed.buffer-tension {ams.buffer_tension:g}",
-                f"setp ams-feed.buffer-limit {ams.buffer_limit:g}",
-                f"setp ams-feed.init-ratio {ams.feed_ratio:g}",
-            ])
-            fragment.nets.extend([
-                f"net io-follow-enable motion.digital-out-{motion_io.FOLLOW_ENABLE:02d} => ams-feed.enable",
-                f"net ams-feed-active ams-feed.active => {primary_board}.follow.enable",
-                f"net ams-feed-target ams-feed.target-pos => {primary_board}.follow.target",
-                f"net {primary_board}-disc-pause {primary_board}-disc-pause.out => ams-pause-or.in0",
-                "net ams-buffer-fault ams-feed.buffer-fault => ams-pause-or.in1",
-            ])
+            fragment.load(
+                "ams_feed", "ams-feed", order=2,
+                buffer_neutral=f"{ams.buffer_neutral:g}",
+                buffer_tension=f"{ams.buffer_tension:g}",
+                buffer_limit=f"{ams.buffer_limit:g}",
+                init_ratio=f"{ams.feed_ratio:g}",
+            )
+            get_signal("io-follow-enable").write(f"motion.digital-out-{motion_io.FOLLOW_ENABLE:02d}").read("ams-feed.enable")
+            get_signal("ams-feed-active").write("ams-feed.active").read(f"{primary_board}.follow.enable")
+            get_signal("ams-feed-target").write("ams-feed.target-pos").read(f"{primary_board}.follow.target")
+            AMS_PAUSE.write(
+                get_signal(f"{primary_board}-disc-pause").write(f"{primary_board}-disc-pause.out"),
+                get_signal("ams-buffer-fault").write("ams-feed.buffer-fault"),
+            )
             if extruder_pos_signal:
-                fragment.nets.append(f"net {extruder_pos_signal} => ams-feed.e-pos")
+                get_signal(extruder_pos_signal).read("ams-feed.e-pos")
             if ams.buffer:
-                fragment.setp.append("setp ams-feed.has-buffer 1")
+                fragment.set("ams-feed", has_buffer=1)
+                buffer = get_signal(f"{ams.buffer}-in")
                 if ams.buffer in analog_input_ids:
-                    fragment.nets.append(f"net {ams.buffer}-in => ams-feed.buffer")
+                    buffer.read("ams-feed.buffer")
                 else:
-                    fragment.loadrt.append("loadrt conv_bit_float names=ams-buf-conv")
-                    fragment.addf.append(Addf("ams-buf-conv", SERVO_THREAD, order=1))
-                    fragment.nets.extend([
-                        f"net {ams.buffer}-in => ams-buf-conv.in",
-                        "net ams-buf-float ams-buf-conv.out => ams-feed.buffer",
-                    ])
+                    fragment.load("conv_bit_float", "ams-buf-conv", order=1)
+                    buffer.read("ams-buf-conv.in")
+                    get_signal("ams-buf-float").write("ams-buf-conv.out").read("ams-feed.buffer")
 
         if ams.enable_output:
             pin = ams.enable_output
@@ -137,7 +128,7 @@ class AmsHalMapper:
                 owner="ams",
             ))
             if owns_chain:
-                fragment.nets.append("net estop-out <= iocontrol.0.user-enable-out")
+                get_signal("estop-out").write("iocontrol.0.user-enable-out")
         return fragment
 
 

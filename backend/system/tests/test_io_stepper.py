@@ -12,6 +12,7 @@ from models.machineconfig.HardwareRecords import HardwareRecords
 from services.halcompiler import compile_machine_hal, render_webgui_connections, validate_machine
 from services.machineconfig.hardware_json_generator import build_hardware_json
 from services.machinetemplates.ini_template_generator import render_ini_template
+from tests.hal_wires import wires
 
 PRINTER = Path("tests/fixtures/profiles/full_klipper.cfg").read_text()
 BOARD = "\n[io_board ams]\nserial: /dev/ttyUSB0\n"
@@ -59,9 +60,9 @@ def test_without_an_ams():
     payload = _payload(BOARD + REWIND)
     assert not [d for d in validate_machine(payload) if d.is_error]
     hal = compile_machine_hal(payload)
-    assert "net io-move-start motion.digital-out-08 => io-ams.cmd.start" in hal
-    assert "net io-abort io-abort-or.out => io-ams.abort" in hal
-    assert "net user-enable-out => io-ams.enable" in hal
+    assert "net io-move-start motion.digital-out-08 => io-ams.cmd.start" in wires(hal)
+    assert "net io-abort io-abort-or.out => io-ams.abort" in wires(hal)
+    assert "net user-enable-out => io-ams.enable" in wires(hal)
     assert re.search(r"net user-enable-out .*iocontrol\.0\.user-enable-out", hal)
     assert "ams" not in render_webgui_connections(payload)
 
@@ -82,8 +83,8 @@ def _group(pattern: str, text: str) -> str:
 def test_a_stop_sensor_that_shares_its_pin_stays_connected():
     twin = "\n[input_pin twin]\npin: ^!box:PA5\n[duplicate_pin_override]\npins: box:PA5\n"
     hal = compile_machine_hal(_payload(twin + DOOR))
-    signal = _group(r"net (\S+) => io-box\.io-stepper-door\.stop-ext", hal)
-    assert f"net {signal} <= io-box.pa5" in hal
+    signal = _group(r"net (\S+) .*=> .*io-box\.io-stepper-door\.stop-ext", hal)
+    assert f"net {signal} io-box.pa5.in" in hal
 
 
 def _results(hal: str, boards: dict[str, dict[str, float]]) -> dict[str, float]:
@@ -116,7 +117,7 @@ def test_motors_on_several_boards_share_the_command_channel(third: bool):
     hal = compile_machine_hal(_payload(BOARD + AMS + REWIND + SHARED + DOOR + extra))
     assert hal.count("--others=") == 2 + third and hal.count("--others=all") == 1 + third
     assert _group(r"--others=(\S+)", hal) == ("11,12" if third else "11")
-    assert "net door_closed-in => io-box.io-stepper-door.stop-ext" in hal
+    assert "net door_closed-in => io-box.io-stepper-door.stop-ext" in wires(hal)
     for once in ("addf io-abort-or", "=> io-abort-or.in0", "addf io-done"):
         assert hal.count(once) == 1, once
     assert len(re.findall(r"^loadrt or2 names=\S*\bio-abort-or\b", hal, re.M)) == 1

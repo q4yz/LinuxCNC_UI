@@ -78,7 +78,7 @@ class Addf:
 
     func: str
     thread: str
-    order: int = 0
+    order: float = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -171,12 +171,30 @@ class HalFragment:
     loadusr: list[str] = field(default_factory=list)
     addf: list[Addf] = field(default_factory=list)
     setp: list[str] = field(default_factory=list)
+    #: Only the finished file has these: mappers connect signals of the
+    #: compile's netlist (``services.halcompiler.netlist``) instead.
     nets: list[str] = field(default_factory=list)
     requests: list[PinRequest] = field(default_factory=list)
     firmware_modules: list[FirmwareModuleRequest] = field(default_factory=list)
     #: Sidecar files a router emits alongside HAL (Remora `config.txt`,
     #: EtherCAT slave XML, `vfd.ini`) — keyed by relative filename.
     files: dict[str, str] = field(default_factory=dict)
+
+    # @intent:INT-0115 Mappers connect signals of a per-compile netlist; only listed signals take several writers
+    def load(self, module: str, name: str, order: float | None = None, **pins: float | str) -> str:
+        """Load one realtime component: ``loadrt <module> names=<name>``, its
+        function in the servo thread at ``order`` (``None``: the caller adds
+        the functions) and ``setp`` for ``pins`` (``on_delay=0``)."""
+        self.loadrt.append(f"loadrt {module} names={name}")
+        if order is not None:
+            self.addf.append(Addf(name, SERVO_THREAD, order))
+        self.set(name, **pins)
+        return name
+
+    # @intent:INT-0115 Mappers connect signals of a per-compile netlist; only listed signals take several writers
+    def set(self, component: str, **pins: float | str) -> None:
+        """``setp <component>.<pin> <value>`` for every pin (``_`` = ``-``)."""
+        self.setp += [f"setp {component}.{pin.replace('_', '-')} {value}" for pin, value in pins.items()]
 
     # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     def extend(self, other: "HalFragment") -> None:

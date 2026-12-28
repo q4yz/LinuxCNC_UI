@@ -9,14 +9,15 @@ so the planner never sees the correction. The offset ramps to the
 target the machine backend writes (``webgui.ztilt-<k>``) through a
 ``limit2`` at :data:`RAMP_MM_PER_S`, clamped to ``±max_adjust``.
 
-Runs after the stepper mappers: it rewrites their two position nets per
-Z joint (whichever driver they feed — ``remora.joint.N`` or
+Runs after the stepper mappers: it goes into their two position signals
+per Z joint (whichever driver they feed — ``remora.joint.N`` or
 ``stepgen.N``) rather than every stepper mapper knowing about it.
 """
 from __future__ import annotations
 
 from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragment
 from models.machineconfig.HardwareJsonModels import ZTilt
+from ..netlist import current_netlist, get_signal
 
 #: How fast a correction is applied (mm/s): slow enough for any driver.
 RAMP_MM_PER_S = 2.0
@@ -41,68 +42,35 @@ class ZTiltHalMapper:
 
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
-    def to_fragment(z_tilt: ZTilt, fragments: list[HalFragment]) -> HalFragment:
-        """Splice the offsets into ``fragments`` (in place); the new
-        components as their own fragment."""
-        joints = z_tilt.joints
+    def to_fragment(z_tilt: ZTilt) -> HalFragment:
+        """Put an offset into every Z joint's position loop."""
         limit = z_tilt.max_adjust
-        offsets = [ZTiltHalMapper.offset_name(k) for k in range(len(joints))]
-        ramps = [ZTiltHalMapper.ramp_name(k) for k in range(len(joints))]
-        fragment = HalFragment(
-            loadrt=[f"loadrt offset names={','.join(offsets)}", f"loadrt limit2 names={','.join(ramps)}"],
-        )
-        for k, joint in enumerate(joints):
-            offset, ramp = offsets[k], ramps[k]
-            ZTiltHalMapper._splice(fragments, joint, offset)
-            fragment.addf += [
-                # Feedback right after the driver read (order 0), output
-                # after the motion controller (order 1), before the write.
-                Addf(f"{offset}.update-feedback", SERVO_THREAD, order=0),
-                Addf(ramp, SERVO_THREAD, order=1),
-                Addf(f"{offset}.update-output", SERVO_THREAD, order=1),
-            ]
-            fragment.setp += [
-                f"setp {ramp}.maxv {RAMP_MM_PER_S:g}",
-                f"setp {ramp}.min {-limit:g}",
-                f"setp {ramp}.max {limit:g}",
-            ]
-            fragment.nets.append(f"net ztilt-{k}-offset {ramp}.out => {offset}.offset")
+        fragment = HalFragment()
+        for k, joint in enumerate(z_tilt.joints):
+            offset, ramp = ZTiltHalMapper.offset_name(k), ZTiltHalMapper.ramp_name(k)
+            fragment.load("limit2", ramp, order=1, maxv=f"{RAMP_MM_PER_S:g}", min=f"{-limit:g}", max=f"{limit:g}")
+            ZTiltHalMapper.insert_offset(fragment, joint, offset, cmd_suffix="-tilt", fb_suffix="-raw", order=1)
+            get_signal(f"ztilt-{k}-offset").write(f"{ramp}.out").read(f"{offset}.offset")
         return fragment
 
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
-    def _splice(
-        fragments: list[HalFragment], joint: int, offset: str,
-        cmd_suffix: str = "-tilt", fb_suffix: str = "-raw", what: str = "z_tilt",
-        pins: tuple[str, str, str, str] = ("in", "out", "fb-in", "fb-out"),
+    def insert_offset(
+        fragment: HalFragment, joint: int, offset: str, *, cmd_suffix: str, fb_suffix: str, order: float
     ) -> None:
         """Put LinuxCNC ``offset`` component ``offset`` between joint
         ``joint`` and its driver (command and feedback). Also used by the
         bed mesh (``BedMeshHalMapper``) with its own signal suffixes."""
-        cmd_pin, fb_pin = f"joint.{joint}.motor-pos-cmd", f"joint.{joint}.motor-pos-fb"
-        p_in, p_out, p_fb_in, p_fb_out = pins
-        found = {"cmd": False, "fb": False}
-        for fragment in fragments:
-            rewritten: list[str] = []
-            for line in fragment.nets:
-                words = line.split()
-                # net <sig> joint.N.motor-pos-cmd => <driver input...>
-                if len(words) >= 5 and words[0] == "net" and words[2] == cmd_pin and words[3] == "=>":
-                    signal = words[1]
-                    rewritten.append(f"net {signal} {cmd_pin} => {offset}.{p_in}")
-                    rewritten.append(f"net {signal}{cmd_suffix} {offset}.{p_out} => {' '.join(words[4:])}")
-                    found["cmd"] = True
-                # net <sig> <driver output> => joint.N.motor-pos-fb
-                elif len(words) == 5 and words[0] == "net" and words[3] == "=>" and words[4] == fb_pin:
-                    signal = words[1]
-                    rewritten.append(f"net {signal}{fb_suffix} {words[2]} => {offset}.{p_fb_in}")
-                    rewritten.append(f"net {signal} {offset}.{p_fb_out} => {fb_pin}")
-                    found["fb"] = True
-                else:
-                    rewritten.append(line)
-            fragment.nets = rewritten
-        if not all(found.values()):
-            raise ValueError(f"{what}: no position command / feedback nets for joint {joint} to put the offset in")
+        netlist = current_netlist()
+        netlist.insert_after(f"joint.{joint}.motor-pos-cmd", cmd_suffix, f"{offset}.in", f"{offset}.out")
+        netlist.insert_before(f"joint.{joint}.motor-pos-fb", fb_suffix, f"{offset}.fb-in", f"{offset}.fb-out")
+        fragment.load("offset", offset)
+        fragment.addf += [
+            # Feedback right after the driver read (order 0), output
+            # after the motion controller (order 1), before the write.
+            Addf(f"{offset}.update-feedback", SERVO_THREAD, order=0),
+            Addf(f"{offset}.update-output", SERVO_THREAD, order=order),
+        ]
 
 
 __all__ = ["RAMP_MM_PER_S", "ZTiltHalMapper"]

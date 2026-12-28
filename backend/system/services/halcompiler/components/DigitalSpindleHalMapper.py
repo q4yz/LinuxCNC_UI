@@ -20,13 +20,8 @@ from __future__ import annotations
 
 from mappers.machineconfig import PinStringMapper
 from models.machineconfig.HardwareJsonModels import Tool
-from models.machineconfig.HalFragmentModels import (
-    SERVO_THREAD,
-    Addf,
-    HalFragment,
-    PinRequest,
-    PinRole,
-)
+from models.machineconfig.HalFragmentModels import HalFragment, PinRequest, PinRole
+from ..netlist import get_signal
 
 #: `near` component tuning — spec's documented defaults (digital_spindle.md § 3).
 _NEAR_SCALE = 1.02
@@ -87,17 +82,11 @@ class _SpindleContext:
         rpm_scale = self.spindle.rpm_scale
         scaled = rpm_scale is not None and rpm_scale != 1.0
 
-        if not scaled:
-            self.fragment.nets.append(f"net spindle-speed-cmd spindle.{self.n}.speed-out")
-            gcode_signal = "spindle-speed-cmd"
-        else:
-            self.fragment.nets.append(f"net spindle-speed-cmd spindle.{self.n}.speed-out => scale-{self.spindle_id}-cmd.in")
-            self.fragment.loadrt.append(f"loadrt scale names=scale-{self.spindle_id}-cmd")
-            self.fragment.addf.append(Addf(f"scale-{self.spindle_id}-cmd", SERVO_THREAD, order=2))
-            self.fragment.setp.append(f"setp scale-{self.spindle_id}-cmd.gain {rpm_scale}")
-
-            gcode_signal = f"{self.spindle_id}-speed-out"
-            self.fragment.nets.append(f"net {gcode_signal} scale-{self.spindle_id}-cmd.out")
+        speed_cmd = get_signal("spindle-speed-cmd").write(f"spindle.{self.n}.speed-out")
+        if scaled:
+            scale = self.fragment.load("scale", f"scale-{self.spindle_id}-cmd", order=2, gain=str(rpm_scale))
+            speed_cmd.read(f"{scale}.in")
+            speed_cmd = get_signal(f"{self.spindle_id}-speed-out").write(f"{scale}.out")
 
         # mux2: in0 = G-code-commanded speed (already reflects the
         # operator's *relative* spindle-speed override too — that one
@@ -109,27 +98,22 @@ class _SpindleContext:
         # same "component declares the signal, webgui mapper adds the
         # UI pin later" pattern every other status/control signal in
         # this file already uses.
-        mux_name = f"mux2-{self.spindle_id}"
-        self.fragment.loadrt.append(f"loadrt mux2 names={mux_name}")
-        self.fragment.addf.append(Addf(mux_name, SERVO_THREAD, order=2))
-        self.fragment.nets.append(f"net {gcode_signal} => {mux_name}.in0")
-
-        web_override_signal = f"{self.spindle_id}-web-target-rpm"
-        web_enable_signal = f"{self.spindle_id}-use-web-rpm"
-        self.fragment.nets.append(f"net {web_override_signal} => {mux_name}.in1")
-        self.fragment.nets.append(f"net {web_enable_signal} => {mux_name}.sel")
+        mux_name = self.fragment.load("mux2", f"mux2-{self.spindle_id}", order=2)
+        speed_cmd.read(f"{mux_name}.in0")
+        get_signal(f"{self.spindle_id}-web-target-rpm").read(f"{mux_name}.in1")
+        get_signal(f"{self.spindle_id}-use-web-rpm").read(f"{mux_name}.sel")
 
         target_signal = f"{self.spindle_id}-target-rpm"
-        self.fragment.nets.append(f"net {target_signal} {mux_name}.out")
+        get_signal(target_signal).write(f"{mux_name}.out")
         self.request("speed_pin", target_signal, PinRole.SPINDLE_OUT)
 
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     def build_run_reverse(self) -> None:
-        self.fragment.nets.append(f"net spindle-forward spindle.{self.n}.forward")
+        get_signal("spindle-forward").write(f"spindle.{self.n}.forward")
         self.request("run_pin", "spindle-forward", PinRole.SPINDLE_OUT)
 
         if self.spindle.reverse_pin:
-            self.fragment.nets.append(f"net spindle-reverse spindle.{self.n}.reverse")
+            get_signal("spindle-reverse").write(f"spindle.{self.n}.reverse")
             self.request("reverse_pin", "spindle-reverse", PinRole.SPINDLE_OUT)
 
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
@@ -142,40 +126,32 @@ class _SpindleContext:
             gain = (1.0 / rpm_scale) if rpm_scale not in (None, 0) else 1.0
             fb_raw_signal = f"{self.spindle_id}-speed-fb-raw"
 
-            self.fragment.loadrt.append(f"loadrt scale names=scale-{self.spindle_id}-fb")
-            self.fragment.addf.append(Addf(f"scale-{self.spindle_id}-fb", SERVO_THREAD, order=0))
-            self.fragment.setp.append(f"setp scale-{self.spindle_id}-fb.gain {gain}")
-            self.fragment.nets.append(f"net {fb_raw_signal} => scale-{self.spindle_id}-fb.in")
-            self.fragment.nets.append(f"net spindle-speed-fb scale-{self.spindle_id}-fb.out => spindle.{self.n}.speed-in")
+            scale = self.fragment.load("scale", f"scale-{self.spindle_id}-fb", order=0, gain=gain)
+            get_signal(fb_raw_signal).read(f"{scale}.in")
+            get_signal("spindle-speed-fb").write(f"{scale}.out").read(f"spindle.{self.n}.speed-in")
 
             self.request("speed_fb_pin", fb_raw_signal, PinRole.SPINDLE_IN)
 
         if has_at_speed:
-            self.fragment.nets.append(f"net spindle-at-speed => spindle.{self.n}.at-speed")
+            get_signal("spindle-at-speed").read(f"spindle.{self.n}.at-speed")
             self.request("at_speed_pin", "spindle-at-speed", PinRole.SPINDLE_IN)
         elif has_speed_fb:
             min_rpm = self.spindle.min_rpm or 0
-            near = f"near-{self.spindle_id}-at-speed"
-
-            self.fragment.loadrt.append(f"loadrt near names={near}")
-            self.fragment.addf.append(Addf(near, SERVO_THREAD, order=0))
-            self.fragment.setp.extend([
-                f"setp {near}.scale {_NEAR_SCALE}",
-                f"setp {near}.difference {min_rpm * _NEAR_DIFFERENCE_FRACTION}",
-            ])
+            near = self.fragment.load(
+                "near", f"near-{self.spindle_id}-at-speed", order=0,
+                scale=_NEAR_SCALE, difference=min_rpm * _NEAR_DIFFERENCE_FRACTION,
+            )
             # Compares against the *winning* commanded speed
             # (mux2's output — see build_speed_command), not the raw
             # G-code signal: while the WebGUI's absolute override is
             # active, the drive is being commanded to that RPM, not
             # the G-code's, and at-speed must track what's actually
             # being asked of it.
-            self.fragment.nets.extend([
-                f"net {self.spindle_id}-target-rpm => {near}.in1",
-                f"net spindle-speed-fb => {near}.in2",
-                f"net spindle-at-speed {near}.out => spindle.{self.n}.at-speed",
-            ])
+            get_signal(f"{self.spindle_id}-target-rpm").read(f"{near}.in1")
+            get_signal("spindle-speed-fb").read(f"{near}.in2")
+            get_signal("spindle-at-speed").write(f"{near}.out").read(f"spindle.{self.n}.at-speed")
         else:
-            self.fragment.setp.append(f"setp spindle.{self.n}.at-speed true")
+            self.fragment.set(f"spindle.{self.n}", at_speed="true")
 
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     def build_health(self) -> None:

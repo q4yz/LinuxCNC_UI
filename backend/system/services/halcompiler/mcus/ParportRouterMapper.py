@@ -8,7 +8,6 @@
 
 from __future__ import annotations
 
-from typing import Any
 
 from models.machineconfig.HalFragmentModels import (
     RouterMcu,
@@ -18,6 +17,7 @@ from models.machineconfig.HalFragmentModels import (
     PinRequest,
     PinRole,
 )
+from ..netlist import get_signal
 
 _PORT_INDEX = 0
 
@@ -73,9 +73,7 @@ class ParportRouterMapper:
             invert = "1" if request.pin.invert and request.role is not PinRole.DIR else "0"
 
             if request.role in _OUTPUT_ROLES:
-                fragment.nets.append(
-                    f"net {request.signal} => parport.{_PORT_INDEX}.pin-{pin_id}-out"
-                )
+                get_signal(request.signal).read(f"parport.{_PORT_INDEX}.pin-{pin_id}-out")
                 if request.role is PinRole.STEP:
                     fragment.setp.append(
                         f"setp parport.{_PORT_INDEX}.pin-{pin_id}-out-reset 1"
@@ -85,9 +83,7 @@ class ParportRouterMapper:
                 )
             elif request.role in _INPUT_ROLES:
                 suffix = "in-not" if request.pin.invert else "in"
-                fragment.nets.append(
-                    f"net {request.signal} <= parport.{_PORT_INDEX}.pin-{pin_id}-{suffix}"
-                )
+                get_signal(request.signal).write(f"parport.{_PORT_INDEX}.pin-{pin_id}-{suffix}")
 
         return fragment
 

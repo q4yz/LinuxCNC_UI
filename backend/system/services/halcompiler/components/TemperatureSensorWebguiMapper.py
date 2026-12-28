@@ -5,6 +5,7 @@ from __future__ import annotations
 from models.machineconfig.HardwareJsonModels import TemperatureSensor
 
 from .TemperatureSensorHalMapper import TemperatureSensorHalMapper
+from ..netlist import get_signal, section
 
 
 class TemperatureSensorWebguiMapper:
@@ -12,13 +13,13 @@ class TemperatureSensorWebguiMapper:
 
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
-    def to_lines(sensor: TemperatureSensor) -> list[str]:
+    def connect(sensor: TemperatureSensor) -> None:
         sensor_id = sensor.id
-        lines = [f"# Temperature sensor: {sensor_id}"]
+        section(f"# Temperature sensor: {sensor_id}")
+        signal = get_signal(TemperatureSensorHalMapper.sensor_signal(sensor))
         if TemperatureSensorHalMapper.is_hal_sensor(sensor.type) and "." in sensor.pin:
-            lines.append(f"net {sensor_id}-PV <= {sensor.pin}")
-        lines += [f"net {TemperatureSensorHalMapper.sensor_signal(sensor)} => webgui.{sensor_id}", ""]
-        return lines
+            signal = signal.write(sensor.pin)
+        signal.read(f"webgui.{sensor_id}")
 
 
 __all__ = ["TemperatureSensorWebguiMapper"]

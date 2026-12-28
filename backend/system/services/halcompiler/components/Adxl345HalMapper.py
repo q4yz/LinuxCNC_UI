@@ -26,6 +26,7 @@ from __future__ import annotations
 from mappers.machineconfig import PinStringMapper
 from models.machineconfig.HardwareJsonModels import Adxl345
 from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragment, PinRequest, PinRole
+from ..netlist import get_signal
 
 SIGNAL = "adxl345"
 SAMPLER = "sampler.0"
@@ -60,8 +61,8 @@ class Adxl345HalMapper:
         ))
         fragment.loadrt.append(f"loadrt sampler depth={SAMPLER_DEPTH} cfg=ff")
         fragment.addf.append(Addf(SAMPLER, SERVO_THREAD, order=2))
-        fragment.nets.append(f"net {SIGNAL}-x => {SAMPLER}.pin.0")
-        fragment.nets.append(f"net {SIGNAL}-y => {SAMPLER}.pin.1")
+        get_signal(f"{SIGNAL}-x").read(f"{SAMPLER}.pin.0")
+        get_signal(f"{SIGNAL}-y").read(f"{SAMPLER}.pin.1")
         return fragment
 
 

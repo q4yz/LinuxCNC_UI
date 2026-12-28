@@ -84,7 +84,7 @@ silently does nothing — manually verified against a real machine, and
 `0.2` (20% of Z's own envelope reserved for the lift) is the verified
 value that actually moves it.
 
-`PauseInspectWebguiMapper.to_lines()` takes no arguments — see the
+`PauseInspectWebguiMapper.connect()` takes no arguments — see the
 mapper's own module docstring for the full reasoning behind each
 fix:
 

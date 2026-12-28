@@ -13,6 +13,7 @@ the binding is a plain passthrough net, exactly like a spindle's
 """
 
 from __future__ import annotations
+from ..netlist import get_signal, section
 
 
 class EstopWebguiMapper:
@@ -20,12 +21,9 @@ class EstopWebguiMapper:
 
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
-    def to_lines() -> list[str]:
-        return [
-            "# Estop",
-            "net estop-activate webgui.estop => halui.estop.activate",
-            "",
-        ]
+    def connect() -> None:
+        section("# Estop")
+        get_signal("estop-activate").write("webgui.estop").read("halui.estop.activate")
 
 
 __all__ = ["EstopWebguiMapper"]

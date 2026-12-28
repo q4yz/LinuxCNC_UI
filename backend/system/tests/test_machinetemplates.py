@@ -20,6 +20,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tests._module_app_factory import build_module_app
+from tests.hal_wires import wires
 
 PROFILE_BODY = (
     "[mcu]\n"

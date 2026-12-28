@@ -15,11 +15,13 @@ from __future__ import annotations
 from models.machineconfig.HalFragmentModels import PinRole
 from services.halcompiler.components.FanHalMapper import FanHalMapper
 from models.machineconfig.HardwareJsonModels import Fan, TemperatureSensor, Tool
+from tests.hal_wires import mapped, wires
 
 
 def _fan_fragment(fan, heaters_by_id, sensors_by_id):
     """The mapper takes typed records; the fixtures stay readable dicts."""
-    return FanHalMapper.to_fragment(
+    return mapped(
+        FanHalMapper.to_fragment,
         Fan.model_validate({"pin": "", **fan}),
         {k: Tool.model_validate({"type": "extruder", **v}) for k, v in heaters_by_id.items()},
         {k: TemperatureSensor.model_validate(v) for k, v in sensors_by_id.items()},
@@ -37,7 +39,7 @@ def test_part_fan_gets_exactly_one_pin_request_and_no_other_hal():
     assert fragment.loadrt == []
     assert fragment.addf == []
     assert fragment.setp == []
-    assert fragment.nets == []
+    assert wires(fragment) == []
     [request] = fragment.requests
     assert request.signal == "fan-SP"
     assert request.role is PinRole.ANALOG_OUT
@@ -49,14 +51,14 @@ def test_kind_defaults_to_part_when_absent():
     fan = {"id": "fan", "pin": "PA8"}
     fragment = _fan_fragment(fan, {}, {})
     assert len(fragment.requests) == 1
-    assert fragment.nets == []
+    assert wires(fragment) == []
 
 
 def test_no_pin_means_an_entirely_empty_fragment():
     fan = {"id": "fan", "kind": "part"}
     fragment = _fan_fragment(fan, {}, {})
     assert fragment.requests == []
-    assert fragment.nets == []
+    assert wires(fragment) == []
 
 
 def test_heater_fan_wires_the_wcomp_conv_scale_chain():
@@ -83,8 +85,8 @@ def test_heater_fan_wires_the_wcomp_conv_scale_chain():
     # watermark scale.gain defaults, both 100.0).
     assert "setp scale-heater_fan_heatbreak_cooling_fan.gain 80.0" in fragment.setp
 
-    assert "net extruder-PV => wcomp-heater_fan_heatbreak_cooling_fan.in" in fragment.nets
-    assert "net heater_fan_heatbreak_cooling_fan-SP <= scale-heater_fan_heatbreak_cooling_fan.out" in fragment.nets
+    assert "net extruder-PV => wcomp-heater_fan_heatbreak_cooling_fan.in" in wires(fragment)
+    assert "net heater_fan_heatbreak_cooling_fan-SP <= scale-heater_fan_heatbreak_cooling_fan.out" in wires(fragment)
 
     [request] = fragment.requests
     assert request.signal == "heater_fan_heatbreak_cooling_fan-SP"
@@ -110,7 +112,7 @@ def test_heater_fan_with_no_matching_heater_is_an_honest_gap():
     fan = {"id": "heater_fan", "pin": "PA9", "kind": "heater", "heater": "ghost"}
     fragment = _fan_fragment(fan, {}, {})
     assert fragment.requests == []
-    assert fragment.nets == []
+    assert wires(fragment) == []
 
 
 def test_heater_fan_whose_heater_has_no_sensor_is_an_honest_gap():
@@ -122,7 +124,7 @@ def test_heater_fan_whose_heater_has_no_sensor_is_an_honest_gap():
         fan, {"heater_bed": {"id": "heater_bed"}}, {}
     )
     assert fragment.requests == []
-    assert fragment.nets == []
+    assert wires(fragment) == []
 
 
 def test_controller_fan_runs_with_the_motors_then_idles():
@@ -131,8 +133,8 @@ def test_controller_fan_runs_with_the_motors_then_idles():
     assert "loadrt timedelay names=idle-cf" in fragment.loadrt
     assert "setp idle-cf.off-delay 30" in fragment.setp
     assert "setp sum-cf.gain0 50" in fragment.setp and "setp sum-cf.gain1 50" in fragment.setp
-    assert "net cf-motors motion.motion-enabled => idle-cf.in conv-cf.in" in fragment.nets
-    assert "net cf-SP <= sum-cf.out" in fragment.nets
+    assert "net cf-motors motion.motion-enabled => idle-cf.in conv-cf.in" in wires(fragment)
+    assert "net cf-SP <= sum-cf.out" in wires(fragment)
     [request] = fragment.requests
     assert request.signal == "cf-SP" and request.pin.pin_id == "PE6"
 
@@ -144,5 +146,5 @@ def test_temperature_fan_is_a_watermark_on_its_own_sensor():
                                                 "type": "temperature_host"}})
     assert "setp comp-tf.in0 50" in fragment.setp and "setp comp-tf.hyst 6" in fragment.setp
     assert "setp scale-tf.gain 80" in fragment.setp and "setp scale-tf.offset 20" in fragment.setp
-    assert "net host-PV => comp-tf.in1" in fragment.nets and "net tf-SP <= scale-tf.out" in fragment.nets
+    assert "net host-PV => comp-tf.in1" in wires(fragment) and "net tf-SP <= scale-tf.out" in wires(fragment)
     assert _fan_fragment(fan, {}, {}).nets == []  # no such sensor: nothing wired

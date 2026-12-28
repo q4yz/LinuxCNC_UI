@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: INT-0115
+title: Mappers connect signals of a per-compile netlist; only listed signals take several writers
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: Netlist
+symbolKind: class
+reason: Several components write one HAL signal (E-stop faults, probe input, AMS pause, IO-board results). HAL allows one writer per signal and one signal per pin, so every mapper built its own gates and rewrote other mappers' net lines as text.
+whyThisWorkedBest: get_signal(name) always returns the signal, creating it on first use; signals.py lists the few with several writers and their logic, and resolve() builds nothing, a direct net or a gate chain from the writers the machine has. A new shared signal is one more line in the list.
+alternativesRejected:
+  - "Object model for the whole compiler: only the wiring had the problem."
+  - "Warnings for signals without writer or reader: a machine without an E-stop pin is normal."
+lessonsLearned: []
+invariants:
+  - get_signal(name) and the listed constant are the same signal.
+  - A second writer on a signal that is not listed is a compile error.
+  - An output pin sits on one signal; naming it on another joins the two.
+  - Each compile has its own netlist.
+  - Gate names used by webgui_connections.hal (ams-pause-or, io-abort-or) do not change.
+tags:
+  - halcompiler
+  - hal
+linkedIssueId: null
+createdAt: 2026-12-28T22:17:15.840Z
+updatedAt: 2026-12-28T22:17:15.840Z
+anchorHashes: {}

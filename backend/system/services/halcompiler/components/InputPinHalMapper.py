@@ -20,9 +20,10 @@
 from __future__ import annotations
 
 from mappers.machineconfig import PinStringMapper
-from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragment, PinRequest, PinRole
+from models.machineconfig.HalFragmentModels import HalFragment, PinRequest, PinRole
 from models.machineconfig.HardwareJsonModels import HalpinSet as HardwareHalpinSet, InputPin
 from models.machineconfig.InputPinActionModels import HalpinSetAction, MdiCommand
+from ..netlist import get_signal
 
 
 class InputPinHalMapper:
@@ -76,20 +77,17 @@ class InputPinHalMapper:
             ]
         )
         if input_pin.falling_ngc:
-            released = f"{pin_id}-released"
-            fragment.loadrt.append(f"loadrt not names={released}")
-            fragment.addf.append(Addf(released, SERVO_THREAD, order=1))
-            fragment.nets.append(f"net {pin_id}-in => {released}.in")
+            fragment.load("not", f"{pin_id}-released", order=1)
+            get_signal(f"{pin_id}-in").read(f"{pin_id}-released.in")
         # One pulse per edge that sets an output (``HalpinSetAction.pulse``).
         for edge in ("rising", "falling"):
             if not InputPinHalMapper.halpin_set(input_pin, edge):
                 continue
-            detector = f"{pin_id}-{edge}-edge"
-            fragment.loadrt.append(f"loadrt edge names={detector}")
-            fragment.addf.append(Addf(detector, SERVO_THREAD, order=1))
+            detector = fragment.load("edge", f"{pin_id}-{edge}-edge", order=1)
             if edge == "falling":
-                fragment.setp.append(f"setp {detector}.in-edge 0")
-            fragment.nets.extend([f"net {pin_id}-in => {detector}.in", f"net {pin_id}-{edge} <= {detector}.out"])
+                fragment.set(detector, in_edge=0)
+            get_signal(f"{pin_id}-in").read(f"{detector}.in")
+            get_signal(f"{pin_id}-{edge}").write(f"{detector}.out")
         return fragment
 
 

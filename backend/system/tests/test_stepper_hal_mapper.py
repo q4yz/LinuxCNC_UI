@@ -9,11 +9,13 @@ from models.machineconfig.HalFragmentModels import PinRole
 from services.halcompiler.components.StepperHalMapper import StepperHalMapper
 
 from tests import typed_records as typed
+from tests.hal_wires import mapped, wires
 
 
 def _stepper_fragment(axis, joints, endstops_by_id, *args):
     """The mapper takes typed records; the fixtures stay readable dicts."""
-    return StepperHalMapper.to_fragment(
+    return mapped(
+        StepperHalMapper.to_fragment,
         typed.axis(axis), typed.joints(joints),
         {k: typed.Endstop.model_validate(v) for k, v in endstops_by_id.items()}, *args,
     )
@@ -34,15 +36,15 @@ def test_per_joint_position_loop_and_stepgen_config():
     assert "setp stepgen.0.dirsetup 39000" in fragment.setp
     assert "setp stepgen.0.maxaccel [JOINT_0]STEPGEN_MAXACCEL" in fragment.setp
 
-    assert "net xpos-cmd joint.0.motor-pos-cmd => stepgen.0.position-cmd" in fragment.nets
-    assert "net xpos-fb stepgen.0.position-fb => joint.0.motor-pos-fb" in fragment.nets
+    assert "net xpos-cmd joint.0.motor-pos-cmd => stepgen.0.position-cmd" in wires(fragment)
+    assert "net xpos-fb stepgen.0.position-fb => joint.0.motor-pos-fb" in wires(fragment)
 
 
 def test_step_and_dir_are_exported_as_requests_with_correct_invert():
     fragment = _stepper_fragment(X_AXIS, [X_JOINT], {})
 
-    assert "net stepper_x-step <= stepgen.0.step" in fragment.nets
-    assert "net stepper_x-dir <= stepgen.0.dir" in fragment.nets
+    assert "net stepper_x-step <= stepgen.0.step" in wires(fragment)
+    assert "net stepper_x-dir <= stepgen.0.dir" in wires(fragment)
 
     by_role = {r.role: r for r in fragment.requests}
     assert by_role[PinRole.STEP].signal == "stepper_x-step"
@@ -65,13 +67,13 @@ def test_stepgen_enable_net_is_unconditional_but_the_physical_pin_is_optional():
     of a jog or homing move — a position error before a single real
     step happens."""
     without = _stepper_fragment(X_AXIS, [X_JOINT], {})
-    assert "net stepper_x-enable joint.0.amp-enable-out => stepgen.0.enable" in without.nets
+    assert "net stepper_x-enable joint.0.amp-enable-out => stepgen.0.enable" in wires(without)
     # No PinRequest, though — no physical pin was declared to route.
     assert not any(r.role is PinRole.ENABLE for r in without.requests)
 
     joint = dict(X_JOINT, enable_pin="mcu:!14")
     withit = _stepper_fragment(X_AXIS, [joint], {})
-    assert "net stepper_x-enable joint.0.amp-enable-out => stepgen.0.enable" in withit.nets
+    assert "net stepper_x-enable joint.0.amp-enable-out => stepgen.0.enable" in wires(withit)
     request = next(r for r in withit.requests if r.role is PinRole.ENABLE)
     assert request.signal == "stepper_x-enable" and request.pin.pin_id == "14"
 
@@ -91,8 +93,8 @@ def test_endstop_signal_is_named_from_the_endstop_not_the_axis():
     z_joint = {"id": "stepper_z", "joint_number": 3, "step_pin": "mcu:06", "dir_pin": "mcu:07"}
     z_fragment = _stepper_fragment(z_axis, [z_joint], endstops_by_id)
 
-    assert "net endstop_xz-sw => joint.0.home-sw-in" in x_fragment.nets
-    assert "net endstop_xz-sw => joint.3.home-sw-in" in z_fragment.nets
+    assert "net endstop_xz-sw => joint.0.home-sw-in" in wires(x_fragment)
+    assert "net endstop_xz-sw => joint.3.home-sw-in" in wires(z_fragment)
 
     x_req = next(r for r in x_fragment.requests if r.role is PinRole.ENDSTOP)
     z_req = next(r for r in z_fragment.requests if r.role is PinRole.ENDSTOP)
@@ -103,7 +105,7 @@ def test_endstop_signal_is_named_from_the_endstop_not_the_axis():
 
 def test_axis_with_no_endstop_emits_no_home_wiring():
     fragment = _stepper_fragment(X_AXIS, [X_JOINT], {})
-    assert not any("home-sw" in n for n in fragment.nets)
+    assert not any("home-sw" in n for n in wires(fragment))
     assert not any(r.role is PinRole.ENDSTOP for r in fragment.requests)
 
 
@@ -121,8 +123,8 @@ def test_a_dual_motor_axis_wires_the_shared_endstop_into_both_joints():
 
     fragment = _stepper_fragment(y_axis, joints, endstops_by_id)
 
-    assert "net endstop_y-sw => joint.1.home-sw-in" in fragment.nets
-    assert "net endstop_y-sw => joint.2.home-sw-in" in fragment.nets
+    assert "net endstop_y-sw => joint.1.home-sw-in" in wires(fragment)
+    assert "net endstop_y-sw => joint.2.home-sw-in" in wires(fragment)
     # One writer only, however many joints share it.
     assert sum(1 for r in fragment.requests if r.role is PinRole.ENDSTOP) == 1
 
@@ -157,10 +159,10 @@ def test_a_dual_motor_axis_wires_each_joint_to_its_own_distinct_endstop():
 
     fragment = _stepper_fragment(y_axis, joints, endstops_by_id)
 
-    assert "net endstop_y_min-sw => joint.1.home-sw-in" in fragment.nets
-    assert "net endstop_y1_min-sw => joint.2.home-sw-in" in fragment.nets
+    assert "net endstop_y_min-sw => joint.1.home-sw-in" in wires(fragment)
+    assert "net endstop_y1_min-sw => joint.2.home-sw-in" in wires(fragment)
     # No line wires joint 2 to joint 1's switch.
-    assert not any("endstop_y_min-sw => joint.2" in n for n in fragment.nets)
+    assert not any("endstop_y_min-sw => joint.2" in n for n in wires(fragment))
 
     endstop_requests = {r.owner: r for r in fragment.requests if r.role is PinRole.ENDSTOP}
     assert set(endstop_requests) == {"endstop_y_min", "endstop_y1_min"}
@@ -185,10 +187,10 @@ def test_a_dual_motor_axis_gives_its_second_joint_its_own_position_signal():
 
     fragment = _stepper_fragment(y_axis, joints, endstops_by_id)
 
-    assert "net ypos-cmd joint.1.motor-pos-cmd => stepgen.1.position-cmd" in fragment.nets
-    assert "net ypos-fb stepgen.1.position-fb => joint.1.motor-pos-fb" in fragment.nets
-    assert "net y2pos-cmd joint.2.motor-pos-cmd => stepgen.2.position-cmd" in fragment.nets
-    assert "net y2pos-fb stepgen.2.position-fb => joint.2.motor-pos-fb" in fragment.nets
+    assert "net ypos-cmd joint.1.motor-pos-cmd => stepgen.1.position-cmd" in wires(fragment)
+    assert "net ypos-fb stepgen.1.position-fb => joint.1.motor-pos-fb" in wires(fragment)
+    assert "net y2pos-cmd joint.2.motor-pos-cmd => stepgen.2.position-cmd" in wires(fragment)
+    assert "net y2pos-fb stepgen.2.position-fb => joint.2.motor-pos-fb" in wires(fragment)
     # No line anywhere still names both joints' signal identically.
-    assert not any("net ypos-cmd joint.2" in n for n in fragment.nets)
-    assert not any("net ypos-fb " in n and "joint.2" in n for n in fragment.nets)
+    assert not any("net ypos-cmd joint.2" in wires(n) for n in wires(fragment))
+    assert not any("net ypos-fb " in wires(n) and "joint.2" in n for n in wires(fragment))

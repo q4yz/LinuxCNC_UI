@@ -36,6 +36,7 @@ Facts asserted here are quoted from those files, not invented:
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -43,6 +44,7 @@ import pytest
 
 from services.halcompiler import compile_machine_hal, validate_machine
 from services.halcompiler.HalAssembler import HalAssembler
+from tests.hal_wires import wires
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 REFERENCE_HAL = REPO_ROOT / "machine_config" / "example" / "ender3" / "ender3.hal"
@@ -177,28 +179,28 @@ def test_position_loop_and_enable_present_for_every_joint(fragment):
     for n in range(4):
         assert f"setp remora.joint.{n}.scale [JOINT_{n}]SCALE" in fragment.setp
         assert f"setp remora.joint.{n}.maxaccel [JOINT_{n}]STEPGEN_MAXACCEL" in fragment.setp
-        assert f"net j{n}pos-cmd joint.{n}.motor-pos-cmd => remora.joint.{n}.pos-cmd" in fragment.nets
-        assert f"net j{n}pos-fb remora.joint.{n}.pos-fb => joint.{n}.motor-pos-fb" in fragment.nets
-        assert f"net j{n}enable joint.{n}.amp-enable-out => remora.joint.{n}.enable" in fragment.nets
+        assert f"net j{n}pos-cmd joint.{n}.motor-pos-cmd => remora.joint.{n}.pos-cmd" in wires(fragment)
+        assert f"net j{n}pos-fb remora.joint.{n}.pos-fb => joint.{n}.motor-pos-fb" in wires(fragment)
+        assert f"net j{n}enable joint.{n}.amp-enable-out => remora.joint.{n}.enable" in wires(fragment)
 
 
 def test_joint_pins_never_become_hal_nets(fragment):
     for pin in ("PF13", "PF12", "PF14", "PG0", "PG1", "PF15", "PF11", "PG3", "PG5", "PF9", "PF10", "PG2"):
-        assert not any(pin in n for n in fragment.nets), pin
+        assert not any(pin in n for n in wires(fragment)), pin
         assert not any(pin in s for s in fragment.setp), pin
 
 
 def test_only_xyz_have_endstops_the_extruder_does_not(fragment):
     """`3Dprinter.hal` wires X/Y/Z only — joint 3 (extruder) has none."""
     for n, endstop_id in ((0, "endstop_x"), (1, "endstop_y"), (2, "endstop_z")):
-        assert f"net {endstop_id}-sw => joint.{n}.home-sw-in" in fragment.nets
-    assert not any("joint.3.home-sw-in" in n for n in fragment.nets)
+        assert f"net {endstop_id}-sw => joint.{n}.home-sw-in" in wires(fragment)
+    assert not any("joint.3.home-sw-in" in n for n in wires(fragment))
 
 
 def test_endstop_writers_are_zero_padded_and_sequential(fragment):
-    assert any("remora.input.00" in n for n in fragment.nets)
-    assert any("remora.input.01" in n for n in fragment.nets)
-    assert any("remora.input.02" in n for n in fragment.nets)
+    assert any("remora.input.00" in n for n in wires(fragment))
+    assert any("remora.input.01" in n for n in wires(fragment))
+    assert any("remora.input.02" in n for n in wires(fragment))
 
 
 def test_firmware_config_carries_every_joint_and_endstop_module(fragment):
@@ -328,30 +330,30 @@ def test_analog_out_allocation_matches_the_reference_declaration_order(fragment)
     fan's SP — exactly the reference file's SP.0/SP.1/SP.2 order,
     because `tools[]` here is declared bed-then-extruder like the
     real machine's `PID-bed,PID-ext0`."""
-    assert "net heater_bed-heater-SP => remora.SP.0" in fragment.nets
-    assert "net heater_extruder-heater-SP => remora.SP.1" in fragment.nets
-    assert "net fan_heater_extruder-SP => remora.SP.2" in fragment.nets
+    assert "net heater_bed-heater-SP => remora.SP.0" in wires(fragment)
+    assert "net heater_extruder-heater-SP => remora.SP.1" in wires(fragment)
+    assert "net fan_heater_extruder-SP => remora.SP.2" in wires(fragment)
 
 
 def test_analog_in_allocation_matches_the_reference_declaration_order(fragment):
-    assert "net bed-PV <= remora.PV.0" in fragment.nets
-    assert "net extruder-PV <= remora.PV.1" in fragment.nets
+    assert "net bed-PV <= remora.PV.0" in wires(fragment)
+    assert "net extruder-PV <= remora.PV.1" in wires(fragment)
 
 
 def test_endstop_indices_are_unaffected_by_the_added_heaters(fragment):
     """The index-scoping fix this phase needed: heaters sitting between
     endstop requests must not shift `remora.input.NN` numbering."""
-    assert "net endstop_x-sw remora.input.00" in fragment.nets
-    assert "net endstop_y-sw remora.input.01" in fragment.nets
-    assert "net endstop_z-sw remora.input.02" in fragment.nets
+    assert "net endstop_x-sw remora.input.00" in wires(fragment)
+    assert "net endstop_y-sw remora.input.01" in wires(fragment)
+    assert "net endstop_z-sw remora.input.02" in wires(fragment)
 
 
 def test_pid_auto_is_wired_off_the_link_watchdog_and_the_estop(fragment):
     for heater in ("heater_bed", "heater_extruder"):
-        assert f"net remora-status => heater-{heater}.link-ok" in fragment.nets
-        assert f"net user-enable-out => heater-{heater}.enable" in fragment.nets
-        assert f"net {heater}-heat-ok <= heater-{heater}.heat-ok" in fragment.nets
-        assert f"net {heater}-heat-ok => PID-{heater}.auto" in fragment.nets
+        assert f"net remora-status => heater-{heater}.link-ok" in wires(fragment)
+        assert f"net user-enable-out => heater-{heater}.enable" in wires(fragment)
+        assert f"net {heater}-heat-ok <= heater-{heater}.heat-ok" in wires(fragment)
+        assert f"net {heater}-heat-ok => PID-{heater}.auto" in wires(fragment)
 
 
 def test_heater_faults_are_chained_into_the_estop_latch(fragment):
@@ -359,17 +361,17 @@ def test_heater_faults_are_chained_into_the_estop_latch(fragment):
     E-stop input: LinuxCNC's enable drops, the latch holds until reset."""
     assert "loadrt heater names=heater-heater_bed" in fragment.loadrt
     assert "loadrt heater names=heater-heater_extruder" in fragment.loadrt
-    assert "net heater-fault-heater_bed <= heater-heater_bed.fault-out" in fragment.nets
-    assert "net heater-fault-heater_bed => heater-heater_extruder.fault-in" in fragment.nets
-    assert "net heater-fault <= heater-heater_extruder.fault-out" in fragment.nets
-    assert "net heater-fault => estop-latch.0.fault-in" in fragment.nets
-    assert "net remora-status <= remora.SPI-status => estop-latch.0.ok-in" in fragment.nets
-    assert "net estop-ext <= estop-latch.0.ok-out => iocontrol.0.emc-enable-in" in fragment.nets
+    assert "net heater-fault-heater_bed <= heater-heater_bed.fault-out" in wires(fragment)
+    assert "net heater-fault-heater_bed => heater-heater_extruder.fault-in" in wires(fragment)
+    assert "net heater-fault <= heater-heater_extruder.fault-out" in wires(fragment)
+    assert "net heater-fault => estop-latch.0.fault-in" in wires(fragment)
+    assert "net remora-status <= remora.SPI-status => estop-latch.0.ok-in" in wires(fragment)
+    assert "net estop-ext <= estop-latch.0.ok-out => iocontrol.0.emc-enable-in" in wires(fragment)
 
 
 def test_heater_and_sensor_pins_never_become_hal_nets(fragment):
     for pin in ("PB7", "PE3", "PA0", "PA1", "PB1"):
-        assert not any(pin in n for n in fragment.nets), pin
+        assert not any(pin in n for n in wires(fragment)), pin
 
 
 def test_estop_fault_pin_on_the_remora_board_compiles_to_one_latched_enable_chain():
@@ -382,8 +384,8 @@ def test_estop_fault_pin_on_the_remora_board_compiles_to_one_latched_enable_chai
     fragment = HalAssembler(payload).assemble()
 
     assert "loadrt estop_latch" in fragment.loadrt
-    nets = "\n".join(fragment.nets)
-    assert "remora.SPI-status => estop-latch.0.ok-in" in nets
+    nets = "\n".join(wires(fragment))
+    assert "net remora-status <= remora.SPI-status => estop-latch.0.ok-in" in wires(fragment)
     assert "estop-latch.0.ok-out => iocontrol.0.emc-enable-in" in nets
     assert nets.count("iocontrol.0.emc-enable-in") == 1
-    assert any(n.startswith("net estop-fault remora.input.") and n.endswith(".not") for n in fragment.nets)
+    assert any(re.match(r"net estop-fault remora\.input\.\d+\.not\b", n) for n in wires(fragment))

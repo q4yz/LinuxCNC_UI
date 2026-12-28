@@ -24,6 +24,7 @@ import json
 from MachineConfigParser import MachineConfigParser
 from services.halcompiler.HalAssembler import HalAssembler
 from services.machineconfig.hardware_json_generator import build_hardware_json
+from tests.hal_wires import wires
 
 _CONFIG = """
 [mcu]
@@ -89,7 +90,7 @@ def test_assembler_emits_exactly_one_pwm_module_per_heater_pin():
 def test_heater_pid_output_and_its_placeholder_fan_collapse_onto_one_signal():
     payload = _payload()
     fragment = HalAssembler(payload).assemble()
-    assert "net heater_extruder-heater-SP => remora.SP.0" in fragment.nets
+    assert "net heater_extruder-heater-SP => remora.SP.0" in wires(fragment)
     # The auto-fan's own signal name must not survive anywhere in the
     # output — it was folded into the heater's own signal.
-    assert not any("fan_extruder-SP" in n for n in fragment.nets)
+    assert not any("fan_extruder-SP" in n for n in wires(fragment))

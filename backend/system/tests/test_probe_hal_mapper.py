@@ -17,11 +17,12 @@ from models.machineconfig.HalFragmentModels import PinRole
 from services.halcompiler.components.ProbeHalMapper import ProbeHalMapper
 
 from tests import typed_records as typed
+from tests.hal_wires import mapped, wires
 
 
 def _probe_fragment(probe, tool_length_sensor=None, **kwargs):
     """The mapper takes typed records; the fixtures stay readable dicts."""
-    return ProbeHalMapper.to_fragment(typed.probe(probe), typed.tool_length_sensor(tool_length_sensor), **kwargs)
+    return mapped(ProbeHalMapper.to_fragment, typed.probe(probe), typed.tool_length_sensor(tool_length_sensor), **kwargs)
 
 
 
@@ -29,7 +30,7 @@ def test_no_probe_at_all_means_an_entirely_empty_fragment():
     """The absent-[probe] case — the normal, common machine."""
     fragment = _probe_fragment(None)
     assert fragment.loadrt == []
-    assert fragment.nets == []
+    assert wires(fragment) == []
     assert fragment.requests == []
 
 
@@ -37,7 +38,7 @@ def test_empty_probe_block_means_an_entirely_empty_fragment():
     """A declared but bare [probe] (pin unset) contributes nothing —
     same as no section at all."""
     fragment = _probe_fragment({"pin": None})
-    assert fragment.nets == []
+    assert wires(fragment) == []
     assert fragment.requests == []
 
 
@@ -54,14 +55,14 @@ def test_declared_pin_reaches_motion_probe_input_only_while_probing():
     ]
     assert [a.func for a in fragment.addf] == ["probe-mtype", "probe-probing", "probe-gate"]
     assert fragment.setp == ["setp probe-probing.min 4.5", "setp probe-probing.max 5.5"]
-    assert fragment.nets == [
+    assert set(wires(fragment)) == {
         "net probe-motion-type motion.motion-type => probe-mtype.in",
         "net probe-motion-type-f probe-mtype.out => probe-probing.in",
         "net probe-allowed probe-probing.out => probe-gate.in1",
         "net probe-in => probe-gate.in0",
         "net probe-gated probe-gate.out => motion.probe-input",
-    ]
-    assert "net probe-in => motion.probe-input" not in fragment.nets
+    }
+    assert "net probe-in => motion.probe-input" not in wires(fragment)
 
     [request] = fragment.requests
     assert request.signal == "probe-in"

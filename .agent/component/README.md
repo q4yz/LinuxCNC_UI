@@ -175,9 +175,34 @@ thread. Emit in this order:
 4. `addf` — base-thread first (read → make-pulses → write → reset),
    then servo-thread (read → motion → write).
 5. `setp` configuration.
-6. `net` component-local wiring.
-7. `net` router output (§4 of each MCU template) — always last, since it
-   consumes signals every other component exported.
+6. `net` — one line per signal: `net <signal> <writer> => <readers>`.
+
+`addf` order tiers in the servo thread (`Addf.order`): 0 = read inputs,
+1 = motion controller, 2 = processing, 3 = write outputs. The OR gates of
+the probe and the E-stop faults use 0.5: after the inputs, before motion.
+
+**Signals.** A mapper never writes a `net` line. It asks for a signal by
+name and connects pins (`services/halcompiler/netlist.py`):
+
+```python
+get_signal("bed-mesh-x").write("axis.x.pos-cmd").read("bed-mesh.x")
+```
+
+`get_signal` always works: it returns the signal, or creates it on first
+use. A signal has one writer; a second one is a compile error. The
+signals that several components may write are one list,
+`services/halcompiler/signals.py`. **To add one, add a line there:**
+
+```python
+AMS_PAUSE = SignalDef("ams-pause", Logic.OR, gate="ams-pause-or", order=3)
+```
+
+`AMS_PAUSE.write(pin)` and `get_signal("ams-pause").write(pin)` are the
+same. The result follows the writers the machine has: none = nothing in
+the file, one = a direct net, several = the gate chain (`<gate>`,
+`<gate>-2`, …). Incomplete signals are not reported (a machine without an
+E-stop pin is fine). A normal signal with readers only is still written:
+its writer is often in `webgui_connections.hal`.
 
 A component mapper never needs to worry about *another* mapper wanting
 the same realtime component (`scale`, `conv_bit_float`, `PIDcontroller`,

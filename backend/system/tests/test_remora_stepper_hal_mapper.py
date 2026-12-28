@@ -12,11 +12,13 @@ from models.machineconfig.HalFragmentModels import PinRole
 from services.halcompiler.components.RemoraStepperHalMapper import RemoraStepperHalMapper
 
 from tests import typed_records as typed
+from tests.hal_wires import mapped, wires
 
 
 def _stepper_fragment(axis, joints, endstops_by_id, *args):
     """The mapper takes typed records; the fixtures stay readable dicts."""
-    return RemoraStepperHalMapper.to_fragment(
+    return mapped(
+        RemoraStepperHalMapper.to_fragment,
         typed.axis(axis), typed.joints(joints),
         {k: typed.Endstop.model_validate(v) for k, v in endstops_by_id.items()}, *args,
     )
@@ -40,8 +42,8 @@ def test_position_loop_has_no_stepgen_timing():
     assert "setp remora.joint.0.maxaccel [JOINT_0]STEPGEN_MAXACCEL" in fragment.setp
     assert not any("steplen" in s or "stepspace" in s or "dirhold" in s or "dirsetup" in s for s in fragment.setp)
 
-    assert "net j0pos-cmd joint.0.motor-pos-cmd => remora.joint.0.pos-cmd" in fragment.nets
-    assert "net j0pos-fb remora.joint.0.pos-fb => joint.0.motor-pos-fb" in fragment.nets
+    assert "net j0pos-cmd joint.0.motor-pos-cmd => remora.joint.0.pos-cmd" in wires(fragment)
+    assert "net j0pos-fb remora.joint.0.pos-fb => joint.0.motor-pos-fb" in wires(fragment)
 
 
 def test_enable_net_is_unconditional_unlike_class_a():
@@ -49,13 +51,13 @@ def test_enable_net_is_unconditional_unlike_class_a():
     the board always owns an enable line for a module it loaded, so
     (unlike class A's optional pin) this is never conditional."""
     without = _stepper_fragment(X_AXIS, [{"id": "j", "joint_number": 0}], {})
-    assert "net j0enable joint.0.amp-enable-out => remora.joint.0.enable" in without.nets
+    assert "net j0enable joint.0.amp-enable-out => remora.joint.0.enable" in wires(without)
 
 
 def test_step_dir_enable_never_become_hal_nets_or_pin_requests():
     fragment = _stepper_fragment(X_AXIS, [X_JOINT], {})
     assert not any(r.role in (PinRole.STEP, PinRole.DIR, PinRole.ENABLE) for r in fragment.requests)
-    assert not any("stepgen" in n or "parport" in n for n in fragment.nets)
+    assert not any("stepgen" in n or "parport" in n for n in wires(fragment))
 
 
 def test_joint_pins_become_one_firmware_stepgen_module():
@@ -102,7 +104,7 @@ def test_a_joint_with_no_step_pin_gets_no_firmware_module():
 
 def test_endstop_signal_is_named_from_the_endstop_not_the_axis():
     fragment = _stepper_fragment(X_AXIS, [X_JOINT], {"endstop_x": X_ENDSTOP})
-    assert "net endstop_x-sw => joint.0.home-sw-in" in fragment.nets
+    assert "net endstop_x-sw => joint.0.home-sw-in" in wires(fragment)
 
     request = next(r for r in fragment.requests if r.role is PinRole.ENDSTOP)
     assert request.signal == "endstop_x-sw"
@@ -115,13 +117,13 @@ def test_endstop_wiring_targets_home_switch_only_never_a_limit():
     can home. `3Dprinter.hal` wires both; this compiler deliberately
     does not, matching the parport reference machine."""
     fragment = _stepper_fragment(X_AXIS, [X_JOINT], {"endstop_x": X_ENDSTOP})
-    assert "net endstop_x-sw => joint.0.home-sw-in" in fragment.nets
-    assert not any("lim-sw-in" in n for n in fragment.nets)
+    assert "net endstop_x-sw => joint.0.home-sw-in" in wires(fragment)
+    assert not any("lim-sw-in" in n for n in wires(fragment))
 
 
 def test_axis_with_no_endstop_emits_no_home_wiring():
     fragment = _stepper_fragment(X_AXIS, [X_JOINT], {})
-    assert not any("home-sw" in n for n in fragment.nets)
+    assert not any("home-sw" in n for n in wires(fragment))
     assert not any(r.role is PinRole.ENDSTOP for r in fragment.requests)
 
 
@@ -138,8 +140,8 @@ def test_a_dual_motor_axis_wires_the_shared_endstop_into_both_joints():
 
     fragment = _stepper_fragment(y_axis, joints, endstops_by_id)
 
-    assert "net endstop_y-sw => joint.1.home-sw-in" in fragment.nets
-    assert "net endstop_y-sw => joint.2.home-sw-in" in fragment.nets
+    assert "net endstop_y-sw => joint.1.home-sw-in" in wires(fragment)
+    assert "net endstop_y-sw => joint.2.home-sw-in" in wires(fragment)
     assert sum(1 for r in fragment.requests if r.role is PinRole.ENDSTOP) == 1
 
 
@@ -159,8 +161,8 @@ def test_a_dual_motor_axis_wires_each_joint_to_its_own_distinct_endstop():
 
     fragment = _stepper_fragment(y_axis, joints, endstops_by_id)
 
-    assert "net endstop_y_min-sw => joint.1.home-sw-in" in fragment.nets
-    assert "net endstop_y1_min-sw => joint.2.home-sw-in" in fragment.nets
+    assert "net endstop_y_min-sw => joint.1.home-sw-in" in wires(fragment)
+    assert "net endstop_y1_min-sw => joint.2.home-sw-in" in wires(fragment)
     endstop_requests = {r.owner: r for r in fragment.requests if r.role is PinRole.ENDSTOP}
     assert set(endstop_requests) == {"endstop_y_min", "endstop_y1_min"}
 

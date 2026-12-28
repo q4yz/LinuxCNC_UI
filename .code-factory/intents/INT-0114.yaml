@@ -24,7 +24,7 @@ tags:
   - hal
 linkedIssueId: null
 createdAt: 2026-12-26T19:33:58.886Z
-updatedAt: 2026-12-26T19:35:00.023Z
+updatedAt: 2026-12-28T22:17:19.506Z
 anchorHashes:
   backend/machine/services/motion/JogGuard.py#method:INT-0114:preload_hal_pins: sha256:dc6165069b92f3a2
   backend/machine/services/motion/JogGuard.py#method:INT-0114:apply_initial: sha256:2bc9472e7352b155
@@ -33,5 +33,5 @@ anchorHashes:
   backend/machine/services/motion/JogGuard.py#method:INT-0114:halt: sha256:d52dc1ee080be429
   backend/machine/services/motion/JogGuard.py#method:INT-0114:release: sha256:d2b4d95a94ce1503
   backend/machine/services/motion/JogGuard.py#method:INT-0114:get_jog_guard: sha256:d2a652a9ab52951d
-  backend/system/services/halcompiler/components/JogGuardHalMapper.py#method:INT-0114:to_fragment: sha256:d24bef31bd9cb408
-  backend/system/services/halcompiler/components/JogGuardHalMapper.py#method:INT-0114:to_lines: sha256:3264cb2507c7aa32
+  backend/system/services/halcompiler/components/JogGuardHalMapper.py#method:INT-0114:to_fragment: sha256:022b00a2bc79d089
+  backend/system/services/halcompiler/components/JogGuardHalMapper.py#method:INT-0114:connect: sha256:67c9ab3cc782ce4b

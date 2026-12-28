@@ -2,6 +2,7 @@
 parsing, hardware.json, HAL compilation (IoBoardRouterMapper), and webgui nets."""
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -14,6 +15,7 @@ from MachineConfigParser import (
 from models.machineconfig.HardwareRecords import HardwareRecords
 from services.halcompiler import assemble_machine, compile_machine_hal, render_webgui_connections
 from services.machineconfig.hardware_json_generator import build_hardware_json
+from tests.hal_wires import wires
 
 PRINTER = Path("tests/fixtures/profiles/full_klipper.cfg").read_text()
 IO_BOARD = "\n[io_board ams]\nserial: /dev/serial/by-id/usb-ams\nbaud_rate: 250000\n"
@@ -56,23 +58,23 @@ def test_ams_reaches_hardware_json_and_routes_through_io_board():
     assert "loadusr -Wn io-ams " in hal
     assert "--motor=ams-slot-0=PC_2,PB_9,PC_3:0:0:" in hal
     assert "--motor=ams-slot-1=PB_8,PB_7,PC_3:1:1:64:500" in hal
-    assert "net user-enable-out => io-ams.enable" in hal
-    assert "net io-ams-connected io-ams.connected => io-ams-disc.in" in hal
-    assert "net io-ams-disconnected io-ams-disc.out => io-ams-disc-pause.in0" in hal
-    assert "net io-abort io-abort-or.out => io-ams.abort" in hal
-    assert "net io-move-start motion.digital-out-08 => io-ams.cmd.start" in hal
-    assert "net io-move-done io-ams.cmd.done => motion.digital-in-08" in hal
-    assert "net toolhead_filament-in => motion.digital-in-11" in hal
-    assert "net toolhead_filament-in => io-ams.ams-slot-0.stop-ext" in hal
+    assert "net user-enable-out => io-ams.enable" in wires(hal)
+    assert "net io-ams-connected io-ams.connected => io-ams-disc.in" in wires(hal)
+    assert "net io-ams-disconnected io-ams-disc.out => io-ams-disc-pause.in0" in wires(hal)
+    assert "net io-abort io-abort-or.out => io-ams.abort" in wires(hal)
+    assert "net io-move-start motion.digital-out-08 => io-ams.cmd.start" in wires(hal)
+    assert "net io-move-done io-ams.cmd.done => motion.digital-in-08" in wires(hal)
+    assert "net toolhead_filament-in => motion.digital-in-11" in wires(hal)
+    assert "net toolhead_filament-in => io-ams.ams-slot-0.stop-ext" in wires(hal)
 
     webgui = render_webgui_connections(payload)
-    assert "net io-ams-connected => webgui.ams-connected" in webgui
-    assert "net io-ams-disc-pause io-ams-disc-pause.out => halui.program.pause" in webgui
-    assert "net ams-manual-start webgui.ams-manual-start => io-ams.manual.start" in webgui
-    assert "net webgui-io-abort webgui.io-abort => io-abort-or.in1" in webgui
-    assert "net ams-slot-0-sensor => webgui.ams-slot-0-sensor" in webgui
-    assert "net ams-slot-0-mode io-ams.ams-slot-0.mode => webgui.ams-slot-0-mode" in webgui
-    assert "net ams-slot-1-mode io-ams.ams-slot-1.mode => webgui.ams-slot-1-mode" in webgui
+    assert "net io-ams-connected => webgui.ams-connected" in wires(webgui)
+    assert "net io-ams-disc-pause io-ams-disc-pause.out => halui.program.pause" in wires(webgui)
+    assert "net ams-manual-start webgui.ams-manual-start => io-ams.manual.start" in wires(webgui)
+    assert "net webgui-io-abort webgui.io-abort => io-abort-or.in1" in wires(webgui)
+    assert "net ams-slot-0-sensor => webgui.ams-slot-0-sensor" in wires(webgui)
+    assert "net ams-slot-0-mode io-ams.ams-slot-0.mode => webgui.ams-slot-0-mode" in wires(webgui)
+    assert "net ams-slot-1-mode io-ams.ams-slot-1.mode => webgui.ams-slot-1-mode" in wires(webgui)
 
 
 def test_ams_options_and_buffer():
@@ -100,17 +102,17 @@ def test_ams_options_and_buffer():
 
     hal = compile_machine_hal(payload)
     assert "loadrt ams_feed names=ams-feed" in hal
-    assert "net psf-in <= remora.PV." in hal
-    assert "net psf-in => ams-feed.buffer" in hal
-    assert "net ams-feed-active ams-feed.active => io-ams.follow.enable" in hal
-    assert "net ams-feed-target ams-feed.target-pos => io-ams.follow.target" in hal
-    assert "net io-follow-motor motion.analog-out-13 => io-ams.follow.motor" in hal
-    assert "net io-follow-enable motion.digital-out-10 => ams-feed.enable" in hal
+    assert re.search(r"^net psf-in remora\.PV\.\d", hal, re.M)
+    assert "net psf-in => ams-feed.buffer" in wires(hal)
+    assert "net ams-feed-active ams-feed.active => io-ams.follow.enable" in wires(hal)
+    assert "net ams-feed-target ams-feed.target-pos => io-ams.follow.target" in wires(hal)
+    assert "net io-follow-motor motion.analog-out-13 => io-ams.follow.motor" in wires(hal)
+    assert "net io-follow-enable motion.digital-out-10 => ams-feed.enable" in wires(hal)
 
     webgui = render_webgui_connections(payload)
-    assert "net psf-in => webgui.psf" in webgui
-    assert "net ve-program-running => ams-feed.program-running" in webgui
-    assert "net ams-pause ams-pause-or.out => halui.program.pause" in webgui
+    assert "net psf-in => webgui.psf" in wires(webgui)
+    assert "net ve-program-running => ams-feed.program-running" in wires(webgui)
+    assert "net ams-pause ams-pause-or.out => halui.program.pause" in wires(webgui)
 
 
 def test_analog_input_on_io_board():
@@ -118,7 +120,7 @@ def test_analog_input_on_io_board():
     payload = _payload(PRINTER + IO_BOARD + SENSORS + psf + AMS + "buffer: psf\n" + SLOT0)
     hal = compile_machine_hal(payload)
     assert "--analog=pc5=PC_5" in hal
-    assert "net psf-in <= io-ams.analog.pc5" in hal
+    assert "net psf-in <= io-ams.analog.pc5" in wires(hal)
 
 
 @pytest.mark.parametrize("cfg, error", [
@@ -147,4 +149,4 @@ def test_optional_hardware_enable_output():
     fragment = assemble_machine(payload)
     routed = [r for r in fragment.requests if r.owner == "ams"]
     assert [(r.signal, r.pin.pin_id) for r in routed] == [("user-enable-out", "PB7")]
-    assert any(n.startswith("net user-enable-out => remora.output.") for n in fragment.nets)
+    assert any(re.match(r"net user-enable-out .*=> .*remora\.output\.", n) for n in wires(fragment))

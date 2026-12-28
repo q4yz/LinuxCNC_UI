@@ -9,11 +9,12 @@ from models.machineconfig.HalFragmentModels import PinRequest, PinRole
 from services.halcompiler.mcus.VfdRs485RouterMapper import UnknownVfdPinError, VfdRs485RouterMapper
 
 from tests import typed_records as typed
+from tests.hal_wires import mapped, wires
 
 
 def _base_fragment(mcu):
     """The router takes a typed RouterMcu; the fixtures stay readable dicts."""
-    return VfdRs485RouterMapper.base_fragment(typed.router_mcu(mcu, 'vfd_rs485'))
+    return mapped(VfdRs485RouterMapper.base_fragment, typed.router_mcu(mcu, 'vfd_rs485'))
 
 
 
@@ -96,14 +97,14 @@ def test_ini_sidecar_carries_the_reference_register_map_verbatim():
 
 
 def test_output_pins_route_with_an_arrow_into_vfdmod():
-    fragment = VfdRs485RouterMapper.route([_request("vfd0:run-forward")])
-    assert "net spindle-forward => vfdmod.control.run-forward" in fragment.nets
+    fragment = mapped(VfdRs485RouterMapper.route, [_request("vfd0:run-forward")])
+    assert "net spindle-forward => vfdmod.control.run-forward" in wires(fragment)
 
 
 def test_input_pins_route_with_an_arrow_out_of_vfdmod():
     request = _request("vfd0:rpm-out", role=PinRole.SPINDLE_IN)
-    fragment = VfdRs485RouterMapper.route([request])
-    assert "net spindle-forward <= vfdmod.spindle.rpm-out" in fragment.nets
+    fragment = mapped(VfdRs485RouterMapper.route, [request])
+    assert "net spindle-forward <= vfdmod.spindle.rpm-out" in wires(fragment)
 
 
 def test_rpm_in_routes_to_the_spindle_group_not_control():
@@ -114,8 +115,8 @@ def test_rpm_in_routes_to_the_spindle_group_not_control():
     own working wiring, the RPM command pin lives under
     `vfdmod.spindle.*` alongside `rpm-out`, not `vfdmod.control.*`
     with `run-forward`/`run-reverse`."""
-    fragment = VfdRs485RouterMapper.route([_request("vfd0:rpm-in")])
-    assert "net spindle-forward => vfdmod.spindle.rpm-in" in fragment.nets
+    fragment = mapped(VfdRs485RouterMapper.route, [_request("vfd0:rpm-in")])
+    assert "net spindle-forward => vfdmod.spindle.rpm-in" in wires(fragment)
 
 
 def test_health_pins_route_through_the_same_generic_table():
@@ -125,28 +126,28 @@ def test_health_pins_route_through_the_same_generic_table():
         ("error-count", "vfdmod.rs485.error-count"),
     ):
         request = _request(f"vfd0:{pin_id}", role=PinRole.SPINDLE_IN)
-        fragment = VfdRs485RouterMapper.route([request])
-        assert f"net spindle-forward <= {hal_pin}" in fragment.nets
+        fragment = mapped(VfdRs485RouterMapper.route, [request])
+        assert f"net spindle-forward <= {hal_pin}" in wires(fragment)
 
 
 def test_unknown_pin_id_raises_instead_of_emitting_bad_hal():
     with pytest.raises(UnknownVfdPinError, match="frobnicate"):
-        VfdRs485RouterMapper.route([_request("vfd0:frobnicate")])
+        mapped(VfdRs485RouterMapper.route, [_request("vfd0:frobnicate")])
 
 
 def test_inverted_output_gets_a_not_stage_before_the_pin():
-    fragment = VfdRs485RouterMapper.route([_request("vfd0:!run-forward")])
+    fragment = mapped(VfdRs485RouterMapper.route, [_request("vfd0:!run-forward")])
     assert "loadrt not names=not-spindle_digital-spindle_out" in fragment.loadrt
-    assert "net spindle-forward => not-spindle_digital-spindle_out.in" in fragment.nets
-    assert "net spindle-forward-raw not-spindle_digital-spindle_out.out => vfdmod.control.run-forward" in fragment.nets
+    assert "net spindle-forward => not-spindle_digital-spindle_out.in" in wires(fragment)
+    assert "net spindle-forward-raw not-spindle_digital-spindle_out.out => vfdmod.control.run-forward" in wires(fragment)
 
 
 def test_inverted_input_gets_a_not_stage_after_the_pin():
     request = _request("vfd0:!at-speed", role=PinRole.SPINDLE_IN)
-    fragment = VfdRs485RouterMapper.route([request])
+    fragment = mapped(VfdRs485RouterMapper.route, [request])
     assert "loadrt not names=not-spindle_digital-spindle_in" in fragment.loadrt
-    assert "net spindle-forward-raw vfdmod.spindle.at-speed => not-spindle_digital-spindle_in.in" in fragment.nets
-    assert "net spindle-forward not-spindle_digital-spindle_in.out" in fragment.nets
+    assert "net spindle-forward-raw vfdmod.spindle.at-speed => not-spindle_digital-spindle_in.in" in wires(fragment)
+    assert "net spindle-forward not-spindle_digital-spindle_in.out" in wires(fragment)
 
 
 def test_ini_sidecar_is_valid_ini_text():

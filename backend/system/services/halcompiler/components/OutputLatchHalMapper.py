@@ -2,9 +2,10 @@
 per HAL signal, so it is latched — see :class:`OutputLatchHalMapper`."""
 from __future__ import annotations
 
-from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragment
+from models.machineconfig.HalFragmentModels import HalFragment
 from models.machineconfig.HardwareJsonModels import OutputPin
 from models.machineconfig.InputPinActionModels import HalpinSetAction
+from ..netlist import get_signal
 
 
 class OutputLatchHalMapper:
@@ -18,31 +19,22 @@ class OutputLatchHalMapper:
     @staticmethod
     def to_fragment(output_pin: OutputPin, sets: list[HalpinSetAction]) -> HalFragment:
         pin_id = output_pin.id
-        ui_edge = f"{pin_id}-ui-edge"
-        stages = [f"{pin_id}-set{k}" for k in range(len(sets) + 1)]
-        outs = [f"{pin_id}-x{k}" for k in range(len(sets))] + [f"{pin_id}-latched"]
-        fragment = HalFragment(
-            loadrt=[f"loadrt edge names={ui_edge}", *(f"loadrt mux2 names={s}" for s in stages)],
-            addf=[Addf(ui_edge, SERVO_THREAD, order=1), *(Addf(s, SERVO_THREAD, order=1) for s in stages)],
-            setp=[f"setp {ui_edge}.both 1"],
-            nets=[
-                f"net {pin_id}-ui-pulse <= {ui_edge}.out => {stages[0]}.sel",
-                f"net {pin_id}-latched => {stages[0]}.in0",
-            ],
-        )
-        for k, (stage, out) in enumerate(zip(stages, outs)):
-            fragment.nets.append(f"net {out} <= {stage}.out")
-            if k:
-                hal_set = sets[k - 1]
-                fragment.setp.append(f"setp {stage}.in1 {hal_set.value:g}")
-                fragment.nets.append(f"net {hal_set.pulse} => {stage}.sel")
-                fragment.nets.append(f"net {outs[k - 1]} => {stage}.in0")
+        latched = get_signal(f"{pin_id}-latched")
+        fragment = HalFragment()
+        ui_edge = fragment.load("edge", f"{pin_id}-ui-edge", order=1, both=1)
+        stage = fragment.load("mux2", f"{pin_id}-set0", order=1)
+        get_signal(f"{pin_id}-ui-pulse").write(f"{ui_edge}.out").read(f"{stage}.sel")
+        latched.read(f"{stage}.in0")
+        for k, hal_set in enumerate(sets):
+            following = fragment.load("mux2", f"{pin_id}-set{k + 1}", order=1, in1=f"{hal_set.value:g}")
+            get_signal(hal_set.pulse).read(f"{following}.sel")
+            get_signal(f"{pin_id}-x{k}").write(f"{stage}.out").read(f"{following}.in0")
+            stage = following
+        latched.write(f"{stage}.out")
         if not output_pin.pwm:
-            on = f"{pin_id}-on"
-            fragment.loadrt.append(f"loadrt comp names={on}")
-            fragment.addf.append(Addf(on, SERVO_THREAD, order=1))
-            fragment.setp.append(f"setp {on}.in0 0.5")
-            fragment.nets.extend([f"net {pin_id}-latched => {on}.in1", f"net {pin_id}-out <= {on}.out"])
+            on = fragment.load("comp", f"{pin_id}-on", order=1, in0=0.5)
+            latched.read(f"{on}.in1")
+            get_signal(f"{pin_id}-out").write(f"{on}.out")
         return fragment
 
 

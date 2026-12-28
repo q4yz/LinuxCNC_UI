@@ -13,7 +13,6 @@ motion-class consistency, it assumes a payload with zero errors.
 
 from __future__ import annotations
 
-import dataclasses
 import json
 from typing import Any
 
@@ -54,6 +53,7 @@ from .mcus.ParportRouterMapper import ParportRouterMapper
 from .mcus.RemoraCanMapper import RemoraCanMapper
 from .mcus.RemoraRouterMapper import RemoraRouterMapper
 from .mcus.VfdRs485RouterMapper import VfdRs485RouterMapper
+from .netlist import Netlist, Signal, get_signal, new_netlist
 
 #: MCU ``connection`` value -> the router mapper that handles it.
 #: A request that resolves to any other MCU raises
@@ -117,6 +117,11 @@ class HalAssembler:
 
     # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def assemble(self) -> HalFragment:
+        with new_netlist() as netlist:
+            return self._assemble(netlist)
+
+    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
+    def _assemble(self, netlist: Netlist) -> HalFragment:
         capability_class = self._capability_class()
         component_fragments = (
             self._component_fragments(capability_class)
@@ -133,20 +138,19 @@ class HalAssembler:
             + self._io_pin_fragments()
         )
         if HardwareRecords.bed_mesh(self._payload) is not None:
-            # After every stepper mapper and before Z tilt: it rewrites the Z
+            # After every stepper mapper and before Z tilt: it goes into the Z
             # position nets (motion -> Z tilt -> bed mesh -> driver).
-            component_fragments.append(BedMeshHalMapper.to_fragment(self._z_joints(), component_fragments))
+            component_fragments.append(BedMeshHalMapper.to_fragment(self._z_joints()))
         z_tilt = HardwareRecords.z_tilt(self._payload)
         if z_tilt is not None:
-            # After every stepper mapper: it rewrites their Z position nets.
-            component_fragments.append(ZTiltHalMapper.to_fragment(z_tilt, component_fragments))
+            # After every stepper mapper: it goes into their Z position nets.
+            component_fragments.append(ZTiltHalMapper.to_fragment(z_tilt))
         aligned = JointShapeHalMapper.aligned_joints(self._payload)
         if aligned:
-            # Last splice = closest to motion; first in the list = runs right
+            # Last inserted = closest to motion; first in the list = runs right
             # after the motion controller (tier 1, before Z tilt's ramp).
-            component_fragments.insert(0, JointShapeHalMapper.align_fragment(aligned, component_fragments))
-        self._merge_override_duplicates(component_fragments)
-        self._share_writers(component_fragments)
+            component_fragments.insert(0, JointShapeHalMapper.align_fragment(aligned))
+        self._merge_override_duplicates(netlist, component_fragments)
         requests = self._deduplicated_requests(component_fragments)
         router_bases, router_routes = self._route(requests)
 
@@ -155,11 +159,10 @@ class HalAssembler:
             a.thread == BASE_THREAD for f in [*router_bases, *component_fragments, *router_routes] for a in f.addf)
         motion = MotionSystemHalMapper.to_fragment(len(self._joints_by_number), capability_class, base_thread)
 
-        # Order per README § 4: loadrt (motion, then MCU drivers) -> addf
-        # -> setp -> component-local nets -> router nets. combine()
-        # concatenates each field in fragment order, so this list order
-        # is what actually produces that field-level ordering.
-        result = combine([motion, *router_bases, *component_fragments, *router_routes])
+        # Order per README § 4: motion, MCU drivers, components, routers.
+        # combine() concatenates each field in fragment order, so this list
+        # order is what breaks ties within one thread tier.
+        result = combine([motion, *router_bases, *component_fragments, *router_routes, netlist.resolve()])
         self._render_firmware_configs(result)
         return result
 
@@ -222,29 +225,6 @@ class HalAssembler:
         mixing): their ``vel-cmd`` is the head's X / Y speed."""
         first = {a.id.lower(): a.joint_numbers[0] for a in self._axes if a.joint_numbers}
         return (first["x"], first["y"]) if "x" in first and "y" in first else None
-
-    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
-    @staticmethod
-    def _share_writers(fragments: list[HalFragment]) -> None:
-        """A pin can be on one signal only: a later ``net <sig> <out-pin> =>
-        ...`` with an output pin an earlier net already writes (e.g.
-        ``motion.motion-type``: the probe gate and velocity extrusion) joins
-        that net's signal instead (``net <first-sig> => ...``)."""
-        first: dict[str, str] = {}
-        for fragment in fragments:
-            rewritten = []
-            for line in fragment.nets:
-                words = line.split()
-                if len(words) >= 3 and words[0] == "net" and words[2] != "=>" and "." in words[2]:
-                    pin, signal = words[2], words[1]
-                    if pin in first and first[pin] != signal:
-                        rest = words[3:]
-                        line = f"net {first[pin]} " + " ".join(rest) if rest else ""
-                    else:
-                        first.setdefault(pin, signal)
-                if line:
-                    rewritten.append(line)
-            fragment.nets = rewritten
 
     # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def velocity_extruder(self) -> str | None:
@@ -487,7 +467,7 @@ class HalAssembler:
         return [fragment] if fragment.firmware_modules else []
 
     # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
-    def _merge_override_duplicates(self, fragments: list[HalFragment]) -> None:
+    def _merge_override_duplicates(self, netlist: Netlist, fragments: list[HalFragment]) -> None:
         """Make an operator-permitted shared physical pin actually valid HAL.
 
         A HAL pin can be linked to exactly one signal — that's why the
@@ -502,55 +482,27 @@ class HalAssembler:
         two different signal names to one pin — invalid at HAL load
         even though the validator no longer complains.
 
-        Fix: pick the first-seen signal name as canonical and rewrite
-        every other fragment's `net` lines and `PinRequest`s that named
-        a "losing" signal to use it instead, so they all collapse onto
-        one physical route like a true shared endstop would.
+        Fix: the first-seen signal is the canonical one and the others
+        become it, so they all collapse onto one physical route like a
+        true shared endstop would.
         """
         if not self._duplicate_pin_overrides:
             return
 
-        by_pin: dict[str, list[str]] = {}
+        by_pin: dict[str, Signal] = {}
         for fragment in fragments:
             for request in fragment.requests:
                 if self._is_io_board_motor(request):
                     continue  # no HAL signal: every motor names its own pins to the board
                 if request.pin.qualified in self._duplicate_pin_overrides:
-                    signals = by_pin.setdefault(request.pin.qualified, [])
-                    if request.signal not in signals:
-                        signals.append(request.signal)
-
-        renames = {
-            losing: signals[0]
-            for signals in by_pin.values()
-            if len(signals) > 1
-            for losing in signals[1:]
-        }
-        if not renames:
-            return
-
-        for fragment in fragments:
-            fragment.nets = [self._rename_signal(line, renames) for line in fragment.nets]
-            fragment.requests = [
-                dataclasses.replace(
-                    r,
-                    signal=renames.get(r.signal, r.signal),
-                    # an IO-board motor's stop sensor is a signal too
-                    motor=(*r.motor[:3], renames.get(r.motor[3], r.motor[3])) if r.motor else None,
-                )
-                for r in fragment.requests
-            ]
+                    signal = get_signal(request.signal)
+                    netlist.join(signal, by_pin.setdefault(request.pin.qualified, signal))
 
     # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
     def _is_io_board_motor(self, request: PinRequest) -> bool:
         mcu = self._mcus_by_id.get(request.pin.mcu_id)
         return (mcu is not None and mcu.connection == "io_board"
                 and request.role in (PinRole.STEP, PinRole.DIR, PinRole.ENABLE))
-
-    # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them
-    @staticmethod
-    def _rename_signal(net_line: str, renames: dict[str, str]) -> str:
-        return " ".join(renames.get(token, token) for token in net_line.split())
 
     # -- firmware sidecars -------------------------------------------------- #
 
@@ -656,7 +608,7 @@ class HalAssembler:
         by_signal: dict[str, PinRequest] = {}
         for fragment in fragments:
             for request in fragment.requests:
-                by_signal.setdefault(request.signal, request)
+                by_signal.setdefault(get_signal(request.signal).name, request)
         return list(by_signal.values())
 
     # @intent:INT-0009 Mappers return HalFragment DTOs; only the assembler joins and orders them

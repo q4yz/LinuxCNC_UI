@@ -58,7 +58,8 @@ way the old `estop-out` source did.
 
 from __future__ import annotations
 
-from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragment
+from models.machineconfig.HalFragmentModels import HalFragment
+from ..netlist import get_signal, section
 
 #: 0.001 mm per external offset count (``axis.z.eoffset-scale``).
 COUNTS_PER_MM = 1000
@@ -71,7 +72,6 @@ EOFFSET_COUNTS = "z-eoffset-counts"
 class PauseInspectWebguiMapper:
     """`net`/`setp` lines wiring the Pause & Inspect safety feature."""
 
-
     #: `spindle.N.inhibit` is per-spindle (real `halcmd show` output
     #: confirmed there is no global `motion.spindle-inhibit`) — see
     #: module docstring for the single-spindle-only caveat.
@@ -81,7 +81,7 @@ class PauseInspectWebguiMapper:
     @staticmethod
     def to_fragment() -> HalFragment:
         """The realtime half, in ``machine.hal`` (``HalAssembler``, on the
-        same gate as :meth:`to_lines`). A realtime component can be
+        same gate as :meth:`connect`). A realtime component can be
         ``loadrt``-ed only once per session — a second ``loadrt sum2``
         fails "already exists" and its instances never appear; in
         ``machine.hal`` the renderer merges these with the other mappers'
@@ -90,43 +90,30 @@ class PauseInspectWebguiMapper:
         external offset: summed in counts of 0.001 mm (a bit -> float
         lift of 1 mm, the offset × 1000). The bed mesh is not in it: it
         is realtime, in the Z joints (BedMeshHalMapper)."""
-        return HalFragment(
-            loadrt=[
-                f"loadrt conv_bit_float names={LIFT_CONV}",
-                f"loadrt sum2 names={BABYSTEP_SUM}",
-                f"loadrt conv_float_s32 names={EOFFSET_COUNTS}",
-            ],
-            addf=[Addf(LIFT_CONV, SERVO_THREAD, order=2), Addf(BABYSTEP_SUM, SERVO_THREAD, order=2),
-                  Addf(EOFFSET_COUNTS, SERVO_THREAD, order=2)],
-            setp=[
-                "setp axis.z.eoffset-enable 1",
-                f"setp axis.z.eoffset-scale {1 / COUNTS_PER_MM}",
-                f"setp {BABYSTEP_SUM}.gain0 {COUNTS_PER_MM}",
-                f"setp {BABYSTEP_SUM}.gain1 {COUNTS_PER_MM}",
-            ],
-            nets=[
-                f"net inspect-z-lift-mm {LIFT_CONV}.out => {BABYSTEP_SUM}.in0",
-                f"net z-eoffset-total {BABYSTEP_SUM}.out => {EOFFSET_COUNTS}.in",
-                f"net z-eoffset-counts {EOFFSET_COUNTS}.out => axis.z.eoffset-counts",
-            ],
-        )
+        fragment = HalFragment()
+        fragment.load("conv_bit_float", LIFT_CONV, order=2)
+        fragment.load("sum2", BABYSTEP_SUM, order=2, gain0=COUNTS_PER_MM, gain1=COUNTS_PER_MM)
+        fragment.load("conv_float_s32", EOFFSET_COUNTS, order=2)
+        fragment.set("axis.z", eoffset_enable=1, eoffset_scale=1 / COUNTS_PER_MM)
+        get_signal("inspect-z-lift-mm").write(f"{LIFT_CONV}.out").read(f"{BABYSTEP_SUM}.in0")
+        get_signal("z-eoffset-total").write(f"{BABYSTEP_SUM}.out").read(f"{EOFFSET_COUNTS}.in")
+        get_signal("z-eoffset-counts").write(f"{EOFFSET_COUNTS}.out").read("axis.z.eoffset-counts")
+        return fragment
 
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
-    def to_lines() -> list[str]:
+    def connect() -> None:
         """The ``webgui`` / ``halui`` half, in ``webgui_connections.hal``:
         nets only — never ``loadrt`` / ``addf`` (see :meth:`to_fragment`)."""
-        return [
-            "# Pause & Inspect (external offsets & spindle inhibit) + the live Z offset",
-            f"net inspect-spindle-inhibit webgui.inspect-spindle-inhibit => spindle.{PauseInspectWebguiMapper._SPINDLE_INDEX}.inhibit",
-            # TRUE only while E-stop actually is active — see module
-            # docstring for why iocontrol.0.user-enable-out (estop-out)
-            # is the wrong polarity for this.
-            "net estop-is-active halui.estop.is-activated => axis.z.eoffset-clear",
-            f"net inspect-z-lift-bit webgui.inspect-z-lift => {LIFT_CONV}.in",
-            f"net z-offset-mm webgui.z-offset => {BABYSTEP_SUM}.in1",
-            "",
-        ]
+        section("# Pause & Inspect (external offsets & spindle inhibit) + the live Z offset")
+        get_signal("inspect-spindle-inhibit").write("webgui.inspect-spindle-inhibit").read(
+            f"spindle.{PauseInspectWebguiMapper._SPINDLE_INDEX}.inhibit")
+        # TRUE only while E-stop actually is active — see module
+        # docstring for why iocontrol.0.user-enable-out (estop-out)
+        # is the wrong polarity for this.
+        get_signal("estop-is-active").write("halui.estop.is-activated").read("axis.z.eoffset-clear")
+        get_signal("inspect-z-lift-bit").write("webgui.inspect-z-lift").read(f"{LIFT_CONV}.in")
+        get_signal("z-offset-mm").write("webgui.z-offset").read(f"{BABYSTEP_SUM}.in1")
 
 
 __all__ = ["PauseInspectWebguiMapper"]

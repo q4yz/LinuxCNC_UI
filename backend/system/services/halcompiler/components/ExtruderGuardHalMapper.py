@@ -42,7 +42,8 @@ from __future__ import annotations
 from typing import Iterable, Optional
 
 from models.machineconfig.HardwareJsonModels import Stepper, Tool
-from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragment
+from models.machineconfig.HalFragmentModels import HalFragment
+from ..netlist import get_signal
 
 #: Klipper's default ``min_extrude_temp`` (°C).
 DEFAULT_MIN_EXTRUDE_TEMP = 170.0
@@ -78,49 +79,41 @@ class ExtruderGuardHalMapper:
         comp = ExtruderGuardHalMapper.component(tool_id)
         min_temp = DEFAULT_MIN_EXTRUDE_TEMP if tool.min_extrude_temp is None else tool.min_extrude_temp
         fragment = HalFragment()
-        fragment.loadrt.append(f"loadrt extruder names={comp}")
         # after motion (order 1): reads this period's vel-cmd
-        fragment.addf.append(Addf(comp, SERVO_THREAD, order=2))
-        fragment.setp.append(f"setp {comp}.min-extrude-temp {min_temp:g}")
+        fragment.load("extruder", comp, order=2, min_extrude_temp=f"{min_temp:g}")
         if tool.pressure_advance_smooth_time is not None:
-            fragment.setp.append(f"setp {comp}.pa-smooth-time {tool.pressure_advance_smooth_time:g}")
-        fragment.nets.append(f"net {tool.sensor}-PV => {comp}.current-temp")
-        fragment.nets.append(f"net {tool_id}-vel-cmd joint.{joint_number}.vel-cmd => {comp}.vel-cmd")
+            fragment.set(comp, pa_smooth_time=f"{tool.pressure_advance_smooth_time:g}")
+        get_signal(f"{tool.sensor}-PV").read(f"{comp}.current-temp")
+        get_signal(f"{tool_id}-vel-cmd").write(f"joint.{joint_number}.vel-cmd").read(f"{comp}.vel-cmd")
         # homing sets the position in place: no guard meanwhile
-        fragment.nets.append(f"net {tool_id}-homing joint.{joint_number}.homing => {comp}.homing")
+        get_signal(f"{tool_id}-homing").write(f"joint.{joint_number}.homing").read(f"{comp}.homing")
         # the machine is on: velocity extrusion's gate (it stayed FALSE
         # unconnected, so printing moves extruded nothing)
-        fragment.nets.append(f"net machine-enabled motion.motion-enabled => {comp}.machine-enabled")
+        get_signal("machine-enabled").write("motion.motion-enabled").read(f"{comp}.machine-enabled")
         # Pressure advance only while X / Y move, and never pushing the
         # stepgen past the joint's MAX_VELOCITY (a CAN node's step-rate limit).
         if xy_joints is not None:
-            x, y = xy_joints
-            fragment.nets.append(f"net {tool_id}-vel-x joint.{x}.vel-cmd => {comp}.vel-x")
-            fragment.nets.append(f"net {tool_id}-vel-y joint.{y}.vel-cmd => {comp}.vel-y")
-        fragment.setp.append(f"setp {comp}.max-velocity [JOINT_{joint_number}]MAX_VELOCITY")
+            for axis, joint in zip("xy", xy_joints):
+                get_signal(f"{tool_id}-vel-{axis}").write(f"joint.{joint}.vel-cmd").read(f"{comp}.vel-{axis}")
+        fragment.set(comp, max_velocity=f"[JOINT_{joint_number}]MAX_VELOCITY")
         if flow:
             n = joint_number
-            fragment.nets.extend([
-                f"net j{n}pos-cmd joint.{n}.motor-pos-cmd => {comp}.pos-cmd-in",
-                f"net j{n}pos-cmd-flow {comp}.pos-cmd-out => remora.joint.{n}.pos-cmd",
-                f"net j{n}pos-fb remora.joint.{n}.pos-fb => {comp}.pos-fb-in",
-                f"net j{n}pos-fb-flow {comp}.pos-fb-out => joint.{n}.motor-pos-fb",
-            ])
+            get_signal(f"j{n}pos-cmd").write(f"joint.{n}.motor-pos-cmd").read(f"{comp}.pos-cmd-in")
+            get_signal(f"j{n}pos-cmd-flow").write(f"{comp}.pos-cmd-out").read(f"remora.joint.{n}.pos-cmd")
+            get_signal(f"j{n}pos-fb").write(f"remora.joint.{n}.pos-fb").read(f"{comp}.pos-fb-in")
+            get_signal(f"j{n}pos-fb-flow").write(f"{comp}.pos-fb-out").read(f"joint.{n}.motor-pos-fb")
         if flow and velocity_extrusion:
             # Velocity extrusion (core.velocity_extrusion): the ratio (M67),
             # the path speed and the move type (feed / arc only extrude).
             from core.velocity_extrusion import VE_AOUT
 
-            fragment.nets.extend([
-                f"net ve-ratio motion.analog-out-{VE_AOUT:02d} => {comp}.ve-ratio",
-                # the tool's real speed, measured from the commanded position:
-                # motion.current-vel is the SUM of both segments' speeds in a
-                # corner blend (over-extruded corners, seams, top layers)
-                f"net ve-pos-x axis.x.pos-cmd => {comp}.pos-x",
-                f"net ve-pos-y axis.y.pos-cmd => {comp}.pos-y",
-                f"net ve-pos-z axis.z.pos-cmd => {comp}.pos-z",
-                f"net ve-motion-type motion.motion-type => {comp}.motion-type",
-            ])
+            get_signal("ve-ratio").write(f"motion.analog-out-{VE_AOUT:02d}").read(f"{comp}.ve-ratio")
+            # the tool's real speed, measured from the commanded position:
+            # motion.current-vel is the SUM of both segments' speeds in a
+            # corner blend (over-extruded corners, seams, top layers)
+            for axis in "xyz":
+                get_signal(f"ve-pos-{axis}").write(f"axis.{axis}.pos-cmd").read(f"{comp}.pos-{axis}")
+            get_signal("ve-motion-type").write("motion.motion-type").read(f"{comp}.motion-type")
         return fragment
 
 

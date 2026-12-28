@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from MachineConfigParser import InvalidValueError, MachineConfigParser
 from services.machineconfig.hardware_json_generator import build_hardware_json
+from tests.hal_wires import mapped, wires
 
 FIXTURES = Path("tests/fixtures/profiles")
 PRINTER = (FIXTURES / "full_klipper.cfg").read_text()
@@ -45,7 +46,7 @@ def test_probe_on_z_s_board_gets_a_latch(tmp_path):
     # the probe keeps its Digital Pin input (LinuxCNC's G38 stops on it)
     assert any(m.get("Type") == "Digital Pin" and m.get("Pin") == "PG_13" for m in modules(configs))
     hal = (configs / "machine.hal").read_text(encoding="utf-8")
-    assert f"net probe-latch <= remora.PV.{module['PV[i]']}" in hal
+    assert f"net probe-latch <= remora.PV.{module['PV[i]']}" in wires(hal)
 
 
 def test_no_probe_no_latch(tmp_path):
@@ -64,7 +65,7 @@ def test_the_router_adds_a_latch_only_when_asked():
     def route(latch_joint):
         request = PinRequest(signal="probe-in", role=PinRole.DIGITAL_IN, pin=PinStringMapper.from_string("PG13"),
                              owner="probe", latch_joint=latch_joint)
-        return [m.module.get("Type") for m in RemoraRouterMapper.route([request]).firmware_modules]
+        return [m.module.get("Type") for m in mapped(RemoraRouterMapper.route, [request]).firmware_modules]
 
     assert route(None) == ["Digital Pin"]
     assert route(2) == ["Digital Pin", "Probe Latch"]

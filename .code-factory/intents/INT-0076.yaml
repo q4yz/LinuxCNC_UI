@@ -20,10 +20,10 @@ tags:
   - remora
 linkedIssueId: null
 createdAt: 2026-12-07T20:25:07.000Z
-updatedAt: 2026-12-21T16:39:43.589Z
+updatedAt: 2026-12-28T22:17:18.166Z
 anchorHashes:
   backend/system/services/halcompiler/mcus/ParportRouterMapper.py#method:INT-0076:base_fragment: sha256:8630544436e9bb70
-  backend/system/services/halcompiler/mcus/ParportRouterMapper.py#method:INT-0076:route: sha256:6b125ebd326e94b6
+  backend/system/services/halcompiler/mcus/ParportRouterMapper.py#method:INT-0076:route: sha256:05e7300acddc441c
   backend/system/services/halcompiler/mcus/ParportRouterMapper.py#method:INT-0076:_normalize_pin_id: sha256:0763f46b314f0262
   backend/system/services/halcompiler/mcus/RemoraCanMapper.py#method:INT-0076:is_node: sha256:a6b0003cfec97fbd
   backend/system/services/halcompiler/mcus/RemoraCanMapper.py#method:INT-0076:hub_id: sha256:f8dc0180329352cd
@@ -36,10 +36,10 @@ anchorHashes:
   backend/system/services/halcompiler/mcus/RemoraCanMapper.py#method:INT-0076:pwm_settings: sha256:7d14fd55119fd2a6
   backend/system/services/halcompiler/mcus/RemoraCanMapper.py#method:INT-0076:can_block: sha256:5aaa96d0f7eee710
   backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:thermistor_curve: sha256:e71d603e8035b9f6
-  backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:base_fragment: sha256:e19e76aafce83642
+  backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:base_fragment: sha256:9c527aaf380a7c6a
   backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:_driver_params: sha256:32c07975746ac3d6
   backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:config_sync_line: sha256:3cb7cda5c1e3b6f3
   backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:sync_script_name: sha256:19050569066554b6
   backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:config_sync_script: sha256:9db028b310ec6179
   backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:link_args: sha256:568892aec96941f2
-  backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:route: sha256:9da3da7b4b02e0f7
+  backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:route: sha256:b3b16d6dd5750258

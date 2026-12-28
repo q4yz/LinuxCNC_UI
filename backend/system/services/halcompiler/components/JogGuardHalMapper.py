@@ -20,7 +20,8 @@ Step jogs, handwheels and other UIs never set ``jog-active``.
 """
 from __future__ import annotations
 
-from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragment
+from models.machineconfig.HalFragmentModels import HalFragment
+from ..netlist import get_signal, section
 
 #: As the backend's watchdog (``jog_watchdog.WATCHDOG_TIMEOUT_MS``).
 HEARTBEAT_TIMEOUT_S = 0.5
@@ -40,46 +41,31 @@ class JogGuardHalMapper:
     @staticmethod
     def to_fragment() -> HalFragment:
         """The realtime half, in ``machine.hal``."""
-        return HalFragment(
-            loadrt=[
-                f"loadrt oneshot names={ALIVE}",
-                f"loadrt and2 names={STALE},{MOVING}",
-                f"loadrt timedelay names={GRACE}",
-                f"loadrt or2 names={CUT}",
-                f"loadrt not names={ENABLE}",
-            ],
-            addf=[Addf(name, SERVO_THREAD, order=0) for name in (ALIVE, STALE, MOVING, GRACE, CUT, ENABLE)],
-            setp=[
-                f"setp {ALIVE}.width {HEARTBEAT_TIMEOUT_S}",
-                f"setp {ALIVE}.retriggerable 1",
-                f"setp {ALIVE}.rising 1",
-                f"setp {ALIVE}.falling 1",
-                f"setp {GRACE}.on-delay {STOP_GRACE_S}",
-                f"setp {GRACE}.off-delay 0",
-            ],
-            nets=[
-                f"net jog-guard-late {ALIVE}.out-not => {STALE}.in0",
-                f"net jog-guard-stop {STALE}.out => motion.jog-stop {MOVING}.in0",
-                f"net jog-is-active motion.jog-is-active => {MOVING}.in1",
-                f"net jog-guard-runs-on {MOVING}.out => {GRACE}.in",
-                f"net jog-guard-overdue {GRACE}.out => {CUT}.in0",
-                f"net jog-guard-off {CUT}.out => {ENABLE}.in",
-                f"net motion-allowed {ENABLE}.out => motion.enable",
-            ],
-        )
+        fragment = HalFragment()
+        fragment.load("oneshot", ALIVE, order=0, width=HEARTBEAT_TIMEOUT_S, retriggerable=1, rising=1, falling=1)
+        fragment.load("and2", STALE, order=0)
+        fragment.load("and2", MOVING, order=0)
+        fragment.load("timedelay", GRACE, order=0, on_delay=STOP_GRACE_S, off_delay=0)
+        fragment.load("or2", CUT, order=0)
+        fragment.load("not", ENABLE, order=0)
+        get_signal("jog-guard-late").write(f"{ALIVE}.out-not").read(f"{STALE}.in0")
+        get_signal("jog-guard-stop").write(f"{STALE}.out").read("motion.jog-stop", f"{MOVING}.in0")
+        get_signal("jog-is-active").write("motion.jog-is-active").read(f"{MOVING}.in1")
+        get_signal("jog-guard-runs-on").write(f"{MOVING}.out").read(f"{GRACE}.in")
+        get_signal("jog-guard-overdue").write(f"{GRACE}.out").read(f"{CUT}.in0")
+        get_signal("jog-guard-off").write(f"{CUT}.out").read(f"{ENABLE}.in")
+        get_signal("motion-allowed").write(f"{ENABLE}.out").read("motion.enable")
+        return fragment
 
     # @intent:INT-0114 A realtime HAL guard stops a continuous jog without the backend or milltask
     @staticmethod
-    def to_lines() -> list[str]:
+    def connect() -> None:
         """The ``webgui`` half, in ``webgui_connections.hal``."""
-        return [
-            "# Jog guard: stops a jog and the machine without milltask",
-            f"net jog-active webgui.jog-active => {STALE}.in1",
-            f"net jog-heartbeat webgui.jog-heartbeat => {ALIVE}.in",
-            f"net jog-halt webgui.jog-halt => {ALIVE}.reset",
-            f"net estop-activate => {CUT}.in1",
-            "",
-        ]
+        section("# Jog guard: stops a jog and the machine without milltask")
+        get_signal("jog-active").write("webgui.jog-active").read(f"{STALE}.in1")
+        get_signal("jog-heartbeat").write("webgui.jog-heartbeat").read(f"{ALIVE}.in")
+        get_signal("jog-halt").write("webgui.jog-halt").read(f"{ALIVE}.reset")
+        get_signal("estop-activate").read(f"{CUT}.in1")
 
 
 __all__ = ["JogGuardHalMapper"]

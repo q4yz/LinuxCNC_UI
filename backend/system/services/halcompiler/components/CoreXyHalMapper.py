@@ -27,7 +27,8 @@ error the shaper expects.
 
 from __future__ import annotations
 
-from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragment
+from models.machineconfig.HalFragmentModels import HalFragment
+from ..netlist import get_signal
 
 A_CMD, B_CMD, X_FB, Y_FB = "corexy-a", "corexy-b", "corexy-x", "corexy-y"
 
@@ -38,45 +39,30 @@ class CoreXyHalMapper:
     def to_fragment(x: int, y: int, shaped: bool = False) -> HalFragment:
         """``x`` / ``y``: the joint numbers of the X and Y axes. ``shaped``:
         their ``jointshape`` instances feed the mixing and take its feedback."""
-        sums = (A_CMD, B_CMD, X_FB, Y_FB)
-        if shaped:
-            command = [
-                f"net j{x}pos-cmd-shaped => {A_CMD}.in0 {B_CMD}.in0",
-                f"net j{y}pos-cmd-shaped => {A_CMD}.in1 {B_CMD}.in1",
-            ]
-            feedback = [f"net j{x}pos-fb {X_FB}.out", f"net j{y}pos-fb {Y_FB}.out"]
-        else:
-            command = [
-                f"net j{x}pos-cmd joint.{x}.motor-pos-cmd => {A_CMD}.in0 {B_CMD}.in0",
-                f"net j{y}pos-cmd joint.{y}.motor-pos-cmd => {A_CMD}.in1 {B_CMD}.in1",
-            ]
-            feedback = [
-                f"net j{x}pos-fb {X_FB}.out => joint.{x}.motor-pos-fb",
-                f"net j{y}pos-fb {Y_FB}.out => joint.{y}.motor-pos-fb",
-            ]
-        return HalFragment(
-            loadrt=[f"loadrt sum2 names={name}" for name in sums],
-            # feedback right after remora.read (0), so motion / the shapers
-            # see this period's position; the motor commands after motion
-            # and the shapers (2), before remora.write (3)
-            addf=[Addf(X_FB, SERVO_THREAD, order=0), Addf(Y_FB, SERVO_THREAD, order=0),
-                  Addf(A_CMD, SERVO_THREAD, order=2), Addf(B_CMD, SERVO_THREAD, order=2)],
-            setp=[
-                f"setp {B_CMD}.gain1 -1",
-                f"setp {X_FB}.gain0 0.5",
-                f"setp {X_FB}.gain1 0.5",
-                f"setp {Y_FB}.gain0 0.5",
-                f"setp {Y_FB}.gain1 -0.5",
-            ],
-            nets=[
-                *command,
-                f"net corexy-a-cmd {A_CMD}.out => remora.joint.{x}.pos-cmd",
-                f"net corexy-b-cmd {B_CMD}.out => remora.joint.{y}.pos-cmd",
-                f"net corexy-a-fb remora.joint.{x}.pos-fb => {X_FB}.in0 {Y_FB}.in0",
-                f"net corexy-b-fb remora.joint.{y}.pos-fb => {X_FB}.in1 {Y_FB}.in1",
-                *feedback,
-            ],
-        )
+        fragment = HalFragment()
+        # feedback right after remora.read (0), so motion / the shapers
+        # see this period's position; the motor commands after motion
+        # and the shapers (2), before remora.write (3)
+        fragment.load("sum2", X_FB, order=0, gain0=0.5, gain1=0.5)
+        fragment.load("sum2", Y_FB, order=0, gain0=0.5, gain1=-0.5)
+        fragment.load("sum2", A_CMD, order=2)
+        fragment.load("sum2", B_CMD, order=2, gain1=-1)
+
+        for k, (joint, feedback) in enumerate(((x, X_FB), (y, Y_FB))):
+            if shaped:
+                command = get_signal(f"j{joint}pos-cmd-shaped")
+                get_signal(f"j{joint}pos-fb").write(f"{feedback}.out")
+            else:
+                command = get_signal(f"j{joint}pos-cmd").write(f"joint.{joint}.motor-pos-cmd")
+                get_signal(f"j{joint}pos-fb").write(f"{feedback}.out").read(f"joint.{joint}.motor-pos-fb")
+            command.read(f"{A_CMD}.in{k}", f"{B_CMD}.in{k}")
+        for k, (motor, joint, mixed) in enumerate((("a", x, A_CMD), ("b", y, B_CMD))):
+            get_signal(f"corexy-{motor}-cmd").write(f"{mixed}.out").read(f"remora.joint.{joint}.pos-cmd")
+            get_signal(f"corexy-{motor}-fb").write(f"remora.joint.{joint}.pos-fb").read(f"{X_FB}.in{k}", f"{Y_FB}.in{k}")
+        return fragment
+
+
+__all__ = ["CoreXyHalMapper"]
 
 
 __all__ = ["CoreXyHalMapper"]

@@ -11,6 +11,7 @@ from MachineConfigParser import InvalidValueError, MachineConfigParser
 from services.halcompiler import compile_machine_hal, render_webgui_connections, validate_machine
 from services.halcompiler.HalAssembler import HalAssembler
 from services.machineconfig.hardware_json_generator import build_hardware_json
+from tests.hal_wires import wires
 
 BASE = """
 [mcu]
@@ -43,7 +44,7 @@ def test_node_module_process_variables_and_sampler():
     for line in ("net adxl345-x <= remora.PV.0", "net adxl345-y <= remora.PV.1",
                  "loadrt sampler depth=4000 cfg=ff", "addf sampler.0 servo-thread",
                  "net adxl345-x => sampler.0.pin.0", "net adxl345-y => sampler.0.pin.1"):
-        assert line in hal, line
+        assert line in (wires(hal) if line.startswith("net") else hal), line
     config = json.loads(HalAssembler(payload).assemble().files["config_mcu.txt"])
     assert not any(m.get("Type") == "ADXL345" for m in config["Modules"])  # on the node, not the hub
     module = next(m for m in config["CAN"]["Nodes"][0]["Modules"] if m["Type"] == "ADXL345")

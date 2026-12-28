@@ -37,10 +37,11 @@ from __future__ import annotations
 from typing import Any
 
 from models.machineconfig.HardwareJsonModels import InputShaper
-from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragment
+from models.machineconfig.HalFragmentModels import HalFragment
 from models.machineconfig.PinModels import CapabilityClass
 
 from models.machineconfig.HardwareRecords import HardwareRecords
+from ..netlist import current_netlist, get_signal
 
 SHAPER_TYPES = {"zv": 1, "mzv": 2, "zvd": 3, "ei": 4}
 INI_SECTION = "INPUT_SHAPER"
@@ -77,7 +78,7 @@ class JointShapeHalMapper:
 
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
-    def align_fragment(joints: list[int], fragments: list[HalFragment]) -> HalFragment:
+    def align_fragment(joints: list[int]) -> HalFragment:
         """Time alignment (`.agent/component/input_shaper.md`): a shaper
         delays X / Y by its mean delay (EI at 74 Hz ~5.7 ms) while Z and the
         extruder ran undelayed — at 300 mm/s the Z hop came down and the
@@ -85,22 +86,14 @@ class JointShapeHalMapper:
         Every other joint gets a ``jointshape`` with the shaper off, a pure
         delay of ``align-delay``, closest to motion (spliced last, run right
         after the motion controller: before Z tilt, the bed mesh and the
-        extruder component). Splices ``fragments`` in place."""
+        extruder component)."""
         fragment = HalFragment()
-        if not joints:
-            return fragment
-        comps = [JointShapeHalMapper.align_component(n) for n in joints]
-        fragment.loadrt.append(f"loadrt jointshape names={','.join(comps)}")
-        for n, comp in zip(joints, comps):
-            from .ZTiltHalMapper import ZTiltHalMapper
-
-            ZTiltHalMapper._splice(
-                fragments, n, comp, cmd_suffix="-align", fb_suffix="-alignraw", what="shaper alignment",
-                pins=("pos-cmd-in", "pos-cmd-out", "pos-fb-in", "pos-fb-out"),
-            )
-            fragment.addf.append(Addf(comp, SERVO_THREAD, order=1))
-            fragment.setp.append(f"setp {comp}.shaper-type 0")
-        fragment.nets.append(f"net shaper-enable => {' '.join(f'{c}.enable' for c in comps)}")
+        netlist = current_netlist()
+        for n in joints:
+            comp = fragment.load("jointshape", JointShapeHalMapper.align_component(n), order=1, shaper_type=0)
+            netlist.insert_after(f"joint.{n}.motor-pos-cmd", "-align", f"{comp}.pos-cmd-in", f"{comp}.pos-cmd-out")
+            netlist.insert_before(f"joint.{n}.motor-pos-fb", "-alignraw", f"{comp}.pos-fb-in", f"{comp}.pos-fb-out")
+            get_signal("shaper-enable").read(f"{comp}.enable")
         return fragment
 
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
@@ -148,36 +141,25 @@ class JointShapeHalMapper:
         if not joints:
             return fragment
         shaper = shaper or InputShaper()
-        names = ",".join(JointShapeHalMapper.component(n) for n in sorted(joints))
-        fragment.loadrt.append(f"loadrt jointshape names={names}")
         y_joints = sorted(n for n, letter in joints.items() if letter == "y")
         for n in sorted(joints):
             letter = joints[n]
-            comp = JointShapeHalMapper.component(n)
-            fragment.addf.append(Addf(comp, SERVO_THREAD, order=2))
-            # machine.ini [INPUT_SHAPER] (calibration.ini overrides it at start)
-            fragment.setp.append(f"setp {comp}.shaper-type [{INI_SECTION}]TYPE_{letter.upper()}")
             damping = shaper.damping_x if letter == "x" else shaper.damping_y
-            fragment.setp.append(f"setp {comp}.damping {damping:g}")
-            if corexy:
-                stepgen = [f"net j{n}pos-cmd-shaped {comp}.pos-cmd-out", f"net j{n}pos-fb => {comp}.pos-fb-in"]
-            else:
-                stepgen = [
-                    f"net j{n}pos-cmd-shaped {comp}.pos-cmd-out => remora.joint.{n}.pos-cmd",
-                    f"net j{n}pos-fb remora.joint.{n}.pos-fb => {comp}.pos-fb-in",
-                ]
-            fragment.nets.extend([
-                f"net j{n}pos-cmd joint.{n}.motor-pos-cmd => {comp}.pos-cmd-in",
-                stepgen[0],
-                stepgen[1],
-                f"net j{n}pos-fb-shaped {comp}.pos-fb-out => joint.{n}.motor-pos-fb",
-            ])
+            # machine.ini [INPUT_SHAPER] (calibration.ini overrides it at start)
+            comp = fragment.load("jointshape", JointShapeHalMapper.component(n), order=2,
+                                 shaper_type=f"[{INI_SECTION}]TYPE_{letter.upper()}", damping=f"{damping:g}")
+            shaped = get_signal(f"j{n}pos-cmd-shaped").write(f"{comp}.pos-cmd-out")
+            feedback = get_signal(f"j{n}pos-fb").read(f"{comp}.pos-fb-in")
+            if not corexy:
+                shaped.read(f"remora.joint.{n}.pos-cmd")
+                feedback.write(f"remora.joint.{n}.pos-fb")
+            get_signal(f"j{n}pos-cmd").write(f"joint.{n}.motor-pos-cmd").read(f"{comp}.pos-cmd-in")
+            get_signal(f"j{n}pos-fb-shaped").write(f"{comp}.pos-fb-out").read(f"joint.{n}.motor-pos-fb")
             if letter == "x" and y_joints:
-                fragment.nets.append(f"net j{y_joints[0]}pos-cmd => {comp}.skew-ref")
-        # Off / E-stop: LinuxCNC copies the feedback into the command; the
-        # shaper is bypassed then (its delays made that loop ring).
-        enables = " ".join(f"{JointShapeHalMapper.component(n)}.enable" for n in sorted(joints))
-        fragment.nets.append(f"net shaper-enable motion.motion-enabled => {enables}")
+                get_signal(f"j{y_joints[0]}pos-cmd").read(f"{comp}.skew-ref")
+            # Off / E-stop: LinuxCNC copies the feedback into the command; the
+            # shaper is bypassed then (its delays made that loop ring).
+            get_signal("shaper-enable").write("motion.motion-enabled").read(f"{comp}.enable")
         return fragment
 
 

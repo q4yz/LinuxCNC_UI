@@ -16,6 +16,7 @@ from __future__ import annotations
 from models.machineconfig.HardwareJsonModels import McuInfo
 
 from mappers.mcu.McuMapper import McuMapper
+from ..netlist import get_signal, section
 
 
 class McuResetWebguiMapper:
@@ -23,16 +24,13 @@ class McuResetWebguiMapper:
 
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
-    def to_lines(mcu: McuInfo) -> list[str]:
+    def connect(mcu: McuInfo) -> None:
         # McuMapper's rule (shared with the runtime, which reads dicts)
         if not McuMapper.is_resettable(mcu.model_dump()):
-            return []
+            return
         signal = McuMapper.reset_pin_name(mcu.id)
-        return [
-            f"# MCU reset ({mcu.id})",
-            f"net {signal} webgui.{signal} => remora.PRU-reset",
-            "",
-        ]
+        section(f"# MCU reset ({mcu.id})")
+        get_signal(signal).write(f"webgui.{signal}").read("remora.PRU-reset")
 
 
 __all__ = ["McuResetWebguiMapper"]

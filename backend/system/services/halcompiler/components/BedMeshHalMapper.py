@@ -28,9 +28,10 @@ the live Z offset alone (`PauseInspectWebguiMapper`).
 
 from __future__ import annotations
 
-from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragment
+from models.machineconfig.HalFragmentModels import HalFragment
 
 from .ZTiltHalMapper import ZTiltHalMapper
+from ..netlist import get_signal
 
 COMPONENT = "bed-mesh"
 #: How fast the offset may change (mm/s): switching on / off, a new mesh.
@@ -46,34 +47,20 @@ class BedMeshHalMapper:
 
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
-    def to_fragment(z_joints: list[int], fragments: list[HalFragment]) -> HalFragment:
-        """Splice the offset into every Z joint of ``fragments`` (in place);
-        the new components as their own fragment."""
-        offsets = [BedMeshHalMapper.offset_name(k) for k in range(len(z_joints))]
-        fragment = HalFragment(
-            loadrt=[f"loadrt bedmesh names={COMPONENT}"]
-            + ([f"loadrt offset names={','.join(offsets)}"] if offsets else []),
-            # the mesh after the motion controller (order 2), then the offsets
-            addf=[Addf(COMPONENT, SERVO_THREAD, order=2)],
-            setp=[f"setp {COMPONENT}.max-rate {MAX_RATE_MM_PER_S:g}"],
-            nets=[
-                f"net bed-mesh-x axis.x.pos-cmd => {COMPONENT}.x",
-                f"net bed-mesh-y axis.y.pos-cmd => {COMPONENT}.y",
-            ],
-        )
+    def to_fragment(z_joints: list[int]) -> HalFragment:
+        """Put the offset into every Z joint's position loop."""
+        fragment = HalFragment()
+        # the mesh after the motion controller (order 2), then the offsets
+        fragment.load("bedmesh", COMPONENT, order=2, max_rate=f"{MAX_RATE_MM_PER_S:g}")
+        get_signal("bed-mesh-x").write("axis.x.pos-cmd").read(f"{COMPONENT}.x")
+        get_signal("bed-mesh-y").write("axis.y.pos-cmd").read(f"{COMPONENT}.y")
         if z_joints:
             # no offset while Z homes: it would shift Z's home by the mesh height there
-            fragment.nets.append(f"net bed-mesh-z-homed joint.{z_joints[0]}.homed => {COMPONENT}.homed")
-        for joint, offset in zip(z_joints, offsets):
-            ZTiltHalMapper._splice(fragments, joint, offset, cmd_suffix="-mesh", fb_suffix="-meshraw", what="bed_mesh")
-            fragment.addf += [
-                Addf(f"{offset}.update-feedback", SERVO_THREAD, order=0),
-                Addf(f"{offset}.update-output", SERVO_THREAD, order=2),
-            ]
-        if offsets:
-            fragment.nets.append(
-                f"net bed-mesh-offset {COMPONENT}.offset => {' '.join(f'{o}.offset' for o in offsets)}"
-            )
+            get_signal("bed-mesh-z-homed").write(f"joint.{z_joints[0]}.homed").read(f"{COMPONENT}.homed")
+        for k, joint in enumerate(z_joints):
+            offset = BedMeshHalMapper.offset_name(k)
+            ZTiltHalMapper.insert_offset(fragment, joint, offset, cmd_suffix="-mesh", fb_suffix="-meshraw", order=2)
+            get_signal("bed-mesh-offset").write(f"{COMPONENT}.offset").read(f"{offset}.offset")
         return fragment
 
 

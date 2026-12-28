@@ -7,6 +7,7 @@ import pytest
 from MachineConfigParser import InvalidValueError, MachineConfigParser
 from services.halcompiler import compile_machine_hal, render_webgui_connections
 from services.machineconfig.hardware_json_generator import build_hardware_json
+from tests.hal_wires import wires
 
 PRINTER = open("tests/fixtures/profiles/full_klipper.cfg").read()
 SHAPER = "\n[input_shaper]\nshaper_freq_x: 52.4\nshaper_freq_y: 41.8\nshaper_type_y: ei\n"
@@ -38,14 +39,14 @@ def test_jointshape_between_x_y_joints_and_their_stepgens():
     y = next(a["joint_numbers"][0] for a in payload["axes"] if a["id"] == "y")
     loadrt = next(l for l in hal if l.startswith("loadrt jointshape "))
     assert f"shape-j{x}" in loadrt and f"shape-j{y}" in loadrt
-    assert f"net j{x}pos-cmd joint.{x}.motor-pos-cmd => shape-j{x}.pos-cmd-in" in hal
-    assert f"net j{x}pos-cmd-shaped shape-j{x}.pos-cmd-out => remora.joint.{x}.pos-cmd" in hal
-    assert f"net j{x}pos-fb-shaped shape-j{x}.pos-fb-out => joint.{x}.motor-pos-fb" in hal
-    assert f"net j{x}pos-cmd joint.{x}.motor-pos-cmd => remora.joint.{x}.pos-cmd" not in hal
-    assert f"net j{y}pos-cmd => shape-j{x}.skew-ref" in hal
+    assert f"net j{x}pos-cmd joint.{x}.motor-pos-cmd => shape-j{x}.pos-cmd-in" in wires(hal)
+    assert f"net j{x}pos-cmd-shaped shape-j{x}.pos-cmd-out => remora.joint.{x}.pos-cmd" in wires(hal)
+    assert f"net j{x}pos-fb-shaped shape-j{x}.pos-fb-out => joint.{x}.motor-pos-fb" in wires(hal)
+    assert f"net j{x}pos-cmd joint.{x}.motor-pos-cmd => remora.joint.{x}.pos-cmd" not in wires(hal)
+    assert f"net j{y}pos-cmd => shape-j{x}.skew-ref" in wires(hal)
     # machine off / E-stop: the shapers are bypassed (their delays made LinuxCNC's
     # "command follows feedback" ring - the DRO jumped by mm, soft-limit errors)
-    assert f"net shaper-enable motion.motion-enabled => shape-j{x}.enable shape-j{y}.enable" in hal
+    assert f"net shaper-enable motion.motion-enabled => shape-j{x}.enable shape-j{y}.enable" in wires(hal)
     assert f"setp shape-j{x}.shaper-type [INPUT_SHAPER]TYPE_X" in hal
     assert f"setp shape-j{y}.shaper-type [INPUT_SHAPER]TYPE_Y" in hal
     from services.halcompiler.components.JointShapeHalMapper import JointShapeHalMapper
@@ -56,13 +57,13 @@ def test_jointshape_between_x_y_joints_and_their_stepgens():
     ini = render_ini_template("m", [], [], shaper_types=types).splitlines()
     assert "[INPUT_SHAPER]" in ini and "TYPE_X = 2" in ini and "TYPE_Y = 4" in ini
     z = next(a["joint_numbers"][0] for a in payload["axes"] if a["id"] == "z")
-    assert f"net j{z}pos-cmd joint.{z}.motor-pos-cmd => align-j{z}.pos-cmd-in" in hal  # Z: no shaper, only the delay
-    assert f"net j{z}pos-cmd-align align-j{z}.pos-cmd-out => remora.joint.{z}.pos-cmd" in hal
+    assert f"net j{z}pos-cmd joint.{z}.motor-pos-cmd => align-j{z}.pos-cmd-in" in wires(hal)  # Z: no shaper, only the delay
+    assert f"net j{z}pos-cmd-align align-j{z}.pos-cmd-out => remora.joint.{z}.pos-cmd" in wires(hal)
     webgui = render_webgui_connections(payload).splitlines()
-    assert f"net shaper-freq-x webgui.shaper-freq-x => shape-j{x}.shaper-freq" in webgui
-    assert f"net skew-xy webgui.skew-xy => shape-j{x}.skew-factor" in webgui
-    assert f"net resonance-amp-y webgui.resonance-amp-y => shape-j{y}.test-amp" in webgui
-    assert f"net resonance-freq webgui.resonance-freq => shape-j{x}.test-freq shape-j{y}.test-freq" in webgui
+    assert f"net shaper-freq-x webgui.shaper-freq-x => shape-j{x}.shaper-freq" in wires(webgui)
+    assert f"net skew-xy webgui.skew-xy => shape-j{x}.skew-factor" in wires(webgui)
+    assert f"net resonance-amp-y webgui.resonance-amp-y => shape-j{y}.test-amp" in wires(webgui)
+    assert f"net resonance-freq webgui.resonance-freq => shape-j{x}.test-freq shape-j{y}.test-freq" in wires(webgui)
 
 
 def test_shapers_run_before_the_board_write():
@@ -102,10 +103,10 @@ def test_every_other_joint_is_delayed_like_the_shapers():
     for n in others:
         assert f"align-j{n}" in loadrt
         assert f"setp align-j{n}.shaper-type 0" in hal
-        assert f"net j{n}pos-cmd joint.{n}.motor-pos-cmd => align-j{n}.pos-cmd-in" in hal  # closest to motion
+        assert f"net j{n}pos-cmd joint.{n}.motor-pos-cmd => align-j{n}.pos-cmd-in" in wires(hal)  # closest to motion
         assert any(l.endswith(f"align-j{n}.pos-fb-out => joint.{n}.motor-pos-fb") for l in hal)
         assert addf.index("addf motion-controller servo-thread") < addf.index(f"addf align-j{n} servo-thread")
-    assert any(l.startswith("net shaper-enable =>") and all(f"align-j{n}.enable" in l for n in others) for l in hal)
+    assert all(f"net shaper-enable => align-j{n}.enable" in wires(hal) for n in others)
     webgui = render_webgui_connections(payload).splitlines()
     delay = next(l for l in webgui if l.startswith("net shaper-align-delay webgui.shaper-align-delay => "))
     for comp in [f"shape-j{n}" for n in shaped] + [f"align-j{n}" for n in others]:

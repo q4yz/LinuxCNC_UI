@@ -14,6 +14,7 @@ from models.machineconfig.HalFragmentModels import PinRequest, PinRole
 from models.machineconfig.PinModels import CapabilityClass, ParsedPin
 from services.halcompiler import compile_machine_hal, validate_machine
 from services.halcompiler.mcus import IoBoardPinError, IoBoardRouterMapper
+from tests.hal_wires import mapped, wires
 
 CFG = """
 [mcu]
@@ -102,7 +103,7 @@ class _Mcu:
 
 
 def test_step_dir_enable_of_one_owner_are_one_motor():
-    fragment = IoBoardRouterMapper.route([
+    fragment = mapped(IoBoardRouterMapper.route, [
         _request(PinRole.STEP, "PA0"), _request(PinRole.DIR, "!PA1"), _request(PinRole.ENABLE, "!PC3"),
         _request(PinRole.STEP, "PB0", "slot2"), _request(PinRole.DIR, "PB1", "slot2"),
     ], mcu=_Mcu())
@@ -111,7 +112,7 @@ def test_step_dir_enable_of_one_owner_are_one_motor():
     assert "--motor=slot1=PA_0,PA_1,PC_3:1" in load  # dir inverted, enable active low
     assert "--motor=slot2=PB_0,PB_1,-:0" in load
     assert "--baud" not in load
-    assert fragment.nets == []
+    assert wires(fragment) == []
 
 
 @pytest.mark.parametrize("requests", [
@@ -122,8 +123,8 @@ def test_step_dir_enable_of_one_owner_are_one_motor():
 ])
 def test_requests_the_board_cannot_carry(requests):
     with pytest.raises(IoBoardPinError):
-        IoBoardRouterMapper.route(requests, mcu=_Mcu())
+        mapped(IoBoardRouterMapper.route, requests, mcu=_Mcu())
 
 
 def test_no_pins_no_component():
-    assert IoBoardRouterMapper.route([], mcu=_Mcu()).loadusr == []
+    assert mapped(IoBoardRouterMapper.route, [], mcu=_Mcu()).loadusr == []

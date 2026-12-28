@@ -37,16 +37,11 @@ from typing import Mapping
 
 from mappers.machineconfig import PinStringMapper
 from models.machineconfig.HardwareJsonModels import Estop, McuInfo
-from models.machineconfig.HalFragmentModels import (
-    SERVO_THREAD,
-    Addf,
-    HalFragment,
-    PinRequest,
-    PinRole,
-)
+from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragment, PinRequest, PinRole
 from models.machineconfig.PinModels import CapabilityClass
 
 from ..mcus.RemoraCanMapper import RemoraCanMapper
+from ..netlist import get_signal
 
 
 class EstopHalMapper:
@@ -86,15 +81,9 @@ class EstopHalMapper:
             return
         fragment.loadrt.append("loadrt estop_latch")
         fragment.addf.append(Addf("estop-latch.0", SERVO_THREAD, order=1))
-        fragment.nets.extend(
-            [
-                "net estop-fault => estop-latch.0.fault-in",
-                "net estop-reset <= iocontrol.0.user-request-enable",
-                "net estop-reset => estop-latch.0.reset",
-                "net estop-ext <= estop-latch.0.ok-out",
-                "net estop-ext => iocontrol.0.emc-enable-in",
-            ]
-        )
+        get_signal("estop-fault").read("estop-latch.0.fault-in")
+        get_signal("estop-reset").write("iocontrol.0.user-request-enable").read("estop-latch.0.reset")
+        get_signal("estop-ext").write("estop-latch.0.ok-out").read("iocontrol.0.emc-enable-in")
 
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
@@ -116,7 +105,7 @@ class EstopHalMapper:
             )
         )
         if owns_chain:
-            fragment.nets.append("net estop-out <= iocontrol.0.user-enable-out")
+            get_signal("estop-out").write("iocontrol.0.user-enable-out")
 
     # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
     @staticmethod
