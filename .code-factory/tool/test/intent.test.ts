@@ -9,6 +9,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { IntentRepository } from '../src/intent-repository.js';
 import { IntentScanner } from '../src/intent-scanner.js';
+import { fileIntentsText, intentText } from '../src/intent-text.js';
 import { vueScriptLines } from '../src/method-extractor.js';
 import { parseIntentIgnore } from '../src/intent-ignore.js';
 import { runIntentTests } from '../src/intent-tester.js';
@@ -652,6 +653,43 @@ describe('Code-Factory Intent CLI', () => {
   });
 });
 
+describe('What an agent gets of an intent', () => {
+  const makeRepo = (): string => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'intent-text-'));
+    const repo = new IntentRepository();
+    fs.writeFileSync(path.join(root, 'a.py'), '# @intent:INT-0001 Jog guard\ndef a(): ...\n');
+    fs.writeFileSync(path.join(root, 'b.py'), '# @intent:INT-0002 b\ndef b(): ...\n');
+    repo.save(root, { id: 'INT-0001', title: 'Jog guard', reason: 'A jog did not stop.', invariants: ['Never set jog-active.'], anchorHashes: { x: 'sha256:1' } });
+    repo.save(root, { id: 'INT-0002', title: 'b', reason: 'Nothing recorded yet.\n\nRelated: INT-0001 (Jog guard)' });
+    return root;
+  };
+
+  it('is the reason and the rules, without metadata, hashes and empty lists', () => {
+    const entry = new IntentRepository().findById(makeRepo(), 'INT-0001')!;
+    assert.equal(intentText(entry), 'INT-0001 Jog guard\nA jog did not stop.\nRules:\n- Never set jog-active.');
+  });
+
+  it('includes the related intents of a file', () => {
+    const root = makeRepo();
+    const { intents } = new IntentScanner().scanRepo(root);
+    const own = intents.filter((entry) => entry.id === 'INT-0002');
+    const text = fileIntentsText('b.py', own, intents);
+    assert.match(text, /^INT-0002 b\nNothing recorded yet\./);
+    assert.match(text, /\n\nINT-0001 Jog guard\n/);
+    assert.equal(fileIntentsText('c.py', [], intents), 'No intent in c.py.');
+  });
+
+  it('is searched in an index that follows the records', async () => {
+    const root = makeRepo();
+    const search = new IntentSearchService();
+    assert.equal((await search.search(root, 'jog guard'))[0].intentId, 'INT-0001');
+    new IntentRepository().save(root, { id: 'INT-0003', title: 'Spool holder', reason: 'New.' });
+    assert.equal((await search.search(root, 'spool holder'))[0].intentId, 'INT-0003');
+    new IntentRepository().delete(root, 'INT-0003');
+    assert.ok((await search.search(root, 'spool holder')).every((hit) => hit.intentId !== 'INT-0003'));
+  });
+});
+
 describe('Code-Factory Intent MCP Server (stdio)', () => {
   it('comes online, exposes intent + search tools, and runs intent_test & intent_search over MCP', async () => {
     const transport = new StdioClientTransport({
@@ -689,7 +727,12 @@ describe('Code-Factory Intent MCP Server (stdio)', () => {
         arguments: { query: 'immutable money currency value objects', language: 'typescript' },
       });
       const searchContent = searchCall.content as Array<{ type: string; text: string }>;
-      const searchResult = JSON.parse(searchContent[0].text);
+      assert.match(searchContent[0].text, /^INT-\d+ .+\n  \S+\.ts/);
+      const detailed = await client.callTool({
+        name: 'intent_search',
+        arguments: { query: 'immutable money currency value objects', language: 'typescript', details: true },
+      });
+      const searchResult = JSON.parse((detailed.content as Array<{ type: string; text: string }>)[0].text);
       assert.ok(searchResult.count >= 1);
       assert.equal(searchResult.hits[0].language, 'typescript');
     } finally {

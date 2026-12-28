@@ -236,4 +236,5 @@ docs/_build/
 # Code-Factory intent tool (vendored source) build output
 .code-factory/tool/dist/
 .code-factory/tool/dist-test/
-.code-factory/intent-index.json
+.code-factory/tool/.building/
+.code-factory/intent-index.json*

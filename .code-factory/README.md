@@ -59,7 +59,7 @@ still checked.
 INTENT_REQUIRE_METHODS=true node --test .code-factory/intent.test.mjs
 python3 .code-factory/annotate.py report backend/common      # uncovered methods per file
 python3 .code-factory/annotate.py add INT-0017 backend/common/core/users_db.py
-node .code-factory/tool/dist/cli.js ack-drift INT-0017 .     # record the drift hashes
+node .code-factory/intent.mjs ack-drift INT-0017 .     # record the drift hashes
 ```
 
 Every method outside `intentignore` is covered, `.vue` components included (their
@@ -78,7 +78,7 @@ recorded again:
 
 ```bash
 INTENT_REQUIRE_METHODS=true INTENT_STRICT_DRIFT=true INTENT_STRICT_ORPHANS=true node --test .code-factory/intent.test.mjs
-node .code-factory/tool/dist/cli.js ack-drift INT-0042 .   # after checking the record still holds
+node .code-factory/intent.mjs ack-drift INT-0042 .   # after checking the record still holds
 ```
 
 A new method needs an anchor: `python3 .code-factory/annotate.py add INT-xxxx FILE`
@@ -90,20 +90,25 @@ the files (above its Python decorators), taking the list from the strict test it
 ## Tooling (vendored in [tool/](tool/))
 
 The source of Code-Factory's intent tool lives in this repo, copied from
-q4yz/Code-Factory `codeFactory/intent` at commit `71ce865`. Build it once per checkout
-(`dist/` is not committed):
+q4yz/Code-Factory `codeFactory/intent` at commit `71ce865`, with changes made here that are not
+in Code-Factory yet: short text answers (`intent-text.ts`), a search index that follows the
+records and matches words, and server instructions. [intent.mjs](intent.mjs) runs it and
+builds it when it was never built or its source changed (`dist/` is not committed):
 
 ```bash
-cd .code-factory/tool && npm ci && npm run build && cd ../..
-node .code-factory/tool/dist/cli.js create . --title "…" --reason "…" --why "…" --invariant "…"
-node .code-factory/tool/dist/cli.js scan .                # anchors, broken refs, drift
-node .code-factory/tool/dist/cli.js ack-drift INT-0001 .  # after reviewing a change
-node .code-factory/tool/dist/cli.js export-test . --out .code-factory/intent.test.mjs   # regenerate intent.test.mjs
+node .code-factory/intent.mjs for-file FILE         # why a file is the way it is
+node .code-factory/intent.mjs get INT-0001
+node .code-factory/intent.mjs search "several descriptive words"
+node .code-factory/intent.mjs create . --title "…" --reason "…" --why "…" --invariant "…"
+node .code-factory/intent.mjs scan .                # anchors, broken refs, drift
+node .code-factory/intent.mjs ack-drift INT-0001 .  # after reviewing a change
+node .code-factory/intent.mjs export-test . --out .code-factory/intent.test.mjs   # regenerate intent.test.mjs
 ```
 
 MCP server for Claude Code (`intent_for_file`, `intent_create`, `intent_search`, …):
 [`.mcp.json`](../.mcp.json) at the repo root registers `code-factory-intent`. Claude Code
-asks you to approve it once; it needs the build above.
+asks you to approve it once.
 
 To take a newer Code-Factory version, copy `codeFactory/intent` over `tool/` again
-(without `node_modules/` and `dist/`) and update the commit above.
+(without `node_modules/` and `dist/`) and update the commit above. Copy the changes made here
+to Code-Factory first, or they are lost.

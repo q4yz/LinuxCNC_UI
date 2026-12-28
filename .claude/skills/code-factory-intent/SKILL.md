@@ -15,17 +15,15 @@ Whenever you are asked to add a feature, fix a bug, or find where a concern live
   - `intent_search` with a descriptive multi-word query (e.g. `"analog input io service"`, `"timelapse camera orientation"`, `"hal compiler io board"`).
   - `intent_find_similar` before introducing a new helper, service, or protocol to verify it does not duplicate an existing one.
   - `intent_for_file` before editing any file to inspect every decision and invariant tied to it.
-- **CLI fallback (when MCP is not mounted):**
-  - Ensure the tool is built once per checkout:
-    `test -f .code-factory/tool/dist/cli.js || (cd .code-factory/tool && npm ci && npm run build)`
-  - Search: `node .code-factory/tool/dist/cli.js search "<descriptive query>" .`
-  - Inspect a record directly: read `.code-factory/intents/INT-xxxx.yaml`.
+- **CLI fallback (when MCP is not mounted; builds itself when needed):**
+  - Search: `node .code-factory/intent.mjs search "<descriptive query>" .`
+  - Why a file is the way it is: `node .code-factory/intent.mjs for-file <file>`; one record: `… get INT-xxxx`.
 
 > Tip: The local search index uses lexical hash embeddings (`local-hash`), so **descriptive multi-word queries** work much better than single words.
 
 ## 2. Check "Why" Before Editing
 
-- Read the linked `INT-xxxx.yaml` (`reason`, `why`, `rejectedAlternatives`, `invariants`) before modifying any method marked with `@intent:INT-xxxx`.
+- Ask `intent_for_file` or `intent_get` (reason, rejected alternatives, rules; not the YAML files) before modifying any method marked with `@intent:INT-xxxx`.
 - Preserve every invariant, or explicitly update the YAML record if the user's request intentionally changes the decision.
 
 ## 3. Keep Anchors & Drift Clean After Editing
@@ -35,7 +33,7 @@ Whenever you are asked to add a feature, fix a bug, or find where a concern live
 - Anchor new methods quickly with `python3 .code-factory/annotate.py add INT-xxxx <file>`, or create a new intent record (`intent_create` / `cli.js create`) for a distinct new architectural decision.
 - After reviewing your changes against the record's invariants, update drift hashes:
   - MCP: `intent_acknowledge_drift`
-  - CLI: `node .code-factory/tool/dist/cli.js ack-drift INT-xxxx .`
+  - CLI: `node .code-factory/intent.mjs ack-drift INT-xxxx .`
 - Verify the strict CI gate before finishing:
   ```bash
   INTENT_REQUIRE_METHODS=true INTENT_STRICT_DRIFT=true INTENT_STRICT_ORPHANS=true node --test .code-factory/intent.test.mjs

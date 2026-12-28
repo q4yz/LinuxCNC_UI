@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import path from 'node:path';
 import { normalizePath } from './glob.js';
+import { fileIntentsText, intentText } from './intent-text.js';
 import { IntentRepository } from './intent-repository.js';
 import { IntentScanner } from './intent-scanner.js';
 import { runIntentTests } from './intent-tester.js';
@@ -127,10 +128,10 @@ Commands:
     --json                       Output JSON report
   list [repoPath]                List all Intent DB records (.code-factory/intents/*.yaml)
     --json                       Output JSON
-  get <id> [repoPath]            Show an Intent DB record and its code anchors
-    --json                       Output JSON
-  for-file <file> [repoPath]     Show intents linked to a specific file
-    --json                       Output JSON
+  get <id> [repoPath]            Show why: reason, rejected alternatives, rules
+    --json                       Output JSON with metadata, hashes and anchors
+  for-file <file> [repoPath]     Show why a file is the way it is (with related intents)
+    --json                       Output JSON with metadata, hashes and anchors
   create [repoPath]              Create a new Intent DB record
     --title <text>               Title (required)
     --id <id>                    Explicit ID (auto-assigns INT-xxxx if omitted)
@@ -360,20 +361,7 @@ async function main(): Promise<void> {
         if (asJson) {
           console.log(JSON.stringify({ intent: entry, anchors }, null, 2));
         } else {
-          console.log(`${entry.id} [${entry.status}] ${entry.title}`);
-          if (entry.language) console.log(`  Language: ${entry.language}`);
-          if (entry.framework) console.log(`  Framework: ${entry.framework}`);
-          if (entry.layer) console.log(`  Layer: ${entry.layer}`);
-          if (entry.symbolName) console.log(`  Symbol: ${entry.symbolName} (${entry.symbolKind ?? 'unknown'})`);
-          if (entry.reason) console.log(`  Reason: ${entry.reason}`);
-          if (entry.whyThisWorkedBest) console.log(`  Why this worked best: ${entry.whyThisWorkedBest}`);
-          if (entry.invariants.length) console.log(`  Invariants: ${entry.invariants.join('; ')}`);
-          console.log(`  Anchors (${anchors.length}):`);
-          for (const a of anchors) {
-            console.log(
-              `    - ${a.filePath}:${a.startLine}-${a.endLine} (${a.scope}${a.drifted ? ', DRIFTED' : ''})`
-            );
-          }
+          console.log(intentText(entry));
         }
         break;
       }
@@ -391,13 +379,8 @@ async function main(): Promise<void> {
         const intents = report.intents.filter((i) => ids.has(i.id));
         if (asJson) {
           console.log(JSON.stringify({ filePath: normFile, intents, anchors }, null, 2));
-        } else if (intents.length === 0) {
-          console.log(`No intents linked to ${normFile}`);
         } else {
-          console.log(`Intents for ${normFile}:`);
-          for (const entry of intents) {
-            console.log(`  - ${entry.id} [${entry.status}] ${entry.title}`);
-          }
+          console.log(fileIntentsText(normFile, intents, report.intents));
         }
         break;
       }

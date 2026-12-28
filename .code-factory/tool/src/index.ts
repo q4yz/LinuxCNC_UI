@@ -2,6 +2,7 @@ export * from './types.js';
 export * from './glob.js';
 export * from './file-scanner.js';
 export * from './intent-repository.js';
+export * from './intent-text.js';
 export * from './intent-scanner.js';
 export * from './method-extractor.js';
 export * from './intent-tester.js';

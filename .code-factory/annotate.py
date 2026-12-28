@@ -17,7 +17,7 @@ listed. The anchor is `<comment> @intent:ID <title>` with the record's title,
 indented like the method, above its Python decorators. Methods that already
 carry an anchor are left alone. Afterwards record the drift hashes:
 
-    node .code-factory/tool/dist/cli.js ack-drift INT-0017 .
+    node .code-factory/intent.mjs ack-drift INT-0017 .
 """
 from __future__ import annotations
 

@@ -62,9 +62,9 @@ Add this entry to your MCP configuration (`mcp.json` / `claude_desktop_config.js
 
 | Tool | Description |
 | --- | --- |
-| `intent_list` | List all Intent DB records in `.code-factory/intents/*.yaml` |
-| `intent_get` | Fetch an intent record by ID along with its current code anchors |
-| `intent_for_file` | Look up all intents linked to a specific file before editing it |
+| `intent_list` | ID and title of every intent |
+| `intent_get` | Why the code marked with this ID is the way it is, as short text (`details: true`: JSON with metadata, hashes and anchors) |
+| `intent_for_file` | The same for every intent of a file and the ones they name as `Related: INT-0001 (title)` |
 | `intent_scan` | Scan for `@intent` anchors, broken refs, unclosed `#region` blocks, orphans, and drift |
 | `intent_test` | Run intent invariant tests (including `requireMethodIntent` for every method) |
 | `intent_create` | Create a new Intent DB YAML record (with `language`, `framework`, `layer`, `symbolName`, `symbolKind`) |
@@ -72,7 +72,7 @@ Add this entry to your MCP configuration (`mcp.json` / `claude_desktop_config.js
 | `intent_delete` | Delete an Intent DB YAML record |
 | `intent_acknowledge_drift` | Refresh recorded SHA-256 `anchorHashes` after reviewing code changes |
 | `intent_index` | Build or sync the embedding search index (Local vector store or Elasticsearch 8+) |
-| `intent_search` | Semantic embedding search with strict `language`, `framework`, `layer`, `status` filters |
+| `intent_search` | ID, title and files of the best matches; semantic embedding search plus word matches, with strict `language`, `framework`, `layer`, `status` filters |
 | `intent_find_similar` | Find similar methods **within the same language** to merge into a shared component |
 
 ## How to Run the Tests (Check If Intent Tests Fail)

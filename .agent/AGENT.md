@@ -52,7 +52,7 @@ The code shows what it does. The intent says **why**: old requirements, failures
 
 Before the first edit of a file:
 
-1. Read `reason`, `alternativesRejected`, `invariants` and `lessonsLearned` of every intent in it. Skip `anchorHashes`.
+1. Ask the MCP server: `intent_for_file` (without MCP: `node .code-factory/intent.mjs for-file <file>`). It returns the reason, rejected alternatives and rules, also of related intents. Do not open the YAML files.
 2. Tell the user in one or two lines which rules affect your change, or "no intent affects this".
 3. If the code looks odd or unnecessary, assume there is a reason. Look for it before you remove it. If you find none, ask.
 
@@ -60,7 +60,7 @@ If your change breaks a rule, stop and ask the user. If they agree, update the i
 
 After the edit, write down what the next agent cannot see in the code: what failed, what surprised you, what must not change. Do not describe what the code does. If there is nothing new, write nothing.
 
-In Claude Code a hook (`.claude/settings.json` → `.code-factory/show-intent.mjs`) shows the intents before the first edit and before `git commit`, once per session. Other agents read them themselves.
+In Claude Code a hook (`.claude/settings.json` → `.code-factory/show-intent.mjs`) also shows the intents before the first edit and before `git commit`, once per session, in case nobody asked. Other agents have to ask themselves.
 
 ### Records, anchors and the CI gate
 
@@ -69,11 +69,11 @@ In Claude Code a hook (`.claude/settings.json` → `.code-factory/show-intent.mj
 - **Anchor placement:** Every method and function outside `.code-factory/intentignore` must have an `@intent:INT-xxxx <title>` comment directly above it (`# @intent:INT-xxxx …` above Python decorators, `// @intent:INT-xxxx …` in TS/Vue `<script setup>`). Whole-file decisions use `@intent-file:INT-xxxx …`. Do **not** use `#region` blocks or place `@intent:` on anything other than a method/function — CI rejects them.
 - **Adding & reviewing anchors:**
   - **Small and local: every file has its own intent.** Never anchor one intent in several files; a rule for a whole folder goes into [FOLDER_RULES.md](.agent/context/FOLDER_RULES.md). A method with its own decision gets its own intent on top.
-  - New file: `node .code-factory/tool/dist/cli.js create . …`, then anchor its methods with `python3 .code-factory/annotate.py add INT-xxxx <file>`. A new method in an existing file uses the file's intent.
+  - New file: `node .code-factory/intent.mjs create . …`, then anchor its methods with `python3 .code-factory/annotate.py add INT-xxxx <file>`. A new method in an existing file uses the file's intent.
   - Several files work together: name the main one's intent in the last line of the reason, `Related: INT-xxxx (title)`.
   - Nothing to say about why? Write exactly `Nothing recorded yet.` as the reason. Never invent one. Replace it when you learn something.
   - **Comments:** a file header is one short summary; the story behind it goes into the file's intent. A trap stays next to the line it is about, in one line.
-  - After changing an anchored method and verifying its record still holds, refresh its drift hash: `node .code-factory/tool/dist/cli.js ack-drift INT-xxxx .`. One intent at a time, after re-reading its rules — never all of them with a script.
+  - After changing an anchored method and verifying its record still holds, refresh its drift hash: `node .code-factory/intent.mjs ack-drift INT-xxxx .`. One intent at a time, after re-reading its rules — never all of them with a script.
 - **Strict CI gate:** CI runs:
   `INTENT_REQUIRE_METHODS=true INTENT_STRICT_DRIFT=true INTENT_STRICT_ORPHANS=true node --test .code-factory/intent.test.mjs`
   — failing on uncovered methods, unacknowledged drift, broken refs, `#region` blocks, or unreferenced active records. See [.code-factory/README.md](.code-factory/README.md).
