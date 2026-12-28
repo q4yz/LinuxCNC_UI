@@ -1,24 +1,4 @@
-"""OpenAPI operations -> agent tools. The schema is the only source.
-
-Nothing here lists tools by hand: every tool is one operation of a
-backend's live OpenAPI document, and everything about it comes from
-that document:
-
-* **whether** the agent gets it: ``x-agent`` (from the route's
-  permission, :mod:`core.permissions`): ``allow`` yes, ``confirm`` only
-  once operator confirmation exists, ``deny`` never; ``x-mcp: false``
-  (a schema-only route), ``deprecated``, and operations that neither
-  take nor return JSON / text (an upload form, a video stream) are left
-  out;
-* **name**: the method and path (``post_program_run``);
-* **description**: the summary and description;
-* **arguments**: the path and query parameters and the request body,
-  as a JSON schema with the referenced component schemas inlined.
-
-A call goes back through the REST API (:func:`build_request`), so the
-backend's permission check, validation and error handling apply as
-for any other caller.
-"""
+"""OpenAPI operations -> agent tools. The schema is the only source."""
 from __future__ import annotations
 
 import re

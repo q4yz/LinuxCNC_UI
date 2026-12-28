@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: INT-0247
+title: Bed mesh compensation on / off (.agent/component/bed_mesh.md)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: BedMeshService
+symbolKind: file
+reason: |-
+  Bed mesh compensation on / off (`.agent/component/bed_mesh.md`).
+
+  ``webgui.bed-mesh-enable`` is netted to ``bed-mesh.enable`` in
+  ``webgui_connections.hal`` (``BedMeshWebguiMapper``) on a machine with
+  ``[bed_mesh]``: the realtime ``bedmesh`` component then ramps its Z offset
+  (in the Z joints) to the mesh height under the nozzle; off, back to 0.
+  The meshes themselves are files, kept by the system service;
+  ``BedMeshLoader`` puts the active one into the component.
+
+  Related: INT-0065 (Probing, Z tilt, bed mesh and leveling share one MDI probing routine)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.476Z
+updatedAt: 2026-12-28T23:01:18.110Z
+anchorHashes:
+  backend/machine/services/motion/BedMeshService.py#method:INT-0247:preload_hal_pins: sha256:7b7a81d50946d3a7
+  backend/machine/services/motion/BedMeshService.py#method:INT-0247:_bed_mesh_pins: sha256:bed274ee5c5bf9bd
+  backend/machine/services/motion/BedMeshService.py#method:INT-0247:state: sha256:2a7eec77b90b4999
+  backend/machine/services/motion/BedMeshService.py#method:INT-0247:is_enabled: sha256:c8eb131bc4df7d04
+  backend/machine/services/motion/BedMeshService.py#method:INT-0247:set_enabled: sha256:4c2c6c4eca355a44
+  backend/machine/services/motion/BedMeshService.py#method:INT-0247:get_bed_mesh_service: sha256:686ab36f032eccb5

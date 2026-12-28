@@ -1,7 +1,5 @@
 <script setup lang="ts">
-// The running print looks failed: the picture and what to do. Mounted once
-// in App.vue; the 1 Hz snapshot says when. Stop and Resume stay where they
-// always are.
+// The running print looks failed: the picture and what to do.
 import { computed, ref } from "vue";
 import { storeToRefs } from "pinia";
 
@@ -20,7 +18,7 @@ const consoleStore = useConsoleStore();
 const answered = ref<number | null>(null);
 const hold = computed(() => (spaghetti.value && spaghetti.value.picture !== answered.value ? spaghetti.value : null));
 
-// @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+// @intent:INT-0423 The running print looks failed: the picture and what to do
 async function answer(ignorePrint: boolean): Promise<void> {
   const picture = hold.value?.picture ?? null;
   try {

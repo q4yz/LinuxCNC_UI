@@ -1,8 +1,4 @@
-"""``linuxcnc.command()`` in its own process (``command_worker.py``).
-
-Has the methods of the real object, so ``channel_cmd`` uses either. A call
-that LinuxCNC does not take raises instead of returning as if it had.
-"""
+"""``linuxcnc.command()`` in its own process (``command_worker.py``)."""
 from __future__ import annotations
 
 import json
@@ -43,7 +39,7 @@ class CommandProcess:
         with self._lock:
             self._start()
 
-    # @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+    # @intent:INT-0144 linuxcnc.command() in its own process (command_worker.py)
     def _start(self) -> None:
         self._rest = b""
         self._proc = subprocess.Popen(self._argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0)
@@ -54,7 +50,7 @@ class CommandProcess:
             self._kill()
             raise LinuxCNCUnavailableError(f"LinuxCNC's command channel: {exc}") from exc
 
-    # @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+    # @intent:INT-0144 linuxcnc.command() in its own process (command_worker.py)
     def _kill(self) -> None:
         proc, self._proc = self._proc, None
         if proc is None:
@@ -65,7 +61,7 @@ class CommandProcess:
             if pipe is not None:
                 pipe.close()
 
-    # @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+    # @intent:INT-0144 linuxcnc.command() in its own process (command_worker.py)
     def _read(self, timeout: float) -> dict[str, object]:
         """The next reply. The GIL is free meanwhile."""
         assert self._proc is not None and self._proc.stdout is not None
@@ -84,7 +80,7 @@ class CommandProcess:
             raise CommandError(str(reply["error"]))
         return reply
 
-    # @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+    # @intent:INT-0144 linuxcnc.command() in its own process (command_worker.py)
     def _request(self, timeout: float, **request: object) -> dict[str, object]:
         with self._lock:
             if self._proc is None or self._proc.poll() is not None:
@@ -103,7 +99,7 @@ class CommandProcess:
             self.serial = serial if isinstance(serial, int) else None
             return reply
 
-    # @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+    # @intent:INT-0144 linuxcnc.command() in its own process (command_worker.py)
     def wait_complete(self, timeout: float) -> int:
         result = self._request(timeout + CALL_TIMEOUT_S, wait=timeout)["result"]
         return result if isinstance(result, int) else -1
@@ -112,7 +108,7 @@ class CommandProcess:
         if name.startswith("_") or name not in self._methods:
             raise AttributeError(name)
 
-        # @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+        # @intent:INT-0144 linuxcnc.command() in its own process (command_worker.py)
         def call(*args: object) -> None:
             if not self._request(CALL_TIMEOUT_S, call=name, args=args).get("acked"):
                 raise CommandTimeoutError(NO_ANSWER)

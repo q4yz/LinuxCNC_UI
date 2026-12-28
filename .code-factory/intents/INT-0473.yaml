@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0473
+title: Servo-thread facade
+status: ACTIVE
+language: typescript
+framework: vue
+layer: facade
+symbolName: servoThreadFacade
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.545Z
+updatedAt: 2026-12-28T23:01:18.205Z
+anchorHashes:
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0473:errorKey: sha256:b744bfca15765151
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0473:surfaceLinuxCNCEntry: sha256:66cb06f3b8e87ecc
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0473:emitLinuxCNCError: sha256:6bba54b04bd5bb36
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0473:connect: sha256:27d49e2410ba7db1
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0473:send: sha256:c0fd029c83e4a80c
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0473:reconnectWithNewToken: sha256:069d65f497296acf
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0473:publishSharedValue: sha256:bbdc26e53c2db88b
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0473:jogContinuous: sha256:ae71520baaa1ec57
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0473:jogStop: sha256:1f37e86a5ea87535
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0473:clearAllJogIntervals: sha256:08b86c42bcc28206
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0473:scheduleReconnect: sha256:f065624b3efe43fa
+  frontend/src/facades/servoThreadFacade.ts#method:INT-0473:disconnect: sha256:09fa37c01eae767f

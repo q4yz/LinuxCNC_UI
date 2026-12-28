@@ -1,6 +1,5 @@
 // Draws the machine's parts (helpers/machineParts.ts) in a Three.js scene
-// and moves them with the machine. Used by the 3D viewer and the preview in
-// the settings; both add ``group`` to their space in machine coordinates.
+// and moves them with the machine.
 import * as THREE from "three";
 import {
   partDisplacement, printDisplacement, type MachinePart, type Vec3,

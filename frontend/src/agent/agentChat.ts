@@ -1,11 +1,4 @@
 // The assistant chat: messages, the agent transport, history storage.
-//
-// Framework-free so it is unit-testable; ``stores/agentStore.ts`` wraps
-// it for the UI. The agent itself does not exist yet: the chat talks to
-// an ``AgentTransport``, and until one is installed
-// (``setAgentTransport``) the offline transport answers that no agent
-// is connected. A later agent (an LLM behind the backend, using the
-// machine through MCP tools) only has to implement ``AgentTransport``.
 
 export type ChatRole = "user" | "assistant" | "system";
 

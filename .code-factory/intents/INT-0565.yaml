@@ -1,0 +1,44 @@
+schemaVersion: 1
+id: INT-0565
+title: Download the prebuilt frontend of a GitHub release
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: fetch_release
+symbolKind: file
+reason: |-
+  Download the prebuilt frontend of a GitHub release.
+
+  Boards like the BTT CB1 (1 GB RAM) cannot run ``vite build`` — it
+  swaps the board to a standstill. CI builds ``frontend/dist`` once per
+  version tag and attaches it to the GitHub Release
+  (``.github/workflows/ci.yml``, job ``release``); the release update and
+  ``install.sh --release`` download it with this script instead of
+  building.
+
+      fetch_release.py tag [<tag>]          print the tag to install (latest release if omitted)
+      fetch_release.py download <tag> <dir> download + verify the dist tarball into <dir>,
+                                            print the tarball's path
+
+  The repository is ``origin``'s GitHub slug, overridable with
+  ``LINUXCNC_UI_REPO=owner/name``.
+
+  Standard library only — it runs while the backend services are down.
+
+  Related: INT-0084 (Updates run as a detached script that reports progress through a status file)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.561Z
+updatedAt: 2026-12-28T23:01:18.243Z
+anchorHashes:
+  scripts/fetch_release.py#method:INT-0565:repo_slug: sha256:4128522d3ef1e352
+  scripts/fetch_release.py#method:INT-0565:_get: sha256:7eaaf1b42aa7895a
+  scripts/fetch_release.py#method:INT-0565:release: sha256:33df45dc2cc32faa
+  scripts/fetch_release.py#method:INT-0565:_asset_url: sha256:33de89ddf3fe3e63
+  scripts/fetch_release.py#method:INT-0565:download: sha256:275f515c1533f2c7
+  scripts/fetch_release.py#method:INT-0565:main: sha256:abd8beb1073a3eef

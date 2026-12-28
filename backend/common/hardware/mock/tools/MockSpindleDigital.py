@@ -41,7 +41,7 @@ class MockSpindleDigital(MockComponent):
             f"webgui.absolute-master-override-enable{suffix}": "absolute_master_override_enable",
         }
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0163 MockSpindleDigital
     def execute_mdi(self, gcode: str) -> bool:
         """Parse SpindleDigital M-codes and set the internal target states."""
         cmd = gcode.upper()
@@ -70,7 +70,7 @@ class MockSpindleDigital(MockComponent):
 
         return False
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0163 MockSpindleDigital
     def update(self, hal, nml, delta_time: float) -> None:
         """Simulate VFD physics: Spooling up and down.
 

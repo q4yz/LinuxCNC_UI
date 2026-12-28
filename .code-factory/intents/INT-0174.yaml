@@ -1,0 +1,22 @@
+schemaVersion: 1
+id: INT-0174
+title: "LED chains: pins from the profile, the state DTO, the response"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: LedMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.444Z
+updatedAt: 2026-12-28T23:01:18.078Z
+anchorHashes:
+  backend/common/mappers/leds/LedMapper.py#method:INT-0174:from_dict_to_LedPins: sha256:cfaf9e36b7686b5d
+  backend/common/mappers/leds/LedMapper.py#method:INT-0174:to_state_dto: sha256:42b5273d44fa4f97
+  backend/common/mappers/leds/LedMapper.py#method:INT-0174:to_response: sha256:2a36c2b19c9ea123

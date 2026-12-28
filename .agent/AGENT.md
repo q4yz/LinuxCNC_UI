@@ -64,10 +64,15 @@ In Claude Code a hook (`.claude/settings.json` → `.code-factory/show-intent.mj
 
 ### Records, anchors and the CI gate
 
+- **Folder rules:** what holds for all routers, stores, HAL mappers, … is in [FOLDER_RULES.md](.agent/context/FOLDER_RULES.md). Read the section of the folder you work in.
 - **Purpose:** `.code-factory/intents/*.yaml` is the codebase's structured decision index and agent search engine. Use it to **find where a concern already lives** (preventing duplicate implementations) and to **check *why* a method or line exists** (reason, rejected alternatives, invariants) while keeping the source code itself concise and uncluttered.
 - **Anchor placement:** Every method and function outside `.code-factory/intentignore` must have an `@intent:INT-xxxx <title>` comment directly above it (`# @intent:INT-xxxx …` above Python decorators, `// @intent:INT-xxxx …` in TS/Vue `<script setup>`). Whole-file decisions use `@intent-file:INT-xxxx …`. Do **not** use `#region` blocks or place `@intent:` on anything other than a method/function — CI rejects them.
 - **Adding & reviewing anchors:**
-  - Anchor new methods to the module's existing record (`python3 .code-factory/annotate.py add INT-xxxx <file>`) or create a new record (`node .code-factory/tool/dist/cli.js create . …`) when introducing a distinct architectural decision.
+  - **Small and local: every file has its own intent.** Never anchor one intent in several files; a rule for a whole folder goes into [FOLDER_RULES.md](.agent/context/FOLDER_RULES.md). A method with its own decision gets its own intent on top.
+  - New file: `node .code-factory/tool/dist/cli.js create . …`, then anchor its methods with `python3 .code-factory/annotate.py add INT-xxxx <file>`. A new method in an existing file uses the file's intent.
+  - Several files work together: name the main one's intent in the last line of the reason, `Related: INT-xxxx (title)`.
+  - Nothing to say about why? Write exactly `Nothing recorded yet.` as the reason. Never invent one. Replace it when you learn something.
+  - **Comments:** a file header is one short summary; the story behind it goes into the file's intent. A trap stays next to the line it is about, in one line.
   - After changing an anchored method and verifying its record still holds, refresh its drift hash: `node .code-factory/tool/dist/cli.js ack-drift INT-xxxx .`. One intent at a time, after re-reading its rules — never all of them with a script.
 - **Strict CI gate:** CI runs:
   `INTENT_REQUIRE_METHODS=true INTENT_STRICT_DRIFT=true INTENT_STRICT_ORPHANS=true node --test .code-factory/intent.test.mjs`

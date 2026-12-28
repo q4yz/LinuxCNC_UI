@@ -1,7 +1,6 @@
 // Macro name rules, the same as the backend's ``MacroStorage`` /
 // ``MCodeFileService``: ``ngc`` / ``py`` names ``^[A-Za-z0-9._-]{1,64}$``,
-// M-codes M100..M199 or a REMAP's ``<name>.ngc``. (The ``.macro`` format and its parser were removed:
-// macros are ``.ngc`` and ``.py``.)
+// M-codes M100..M199 or a REMAP's ``<name>.ngc``.
 
 import type { MacroKind } from "../stores/macrosTypes";
 
@@ -10,7 +9,7 @@ import type { MacroKind } from "../stores/macrosTypes";
  * the management panel so a typo surfaces before the round-trip.
  * Returns the trimmed name (unchanged on success).
  */
-// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
+// @intent:INT-0497 Macro name rules
 export function validateMacroName(name: string): string {
   if (typeof name !== "string" || name === "" || name === "." || name === "..") {
     throw new Error(`invalid macro name: ${JSON.stringify(name)}`);
@@ -47,14 +46,14 @@ const REMAPPED_MCODES: Readonly<Record<string, string>> = {
 };
 
 /** What the list calls a file: ``M640 · ams_change.ngc``. */
-// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
+// @intent:INT-0497 Macro name rules
 export function mcodeLabel(name: string): string {
   const code = REMAPPED_MCODES[name];
   return code ? `${code} · ${name}` : name;
 }
 
 /** "M-code", or "subroutine" for a file only other M-codes call. */
-// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
+// @intent:INT-0497 Macro name rules
 export function mcodeBadge(name: string): string {
   return MCODE_NAME_REGEX.test(name) || REMAPPED_MCODES[name] ? "M-code" : "subroutine";
 }
@@ -67,7 +66,7 @@ export function mcodeBadge(name: string): string {
  * UI surfaces the same error the backend would. Returns the trimmed
  * name (unchanged on success).
  */
-// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
+// @intent:INT-0497 Macro name rules
 export function validateMacroKindName(kind: MacroKind, name: string): string {
   if (kind === "mcode") {
     if (!MCODE_FILE_REGEX.test(name)) {

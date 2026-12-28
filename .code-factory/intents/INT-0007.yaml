@@ -7,7 +7,58 @@ framework: fastapi
 layer: service
 symbolName: MachineLifecycleService._exclusive
 symbolKind: method
-reason: "FastAPI runs these sync handlers in a thread pool, so two clicks or two browsers ran concurrently: two start() calls both saw not running and launched two LinuxCNC sessions."
+reason: |-
+  FastAPI runs these sync handlers in a thread pool, so two clicks or two browsers ran concurrently: two start() calls both saw not running and launched two LinuxCNC sessions.
+
+  Machine process lifecycle — the system service's process supervisor.
+
+  The system service is the always-running half of the backend split,
+  so it owns the LinuxCNC *process* lifecycle: detecting whether a
+  ``linuxcnc`` session is alive, starting the default machine's INI,
+  stopping the session again, and remembering which machine is the
+  "default" (the one generic "Start machine" buttons launch).
+
+  The default machine is persisted in
+  ``machine_config/default_machine.json`` and points at a machine
+  folder under ``machine_config/machines/`` whose INI lives at
+  ``<machine>/config/machine.ini`` (or ``configs/machine.ini`` for
+  generator output). ``machine_config/active/`` and
+  ``machine_config/ready_for_deploy/`` are gone entirely — every
+  consumer (this service, ``HardwareConfigService``, the mock hardware
+  layer) reads a machine's files directly out of its own
+  ``machines/<name>/`` folder now, addressed by name, not by a
+  separate copy step.
+
+  Starting literally runs the console command::
+
+      linuxcnc -r <machine_config/machines/<default>/config/machine.ini>
+
+  The ``-r`` flag (see ``linuxcnc(1)``) disables LinuxCNC's own default
+  behaviour of redirecting its stdout/stderr to
+  ``~/linuxcnc_print.txt`` / ``~/linuxcnc_debug.txt`` whenever stdin
+  isn't a tty — true for every detached session we spawn — so its
+  output (including a crash's error text) actually reaches the fds we
+  gave it instead of vanishing into those two files. The process is
+  spawned detached (``start_new_session=True``) with its stdout+stderr
+  tee'd into ``logs/linuxcnc_console.log`` at the repository root and
+  ``DISPLAY`` inherited (defaulting to ``:0`` so the LinuxCNC GUI opens
+  on the machine's console display). The launch command can be
+  overridden with the ``LINUXCNC_START_COMMAND`` env var using a
+  ``{ini}`` placeholder, e.g. ``"xterm -e linuxcnc -r {ini}"`` — an
+  override that drops ``-r`` falls back on
+  :meth:`MachineLifecycleService.console_log` also reading those two
+  home-directory files directly. ``_build_command`` additionally
+  prefixes ``stdbuf -oL -eL`` when available — see its docstring for
+  why a hard LinuxCNC abort can still lose buffered output even with
+  ``-r`` in place.
+
+  :meth:`MachineLifecycleService.console_log` surfaces the tail of
+  every known LinuxCNC log to the UI (``GET
+  /api/v1/system/machine/log``) so an operator can see why a session
+  failed without shell access. An immediate crash (``start()``
+  returning within the 0.5s poll window) folds the merged tail straight
+  into the raised error, since that is the most common "it just won't
+  start" case.
 whyThisWorkedBest: A non-blocking lock answers a concurrent request at once with a 409 naming the running transition, and status() reports starting/stopping meanwhile so the UI can say what is happening.
 alternativesRejected:
   - "No lock: duplicate sessions."
@@ -20,8 +71,8 @@ tags:
   - lifecycle
   - concurrency
 linkedIssueId: null
-createdAt: 2026-12-06T23:09:57.981Z
-updatedAt: 2026-12-26T20:09:43.856Z
+createdAt: 2026-12-06T23:09:57.000Z
+updatedAt: 2026-12-28T23:01:17.498Z
 anchorHashes:
   backend/system/services/MachineLifecycleService.py#method:INT-0007:_linuxcnc_sources: sha256:34cb7a58ade0a5c8
   backend/system/services/MachineLifecycleService.py#method:INT-0007:running_inis: sha256:fce2c00ac5313f2d

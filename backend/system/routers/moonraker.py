@@ -1,12 +1,4 @@
-"""Moonraker subset for slicers: which filament is in which AMS slot.
-
-    GET /server/info
-    GET /server/database/item?namespace=lane_data
-
-OrcaSlicer's *Moonraker* printer agent reads these two for its filament
-sync. Uploads stay on the OctoPrint API (``routers/octoprint.py``). Lives in
-the always-up system service, so a sync also works while the machine is off.
-"""
+"""Moonraker subset for slicers: which filament is in which AMS slot."""
 from __future__ import annotations
 
 import socket
@@ -28,7 +20,7 @@ router = APIRouter(prefix="/server", tags=["Moonraker (slicer filament sync)"])
 
 @router.get("/info", response_model=MoonServerInfoResponse, operation_id="moonrakerServerInfo",
             summary="Moonraker server info (slicer connection check)")
-# @intent:INT-0109 The AMS slots' materials reach slicers through Moonraker's lane_data
+# @intent:INT-0281 Moonraker subset for slicers: which filament is in which AMS slot
 def server_info() -> MoonServerInfoResponse:
     running = get_slicer_filament_service().machine_running()
     return MoonServerInfoResponse(result=MoonServerInfo(
@@ -41,7 +33,7 @@ def server_info() -> MoonServerInfoResponse:
 @router.get("/database/item", response_model=MoonLaneDataResponse, operation_id="moonrakerLaneData",
             summary="The filament in each AMS slot (namespace lane_data only)",
             responses={404: {"description": "Another namespace, or no AMS slot is known."}})
-# @intent:INT-0109 The AMS slots' materials reach slicers through Moonraker's lane_data
+# @intent:INT-0281 Moonraker subset for slicers: which filament is in which AMS slot
 def database_item(request: Request, namespace: str = Query(...)) -> MoonLaneDataResponse:
     lanes = {}
     if namespace == LANE_NAMESPACE:

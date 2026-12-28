@@ -7,7 +7,21 @@ framework: fastapi
 layer: core
 symbolName: ace_contract
 symbolKind: module
-reason: A filament change must park and cut inside the program but load filament from the backend, without LinuxCNC aborting or racing the feeder.
+reason: |-
+  A filament change must park and cut inside the program but load filament from the backend, without LinuxCNC aborting or racing the feeder.
+
+  The AMS M-codes and webgui pin names (no backend handshake — moves go
+  directly from NGC to ``io-<board>`` over ``core.motion_io``).
+
+  * ``M640 P<slot>`` (``ams_change.ngc``) — park, cut, unload, load, push, purge.
+  * ``M641`` (``ams_unload.ngc``) — unload the loaded slot.
+  * ``M642 P<slot>`` (``ams_load.ngc``) — feed slot to toolhead sensor, mark loaded, assist on.
+  * ``M643 P<slot>`` (``ams_feed.ngc``) — feed slot to toolhead sensor only.
+  * ``M644 P<0|1>`` (``ams_assist.ngc``) — feed assist for loaded slot on / off.
+
+  The NGC records the loaded slot with the user M-code ``M187 P<slot>``. A REMAP's
+  ``P`` is ``#<p>`` in the remapped sub only: subs it calls get their arguments
+  as ``#1``, ``#2`` (``test_ams_ngc_calls.py`` checks every call).
 whyThisWorkedBest: Fixed motion analog/digital I/O numbers netted to webgui pins give a request/done handshake the NGC waits on with M66, so the program blocks exactly as long as the backend needs; one module holds the numbers for the NGC, the HAL and the backend.
 alternativesRejected:
   - "Backend-driven pause/resume of the program: loses the program's position and modal state."
@@ -20,37 +34,6 @@ tags:
   - hal
 linkedIssueId: null
 createdAt: 2026-12-07T20:16:02.000Z
-updatedAt: 2026-12-24T16:21:24.996Z
+updatedAt: 2026-12-28T23:01:17.997Z
 anchorHashes:
-  backend/common/core/filament_contract.py#file:INT-0029: sha256:7410a36ecd665952
-  backend/common/core/motion_io.py#method:INT-0029:ini_lines: sha256:9fbe53769f70771d
-  backend/machine/services/filament/AmsService.py#method:INT-0029:preload_hal_pins: sha256:2d690cf074cee062
-  backend/machine/services/filament/AmsService.py#method:INT-0029:apply_initial: sha256:4c7387414dd7338b
-  backend/machine/services/filament/AmsService.py#method:INT-0029:_write: sha256:cfa4af813c201aec
-  backend/machine/services/filament/AmsService.py#method:INT-0029:_read: sha256:970b3237d2ac6525
-  backend/machine/services/filament/AmsService.py#method:INT-0029:slot_count: sha256:4c04b8cb091ee39f
-  backend/machine/services/filament/AmsService.py#method:INT-0029:configured: sha256:3ca6587632e60d51
-  backend/machine/services/filament/AmsService.py#method:INT-0029:changing: sha256:1b834d71953f78a4
-  backend/machine/services/filament/AmsService.py#method:INT-0029:start: sha256:d7b03a0852f13006
-  backend/machine/services/filament/AmsService.py#method:INT-0029:stop: sha256:059383da65a8c9a8
-  backend/machine/services/filament/AmsService.py#method:INT-0029:_stored_slot: sha256:dca3e942e03a7be1
-  backend/machine/services/filament/AmsService.py#method:INT-0029:set_current: sha256:151467b44345854c
-  backend/machine/services/filament/AmsService.py#method:INT-0029:record_current: sha256:c2e744984fcd460e
-  backend/machine/services/filament/AmsService.py#method:INT-0029:_store_current: sha256:4fabbd7a1e8a130a
-  backend/machine/services/filament/AmsService.py#method:INT-0029:_default_sensor: sha256:02632b6e6560e98a
-  backend/machine/services/filament/AmsService.py#method:INT-0029:_read_sensor: sha256:efe192779650778c
-  backend/machine/services/filament/AmsService.py#method:INT-0029:_default_analog: sha256:7fa4a4546be98ba4
-  backend/machine/services/filament/AmsService.py#method:INT-0029:_read_buffer: sha256:81e59aa8161b0c4c
-  backend/machine/services/filament/AmsService.py#method:INT-0029:_default_task_state: sha256:f1c1ebb9272a1b26
-  backend/machine/services/filament/AmsService.py#method:INT-0029:_out_of_estop: sha256:273f14889910df65
-  backend/machine/services/filament/AmsService.py#method:INT-0029:_is_following: sha256:82718f742c61387e
-  backend/machine/services/filament/AmsService.py#method:INT-0029:state: sha256:bbfb5f6cdcf8baf3
-  backend/machine/services/filament/AmsService.py#method:INT-0029:_manual_move: sha256:f98fd6372d7888bd
-  backend/machine/services/filament/AmsService.py#method:INT-0029:feed: sha256:86eec349df59747a
-  backend/machine/services/filament/AmsService.py#method:INT-0029:unwind: sha256:8ea4f8e55d8ecb7e
-  backend/machine/services/filament/AmsService.py#method:INT-0029:abort_all: sha256:684f2ac2681c7c47
-  backend/machine/services/filament/AmsService.py#method:INT-0029:run_op_blocking: sha256:dd464d8a0b3d28cf
-  backend/machine/services/filament/AmsService.py#method:INT-0029:translate_mdi: sha256:d625af83eadb5369
-  backend/machine/services/filament/AmsService.py#method:INT-0029:run_command: sha256:5a4d3b476d8fdb00
-  backend/machine/services/filament/AmsService.py#method:INT-0029:_run_from_thread: sha256:7beb867761d0a6f2
-  backend/machine/services/filament/AmsService.py#method:INT-0029:get_ams_service: sha256:510fdf08eae38fbd
+  backend/common/core/filament_contract.py#file:INT-0029: sha256:f13178888ebfca41

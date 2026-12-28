@@ -1,0 +1,53 @@
+schemaVersion: 1
+id: INT-0126
+title: The probe's z_offset over the bed temperature
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: probe_temperature
+symbolKind: file
+reason: |-
+  The probe's ``z_offset`` over the bed temperature.
+
+  An inductive probe senses the steel / the build plate differently when it
+  and the bed are warm: its trigger height moves by a few hundredths of a
+  millimetre between a cold and a 60 °C bed. ``PROBE_CALIBRATE`` (the paper
+  test) measures the true ``z_offset`` at the bed temperature it runs at;
+  each ``ACCEPT`` keeps that as one point, ``(bed °C, z_offset)``, in
+  ``calibration.ini`` (``[CALIBRATION] PROBE_Z_OFFSET_TEMPS``). With two
+  points or more, probing uses the ``z_offset`` of the bed temperature at
+  the time instead of the single value:
+
+  * 2 points: the straight line through them;
+  * 3 points or more: the least-squares parabola (e.g. ambient, 45, 55 °C);
+  * outside the measured range: the curve's tangent at its end (straight,
+    never the parabola's own bend), flagged as extrapolated.
+
+  A new point within :data:`MERGE_WITHIN_C` of an existing one replaces it
+  (the test repeated at the same temperature).
+
+  Related: INT-0034 (Calibration results live in calibration.ini and override the generated profile)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.422Z
+updatedAt: 2026-12-28T23:01:18.057Z
+anchorHashes:
+  backend/common/core/probe_temperature.py#method:INT-0126:parse_points: sha256:c33898c863b67631
+  backend/common/core/probe_temperature.py#method:INT-0126:format_points: sha256:d4a043c8e9f2e638
+  backend/common/core/probe_temperature.py#method:INT-0126:add_point: sha256:db62f662fcb7cab9
+  backend/common/core/probe_temperature.py#method:INT-0126:shift_points: sha256:1c882231ea5b588e
+  backend/common/core/probe_temperature.py#method:INT-0126:is_legacy_absolute: sha256:ebad3e08e4ac494c
+  backend/common/core/probe_temperature.py#method:INT-0126:to_relative: sha256:3646b41b858827e4
+  backend/common/core/probe_temperature.py#method:INT-0126:zero_at: sha256:7389298f98e9a506
+  backend/common/core/probe_temperature.py#method:INT-0126:fit: sha256:e90cba3a24ea82ac
+  backend/common/core/probe_temperature.py#method:INT-0126:_poly: sha256:e511c3e943a5a2b3
+  backend/common/core/probe_temperature.py#method:INT-0126:_slope: sha256:851e0a8d3df09872
+  backend/common/core/probe_temperature.py#method:INT-0126:value: sha256:e4797fdc5e6a5292
+  backend/common/core/probe_temperature.py#method:INT-0126:outside_by: sha256:2f075cfe455e5a71
+  backend/common/core/probe_temperature.py#method:INT-0126:describe: sha256:b15b499fc95ca095
+  backend/common/core/probe_temperature.py#method:INT-0126:_least_squares: sha256:62cb8c8de596cece

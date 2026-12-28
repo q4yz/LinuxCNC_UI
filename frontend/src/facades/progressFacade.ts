@@ -1,14 +1,6 @@
 // Progress / program facade. Single UI-facing API for
 // program-progress reads + lifecycle writes (load / run / pause /
 // resume / stop / unload).
-//
-// Reads come from the shared base-thread snapshot
-// (baseThread.progress: ProgramProgress). Writes go to the
-// generated OpenAPI client (ModulesProgramService).
-//
-// All write actions return a CommandResult so callers never
-// have to try/catch — failures are routed through
-// ``reportCommandFailure`` at the store layer.
 
 import {
   ModulesProgramService,
@@ -25,7 +17,7 @@ export class ProgressFacade {
    * Fetch and map the list of available G-code programs.
    * Returns an empty array on 404.
    */
-  // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+  // @intent:INT-0472 Progress / program facade
   public async listProgramFiles(): Promise<FileEntry[]> {
     try {
       const listing = await ProgramFilesService.listFiles();
@@ -62,7 +54,7 @@ export class ProgressFacade {
     }
   }
 
-  // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+  // @intent:INT-0472 Progress / program facade
   public async loadProgram(filename: string): Promise<CommandResult> {
     return this._commandResultFrom(
       ModulesProgramService.loadProgram({ filename }),
@@ -70,7 +62,7 @@ export class ProgressFacade {
     );
   }
 
-  // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+  // @intent:INT-0472 Progress / program facade
   public async runProgram(): Promise<CommandResult> {
     return this._commandResultFrom(
       ModulesProgramService.runProgram(),
@@ -78,7 +70,7 @@ export class ProgressFacade {
     );
   }
 
-  // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+  // @intent:INT-0472 Progress / program facade
   public async pauseProgram(): Promise<CommandResult> {
     return this._commandResultFrom(
       ModulesProgramService.pauseProgram(),
@@ -86,7 +78,7 @@ export class ProgressFacade {
     );
   }
 
-  // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+  // @intent:INT-0472 Progress / program facade
   public async resumeProgram(): Promise<CommandResult> {
     return this._commandResultFrom(
       ModulesProgramService.resumeProgram(),
@@ -99,7 +91,7 @@ export class ProgressFacade {
    * separate, explicit action layered on top of an already-paused
    * program — only valid while paused (`resumeProgram` reverses it).
    */
-  // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+  // @intent:INT-0472 Progress / program facade
   public async pauseInspect(): Promise<CommandResult> {
     return this._commandResultFrom(
       ModulesProgramService.pauseInspect(),
@@ -107,7 +99,7 @@ export class ProgressFacade {
     );
   }
 
-  // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+  // @intent:INT-0472 Progress / program facade
   public async stopProgram(): Promise<CommandResult> {
     return this._commandResultFrom(
       ModulesProgramService.stopProgram(),
@@ -115,7 +107,7 @@ export class ProgressFacade {
     );
   }
 
-  // @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+  // @intent:INT-0472 Progress / program facade
   public async unloadProgram(): Promise<CommandResult> {
     return this._commandResultFrom(
       ModulesProgramService.unloadProgram(),

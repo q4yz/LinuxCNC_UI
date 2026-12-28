@@ -1,47 +1,4 @@
-"""Filesystem-backed storage for ``.ngc`` and ``.py`` macro files.
-
-MacroStorage is the canonical persistence layer for custom macros
-(issue #92) and NGC subroutines (issue follow-up). It owns every
-read / write / list / delete operation against the macros directory;
-the HTTP router in :mod:`macros.router` is a thin
-wrapper that hands callers a JSON-friendly view of the same surface.
-
-Key properties:
-
-* **Kinds share one root.** :data:`MacroKind.NGC` writes ``<name>.ngc``,
-  :data:`MacroKind.PY` ``<name>.py`` (the ``.macro`` format was removed).
-  Both files live under ``<repo>/macros/``; one pass through
-  :meth:`list` filters by extension. The separation lets a ``.ngc``
-  toggle live in the dialog without changing disk semantics.
-
-* **M-codes live in ``machine_config/m_codes/``. They are not owned
-  by :class:`MacroStorage` — :class:`MCodeFileService` (in
-  :mod:`backend.services.domain_file_services`) handles that root
-  via the existing :class:`FileService` machinery. The two surfaces
-  share a router but not a storage class.
-
-* **Strict extension contract.** Files in the storage root that do
-  not end with ``.ngc`` / ``.py`` are ignored — the directory is
-  shared with the rest of the repo so we never want to confuse an
-  operator's stray file with a managed macro.
-
-* **Atomic write.** :meth:`write` persists to a sibling temp file
-  first and then atomically renames it with :func:`os.replace`. A
-  crash mid-write either leaves the previous macro intact or the
-  new one in place — never a half-written file. The pattern mirrors
-  :func:`core.atomic_json.atomic_write_json`.
-
-* **Defensive name validation.** Names must match
-  ``^[A-Za-z0-9._-]{1,64}$``; ``..`` is rejected outright. The
-  security waiver for this iteration explicitly says path-traversal
-  protection and sandboxing are out of scope, but we still reject
-  obvious traversal sequences so a future ticket can lift the
-  waiver without rewriting this layer.
-
-The class is intentionally framework-agnostic: it does not import
-FastAPI or Pydantic. Validation is the module's job; storage's job
-is to make the bytes durable.
-"""
+"""Filesystem-backed storage for ``.ngc`` and ``.py`` macro files."""
 
 from __future__ import annotations
 
@@ -124,7 +81,7 @@ class InvalidMacroKindError(ValueError):
 # ---------------------------------------------------------------------- #
 
 
-# @intent:INT-0044 Every file root goes through one FileService with per-root policy
+# @intent:INT-0198 Filesystem-backed storage for .ngc and .py macro files
 def _extension_for(kind: str) -> str:
     """Return the disk extension for the requested macro kind.
 
@@ -147,7 +104,7 @@ def _extension_for(kind: str) -> str:
         ) from exc
 
 
-# @intent:INT-0044 Every file root goes through one FileService with per-root policy
+# @intent:INT-0198 Filesystem-backed storage for .ngc and .py macro files
 def default_storage_root() -> Path:
     """Return the default macros directory at ``<repo>/macros/``.
 
@@ -192,7 +149,7 @@ class MacroStorage:
     # Properties                                                          #
     # ------------------------------------------------------------------ #
 
-    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
+    # @intent:INT-0198 Filesystem-backed storage for .ngc and .py macro files
     @property
     def root(self) -> Path:
         """Absolute path of the directory this storage writes to."""
@@ -202,7 +159,7 @@ class MacroStorage:
     # Validation                                                          #
     # ------------------------------------------------------------------ #
 
-    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
+    # @intent:INT-0198 Filesystem-backed storage for .ngc and .py macro files
     @staticmethod
     def _validate(name: str) -> str:
         """Return ``name`` unchanged when it passes validation.
@@ -233,7 +190,7 @@ class MacroStorage:
     # CRUD                                                                #
     # ------------------------------------------------------------------ #
 
-    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
+    # @intent:INT-0198 Filesystem-backed storage for .ngc and .py macro files
     def list(self, kind: str = MacroKind.NGC) -> List[str]:
         """Return macro names (extension-stripped) sorted alphabetically.
 
@@ -258,7 +215,7 @@ class MacroStorage:
         names.sort()
         return names
 
-    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
+    # @intent:INT-0198 Filesystem-backed storage for .ngc and .py macro files
     def read(self, name: str, kind: str = MacroKind.NGC) -> str:
         """Return the raw text content of the macro.
 
@@ -281,7 +238,7 @@ class MacroStorage:
             )
         return path.read_text(encoding="utf-8")
 
-    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
+    # @intent:INT-0198 Filesystem-backed storage for .ngc and .py macro files
     def exists(self, name: str, kind: str = MacroKind.NGC) -> bool:
         """Return ``True`` iff a macro of the requested kind exists.
 
@@ -297,7 +254,7 @@ class MacroStorage:
         path = self._root / f"{valid}{extension}"
         return path.exists()
 
-    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
+    # @intent:INT-0198 Filesystem-backed storage for .ngc and .py macro files
     def size(self, name: str, kind: str = MacroKind.NGC) -> int:
         """Return the on-disk byte size of the macro.
 
@@ -316,7 +273,7 @@ class MacroStorage:
             return 0
         return path.stat().st_size
 
-    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
+    # @intent:INT-0198 Filesystem-backed storage for .ngc and .py macro files
     def write(
         self, name: str, content: str, kind: str = MacroKind.NGC
     ) -> int:
@@ -371,7 +328,7 @@ class MacroStorage:
 
         return path.stat().st_size
 
-    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
+    # @intent:INT-0198 Filesystem-backed storage for .ngc and .py macro files
     def delete(self, name: str, kind: str = MacroKind.NGC) -> None:
         """Remove the macro file from disk.
 

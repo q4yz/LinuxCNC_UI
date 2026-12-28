@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0371
+title: Full-screen system-update overlay
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: UpdateOverlay
+symbolKind: file
+reason: |-
+  Full-screen system-update overlay, mounted once in App.vue so it
+  survives navigation. Driven by ``stores/systemUpdate``: it stays
+  until the update script reports "done" (page reloads into the new
+  build) or "failed" (reason + log tail, Close button).
+
+  Related: INT-0101 (The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.530Z
+updatedAt: 2026-12-28T23:01:18.162Z
+anchorHashes:
+  frontend/src/components/UpdateOverlay.vue#method:INT-0371:stepState: sha256:3a3eb30cc20fc3c2

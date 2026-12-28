@@ -1,17 +1,4 @@
-"""User accounts (#131): a SQLite database both backends read.
-
-``backend/data/users.db`` (``LINUXCNC_UI_USERS_DB`` overrides it). The
-system backend creates and changes accounts; the machine backend only
-reads them to check a session token (:mod:`core.session_token`).
-
-An account is a name, a password (scrypt) and a role (``admin``,
-``user`` or ``viewer``; :mod:`core.permissions`). Like SSH on a fresh
-system there is always a login: an empty database gets the default
-admin ``remora`` / ``remora`` (change its password). Deleting
-``users.db`` brings that default back — the way out when locked out. ``token_version``
-revokes every session token of the account when it changes (password
-changed, "log out everywhere"); a deleted account's tokens fail too.
-"""
+"""User accounts (#131): a SQLite database both backends read."""
 from __future__ import annotations
 
 from typing import Dict, List

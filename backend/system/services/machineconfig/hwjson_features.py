@@ -13,7 +13,7 @@ from .parser.errors import InvalidValueError
 from .parser.naming import derive_axis_letter
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _estop_payload(estop) -> dict[str, Any]:
     """Build the top-level ``estop`` object.
 
@@ -28,7 +28,7 @@ def _estop_payload(estop) -> dict[str, Any]:
     }
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _output_pin_payload(output_pin) -> dict[str, Any]:
     return {
         "id": output_pin.name,
@@ -41,7 +41,7 @@ def _output_pin_payload(output_pin) -> dict[str, Any]:
     }
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _input_pin_payload(input_pin) -> dict[str, Any]:
     return {
         "id": input_pin.name,
@@ -53,7 +53,7 @@ def _input_pin_payload(input_pin) -> dict[str, Any]:
     }
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _homing_override_payload(
     override, axis_ids: list[str], stepper_axes: list[str]
 ) -> dict[str, Any] | None:
@@ -92,7 +92,7 @@ def _homing_override_payload(
     return {"gcode": override.gcode, "axes": axes, "home_in_place": in_place}
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _z_tilt_payload(graph: MachineConfigGraph, axes_records: list[dict[str, Any]]) -> dict[str, Any] | None:
     """The top-level ``z_tilt`` object, or ``None`` without ``[z_tilt]``.
 
@@ -139,7 +139,7 @@ def _z_tilt_payload(graph: MachineConfigGraph, axes_records: list[dict[str, Any]
     }
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _safe_z_home_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     """Where X / Y go before Z homes, or ``None`` (Z homes where it stands).
 
@@ -156,7 +156,7 @@ def _safe_z_home_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     if not graph.z_virtual_endstop:
         return None
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
     def centre(letter: str) -> float:
         stepper = graph.steppers.get(letter)
         low = float(getattr(stepper, "position_min", None) or 0.0)
@@ -171,7 +171,7 @@ def _safe_z_home_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     }
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _z_virtual_endstop_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     """How Z homes on the probe (``probe:z_virtual_endstop``), or ``None``:
     a probe move down over ``distance`` at ``speed`` (``[stepper_z]
@@ -192,12 +192,12 @@ def _z_virtual_endstop_payload(graph: MachineConfigGraph) -> dict[str, Any] | No
     }
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _has_extruder(graph: MachineConfigGraph) -> bool:
     return any(isinstance(h, Extruder) for h in graph.heaters.values())
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _input_shaper_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     shaper = graph.input_shaper
     if shaper is None:
@@ -209,7 +209,7 @@ def _input_shaper_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     }
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _adxl345_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     adxl = graph.adxl345
     if adxl is None:
@@ -223,7 +223,7 @@ def _adxl345_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     }
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _firmware_retraction_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     """``[firmware_retraction]`` for the G-code converter (bare G10 / G11)."""
     retraction = graph.firmware_retraction
@@ -237,7 +237,7 @@ def _firmware_retraction_payload(graph: MachineConfigGraph) -> dict[str, Any] | 
     }
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _adaptive_purge_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     """What a file's ``LINE_PURGE`` becomes (the G-code converter): every
     machine with an extruder, ``[adaptive_purge]`` or the defaults."""
@@ -250,7 +250,7 @@ def _adaptive_purge_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     }
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _filament_change_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     """What ``M600`` does (``m600.ngc`` reads it from the INI): every
     machine with an extruder, ``[filament_change]`` or the defaults; the
@@ -260,7 +260,7 @@ def _filament_change_payload(graph: MachineConfigGraph) -> dict[str, Any] | None
 
     change = graph.filament_change or FilamentChange()
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
     def low(letter: str) -> float:
         return float(getattr(graph.steppers.get(letter), "position_min", None) or 0.0)
 
@@ -277,7 +277,7 @@ def _filament_change_payload(graph: MachineConfigGraph) -> dict[str, Any] | None
     }
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _ams_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     """The AMS (``[ams]``): the backend's values and the tool change's
     (``ams_change.ngc`` via the INI). The park spot defaults to the X / Y
@@ -286,7 +286,7 @@ def _ams_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     if ams is None:
         return None
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
     def low(letter: str) -> float:
         return float(getattr(graph.steppers.get(letter), "position_min", None) or 0.0)
 
@@ -338,7 +338,7 @@ def _ams_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     }
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _bed_mesh_payload(bed_mesh, graph: MachineConfigGraph | None = None) -> dict[str, Any] | None:
     """The top-level ``bed_mesh`` object, or ``None`` without ``[bed_mesh]``.
     ``mesh_min`` / ``mesh_max`` default to the X / Y travel;
@@ -347,7 +347,7 @@ def _bed_mesh_payload(bed_mesh, graph: MachineConfigGraph | None = None) -> dict
         return None
     steppers = graph.steppers if graph is not None else {}
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
     def travel(letter: str) -> tuple[float, float]:
         stepper = steppers.get(letter)
         low = float(getattr(stepper, "position_min", None) or 0.0)
@@ -371,7 +371,7 @@ def _bed_mesh_payload(bed_mesh, graph: MachineConfigGraph | None = None) -> dict
     }
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _probe_payload(probe) -> dict[str, Any] | None:
     """Build the top-level ``probe`` object, or ``None`` when the
     machine declared no ``[probe]`` section at all — unlike
@@ -391,7 +391,7 @@ def _probe_payload(probe) -> dict[str, Any] | None:
     }
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _tool_length_sensor_payload(sensor) -> dict[str, Any] | None:
     """The top-level ``tool_length_sensor`` object, or ``None`` when the
     machine declared no ``[tool_length_sensor]`` section."""
@@ -400,7 +400,7 @@ def _tool_length_sensor_payload(sensor) -> dict[str, Any] | None:
     return {"pin": sensor.pin}
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _leds_payload(graph: MachineConfigGraph) -> list[dict[str, Any]]:
     return [
         {
@@ -412,7 +412,7 @@ def _leds_payload(graph: MachineConfigGraph) -> list[dict[str, Any]]:
     ]
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def build_feature_fields(
     graph: MachineConfigGraph,
     axes_records: list[dict[str, Any]],

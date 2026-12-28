@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0419
+title: The machine's parts as the 3D viewer will show them
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: MachineBodyPreview
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0112 (The machine body: uploaded models that move by the axis directions the operator picks)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.537Z
+updatedAt: 2026-12-28T23:01:18.183Z
+anchorHashes:
+  frontend/src/components/viewer/MachineBodyPreview.vue#method:INT-0419:draw: sha256:56f38ecf14569a57
+  frontend/src/components/viewer/MachineBodyPreview.vue#method:INT-0419:move: sha256:adcfa9764e587a38
+  frontend/src/components/viewer/MachineBodyPreview.vue#method:INT-0419:fit: sha256:03359834481c735c
+  frontend/src/components/viewer/MachineBodyPreview.vue#method:INT-0419:onChanged: sha256:9e04579fbe6b0df7
+  frontend/src/components/viewer/MachineBodyPreview.vue#method:INT-0419:report: sha256:5eadc3c8b1807e3c

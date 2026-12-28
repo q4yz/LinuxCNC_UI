@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Spaghetti detection: what it does now, and a test with the camera's
-// picture. Switched on, and set, in Settings -> Smart detection.
+// picture.
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 
 import { BaseButton } from "../../ui/index.ts";
@@ -24,10 +24,10 @@ const label = computed(() => {
   if (!state.value) return "";
   return state.value.ignored ? "Off for this print" : LABELS[state.value.status];
 });
-// @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+// @intent:INT-0424 Spaghetti detection
 const percent = (score: number): string => `${Math.round(score * 100)} %`;
 
-// @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+// @intent:INT-0424 Spaghetti detection
 async function refresh(): Promise<void> {
   try {
     state.value = await spaghettiFacade.state();
@@ -37,7 +37,7 @@ async function refresh(): Promise<void> {
   if (!closed) timer = setTimeout(refresh, 3000);
 }
 
-// @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+// @intent:INT-0424 Spaghetti detection
 async function test(): Promise<void> {
   testing.value = true;
   problem.value = "";

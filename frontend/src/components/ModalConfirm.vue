@@ -34,12 +34,12 @@ const rejectVariant = computed(
   () => STYLE_TO_VARIANT[props.rejectButtonStyle] ?? "secondary",
 );
 
-// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
+// @intent:INT-0367 ModalConfirm
 function reject() {
   emit("reject");
 }
 
-// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
+// @intent:INT-0367 ModalConfirm
 function onKeydown(event: KeyboardEvent) {
   if (event.key === "Escape") reject();
 }

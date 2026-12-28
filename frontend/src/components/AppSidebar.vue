@@ -21,11 +21,11 @@ const { isMachineOnline, isStarting, wakeMachine } = useMachineOnline();
 
 // 2. FIXED: Added .value because isMachineOnline is a reactive ref in the script block.
 // If it is null (loading) or false (offline), !isMachineOnline.value will be true, disabling the item.
-// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
+// @intent:INT-0359 AppSidebar
 const isDisabled = (item: any) => item.activeMachineOnly && !isMachineOnline.value;
 
 
-// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
+// @intent:INT-0359 AppSidebar
 function navigate(view: string) {
   router.push({ name: view })
 }
@@ -45,7 +45,7 @@ const builtinItems = [
 // a tab whose route needs a permission (Config, Debug: admins) is hidden
 // from everyone else (router/guards/permissionGuard.ts)
 const auth = useAuthStore();
-// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
+// @intent:INT-0359 AppSidebar
 const permissionOf = (id: string) => router.getRoutes().find((r) => r.name === id)?.meta?.permission as string | undefined;
 const navItems = computed(() => {
   void auth.me; // re-evaluate when the login changes

@@ -1,14 +1,5 @@
 """The machine-wide motion loop: kinematics, `motmod`, and (class A)
-software `stepgen` sized to the joint count.
-
-Not owned by any one component or MCU — `loadrt stepgen
-step_type=0,0,...` needs the total joint count, and
-`motion-command-handler` / `motion-controller` exist regardless of
-which MCU carries which joint. README § 4 calls this kind of thing a
-"global concern" for the assembler; kept here as its own small mapper
-instead, so it stays independently testable rather than folded into
-assembler logic.
-"""
+software `stepgen` sized to the joint count."""
 
 from __future__ import annotations
 
@@ -31,7 +22,7 @@ _STEP_DIR_TYPE = "0"
 class MotionSystemHalMapper:
     """`[KINS]`/`[EMCMOT]` loadrt plus, on class A, the `stepgen` bank."""
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0320 The machine-wide motion loop
     @staticmethod
     def to_fragment(joint_count: int, capability_class: CapabilityClass,
                     base_thread: bool = True) -> HalFragment:

@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0294
+title: "type: hal temperature sensor pins against the generated HAL: the"
+status: ACTIVE
+language: python
+layer: service
+symbolName: HalPinValidator
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0012 (Validation reports every finding at once, from the raw dict)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.503Z
+updatedAt: 2026-12-28T23:01:18.131Z
+anchorHashes:
+  backend/system/services/halcompiler/HalPinValidator.py#method:INT-0294:_hal_commands: sha256:f3c823ae9e3be0ff
+  backend/system/services/halcompiler/HalPinValidator.py#method:INT-0294:loaded_components: sha256:efc9449506239ba7
+  backend/system/services/halcompiler/HalPinValidator.py#method:INT-0294:diagnostics: sha256:c4c330443f4a3478

@@ -1,11 +1,4 @@
-"""System update — launch ``scripts/update.sh`` and report its progress.
-
-The script stops and restarts this very service, so the service cannot
-know when the update is finished. The script records every step in
-``UPDATE_STATUS_FILE`` (through ``scripts/update_status.py``) and the
-UI polls :meth:`UpdateService.status`; ``done`` is written only after
-the restarted services answered.
-"""
+"""System update — launch ``scripts/update.sh`` and report its progress."""
 from __future__ import annotations
 
 import json

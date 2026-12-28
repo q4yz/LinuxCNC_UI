@@ -2,11 +2,6 @@
 // Asks for the cycle-specific values a probing macro needs (search
 // distance, boss diameter, ...) before it runs. Same visual language
 // as ``ui/Confirm.vue`` — gray-900 panel on a black/70 backdrop.
-//
-// The field list comes from ``config/probing.ts``; the host passes the
-// last-used values in ``values`` so a repeated cycle is one click.
-// ``run`` fires only with every field a finite number at or above its
-// ``min`` — the Run button stays disabled otherwise.
 
 import {computed, reactive, watch} from "vue";
 
@@ -43,7 +38,7 @@ watch(
     {immediate: true},
 );
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0409 Asks for the cycle-specific values a probing macro needs
 function parsed(field: ProbeField): number | null {
   const raw = draft[field.key];
   const value = typeof raw === "number" ? raw : Number.parseFloat(String(raw));
@@ -54,12 +49,12 @@ function parsed(field: ProbeField): number | null {
 
 const isValid = computed(() => props.fields.every((f) => parsed(f) !== null));
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0409 Asks for the cycle-specific values a probing macro needs
 function close() {
   emit("update:open", false);
 }
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0409 Asks for the cycle-specific values a probing macro needs
 function run() {
   if (!isValid.value) return;
   const values: Record<string, number> = {};

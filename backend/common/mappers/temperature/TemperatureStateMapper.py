@@ -17,7 +17,7 @@ AllTemperatureStateDTO = Union[HeaterStateDTO, TemperatureStateDTO]
 class TemperatureStateMapper:
     """Pins -> state DTO for the temperature module (heater or plain sensor)."""
 
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0181 Pins -> state DTO for the temperature module (heater or plain sensor)
     @staticmethod
     def to_state_dto(pins: TemperaturePins) -> Optional[AllTemperatureStateDTO]:
 

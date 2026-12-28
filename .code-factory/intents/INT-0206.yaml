@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: INT-0206
+title: /api/v1/bed-check
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: bed_check
+symbolKind: file
+reason: |-
+  ``/api/v1/bed-check`` — the empty-bed check before Z homes
+  (``services.vision.BedCheckService``): its pictures of the empty bed, a
+  test, and "home anyway". On / off is the UI setting ``smart.bed_check``.
+
+  Related: INT-0110 (Z homes only over an empty bed: X and Y home first, then one camera picture decides)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.453Z
+updatedAt: 2026-12-28T23:01:18.091Z
+anchorHashes:
+  backend/machine/routers/bed_check.py#method:INT-0206:get_state: sha256:a5a6df33e29c4bf9
+  backend/machine/routers/bed_check.py#method:INT-0206:home_xy: sha256:960facd9aa59806e
+  backend/machine/routers/bed_check.py#method:INT-0206:take_picture: sha256:e8aa9a72e9392fb0
+  backend/machine/routers/bed_check.py#method:INT-0206:get_picture: sha256:dff405050ed1d406
+  backend/machine/routers/bed_check.py#method:INT-0206:add_reference: sha256:65ab6389180ad8a3
+  backend/machine/routers/bed_check.py#method:INT-0206:get_reference_picture: sha256:5a9d8ec85542048e
+  backend/machine/routers/bed_check.py#method:INT-0206:delete_reference: sha256:1b0cb9194c64ed42
+  backend/machine/routers/bed_check.py#method:INT-0206:test: sha256:00c1723197bd3d26
+  backend/machine/routers/bed_check.py#method:INT-0206:skip: sha256:b48f6a7c56908adc
+  backend/machine/routers/bed_check.py#method:INT-0206:dismiss: sha256:1568e23ea89f07a3

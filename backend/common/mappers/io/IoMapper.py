@@ -23,7 +23,7 @@ from models.IoModels import IoAnalogInput, IoFan, IoInput, IoOutput, IoState
 
 
 class IoMapper:
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0173 IO: pins from the profile, the state DTO, the response
     @staticmethod
     def from_dict_to_IoPins(payload: Dict[str, Any]) -> IoPins:
         """``hardware.json``'s ``output_pins`` / ``input_pins`` / ``analog_inputs``. An output an
@@ -66,14 +66,14 @@ class IoMapper:
         ]
         return IoPins(outputs=tuple(outputs), inputs=tuple(inputs), analog_inputs=tuple(analog_inputs))
 
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0173 IO: pins from the profile, the state DTO, the response
     @staticmethod
     def output_value(out: IoOutputPins) -> float:
         """What the output is now: a latched one reads its ``-state``."""
         pin: HalPin[Any] = out.latch_state if out.latch_state is not None else out.pin
         return float(pin.get_value() or 0.0)
 
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0173 IO: pins from the profile, the state DTO, the response
     @staticmethod
     def to_state_dto(pins: IoPins, fans: Iterable[FanPins]) -> IoStateDTO:
         return IoStateDTO(
@@ -86,7 +86,7 @@ class IoMapper:
             ),
         )
 
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0173 IO: pins from the profile, the state DTO, the response
     @staticmethod
     def to_response(dto: IoStateDTO, r: ResponseTier = ResponseTier.ALL) -> IoState:
         """``r``: the base tier leaves an output's ``pwm`` / ``scale`` out

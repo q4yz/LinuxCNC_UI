@@ -9,7 +9,7 @@ from models.ServoThreadStateResponse import ServoThreadStateResponse
 
 class ServoThreadStateMapper:
 
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0166 ServoThreadStateMapper
     @staticmethod
     def normalize_errors(raw_errors: Any) -> List[LinuxCNCError]:
         """Coerce the upstream ``stat.errors`` / ``state.errors`` shape into
@@ -50,7 +50,7 @@ class ServoThreadStateMapper:
             )
         return normalized
 
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0166 ServoThreadStateMapper
     @staticmethod
     def from_stat(machine_stat: Any, errors: Optional[List[Any]] = None) -> ServoThreadStateDTO:
         """
@@ -101,7 +101,7 @@ class ServoThreadStateMapper:
             errors=normalized_errors,
         )
 
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0166 ServoThreadStateMapper
     @staticmethod
     def get_diff_response(new_state: ServoThreadStateDTO, old_state: Optional[ServoThreadStateDTO]) -> ServoThreadStateResponse:
         """
@@ -123,7 +123,7 @@ class ServoThreadStateMapper:
 
         return ServoThreadStateResponse(**diff_data)
 
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0166 ServoThreadStateMapper
     @staticmethod
     def to_response(dto: ServoThreadStateDTO) -> ServoThreadStateResponse:
         """

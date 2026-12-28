@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: INT-0440
+title: Probing cycle -> macro mapping for ProbingPanel.vue
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: probing
+symbolKind: file
+reason: |-
+  Probing cycle -> macro mapping for ``ProbingPanel.vue``.
+
+  Each cycle the panel offers maps onto one ``.ngc`` subroutine in
+  ``macros/`` and the positional arguments its ``(Call: ...)`` header
+  documents. The panel's own settings (probe diameter, feedrate)
+  fill the arguments every cycle shares; anything cycle-specific
+  (search distance, boss diameter, ...) is asked for in a dialog —
+  ``PROBE_CYCLE_FIELDS`` lists exactly those per cycle + mode.
+
+  Directions follow the grid diagram: top = +Y, right = +X.
+  Inside (pocket) the probe travels *toward* the wall named by the
+  tile; outside (block) it sits beyond that edge and travels back
+  toward the part, so every direction flips.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.539Z
+updatedAt: 2026-12-28T23:01:18.192Z
+anchorHashes:
+  frontend/src/config/probing.ts#method:INT-0440:isEdge: sha256:ce1bb7b99262f7cb
+  frontend/src/config/probing.ts#method:INT-0440:isCorner: sha256:eeea4c46a18662cf
+  frontend/src/config/probing.ts#method:INT-0440:probeCycleFields: sha256:b0e389b5218cf7d2
+  frontend/src/config/probing.ts#method:INT-0440:probeCycleTitle: sha256:cafe16612c5a8704
+  frontend/src/config/probing.ts#method:INT-0440:buildProbeCall: sha256:db13f78d68860c6d

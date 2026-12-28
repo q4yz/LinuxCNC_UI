@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0166
+title: ServoThreadStateMapper
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: ServoThreadStateMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.443Z
+updatedAt: 2026-12-28T23:01:18.075Z
+anchorHashes:
+  backend/common/mappers/ServoThreadStateMapper.py#method:INT-0166:normalize_errors: sha256:d930205a95910724
+  backend/common/mappers/ServoThreadStateMapper.py#method:INT-0166:from_stat: sha256:0d07a99159e18871
+  backend/common/mappers/ServoThreadStateMapper.py#method:INT-0166:get_diff_response: sha256:b1dc1c0f09c44fda
+  backend/common/mappers/ServoThreadStateMapper.py#method:INT-0166:to_response: sha256:3886b9f1fffdfbcc

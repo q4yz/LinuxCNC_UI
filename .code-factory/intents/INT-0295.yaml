@@ -1,0 +1,44 @@
+schemaVersion: 1
+id: INT-0295
+title: "[adxl345] cs_pin"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: Adxl345HalMapper
+symbolKind: file
+reason: |-
+  ``[adxl345] cs_pin: <node>:PB12`` -> the ADXL345 of a CAN node
+  (Remora-m8p ``CAN_PROTOCOL.md`` § Accelerometer).
+
+  The node reads the sensor; the hub writes the machine X / Y accelerations
+  (mm/s², the node's ``axes_map`` applied) into two process variables. The
+  pin request makes the Remora router pick them and write the node's
+  ``ADXL345`` module; this fragment records them every servo period in a
+  ``sampler`` the machine backend reads with ``halsampler`` (the resonance
+  test, ``ResonanceService``)::
+
+      net adxl345-x <= remora.PV.3          (router)
+      net adxl345-y <= remora.PV.4
+      loadrt sampler depth=4000 cfg=ff
+      addf sampler.0 servo-thread
+      net adxl345-x => sampler.0.pin.0
+      net adxl345-y => sampler.0.pin.1
+
+      webgui_connections.hal:
+      net adxl345-record webgui.accel-record => sampler.0.enable
+
+  Without ``cs_pin`` the backend reads an ADXL345 on the host's SPI itself:
+  no HAL at all.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.505Z
+updatedAt: 2026-12-28T23:01:18.131Z
+anchorHashes:
+  backend/system/services/halcompiler/components/Adxl345HalMapper.py#method:INT-0295:_bare: sha256:640a9ff2b70691b4
+  backend/system/services/halcompiler/components/Adxl345HalMapper.py#method:INT-0295:on_node: sha256:a3849f8e72416660
+  backend/system/services/halcompiler/components/Adxl345HalMapper.py#method:INT-0295:to_fragment: sha256:9788b77b33da4f5c

@@ -28,7 +28,7 @@ export class PageLayoutSetting extends BaseSetting<PageLayout> {
     return this.config.page as PageId;
   }
 
-  // @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+  // @intent:INT-0522 PageLayoutSetting
   validate(raw: unknown): PageLayout | undefined {
     return normaliseLayout(raw, this.defaultValue);
   }

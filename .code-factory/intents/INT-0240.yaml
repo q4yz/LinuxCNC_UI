@@ -1,0 +1,53 @@
+schemaVersion: 1
+id: INT-0240
+title: User M-code execution service (POST /api/v1/mcode)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: McodeService
+symbolKind: file
+reason: |-
+  User M-code execution service (``POST /api/v1/mcode``).
+
+  Centralises the Marlin / helper user M-codes (``M104``, ``M106``, ``M107``,
+  ``M109``, ``M140``, ``M180``–``M187``, ``M190``) inside the machine backend
+  so the executables in ``machine_config/m_codes/`` are thin forwarders rather
+  than duplicating hardware.json parsing, HAL polling, and endpoint routing.
+
+  Supported codes:
+
+  * ``M104 P<°C> [Q<extruder>]``   hotend target (``M180``)
+  * ``M109 P<°C> [Q<extruder>]``   hotend target, wait (``M181``)
+  * ``M140 P<°C>``                 bed target (``M180 Q-1``)
+  * ``M190 P<°C>``                 bed target, wait (``M181 Q-1``)
+  * ``M106 [P<0-255>] [Q<fan>]``   part fan, no P = full speed (``M182``)
+  * ``M107 [Q<fan>]``              part fan off (``M182 P0``)
+  * ``M180 P<°C> Q<heater>``       set a heater's target
+  * ``M181 P<°C> Q<heater>``       set a heater's target and wait until reached
+  * ``M182 P<0-255> Q<fan>``       set a part fan's speed
+  * ``M183 P<0xRRGGBB> Q<chain*100+LED>``  set an LED chain/index colour
+  * ``M184 P<%>``                  flow rate (``M221 S<%>``)
+  * ``M185 P<mm> Q<0|1>``          live Z offset (Q0 set, Q1 adjust)
+  * ``M186 P<k>``                  pressure advance (``M900 K``)
+  * ``M187 P<slot>``               the AMS slot loaded now (-1 none, -2 unknown), from ``ams_*.ngc``
+
+  Related: INT-0063 (State, mode, MDI and M-code commands go through service facades over the NML channels)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.474Z
+updatedAt: 2026-12-28T23:01:18.107Z
+anchorHashes:
+  backend/machine/services/machine/McodeService.py#method:INT-0240:_qualified: sha256:dd7ef07f0a0645ab
+  backend/machine/services/machine/McodeService.py#method:INT-0240:_part_fans: sha256:8e58e675fd182b83
+  backend/machine/services/machine/McodeService.py#method:INT-0240:_resolve_heater: sha256:8cb6928b0657fc13
+  backend/machine/services/machine/McodeService.py#method:INT-0240:_read_actual_temperature: sha256:a355067eec59efcf
+  backend/machine/services/machine/McodeService.py#method:INT-0240:_hardware: sha256:5f72c9a145c2f38c
+  backend/machine/services/machine/McodeService.py#method:INT-0240:_log_error: sha256:107efb1d965f5517
+  backend/machine/services/machine/McodeService.py#method:INT-0240:execute: sha256:b98077f1840dc7fa
+  backend/machine/services/machine/McodeService.py#method:INT-0240:_dispatch: sha256:0ebb271c1ac25cad
+  backend/machine/services/machine/McodeService.py#method:INT-0240:get_mcode_service: sha256:457c9f7dea8dc62e

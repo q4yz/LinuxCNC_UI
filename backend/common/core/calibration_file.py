@@ -1,23 +1,5 @@
 """``calibration.ini`` — the machine's calibration results, next to its
-``hardware.json`` / ``machine.ini`` (``machines/<name>/config/``).
-
-Generate never touches it; the results override the profile:
-
-* **INI sections** (``[HEATER_EXTRUDER] PID_KP`` …, ``[INPUT_SHAPER]
-  TYPE_X``): merged into ``machine.ini`` when the system backend starts
-  LinuxCNC (:func:`merge_ini`, the result ``machine.calibrated.ini``).
-  LinuxCNC takes the *first* value of a key, so reading a second file
-  after ``machine.ini`` could not override anything.
-* ``[CALIBRATION]``: values the machine backend lays over
-  ``hardware.json`` (:func:`overlay_payload`) — the probe's Z offset,
-  pressure advance, the shaper frequencies, the skew factor. A new probe
-  Z offset also moves Z's home when Z homes on the probe
-  (:func:`merge_ini`).
-* ``[CALIBRATION_STATE]``: per calibration ``<id>.last`` (ISO time),
-  ``<id>.result`` (text), ``<id>.remind`` (ISO date, once).
-
-LinuxCNC never sees the two ``CALIBRATION`` sections.
-"""
+``hardware.json`` / ``machine.ini`` (``machines/<name>/config/``)."""
 from __future__ import annotations
 
 import configparser

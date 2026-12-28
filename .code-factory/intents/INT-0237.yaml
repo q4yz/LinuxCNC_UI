@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: INT-0237
+title: Shared helper for reading the active hardware.json's fans[]
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: fans_config
+symbolKind: file
+reason: |-
+  Shared helper for reading the active ``hardware.json``'s ``fans[]``.
+
+  Same pattern as ``temperature_config.get_temperature_sensors`` —
+  one thin, testable wrapper over :class:`HardwareConfigService` so a
+  missing file or corrupt JSON returns an empty list instead of
+  crashing the caller.
+
+  Related: INT-0059 (Fans, output and input pins and LED chains are one IO surface from the profile)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.470Z
+updatedAt: 2026-12-28T23:01:18.105Z
+anchorHashes:
+  backend/machine/services/io/fans_config.py#method:INT-0237:get_fans: sha256:404587116ab1fc12

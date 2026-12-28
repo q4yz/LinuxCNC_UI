@@ -2,8 +2,7 @@
 // Text/number editor on the same sync contract as BaseCheckbox/Range/
 // Select (``useBackendSync``): typing edits a local draft, ``change``
 // (Enter / blur) requests the value, the backend echo confirms it, a
-// failed save reverts after the sync timeout. ``BaseInput`` is left
-// alone — it is a plain local ``v-model`` input across the app.
+// failed save reverts after the sync timeout.
 import { computed, ref } from "vue";
 import { useBackendSync } from "../../ui/useBackendSync";
 import type { BaseSetting } from "../core/BaseSetting";
@@ -32,7 +31,7 @@ const { displayValue, isPending, isSynced, commit } = useBackendSync<T>({
 const draft = ref<string | null>(null);
 const shown = computed(() => draft.value ?? (displayValue.value === null ? "" : String(displayValue.value)));
 
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0504 Text/number editor on the same sync contract as BaseCheckbox/Range/
 function onChange(event: Event) {
   const raw = (event.target as HTMLInputElement).value;
   draft.value = null;

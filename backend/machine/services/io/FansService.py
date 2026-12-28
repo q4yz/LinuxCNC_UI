@@ -29,7 +29,7 @@ class FansService(HalPinService):
     def __init__(self):
         self._halpins_cache: Optional[List[FanPins]] = None
 
-    # @intent:INT-0059 Fans, output and input pins and LED chains are one IO surface from the profile
+    # @intent:INT-0235 Registers every standalone part fan's webgui.<id> HAL pin
     def preload_hal_pins(self) -> None:
         """Queue every standalone fan's pin. Call before ``HalPin.initialize_component()``."""
         if self._halpins_cache is not None:
@@ -58,7 +58,7 @@ class FansService(HalPinService):
         self._halpins_cache = out
         logging.info("Preloaded %d fan HAL pin mappings.", len(out))
 
-    # @intent:INT-0059 Fans, output and input pins and LED chains are one IO surface from the profile
+    # @intent:INT-0235 Registers every standalone part fan's webgui.<id> HAL pin
     def get_halpins(self) -> List[FanPins]:
         if self._halpins_cache is None:
             logging.warning("get_halpins() called before preload! Forcing late initialization.")
@@ -69,7 +69,7 @@ class FansService(HalPinService):
 _fans_service: Optional[FansService] = None
 
 
-# @intent:INT-0059 Fans, output and input pins and LED chains are one IO surface from the profile
+# @intent:INT-0235 Registers every standalone part fan's webgui.<id> HAL pin
 def get_fans_service() -> FansService:
     """Lazy module-level singleton, matching ``get_tools_service``."""
     global _fans_service

@@ -1,0 +1,36 @@
+schemaVersion: 1
+id: INT-0242
+title: Operator UI values every client shows the same (#128)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: SharedUiValues
+symbolKind: file
+reason: |-
+  Operator UI values every client shows the same (#128).
+
+  A slider that only steers the browser (the jog speed, the extruder's
+  jog speed and distance, ...) has no machine pin to read back, so a
+  second client used to show its default. A client publishes the value
+  over the telemetry WebSocket (``{"type": "ui_value", "key", "value"}``);
+  this keeps the latest one and the socket broadcasts it to every client,
+  and hands the whole set to a client that connects later.
+
+  In memory only: the values describe the operators' current session,
+  not configuration (that is the settings store's job).
+
+  Related: INT-0060 (Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.474Z
+updatedAt: 2026-12-28T23:01:18.107Z
+anchorHashes:
+  backend/machine/services/machine/SharedUiValues.py#method:INT-0242:_valid_value: sha256:0f26afdae5623436
+  backend/machine/services/machine/SharedUiValues.py#method:INT-0242:set: sha256:07090e86b5afdbd4
+  backend/machine/services/machine/SharedUiValues.py#method:INT-0242:snapshot: sha256:8b79f1b74fe692ad
+  backend/machine/services/machine/SharedUiValues.py#method:INT-0242:get_shared_ui_values: sha256:5708479fd8aecc4f

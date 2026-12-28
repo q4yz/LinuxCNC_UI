@@ -1,0 +1,72 @@
+schemaVersion: 1
+id: INT-0283
+title: Read-only SIGILL diagnostic for the machineconfig boot path
+status: ACTIVE
+language: python
+framework: fastapi
+layer: app
+symbolName: diag_lifespan_steps
+symbolKind: file
+reason: |-
+  Read-only SIGILL diagnostic for the machineconfig boot path.
+
+  The Linux debian machine's lifespan crashes with SIGILL right after the
+  ``INFO:backend.main:Starting LinuxCNC background tasks...`` log line
+  but before any subsequent module mount messages reach stdout. SIGILL
+  is a kernel-level signal that Python cannot catch via ``try/except``
+  (only ``Exception`` subclasses are caught; ``BaseException`` / signals
+  are not). The diagnostic therefore runs narrow probes one at a time
+  with line-buffered stdout and no broad except:
+
+  * If a probe raises a Python ``Exception``, the script logs
+    ``FAILED: <name>: <exc>`` and moves to the next probe.
+  * If a probe triggers SIGILL, the Python process is killed by the
+    kernel before any line can be printed for it. The **last line on
+    stdout** identifies the probe that killed the process.
+
+  Output is deliberately redundant (``print`` writes the line and
+  ``sys.stdout.flush()`` after every probe) so terminal buffering
+  cannot hide the result. The script exits 0 if every probe passes,
+  1 on the first Python-level failure, or is killed by SIGILL
+  (returncode reported as -4 / 132 by the shell).
+
+  Probes execute in the order they would be exercised at lifespan boot:
+
+  1. ``import pydantic_core`` — pydantic_core Rust .so loads at all.
+  2. ``HardwareJson.model_rebuild(force=True)`` — full schema recompile
+     on the v2 model. **Prime suspect** for SIGILL via pydantic_core:
+     forces a recompile of the forward-referenced ``mcus`` list,
+     exercises pydantic_core's compile path differently than lazy
+     first-use.
+  3. ``from routers.machineconfig import setup`` + ``setup()`` —
+     machineconfig module on_load cycle without FastAPI boot.
+  4. ``from main import app; len(app.openapi())`` — full OpenAPI
+     schema, the endpoint the codegen script fetches.
+
+  The camera module no longer requires its own probe. The previous
+  regression net (Probe 6) covered the OpenCV-era ``cv2`` SIGILL risk;
+  the camera module now delegates streaming to ``ustreamer``, an
+  external binary spawned by the supervisor rather than imported as a
+  Python wheel. The lifespan no longer touches a third-party native
+  library for camera streaming.
+
+  Run from the repo root via the companion ``scripts/run_diag_lifespan.sh``
+  wrapper which sets a 30-second timeout.
+
+  Related: INT-0073 (The system backend stays up while the machine is down and owns config, files and the lifecycle)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.493Z
+updatedAt: 2026-12-28T23:01:18.126Z
+anchorHashes:
+  backend/system/scripts/diag_lifespan_steps.py#method:INT-0283:_banner: sha256:f67f3260e0bcbda3
+  backend/system/scripts/diag_lifespan_steps.py#method:INT-0283:_run: sha256:e9563da5e3b2ce0d
+  backend/system/scripts/diag_lifespan_steps.py#method:INT-0283:_probe_pydantic_core: sha256:6621d22e047ff1fb
+  backend/system/scripts/diag_lifespan_steps.py#method:INT-0283:_probe_model_rebuild: sha256:e1a02a24e0571810
+  backend/system/scripts/diag_lifespan_steps.py#method:INT-0283:_probe_machineconfig_router: sha256:527502047f8ccd02
+  backend/system/scripts/diag_lifespan_steps.py#method:INT-0283:_probe_openapi_schema: sha256:9ad9933c30678898
+  backend/system/scripts/diag_lifespan_steps.py#method:INT-0283:main: sha256:d9f4a8abe793205a

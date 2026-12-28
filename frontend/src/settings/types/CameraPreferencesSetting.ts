@@ -25,7 +25,7 @@ export class CameraPreferencesSetting extends BaseSetting<WirePreferenceMap> {
   }
 
   /** Normalises every row (bad angles → 0, missing flags → false). */
-  // @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+  // @intent:INT-0516 CameraPreferencesSetting
   validate(raw: unknown): WirePreferenceMap | undefined {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
     return serializePreferences(deserializePreferences(raw));

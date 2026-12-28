@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0243
+title: Shared helper for reading the active hardware.json's mcus[]
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: mcu_config
+symbolKind: file
+reason: |-
+  Shared helper for reading the active ``hardware.json``'s ``mcus[]``.
+
+  Same pattern as ``fans_config.get_fans`` — one thin, testable
+  wrapper over :class:`HardwareConfigService` so a missing file or
+  corrupt JSON returns an empty list instead of crashing the caller.
+
+  Related: INT-0062 (Services read the active machine's hardware.json through shared read-only helpers)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.476Z
+updatedAt: 2026-12-28T23:01:18.108Z
+anchorHashes:
+  backend/machine/services/machine/mcu_config.py#method:INT-0243:get_mcus: sha256:e74bd08663b733cd

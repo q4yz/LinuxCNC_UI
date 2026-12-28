@@ -1,8 +1,5 @@
 """Log line tagging, bounded tail reading, and merged multi-source console
-log formatting for ``MachineLifecycleService``.
-
-Extracted from ``MachineLifecycleService.py`` with zero circular imports.
-"""
+log formatting for ``MachineLifecycleService``."""
 from __future__ import annotations
 
 import logging
@@ -47,7 +44,7 @@ CRASH_LOG_LINES = 30
 LogSource: TypeAlias = tuple[str, Path, Callable[[str], str]]
 
 
-# @intent:INT-0080 LinuxCNC runs as a supervised session the system service can find, log and clean up
+# @intent:INT-0337 Log line tagging
 def tag_linuxcnc_line(line: str) -> str:
     """``LinuxCNC: `` in front of a LinuxCNC log line the UI did not
     tag itself (``UI: ``, ``core.ui_log``); blank lines stay blank."""
@@ -56,13 +53,13 @@ def tag_linuxcnc_line(line: str) -> str:
     return LINUXCNC_PREFIX + line
 
 
-# @intent:INT-0080 LinuxCNC runs as a supervised session the system service can find, log and clean up
+# @intent:INT-0337 Log line tagging
 def tag_ui_line(line: str) -> str:
     """``UI: `` in front of a line of the UI's own log file."""
     return f"{UI_PREFIX}{line}" if line.strip() else line
 
 
-# @intent:INT-0080 LinuxCNC runs as a supervised session the system service can find, log and clean up
+# @intent:INT-0337 Log line tagging
 def linuxcnc_sources(
     console_log: Path = DEFAULT_CONSOLE_LOG,
     home_print_log: Path = DEFAULT_HOME_PRINT_LOG,
@@ -77,7 +74,7 @@ def linuxcnc_sources(
     ]
 
 
-# @intent:INT-0080 LinuxCNC runs as a supervised session the system service can find, log and clean up
+# @intent:INT-0337 Log line tagging
 def read_log_tail(path: Path, max_bytes: int = LOG_TAIL_MAX_BYTES) -> Optional[str]:
     """Last ``max_bytes`` bytes of ``path`` (seeking from the end so a
     log grown across many sessions is never loaded into memory in full),
@@ -96,7 +93,7 @@ def read_log_tail(path: Path, max_bytes: int = LOG_TAIL_MAX_BYTES) -> Optional[s
         return None
 
 
-# @intent:INT-0080 LinuxCNC runs as a supervised session the system service can find, log and clean up
+# @intent:INT-0337 Log line tagging
 def merged_tail(
     sources: List[LogSource],
     lines: int,
@@ -142,7 +139,7 @@ __all__ = [
 ]
 
 
-# @intent:INT-0080 LinuxCNC runs as a supervised session the system service can find, log and clean up
+# @intent:INT-0337 Log line tagging
 def rotate_if_large(
     path: Path, max_bytes: int = CONSOLE_LOG_MAX_BYTES, backups: int = CONSOLE_LOG_BACKUPS
 ) -> bool:

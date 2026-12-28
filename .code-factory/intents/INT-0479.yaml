@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: INT-0479
+title: How a full-screen editor gets out of the way when it's closed
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: closeToPrevious
+symbolKind: file
+reason: |-
+  How a full-screen editor gets out of the way when it's closed.
+
+  Pushing a fixed route (`{ name: 'config' }`) throws away where the
+  operator actually was: the explorers keep their open folder in the
+  URL, so a fresh push lands them back at the root. Stepping back in
+  history restores that URL — and returns to whichever page opened
+  the editor, not just the one page we happened to hard-code.
+
+  A directly-opened editor (deep link, bookmark, fresh tab) has no
+  in-app entry behind it; Vue Router leaves `history.state.back` null
+  in that case, and we push the fallback route instead so Close never
+  dead-ends on a blank page or walks out of the app.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.545Z
+updatedAt: 2026-12-28T23:01:18.208Z
+anchorHashes:
+  frontend/src/helpers/closeToPrevious.ts#method:INT-0479:closeToPrevious: sha256:bf834be889b4916d

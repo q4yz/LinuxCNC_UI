@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0512
+title: SettingText
+status: ACTIVE
+language: typescript
+framework: vue
+layer: settings
+symbolName: SettingText
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0096 (UI settings are typed setting objects in one registry, stored by the backend)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.552Z
+updatedAt: 2026-12-28T23:01:18.221Z
+anchorHashes:
+  frontend/src/settings/components/SettingText.vue#method:INT-0512:parseText: sha256:0252d87bc5a8200b

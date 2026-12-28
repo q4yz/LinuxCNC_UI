@@ -22,7 +22,7 @@ export const speedUnit = new SelectSetting<SpeedUnit>(
 );
 
 /** The chosen speed unit, reactive. */
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0515 The unit speeds are shown and entered in (display-only
 export function useSpeedUnit(): ComputedRef<SpeedUnit> {
   return computed(() => speedUnit.value ?? SpeedUnit.MM_PER_S);
 }

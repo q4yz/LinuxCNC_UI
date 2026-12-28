@@ -13,7 +13,7 @@ export type AnyTemperatureWire = HeaterStateResponse | TemperatureStateResponse;
  * Convert a single wire entry into the appropriate entity.
  * Uses the explicit `type` field discriminator.
  */
-// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+// @intent:INT-0495 temperatureMapper
 export function toReading(wire: unknown): AnyReading | null {
   if (!wire || typeof wire !== "object") return null;
   const w = wire as Record<string, unknown>;
@@ -41,7 +41,7 @@ export function toReading(wire: unknown): AnyReading | null {
   return toSensorReading(w);
 }
 
-// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+// @intent:INT-0495 temperatureMapper
 function toHeaterReading(wire: Record<string, unknown>): HeaterReading {
   return new HeaterReading({
     id: wire.id as string,
@@ -52,7 +52,7 @@ function toHeaterReading(wire: Record<string, unknown>): HeaterReading {
   });
 }
 
-// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+// @intent:INT-0495 temperatureMapper
 function toSensorReading(wire: Record<string, unknown>): SensorReading {
   return new SensorReading({
     id: wire.id as string,
@@ -63,7 +63,7 @@ function toSensorReading(wire: Record<string, unknown>): SensorReading {
 /**
  * Convert the snapshot's `sensors` dict into a `ReadingSet`.
  */
-// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+// @intent:INT-0495 temperatureMapper
 export function toReadingSet(dict: unknown): ReadingSet {
   if (!dict || typeof dict !== "object") {
     return new ReadingSet([]);
@@ -82,7 +82,7 @@ export function toReadingSet(dict: unknown): ReadingSet {
  * Build the wire payload for the legacy temperature setter. Kept
  * here so the router can hand it off without knowing the wire shape.
  */
-// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+// @intent:INT-0495 temperatureMapper
 export function toLegacySetTargetRequest(sensorName: string, target: number): Record<string, unknown> {
   return { sensor_name: sensorName, target };
 }
@@ -91,7 +91,7 @@ export function toLegacySetTargetRequest(sensorName: string, target: number): Re
  * Build the wire payload for the tools heater setter (the live
  * endpoint). New code should prefer this over the legacy one.
  */
-// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+// @intent:INT-0495 temperatureMapper
 export function toHeaterSetTargetRequest(toolId: string, target: number): { id: string; target: number } {
   return { id: toolId, target };
 }

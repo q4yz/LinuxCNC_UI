@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0186
+title: SpindleDigitalMapper
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: SpindleDigitalMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.448Z
+updatedAt: 2026-12-28T23:01:18.082Z
+anchorHashes:
+  backend/common/mappers/tools/SpindleDigitalMapper.py#method:INT-0186:from_dict_to_SpindleDigitalPins: sha256:f9b4960d0a6f4930
+  backend/common/mappers/tools/SpindleDigitalMapper.py#method:INT-0186:to_state_dto: sha256:941f9f1ba51ec67e
+  backend/common/mappers/tools/SpindleDigitalMapper.py#method:INT-0186:from_command_to_settings_dto: sha256:1984b8d15f54534b
+  backend/common/mappers/tools/SpindleDigitalMapper.py#method:INT-0186:to_base_response: sha256:a5433c03e4bed4c1
+  backend/common/mappers/tools/SpindleDigitalMapper.py#method:INT-0186:to_static_response: sha256:c639248e20455915
+  backend/common/mappers/tools/SpindleDigitalMapper.py#method:INT-0186:to_response: sha256:3ed41e7810a661a4

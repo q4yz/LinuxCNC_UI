@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: INT-0285
+title: "The in-app assistant's settings: the Anthropic API key and the model"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: AssistantConfigService
+symbolKind: file
+reason: |-
+  The in-app assistant's settings: the Anthropic API key and the model.
+
+  Kept in ``backend/data/assistant.json`` (owner-only), **not** in the UI
+  settings: those are readable through the agent's own tools, and the key
+  must never reach the agent or a browser. The API only ever reports
+  whether a key is set and its last four characters.
+  ``ANTHROPIC_API_KEY`` in the environment is used when no key is stored.
+
+  Related: INT-0083 (The in-app assistant runs a streamed Messages API tool loop over the MCP catalog)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.495Z
+updatedAt: 2026-12-28T23:01:18.127Z
+anchorHashes:
+  backend/system/services/AssistantConfigService.py#method:INT-0285:configured: sha256:35b1f68b803ec5ba
+  backend/system/services/AssistantConfigService.py#method:INT-0285:key_hint: sha256:d7d71f72d4f8d51e
+  backend/system/services/AssistantConfigService.py#method:INT-0285:_read: sha256:7f53e11f3536fa0d
+  backend/system/services/AssistantConfigService.py#method:INT-0285:_write: sha256:d696f04c56d335f9
+  backend/system/services/AssistantConfigService.py#method:INT-0285:get: sha256:75a3225f5d1c61b8
+  backend/system/services/AssistantConfigService.py#method:INT-0285:update: sha256:efe12a10fabec5f8
+  backend/system/services/AssistantConfigService.py#method:INT-0285:get_assistant_config_service: sha256:393c1d4632df4bd9

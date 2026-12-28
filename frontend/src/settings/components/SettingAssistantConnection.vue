@@ -1,9 +1,6 @@
 <script setup lang="ts">
 // Settings → Assistant: how to add this machine to an AI assistant, and
 // whether the MCP server is offering it tools right now.
-//
-// The address is this page's own origin + the MCP path: the UI and /mcp
-// are served by the same host (nginx, or the dev proxy).
 
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 
@@ -42,7 +39,7 @@ const CLAUDE_CODE_HELP = "Run in a terminal on the computer where you use Claude
 const CLAUDE_DESKTOP_HELP =
   "Settings → Developer → Edit Config, add this to claude_desktop_config.json (needs Node.js), then restart Claude Desktop.";
 
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0503 Settings → Assistant
 async function refresh(): Promise<void> {
   try {
     status.value = await agentConfirmationsFacade.status();
@@ -53,7 +50,7 @@ async function refresh(): Promise<void> {
 }
 
 /** Copy, also on plain http (no Clipboard API outside secure contexts). */
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0503 Settings → Assistant
 async function copy(id: string, text: string): Promise<void> {
   let ok = false;
   try {

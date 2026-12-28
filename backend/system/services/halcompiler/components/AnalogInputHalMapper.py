@@ -1,9 +1,4 @@
-"""``[analog_input NAME]`` -> :class:`HalFragment`:
-
-Routes a generic ADC input (0..1, optionally scaled) on any MCU (``PC0`` on
-M8P -> ``remora.PV.N``, or ``ams:PC5`` on an IO board -> ``io-<board>.analog.<name>``)
-onto the signal ``<name>-in``.
-"""
+"""``[analog_input NAME]`` -> :class:`HalFragment`."""
 from __future__ import annotations
 
 from mappers.machineconfig import PinStringMapper
@@ -12,7 +7,7 @@ from models.machineconfig.HardwareJsonModels import AnalogInput
 
 
 class AnalogInputHalMapper:
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0299 [analog_input NAME] -> :class:HalFragment
     @staticmethod
     def to_fragment(analog_in: AnalogInput) -> HalFragment:
         return HalFragment(

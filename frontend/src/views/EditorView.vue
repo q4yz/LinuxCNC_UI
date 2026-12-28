@@ -1,27 +1,6 @@
 <script setup lang="ts">
 // Universal editor shell — the ONLY mount point for ``<Editor>``
 // anywhere in the app (issue #132).
-//
-// Contract
-// --------
-// The view consumes three query-string inputs:
-//
-//     /editor?source=profiles&name=klipper.cfg&readOnly=false
-//     /editor?source=active&name=hardware.json&readOnly=true
-//     /editor?source=staged&name=machine.cfg&readOnly=true
-//     /editor?source=m_codes&name=M101&readOnly=false
-//     /editor?source=programs&name=foo.gcode&readOnly=false
-//     /editor?source=macros&name=my_macro&readOnly=false
-//
-// ``source`` selects the dispatch branch in :func:`useEditorStore`
-// (the store is the only place that knows the backend surface).
-// ``name`` is the filename, or path-within-profiles. ``readOnly`` is
-// optional — ``active`` and ``staged`` default to read-only.
-//
-// The component never reads the filename extension to decide
-// routing; that was the bug behind the ``.txt`` profile miss. The
-// ``source`` query param drives everything; the extension only
-// decides CodeMirror's syntax overlay.
 
 import { onBeforeUnmount, onMounted, ref, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -99,7 +78,7 @@ const hasValidTarget = computed(() => currentSource.value !== '' && currentName.
 
 // --- Loading ----------------------------------------------------- //
 
-// @intent:INT-0102 Views compose panels for one page and keep page-level state only
+// @intent:INT-0563 Universal editor shell
 async function loadFromRoute() {
   if (!hasValidTarget.value) return
 
@@ -167,7 +146,7 @@ watch(
 
 // --- Save / Close handlers -------------------------------------- //
 
-// @intent:INT-0102 Views compose panels for one page and keep page-level state only
+// @intent:INT-0563 Universal editor shell
 async function promptUnsavedClose() {
   // Read-only sources cannot have dirty content, so we never
   // prompt for them — ``Editor.vue`` disables editing when
@@ -184,7 +163,7 @@ async function promptUnsavedClose() {
   })
 }
 
-// @intent:INT-0102 Views compose panels for one page and keep page-level state only
+// @intent:INT-0563 Universal editor shell
 async function saveEditor() {
   if (!hasValidTarget.value){
     consoleStore.error(`Has no valid target: ${hasValidTarget.value}`, { popup: true })
@@ -200,13 +179,13 @@ async function saveEditor() {
   }
 }
 
-// @intent:INT-0102 Views compose panels for one page and keep page-level state only
+// @intent:INT-0563 Universal editor shell
 async function saveAndCloseEditor() {
   await saveEditor()
   closeEditor()
 }
 
-// @intent:INT-0102 Views compose panels for one page and keep page-level state only
+// @intent:INT-0563 Universal editor shell
 async function confirmClose() {
   if (await promptUnsavedClose()) closeEditor()
 }
@@ -217,7 +196,7 @@ async function confirmClose() {
 // there is nothing behind us, so fall back to the surface that owns
 // the file kind: programs land on the programs dashboard, everything
 // else on the machineconfig surface.
-// @intent:INT-0102 Views compose panels for one page and keep page-level state only
+// @intent:INT-0563 Universal editor shell
 function closeEditor() {
   editorContent.value = ''
   editorStore.close()
@@ -227,7 +206,7 @@ function closeEditor() {
 
 // Mirror local edits into the store so ``saveFile`` uses the
 // latest content.
-// @intent:INT-0102 Views compose panels for one page and keep page-level state only
+// @intent:INT-0563 Universal editor shell
 function handleEditorUpdate(value: string) {
   editorContent.value = value
   editorStore.content = value
@@ -241,7 +220,7 @@ function handleEditorUpdate(value: string) {
 // regardless of focus (CodeMirror, header button, anywhere inside
 // the overlay). ``isDirty`` and ``readOnly`` short-circuit so we
 // never persist noise.
-// @intent:INT-0102 Views compose panels for one page and keep page-level state only
+// @intent:INT-0563 Universal editor shell
 function onSaveShortcut(event: KeyboardEvent) {
   const isSaveChord = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's'
   if (!isSaveChord) return

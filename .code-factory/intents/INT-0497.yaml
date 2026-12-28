@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: INT-0497
+title: Macro name rules
+status: ACTIVE
+language: typescript
+framework: vue
+layer: parser
+symbolName: macrosParser
+symbolKind: file
+reason: |-
+  Macro name rules, the same as the backend's ``MacroStorage`` /
+  ``MCodeFileService``: ``ngc`` / ``py`` names ``^[A-Za-z0-9._-]{1,64}$``,
+  M-codes M100..M199 or a REMAP's ``<name>.ngc``. (The ``.macro`` format and its parser were removed:
+  macros are ``.ngc`` and ``.py``.)
+
+  Related: INT-0099 (G-code and macro names are parsed in the browser with the backend's rules)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.550Z
+updatedAt: 2026-12-28T23:01:18.215Z
+anchorHashes:
+  frontend/src/parsers/macrosParser.ts#method:INT-0497:validateMacroName: sha256:1b6b5fed286b0692
+  frontend/src/parsers/macrosParser.ts#method:INT-0497:mcodeLabel: sha256:825345bb160232a4
+  frontend/src/parsers/macrosParser.ts#method:INT-0497:mcodeBadge: sha256:4125872a20c071a1
+  frontend/src/parsers/macrosParser.ts#method:INT-0497:validateMacroKindName: sha256:083d563ab29ae148

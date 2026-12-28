@@ -1,18 +1,4 @@
 // Base-thread snapshot store.
-//
-// Mirrors the LinuxCNC runtime split: the 10 Hz `/ws/telemetry`
-// stream is the "servo thread" (time-critical position / state /
-// errors), and this store is the "base thread" — a single 1 Hz
-// REST round-trip that bundles every slow stream the dashboard
-// cares about.
-//
-// Lifecycle is owned by the app shell: ``App.vue`` starts/stops
-// the poll (and the telemetry WebSocket) based on the global
-// machine-online heartbeat in ``composables/useMachineOnline.ts``.
-// When the machine backend is down there is deliberately NO poll
-// running — no 1 Hz 502 spam, no hanging fetches, no local
-// watchdog needed. The old pending-snapshot watchdog / "connection
-// stuck" modal was removed in favour of that global gate.
 
 import { defineStore } from "pinia";
 import { ref, shallowRef, computed } from "vue";
@@ -131,27 +117,27 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
    */
   /** A set's own response (``PUT /io``, ``PUT /leds``): shown at once,
    * without waiting for the next snapshot. */
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0528 Base-thread snapshot store
   function applyIo(state: IoState): void {
     io.value = state;
   }
 
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0528 Base-thread snapshot store
   function applyLeds(list: Led[]): void {
     leds.value = list;
   }
 
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0528 Base-thread snapshot store
   function applyPrintTuning(state: PrintTuningState): void {
     printTuning.value = state;
   }
 
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0528 Base-thread snapshot store
   function applyAms(state: AmsStateResponse): void {
     ams.value = state.configured ? state : null;
   }
 
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0528 Base-thread snapshot store
   async function refresh(): Promise<void> {
     // A hidden tab asks nothing, and a slow answer (a busy board) is
     // never stacked with the next tick: one snapshot in flight at most.
@@ -197,7 +183,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
    * `stores/machine.ts`'s `refreshSettings()`) so re-entering while
    * a fetch is already running never fires a second request.
    */
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0528 Base-thread snapshot store
   async function fetchStaticAxes(): Promise<void> {
     if (staticAxesLoaded) return;
     if (staticAxesLoadPromise) return staticAxesLoadPromise;
@@ -228,7 +214,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
    * sees populated data on the first frame after the machine comes
    * online, then settles into the 1 Hz cadence.
    */
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0528 Base-thread snapshot store
   function armPoll(): void {
     if (pollHandle) return;
     connectionStatus.value = "connecting";
@@ -246,7 +232,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
    * running is a no-op, so hot-reloads and double-mounts do not
    * stack intervals.
    */
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0528 Base-thread snapshot store
   function start(): void {
     armPoll();
   }
@@ -257,7 +243,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
    * the machine-online heartbeat reports the backend down so the
    * dashboard stops generating failing requests.
    */
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0528 Base-thread snapshot store
   function stop(): void {
     if (pollHandle) {
       clearInterval(pollHandle);

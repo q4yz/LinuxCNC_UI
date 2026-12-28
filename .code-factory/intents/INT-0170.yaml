@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0170
+title: The calibration services' pins
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: CalibrationPinsMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.443Z
+updatedAt: 2026-12-28T23:01:18.076Z
+anchorHashes:
+  backend/common/mappers/calibration/CalibrationPinsMapper.py#method:INT-0170:create_ShaperPins: sha256:71adec1879f8d15b
+  backend/common/mappers/calibration/CalibrationPinsMapper.py#method:INT-0170:pin: sha256:98e2a5c3b8ab5d78
+  backend/common/mappers/calibration/CalibrationPinsMapper.py#method:INT-0170:from_dict_to_PidCalibratePins: sha256:b4d8b8ba64073763
+  backend/common/mappers/calibration/CalibrationPinsMapper.py#method:INT-0170:create_ResonancePins: sha256:418ae03559fdbae8

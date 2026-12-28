@@ -1,11 +1,5 @@
 """LinuxCNC `/proc` process discovery, session ownership classification,
-and failed-session error-dialog cleanup.
-
-Extracted from ``MachineLifecycleService.py`` with zero circular imports.
-Stdlib modules (``os``, ``subprocess``, ``time``) are imported as modules
-(never via ``from ... import``) so tests monkeypatching ``os.kill``,
-``subprocess.run``, or ``time.sleep`` transparently intercept calls here.
-"""
+and failed-session error-dialog cleanup."""
 from __future__ import annotations
 
 import logging

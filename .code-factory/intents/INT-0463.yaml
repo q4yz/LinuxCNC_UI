@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: INT-0463
+title: Axis facade. Home + axis-settings commands. Runtime data
+status: ACTIVE
+language: typescript
+framework: vue
+layer: facade
+symbolName: axisFacade
+symbolKind: file
+reason: |-
+  Axis facade. Home + axis-settings commands. Runtime data
+  (positions, status) still flows through ``stores/machine.js`` —
+  this facade owns the write surface only.
+
+  Jog / keepalive commands were previously exposed here but the
+  runtime jog pipeline moved to the WebSocket layer
+  (``facades/servoThreadFacade.ts``). The HTTP ``/axis/jog*`` endpoints
+  were retired; the regenerated client no longer exposes them, so
+  the dead HTTP jog methods are removed. Call ``machineStore.jogContinuous``
+  and ``machineStore.jogStop`` for the live jog pipeline.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.543Z
+updatedAt: 2026-12-28T23:01:18.201Z
+anchorHashes:
+  frontend/src/facades/axisFacade.ts#method:INT-0463:_commandResultFrom: sha256:1f1e1044d570028f
+  frontend/src/facades/axisFacade.ts#method:INT-0463:home: sha256:b0936895a2ef9555
+  frontend/src/facades/axisFacade.ts#method:INT-0463:updateSettings: sha256:cc25e0d37c9059b8

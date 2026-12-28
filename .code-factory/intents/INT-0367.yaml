@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0367
+title: ModalConfirm
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: ModalConfirm
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0101 (The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.529Z
+updatedAt: 2026-12-28T23:01:18.161Z
+anchorHashes:
+  frontend/src/components/ModalConfirm.vue#method:INT-0367:reject: sha256:a655bc6c11055439
+  frontend/src/components/ModalConfirm.vue#method:INT-0367:onKeydown: sha256:41ca049629e9bfda

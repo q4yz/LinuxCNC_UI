@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0426
+title: "The Calibration tab's badge: reminders due"
+status: ACTIVE
+language: typescript
+framework: vue
+layer: composable
+symbolName: useCalibrationDue
+symbolKind: file
+reason: |-
+  The Calibration tab's badge: reminders due. The view sets it whenever it
+  lists the calibrations; the sidebar also polls it (slowly) so the badge
+  shows without opening the tab.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.538Z
+updatedAt: 2026-12-28T23:01:18.185Z
+anchorHashes:
+  frontend/src/composables/useCalibrationDue.ts#method:INT-0426:poll: sha256:5a9a283987498a7c
+  frontend/src/composables/useCalibrationDue.ts#method:INT-0426:useCalibrationDue: sha256:17d869bcc0a6af9e

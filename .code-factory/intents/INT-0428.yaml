@@ -1,0 +1,33 @@
+schemaVersion: 1
+id: INT-0428
+title: Drag & drop for the explorers (G-code files, Machines, Profiles)
+status: ACTIVE
+language: typescript
+framework: vue
+layer: composable
+symbolName: useEntryDragDrop
+symbolKind: file
+reason: |-
+  Drag & drop for the explorers (G-code files, Machines, Profiles): drag a
+  row onto a folder (or a breadcrumb / "up" — out of the open folder) to
+  move it, onto the bin (``DragBin``) to delete it. The caller supplies
+  the move and the delete (with its own confirmation).
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.538Z
+updatedAt: 2026-12-28T23:01:18.186Z
+anchorHashes:
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0428:useEntryDragDrop: sha256:2bdd0096c81a95c3
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0428:onDragStart: sha256:f6724ef777b78ab2
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0428:onDragEnd: sha256:afcfd5f2ed81913f
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0428:isEntryDrag: sha256:3bea0a09b2da7d7f
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0428:canDrop: sha256:d77998c30a53ea4c
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0428:onDragOver: sha256:fa21c24030d2a610
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0428:onDragLeave: sha256:096758bdfb18214f
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0428:onDrop: sha256:4523bfe1bf211e6c
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0428:onBinOver: sha256:6df245d0e40776bd
+  frontend/src/composables/useEntryDragDrop.ts#method:INT-0428:onBinDrop: sha256:30b618342fada6ee

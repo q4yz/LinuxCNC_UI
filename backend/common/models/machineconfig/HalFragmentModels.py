@@ -1,13 +1,4 @@
-"""What one component or MCU router contributes to `machine.hal`.
-
-Mappers never emit text. They return a :class:`HalFragment`, because
-HAL is a netlist, not a document — `addf` order is functionally
-meaningful (which thread runs a function first), and a signal a
-component exports as a :class:`PinRequest` isn't real HAL until an MCU
-router (a second, separate mapper) binds it to a physical pin. Text
-assembly and ordering are the assembler's job
-(`.agent/component/README.md` § 4), never a mapper's.
-"""
+"""What one component or MCU router contributes to `machine.hal`."""
 
 from __future__ import annotations
 
@@ -180,7 +171,7 @@ class HalFragment:
     #: EtherCAT slave XML, `vfd.ini`) — keyed by relative filename.
     files: dict[str, str] = field(default_factory=dict)
 
-    # @intent:INT-0115 Mappers connect signals of a per-compile netlist; only listed signals take several writers
+    # @intent:INT-0192 What one component or MCU router contributes to machine.hal
     def load(self, module: str, name: str, order: float | None = None, **pins: float | str) -> str:
         """Load one realtime component: ``loadrt <module> names=<name>``, its
         function in the servo thread at ``order`` (``None``: the caller adds
@@ -191,12 +182,12 @@ class HalFragment:
         self.set(name, **pins)
         return name
 
-    # @intent:INT-0115 Mappers connect signals of a per-compile netlist; only listed signals take several writers
+    # @intent:INT-0192 What one component or MCU router contributes to machine.hal
     def set(self, component: str, **pins: float | str) -> None:
         """``setp <component>.<pin> <value>`` for every pin (``_`` = ``-``)."""
         self.setp += [f"setp {component}.{pin.replace('_', '-')} {value}" for pin, value in pins.items()]
 
-    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    # @intent:INT-0192 What one component or MCU router contributes to machine.hal
     def extend(self, other: "HalFragment") -> None:
         """Append every field of ``other`` onto ``self``, in place."""
         self.preload.extend(other.preload)
@@ -210,7 +201,7 @@ class HalFragment:
         self.files.update(other.files)
 
 
-# @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+# @intent:INT-0192 What one component or MCU router contributes to machine.hal
 def combine(fragments: list[HalFragment]) -> HalFragment:
     """Concatenate ``fragments`` in order into one."""
     result = HalFragment()

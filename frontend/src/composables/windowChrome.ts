@@ -1,14 +1,6 @@
 // The hook a floating window (FloatingPanelHost) offers the panel inside it:
 // the outermost card header takes it — shows the × and moves the window when
 // dragged — instead of the window drawing a second header around the panel.
-//
-//   const chrome = useWindowChrome();   // in a component that has a header
-//   <header @pointerdown="chrome?.startDrag($event)"> … <WindowCloseButton/> </header>
-//
-// ``BaseCard`` does this for every card; a panel with a hand-made header can
-// do the same. Only the first (outermost) taker gets it: it provides
-// ``null`` to everything inside, so a nested card keeps its plain header.
-// While no one holds it, the window shows a slim header of its own.
 import { inject, onBeforeUnmount, provide, type InjectionKey } from "vue";
 
 export interface WindowChrome {
@@ -25,7 +17,7 @@ export const WINDOW_CHROME: InjectionKey<WindowChrome | null> = Symbol("window-c
 
 /** The window hook for this component's header, or ``null`` (not in a window,
  * or an outer component has it already). Call once in ``setup``. */
-// @intent:INT-0091 Composables share one reactive state per concern across cards
+// @intent:INT-0437 The hook a floating window
 export function useWindowChrome(): WindowChrome | null {
   const chrome = inject(WINDOW_CHROME, null);
   provide(WINDOW_CHROME, null);

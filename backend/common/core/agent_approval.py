@@ -1,14 +1,4 @@
-"""Proof that the operator approved one exact agent request.
-
-When the operator approves an agent action (``services.AgentConfirmationService``
-on the system backend), the MCP server sends the request with an
-``X-Agent-Approval`` header: an id, an expiry, and an HMAC — keyed with
-the agent token both backends know — over the request's method, path,
-query string and body bytes. :func:`core.auth.make_authorize` lets the
-agent through a ``confirm`` route only with a valid, unexpired, unused
-approval for *that* request: another path, other arguments or a second
-use are refused.
-"""
+"""Proof that the operator approved one exact agent request."""
 from __future__ import annotations
 
 import hashlib

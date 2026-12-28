@@ -1,57 +1,5 @@
 <script setup lang="ts">
 // Shared "custom macro button" primitive.
-//
-// Renders an operator-configurable button anywhere a UI surface wants
-// to expose a one-click macro dispatch. The host component looks up
-// the resolved config for its ``slot`` id (``macroButtons.bySlot`` from
-// the ``machine.macro_buttons`` setting) and passes it down; the
-// component itself is fully presentational and knows nothing about
-// how the config was persisted.
-//
-// Visibility contract:
-//
-//   * ``descriptor == null``           → render nothing.
-//   * ``descriptor.enabled === false`` → render nothing.
-//   * ``descriptor.macroName === ""``  → render nothing.
-//   * ``descriptor.name`` empty/blank  → render nothing.
-//
-// The last two rules (``isMacroButtonComplete``) keep an enabled but
-// unfilled row out of the host surface: no phantom or unlabelled
-// button. The settings editor flags such a row red (#126).
-//
-// Dispatch path:
-//
-//   * ``macroKind === "output"`` → not a button: the output's control
-//     (``OutputControl``: toggle / slider / colour) next to the name.
-//   * ``macroKind === "component"`` → opens the panel ``macroName`` (a
-//     ``pagePanels.PANELS`` id) in a floating window (``useFloatingPanels``).
-//   * ``macroKind === "ngc"``   → ``useMacrosStore().runMacroOfKind("ngc", name)``,
-//     which routes through the generated client's ``startMacro`` so
-//     the backend's ``POST /api/v1/modules/macros/{name}/start?kind=ngc``
-//     switches the controller to MDI mode and runs the NGC
-//     subroutine. ``.mcode`` is intentionally excluded from the
-//     selector: an operator who needs an mcode calls it from an
-//     ``.ngc`` / ``.py`` macro (see ``.agent/contracts/frontend-module.md`` for
-//     the kind taxonomy).
-//
-// Icon rendering:
-//
-//   * ``icon`` matching one of the names in ``<Icon>`` → renders
-//     via the shared primitive, so a future icon-set change
-//     propagates automatically.
-//   * Anything else (emoji, plain text) → renders verbatim in a
-//     ``<span>`` so the operator can drop ``💡`` / ``🔦`` / ``▶``
-//     without us maintaining a separate emoji dictionary.
-//
-// Disabled while:
-//
-//   * the machine is in E-Stop (the macros store also blocks
-//     dispatch, but disabling here keeps the button visually
-//     muted).
-//   * another macro is already running (``isBusy``).
-//
-// The button is non-functional while loading and shows the shared
-// ``<BaseButton>`` spinner so the operator sees the in-flight state.
 
 import { computed, ref } from "vue";
 import type { PropType } from "vue";
@@ -172,7 +120,7 @@ const resolvedTitle = computed(() => {
 
 const floating = useFloatingPanels();
 
-// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
+// @intent:INT-0550 Shared "custom macro button" primitive
 async function onClick() {
   if (!props.descriptor) return;
   if (isDisabled.value) return;

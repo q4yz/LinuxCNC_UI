@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0505
+title: "Editor for the IP camera URL (critical: read fresh by SettingRow)"
+status: ACTIVE
+language: typescript
+framework: vue
+layer: settings
+symbolName: SettingIpCameraUrl
+symbolKind: file
+reason: |-
+  Editor for the IP camera URL (critical: read fresh by SettingRow).
+  Saving also seeds a preferences row for the new camera so it can be
+  renamed/oriented right away, then refreshes the device list. The
+  device refresh needs the machine backend; the save itself does not.
+
+  Related: INT-0096 (UI settings are typed setting objects in one registry, stored by the backend)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.551Z
+updatedAt: 2026-12-28T23:01:18.218Z
+anchorHashes:
+  frontend/src/settings/components/SettingIpCameraUrl.vue#method:INT-0505:save: sha256:141de89aa32cd828

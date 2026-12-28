@@ -1,13 +1,5 @@
 // Base-thread facade: the 1 Hz snapshot (``GET /api/v1/base-thread/snapshot``)
 // mapped into a typed ``Snapshot``.
-//
-// Partial mode: the static tier (limits, joint numbers, MCUs, heater
-// min / max …) is fetched once (``fetchStatic``); after it the 1 Hz poll
-// asks for the base tier only (``?mode=base``: the live values, no ids,
-// types, limits or heaters twice) and the cached static fields are merged
-// back in per sensor / tool / I/O row; a heater's live values come from
-// ``sensors``. Until the static
-// tier has arrived — or when it failed — the poll asks for everything.
 
 import { BaseThreadService } from "../../generated/api/services/BaseThreadService";
 import { Snapshot } from "../entities/baseThread/Snapshot";

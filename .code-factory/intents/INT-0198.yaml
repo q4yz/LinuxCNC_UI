@@ -1,0 +1,74 @@
+schemaVersion: 1
+id: INT-0198
+title: Filesystem-backed storage for .ngc and .py macro files
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: MacroStorage
+symbolKind: file
+reason: |-
+  Filesystem-backed storage for ``.ngc`` and ``.py`` macro files.
+
+  MacroStorage is the canonical persistence layer for custom macros
+  (issue #92) and NGC subroutines (issue follow-up). It owns every
+  read / write / list / delete operation against the macros directory;
+  the HTTP router in :mod:`macros.router` is a thin
+  wrapper that hands callers a JSON-friendly view of the same surface.
+
+  Key properties:
+
+  * **Kinds share one root.** :data:`MacroKind.NGC` writes ``<name>.ngc``,
+    :data:`MacroKind.PY` ``<name>.py`` (the ``.macro`` format was removed).
+    Both files live under ``<repo>/macros/``; one pass through
+    :meth:`list` filters by extension. The separation lets a ``.ngc``
+    toggle live in the dialog without changing disk semantics.
+
+  * **M-codes live in ``machine_config/m_codes/``. They are not owned
+    by :class:`MacroStorage` — :class:`MCodeFileService` (in
+    :mod:`backend.services.domain_file_services`) handles that root
+    via the existing :class:`FileService` machinery. The two surfaces
+    share a router but not a storage class.
+
+  * **Strict extension contract.** Files in the storage root that do
+    not end with ``.ngc`` / ``.py`` are ignored — the directory is
+    shared with the rest of the repo so we never want to confuse an
+    operator's stray file with a managed macro.
+
+  * **Atomic write.** :meth:`write` persists to a sibling temp file
+    first and then atomically renames it with :func:`os.replace`. A
+    crash mid-write either leaves the previous macro intact or the
+    new one in place — never a half-written file. The pattern mirrors
+    :func:`core.atomic_json.atomic_write_json`.
+
+  * **Defensive name validation.** Names must match
+    ``^[A-Za-z0-9._-]{1,64}$``; ``..`` is rejected outright. The
+    security waiver for this iteration explicitly says path-traversal
+    protection and sandboxing are out of scope, but we still reject
+    obvious traversal sequences so a future ticket can lift the
+    waiver without rewriting this layer.
+
+  The class is intentionally framework-agnostic: it does not import
+  FastAPI or Pydantic. Validation is the module's job; storage's job
+  is to make the bytes durable.
+
+  Related: INT-0044 (Every file root goes through one FileService with per-root policy)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.451Z
+updatedAt: 2026-12-28T23:01:18.088Z
+anchorHashes:
+  backend/common/storage/MacroStorage.py#method:INT-0198:_extension_for: sha256:0b3fe3087b424af6
+  backend/common/storage/MacroStorage.py#method:INT-0198:default_storage_root: sha256:08db2107458aebe1
+  backend/common/storage/MacroStorage.py#method:INT-0198:root: sha256:d32b5944641e14d2
+  backend/common/storage/MacroStorage.py#method:INT-0198:_validate: sha256:6d801d9f03d2741b
+  backend/common/storage/MacroStorage.py#method:INT-0198:list: sha256:5351d7de50b1684b
+  backend/common/storage/MacroStorage.py#method:INT-0198:read: sha256:bd6717af4cd3cd0a
+  backend/common/storage/MacroStorage.py#method:INT-0198:exists: sha256:e4dd79f529fe5e41
+  backend/common/storage/MacroStorage.py#method:INT-0198:size: sha256:8c8d4ea58bf26ad5
+  backend/common/storage/MacroStorage.py#method:INT-0198:write: sha256:78202301f3ad6bdc
+  backend/common/storage/MacroStorage.py#method:INT-0198:delete: sha256:0faf7424bbe1a5c2

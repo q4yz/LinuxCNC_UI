@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: INT-0453
+title: Temperature unit enum. Frozen; consumers use === comparison
+status: ACTIVE
+language: typescript
+framework: vue
+layer: entity
+symbolName: Unit
+symbolKind: file
+reason: |-
+  Temperature unit enum. Frozen; consumers use === comparison.
+
+  Kept tiny on purpose: the only consumers today are the
+  temperature module's display unit (the backend always reports °C;
+  the frontend converts °C ↔ K / °F at the edge, with the helpers
+  below) and the chart Y-axis label.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.542Z
+updatedAt: 2026-12-28T23:01:18.197Z
+anchorHashes:
+  frontend/src/entities/common/Unit.ts#method:INT-0453:isTemperatureUnit: sha256:3fa6eaa6ae6cbda4
+  frontend/src/entities/common/Unit.ts#method:INT-0453:celsiusTo: sha256:f020a067ca4fc104
+  frontend/src/entities/common/Unit.ts#method:INT-0453:toCelsius: sha256:29a4fbafefe7249e
+  frontend/src/entities/common/Unit.ts#method:INT-0453:temperatureSymbol: sha256:2e8a9616e530f794
+  frontend/src/entities/common/Unit.ts#method:INT-0453:speedFromMmPerSec: sha256:656e8562e5a9c89a
+  frontend/src/entities/common/Unit.ts#method:INT-0453:speedToMmPerSec: sha256:11ebb55e01ea5ef3
+  frontend/src/entities/common/Unit.ts#method:INT-0453:speedSymbol: sha256:f0914b8f8e8b4be0
+  frontend/src/entities/common/Unit.ts#method:INT-0453:formatSpeedValue: sha256:11b2dbe9e5707579
+  frontend/src/entities/common/Unit.ts#method:INT-0453:formatSpeed: sha256:e5636b218e8fd0a1

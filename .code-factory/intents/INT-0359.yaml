@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0359
+title: AppSidebar
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: AppSidebar
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0101 (The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.526Z
+updatedAt: 2026-12-28T23:01:18.157Z
+anchorHashes:
+  frontend/src/components/AppSidebar.vue#method:INT-0359:isDisabled: sha256:6501b3ae94326127
+  frontend/src/components/AppSidebar.vue#method:INT-0359:navigate: sha256:e7874930965f9c0b
+  frontend/src/components/AppSidebar.vue#method:INT-0359:permissionOf: sha256:25be8d5962ed115c

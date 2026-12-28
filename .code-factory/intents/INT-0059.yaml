@@ -7,7 +7,27 @@ framework: fastapi
 layer: service
 symbolName: IoService
 symbolKind: class
-reason: The UI lists fans, [output_pin] outputs, [input_pin] inputs and LED chains together and sets them over webgui pins.
+reason: |-
+  The UI lists fans, [output_pin] outputs, [input_pin] inputs and LED chains together and sets them over webgui pins.
+
+  Fans, ``[output_pin]`` outputs and ``[input_pin]`` inputs for the UI
+  (`.agent/component/io_pins.md`).
+
+  Every one is a ``webgui.<id>`` pin netted in ``webgui_connections.hal``:
+
+  * a part fan: float, 0 ... 100 % into ``remora.SP.N`` (``FansService``
+    owns the pin — a heater-derived fan is left to its heater);
+  * a switched output: bit; a PWM output: float in its ``scale`` units
+    (HAL scales it to %);
+  * an input: bit, read only.
+
+  An output an ``[input_pin]`` sets (``*_halpin_set``) is latched in HAL
+  (``OutputLatchHalMapper``): the UI is one event of it — write the value
+  to ``webgui.<id>`` (float), then toggle ``webgui.<id>-set`` — and the
+  latched result comes back on ``webgui.<id>-state``.
+
+  Outputs start at their profile ``value`` once the component is up
+  (``apply_initial``).
 whyThisWorkedBest: Each service registers its webgui pins from hardware.json through the HalPinService lifecycle and reports through the IO mapper, so a new pin kind is one more record, not a new page.
 alternativesRejected: []
 lessonsLearned: []
@@ -19,12 +39,8 @@ tags:
   - leds
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:22.000Z
-updatedAt: 2026-12-21T23:47:19.617Z
+updatedAt: 2026-12-28T23:01:18.016Z
 anchorHashes:
-  backend/machine/services/io/fans_config.py#method:INT-0059:get_fans: sha256:401389439af99478
-  backend/machine/services/io/FansService.py#method:INT-0059:preload_hal_pins: sha256:39bbed3fff9dc30d
-  backend/machine/services/io/FansService.py#method:INT-0059:get_halpins: sha256:3318a8b0422ae829
-  backend/machine/services/io/FansService.py#method:INT-0059:get_fans_service: sha256:cbbf8ebdc5d4a872
   backend/machine/services/io/IoService.py#method:INT-0059:preload_hal_pins: sha256:eafe6824102bdf08
   backend/machine/services/io/IoService.py#method:INT-0059:apply_initial: sha256:5abe45ec7ac7758d
   backend/machine/services/io/IoService.py#method:INT-0059:input_value: sha256:b259917e3b4a0a8e
@@ -34,10 +50,3 @@ anchorHashes:
   backend/machine/services/io/IoService.py#method:INT-0059:_write: sha256:69451625bb11b2a4
   backend/machine/services/io/IoService.py#method:INT-0059:_hal_value: sha256:afe8328f178d4311
   backend/machine/services/io/IoService.py#method:INT-0059:get_io_service: sha256:8d1b788628df1302
-  backend/machine/services/io/LedService.py#method:INT-0059:preload_hal_pins: sha256:5b77cc26d824b5e8
-  backend/machine/services/io/LedService.py#method:INT-0059:apply_initial: sha256:c787991d105c8ddd
-  backend/machine/services/io/LedService.py#method:INT-0059:_led: sha256:47f8817f5f9aa696
-  backend/machine/services/io/LedService.py#method:INT-0059:state: sha256:6e5f3d439a1779f8
-  backend/machine/services/io/LedService.py#method:INT-0059:set: sha256:3435013056a57934
-  backend/machine/services/io/LedService.py#method:INT-0059:run_command: sha256:df35a073b2b4e3d2
-  backend/machine/services/io/LedService.py#method:INT-0059:get_led_service: sha256:b1b4cb0546ddb9f0

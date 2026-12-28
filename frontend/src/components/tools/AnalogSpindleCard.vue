@@ -2,15 +2,7 @@
 // Analog spindle card — the spindle has no RPM feedback (typical
 // of a VFD driven by a 0–10 V analogue signal), so the actual /
 // target RPM tiles and the digital-spindle direction buttons are
-// hidden. Only the commanded speed and an Enable / Disable pair
-// remain. Reuses ``sendSpindleCommand`` with the existing actions
-// (``forward`` ⇒ enable with ``set_speed``, ``stop`` ⇒ disable at 0)
-// so no new store action is needed.
-//
-// Local ``setSpeed`` ref pattern — see SpindleCard.vue for the
-// rationale (the base-thread snapshot replaces ``props.tool``
-// every 1 s, so binding ``v-model`` to ``props.tool.set_speed``
-// would wipe the typed value within a second).
+// hidden.
 
 import { computed, ref, watch } from "vue";
 
@@ -28,7 +20,7 @@ const toolStore = useToolStore();
 // slider in a sensible position when no setpoint has been set.
 const setSpeed = ref(0);
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0413 Analog spindle card
 function seedFromTool() {
   const t = props.tool || {};
   setSpeed.value =
@@ -57,7 +49,7 @@ const maxRpm = computed(() => props.tool?.max_rpm ?? 24000);
 const isRunning = computed(() => setSpeed.value > 0);
 
 // Send the command when the user releases the slider knob.
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0413 Analog spindle card
 function onSliderChange() {
   dragging.value = false;
   if (setSpeed.value > 0) {
@@ -72,7 +64,7 @@ function onSliderChange() {
 }
 
 // Force speed to 0 and send the stop command.
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0413 Analog spindle card
 function stopSpindle() {
   setSpeed.value = 0;
   toolStore.sendSpindleCommand(props.tool.id, "stop", 0);

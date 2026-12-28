@@ -1,9 +1,4 @@
-"""Every service that owns ``webgui.*`` HAL pins, in startup order.
-
-One list, so a new service cannot be forgotten at startup (the pins it
-never queued would simply not exist); ``tests/test_hal_pin_setup.py``
-checks that every :class:`~services.HalPinService.HalPinService` is here.
-"""
+"""Every service that owns ``webgui.*`` HAL pins, in startup order."""
 from __future__ import annotations
 
 from typing import List
@@ -11,7 +6,7 @@ from typing import List
 from services.HalPinService import HalPinService
 
 
-# @intent:INT-0050 The machine backend creates every webgui HAL pin before ready(), then writes start values
+# @intent:INT-0226 Every service that owns webgui.* HAL pins, in startup order
 def hal_pin_services() -> List[HalPinService]:
     from services.motion.AxisService import get_axis_service
     from services.motion.JogGuard import get_jog_guard

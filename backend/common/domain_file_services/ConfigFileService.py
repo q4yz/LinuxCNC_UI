@@ -8,7 +8,7 @@ class ConfigFileService(FileService):
 
     default_read_only = False
 
-    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
+    # @intent:INT-0128 Manages machine_config/profiles/
     @staticmethod
     def cfg_filter(name: str) -> bool:
         return name.lower().endswith(".cfg")

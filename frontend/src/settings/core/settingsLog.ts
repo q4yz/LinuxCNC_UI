@@ -1,7 +1,4 @@
-// Logging for the settings core. Settings are created at import time —
-// possibly before Pinia exists — so the console store is resolved per
-// call (never at module scope, see LESSONS_LEARNED § cross-store imports)
-// and falls back to the browser console when no Pinia is active yet.
+// Logging for the settings core.
 
 import { getActivePinia } from "pinia";
 import { useConsoleStore } from "../../stores/console";
@@ -16,7 +13,7 @@ const BROWSER: Record<Level, (msg: string) => void> = {
   error: (m) => console.error(m),
 };
 
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0513 Logging for the settings core
 export function settingsLog(level: Level, message: string, popup = false): void {
   if (!getActivePinia()) {
     BROWSER[level](message);

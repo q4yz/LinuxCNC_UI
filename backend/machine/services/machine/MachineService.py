@@ -1,13 +1,4 @@
-"""Machine Command Service — hardware-layer G-code and MDI facade.
-
-This module provides the central :class:`MachineService` used by
-higher-level modules (SpindleDigital, Axes, Program, etc.) to dispatch
-commands to the LinuxCNC hardware layer.
-
-By routing all execution through this service, API consumers can
-ask to "ensure MDI mode" or "dispatch this M-code" without needing
-to know the low-level sync mechanics or linuxcnc channel specifics.
-"""
+"""Machine Command Service — hardware-layer G-code and MDI facade."""
 from __future__ import annotations
 
 import logging
@@ -36,7 +27,7 @@ class MachineService:
     def __init__(self, mapper: DeviceConfigReader) -> None:
         self.mapper = mapper
 
-    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
+    # @intent:INT-0239 Machine Command Service — hardware-layer G-code and MDI facade
     def safe_execute_gcode(self, command: str, timeout: float = 2.0) -> Dict[str, Any]:
         """Executes a G-code command only if the machine is online."""
         if not is_linuxcnc_connected():
@@ -45,12 +36,12 @@ class MachineService:
 
         return execute_gcode(command, timeout=timeout)
 
-    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
+    # @intent:INT-0239 Machine Command Service — hardware-layer G-code and MDI facade
     def ensure_mdi_mode(self) -> None:
         """Switch the task into MDI mode and wait for the change to commit."""
         ensure_mdi_mode()     # <--- Call the imported function
 
-    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
+    # @intent:INT-0239 Machine Command Service — hardware-layer G-code and MDI facade
     def dispatch_mdi(self, command: str) -> None:
         """Issue a single MDI command without waiting for completion."""
         logger.info("MDI Dispatch -> %s", command)
@@ -62,7 +53,7 @@ class MachineService:
 _machine_service: Optional[MachineService] = None
 
 
-# @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
+# @intent:INT-0239 Machine Command Service — hardware-layer G-code and MDI facade
 def get_machine_service() -> MachineService:
     """Lazy module-level singleton (Command execution facade).
 

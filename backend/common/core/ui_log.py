@@ -1,16 +1,4 @@
-"""Application logging for the UI backends.
-
-Each backend logs to stderr (journal / LinuxCNC console, as before)
-*and* to its own file under ``logs/`` (``domain_file_services.paths``),
-so the operator can read the UI's log apart from LinuxCNC's — see
-``GET /api/v1/system/machine/log/ui``.
-
-The machine backend runs inside LinuxCNC (``loadusr`` in ``custom.hal``),
-so its stdout/stderr end up in LinuxCNC's own log and cannot be kept
-out of it. :func:`tag_std_streams` starts each of those lines with
-``UI_PREFIX``; the LinuxCNC log tags every other line with
-``LINUXCNC_PREFIX`` when read, so it can be sorted / filtered by source.
-"""
+"""Application logging for the UI backends."""
 from __future__ import annotations
 
 import logging

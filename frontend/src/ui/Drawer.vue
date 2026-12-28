@@ -1,26 +1,5 @@
 <script setup lang="ts">
 // Shared slide-out drawer primitive.
-//
-// Use cases today include the sidebar collapse (currently inline
-// in ``AppSidebar.vue:46-89`` with its own ``isCollapsed`` ref) and
-// any future slide-over panels — alarms, history, settings detail.
-// The component owns the open/close lifecycle (backdrop click,
-// ``Escape`` key, transition), so consumers just declare ``v-model:open``
-// or wire ``open`` and ``@close``.
-//
-// Position: ``right`` (the canonical operator-side anchor; matches
-// the global ``ToastContainer.vue`` after we re-anchored that to the
-// bottom-right). ``left`` is provided for symmetry — the sidebar
-// collapse could swap to ``Drawer`` on ``position="left"`` in a
-// later PR. Top / bottom are reserved for a future top-banner
-// notification surface; the ``side`` API is the single source of
-// truth.
-//
-// CSS transitions: the panel slides in/out via a translate-based
-// transform. Vue's ``<Transition>`` handles the timing so the
-// ``open`` prop reflects the post-animation state. ``body`` lock
-// would be a real concern on mobile; for the operator console the
-// drawer is a narrow overlay so we leave the body alone.
 
 import { computed, onBeforeUnmount, onMounted, watch } from "vue";
 
@@ -74,13 +53,13 @@ const initialTranslateClasses = computed(() =>
   props.side === "left" ? "-translate-x-full" : "translate-x-full",
 );
 
-// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
+// @intent:INT-0547 Shared slide-out drawer primitive
 function onBackdropClick() {
   if (!props.closeOnBackdrop) return;
   emitClose();
 }
 
-// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
+// @intent:INT-0547 Shared slide-out drawer primitive
 function onKeydown(event: KeyboardEvent) {
   if (!props.closeOnEsc) return;
   if (event.key === "Escape" && props.open) {
@@ -88,7 +67,7 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
+// @intent:INT-0547 Shared slide-out drawer primitive
 function emitClose() {
   emit("update:open", false);
   emit("close");

@@ -6,7 +6,40 @@ language: python
 layer: mapper
 symbolName: to_fragment
 symbolKind: method
-reason: Wiring one home switch per axis left a gantry's second switch unwired. LinuxCNC squares a gantry with independent switches per joint, so a blinded motor caused a position error in the latch phase.
+reason: |-
+  Wiring one home switch per axis left a gantry's second switch unwired. LinuxCNC squares a gantry with independent switches per joint, so a blinded motor caused a position error in the latch phase.
+
+  Joint + axis -> :class:`HalFragment` (`.agent/component/stepper.md`).
+
+  Class A only (software `stepgen`) for this pass — see
+  `.agent/component/README.md` § 2. A class B/C machine needs a
+  different per-joint body (position-command, or a hard reject); that
+  mapper lands when Phase 2/3 needs it, not here.
+
+  Home-switch wiring is resolved per **joint**, not once per axis: a
+  dual-motor (gantry) axis's second stepper can declare its own,
+  distinct switch (`hardware_json_generator.py`'s per-joint `endstop`
+  field) — sharing one switch across every joint on the axis would
+  leave that second switch permanently unwired, which is exactly what
+  used to happen (a real HAL bug: LinuxCNC homes a gantry expecting
+  independent switches per joint so it can square the gantry; blinding
+  one motor to the other's switch causes an immediate position error
+  during the latch phase). A joint with no switch of its own falls back
+  to its axis's `endstop` — the common case (a single-joint axis, or a
+  gantry whose second motor genuinely shares one physical switch)
+  behaves exactly as before.
+
+  Two axes can also share one physical endstop (PrintNC-WEBGUI's X and
+  Z both home off "home-xz") — `stepper.md` documents `net
+  <axis>-home-sw => joint.N.home-sw-in` once per (axis, joint) pair.
+  The signal name is derived from the **endstop's own id**
+  (`<endstop_id>-sw`), not the axis id — two axes (or two joints)
+  referencing the same endstop id then naturally produce the same
+  signal name, so they collapse onto one writer with two-or-more
+  readers instead of two writers fighting over one physical pin. The
+  assembler is what actually de-duplicates the resulting
+  :class:`PinRequest` (same signal requested twice) down to a single
+  route.
 whyThisWorkedBest: "Each joint uses its own endstop and falls back to its axis's endstop, so single-joint axes behave as before. Naming the signal <endstop_id>-sw makes axes or joints that share one physical switch (PrintNC X and Z on home-xz) produce the same signal: one writer, several readers."
 alternativesRejected:
   - "One switch per axis: the second gantry switch stayed unwired."
@@ -21,8 +54,8 @@ tags:
   - hal-compiler
   - homing
 linkedIssueId: null
-createdAt: 2026-12-06T23:14:33.249Z
-updatedAt: 2026-12-28T22:17:16.778Z
+createdAt: 2026-12-06T23:14:33.000Z
+updatedAt: 2026-12-28T23:01:17.510Z
 anchorHashes:
   backend/system/services/halcompiler/components/StepperHalMapper.py#method:INT-0010:to_fragment: sha256:a6f73779eb9561bf
   backend/system/services/halcompiler/components/StepperHalMapper.py#method:INT-0010:_joint: sha256:6ac881ed760b9780

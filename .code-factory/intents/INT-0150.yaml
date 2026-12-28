@@ -1,0 +1,47 @@
+schemaVersion: 1
+id: INT-0150
+title: "The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: StateMachineMock
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0039 (The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.441Z
+updatedAt: 2026-12-28T23:01:18.068Z
+anchorHashes:
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:configure: sha256:2465dc855af172fd
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:_publish_positions: sha256:6a90b4ffd10ea679
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:poll: sha256:f9bae97e6fcf5c7d
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:trigger_estop: sha256:62ce4272d2a2f106
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:reset_estop: sha256:17467d3f0f10cd12
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:turn_on: sha256:d8fd29016781e766
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:turn_off: sha256:e5a0934989f95a58
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:set_task_mode: sha256:30d94f3c7b5865c1
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:_axis_for: sha256:c2af622f9ad08a2b
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:jog_axis: sha256:14b67daa8c77f94d
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:home: sha256:9da6554167a921db
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:unhome: sha256:4b247b3af3884b4f
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:execute_mdi: sha256:a001d2f15c4c51ac
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:load_file: sha256:f0e60fdb9033bcd8
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:_rewind: sha256:39fdf0e27b2055b6
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:run_program: sha256:0c4eb42dcae81f23
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:pause_program: sha256:a347fb2015a77e2c
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:resume_program: sha256:8955c2369fe572c0
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:reset_program_state: sha256:3969ba5c858993ea
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:unload_program: sha256:7b6714de136fa51a
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:_advance_program: sha256:6ece16442c078176
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:push_error: sha256:fcc0d2fb664c452a
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:poll_pending_error: sha256:fcdd79eab086d44e
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:clear_errors: sha256:ca6942b26280c4ab
+  backend/common/hardware/mock/StateMachineMock.py#method:INT-0150:update: sha256:4b67eef13852409d

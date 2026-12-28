@@ -6,7 +6,7 @@ import { ModalButtonStyle, useConfirm } from "../../core/confirm";
 import type { FileEntry } from "../../entities/files";
 
 /** `a.cfg` -> `a-copy.cfg`, `dir` -> `dir-copy`; `-copy-2`, … when taken. */
-// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
+// @intent:INT-0403 Shared behaviour of the Profiles / Machines explorers' "⋮" menu
 export function suggestCopyPath(path: string, taken: ReadonlySet<string>): string {
   const slash = path.lastIndexOf("/");
   const dir = slash >= 0 ? path.slice(0, slash + 1) : "";
@@ -21,7 +21,7 @@ export function suggestCopyPath(path: string, taken: ReadonlySet<string>): strin
 }
 
 /** What a folder still contains (all depths). */
-// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
+// @intent:INT-0403 Shared behaviour of the Profiles / Machines explorers' "⋮" menu
 export function folderContents(path: string, entries: readonly FileEntry[]): { files: number; folders: number } {
   const prefix = `${path}/`;
   let files = 0;
@@ -34,7 +34,7 @@ export function folderContents(path: string, entries: readonly FileEntry[]): { f
   return { files, folders };
 }
 
-// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
+// @intent:INT-0403 Shared behaviour of the Profiles / Machines explorers' "⋮" menu
 function plural(n: number, word: string): string {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
@@ -45,7 +45,7 @@ function plural(n: number, word: string): string {
  * delete it with its content. `extraWarning` is appended (e.g. "this is
  * the default machine").
  */
-// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
+// @intent:INT-0403 Shared behaviour of the Profiles / Machines explorers' "⋮" menu
 export async function confirmDelete(
   entry: FileEntry,
   entries: readonly FileEntry[],
@@ -70,7 +70,7 @@ export async function confirmDelete(
 }
 
 /** Save `content` as a text file named `name`. */
-// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
+// @intent:INT-0403 Shared behaviour of the Profiles / Machines explorers' "⋮" menu
 export function downloadText(name: string, content: string): void {
   const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
   const anchor = document.createElement("a");

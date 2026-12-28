@@ -1,11 +1,4 @@
-"""``POST /api/v1/modules/macros/{name}/start`` — machine-backend half.
-
-The macros URL prefix is shared across the two services: nginx routes
-``/api/v1/modules/macros/<name>/start`` to the machine backend
-(:8000) and every other macros path to the system service (:8001).
-Keep the prefix identical to the system-side macros router so the
-frontend contract stays unchanged.
-"""
+"""``POST /api/v1/modules/macros/{name}/start`` — machine-backend half."""
 from __future__ import annotations
 
 import logging
@@ -47,7 +40,7 @@ router = APIRouter(
         409: {"description": "Another macro is still running."},
     },
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0215 POST /api/v1/modules/macros/{name}/start — machine-backend half
 def start_macro(
     name: str = Path(..., description="Macro name without any extension."),
     kind: str = Query(
@@ -73,7 +66,7 @@ def start_macro(
     operation_id="stopMacro",
     responses={409: {"description": "No Python macro is running."}},
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0215 POST /api/v1/modules/macros/{name}/start — machine-backend half
 def stop_macro(name: str = Path(..., description="The macro (any name: the running one is stopped).")) -> Response:
     from exceptions import ConflictError
 

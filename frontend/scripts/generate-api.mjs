@@ -3,27 +3,6 @@
 // backend/machine/main.py / backend/system/main.py) and regenerate a
 // single strongly-typed client under `generated/api/` (gitignored —
 // never committed) from their merged spec.
-//
-// Why a wrapper instead of pointing openapi-typescript-codegen directly at the
-// URL: the generator's underlying json-schema-ref-parser chokes when handed a
-// remote URL because it tries to interpret the URL itself as a $ref pointer.
-// Downloading the spec to a local file first sidesteps that limitation while
-// still respecting the workflow described in issue #19.
-//
-// Why `generated/api/` (outside `src/`): a single, recognisable home for every
-// auto-generated artifact in the project — nothing hand-written lives there.
-// It is matched by `frontend/generated/` in the root `.gitignore`, so a
-// successful regen never produces a noisy diff.
-//
-// Usage:
-//   npm run generate-api                       # uses :8000 (machine) + :8001 (system)
-//   OPENAPI_URL=http://host:8000 OPENAPI_URL_SYSTEM=http://host:8001 npm run generate-api
-//   OPENAPI_FILE=machine.json OPENAPI_FILE_SYSTEM=system.json npm run generate-api
-//
-// The file form needs no running backend: `backend/dump_openapi.py`
-// writes each app's schema without binding a port. The update
-// (`rebuild_ui.sh`) uses it so nothing answers on :8000/:8001 while
-// the real services are down.
 
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';

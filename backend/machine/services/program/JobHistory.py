@@ -1,11 +1,4 @@
-"""The print statistics: one row per job, and the totals.
-
-Listens to the :class:`~services.program.JobTracker.JobTracker`: a row is
-written when a job ends (file, start, end, duration, result, filament).
-The filament comes from the converted file's ``; LINUXCNC_UI_FILAMENT_MM:``
-line (``core.gcode_converter``), scaled by how far the job got when it did
-not complete. Stored in SQLite (``data/job_history.db``).
-"""
+"""The print statistics: one row per job, and the totals."""
 from __future__ import annotations
 
 import logging
@@ -39,7 +32,7 @@ MIN_DURATION_S = 1.0
 RESULTS = ("completed", "cancelled", "aborted", "failed")
 
 
-# @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
+# @intent:INT-0253 The print statistics: one row per job, and the totals
 def _filament_of(path: Optional[str]) -> Optional[float]:
     if not path:
         return None
@@ -60,7 +53,7 @@ class JobHistory:
         self._lock = threading.Lock()
         self._filament: Dict[int, Optional[float]] = {}  # id(job) -> mm, read at the start
 
-    # @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
+    # @intent:INT-0253 The print statistics: one row per job, and the totals
     @contextmanager
     def _db(self) -> Iterator[sqlite3.Connection]:
         """One connection under the lock: committed and closed after use."""
@@ -77,7 +70,7 @@ class JobHistory:
 
     # -- the tracker's events ------------------------------------------------
 
-    # @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
+    # @intent:INT-0253 The print statistics: one row per job, and the totals
     def on_job(self, event: str, job: Job, result: Optional[str]) -> None:
         if event == "start":
             self._filament[id(job)] = _filament_of(job.path)
@@ -87,7 +80,7 @@ class JobHistory:
             filament = _filament_of(job.path)
         self.record(job, result or "completed", filament)
 
-    # @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
+    # @intent:INT-0253 The print statistics: one row per job, and the totals
     def record(self, job: Job, result: str, filament_total: Optional[float]) -> Optional[int]:
         ended = self._clock()
         duration = max(0.0, ended - job.started_at)
@@ -105,7 +98,7 @@ class JobHistory:
 
     # -- reading ---------------------------------------------------------------
 
-    # @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
+    # @intent:INT-0253 The print statistics: one row per job, and the totals
     def jobs(self, limit: int = 100, offset: int = 0) -> List[Dict[str, Any]]:
         with self._db() as conn:
             rows = conn.execute(
@@ -113,7 +106,7 @@ class JobHistory:
             ).fetchall()
         return [dict(row) for row in rows]
 
-    # @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
+    # @intent:INT-0253 The print statistics: one row per job, and the totals
     def totals(self) -> Dict[str, Any]:
         with self._db() as conn:
             row = conn.execute(
@@ -126,12 +119,12 @@ class JobHistory:
         totals["by_result"] = {result: int(by_result.get(result, 0)) for result in RESULTS}
         return totals
 
-    # @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
+    # @intent:INT-0253 The print statistics: one row per job, and the totals
     def delete(self, job_id: int) -> bool:
         with self._db() as conn:
             return conn.execute("DELETE FROM jobs WHERE id = ?", (job_id,)).rowcount > 0
 
-    # @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
+    # @intent:INT-0253 The print statistics: one row per job, and the totals
     def clear(self) -> int:
         with self._db() as conn:
             return conn.execute("DELETE FROM jobs").rowcount
@@ -140,7 +133,7 @@ class JobHistory:
 _history: Optional[JobHistory] = None
 
 
-# @intent:INT-0067 A print is one job from Start to the program's end, kept in the job history
+# @intent:INT-0253 The print statistics: one row per job, and the totals
 def get_job_history() -> JobHistory:
     """The history, listening to the job tracker (created once)."""
     global _history

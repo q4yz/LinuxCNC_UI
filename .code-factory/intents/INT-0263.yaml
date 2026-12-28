@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: INT-0263
+title: SpindleDigital service
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: SpindleDigitalService
+symbolKind: file
+reason: |-
+  SpindleDigital service — :class:`SpindleDigitalService` (MDI dispatch + state machine).
+
+  The spindle dispatch logic used to live on :class:`ToolsService` directly;
+  the OO refactor split it into this dedicated service so the per-spindle
+  state machine and MDI helpers have one clear home.
+
+  Related: INT-0072 (Tool services dispatch heater, extruder and spindle commands and read their state)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.486Z
+updatedAt: 2026-12-28T23:01:18.117Z
+anchorHashes:
+  backend/machine/services/tools/SpindleDigitalService.py#method:INT-0263:get_spindle: sha256:1cfda5f5b7876537
+  backend/machine/services/tools/SpindleDigitalService.py#method:INT-0263:set_spindle: sha256:323a43f36124aa1e
+  backend/machine/services/tools/SpindleDigitalService.py#method:INT-0263:_forward: sha256:1753db9320ce983b
+  backend/machine/services/tools/SpindleDigitalService.py#method:INT-0263:_reverse: sha256:91e6b8a0a5a1c8ed
+  backend/machine/services/tools/SpindleDigitalService.py#method:INT-0263:_stop: sha256:344ee5adc807909d
+  backend/machine/services/tools/SpindleDigitalService.py#method:INT-0263:_check_for_direction_conflict: sha256:915b68441656c8ba
+  backend/machine/services/tools/SpindleDigitalService.py#method:INT-0263:_continue: sha256:2dabb82791b9f7f5
+  backend/machine/services/tools/SpindleDigitalService.py#method:INT-0263:get_spindle_digital_service: sha256:752724f153dd85f6

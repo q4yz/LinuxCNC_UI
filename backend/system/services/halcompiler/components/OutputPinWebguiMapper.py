@@ -1,6 +1,5 @@
 """``[output_pin NAME]`` -> `webgui_connections.hal`: the UI side
-(`.agent/component/io_pins.md`; the realtime half is `OutputPinHalMapper`).
-``IoService`` (machine backend) owns the ``webgui.<id>`` pins."""
+(`.agent/component/io_pins.md`; the realtime half is `OutputPinHalMapper`)."""
 from __future__ import annotations
 
 from models.machineconfig.HardwareJsonModels import OutputPin
@@ -8,7 +7,7 @@ from ..netlist import get_signal, section
 
 
 class OutputPinWebguiMapper:
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0323 [output_pin NAME] -> webgui_connections.hal
     @staticmethod
     def connect(output_pin: OutputPin, latched: bool = False) -> None:
         """``latched``: inputs set this output too — the UI is one more

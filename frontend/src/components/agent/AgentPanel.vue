@@ -1,15 +1,5 @@
 <script setup lang="ts">
 // Fold-out assistant chat on the right edge.
-//
-// Folded: a small tab on the right edge (with a count of replies that
-// came in while folded). Unfolded: a panel from below the E-stop box to
-// the bottom, over the page but without a backdrop, so the machine
-// stays visible and usable. The E-stop box stays on top of it (the
-// panel's z-40 is below the E-stop's, see test-z-index.ts). The agent behind it is pluggable: see
-// ``agent/agentChat.ts`` (``AgentTransport``).
-//
-// Actions the assistant asks to run (through MCP: homing, MDI, heaters …)
-// appear as cards on top with Approve / Deny; a new one unfolds the panel.
 
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
@@ -30,12 +20,12 @@ const input = ref<HTMLTextAreaElement | null>(null);
 /** The panel starts below the E-stop box. */
 const top = ref(0);
 
-// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
+// @intent:INT-0377 Fold-out assistant chat on the right edge
 function measureTop(): void {
   top.value = Math.ceil(estopBox()?.bottom ?? 0);
 }
 
-// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
+// @intent:INT-0377 Fold-out assistant chat on the right edge
 function scrollToEnd(): void {
   void nextTick(() => {
     if (list.value) list.value.scrollTop = list.value.scrollHeight;
@@ -51,13 +41,13 @@ watch(open, (isOpen) => {
   if (!touchOnly()) void nextTick(() => input.value?.focus());
 });
 
-// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
+// @intent:INT-0377 Fold-out assistant chat on the right edge
 function touchOnly(): boolean {
   return typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
 }
 watch(() => messages.value.map((m) => m.text.length).join(), scrollToEnd);
 
-// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
+// @intent:INT-0377 Fold-out assistant chat on the right edge
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
     event.preventDefault();
@@ -65,12 +55,12 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
-// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
+// @intent:INT-0377 Fold-out assistant chat on the right edge
 function onWindowKey(event: KeyboardEvent): void {
   if (event.key === "Escape" && open.value) agent.toggle(false);
 }
 
-// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
+// @intent:INT-0377 Fold-out assistant chat on the right edge
 function time(iso: string): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });

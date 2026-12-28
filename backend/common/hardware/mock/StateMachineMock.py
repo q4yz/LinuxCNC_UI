@@ -82,7 +82,7 @@ class StateMachineMock:
     # Machine shape (from hardware.json)
     # -----------------------------------------------------------------------
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def configure(self, config: MockMachineConfig) -> None:
         """Rebuild the axes and per-joint state for ``config``. Positions
         of axes that exist before and after are kept."""
@@ -107,7 +107,7 @@ class StateMachineMock:
             self.axis = [{"velocity": 0.0} for _ in range(9)]
             self._publish_positions()
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def _publish_positions(self) -> None:
         position = [0.0] * 9
         for index, axis in self.axes.items():
@@ -116,7 +116,7 @@ class StateMachineMock:
         self.actual_position = tuple(position)
         self.position = self.actual_position
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def poll(self):
         """``linuxcnc.stat.poll()`` — the mock's state is always live."""
 
@@ -131,7 +131,7 @@ class StateMachineMock:
     # Task state
     # -----------------------------------------------------------------------
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def trigger_estop(self):
         with self.lock:
             self.estop = 1
@@ -141,14 +141,14 @@ class StateMachineMock:
                 axis.jog(MockAxis.JOG_STOP, 0.0)
             logger.warning("E-STOP triggered.")
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def reset_estop(self):
         with self.lock:
             self.estop = 0
             self.task_state = self.STATE_ESTOP_RESET
             logger.info("E-STOP reset.")
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def turn_on(self):
         with self.lock:
             if self.estop == 1:
@@ -157,13 +157,13 @@ class StateMachineMock:
             self.task_state = self.STATE_ON
             logger.info("Machine turned ON.")
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def turn_off(self):
         with self.lock:
             self.task_state = self.STATE_OFF
             logger.info("Machine turned OFF.")
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def set_task_mode(self, new_mode: int):
         with self.lock:
             self.task_mode = new_mode
@@ -173,21 +173,21 @@ class StateMachineMock:
     # Motion: jog, home, MDI moves
     # -----------------------------------------------------------------------
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def _axis_for(self, index: int, joint_flag: bool) -> Optional[MockAxis]:
         if joint_flag:
             cfg = self.config.axis_of_joint(index)
             return self.axes.get(cfg.index) if cfg else None
         return self.axes.get(index)
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def jog_axis(self, command: int, joint_or_axis: int, velocity: float, distance: float = 0.0, joint_flag: bool = False):
         with self.lock:
             axis = self._axis_for(joint_or_axis, joint_flag)
             if axis:
                 axis.jog(command, velocity, distance)
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def home(self, joint: int = -1) -> None:
         """Home ``joint`` (``-1``: all): its axis lands on the configured
         home position (``position_endstop``)."""
@@ -202,7 +202,7 @@ class StateMachineMock:
                     self.axes[cfg.index].set_position(cfg.home)
             self._publish_positions()
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def unhome(self, joint: int = -1) -> None:
         with self.lock:
             if joint == -1:
@@ -210,7 +210,7 @@ class StateMachineMock:
             elif 0 <= joint < len(self.homed):
                 self.homed[joint] = 0
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def execute_mdi(self, cmd: str) -> bool:
         """``G0`` / ``G1`` straight moves (``G90`` / ``G91``, ``F`` in
         units/min) — enough for the UI's MDI line, probing and the
@@ -246,7 +246,7 @@ class StateMachineMock:
     # Program lifecycle
     # -----------------------------------------------------------------------
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def load_file(self, filepath: str, total_lines: int = 0):
         with self.lock:
             self.file = filepath
@@ -255,12 +255,12 @@ class StateMachineMock:
             self.interp_state = self.INTERP_IDLE
             logger.info("Loaded file: '%s' with %s lines.", filepath, total_lines)
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def _rewind(self) -> None:
         self.current_line = self.motion_line = self.read_line = 0
         self._line_progress = 0.0
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def run_program(self, start_line: int = 0) -> None:
         with self.lock:
             self._rewind()
@@ -269,19 +269,19 @@ class StateMachineMock:
             self.interp_state = self.INTERP_READING
             self.paused = False
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def pause_program(self) -> None:
         with self.lock:
             self.interp_state = self.INTERP_PAUSED
             self.paused = True
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def resume_program(self) -> None:
         with self.lock:
             self.interp_state = self.INTERP_READING
             self.paused = False
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def reset_program_state(self):
         """``abort``: the program stops; the loaded file stays loaded."""
         with self.lock:
@@ -291,7 +291,7 @@ class StateMachineMock:
             for axis in self.axes.values():
                 axis.jog(MockAxis.JOG_STOP, 0.0)
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def unload_program(self) -> None:
         with self.lock:
             self.file = ""
@@ -299,7 +299,7 @@ class StateMachineMock:
             self._rewind()
             self.interp_state = self.INTERP_IDLE
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def _advance_program(self, delta_time: float) -> None:
         # A program of unknown length (0 lines) keeps "running" until
         # aborted, as before.
@@ -315,7 +315,7 @@ class StateMachineMock:
     # Error channel
     # -----------------------------------------------------------------------
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def push_error(self, text: str, kind: int = C.OPERATOR_ERROR, time: Optional[str] = None):
         """Add an error to the history (``stat.errors``, re-sent in every
         telemetry snapshot) and to the channel queue that
@@ -334,13 +334,13 @@ class StateMachineMock:
                 logger.warning("Pending error queue overflow; dropping kind=%s text=%r", dropped[0], dropped[1])
             logger.error("Hardware Error [Kind %s]: %s", kind, text)
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def poll_pending_error(self) -> Optional[Tuple[int, str, str]]:
         """One ``(kind, text, time)`` from the channel queue, or ``None``."""
         with self.lock:
             return self._pending_errors.popleft() if self._pending_errors else None
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def clear_errors(self):
         with self.lock:
             self.errors.clear()
@@ -351,7 +351,7 @@ class StateMachineMock:
     # The heartbeat tick
     # -----------------------------------------------------------------------
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0150 The 'Brain' of the LinuxCNC simulation: what linuxcnc.stat() reports
     def update(self, hal_mock=None, delta_time: float = 0.1):
         """One 100 ms tick: move the axes, advance a running program."""
         with self.lock:

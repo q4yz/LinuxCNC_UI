@@ -1,14 +1,6 @@
 <script setup lang="ts">
 // Debug: every HAL pin with its state, in a pin tree (``hal-pins/``:
 // ``PinTreeItem`` + ``buildPinTree``), plus the oscilloscope.
-//
-// The pin *set* is fixed while LinuxCNC runs (``loadHalPins``). Values are live: about
-// once a second, only for the pins actually on screen (open folders),
-// and only while this panel is in view and the browser tab is visible
-// (``POST /api/v1/hal/pins/values`` — in-process reads, no ``halcmd``).
-//
-// Each pin's ∿ button adds it to / removes it from the oscilloscope
-// (``scope/HalScope.vue``), which streams fast samples over a WebSocket.
 
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref } from "vue";
 import { BaseButton } from "../../ui";
@@ -49,7 +41,7 @@ const noSelection = new Set<string>();
 const { pins: scopePins } = storeToRefs(useHalScopeStore());
 const scopeIds = computed(() => new Set(scopePins.value));
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0383 Debug: every HAL pin with its state, in a pin tree
 function matchesSearch(pin: HalPin, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
@@ -74,7 +66,7 @@ const trueCount = computed(() => visiblePins.value.filter((p) => values.value[p.
 /** Pins actually rendered: every ancestor folder open. */
 const shownPinIds = computed(() => {
   const ids: string[] = [];
-  // @intent:INT-0106 Machine cards show store state and send commands through facades
+  // @intent:INT-0383 Debug: every HAL pin with its state, in a pin tree
   const walk = (nodes: PinTreeNode[]) => {
     for (const node of nodes) {
       if (node.kind === "pin") ids.push(node.pin.id);
@@ -85,7 +77,7 @@ const shownPinIds = computed(() => {
   return ids;
 });
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0383 Debug: every HAL pin with its state, in a pin tree
 function toggleFolder(path: string) {
   const next = new Set(expanded.value);
   if (next.has(path)) next.delete(path);
@@ -93,7 +85,7 @@ function toggleFolder(path: string) {
   expanded.value = next;
 }
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0383 Debug: every HAL pin with its state, in a pin tree
 function toggleScope(pin: HalPin): void {
   if (scopeIds.value.has(pin.id)) {
     scopePins.value = scopePins.value.filter((id) => id !== pin.id);
@@ -106,7 +98,7 @@ function toggleScope(pin: HalPin): void {
   scopePins.value = [...scopePins.value, pin.id];
 }
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0383 Debug: every HAL pin with its state, in a pin tree
 async function refreshValues(): Promise<void> {
   const ids = shownPinIds.value;
   const result = await halFacade.readPinValues(ids);
@@ -120,7 +112,7 @@ async function refreshValues(): Promise<void> {
   readAt.value = result.read_at;
 }
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0383 Debug: every HAL pin with its state, in a pin tree
 async function load(): Promise<void> {
   loading.value = true;
   error.value = "";
@@ -148,14 +140,14 @@ const polling = computed(() => live.value && inView.value && tabVisible.value &&
 let pollTimer: ReturnType<typeof setTimeout> | null = null;
 let observer: IntersectionObserver | null = null;
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0383 Debug: every HAL pin with its state, in a pin tree
 async function pollLoop(): Promise<void> {
   pollTimer = null;
   if (polling.value && !loading.value) await refreshValues();
   pollTimer = setTimeout(pollLoop, POLL_MS);
 }
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0383 Debug: every HAL pin with its state, in a pin tree
 function onVisibilityChange(): void {
   tabVisible.value = document.visibilityState !== "hidden";
 }

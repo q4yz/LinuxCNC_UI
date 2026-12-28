@@ -1,32 +1,4 @@
-"""LinuxCNC Web API — machine backend (FastAPI application).
-
-Owns everything that needs a live LinuxCNC session: the 10 Hz
-WebSocket telemetry, NML state/mode/MDI commands, jogging, homing,
-program execution, tools/temperature HAL interactions, the HAL layout
-editor feed and the USB cameras. The config-file domains
-(machineconfig profiles/compile/deploy, program uploads, macro CRUD,
-system version/update and the machine lifecycle) live in the system
-service (``backend/system/main.py``), which stays reachable even when
-this backend or the machine itself is down.
-
-Boot order
-----------
-
-1. ``backend/common`` is pushed onto ``sys.path`` so the shared
-   library (domain file services, exceptions, …)
-   resolves no matter which working directory uvicorn was started
-   from.
-2. ``FastAPI(...)`` is constructed.
-3. CORS middleware is added.
-4. The legacy flat routers (``BaseThreadRouter`` /
-   ``ServoThreadRouter``) and the HAL layout router are mounted.
-5. The machine-owned per-domain routers are mounted under
-   ``/api/v1/modules/<id>``, plus the macros ``/start`` execution
-   router. (UI settings live in the system service.)
-6. The lifespan handler boots hardware preloads, starts the
-   telemetry loop, and (when the ``jog_watchdog`` package was
-   preserved) starts the watchdog.
-"""
+"""LinuxCNC Web API — machine backend (FastAPI application)."""
 import asyncio
 import logging
 import os
@@ -139,7 +111,7 @@ program_service = get_program_lifecycle_service()
 _shutting_down = False
 
 
-# @intent:INT-0050 The machine backend creates every webgui HAL pin before ready(), then writes start values
+# @intent:INT-0201 LinuxCNC Web API — machine backend (FastAPI application)
 def setup_hal_pins() -> None:
     """Every HAL-pin service queues its pins, the ``webgui`` component is
     locked, then each writes its start values (``services.HalPinService``)."""
@@ -151,7 +123,7 @@ def setup_hal_pins() -> None:
         service.apply_initial()
 
 
-# @intent:INT-0050 The machine backend creates every webgui HAL pin before ready(), then writes start values
+# @intent:INT-0201 LinuxCNC Web API — machine backend (FastAPI application)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """FastAPI Lifespan Context Manager.
@@ -291,7 +263,7 @@ async def lifespan(app: FastAPI):
     logger.info("Machine backend shut down.")
 
 
-# @intent:INT-0050 The machine backend creates every webgui HAL pin before ready(), then writes start values
+# @intent:INT-0201 LinuxCNC Web API — machine backend (FastAPI application)
 def start_watchdog_if_available() -> None:
     """Start the jog safety watchdog (fixed timeout, not a setting)."""
     try:
@@ -301,7 +273,7 @@ def start_watchdog_if_available() -> None:
     start_watchdog()
 
 
-# @intent:INT-0050 The machine backend creates every webgui HAL pin before ready(), then writes start values
+# @intent:INT-0201 LinuxCNC Web API — machine backend (FastAPI application)
 def stop_watchdog_if_running() -> None:
     """Tear the jog safety watchdog down if it is running."""
     try:
@@ -381,14 +353,14 @@ app.include_router(bed_check_router.router)
 app.include_router(spaghetti_router.router)
 
 
-# @intent:INT-0050 The machine backend creates every webgui HAL pin before ready(), then writes start values
+# @intent:INT-0201 LinuxCNC Web API — machine backend (FastAPI application)
 @app.get("/", openapi_extra={"x-mcp": False})  # duplicate of the health check
 def read_root():
     """Root health check endpoint."""
     return {"status": "ok", "service": "LinuxCNC UI Machine Backend"}
 
 
-# @intent:INT-0050 The machine backend creates every webgui HAL pin before ready(), then writes start values
+# @intent:INT-0201 LinuxCNC Web API — machine backend (FastAPI application)
 @app.get("/api/v1/health")
 async def machine_health():
     """Liveness probe for the frontend's machine-online heartbeat.
@@ -415,7 +387,7 @@ async def machine_health():
     }
 
 
-# @intent:INT-0050 The machine backend creates every webgui HAL pin before ready(), then writes start values
+# @intent:INT-0201 LinuxCNC Web API — machine backend (FastAPI application)
 def _linuxcnc_reachable() -> bool:
     """Poll this thread's ``stat`` channel (a shared-memory read).
 

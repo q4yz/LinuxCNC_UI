@@ -1,20 +1,4 @@
-"""Merge runs of short printing moves into longer lines (before conversion).
-
-Slicers write curved walls as hundreds of 0.1-0.3 mm lines (the model's
-mesh facets; arc fitting rarely fits an outer wall). LinuxCNC 2.9 cannot
-build a blend arc between such short lines (each one is used up by the
-blend at its other end) and takes the joint at its "tangent kink" speed:
-the tool nearly stops at many joints and the nozzle leaves a bump.
-
-:func:`merge_short_moves` replaces a run of consecutive printing moves
-with one line from the run's start to its end when every point of the run
-stays within :data:`MERGE_TOLERANCE_MM` of that line. The filament is
-kept: the merged line carries the run's whole extrusion. A run ends at
-anything that is not a plain printing move: a comment (feature or layer
-change, object marker), a travel or retraction, Z, a new feed rate, an
-arc, a change of the extrusion per mm (a different line width), or a
-backwards step.
-"""
+"""Merge runs of short printing moves into longer lines (before conversion)."""
 from __future__ import annotations
 
 import math

@@ -7,7 +7,17 @@ framework: fastapi
 layer: core
 symbolName: field_masking
 symbolKind: module
-reason: One response model serves static config, dynamic state and per-thread snapshots; sending every tier on every poll wastes bandwidth and CPU.
+reason: |-
+  One response model serves static config, dynamic state and per-thread snapshots; sending every tier on every poll wastes bandwidth and CPU.
+
+  Reusable field-masking primitives for Pydantic response assembly.
+
+  When a single response model serves multiple "tiers" of consumers
+  (static config vs. dynamic state vs. per-thread snapshots), the
+  mapper layer can use :func:`include_if` to populate a field only
+  when the caller asked for that tier. Combined with the route's
+  ``response_model_exclude_none=True``, the field is dropped from the
+  JSON payload when it wasn't requested.
 whyThisWorkedBest: include_if / include_static / include_both fill a field only for the requested ResponseTier and response_model_exclude_none removes the rest, so one model and one mapper serve every tier.
 alternativesRejected:
   - "A separate response model per tier: duplicated fields that drift apart."
@@ -19,7 +29,7 @@ tags:
   - mappers
 linkedIssueId: null
 createdAt: 2026-12-07T20:16:02.000Z
-updatedAt: 2026-12-07T20:16:06.732Z
+updatedAt: 2026-12-28T23:01:17.409Z
 anchorHashes:
   backend/common/core/field_masking.py#method:INT-0024:include_if: sha256:df6407b137db7e39
   backend/common/core/field_masking.py#method:INT-0024:include_base: sha256:6f057aa8394ca529

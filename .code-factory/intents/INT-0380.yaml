@@ -1,0 +1,33 @@
+schemaVersion: 1
+id: INT-0380
+title: One calibration on the Calibration tab
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: CalibrationCard
+symbolKind: file
+reason: |-
+  One calibration on the Calibration tab: last tested, result, reminder
+  (once), benefit, instructions, its parameters and Start. Bed mesh opens
+  its details in a pop-up; Probe Z offset shows the paper-test buttons
+  while its session runs.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.531Z
+updatedAt: 2026-12-28T23:01:18.166Z
+anchorHashes:
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0380:isOptional: sha256:405b195bafd194f2
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0380:filled: sha256:bd107b27cd29fe65
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0380:submitMeasured: sha256:d8859f4b9a9e0ad0
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0380:inputLabel: sha256:9fefddebf893402d
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0380:curveTemp: sha256:83af98a86a478943
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0380:fmtC: sha256:33c3b8738ecb6116
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0380:fmtMm: sha256:1840e72c4fbd612b
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0380:fmt: sha256:fa35a91c9d446756
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0380:setPreset: sha256:a6d723d2c5cefe10
+  frontend/src/components/calibration/CalibrationCard.vue#method:INT-0380:saveReminder: sha256:d75ab841df58f058

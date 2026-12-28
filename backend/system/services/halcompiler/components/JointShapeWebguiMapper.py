@@ -7,7 +7,7 @@ from ..netlist import get_signal, section
 
 
 class JointShapeWebguiMapper:
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0316 Input shaper / skew / resonance test -> webgui_connections.hal
     @staticmethod
     def connect(joints: dict[int, str], aligned: list[int] | None = None, ve_component: str | None = None) -> None:
         """``aligned``: the joints with an ``align-j<n>`` (no shaper);

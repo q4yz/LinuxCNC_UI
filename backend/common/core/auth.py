@@ -1,16 +1,4 @@
-"""The caller and the permission check every route runs.
-
-:func:`authorize` is an app-wide dependency of both backends: it finds
-the route's permission in :mod:`core.permissions` and refuses the call
-(403) unless the caller's role allows it. A ``CONFIRM`` permission
-(the agent's machine actions) passes only with the operator's approval
-of that exact request (:mod:`core.agent_approval`).
-
-Who calls (:func:`current_user`, #131): the agent with the agent
-token; an account with its session token (:mod:`core.session_token`,
-accounts in :mod:`core.users_db`, which starts with the default admin
-``remora`` / ``remora``); anyone else is a viewer.
-"""
+"""The caller and the permission check every route runs."""
 from __future__ import annotations
 
 import logging

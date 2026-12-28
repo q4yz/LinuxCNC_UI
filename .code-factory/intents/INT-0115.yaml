@@ -7,7 +7,20 @@ framework: fastapi
 layer: compiler
 symbolName: Netlist
 symbolKind: class
-reason: Several components write one HAL signal (E-stop faults, probe input, AMS pause, IO-board results). HAL allows one writer per signal and one signal per pin, so every mapper built its own gates and rewrote other mappers' net lines as text.
+reason: |-
+  Several components write one HAL signal (E-stop faults, probe input, AMS pause, IO-board results). HAL allows one writer per signal and one signal per pin, so every mapper built its own gates and rewrote other mappers' net lines as text.
+
+  The signals of one HAL file while it is compiled.
+
+  A mapper never writes a ``net`` line. It asks for a signal by name and
+  says which pin writes it and which pins read it::
+
+      get_signal("bed-mesh-x").write("axis.x.pos-cmd").read("bed-mesh.x")
+
+  ``get_signal`` always works: the first call with a name creates the
+  signal, every later one returns the same. A HAL signal has one writer
+  (:attr:`Logic.SINGLE`); the few that several components may write to are
+  listed in :mod:`.signals`, and :meth:`Netlist.resolve` builds their gate.
 whyThisWorkedBest: get_signal(name) always returns the signal, creating it on first use; signals.py lists the few with several writers and their logic, and resolve() builds nothing, a direct net or a gate chain from the writers the machine has. A new shared signal is one more line in the list.
 alternativesRejected:
   - "Object model for the whole compiler: only the wiring had the problem."
@@ -23,6 +36,25 @@ tags:
   - halcompiler
   - hal
 linkedIssueId: null
-createdAt: 2026-12-28T22:17:15.840Z
-updatedAt: 2026-12-28T22:17:15.840Z
-anchorHashes: {}
+createdAt: 2026-12-28T22:17:15.000Z
+updatedAt: 2026-12-28T23:01:18.052Z
+anchorHashes:
+  backend/system/services/halcompiler/netlist.py#method:INT-0115:write: sha256:1d393d0b258be095
+  backend/system/services/halcompiler/netlist.py#method:INT-0115:read: sha256:247b31909d90adaa
+  backend/system/services/halcompiler/netlist.py#method:INT-0115:write:65: sha256:889547992feb9f9a
+  backend/system/services/halcompiler/netlist.py#method:INT-0115:read:77: sha256:0191d4fac64c173a
+  backend/system/services/halcompiler/netlist.py#method:INT-0115:line: sha256:d42ac8a949cf1b6e
+  backend/system/services/halcompiler/netlist.py#method:INT-0115:signal: sha256:53d2e2d89754401d
+  backend/system/services/halcompiler/netlist.py#method:INT-0115:section: sha256:732ea5c60397b555
+  backend/system/services/halcompiler/netlist.py#method:INT-0115:carrier: sha256:81a23352fc5fa516
+  backend/system/services/halcompiler/netlist.py#method:INT-0115:join: sha256:84d1e379f7105f28
+  backend/system/services/halcompiler/netlist.py#method:INT-0115:insert_after: sha256:7184dbc3f5145a36
+  backend/system/services/halcompiler/netlist.py#method:INT-0115:insert_before: sha256:875fa988e4340129
+  backend/system/services/halcompiler/netlist.py#method:INT-0115:resolve: sha256:80ec99038f5ed0cd
+  backend/system/services/halcompiler/netlist.py#method:INT-0115:_build_gates: sha256:da83b12d362519c8
+  backend/system/services/halcompiler/netlist.py#method:INT-0115:_check: sha256:82c352cdfe8240f8
+  backend/system/services/halcompiler/netlist.py#method:INT-0115:lines: sha256:7173a33f52e6f0aa
+  backend/system/services/halcompiler/netlist.py#method:INT-0115:new_netlist: sha256:d89930cfe05a0db4
+  backend/system/services/halcompiler/netlist.py#method:INT-0115:current_netlist: sha256:0d6d5e14ad948e6d
+  backend/system/services/halcompiler/netlist.py#method:INT-0115:section:218: sha256:74ad7fc2364984e5
+  backend/system/services/halcompiler/netlist.py#method:INT-0115:get_signal: sha256:0750087d7ee48425

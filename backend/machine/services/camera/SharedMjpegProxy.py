@@ -1,36 +1,4 @@
-"""Shared MJPEG proxy — one upstream connection, many downstream subscribers.
-
-The single-client :class:`services.MjpegProxy.MjpegProxy` opens one
-upstream httpx connection per ``/stream`` request. With N browser tabs
-viewing the same camera we get N redundant upstream connections. For
-IP cameras that hard-cap concurrent MJPEG clients (most do, at 1–3)
-this is exactly the failure mode that turns the operator's dashboard
-into "needs a page reload to come back" — every new tab is a fresh
-upstream TCP connection, and once the camera's connection table is
-full the next retry is refused until the upstream times out the
-stale sockets.
-
-This module replaces the per-request proxy with a fan-out proxy:
-
-* one ``httpx.AsyncClient`` per upstream URL;
-* one background ``pump_task`` that reads ``response.aiter_bytes(...)``;
-* each subscriber gets its own bounded ``asyncio.Queue``; the pump
-  pushes each chunk into every queue;
-* a slow subscriber's queue overflows → drop the **oldest** queued
-  chunk for that subscriber only (others keep streaming). The MJPEG
-  browser resyncs on the next JPEG boundary;
-* the upstream closes 2 s after the last subscriber leaves (idle
-  TTL) so a quick reload reuses the existing socket instead of
-  opening a brand-new one;
-* on upstream error the pump cancels every subscriber queue with
-  ``StopAsyncIteration`` — a coordinated disconnect replaces the
-  thundering-herd reconnect that the per-request proxy used to
-  produce.
-
-The module-level :class:`MjpegFanout` registry owns the
-``Dict[url, SharedMjpegProxy]`` and is the only API the camera
-router uses.
-"""
+"""Shared MJPEG proxy — one upstream connection, many downstream subscribers."""
 from __future__ import annotations
 
 import asyncio

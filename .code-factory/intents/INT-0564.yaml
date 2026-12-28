@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0564
+title: The Files page
+status: ACTIVE
+language: typescript
+framework: vue
+layer: view
+symbolName: FilesView
+symbolKind: file
+reason: |-
+  The Files page: a switch at the top between the G-code / NGC programs
+  (``FileManager``), the prints' timelapses and the print statistics.
+  The tab rides in the URL (``?tab=timelapse``) so a reload or a link
+  keeps it.
+
+  ``edit`` events are forwarded as-is to the parent (``App.vue``) so the
+  full-screen ``ConfigEditor`` receives the same mode tag. Keeping
+  the forwarding in the view (not in ``FileManager``) preserves
+  the layout-vs-display boundary and lets the file list be reused
+  in other layouts.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.560Z
+updatedAt: 2026-12-28T23:01:18.243Z
+anchorHashes:
+  frontend/src/views/FilesView.vue#method:INT-0564:handleEdit: sha256:d5c258ee88d4f6e7
+  frontend/src/views/FilesView.vue#method:INT-0564:select: sha256:8419e432b9d2a9ae

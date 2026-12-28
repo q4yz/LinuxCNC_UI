@@ -1,15 +1,4 @@
-"""Program module service — :class:`ProgramService`.
-
-This is the canonical home for the program-lifecycle facade that
-used to live on ``backend.services.machine_service.MachineControlService`.
-The HTTP edge (``backend/modules/program/router.py``) is a thin
-wrapper around :func:`get_program_lifecycle_service`; this module
-owns the G-code program lifecycle (load / unload / start / stop /
-pause / resume / progress).
-
-Its :class:`ProgramProgressResponse` lives in
-``models/program/ProgramModels.py``.
-"""
+"""Program module service — :class:`ProgramService`."""
 from __future__ import annotations
 
 import asyncio

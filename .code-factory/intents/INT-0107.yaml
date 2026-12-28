@@ -7,7 +7,31 @@ framework: fastapi
 layer: service
 symbolName: IoBoard
 symbolKind: class
-reason: The operator wanted a slow IO card on USB (the Remora node firmware, first used by the AMS) configurable like any board — "[io_board ams]" with pins "ams:PB4" in the other sections — and its inputs, outputs and motors usable from HAL, not only from one Python service.
+reason: |-
+  The operator wanted a slow IO card on USB (the Remora node firmware, first used by the AMS) configurable like any board — "[io_board ams]" with pins "ams:PB4" in the other sections — and its inputs, outputs and motors usable from HAL, not only from one Python service.
+
+  Slow USB IO node (``connection: io_board``): one userspace HAL component.
+
+  `.agent/component/io_board.md`. The component owns the serial port and exports
+  the board's pins as ``io-<board>.*``.
+
+  Class C: nothing here runs in a realtime thread (no ``addf`` for the board
+  itself), and the link may drop at any time — the component then reads every
+  input Low.
+
+  * ``DIGITAL_IN`` / ``ENDSTOP`` -> an input, ``io-<board>.<pin>.in``.
+    ``!`` inverts on the board (the protocol reports the logical level),
+    ``^`` / ``~`` pull up / down.
+  * ``DIGITAL_OUT`` -> an output, ``io-<board>.<pin>.out``; ``!`` inverts.
+  * ``STEP`` / ``DIR`` / ``ENABLE`` of one owner -> one move-based motor
+    ``io-<board>.<owner>.*``. ``!`` on DIR inverts the direction, an enable
+    without ``!`` is active high (Klipper's convention). When the ``STEP``
+    request carries ``motor=(motor_id, steps_per_mm, accel, stop_signal)``,
+    the router also wires the fixed ``[MOTION_IO]`` command channel, E-stop
+    gate (``user-enable-out``), abort OR-gate (``io-abort``), and per-motor
+    ``stop-ext`` signal.
+
+  Anything else (analog, LED, accelerometer) is :class:`IoBoardPinError`.
 whyThisWorkedBest: One userspace HAL component per board owns the serial port and exports every configured pin as io-<board>.*; the HAL compiler routes requests on an io_board MCU into that component's loadusr line and nets, like the vfdmod router does for a VFD. The board gets its whole configuration from the component's command line on every connect, so printer.cfg stays the only source, and the protocol module is shared with the AMS client.
 alternativesRejected:
   - "The AMS's own asyncio client in the machine service: one user per port and nothing for HAL; a second board user (lights, sensors) could not share it."
@@ -26,7 +50,7 @@ tags:
   - usb
 linkedIssueId: null
 createdAt: 2026-12-09T17:09:50.000Z
-updatedAt: 2026-12-28T22:17:18.502Z
+updatedAt: 2026-12-28T23:01:18.046Z
 anchorHashes:
   backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:base_fragment: sha256:b00b718b00b6fdcb
   backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:component_name: sha256:8f92bc9e7f09bfaf
@@ -38,5 +62,3 @@ anchorHashes:
   backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:_motor_name: sha256:6eb0403cedfe6115
   backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:_board_pin: sha256:d6bb3d3f3df94928
   backend/system/services/halcompiler/mcus/IoBoardRouterMapper.py#method:INT-0107:_motor: sha256:420dd75b1bbf12c4
-  backend/system/services/machineconfig/parser/sections_mcu.py#method:INT-0107:_parse_io_board: sha256:b7d1e08277cdb811
-  backend/system/services/machineconfig/parser/sections_mcu.py#method:INT-0107:_check_io_board: sha256:79d8fb782683500c

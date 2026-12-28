@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: INT-0122
+title: LinuxCNC's own credential
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: machine_token
+symbolKind: file
+reason: |-
+  LinuxCNC's own credential: the G-code's user M-code programs
+  (``machine_config/m_codes/M104`` ... ``M190``, the heater / fan / LED /
+  print-tuning helpers) call the machine backend over HTTP while a program
+  runs. Since logins (#131) an anonymous call is a viewer and was refused,
+  the helper failed and LinuxCNC ended the program at its first ``M106``.
+
+  The helpers send this token as ``Authorization: Bearer``;
+  :func:`core.auth.current_user` gives it the ``user`` role (operate, never
+  configure). The system service passes it to the LinuxCNC it launches
+  (``LINUXCNC_UI_MACHINE_TOKEN``, inherited by the M-code programs); the
+  helpers fall back to the file (``backend/data/machine.token``, readable by
+  the owner only) for a LinuxCNC started by hand.
+
+  Related: INT-0017 (Shared secrets and service tokens live in owner-only files both backends create on first use)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.419Z
+updatedAt: 2026-12-28T23:01:18.055Z
+anchorHashes:
+  backend/common/core/machine_token.py#method:INT-0122:machine_token: sha256:aee183d0945be116
+  backend/common/core/machine_token.py#method:INT-0122:is_machine_token: sha256:a8a3d92fb3694e55

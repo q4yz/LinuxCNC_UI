@@ -1,12 +1,6 @@
 <script setup lang="ts">
 // ToastContainer — renders the toasts queued by ``useToast()``
 // and handles their lifecycle (auto-dismiss timer + manual close).
-//
-// The component is mounted once at the application root (see
-// ``App.vue``) so every module's toast calls land in the same DOM
-// subtree. Tailwind utilities drive the colour palette so the
-// styling stays consistent with the rest of the dark theme
-// (``bg-gray-800`` / ``border-gray-700``).
 
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import {
@@ -24,7 +18,7 @@ const toastStore = useToastStore();
 // work but loses ordering on insertion / iteration.
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
-// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
+// @intent:INT-0369 ToastContainer
 function scheduleDismiss(toast: Toast) {
   // ``durationMs === null`` means "persist until the operator
   // closes the toast". ``0`` / negative / non-finite are
@@ -82,7 +76,7 @@ const visibleToasts = computed(() =>
   toastStore.toasts.filter((toast) => TOAST_TYPES.includes(toast.type)),
 );
 
-// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
+// @intent:INT-0369 ToastContainer
 function styleFor(type: string) {
   // ``TOAST_TYPE_STYLES`` always carries an entry for every type,
   // but a future rename should not silently drop the border. Fall
@@ -93,7 +87,7 @@ function styleFor(type: string) {
   );
 }
 
-// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
+// @intent:INT-0369 ToastContainer
 function onClose(id: string) {
   toastStore.dismiss(id);
 }

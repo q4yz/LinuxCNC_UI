@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0474
+title: Central UI settings facade
+status: ACTIVE
+language: typescript
+framework: vue
+layer: facade
+symbolName: settingsFacade
+symbolKind: file
+reason: |-
+  Central UI settings facade. Wraps the generated ``SettingsService``
+  (system service, ``/api/v1/settings``) — available while the machine
+  backend is offline.
+
+  Reads return plain data (the registry decides what to do with a
+  failure); writes return a ``CommandResult`` like every other command,
+  plus the backend's echoed value, which is the save confirmation.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.545Z
+updatedAt: 2026-12-28T23:01:18.206Z
+anchorHashes:
+  frontend/src/facades/settingsFacade.ts#method:INT-0474:listDetailed: sha256:35c37c7e9aaa02cc
+  frontend/src/facades/settingsFacade.ts#method:INT-0474:listAll: sha256:9f4cee524379fe66
+  frontend/src/facades/settingsFacade.ts#method:INT-0474:read: sha256:75712cbbb26694f6
+  frontend/src/facades/settingsFacade.ts#method:INT-0474:write: sha256:a7aac48b38146446
+  frontend/src/facades/settingsFacade.ts#method:INT-0474:reset: sha256:ac6c2d2dbe2d4479

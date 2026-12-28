@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: INT-0414
+title: Extruder card — heat + motion in one surface
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: ExtruderCard
+symbolKind: file
+reason: |-
+  Extruder card — heat + motion in one surface. The top half is
+  the shared ``HeaterControls`` block (Actual / Target / Set Temp);
+  the bottom half is the motion block (Speed input + Retract /
+  Extrude + logarithmic distance slider). The motion block owns
+  ``EXTRUDER_DISTANCE_OPTIONS`` and the ``distanceFor`` clamp that
+  used to live in the panel itself — they were extracted here when
+  the per-type markup was split into focused cards.
+
+  Local ``setSpeed`` / ``distanceIndex`` ref pattern — see
+  SpindleCard.vue for the rationale (the base-thread snapshot
+  replaces ``props.tool`` every 1 s, so binding ``v-model`` to
+  ``props.tool.set_speed`` would wipe the typed value within a
+  second).
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.536Z
+updatedAt: 2026-12-28T23:01:18.181Z
+anchorHashes:
+  frontend/src/components/tools/ExtruderCard.vue#method:INT-0414:seedFromTool: sha256:053f6300a33cccc0
+  frontend/src/components/tools/ExtruderCard.vue#method:INT-0414:distanceFor: sha256:b1de6a4c58b9d10d
+  frontend/src/components/tools/ExtruderCard.vue#method:INT-0414:handleExtruder: sha256:69b4488ecd30d9d0

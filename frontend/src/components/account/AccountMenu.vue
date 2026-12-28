@@ -31,19 +31,19 @@ const sublabel = computed(() => {
   return auth.role;
 });
 
-// @intent:INT-0094 The client keeps the session token and hides what the role may not open
+// @intent:INT-0372 The account control at the bottom of the sidebar (#131)
 function onClick(): void {
   if (!auth.authenticated) dialog.value = "login";
   else menuOpen.value = !menuOpen.value;
 }
 
-// @intent:INT-0094 The client keeps the session token and hides what the role may not open
+// @intent:INT-0372 The account control at the bottom of the sidebar (#131)
 function openApiKeys(): void {
   menuOpen.value = false;
   keysOpen.value = true;
 }
 
-// @intent:INT-0094 The client keeps the session token and hides what the role may not open
+// @intent:INT-0372 The account control at the bottom of the sidebar (#131)
 async function logout(everywhere: boolean): Promise<void> {
   menuOpen.value = false;
   try {
@@ -55,7 +55,7 @@ async function logout(everywhere: boolean): Promise<void> {
   }
 }
 
-// @intent:INT-0094 The client keeps the session token and hides what the role may not open
+// @intent:INT-0372 The account control at the bottom of the sidebar (#131)
 function openPassword(): void {
   menuOpen.value = false;
   dialog.value = "password";

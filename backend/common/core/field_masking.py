@@ -1,12 +1,4 @@
-"""Reusable field-masking primitives for Pydantic response assembly.
-
-When a single response model serves multiple "tiers" of consumers
-(static config vs. dynamic state vs. per-thread snapshots), the
-mapper layer can use :func:`include_if` to populate a field only
-when the caller asked for that tier. Combined with the route's
-``response_model_exclude_none=True``, the field is dropped from the
-JSON payload when it wasn't requested.
-"""
+"""Reusable field-masking primitives for Pydantic response assembly."""
 from __future__ import annotations
 
 from enum import Enum

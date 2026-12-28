@@ -12,7 +12,7 @@ class CommandMock:
         self._state_mock = state_mock
         self._hal_mock = hal_mock
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0153 Mimics the linuxcnc.command() object
     def state(self, new_state):
         """Mimics sending a state command (like turning the machine on)."""
         if new_state == self._state_mock.STATE_ESTOP:
@@ -32,11 +32,11 @@ class CommandMock:
         elif new_state == self._state_mock.STATE_OFF:
             self._state_mock.turn_off()
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0153 Mimics the linuxcnc.command() object
     def abort(self):
         self._state_mock.reset_program_state()
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0153 Mimics the linuxcnc.command() object
     def auto(self, *args):
         """``command.auto(AUTO_RUN, line)`` / ``AUTO_PAUSE`` / ``AUTO_RESUME``:
         the loaded program runs (its lines advance on the tick), pauses
@@ -50,7 +50,7 @@ class CommandMock:
             self._state_mock.resume_program()
         return 1
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0153 Mimics the linuxcnc.command() object
     def home(self, *args):
         """``command.home(joint)`` (``-1``: all). The axis lands on its
         configured home position. E-stop is not enforced, so tests can
@@ -58,13 +58,13 @@ class CommandMock:
         self._state_mock.home(int(args[-1]) if args else -1)
         return 1
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0153 Mimics the linuxcnc.command() object
     def unhome(self, *args):
         """``command.unhome(joint)`` (``-1``: every joint)."""
         self._state_mock.unhome(int(args[-1]) if args else -1)
         return 1
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0153 Mimics the linuxcnc.command() object
     def teleop_enable(self, *args):
         """Mimics ``linuxcnc.command().teleop_enable``.
 
@@ -74,7 +74,7 @@ class CommandMock:
         """
         return 1
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0153 Mimics the linuxcnc.command() object
     def jog(self, command: int, joint_flag: bool, joint_or_axis: int, velocity: float = 0.0, distance: float = 0.0):
         """Mimics linuxcnc.command().jog()
 
@@ -95,7 +95,7 @@ class CommandMock:
 
         return 1
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0153 Mimics the linuxcnc.command() object
     def mode(self, *args):
         """Mimics linuxcnc.command().mode()
 
@@ -114,7 +114,7 @@ class CommandMock:
 
         return 1
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0153 Mimics the linuxcnc.command() object
     def wait_complete(self, timeout: float = 1.0) -> int:
         """Mimics linuxcnc.command().wait_complete()
 
@@ -124,13 +124,13 @@ class CommandMock:
         """
         return 1
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0153 Mimics the linuxcnc.command() object
     def setp(self, *args):
         """``command``-channel pin write: ``(pin_name, value)``."""
         self._hal_mock.set_pin(args[0], args[1])
         return 1
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0153 Mimics the linuxcnc.command() object
     def mdi(self, string: str):
         """Mimics linuxcnc.command().mdi()
 
@@ -146,14 +146,14 @@ class CommandMock:
         self._state_mock.execute_mdi(string)
         return "success"
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0153 Mimics the linuxcnc.command() object
     def program_open(self, string: str):
         """``command.program_open(path)``: the length comes from the file,
         so a run advances through its real line count."""
         self._state_mock.load_file(string, _line_count(string))
         return 1
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0153 Mimics the linuxcnc.command() object
     def feedrate(self, *args):
         """Mimics ``command.feedrate(scale)`` — the stat reports it back as
         ``feedrate`` (1.0 = 100 %), like real LinuxCNC."""
@@ -163,7 +163,7 @@ class CommandMock:
                 self._state_mock.feedrate = float(args[0])
         return 1
 
-    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+    # @intent:INT-0153 Mimics the linuxcnc.command() object
     def maxvel(self, *args):
         """Mimics ``command.maxvel(units_per_s)`` — reported back as
         ``stat.max_velocity``."""
@@ -174,7 +174,7 @@ class CommandMock:
         return 1
 
 
-# @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+# @intent:INT-0153 Mimics the linuxcnc.command() object
 def _line_count(path: str) -> int:
     try:
         with open(Path(path), "rb") as f:

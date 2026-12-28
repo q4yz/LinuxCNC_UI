@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: INT-0458
+title: Temperature domain entities
+status: ACTIVE
+language: typescript
+framework: vue
+layer: entity
+symbolName: SensorReading
+symbolKind: file
+reason: |-
+  Temperature domain entities.
+
+  Two flavours of reading come off the backend base-thread snapshot:
+    - `SensorReading`: read-only, only carries the actual temp.
+    - `HeaterReading`: controllable, carries target + min/max too.
+
+  The discriminator lives in the mapper (`wire.target !== undefined`)
+  so the entity layer never has to look at wire-shape details.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.542Z
+updatedAt: 2026-12-28T23:01:18.199Z
+anchorHashes:
+  frontend/src/entities/temperature/SensorReading.ts#method:INT-0458:formatActual: sha256:585a847b3e1cdcb2
+  frontend/src/entities/temperature/SensorReading.ts#method:INT-0458:actualInUnit: sha256:905559dd6faec58d

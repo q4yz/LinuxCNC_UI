@@ -1,0 +1,36 @@
+schemaVersion: 1
+id: INT-0360
+title: ConsolePanel
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: ConsolePanel
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0101 (The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.526Z
+updatedAt: 2026-12-28T23:01:18.158Z
+anchorHashes:
+  frontend/src/components/ConsolePanel.vue#method:INT-0360:onScroll: sha256:752956c8da678cb2
+  frontend/src/components/ConsolePanel.vue#method:INT-0360:scrollToBottom: sha256:83b2741b336c2696
+  frontend/src/components/ConsolePanel.vue#method:INT-0360:settle: sha256:7fa9dea5780f9bdc
+  frontend/src/components/ConsolePanel.vue#method:INT-0360:submitCommand: sha256:0ee2a0b9e4434cd1
+  frontend/src/components/ConsolePanel.vue#method:INT-0360:onInput: sha256:5041ce5b095d7319
+  frontend/src/components/ConsolePanel.vue#method:INT-0360:onFocus: sha256:a7cfc36a084b3a80
+  frontend/src/components/ConsolePanel.vue#method:INT-0360:onBlur: sha256:74eaf5beaf4c5a54
+  frontend/src/components/ConsolePanel.vue#method:INT-0360:selectSuggestion: sha256:a8d592d83263a762
+  frontend/src/components/ConsolePanel.vue#method:INT-0360:moveSuggestion: sha256:3bc23e72336dbe44
+  frontend/src/components/ConsolePanel.vue#method:INT-0360:onKeyDown: sha256:e3fd2faead36ed03
+  frontend/src/components/ConsolePanel.vue#method:INT-0360:historyUp: sha256:d21010dc1d911b0a
+  frontend/src/components/ConsolePanel.vue#method:INT-0360:historyDown: sha256:640377aa821cc8d8
+  frontend/src/components/ConsolePanel.vue#method:INT-0360:handleDocumentMouseDown: sha256:2b637c59be557412
+  frontend/src/components/ConsolePanel.vue#method:INT-0360:getMessageClass: sha256:6a79f35045a25a50

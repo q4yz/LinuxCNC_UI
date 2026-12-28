@@ -1,0 +1,52 @@
+schemaVersion: 1
+id: INT-0254
+title: A job that switches the machine on for itself and off when it ends
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: JobPowerService
+symbolKind: file
+reason: |-
+  A job that switches the machine on for itself and off when it ends
+  (``POST /api/v1/modules/program/run_powered``; the slicer's "Upload and
+  print" with Settings -> Slicer -> *Power on for the job*).
+
+  ``run_powered``:
+
+  1. releases the E-stop (``StateService.reset_estop``, with its retries
+     for the MCU link) and switches the machine on, when it is not on;
+  2. starts the loaded program like the Start button
+     (``ProgramService.start_program``: a converted print's G28 / G29 run
+     first);
+  3. watches the job on a worker: once it ran and the machine has been
+     idle for :attr:`END_SETTLE_S` (finished, stopped or failed), the
+     machine is switched off again.
+
+  A job that does not start switches the machine off again at once, when
+  this call switched it on. An E-stop during the job leaves the machine in
+  E-stop: nothing to switch off. Only the latest job is watched.
+
+  Related: INT-0067 (A print is one job from Start to the program's end, kept in the job history)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.480Z
+updatedAt: 2026-12-28T23:01:18.113Z
+anchorHashes:
+  backend/machine/services/program/JobPowerService.py#method:INT-0254:_const: sha256:0c925c70adfd8c2e
+  backend/machine/services/program/JobPowerService.py#method:INT-0254:_poll: sha256:8e79ac79a1ec1a35
+  backend/machine/services/program/JobPowerService.py#method:INT-0254:_task_state: sha256:d5ef9c6215b7a641
+  backend/machine/services/program/JobPowerService.py#method:INT-0254:_busy: sha256:2a20e3be3a32fe80
+  backend/machine/services/program/JobPowerService.py#method:INT-0254:_console: sha256:b6c571ffafb8d846
+  backend/machine/services/program/JobPowerService.py#method:INT-0254:_power_on: sha256:22dd64046f83951b
+  backend/machine/services/program/JobPowerService.py#method:INT-0254:_power_off: sha256:1cd83afce6d77a0a
+  backend/machine/services/program/JobPowerService.py#method:INT-0254:run_powered: sha256:76b5954416bc152f
+  backend/machine/services/program/JobPowerService.py#method:INT-0254:_watch: sha256:edd54c4c7b5ca2f5
+  backend/machine/services/program/JobPowerService.py#method:INT-0254:join: sha256:f1f065cc03db2496
+  backend/machine/services/program/JobPowerService.py#method:INT-0254:_current: sha256:daa92cd6c52618c5
+  backend/machine/services/program/JobPowerService.py#method:INT-0254:_run: sha256:a15ccc1f22e76cce
+  backend/machine/services/program/JobPowerService.py#method:INT-0254:get_job_power_service: sha256:6aa5bcb475886463

@@ -1,23 +1,5 @@
 """Print tuning while a print runs: the live Z offset (babystepping), the
-flow (M221), excluding objects, and the slicer's progress / time left.
-
-* **Live Z offset** — ``webgui.z-offset`` (mm), added to Z's external
-  offset in HAL (with the bed mesh and the Pause & Inspect lift).
-  ``SET_GCODE_OFFSET Z=<mm>`` / ``Z_ADJUST=<mm>`` (console, macros;
-  ``M185`` in converted files), the Job card's buttons.
-* **Flow** — ``webgui.flow`` (%), the Remora ``extruder`` component's
-  flow stage scales the extruder's moves. ``M221 S<%>`` (``M184``).
-* **Exclude object** — ``webgui.exclude-object-<n>``: a converted file
-  wraps each object's moves in ``o<…> if [#<_hal[webgui.exclude-object-n]>
-  GT 0]`` (``core.gcode_converter``), its header lists the objects. Takes
-  effect for the moves the interpreter has not read ahead yet.
-* **Pressure advance** — ``webgui.pressure-advance`` (mm per mm/s) into
-  the ``extruder`` component; starts at the profile's ``[extruder]
-  pressure_advance``. ``SET_PRESSURE_ADVANCE ADVANCE=<k>`` (console),
-  ``M900 K<k>`` / ``M186`` in files.
-* **Progress** — the slicer's ``M73 P<%> R<min>`` lines (kept as
-  comments by the converter) at or before the line that runs now.
-"""
+flow (M221), excluding objects, and the slicer's progress / time left."""
 from __future__ import annotations
 
 import logging

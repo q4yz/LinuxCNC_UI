@@ -1,11 +1,6 @@
 """`[bed_mesh]` -> `webgui_connections.hal`: the machine backend's pins for
 the realtime `bedmesh` component (`.agent/component/bed_mesh.md`; the
-realtime half is `BedMeshHalMapper`).
-
-`webgui.bed-mesh-enable` is the UI's on/off switch (`BedMeshService`);
-the `webgui.bed-mesh-load-*` / grid pins load the active mesh into the
-component (`BedMeshLoader`: one point per strobe, then a commit).
-"""
+realtime half is `BedMeshHalMapper`)."""
 
 from __future__ import annotations
 
@@ -29,7 +24,7 @@ LOAD_PINS = (
 
 
 class BedMeshWebguiMapper:
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0302 [bed_mesh] -> webgui_connections.hal
     @staticmethod
     def connect() -> None:
         section("# Bed mesh Z compensation (realtime bedmesh component)")

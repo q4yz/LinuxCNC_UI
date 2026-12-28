@@ -1,18 +1,4 @@
-"""``machine.hal`` template renderer.
-
-Renders the complete HAL pin catalog of the ``webgui`` userspace
-component (see :mod:`.PinCatalog`) as a commented wiring guide:
-
-* every pin with its HAL type and direction,
-* a copy-paste-ready ``net`` suggestion line per pin (naming generic
-  LinuxCNC HAL components where the catalog has a hint),
-* static configuration constants documented inline (never wired),
-* unconnected placeholder slots listed for completeness.
-
-Every line is a comment — the file is a template, not a runnable HAL
-configuration. The operator un-comments and edits the ``net`` lines to
-wire the machine.
-"""
+"""``machine.hal`` template renderer."""
 
 from __future__ import annotations
 
@@ -46,7 +32,7 @@ _GROUP_TITLES = {
 }
 
 
-# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
+# @intent:INT-0354 machine.hal template renderer
 def _render_pin(pin: PinDescriptor) -> List[str]:
     if pin.kind == "unconnected":
         return [
@@ -67,7 +53,7 @@ def _render_pin(pin: PinDescriptor) -> List[str]:
     return lines
 
 
-# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
+# @intent:INT-0354 machine.hal template renderer
 def _render_container(container: PinContainerDescriptor) -> List[str]:
     title = _GROUP_TITLES.get(container.group, container.group.title())
     owner = container.owner_id or "<unnamed>"
@@ -82,7 +68,7 @@ def _render_container(container: PinContainerDescriptor) -> List[str]:
     return lines
 
 
-# @intent:INT-0079 Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
+# @intent:INT-0354 machine.hal template renderer
 def render_hal_template(machine_name: str, catalog: PinCatalog) -> str:
     """Render the pin catalog as a commented wiring reference.
 

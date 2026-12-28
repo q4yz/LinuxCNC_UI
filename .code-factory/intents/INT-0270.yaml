@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0270
+title: Strict section schemas for Klipper-style machine configurations
+status: ACTIVE
+language: python
+framework: fastapi
+layer: parser
+symbolName: machineconfig_schema
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0077 (printer.cfg is parsed into a strict dataclass graph with actionable errors)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.490Z
+updatedAt: 2026-12-28T23:01:18.120Z
+anchorHashes:
+  backend/system/machineconfig_schema.py#method:INT-0270:schema_for_section: sha256:4fd4dee82df68c5c

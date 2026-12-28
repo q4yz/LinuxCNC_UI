@@ -1,0 +1,44 @@
+schemaVersion: 1
+id: INT-0547
+title: Shared slide-out drawer primitive
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: Drawer
+symbolKind: file
+reason: |-
+  Shared slide-out drawer primitive.
+
+  Use cases today include the sidebar collapse (currently inline
+  in ``AppSidebar.vue:46-89`` with its own ``isCollapsed`` ref) and
+  any future slide-over panels — alarms, history, settings detail.
+  The component owns the open/close lifecycle (backdrop click,
+  ``Escape`` key, transition), so consumers just declare ``v-model:open``
+  or wire ``open`` and ``@close``.
+
+  Position: ``right`` (the canonical operator-side anchor; matches
+  the global ``ToastContainer.vue`` after we re-anchored that to the
+  bottom-right). ``left`` is provided for symmetry — the sidebar
+  collapse could swap to ``Drawer`` on ``position="left"`` in a
+  later PR. Top / bottom are reserved for a future top-banner
+  notification surface; the ``side`` API is the single source of
+  truth.
+
+  CSS transitions: the panel slides in/out via a translate-based
+  transform. Vue's ``<Transition>`` handles the timing so the
+  ``open`` prop reflects the post-animation state. ``body`` lock
+  would be a real concern on mobile; for the operator console the
+  drawer is a narrow overlay so we leave the body alone.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.558Z
+updatedAt: 2026-12-28T23:01:18.236Z
+anchorHashes:
+  frontend/src/ui/Drawer.vue#method:INT-0547:onBackdropClick: sha256:c3fa1c8c00d9098e
+  frontend/src/ui/Drawer.vue#method:INT-0547:onKeydown: sha256:f60af60de67e4772
+  frontend/src/ui/Drawer.vue#method:INT-0547:emitClose: sha256:8755bddae6354c9f

@@ -1,29 +1,4 @@
-"""Backend line-count cache.
-
-Real LinuxCNC's ``linuxcnc.stat`` object exposes ``current_line``
-and ``motion_line`` but never a total-line counter — the
-interpreter does not know how many lines the loaded file has
-until something counts them. We count the file once at
-``program_open`` time and stash the result here so the snapshot
-endpoint (``routers/base_thread.py``) and the dedicated progress
-endpoint (``modules/program/router.py``) can both answer without
-re-reading the file on every poll.
-
-The cache is process-local and intentionally tiny: only the
-currently loaded file is meaningful, but the router does not
-enforce single-entry state so a multi-file batch remains
-representable. ``unregister_all`` drops the entire map so the
-aborts / unloads paths can clear the slate without enumerating
-individual keys.
-
-Concurrency: the cache is mutated from the synchronous
-``load_program`` / ``unload_program`` paths and read from the
-HTTP request thread / WebSocket loop. Python's GIL makes each
-``dict[k] = v`` and ``dict.get`` atomic, so no lock is required —
-a stale or partial value would only surface a wrong ``total_lines``
-for at most one tick of the 1 Hz snapshot, and the next load
-overwrites it anyway.
-"""
+"""Backend line-count cache."""
 from __future__ import annotations
 
 import logging
@@ -36,7 +11,7 @@ logger = logging.getLogger("backend.services.program.line_count_cache")
 _CACHE: Dict[str, int] = {}
 
 
-# @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
+# @intent:INT-0256 Backend line-count cache
 def register(path: str, count: int) -> None:
     """Cache the line count for ``path``.
 
@@ -50,7 +25,7 @@ def register(path: str, count: int) -> None:
     _CACHE[path] = max(0, int(count))
 
 
-# @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
+# @intent:INT-0256 Backend line-count cache
 def lookup(path: str) -> int:
     """Return the cached line count for ``path`` or ``0`` if absent.
 
@@ -62,7 +37,7 @@ def lookup(path: str) -> int:
     return _CACHE.get(path, 0)
 
 
-# @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
+# @intent:INT-0256 Backend line-count cache
 def unregister_all() -> None:
     """Drop every cached line count.
 
@@ -73,7 +48,7 @@ def unregister_all() -> None:
     _CACHE.clear()
 
 
-# @intent:INT-0066 The program lifecycle and its progress are owned by ProgramService
+# @intent:INT-0256 Backend line-count cache
 def count_lines(path: str) -> int:
     """Count the lines in ``path`` for use at ``register`` time.
 

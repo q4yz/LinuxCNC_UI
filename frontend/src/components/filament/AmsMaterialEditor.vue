@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// What is in one AMS slot: type, colour, brand, temperatures. The slicer
-// reads it in its filament sync. Nothing on the machine changes.
+// What is in one AMS slot: type, colour, brand, temperatures.
 import { computed, ref, watch } from "vue";
 
 import BaseButton from "../../ui/BaseButton.vue";
@@ -28,7 +27,7 @@ watch(() => props.slotIndex, () => {
 
 const valid = computed(() => /^[A-Za-z0-9][A-Za-z0-9 +-]{0,31}$/.test(type.value.trim()));
 
-// @intent:INT-0109 The AMS slots' materials reach slicers through Moonraker's lane_data
+// @intent:INT-0390 What is in one AMS slot: type, colour, brand, temperatures
 function applyTypeDefaults(): void {
   const known = filamentType(type.value);
   if (!known) return;
@@ -37,7 +36,7 @@ function applyTypeDefaults(): void {
   bed.value = known.bed;
 }
 
-// @intent:INT-0109 The AMS slots' materials reach slicers through Moonraker's lane_data
+// @intent:INT-0390 What is in one AMS slot: type, colour, brand, temperatures
 function save(): void {
   if (!valid.value || props.busy) return;
   emit("save", {

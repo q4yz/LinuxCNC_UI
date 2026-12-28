@@ -1,20 +1,4 @@
-"""Who may do what: permissions, roles, and the permission of every route.
-
-One table, three uses:
-
-* **enforcement** — :func:`core.auth.authorize` (a dependency on every
-  route of both backends) looks the route up here and checks the
-  caller's role; a route missing from the table is refused for every
-  role but admin (fail closed);
-* **documentation** — ``docs/reference/permissions.md`` is generated
-  from it (:func:`permission_table_markdown`, kept in sync by a test);
-* **the agent** — the MCP layer (later) offers the agent only the
-  routes its role allows, and asks the operator first for the
-  ``CONFIRM`` ones.
-
-Who the caller is: :func:`core.auth.current_user` (accounts and
-logins, #131).
-"""
+"""Who may do what: permissions, roles, and the permission of every route."""
 from __future__ import annotations
 
 from enum import Enum
@@ -78,7 +62,7 @@ _OPERATE = {
 }
 
 
-# @intent:INT-0013 Every route is authorized from one table; unknown routes fail closed
+# @intent:INT-0125 Who may do what: permissions, roles, and the permission of every route
 def _role(allow: set[Permission], confirm: set[Permission] = set()) -> dict[Permission, Level]:
     return {p: A if p in allow else C if p in confirm else D for p in Permission}
 
@@ -313,7 +297,7 @@ PUBLIC_PATHS = frozenset({"/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.
 BACKENDS: Mapping[str, Mapping[tuple[str, str], Permission]] = {"machine": MACHINE_ROUTES, "system": SYSTEM_ROUTES}
 
 
-# @intent:INT-0013 Every route is authorized from one table; unknown routes fail closed
+# @intent:INT-0125 Who may do what: permissions, roles, and the permission of every route
 def level(role: str, permission: Permission) -> Level:
     """``role``'s level for ``permission``; an unknown role gets nothing."""
     return ROLES.get(role, {}).get(permission, Level.DENY)
@@ -353,7 +337,7 @@ _DESCRIPTIONS = {
 }
 
 
-# @intent:INT-0013 Every route is authorized from one table; unknown routes fail closed
+# @intent:INT-0125 Who may do what: permissions, roles, and the permission of every route
 def permission_table_markdown() -> str:
     """``docs/reference/permissions.md`` (generated; edit this module)."""
     roles = list(ROLES)

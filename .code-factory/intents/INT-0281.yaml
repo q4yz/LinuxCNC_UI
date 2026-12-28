@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0281
+title: "Moonraker subset for slicers: which filament is in which AMS slot"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: moonraker
+symbolKind: file
+reason: |-
+  Moonraker subset for slicers: which filament is in which AMS slot.
+
+      GET /server/info
+      GET /server/database/item?namespace=lane_data
+
+  OrcaSlicer's *Moonraker* printer agent reads these two for its filament
+  sync. Uploads stay on the OctoPrint API (``routers/octoprint.py``). Lives in
+  the always-up system service, so a sync also works while the machine is off.
+
+  Related: INT-0109 (The AMS slots' materials reach slicers through Moonraker's lane_data)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.492Z
+updatedAt: 2026-12-28T23:01:18.125Z
+anchorHashes:
+  backend/system/routers/moonraker.py#method:INT-0281:server_info: sha256:8df30f0641e3ae6b
+  backend/system/routers/moonraker.py#method:INT-0281:database_item: sha256:8c34bb5139f9d3cc

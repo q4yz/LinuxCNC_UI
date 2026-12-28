@@ -2,21 +2,6 @@
 // App shell. Vue Router owns the active view; the sidebar uses
 // ``router.push`` for navigation and ``useRoute().name`` for
 // highlighting the active entry.
-//
-// Machine traffic gating: the machine backend (:8000) can be down
-// while the system backend (:8001) keeps running (split-backend
-// deployment). The ``useMachineOnline`` heartbeat probes
-// ``/api/v1/health`` and this shell starts/stops ALL machine-side
-// traffic on its verdict:
-//
-//   * offline → stop the 1 Hz snapshot poll and close the telemetry
-//     WebSocket immediately (teardown is never debounced — every
-//     second of extra traffic against a dead port is 502 spam).
-//   * online  → wait CONNECT_SETTLE_MS before (re)connecting so the
-//     freshly booted backend has fully bound its routes; probing
-//     health can succeed a fraction of a second before the WS
-//     endpoint accepts connections, and an instant ``connect()``
-//     would kick off the reconnect backoff loop for nothing.
 
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'

@@ -7,7 +7,7 @@ from ..netlist import get_signal, section
 
 
 class AnalogInputWebguiMapper:
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0300 [analog_input NAME] -> webgui_connections.hal
     @staticmethod
     def connect(analog_in: AnalogInput) -> None:
         section(f"# Analog input: {analog_in.id}")

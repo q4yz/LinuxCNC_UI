@@ -1,0 +1,50 @@
+schemaVersion: 1
+id: INT-0256
+title: Backend line-count cache
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: line_count_cache
+symbolKind: file
+reason: |-
+  Backend line-count cache.
+
+  Real LinuxCNC's ``linuxcnc.stat`` object exposes ``current_line``
+  and ``motion_line`` but never a total-line counter — the
+  interpreter does not know how many lines the loaded file has
+  until something counts them. We count the file once at
+  ``program_open`` time and stash the result here so the snapshot
+  endpoint (``routers/base_thread.py``) and the dedicated progress
+  endpoint (``modules/program/router.py``) can both answer without
+  re-reading the file on every poll.
+
+  The cache is process-local and intentionally tiny: only the
+  currently loaded file is meaningful, but the router does not
+  enforce single-entry state so a multi-file batch remains
+  representable. ``unregister_all`` drops the entire map so the
+  aborts / unloads paths can clear the slate without enumerating
+  individual keys.
+
+  Concurrency: the cache is mutated from the synchronous
+  ``load_program`` / ``unload_program`` paths and read from the
+  HTTP request thread / WebSocket loop. Python's GIL makes each
+  ``dict[k] = v`` and ``dict.get`` atomic, so no lock is required —
+  a stale or partial value would only surface a wrong ``total_lines``
+  for at most one tick of the 1 Hz snapshot, and the next load
+  overwrites it anyway.
+
+  Related: INT-0066 (The program lifecycle and its progress are owned by ProgramService)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.485Z
+updatedAt: 2026-12-28T23:01:18.114Z
+anchorHashes:
+  backend/machine/services/program/line_count_cache.py#method:INT-0256:register: sha256:e3cbdf4a82706c2a
+  backend/machine/services/program/line_count_cache.py#method:INT-0256:lookup: sha256:d0c45eb06d92e1a9
+  backend/machine/services/program/line_count_cache.py#method:INT-0256:unregister_all: sha256:9da8fea041700efd
+  backend/machine/services/program/line_count_cache.py#method:INT-0256:count_lines: sha256:304fc2df53fea211

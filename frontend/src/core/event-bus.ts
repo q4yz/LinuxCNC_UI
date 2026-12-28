@@ -1,7 +1,4 @@
-// Frontend EventBus: cross-module pub/sub. Every subscriber receives
-// a deep-frozen, deep-cloned copy of the payload so a buggy handler
-// cannot leak mutations to other subscribers. See ``.agent/STATE.md``
-// § 3.
+// Frontend EventBus: cross-module pub/sub.
 
 /**
  * Deeply freeze a plain object/array so accidental mutation in a

@@ -1,14 +1,5 @@
 """What a print-failure detector is. To exchange or add one, read
-``.agent/component/failure_detector.md``.
-
-A detector looks at one camera picture and says how sure it is that the
-print has failed (spaghetti). Everything else — when to look, how many bad
-pictures in a row, warning or pausing — is ``SpaghettiService`` and the
-same for every detector.
-
-It runs in a process of its own (``detector_worker``): what it loads,
-crashes with or leaks never reaches the machine backend.
-"""
+``.agent/component/failure_detector.md``."""
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -35,22 +26,22 @@ class FailureDetector(ABC):
         """``folder``: this detector's own (``data/detectors/<id>``); it may not exist yet."""
         self.folder = folder
 
-    # @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+    # @intent:INT-0268 What a print-failure detector is
     @abstractmethod
     def installed(self) -> bool:
         """Everything it needs is there. Quick; asked in the machine backend."""
 
-    # @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+    # @intent:INT-0268 What a print-failure detector is
     @abstractmethod
     def install(self) -> None:
         """Fetch what it needs (blocking, may take minutes). Raises :class:`DetectorError`."""
 
-    # @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+    # @intent:INT-0268 What a print-failure detector is
     @abstractmethod
     def load(self) -> None:
         """Get ready to look; once per process. Raises :class:`DetectorError`."""
 
-    # @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+    # @intent:INT-0268 What a print-failure detector is
     @abstractmethod
     def score(self, jpeg: bytes) -> float:
         """0 (fine) ... 1 (failed) for one camera picture. Raises :class:`DetectorError`."""

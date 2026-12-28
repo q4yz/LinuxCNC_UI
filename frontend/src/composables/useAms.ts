@@ -10,12 +10,12 @@ import { describeErrorOr } from "../core/error-format";
 
 const busy = ref(false);
 
-// @intent:INT-0091 Shared card state and behaviours live in composables over the stores
+// @intent:INT-0425 The AMS's state for every card that shows it
 export function useAms() {
   const store = useBaseThreadStore();
   const state = computed<AmsState | null>(() => store.ams);
 
-  // @intent:INT-0091 Shared card state and behaviours live in composables over the stores
+  // @intent:INT-0425 The AMS's state for every card that shows it
   async function run(what: string, action: () => Promise<AmsState>): Promise<boolean> {
     busy.value = true;
     try {

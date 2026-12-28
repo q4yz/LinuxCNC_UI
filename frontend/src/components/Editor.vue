@@ -1,16 +1,5 @@
 <script setup lang="ts">
-// "Dumb" CodeMirror wrapper. Receives ``modelValue`` and emits
-// updates; the parent (``EditorView``) owns all file I/O through
-// ``useEditorStore``. This component is a pure presentation layer —
-// it does not fetch, save, or even know what file it is editing.
-//
-// Note on the API surface: the component only declares the
-// ``update:modelValue`` emit. Earlier iterations also declared
-// ``close`` and ``save`` emits but nothing fired them — the
-// parent (``EditorView``) handles those actions via its own
-// ``@click`` handlers on the header buttons. Keeping the API
-// minimal avoids the dead-code smell that future maintainers
-// would chase.
+// "Dumb" CodeMirror wrapper.
 
 import { computed } from 'vue'
 import { Codemirror } from 'vue-codemirror'
@@ -73,7 +62,7 @@ const editorExtensions = computed(() => {
 
 // Forward CodeMirror's update event directly to the parent. No
 // local state, no debouncing — the parent controls cadence.
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0363 "Dumb" CodeMirror wrapper
 function forwardUpdate(value: string) {
   emit('update:modelValue', value)
 }

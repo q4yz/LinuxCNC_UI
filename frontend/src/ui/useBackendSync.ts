@@ -1,21 +1,5 @@
 // Shared optimistic-update state machine for backend-bound form primitives
 // (``BaseCheckbox``, ``BaseRange``, ``BaseSelect``).
-//
-// Contract:
-//   * ``modelValue`` is the backend's value. ``null`` / ``undefined`` means
-//     "not received yet" — the primitive renders an *unsynced* state and
-//     never invents a default.
-//   * A user change emits ``update:modelValue`` and shows the requested value
-//     (optimistic) until the backend echoes it back through ``modelValue``.
-//   * No echo within ``timeoutMs`` → revert to the backend value and log an
-//     error.
-//   * Parents with no backend read-back confirm by assigning the emitted
-//     value to their own ref (``@update:model-value="v => local = v"``).
-//   * Parents with no ``update:modelValue`` listener at all get a local-only
-//     toggle and a warning, so missing wiring is loud rather than silent.
-//
-// Every log line is prefixed with the primitive's ``label`` so the console
-// says *which* control did what.
 
 import { computed, onBeforeUnmount, ref, watch, type Ref } from 'vue'
 import { useConsoleStore } from '../stores/console'
@@ -34,10 +18,10 @@ export interface BackendSyncOptions<T> {
   timeoutMs?: () => number
 }
 
-// @intent:INT-0091 Composables share one reactive state per concern across cards
+// @intent:INT-0556 Shared optimistic-update state machine for backend-bound form
 const fmt = (value: unknown) => (value == null ? 'unknown' : String(value))
 
-// @intent:INT-0091 Composables share one reactive state per concern across cards
+// @intent:INT-0556 Shared optimistic-update state machine for backend-bound form
 export function useBackendSync<T>(opts: BackendSyncOptions<T>) {
   const consoleStore = useConsoleStore()
   const equals = opts.equals ?? Object.is
@@ -56,7 +40,7 @@ export function useBackendSync<T>(opts: BackendSyncOptions<T>) {
     return opts.source() ?? null
   })
 
-  // @intent:INT-0091 Composables share one reactive state per concern across cards
+  // @intent:INT-0556 Shared optimistic-update state machine for backend-bound form
   function clearTimer() {
     if (timeoutId !== null) {
       clearTimeout(timeoutId)
@@ -90,7 +74,7 @@ export function useBackendSync<T>(opts: BackendSyncOptions<T>) {
     }
   })
 
-  // @intent:INT-0091 Composables share one reactive state per concern across cards
+  // @intent:INT-0556 Shared optimistic-update state machine for backend-bound form
   function onTimeout() {
     timeoutId = null
     if (!isPending.value) return
@@ -104,7 +88,7 @@ export function useBackendSync<T>(opts: BackendSyncOptions<T>) {
   }
 
   /** Request ``next`` from the backend (or toggle locally if unwired). */
-  // @intent:INT-0091 Composables share one reactive state per concern across cards
+  // @intent:INT-0556 Shared optimistic-update state machine for backend-bound form
   function commit(next: T) {
     if (!opts.hasListener()) {
       localValue.value = next

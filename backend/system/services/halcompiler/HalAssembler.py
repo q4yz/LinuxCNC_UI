@@ -1,15 +1,4 @@
-"""Joins every component/MCU mapper's :class:`HalFragment` into one.
-
-The only place global concerns live — the two-pass component/router
-join, endstop signal de-duplication, and the fragment order that
-implements `.agent/component/README.md` § 4. Everything else (what one
-component or router actually emits) stays in its own small mapper
-class; this coordinates, it doesn't decide content.
-
-**Trusts its input.** Run :func:`services.halcompiler.validate_machine`
-first — this assembler does not re-check referential integrity or
-motion-class consistency, it assumes a payload with zero errors.
-"""
+"""Joins every component/MCU mapper's :class:`HalFragment` into one."""
 
 from __future__ import annotations
 

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // Editor for the machine's parts in the 3D viewer: upload a model, choose
 // which of +X −X +Y −Y +Z −Z move it, place it, and try it in the preview.
-// Edits show at once; the whole list is saved after each one.
 import { computed, reactive, ref, watch } from "vue";
 import MachineBodyPreview from "../../components/viewer/MachineBodyPreview.vue";
 import { ModalButtonStyle, useConfirm } from "../../core/confirm";
@@ -40,7 +39,7 @@ const PLACE = [
   { field: "rotation" as const, label: "Rotation (°)", step: 90 },
 ];
 
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0506 Editor for the machine's parts in the 3D viewer
 async function save(next: MachinePart[]): Promise<boolean> {
   parts.value = normaliseParts(next);
   saves += 1;
@@ -51,13 +50,13 @@ async function save(next: MachinePart[]): Promise<boolean> {
   return !result.failed;
 }
 
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0506 Editor for the machine's parts in the 3D viewer
 function change(id: string, patch: Partial<MachinePart>): void {
   void save(parts.value.map((part) => (part.id === id ? { ...part, ...patch } : part)));
 }
 
 /** A number typed into a field; nothing usable puts the old one back. */
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0506 Editor for the machine's parts in the 3D viewer
 function onNumber(event: Event, current: number, apply: (value: number) => void): void {
   const input = event.target as HTMLInputElement;
   const value = input.value.trim() === "" ? Number.NaN : Number(input.value);
@@ -65,7 +64,7 @@ function onNumber(event: Event, current: number, apply: (value: number) => void)
   else input.value = String(current);
 }
 
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0506 Editor for the machine's parts in the 3D viewer
 function setPlace(part: MachinePart, field: "offset" | "rotation", index: number, value: number): void {
   const next: Vec3 = [...part[field]];
   next[index] = value;
@@ -73,12 +72,12 @@ function setPlace(part: MachinePart, field: "offset" | "rotation", index: number
 }
 
 /** Only one part carries the print. */
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0506 Editor for the machine's parts in the 3D viewer
 function setCarrier(id: string, on: boolean): void {
   void save(parts.value.map((part) => ({ ...part, carriesPrint: on && part.id === id })));
 }
 
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0506 Editor for the machine's parts in the 3D viewer
 async function upload(files: File[]): Promise<void> {
   errors.splice(0);
   for (const file of files) {
@@ -100,12 +99,12 @@ async function upload(files: File[]): Promise<void> {
   uploading.value = "";
 }
 
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0506 Editor for the machine's parts in the 3D viewer
 function onRejected(files: File[]): void {
   errors.splice(0, errors.length, ...files.map((file) => `${file.name}: only ${MODEL_EXTENSIONS.join(", ")} models.`));
 }
 
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0506 Editor for the machine's parts in the 3D viewer
 async function remove(part: MachinePart): Promise<void> {
   const ok = await useConfirm({
     title: "Remove part",
@@ -118,7 +117,7 @@ async function remove(part: MachinePart): Promise<void> {
   await machineModelsFacade.remove(part.file).catch(() => undefined);
 }
 
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0506 Editor for the machine's parts in the 3D viewer
 function modelText(id: string): string {
   const model = models.value[id];
   if (!model) return "";
@@ -130,7 +129,7 @@ function modelText(id: string): string {
   return largest < 5 ? `${size} mm — very small. Drawn in metres: scale 1000, in inches: 25.4` : `${size} mm`;
 }
 
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0506 Editor for the machine's parts in the 3D viewer
 const pressed = (part: MachinePart, axis: Axis, direction: 1 | -1) => part.motion[axis] === direction;
 </script>
 

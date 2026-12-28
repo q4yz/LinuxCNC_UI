@@ -1,24 +1,5 @@
 #!/usr/bin/env python3
-"""Record the progress of a system update for the UI.
-
-Called by ``scripts/update.sh`` at every step; the system service
-serves the file at ``GET /api/v1/system/update/status`` and the update
-screen polls it. ``done`` is written only as the very last step — after
-the services were restarted and answered a health check — so the UI
-never finishes early.
-
-    update_status.py <state> <phase> [message]
-
-    state: running | done | failed
-    phase: free text shown on the update screen (pull, dependencies, ...)
-
-Environment (set by the system service when it launches the update):
-    UPDATE_STATUS_FILE   where to write (default backend/data/update_status.json)
-    UPDATE_RUN_ID        id of this update run ("manual" when run by hand)
-    UPDATE_MODE          commit | release (set by update.sh)
-
-Standard library only — it runs while the backend services are down.
-"""
+"""Record the progress of a system update for the UI."""
 from __future__ import annotations
 
 import json
@@ -36,12 +17,12 @@ STATES = ("running", "done", "failed")
 LOG_TAIL_LINES = 40
 
 
-# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
+# @intent:INT-0566 Record the progress of a system update for the UI
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
+# @intent:INT-0566 Record the progress of a system update for the UI
 def _commit() -> str | None:
     """Release tag when on one (``v1.2.0``), else ``v1.2.0-3-gabc1234`` / ``abc1234``."""
     try:
@@ -54,7 +35,7 @@ def _commit() -> str | None:
         return None
 
 
-# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
+# @intent:INT-0566 Record the progress of a system update for the UI
 def _log_tail() -> str:
     try:
         lines = LOG_FILE.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -63,7 +44,7 @@ def _log_tail() -> str:
     return "\n".join(lines[-LOG_TAIL_LINES:])
 
 
-# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
+# @intent:INT-0566 Record the progress of a system update for the UI
 def _read(path: Path) -> dict:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -72,7 +53,7 @@ def _read(path: Path) -> dict:
         return {}
 
 
-# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
+# @intent:INT-0566 Record the progress of a system update for the UI
 def _write(path: Path, payload: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=".update_status-", suffix=".tmp")
@@ -88,7 +69,7 @@ def _write(path: Path, payload: dict) -> None:
         raise
 
 
-# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
+# @intent:INT-0566 Record the progress of a system update for the UI
 def main(argv: list[str]) -> int:
     if len(argv) < 3 or argv[1] not in STATES:
         print(f"usage: {argv[0]} {{{'|'.join(STATES)}}} <phase> [message]", file=sys.stderr)

@@ -145,7 +145,7 @@ const BACKGROUND = '#1f2937'
 // The "Printed only" checkbox under the view buttons: only the part of
 // the program that already ran, else everything (pending and printed).
 const PRINTED_ONLY_KEY = 'ngcViewer.printedOnly'
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const readPrintedOnly = (): boolean => {
   try { return localStorage.getItem(PRINTED_ONLY_KEY) === '1' } catch { return false }
 }
@@ -159,7 +159,7 @@ watch(printedOnly, (on) => {
 // the machine's own parts, moving with the axes. Per browser: a weak tablet
 // may leave them out.
 const SHOW_MACHINE_KEY = 'ngcViewer.showMachine'
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const readShowMachine = (): boolean => {
   try { return localStorage.getItem(SHOW_MACHINE_KEY) !== '0' } catch { return true }
 }
@@ -212,7 +212,7 @@ let resizeObserver: ResizeObserver | null = null
 // GPU-less target: most of the time this viewer is on screen,
 // nothing is moving, so the RAF loop below does almost no work.
 let needsRender = true
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 function requestRender(): void {
   needsRender = true
 }
@@ -227,10 +227,10 @@ let lastLoadedFilename = ''
 const parsedCache = new Map<string, ParsedSegment[]>()
 
 // --- Coordinate-system helpers ---
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const formatOffset = (axis: number[] | null | undefined): string => {
   if (!Array.isArray(axis) || axis.length < 3) return '0,0,0'
-  // @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+  // @intent:INT-0368 NgcCoordinateSystemViewer
   const fmt = (n: number) => (Number.isFinite(n) ? n.toFixed(2) : '0')
   return `${fmt(axis[0])},${fmt(axis[1])},${fmt(axis[2])}`
 }
@@ -391,7 +391,7 @@ onBeforeUnmount(() => {
   stopAllJogging()
 })
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const cleanMaterial = (material: THREE.Material) => {
   material.dispose()
   for (const key of Object.keys(material)) {
@@ -402,7 +402,7 @@ const cleanMaterial = (material: THREE.Material) => {
   }
 }
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const initThreeJS = () => {
   if (!container.value) return
   // DIAGNOSTIC: WebGL context creation is the single most expensive
@@ -517,7 +517,7 @@ const initThreeJS = () => {
   resizeObserver.observe(container.value)
 }
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const updateToolheadPosition = () => {
   if (!toolheadGroup || !store.status.position) return
   const [x, y, z] = store.status.position
@@ -537,7 +537,7 @@ const updateToolheadPosition = () => {
   requestRender()
 }
 
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0368 NgcCoordinateSystemViewer
 function onBodyChanged(loaded: boolean): void {
   requestRender()
   // all models are there: step back so the whole machine is in the picture
@@ -547,7 +547,7 @@ function onBodyChanged(loaded: boolean): void {
   }
 }
 
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const syncMachineBody = () => {
   // the models are only fetched once the viewer is on screen
   if (!machineBody || !props.active) return
@@ -555,7 +555,7 @@ const syncMachineBody = () => {
   updateToolheadPosition()
 }
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const setupWatchers = () => {
   watch([shownParts, () => props.active], syncMachineBody, { immediate: true })
   // Not `{ deep: true }` — ServoThreadState.patch() always reassigns
@@ -672,11 +672,11 @@ const cameraFrameFor = (mode: CameraMode, distance: number): {
   }
 }
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const easeInOutCubic = (t: number): number =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const setCameraMode = (mode: CameraMode) => {
   if (!camera || !controls) return
   cameraMode.value = mode
@@ -709,7 +709,7 @@ const setCameraMode = (mode: CameraMode) => {
   requestRender()
 }
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const advanceCameraTween = () => {
   if (!cameraTween || !camera || !controls) return
   const elapsed = performance.now() - cameraTween.startTime
@@ -737,7 +737,7 @@ const jogLocked = computed(() =>
   systemState.value === SystemState.BUSY)
 watch(jogLocked, (locked) => { if (locked) stopAllJogging() })
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const jogStart = (axis: number, direction: number) => {
   if (jogLocked.value) return
   if (!isFocused.value && !jogPadBindings.value.some(b => b.axis === axis)) return
@@ -746,7 +746,7 @@ const jogStart = (axis: number, direction: number) => {
   void store.jogContinuous(axis, velocity)
 }
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const jogStop = (axis: number) => {
   if (!activeJogAxes.value.has(axis)) return
   const next = new Set(activeJogAxes.value)
@@ -755,7 +755,7 @@ const jogStop = (axis: number) => {
   void store.jogStop(axis)
 }
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const stopAllJogging = () => {
   const axes = Array.from(activeJogAxes.value)
   activeJogAxes.value = new Set()
@@ -763,7 +763,7 @@ const stopAllJogging = () => {
   for (const axis of axes) void store.jogStop(axis)
 }
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const isTypingInField = (): boolean => {
   if (typeof document === 'undefined') return false
   const element = document.activeElement as HTMLElement
@@ -780,7 +780,7 @@ const isTypingInField = (): boolean => {
   return element.tagName === 'TEXTAREA' || element.isContentEditable
 }
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const handleKeyDown = (event: KeyboardEvent) => {
   if (isTypingInField()) return
   if (!isFocused.value) return
@@ -809,7 +809,7 @@ const handleKeyDown = (event: KeyboardEvent) => {
   jogStart(binding.axis, binding.direction)
 }
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const handleKeyUp = (event: KeyboardEvent) => {
   if (!keysHeldForJog.value.has(event.code)) return
   const next = new Set(keysHeldForJog.value)
@@ -822,10 +822,10 @@ const handleKeyUp = (event: KeyboardEvent) => {
   jogStop(binding.axis)
 }
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const handleWindowBlur = () => stopAllJogging()
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const onFocusOut = (event: FocusEvent) => {
   const containerEl = container.value?.parentElement
   if (containerEl && !containerEl.contains(event.relatedTarget as Node | null)) {
@@ -838,7 +838,7 @@ const onFocusOut = (event: FocusEvent) => {
 // Machine limits box & Custom Rectangular Grid                           //
 // ---------------------------------------------------------------------- //
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const setMachineLimits = (limits: MachineLimits | null) => {
   // DIAGNOSTIC: disposes and rebuilds the grid + outline geometry —
   // axis limits are entirely static machine config (fetched once,
@@ -905,7 +905,7 @@ const setMachineLimits = (limits: MachineLimits | null) => {
   gridMesh = grid
 }
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const loadProgramToolpath = async (filename: string) => {
   if (!scene || !filename) return
   // the path under nc_files/ (a test print is calibration/<name>.ngc):
@@ -934,7 +934,7 @@ const loadProgramToolpath = async (filename: string) => {
   redrawToolpath()
 }
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const redrawToolpath = () => {
   if (!scene || !lastLoadedFilename) return
   const segments = parsedCache.get(lastLoadedFilename)
@@ -952,7 +952,7 @@ const redrawToolpath = () => {
   updateWcsMarker()
 }
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const replaceToolpathMesh = (segments: ParsedSegment[], motion: number = motionLine.value) => {
   console.log(`[NgcViewer] replaceToolpathMesh() — rebuilding ${segments.length} segments`)
   clearToolpathMesh()
@@ -967,7 +967,7 @@ const replaceToolpathMesh = (segments: ParsedSegment[], motion: number = motionL
     zMin = Math.min(zMin, seg.from[2], seg.to[2])
     zMax = Math.max(zMax, seg.from[2], seg.to[2])
   }
-  // @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+  // @intent:INT-0368 NgcCoordinateSystemViewer
   const shade = (z: number): number => heightShade(z, zMin, zMax)
 
   const flat = new Float32Array(segments.length * 6)
@@ -1016,7 +1016,7 @@ const replaceToolpathMesh = (segments: ParsedSegment[], motion: number = motionL
   requestRender()
 }
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const clearToolpathMesh = () => {
   if (!toolpathLine) return
   if (toolpathLine.geometry) toolpathLine.geometry.dispose()
@@ -1029,7 +1029,7 @@ const clearToolpathMesh = () => {
   requestRender()
 }
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const clearToolpath = () => {
   clearToolpathMesh()
   if (lastLoadedFilename) parsedCache.delete(lastLoadedFilename)
@@ -1049,7 +1049,7 @@ const clearToolpath = () => {
 
 const WCS_MARKER_ARM_LENGTH = 12
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const updateWcsMarker = () => {
   // DIAGNOSTIC: only ever called from redrawToolpath() — see the log
   // there for the full "why did this fire" context.
@@ -1084,7 +1084,7 @@ const updateWcsMarker = () => {
 // The fog spans the toolpath as seen from the camera now: its nearest
 // point full colour, its farthest FOG_FAR_FADE towards the background.
 const fogCenter = new THREE.Vector3()
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const updateFog = () => {
   const fog = scene?.fog
   if (!(fog instanceof THREE.Fog) || !camera) return
@@ -1102,7 +1102,7 @@ const updateFog = () => {
   fog.far = fog.near + (2 * radius) / FOG_FAR_FADE
 }
 
-// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const animate = () => {
   if (!props.active) {
     // Parked off-route (see App.vue's shared-instance Teleport):

@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0161
+title: MockExtruder
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: MockExtruder
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0039 (The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.442Z
+updatedAt: 2026-12-28T23:01:18.073Z
+anchorHashes:
+  backend/common/hardware/mock/tools/MockExtruder.py#method:INT-0161:read_pin: sha256:26412330b0411143
+  backend/common/hardware/mock/tools/MockExtruder.py#method:INT-0161:set_pin: sha256:5235f4a3a3fbf403
+  backend/common/hardware/mock/tools/MockExtruder.py#method:INT-0161:update: sha256:7ac81841dc589ee8
+  backend/common/hardware/mock/tools/MockExtruder.py#method:INT-0161:execute_mdi: sha256:57c28a0b18cf3943

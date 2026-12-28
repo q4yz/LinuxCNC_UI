@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0129
+title: Manages LinuxCNC custom M-codes in machine_config/m_codes/
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: MCodeFileService
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0044 (Every file root goes through one FileService with per-root policy)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.432Z
+updatedAt: 2026-12-28T23:01:18.059Z
+anchorHashes:
+  backend/common/domain_file_services/MCodeFileService.py#method:INT-0129:mcode_filter: sha256:8a8059b26b57213d
+  backend/common/domain_file_services/MCodeFileService.py#method:INT-0129:write_file: sha256:45acd9a3741fc20e

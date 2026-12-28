@@ -1,8 +1,6 @@
 <script setup lang="ts">
 // One row of the HAL pin picker tree — recursive: a folder renders
 // its children via more `PinTreeItem`s, a leaf is the pin itself.
-// See ./pinTree.ts for how the tree and the match-highlighting are
-// built.
 
 import { computed } from "vue";
 import { Icon } from "../../../ui/index.ts";
@@ -81,7 +79,7 @@ const stateBadge = computed(() => {
   return { text, cls: "bg-gray-950 text-gray-100 border border-gray-600", title: String(value) };
 });
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0384 One row of the HAL pin picker tree
 function onFolderClick() {
   if (props.node.kind === "folder") emit("toggle", props.node.path);
 }

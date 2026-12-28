@@ -22,7 +22,7 @@ const httpsUrl = computed(() => {
   return `https://${hostname}${pathname}${search}${hash}`;
 });
 
-// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
+// @intent:INT-0366 HttpsBanner
 function onDismiss() {
   dismissed.value = true;
 }

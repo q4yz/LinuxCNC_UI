@@ -43,16 +43,16 @@ const { displayValue, isPending, isSynced, commit } = useBackendSync<number>({
 const dragValue = ref<number | null>(null)
 const shownValue = computed(() => dragValue.value ?? displayValue.value)
 
-// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
+// @intent:INT-0545 BaseRange
 const readValue = (event: Event) => parseFloat((event.target as HTMLInputElement).value)
 
-// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
+// @intent:INT-0545 BaseRange
 const onInput = (event: Event) => {
   const val = readValue(event)
   if (Number.isFinite(val)) dragValue.value = val
 }
 
-// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
+// @intent:INT-0545 BaseRange
 const onChange = (event: Event) => {
   const val = readValue(event)
   dragValue.value = null

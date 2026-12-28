@@ -1,0 +1,33 @@
+schemaVersion: 1
+id: INT-0427
+title: Keeps a file explorer's open directory in the URL
+status: ACTIVE
+language: typescript
+framework: vue
+layer: composable
+symbolName: useDirectoryQuery
+symbolKind: file
+reason: |-
+  Keeps a file explorer's open directory in the URL.
+
+  The explorers are re-created from scratch whenever the operator
+  leaves the page (opening a file in an editor unmounts them), so a
+  plain `ref` would drop them back at the root on return. Holding the
+  directory in the query string instead makes the URL the single
+  source of truth: going back — via the editor's Close button, the
+  browser's back button, or a bookmarked link — lands on the same
+  folder, and forward/back step through it like any other navigation.
+
+  The returned ref is writable, so call sites keep assigning to it
+  (`currentDirectory.value = entry.path`) exactly as they did when it
+  was local state.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.538Z
+updatedAt: 2026-12-28T23:01:18.186Z
+anchorHashes:
+  frontend/src/composables/useDirectoryQuery.ts#method:INT-0427:useDirectoryQuery: sha256:54cf94b197439f7e

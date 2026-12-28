@@ -1,0 +1,21 @@
+schemaVersion: 1
+id: INT-0480
+title: Display helpers shared by every file list
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: fileFormat
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.545Z
+updatedAt: 2026-12-28T23:01:18.208Z
+anchorHashes:
+  frontend/src/helpers/fileFormat.ts#method:INT-0480:formatFileSize: sha256:311a28eab7217ec4
+  frontend/src/helpers/fileFormat.ts#method:INT-0480:formatFileDate: sha256:662fb596165cba41

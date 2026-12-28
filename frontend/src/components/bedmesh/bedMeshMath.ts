@@ -1,6 +1,6 @@
 // Bed mesh math for the heatmap canvas: the Z offset anywhere on the mesh
 // (bilinear between the probe points), the colour gradient and the nearest
-// probe point. Kept free of Vue / DOM so it can be tested on its own.
+// probe point.
 
 export interface MeshLike {
   xs: number[];
@@ -9,7 +9,7 @@ export interface MeshLike {
 }
 
 // Index i with axis[i] <= v <= axis[i + 1] and the fraction between them, clamped to the mesh.
-// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
+// @intent:INT-0379 Bed mesh math for the heatmap canvas
 function locate(axis: number[], v: number): [number, number] {
   const n = axis.length;
   if (n < 2 || v <= axis[0]) return [0, 0];
@@ -21,7 +21,7 @@ function locate(axis: number[], v: number): [number, number] {
 }
 
 // Z offset (mm) at bed position (x, y), bilinear between the four surrounding probe points.
-// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
+// @intent:INT-0379 Bed mesh math for the heatmap canvas
 export function interpolate(mesh: MeshLike, x: number, y: number): number {
   const { xs, ys, z } = mesh;
   if (!xs.length || !ys.length) return 0;
@@ -36,7 +36,7 @@ export function interpolate(mesh: MeshLike, x: number, y: number): number {
 }
 
 // The probe point closest to (x, y).
-// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
+// @intent:INT-0379 Bed mesh math for the heatmap canvas
 export function nearestPoint(mesh: MeshLike, x: number, y: number): { row: number; col: number } {
   let best = { row: 0, col: 0 };
   let bestD = Infinity;
@@ -53,7 +53,7 @@ export function nearestPoint(mesh: MeshLike, x: number, y: number): { row: numbe
 }
 
 // Largest deviation from 0, at least 1 µm: the gradient is symmetric around 0.
-// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
+// @intent:INT-0379 Bed mesh math for the heatmap canvas
 export function maxDeviation(mesh: MeshLike): number {
   return Math.max(0.001, ...mesh.z.flat().map((v) => Math.abs(v)));
 }
@@ -63,7 +63,7 @@ const LOW: [number, number, number] = [37, 99, 235];
 const MID: [number, number, number] = [229, 231, 235];
 const HIGH: [number, number, number] = [220, 38, 38];
 
-// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
+// @intent:INT-0379 Bed mesh math for the heatmap canvas
 export function gradientColor(z: number, maxAbs: number): [number, number, number] {
   const t = Math.max(-1, Math.min(1, z / maxAbs));
   const end = t < 0 ? LOW : HIGH;

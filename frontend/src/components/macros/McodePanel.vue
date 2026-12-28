@@ -1,18 +1,5 @@
 <script setup lang="ts">
-// Dashboard M-code panel. Lists LinuxCNC's custom-M-code files in
-// the canonical ``M100..M199`` range and the REMAPs' ``.ngc`` files from
-// ``<repo>/machine_config/m_codes/``. Each row carries name + size
-// + Edit / Delete; there's no "Run" button because the
-// interpreter dispatches M-codes itself on ``M<num>`` MDI calls.
-//
-// Editing pushes ``/editor?source=m_codes&name=<token>`` via the
-// shared :func:`openInEditor` helper; the universal editor's
-// source-driven dispatch routes the read/write to the
-// machineconfig router's ``/m-codes/...`` endpoints.
-//
-// The store is loaded lazily on mount; the listing starts empty
-// and renders a skeleton-style empty state until the first
-// refresh completes.
+// Dashboard M-code panel.
 
 import { computed, onMounted } from "vue";
 import { storeToRefs } from "pinia";
@@ -39,12 +26,12 @@ onMounted(async () => {
   await store.loadList(MACRO_KIND.MCODE);
 });
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0407 Dashboard M-code panel
 async function onRefresh(): Promise<void> {
   await store.loadList(MACRO_KIND.MCODE);
 }
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0407 Dashboard M-code panel
 async function onDelete(name: string): Promise<void> {
   await store.deleteMacro(MACRO_KIND.MCODE, name);
 }

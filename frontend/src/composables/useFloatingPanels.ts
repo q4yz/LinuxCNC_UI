@@ -1,7 +1,6 @@
 // Floating windows with a panel inside (a macro button of kind "component"
 // opens one): any number, each dragged by its title bar, closed with its ×,
-// brought to the front when clicked. ``FloatingPanelHost`` (App.vue)
-// renders them. State lives in this browser tab only.
+// brought to the front when clicked.
 import { reactive } from "vue";
 
 export interface FloatingPanel {
@@ -17,9 +16,9 @@ export interface FloatingPanel {
 const state = reactive<{ windows: FloatingPanel[]; top: number }>({ windows: [], top: 100 });
 const WIDTH = 520;
 
-// @intent:INT-0091 Composables share one reactive state per concern across cards
+// @intent:INT-0430 Floating windows with a panel inside
 export function useFloatingPanels() {
-  // @intent:INT-0091 Composables share one reactive state per concern across cards
+  // @intent:INT-0430 Floating windows with a panel inside
   function open(panel: string, title: string) {
     const existing = state.windows.find((w) => w.panel === panel);
     if (existing) {
@@ -39,19 +38,19 @@ export function useFloatingPanels() {
     });
   }
 
-  // @intent:INT-0091 Composables share one reactive state per concern across cards
+  // @intent:INT-0430 Floating windows with a panel inside
   function close(id: string) {
     const index = state.windows.findIndex((w) => w.id === id);
     if (index >= 0) state.windows.splice(index, 1);
   }
 
-  // @intent:INT-0091 Composables share one reactive state per concern across cards
+  // @intent:INT-0430 Floating windows with a panel inside
   function focus(id: string) {
     const win = state.windows.find((w) => w.id === id);
     if (win && win.z !== state.top) win.z = ++state.top;
   }
 
-  // @intent:INT-0091 Composables share one reactive state per concern across cards
+  // @intent:INT-0430 Floating windows with a panel inside
   function moveTo(id: string, x: number, y: number) {
     const win = state.windows.find((w) => w.id === id);
     if (!win) return;

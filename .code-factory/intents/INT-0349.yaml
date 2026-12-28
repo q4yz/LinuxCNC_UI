@@ -1,0 +1,39 @@
+schemaVersion: 1
+id: INT-0349
+title: "IO section parsers: heater, spindles, pins, sensors, neopixel, fans"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: parser
+symbolName: sections_io
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0077 (printer.cfg is parsed into a strict dataclass graph with actionable errors)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.519Z
+updatedAt: 2026-12-28T23:01:18.152Z
+anchorHashes:
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0349:_parse_heater: sha256:80c08ba4b6da9112
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0349:_parse_spindle_analog: sha256:641bb261b6977476
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0349:_parse_spindle_digital: sha256:d29a5092e805b22a
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0349:_parse_duplicate_pin_override: sha256:3edec0920509d869
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0349:_parse_estop: sha256:fd7e39a2369c5066
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0349:_parse_output_pin: sha256:1e0076fe7da24000
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0349:_parse_input_pin: sha256:955fb2600259860a
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0349:_parse_analog_input: sha256:82cb341acaa33e0c
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0349:_parse_temperature_sensor: sha256:d17b34afda04f23d
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0349:_halpin_sets: sha256:db8637110d7bd53a
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0349:_parse_neopixel: sha256:d0b58fd8a4641968
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0349:_parse_fan: sha256:2ef0aebed7715511
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0349:_parse_heater_fan: sha256:6d6dbe20f7014577
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0349:_speed: sha256:612ff2d65ebcb6fd
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0349:_parse_controller_fan: sha256:0cce06d80a525200
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0349:_parse_temperature_fan: sha256:688513731334825a
+  backend/system/services/machineconfig/parser/sections_io.py#method:INT-0349:_log_ignored_fan_keys: sha256:be411913b1a02fe9

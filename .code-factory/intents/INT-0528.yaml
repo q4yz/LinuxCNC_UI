@@ -1,0 +1,43 @@
+schemaVersion: 1
+id: INT-0528
+title: Base-thread snapshot store
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: baseThread
+symbolKind: file
+reason: |-
+  Base-thread snapshot store.
+
+  Mirrors the LinuxCNC runtime split: the 10 Hz `/ws/telemetry`
+  stream is the "servo thread" (time-critical position / state /
+  errors), and this store is the "base thread" — a single 1 Hz
+  REST round-trip that bundles every slow stream the dashboard
+  cares about.
+
+  Lifecycle is owned by the app shell: ``App.vue`` starts/stops
+  the poll (and the telemetry WebSocket) based on the global
+  machine-online heartbeat in ``composables/useMachineOnline.ts``.
+  When the machine backend is down there is deliberately NO poll
+  running — no 1 Hz 502 spam, no hanging fetches, no local
+  watchdog needed. The old pending-snapshot watchdog / "connection
+  stuck" modal was removed in favour of that global gate.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.556Z
+updatedAt: 2026-12-28T23:01:18.228Z
+anchorHashes:
+  frontend/src/stores/baseThread.ts#method:INT-0528:applyIo: sha256:deae07c0e2479401
+  frontend/src/stores/baseThread.ts#method:INT-0528:applyLeds: sha256:b92e07e3421e4f89
+  frontend/src/stores/baseThread.ts#method:INT-0528:applyPrintTuning: sha256:203f01a156b5e242
+  frontend/src/stores/baseThread.ts#method:INT-0528:applyAms: sha256:2c018a89e6baef83
+  frontend/src/stores/baseThread.ts#method:INT-0528:refresh: sha256:42cc75ab9eda7469
+  frontend/src/stores/baseThread.ts#method:INT-0528:fetchStaticAxes: sha256:9abca13683311543
+  frontend/src/stores/baseThread.ts#method:INT-0528:armPoll: sha256:62f3b0c6b003a310
+  frontend/src/stores/baseThread.ts#method:INT-0528:start: sha256:30c809d0ff2e5efb
+  frontend/src/stores/baseThread.ts#method:INT-0528:stop: sha256:8650a6bd7eb612bd

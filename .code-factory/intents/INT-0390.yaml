@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0390
+title: "What is in one AMS slot: type, colour, brand, temperatures"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: AmsMaterialEditor
+symbolKind: file
+reason: |-
+  What is in one AMS slot: type, colour, brand, temperatures. The slicer
+  reads it in its filament sync. Nothing on the machine changes.
+
+  Related: INT-0109 (The AMS slots' materials reach slicers through Moonraker's lane_data)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.534Z
+updatedAt: 2026-12-28T23:01:18.170Z
+anchorHashes:
+  frontend/src/components/filament/AmsMaterialEditor.vue#method:INT-0390:applyTypeDefaults: sha256:2f873d4d7fc8db04
+  frontend/src/components/filament/AmsMaterialEditor.vue#method:INT-0390:save: sha256:67975d77d94136bb

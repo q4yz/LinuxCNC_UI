@@ -1,27 +1,6 @@
 """The machine backend, for programs LinuxCNC runs: user M-codes
 (``[RS274NGC] USER_M_PATH``, ``M100``-``M199``) and anything else beside
-them. Standard library only (LinuxCNC starts these with its own Python).
-
-LinuxCNC 2.9 cannot REMAP M100-M199: each such code is an executable named
-like the code, started with P and Q as ``argv[1..2]``. Every one of them is
-a stub that hands its invocation to :func:`forward_user_mcode`::
-
-    #!/usr/bin/env python3
-    import os, sys
-    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-    import ui_backend
-    sys.exit(ui_backend.forward_user_mcode(sys.argv))
-
-A program that needs another endpoint uses :class:`Backend`::
-
-    api = ui_backend.Backend()
-    api.post("/api/v1/ams/change", {"slot": 2}, timeout=900)
-    state = api.get("/api/v1/ams")
-
-Calls carry LinuxCNC's machine token (``LINUXCNC_UI_MACHINE_TOKEN``, set
-by the backend when it starts LinuxCNC, else ``backend/data/machine.token``);
-a refused call raises :class:`BackendError` with the backend's reason.
-"""
+them. Standard library only (LinuxCNC starts these with its own Python)."""
 from __future__ import annotations
 
 import json

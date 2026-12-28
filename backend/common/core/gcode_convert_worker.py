@@ -1,18 +1,4 @@
-"""Converts one slicer upload in a process of its own.
-
-``ProgramFileService`` runs ``python -m core.gcode_convert_worker`` for
-a background conversion. On a CB1 a big print takes minutes of CPU and
-hundreds of MB: in the system service that starved every other request
-(the UI showed "waiting for the machine backend…") and the memory stayed
-with the service. Here it runs at a lower priority, the memory goes back
-to the system when the process exits, and an out-of-memory kill takes
-only this process (it inherits the UI's raised OOM score).
-
-Protocol: stdin is a pickled job from the parent (the same code base,
-never outside input): ``text``, ``args``, ``kwargs`` for
-:func:`core.gcode_converter.convert` and ``part``, the file the program
-is written to. stdout is a JSON object ``{"notes": [...]}``.
-"""
+"""Converts one slicer upload in a process of its own."""
 from __future__ import annotations
 
 import json
@@ -28,7 +14,7 @@ MAX_NOTES = 50
 NICENESS = 10
 
 
-# @intent:INT-0044 Every file root goes through one FileService with per-root policy
+# @intent:INT-0119 Converts one slicer upload in a process of its own
 def run(job: Dict[str, Any]) -> Dict[str, Any]:
     """Convert ``job`` and write the program to ``job["part"]``."""
     from core.gcode_converter import convert, convert_file
@@ -43,7 +29,7 @@ def run(job: Dict[str, Any]) -> Dict[str, Any]:
     return {"notes": [str(note) for note in result.notes[:MAX_NOTES]], "count": len(result.notes)}
 
 
-# @intent:INT-0044 Every file root goes through one FileService with per-root policy
+# @intent:INT-0119 Converts one slicer upload in a process of its own
 def main() -> int:
     try:
         os.nice(NICENESS)

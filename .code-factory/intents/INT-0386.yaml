@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: INT-0386
+title: Folder tree for the HAL pin picker drawers
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: pinTree
+symbolKind: file
+reason: |-
+  Folder tree for the HAL pin picker drawers.
+
+  Real machines expose hundreds of pins as one flat list, which is
+  hard to scan. HAL names are already hierarchical — every `.` is a
+  natural boundary (`halui.axis.z.step` = `halui` / `axis` / `z` /
+  `step`) — so this builds a nested folder tree out of that instead
+  of showing the flat list. The last segment is the pin itself; every
+  segment before it is a folder.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.532Z
+updatedAt: 2026-12-28T23:01:18.169Z
+anchorHashes:
+  frontend/src/components/debug/hal-pins/pinTree.ts#method:INT-0386:lastSegment: sha256:08f797b41310e006
+  frontend/src/components/debug/hal-pins/pinTree.ts#method:INT-0386:buildPinTree: sha256:1a4e8171156b25c6
+  frontend/src/components/debug/hal-pins/pinTree.ts#method:INT-0386:sortChildren: sha256:ccb8fac18e3437d3
+  frontend/src/components/debug/hal-pins/pinTree.ts#method:INT-0386:folderContainsSuffix: sha256:6c1c27f585ad4a67
+  frontend/src/components/debug/hal-pins/pinTree.ts#method:INT-0386:collectAutoExpandPaths: sha256:52fb54b02abc9d86

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // Setting up the empty-bed check: pictures of the empty bed with its four
-// corners marked, one per bed height, and a test. Nothing here needs the
-// check to be switched on.
+// corners marked, one per bed height, and a test.
 import { computed, onMounted, ref } from "vue";
 
 import BedPicture from "./BedPicture.vue";
@@ -26,7 +25,7 @@ const hidden = ref<BedArea | null>(null);
 
 const manage = computed(() => !busy.value && auth.can("calibration.manage"));
 
-// @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+// @intent:INT-0421 Setting up the empty-bed check
 async function run<T>(what: string, call: () => Promise<T>): Promise<T | undefined> {
   busy.value = what;
   try {
@@ -39,7 +38,7 @@ async function run<T>(what: string, call: () => Promise<T>): Promise<T | undefin
   }
 }
 
-// @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+// @intent:INT-0421 Setting up the empty-bed check
 function forget(): void {
   marking.value = null;
   tested.value = null;
@@ -49,7 +48,7 @@ function forget(): void {
   areaStart.value = null;
 }
 
-// @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+// @intent:INT-0421 Setting up the empty-bed check
 async function takePicture(): Promise<void> {
   const picture = await run("taking a picture", bedCheckFacade.takePicture);
   if (picture === undefined) return;
@@ -57,7 +56,7 @@ async function takePicture(): Promise<void> {
   marking.value = picture;
 }
 
-// @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+// @intent:INT-0421 Setting up the empty-bed check
 function onTap(point: BedPoint): void {
   if (areaMode.value) {
     const start = areaStart.value;
@@ -76,7 +75,7 @@ function onTap(point: BedPoint): void {
   }
 }
 
-// @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+// @intent:INT-0421 Setting up the empty-bed check
 async function save(): Promise<void> {
   const next = await run("saving", () => bedCheckFacade.addReference(corners.value, hidden.value));
   if (!next) return;
@@ -84,12 +83,12 @@ async function save(): Promise<void> {
   forget();
 }
 
-// @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+// @intent:INT-0421 Setting up the empty-bed check
 async function remove(id: number): Promise<void> {
   state.value = (await run("deleting", () => bedCheckFacade.deleteReference(id))) ?? state.value;
 }
 
-// @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+// @intent:INT-0421 Setting up the empty-bed check
 async function test(): Promise<void> {
   const result = await run("testing", bedCheckFacade.test);
   if (!result) return;

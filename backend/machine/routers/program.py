@@ -1,39 +1,4 @@
-"""Program lifecycle HTTP router.
-
-Hosts the program endpoints that used to live in
-``routers/machine.py`` (run / stop / pause / resume / parse / load).
-The router is mounted by the registry under
-``/api/v1/modules/program``.
-
-The lifecycle mirrors LinuxCNC's canonical two-step flow:
-
-1. ``POST /load {filename}`` calls ``command.program_open(path)``
-   which sets ``stat.file`` while leaving ``interp_state`` at
-   ``INTERP_IDLE``. The "loaded" state is implicit (file is set,
-   interpreter is idle) — see :func:`hardware.linuxcnc_mock.is_program_loaded`
-   for the predicate and ``hardware.connection.get_machine_stat``
-   for the canonical read surface.
-
-   On real LinuxCNC ``program_open`` is asynchronous: the call
-   returns immediately but the interpreter needs a few NML ticks
-   to actually populate ``stat.file``. We therefore pass a non-zero
-   ``cmd_timeout`` to :func:`hardware.connection.execute_sync_cmd`
-   (so ``wait_complete`` blocks until the command is processed) and
-   additionally poll ``stat.file`` until it matches the requested
-   path — the same pattern the upstream LinuxCNC Python example
-   documents. If the file does not appear within the budget we
-   raise ``504 Gateway Timeout`` so the operator knows the load
-   never landed.
-2. ``POST /run`` calls ``auto(AUTO_RUN, line)`` which flips
-   ``interp_state`` to ``INTERP_READING``. The endpoint refuses
-   with ``409 Conflict`` when no file has been loaded so the
-   frontend cannot accidentally start the interpreter on an empty
-   program.
-
-The dedicated UI for this module lands in Phase 3 per the roadmap;
-this router is the contract that backs the dashboard widget's
-"Loaded" branch.
-"""
+"""Program lifecycle HTTP router."""
 from __future__ import annotations
 
 import logging
@@ -67,7 +32,7 @@ router = APIRouter(
     response_model=StatusResponse,
     operation_id="loadProgram",
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0219 Program lifecycle HTTP router
 def load_program(payload: LoadProgramRequest):
     service = get_program_service()
 
@@ -97,7 +62,7 @@ def load_program(payload: LoadProgramRequest):
     response_model=StatusResponse,
     operation_id="runProgram",
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0219 Program lifecycle HTTP router
 def run_program(line_number: int = 0):
     try:
         get_program_lifecycle_service().start_program(line_number)
@@ -119,7 +84,7 @@ def run_program(line_number: int = 0):
     ),
     responses={409: {"description": "The E-stop did not release, or the program cannot start."}},
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0219 Program lifecycle HTTP router
 def run_program_powered(line_number: int = 0):
     from services.program.JobPowerService import get_job_power_service
 
@@ -135,7 +100,7 @@ def run_program_powered(line_number: int = 0):
     response_model=StatusResponse,
     operation_id="stopProgram",
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0219 Program lifecycle HTTP router
 def stop_program():
     get_program_lifecycle_service().stop_program()
     return StatusResponse(status="success")
@@ -146,7 +111,7 @@ def stop_program():
     response_model=StatusResponse,
     operation_id="unloadProgram",
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0219 Program lifecycle HTTP router
 def unload_program():
     # A valid empty program, written if missing or broken (an empty file:
     # "File ended with no percent sign", then "can't open").
@@ -166,7 +131,7 @@ def unload_program():
     response_model=StatusResponse,
     operation_id="pauseProgram",
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0219 Program lifecycle HTTP router
 def pause_program():
     get_program_lifecycle_service().pause_program()
     return StatusResponse(status="success")
@@ -177,7 +142,7 @@ def pause_program():
     response_model=StatusResponse,
     operation_id="pauseInspect",
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0219 Program lifecycle HTTP router
 def pause_inspect():
     """Lift the tool clear of the work and inhibit the spindle.
 
@@ -193,7 +158,7 @@ def pause_inspect():
     response_model=StatusResponse,
     operation_id="resumeProgram",
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0219 Program lifecycle HTTP router
 async def resume_program():
     """Reverses ``pause_inspect`` (if engaged) before resuming motion.
 
@@ -217,7 +182,7 @@ async def resume_program():
     operation_id="triggerParser",
     response_model=ParseResponse,
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0219 Program lifecycle HTTP router
 def trigger_parser() -> ParseResponse:
     """Trigger the parser (mocked as a 1 s delay in v1)."""
     logger.info("Triggering Klipper-to-LinuxCNC parser...")

@@ -7,7 +7,18 @@ framework: fastapi
 layer: core
 symbolName: session_token
 symbolKind: module
-reason: Operators log in once per device on a machine controller; a session must survive restarts of both backends and still be revocable on password change or "log out everywhere".
+reason: |-
+  Operators log in once per device on a machine controller; a session must survive restarts of both backends and still be revocable on password change or "log out everywhere".
+
+  Session tokens (#131): a JSON Web Token (HS256) naming an account.
+
+  ``{"sub": <name>, "ver": <token_version>, "iat": <time>}``, signed with
+  a secret both backends share (``backend/data/session.secret``;
+  ``LINUXCNC_UI_SESSION_SECRET`` overrides it). The token does not expire
+  — logging in once on a device is enough — and ends when the account's
+  ``token_version`` moves on (password changed, "log out everywhere") or
+  the account is deleted. The role is read from the database on every
+  request, so a role change applies at once.
 whyThisWorkedBest: A JWT signed with the shared session secret needs no session store, so both backends verify it alone. Carrying token_version (not the role) and reading the role from users.db on every request makes revocation and role changes immediate.
 alternativesRejected:
   - "Expiring tokens with refresh: operators would be logged out mid-print on a shop-floor tablet."
@@ -21,7 +32,7 @@ tags:
   - security
 linkedIssueId: null
 createdAt: 2026-12-07T20:16:02.000Z
-updatedAt: 2026-12-07T20:16:04.297Z
+updatedAt: 2026-12-28T23:01:17.424Z
 anchorHashes:
   backend/common/core/session_token.py#method:INT-0018:_secret: sha256:f9c07e8dc5a81ee7
   backend/common/core/session_token.py#method:INT-0018:_b64: sha256:5ddbc3ed6076e8f4

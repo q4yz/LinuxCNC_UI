@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0471
+title: MCU facade. Wraps the generated ModulesMcuService
+status: ACTIVE
+language: typescript
+framework: vue
+layer: facade
+symbolName: mcuFacade
+symbolKind: file
+reason: |-
+  MCU facade. Wraps the generated ``ModulesMcuService``.
+
+  The MCU list itself is static config and arrives with the
+  base-thread snapshot (``stores/baseThread.ts`` → ``mcus``); this
+  facade only carries the actions. Every action returns a
+  ``CommandResult`` so the store routes failures through
+  ``reportCommandFailure`` like every other command.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.544Z
+updatedAt: 2026-12-28T23:01:18.204Z
+anchorHashes:
+  frontend/src/facades/mcuFacade.ts#method:INT-0471:resetMcus: sha256:c027297171c9cd85

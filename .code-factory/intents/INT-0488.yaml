@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0488
+title: Height shading of toolpath lines (the 3D viewer and the file preview)
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: toolpathShading
+symbolKind: file
+reason: |-
+  Height shading of toolpath lines (the 3D viewer and the file preview):
+  a line's colour is scaled by its height in the program, the lowest Z at
+  HEIGHT_SHADE_MIN, the highest at full brightness, so layers and depth
+  can be told apart instead of one flat colour. A flat program (a 2D CNC
+  job) keeps the full colour.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.548Z
+updatedAt: 2026-12-28T23:01:18.212Z
+anchorHashes:
+  frontend/src/helpers/toolpathShading.ts#method:INT-0488:heightShade: sha256:03b6af5d67136dfc

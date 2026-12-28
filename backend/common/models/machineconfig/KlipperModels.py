@@ -1,19 +1,4 @@
-"""Klipper-side data model.
-
-Dataclasses produced by :mod:`backend.MachineConfigParser`
-from a Klipper ``.cfg`` source. Every type here describes a piece of the
-*input* configuration; the LinuxCNC-side mirror lives in
-:mod:`.LinuxCNCModels`.
-
-Keeping the two sides in separate files makes the one-to-many
-relationship between an :class:`~.LinuxCNCModels.Axis` and its
-list of :class:`~.LinuxCNCModels.Joint` objects explicit — a
-single Klipper stepper (or several) flows through one joint; the
-axis is the LinuxCNC-level grouping that owns the list.
-
-Heater extraction onto ``hardware.json`` is its own concern; see
-:mod:`backend.services.machineconfig.HeaterExtractor`.
-"""
+"""Klipper-side data model."""
 
 from __future__ import annotations
 
@@ -35,7 +20,7 @@ ConnectionType = Literal[
 ]
 
 
-# @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+# @intent:INT-0195 Klipper-side data model
 def connection_to_hal_type(connection: ConnectionType) -> str:
     """Map a ``ConnectionType`` to the legacy ``hal_type`` discriminator.
 
@@ -120,7 +105,7 @@ class Stepper:
     pgain: float | None = None
     endstops: list["EndstopSwitch"] = field(default_factory=list, repr=False)
 
-    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    # @intent:INT-0195 Klipper-side data model
     @property
     def section_name(self) -> str:
         """Return the source section name for this stepper."""
@@ -437,12 +422,12 @@ class TemperatureSensorConfig:
     sensor_pin: str | None = None
     thermal_zone: int | None = None
 
-    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    # @intent:INT-0195 Klipper-side data model
     @property
     def is_hal(self) -> bool:
         return self.sensor_type.strip().lower() == "hal"
 
-    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    # @intent:INT-0195 Klipper-side data model
     @property
     def is_board_pin(self) -> bool:
         """A thermistor on a board pin (the only kind with an MCU pin)."""
@@ -585,7 +570,7 @@ class AmsSlot:
     microsteps: int = 16
     full_steps_per_rotation: int = 200
 
-    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    # @intent:INT-0195 Klipper-side data model
     @property
     def steps_per_mm(self) -> float:
         return self.full_steps_per_rotation * self.microsteps / self.rotation_distance
@@ -607,7 +592,7 @@ class IoStepper:
     accel: float = 500.0
     stop_sensor: str | None = None
 
-    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    # @intent:INT-0195 Klipper-side data model
     @property
     def steps_per_unit(self) -> float:
         return self.full_steps_per_rotation * self.microsteps / self.rotation_distance
@@ -661,7 +646,7 @@ class Ams:
     feed_source: str | None = None
     feed_ratio: float = 1.0
 
-    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    # @intent:INT-0195 Klipper-side data model
     @property
     def has_buffer(self) -> bool:
         return self.buffer is not None
@@ -822,7 +807,7 @@ class MCU:
     can_hub: str | None = None
     mandatory: bool | None = None
 
-    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    # @intent:INT-0195 Klipper-side data model
     @property
     def hal_type(self) -> str:
         """Legacy discriminator the HAL generator consumes."""
@@ -851,7 +836,7 @@ class MachineConfigGraph:
     # The machine's single E-stop component. ``None`` until parsed;
     # ``hardware_json_generator.build_hardware_json`` is where "exactly
     # one [estop] is required" is actually enforced (not here — see
-    # that module's docstring for why the boundary sits there and not
+    # INT-0078 for why the boundary sits there and not
     # in the section-by-section parser).
     estop: Estop | None = None
     # The machine's single touch-probe component. ``None`` both before
@@ -912,7 +897,7 @@ class MachineConfigGraph:
     # guard; see `.agent/component/README.md` § 3.
     duplicate_pin_overrides: frozenset[str] = field(default_factory=frozenset)
 
-    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    # @intent:INT-0195 Klipper-side data model
     @property
     def mcu(self) -> MCU | None:
         """Back-compat accessor returning the first declared MCU.
@@ -927,7 +912,7 @@ class MachineConfigGraph:
             return value
         return None
 
-    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    # @intent:INT-0195 Klipper-side data model
     @property
     def spindle_digital(self) -> SpindleDigital | None:
         """Back-compat accessor returning the first declared digital spindle.
@@ -944,7 +929,7 @@ class MachineConfigGraph:
             return value
         return None
 
-    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    # @intent:INT-0195 Klipper-side data model
     def find_stepper(self, target: str) -> "Stepper | None":
         """Find a stepper by axis (``y``) or section name (``stepper_y``)."""
 

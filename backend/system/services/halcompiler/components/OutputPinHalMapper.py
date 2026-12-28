@@ -1,11 +1,5 @@
 """``[output_pin NAME]`` -> machine.hal (`.agent/component/io_pins.md`;
-the webgui half is `OutputPinWebguiMapper`).
-
-* Switched output: a digital output fed by ``<id>-out`` (``webgui.<id>``, a bit).
-* PWM output: an analog output (``remora.SP.N``, 0 ... 100 %) fed by a
-  ``scale`` from ``webgui.<id>`` in the profile's ``scale`` units.
-* Set by input edges too: latched (`OutputLatchHalMapper`).
-"""
+the webgui half is `OutputPinWebguiMapper`)."""
 from __future__ import annotations
 
 from mappers.machineconfig import PinStringMapper
@@ -21,7 +15,7 @@ SP_FULL_SCALE = 100.0
 
 
 class OutputPinHalMapper:
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0322 [output_pin NAME] -> machine.hal (.agent/component/io_pins.md
     @staticmethod
     def to_fragment(output_pin: OutputPin, sets: list[HalpinSetAction] | None = None) -> HalFragment:
         """``sets``: the input edges targeting this output — it is then

@@ -7,7 +7,25 @@ framework: fastapi
 layer: core
 symbolName: merge_short_moves
 symbolKind: function
-reason: LinuxCNC 2.9 cannot blend the 0.1-0.3 mm facet lines slicers write for curved walls, so the tool nearly stops at each joint and leaves bumps.
+reason: |-
+  LinuxCNC 2.9 cannot blend the 0.1-0.3 mm facet lines slicers write for curved walls, so the tool nearly stops at each joint and leaves bumps.
+
+  Merge runs of short printing moves into longer lines (before conversion).
+
+  Slicers write curved walls as hundreds of 0.1-0.3 mm lines (the model's
+  mesh facets; arc fitting rarely fits an outer wall). LinuxCNC 2.9 cannot
+  build a blend arc between such short lines (each one is used up by the
+  blend at its other end) and takes the joint at its "tangent kink" speed:
+  the tool nearly stops at many joints and the nozzle leaves a bump.
+
+  :func:`merge_short_moves` replaces a run of consecutive printing moves
+  with one line from the run's start to its end when every point of the run
+  stays within :data:`MERGE_TOLERANCE_MM` of that line. The filament is
+  kept: the merged line carries the run's whole extrusion. A run ends at
+  anything that is not a plain printing move: a comment (feature or layer
+  change, object marker), a travel or retraction, Z, a new feed rate, an
+  arc, a change of the extrusion per mm (a different line width), or a
+  backwards step.
 whyThisWorkedBest: Replacing a run with one line (or fitted arc) whose points all stay within a small distance of the chord removes the stops while keeping the shape within print tolerance, before the conversion so extrusion is summed exactly.
 alternativesRejected:
   - "Arc fitting in the slicer: rarely fits outer walls and is not set up by every operator."
@@ -21,7 +39,7 @@ tags:
   - motion
 linkedIssueId: null
 createdAt: 2026-12-07T20:16:02.000Z
-updatedAt: 2026-12-07T20:16:07.499Z
+updatedAt: 2026-12-28T23:01:17.996Z
 anchorHashes:
   backend/common/core/path_merge.py#method:INT-0026:_fmt: sha256:8a87476cff118a24
   backend/common/core/path_merge.py#method:INT-0026:merged: sha256:d574acfd4f2e64c1
@@ -30,5 +48,7 @@ anchorHashes:
   backend/common/core/path_merge.py#method:INT-0026:_fit_arc: sha256:200846c73bd2484a
   backend/common/core/path_merge.py#method:INT-0026:merge_short_moves: sha256:994307f1b81cfefc
   backend/common/core/path_merge.py#method:INT-0026:flush: sha256:d888e17a1fe6880f
+  backend/common/core/path_merge.py#method:INT-0026:iter_merged_lines: sha256:c0855463ab005fa9
+  backend/common/core/path_merge.py#method:INT-0026:flush:247: sha256:3d9b9570d8f231a6
   backend/common/core/path_merge.py#method:INT-0026:_printing_move: sha256:17f6707aafa41895
   backend/common/core/path_merge.py#method:INT-0026:_track: sha256:27ef81bf5b480445

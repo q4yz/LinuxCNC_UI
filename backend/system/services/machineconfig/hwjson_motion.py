@@ -24,7 +24,7 @@ class MotionAssembly:
     limits_by_letter: dict[str, tuple[float | None, float | None]]
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0343 Steppers, drivers, endstops, joint numbering, synthetic extruder
 def _endstop_record(endstop_section: str, pin: str) -> dict[str, Any]:
     """Build the top-level endstop record (one per Klipper switch).
 
@@ -39,7 +39,7 @@ def _endstop_record(endstop_section: str, pin: str) -> dict[str, Any]:
     }
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0343 Steppers, drivers, endstops, joint numbering, synthetic extruder
 def _stepper_payload(stepper_section: str, stepper) -> dict[str, Any]:
     """Build a joint entry's payload dict.
 
@@ -76,7 +76,7 @@ def _stepper_payload(stepper_section: str, stepper) -> dict[str, Any]:
     }
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0343 Steppers, drivers, endstops, joint numbering, synthetic extruder
 def _driver_payload(driver_id: str, stepper, tmc=None) -> dict[str, Any]:
     """Build a driver entry.
 
@@ -103,7 +103,7 @@ def _driver_payload(driver_id: str, stepper, tmc=None) -> dict[str, Any]:
     }
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0343 Steppers, drivers, endstops, joint numbering, synthetic extruder
 def _axis_payload(
     letter: str,
     joint_numbers: list[int],
@@ -148,7 +148,7 @@ def _axis_payload(
     }
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0343 Steppers, drivers, endstops, joint numbering, synthetic extruder
 def _resolve_endstops(
     graph: MachineConfigGraph,
     axis_state: dict[str, dict[str, Any]],
@@ -252,7 +252,7 @@ def _resolve_endstops(
     return endstop_records, joint_endstop_id_by_key
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0343 Steppers, drivers, endstops, joint numbering, synthetic extruder
 def _assign_joint_numbers(
     graph: MachineConfigGraph,
     letters_in_order: list[str],
@@ -287,7 +287,7 @@ def _assign_joint_numbers(
     return joint_number_by_letter, joint_number
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0343 Steppers, drivers, endstops, joint numbering, synthetic extruder
 def build_stepper_motion(graph: MachineConfigGraph) -> MotionAssembly:
     """Assemble stepper-derived axes, joints, drivers, and endstops."""
     axes_letters = AxisBuilder(graph).build()
@@ -436,7 +436,7 @@ def build_stepper_motion(graph: MachineConfigGraph) -> MotionAssembly:
     )
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0343 Steppers, drivers, endstops, joint numbering, synthetic extruder
 def append_extruder_motion(
     graph: MachineConfigGraph,
     motion: MotionAssembly,

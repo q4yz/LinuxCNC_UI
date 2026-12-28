@@ -1,15 +1,4 @@
-"""The signals of one HAL file while it is compiled.
-
-A mapper never writes a ``net`` line. It asks for a signal by name and
-says which pin writes it and which pins read it::
-
-    get_signal("bed-mesh-x").write("axis.x.pos-cmd").read("bed-mesh.x")
-
-``get_signal`` always works: the first call with a name creates the
-signal, every later one returns the same. A HAL signal has one writer
-(:attr:`Logic.SINGLE`); the few that several components may write to are
-listed in :mod:`.signals`, and :meth:`Netlist.resolve` builds their gate.
-"""
+"""The signals of one HAL file while it is compiled."""
 
 from __future__ import annotations
 

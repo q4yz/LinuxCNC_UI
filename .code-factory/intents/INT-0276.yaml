@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0276
+title: /api/v1/modules/bedmesh — saved bed meshes and the active one
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: bed_mesh
+symbolKind: file
+reason: |-
+  ``/api/v1/modules/bedmesh`` — saved bed meshes and the active one.
+
+  Files only, so this lives in the always-up system service; switching
+  compensation on / off is the machine backend's
+  (``/api/v1/bedmesh/enable``, a HAL pin). See ``BedMeshService``.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.492Z
+updatedAt: 2026-12-28T23:01:18.123Z
+anchorHashes:
+  backend/system/routers/bed_mesh.py#method:INT-0276:list_meshes: sha256:4f171f13ad51690c
+  backend/system/routers/bed_mesh.py#method:INT-0276:get_defaults: sha256:08d34a6f84b771f3
+  backend/system/routers/bed_mesh.py#method:INT-0276:create_mesh: sha256:45d466b3f7c776fa
+  backend/system/routers/bed_mesh.py#method:INT-0276:read_mesh: sha256:0f1443a2cc1c44ad
+  backend/system/routers/bed_mesh.py#method:INT-0276:save_mesh: sha256:76063f6ca58fc08d
+  backend/system/routers/bed_mesh.py#method:INT-0276:delete_mesh: sha256:0f2edfab8b9de0cc
+  backend/system/routers/bed_mesh.py#method:INT-0276:activate_mesh: sha256:d4d56d89089bc7ba

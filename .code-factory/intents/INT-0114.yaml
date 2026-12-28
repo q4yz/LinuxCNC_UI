@@ -7,7 +7,28 @@ framework: linuxcnc-hal
 layer: service
 symbolName: JogGuardHalMapper
 symbolKind: class
-reason: A jog runs until it is stopped, and every software stop needed the machine backend and milltask. On a real machine both hung at once and nothing could stop the axis.
+reason: |-
+  A jog runs until it is stopped, and every software stop needed the machine backend and milltask. On a real machine both hung at once and nothing could stop the axis.
+
+  The realtime jog guard: a continuous UI jog stops without the backend
+  and without ``milltask``.
+
+  ``webgui.jog-heartbeat`` changes with every keep-alive of the browser
+  (250 ms) and re-triggers a ``oneshot``. When it runs out during a jog
+  (``webgui.jog-active``), or ``webgui.jog-halt`` resets it::
+
+      stale  -> motion.jog-stop              (decelerates)
+      stale and still jogging after 0.5 s
+             -> motion.enable low            (motion off)
+
+  The second step is needed: ``motion.jog-stop`` does nothing while the
+  overrides are off (M49, M51 P0; LinuxCNC masks it with the spindle override's
+  enable bit). ``motion.feed-inhibit`` does not stop a jog at all.
+
+  ``webgui.estop`` pulls ``motion.enable`` low as well, so the on-screen E-stop
+  works when ``halui`` or ``milltask`` hang.
+
+  Step jogs, handwheels and other UIs never set ``jog-active``.
 whyThisWorkedBest: "A oneshot re-triggered by the browser's own keep-alive covers every hang between the browser and HAL with one check. motion.jog-stop decelerates; motion.enable is the backstop. Checked on a real LinuxCNC 2.9.8 with milltask frozen: the axis stopped 0.2 s after the release."
 alternativesRejected:
   - "motion.feed-inhibit: it does not affect a teleop jog."
@@ -23,15 +44,8 @@ tags:
   - jog
   - hal
 linkedIssueId: null
-createdAt: 2026-12-26T19:33:58.886Z
-updatedAt: 2026-12-28T22:17:19.506Z
+createdAt: 2026-12-26T19:33:58.000Z
+updatedAt: 2026-12-28T23:01:18.052Z
 anchorHashes:
-  backend/machine/services/motion/JogGuard.py#method:INT-0114:preload_hal_pins: sha256:dc6165069b92f3a2
-  backend/machine/services/motion/JogGuard.py#method:INT-0114:apply_initial: sha256:2bc9472e7352b155
-  backend/machine/services/motion/JogGuard.py#method:INT-0114:arm: sha256:35b5b044014c4366
-  backend/machine/services/motion/JogGuard.py#method:INT-0114:beat: sha256:42a35946de89279f
-  backend/machine/services/motion/JogGuard.py#method:INT-0114:halt: sha256:d52dc1ee080be429
-  backend/machine/services/motion/JogGuard.py#method:INT-0114:release: sha256:d2b4d95a94ce1503
-  backend/machine/services/motion/JogGuard.py#method:INT-0114:get_jog_guard: sha256:d2a652a9ab52951d
   backend/system/services/halcompiler/components/JogGuardHalMapper.py#method:INT-0114:to_fragment: sha256:022b00a2bc79d089
   backend/system/services/halcompiler/components/JogGuardHalMapper.py#method:INT-0114:connect: sha256:67c9ab3cc782ce4b

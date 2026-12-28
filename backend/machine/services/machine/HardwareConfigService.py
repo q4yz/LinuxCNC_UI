@@ -1,35 +1,4 @@
-"""Shared helper for reading the current machine's ``hardware.json``.
-
-Centralises the path-resolution and JSON-parse logic that every
-backend feature used to duplicate. The class wraps the previous
-``load_active_tools`` / ``load_active_heaters`` helpers behind one
-``active_path`` parameter so a test can point at a ``tmp_path``
-without monkey-patching module-level globals.
-
-Resolution order (first match wins):
-
-1. ``active_path`` passed explicitly to ``__init__``.
-2. ``repo_root`` / the persisted default machine's
-   ``machine_config/machines/<name>/config/hardware.json`` (falling
-   back to ``configs/hardware.json``) when the caller passes a repo
-   root (typical for tests).
-3. The real repository root's default-machine ``hardware.json`` when
-   neither of the above is set.
-
-There is no more ``machine_config/active/`` — a machine's config
-lives directly under ``machine_config/machines/<name>/`` (see
-``domain_file_services.paths.default_machine_hardware_json``, which
-this class delegates to for the actual name+path resolution: it
-reads the persisted ``machine_config/default_machine.json`` pointer,
-a plain filesystem read with no cross-app import, so this stays
-usable from the machine backend without depending on the system
-service's process being up).
-
-The class intentionally swallows ``OSError`` /
-``json.JSONDecodeError`` so a missing / corrupt payload surfaces as
-an empty dict (the dashboard's empty-state UI handles that), not a
-5xx that blanks the panel.
-"""
+"""Shared helper for reading the current machine's ``hardware.json``."""
 
 from __future__ import annotations
 

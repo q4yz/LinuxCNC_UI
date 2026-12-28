@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // Settings → Assistant: the in-app assistant's Anthropic API key (write-only),
-// model and effort. Saved on the system service (not in the UI settings,
-// which the agent can read); a change re-installs the chat panel's agent.
+// model and effort.
 
 import { onMounted, ref } from "vue";
 
@@ -26,7 +25,7 @@ const EFFORT_LABEL: Record<string, string> = {
   high: "High (think harder)",
 };
 
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0502 Settings → Assistant
 async function load(): Promise<void> {
   try {
     config.value = await assistantFacade.config();
@@ -36,7 +35,7 @@ async function load(): Promise<void> {
   }
 }
 
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0502 Settings → Assistant
 async function save(change: { apiKey?: string; model?: string; effort?: string }, done: string): Promise<void> {
   saving.value = true;
   const { result, config: next } = await assistantFacade.updateConfig(change);
@@ -50,7 +49,7 @@ async function save(change: { apiKey?: string; model?: string; effort?: string }
   }
 }
 
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0502 Settings → Assistant
 function saveKey(): void {
   const key = keyInput.value.trim();
   if (key) void save({ apiKey: key }, "API key saved. The assistant panel now answers with Claude.");

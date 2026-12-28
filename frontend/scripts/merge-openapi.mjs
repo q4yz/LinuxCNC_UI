@@ -1,16 +1,6 @@
 // Merges the two backend OpenAPI specs (machine :8000 + system :8001)
 // into one document so `generate-api.mjs` can keep generating a
-// single TypeScript client. Safe because the two services' routers
-// were split along non-overlapping path prefixes (see
-// backend/machine/main.py and backend/system/main.py) — a genuine
-// collision here means a router got mounted in both apps, which is
-// a real bug worth failing loudly on rather than silently letting
-// one service's path shadow the other's.
-//
-// The one expected, harmless collision is each app's own bare "/"
-// health check (`read_root` in both mains) — neither is part of the
-// frontend's API contract, so it's excluded from the merge rather
-// than tripping the collision guard.
+// single TypeScript client.
 const IGNORED_PATHS = new Set(['/']);
 
 const COMPONENT_SECTIONS = [
@@ -25,7 +15,7 @@ const COMPONENT_SECTIONS = [
   'callbacks',
 ];
 
-// @intent:INT-0085 The frontend client is generated from both backends' OpenAPI documents
+// @intent:INT-0356 Merges the two backend OpenAPI specs
 export function mergeOpenApiSpecs(base, extra) {
   const merged = structuredClone(base);
 

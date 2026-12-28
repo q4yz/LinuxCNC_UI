@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: INT-0496
+title: toolsMapper
+status: ACTIVE
+language: typescript
+framework: vue
+layer: entity
+symbolName: toolsMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.549Z
+updatedAt: 2026-12-28T23:01:18.215Z
+anchorHashes:
+  frontend/src/mappers/toolsMapper.ts#method:INT-0496:toSpindleDirection: sha256:055da9296dc2b132
+  frontend/src/mappers/toolsMapper.ts#method:INT-0496:toToolState: sha256:18784a112ecb9124
+  frontend/src/mappers/toolsMapper.ts#method:INT-0496:toToolList: sha256:5b5886bbc23c6fce
+  frontend/src/mappers/toolsMapper.ts#method:INT-0496:toSpindleState: sha256:31b0deb16a04c40a
+  frontend/src/mappers/toolsMapper.ts#method:INT-0496:toSpindleAnalogState: sha256:41042dbe8b1e3113
+  frontend/src/mappers/toolsMapper.ts#method:INT-0496:toExtruderState: sha256:92a3b2809710526a
+  frontend/src/mappers/toolsMapper.ts#method:INT-0496:toHeaterState: sha256:8bc8e5b0f56c93a3
+  frontend/src/mappers/toolsMapper.ts#method:INT-0496:toSpindleCommand: sha256:4a33c50c6b28a319
+  frontend/src/mappers/toolsMapper.ts#method:INT-0496:toExtruderCommand: sha256:be5b93fa18e9d2af
+  frontend/src/mappers/toolsMapper.ts#method:INT-0496:toHeaterCommand: sha256:4f278683209e2797

@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0459
+title: ToolList
+status: ACTIVE
+language: typescript
+framework: vue
+layer: entity
+symbolName: ToolList
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.543Z
+updatedAt: 2026-12-28T23:01:18.199Z
+anchorHashes:
+  frontend/src/entities/tools/ToolList.ts#method:INT-0459:has: sha256:e4d7651f10b6c214
+  frontend/src/entities/tools/ToolList.ts#method:INT-0459:all: sha256:f7d94a31317d96d9
+  frontend/src/entities/tools/ToolList.ts#method:INT-0459:spindles: sha256:e6297b49101bfe68
+  frontend/src/entities/tools/ToolList.ts#method:INT-0459:extruders: sha256:7a413eabe735b30c
+  frontend/src/entities/tools/ToolList.ts#method:INT-0459:heaters: sha256:c9ea311ad21682fd
+  frontend/src/entities/tools/ToolList.ts#method:INT-0459:ids: sha256:bd30ec0ca646117a

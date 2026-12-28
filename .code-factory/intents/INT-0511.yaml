@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0511
+title: Editor for the per-sensor colour map
+status: ACTIVE
+language: typescript
+framework: vue
+layer: settings
+symbolName: SettingSensorColors
+symbolKind: file
+reason: |-
+  Editor for the per-sensor colour map. One swatch row per sensor the
+  dashboard currently reports. Saves on ``change`` (picker closed), not
+  on every ``input`` tick, so dragging through the palette is one save.
+  The colour being picked is a local draft until it is saved: the sensor
+  list re-renders with every 1 Hz snapshot, and binding the stored colour
+  alone set the open picker back to it each second.
+
+  Related: INT-0096 (UI settings are typed setting objects in one registry, stored by the backend)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.552Z
+updatedAt: 2026-12-28T23:01:18.221Z
+anchorHashes:
+  frontend/src/settings/components/SettingSensorColors.vue#method:INT-0511:colorOf: sha256:5dcd703e8bc5e8bb
+  frontend/src/settings/components/SettingSensorColors.vue#method:INT-0511:onInput: sha256:c07b759d0162a8b0
+  frontend/src/settings/components/SettingSensorColors.vue#method:INT-0511:onChange: sha256:632941c0a2b318aa

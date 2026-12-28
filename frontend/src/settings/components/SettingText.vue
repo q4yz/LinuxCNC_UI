@@ -4,7 +4,7 @@ import type { TextSetting } from "../types/TextSetting";
 
 defineProps<{ setting: TextSetting }>();
 
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0512 SettingText
 const parseText = (raw: string) => raw.trim();
 </script>
 

@@ -1,0 +1,49 @@
+schemaVersion: 1
+id: INT-0275
+title: /api/v1/auth and /api/v1/users — accounts and logins (#131)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: auth
+symbolKind: file
+reason: |-
+  ``/api/v1/auth`` and ``/api/v1/users`` — accounts and logins (#131).
+
+  * Anyone without a login is a viewer (``core.auth.current_user``).
+  * Like SSH there is always a login: the default admin ``remora`` /
+    ``remora`` (``core.users_db.DEFAULT_USER``) — ``/auth/me`` and the
+    login say when its password is still the default.
+  * ``POST /auth/login`` trades a user name and password for a session
+    token (``core.session_token``) that does not expire; it ends with a
+    password change, ``POST /auth/logout-everywhere`` or the account's
+    deletion.
+  * ``/users`` — admins add, change and delete accounts.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.491Z
+updatedAt: 2026-12-28T23:01:18.122Z
+anchorHashes:
+  backend/system/routers/auth.py#method:INT-0275:locked_for: sha256:6af3471a0ab530d6
+  backend/system/routers/auth.py#method:INT-0275:failed: sha256:917bd36361b892f3
+  backend/system/routers/auth.py#method:INT-0275:succeeded: sha256:3e33b7c352acd06a
+  backend/system/routers/auth.py#method:INT-0275:_me: sha256:9a66e36bf4410231
+  backend/system/routers/auth.py#method:INT-0275:_account_me: sha256:f7722fd52f7bf085
+  backend/system/routers/auth.py#method:INT-0275:_bad: sha256:9de71933c68d2c3d
+  backend/system/routers/auth.py#method:INT-0275:_require_account: sha256:211fcc64581d2261
+  backend/system/routers/auth.py#method:INT-0275:me: sha256:670e4d64aa5ace92
+  backend/system/routers/auth.py#method:INT-0275:login: sha256:c53dc61d5ea231ed
+  backend/system/routers/auth.py#method:INT-0275:change_password: sha256:f8b369ab2cda56e7
+  backend/system/routers/auth.py#method:INT-0275:logout_everywhere: sha256:47e54c753280277e
+  backend/system/routers/auth.py#method:INT-0275:list_users: sha256:229cec29f3655056
+  backend/system/routers/auth.py#method:INT-0275:create_user: sha256:c348f55051354273
+  backend/system/routers/auth.py#method:INT-0275:update_user: sha256:65cd39fd29c9c7fd
+  backend/system/routers/auth.py#method:INT-0275:delete_user: sha256:d26247d43e78de70
+  backend/system/routers/auth.py#method:INT-0275:_require_login: sha256:11cd09a509ef6160
+  backend/system/routers/auth.py#method:INT-0275:list_api_keys: sha256:5232c81089098786
+  backend/system/routers/auth.py#method:INT-0275:create_api_key: sha256:74e13667c4fbf5c0
+  backend/system/routers/auth.py#method:INT-0275:delete_api_key: sha256:83de96b9f5cb4fa0

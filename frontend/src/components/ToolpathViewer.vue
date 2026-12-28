@@ -6,31 +6,6 @@
 // telemetry or the viewer's window-level jog key bindings into a
 // passive dialog. Camera frames the part top-down (Z+ → Z−, slight
 // tilt); no base grid.
-//
-// Deliberately dependency-free: no Pinia stores, no key listeners,
-// no network. Props in, pixels out.
-//
-// The Float32Array build + bounding-box pass runs in `toolpathWorker.ts`,
-// not here. A large real-world G-code file can be tens of thousands
-// of segments — building `positions`/`colors` and walking every
-// point for the bounding box synchronously on `watch(segments)` would
-// freeze the tab for the whole preview-open, the same main-thread
-// stall class the live NGC viewer already had to be fixed for
-// (fill-rate / main-thread saturation). The worker hands the
-// finished buffers back as transferable objects
-// (`postMessage(..., [positions.buffer, colors.buffer])`), a
-// zero-copy handoff rather than a structured-clone of the whole
-// array. `currentJobId` guards against a stale response landing after
-// the operator has already clicked a different file to preview.
-//
-// `props.segments` is a Vue reactive Proxy (it flows down from a
-// `ref<ParsedSegment[]>` in `FileManager.vue`) — `postMessage`'s own
-// structured-clone step cannot clone a Proxy (`DataCloneError:
-// [object Object] could not be cloned`, confirmed live). `toRaw()`
-// strips that wrapper before the array ever reaches `postMessage`;
-// nested segment objects were never independently proxied (Vue wraps
-// nested access lazily through the outer proxy, it doesn't mutate the
-// stored data), so this one unwrap is enough.
 
 import { onBeforeUnmount, onMounted, ref, toRaw, watch } from "vue";
 import * as THREE from "three";

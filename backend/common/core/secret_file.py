@@ -1,8 +1,4 @@
-"""A random secret both backends share through a file in ``backend/data``.
-
-Created on first use, readable by the owner only. Two backends starting
-together agree on one value (exclusive create).
-"""
+"""A random secret both backends share through a file in ``backend/data``."""
 from __future__ import annotations
 
 import os

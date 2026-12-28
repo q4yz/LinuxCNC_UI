@@ -1,17 +1,4 @@
-"""Remora CAN expansion: nodes behind a ``remora-spi`` hub.
-
-Remora-m8p ``CAN_PROTOCOL.md``: LinuxCNC only sees the hub. A node's
-modules live in the hub's ``config.txt`` (``"CAN" -> "Nodes"``), their
-``Joint Number``\\ s are the hub's ``remora.joint.N``, and their
-``Data Bit``\\ s are the hub's LinuxCNC bits (``remora.input.NN``
-/ ``remora.output.NN``) — so a node's pin requests are routed through
-the hub's :class:`RemoraRouterMapper` (one shared bit-space) and only
-the finished modules move into the node's entry here.
-
-``"Status Bit"`` is a LinuxCNC input that is 1 only while every
-mandatory node runs; the hub's base fragment puts its inverse into the
-E-stop latch. It defaults to bit 15 once the hub has a mandatory node.
-"""
+"""Remora CAN expansion: nodes behind a ``remora-spi`` hub."""
 
 from __future__ import annotations
 
@@ -36,12 +23,12 @@ class RemoraCanMapper:
     # Topology on plain values: MachineValidator calls these with the raw
     # payload's dicts, the compiler with typed McuInfo records.
 
-    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
+    # @intent:INT-0335 Remora CAN expansion: nodes behind a remora-spi hub
     @staticmethod
     def is_node(connection: str | None) -> bool:
         return connection == "remora-can"
 
-    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
+    # @intent:INT-0335 Remora CAN expansion: nodes behind a remora-spi hub
     @staticmethod
     def hub_id(can_hub: str | None, connections: Mapping[str, str | None]) -> str | None:
         """A node's hub: ``can_hub``, or the machine's only ``remora-spi``
@@ -52,17 +39,17 @@ class RemoraCanMapper:
         hubs = [mcu_id for mcu_id, connection in connections.items() if connection == "remora-spi"]
         return hubs[0] if len(hubs) == 1 else None
 
-    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
+    # @intent:INT-0335 Remora CAN expansion: nodes behind a remora-spi hub
     @staticmethod
     def connections(mcus_by_id: Mapping[str, McuInfo]) -> dict[str, str | None]:
         return {mcu_id: mcu.connection for mcu_id, mcu in mcus_by_id.items()}
 
-    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
+    # @intent:INT-0335 Remora CAN expansion: nodes behind a remora-spi hub
     @staticmethod
     def hub_of(node: McuInfo, mcus_by_id: Mapping[str, McuInfo]) -> str | None:
         return RemoraCanMapper.hub_id(node.can_hub, RemoraCanMapper.connections(mcus_by_id))
 
-    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
+    # @intent:INT-0335 Remora CAN expansion: nodes behind a remora-spi hub
     @staticmethod
     def nodes_of(hub_id: str, mcus_by_id: Mapping[str, McuInfo]) -> list[McuInfo]:
         """The hub's nodes, in declaration order."""
@@ -71,7 +58,7 @@ class RemoraCanMapper:
             if RemoraCanMapper.is_node(mcu.connection) and RemoraCanMapper.hub_of(mcu, mcus_by_id) == hub_id
         ]
 
-    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
+    # @intent:INT-0335 Remora CAN expansion: nodes behind a remora-spi hub
     @staticmethod
     def node_numbers(nodes: list[McuInfo]) -> dict[str, int]:
         """Declared ``can_node`` numbers, the rest next free 1 ... 15 in order."""
@@ -82,7 +69,7 @@ class RemoraCanMapper:
             numbers[node.id] = node.can_node if node.can_node else next(free, 0)
         return numbers
 
-    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
+    # @intent:INT-0335 Remora CAN expansion: nodes behind a remora-spi hub
     @staticmethod
     def status_bit(hub: McuInfo, nodes: list[McuInfo]) -> int | None:
         """Declared ``can_status_bit``, else 15 once a node is mandatory (the default)."""
@@ -92,7 +79,7 @@ class RemoraCanMapper:
             return DEFAULT_STATUS_BIT
         return None
 
-    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
+    # @intent:INT-0335 Remora CAN expansion: nodes behind a remora-spi hub
     @staticmethod
     def node_module(module: dict[str, object]) -> dict[str, object]:
         """A module the hub router built, in the node's dialect.
@@ -115,7 +102,7 @@ class RemoraCanMapper:
             out["Lost State"] = SAFE_LEVEL
         return out
 
-    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
+    # @intent:INT-0335 Remora CAN expansion: nodes behind a remora-spi hub
     @staticmethod
     def pwm_settings(
         module: dict[str, object],
@@ -141,7 +128,7 @@ class RemoraCanMapper:
         # an [output_pin]'s own cycle_time is already on the module
         return {**module, "Period us": module.get("Period us", period), "Safe Duty": safe_duty}
 
-    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
+    # @intent:INT-0335 Remora CAN expansion: nodes behind a remora-spi hub
     @staticmethod
     def can_block(
         hub: McuInfo,

@@ -1,0 +1,46 @@
+schemaVersion: 1
+id: INT-0330
+title: A temperature sensor no heater reads -> :class:HalFragment and its
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: TemperatureSensorHalMapper
+symbolKind: file
+reason: |-
+  A temperature sensor no heater reads -> :class:`HalFragment` and
+  its `webgui_connections.hal` binding (`TemperatureSensorWebguiMapper`; `.agent/component/temperature_sensor.md`).
+
+  A heater's own sensor is wired by `HeaterHalMapper` (the loop reads its
+  ``<id>-PV``) and bound by `HeaterWebguiMapper`; this covers every other
+  ``temperature_sensors[]`` record, so it still reaches the temperature plot:
+
+  * a thermistor on a board pin — an ``ANALOG_IN`` request for
+    ``<id>-PV``, routed by the MCU like a heater's sensor;
+  * ``type: temperature_mcu`` — an ``ANALOG_IN`` request the Remora router
+    turns into the next free ``remora.PV.N`` plus the firmware's
+    "MCU Temperature" module;
+  * ``type: temperature_host`` — ``machine.hal`` loads ``rpi-monitor``
+    (once) and reads its ``cpu-temp`` pin;
+  * ``type: hal`` — any float HAL pin (has a dot) or existing signal (no
+    dot). Its ``net`` goes into ``webgui_connections.hal``, not
+    ``machine.hal``: that file runs after ``user.hal``, so the pin may
+    belong to a component the operator loads there.
+    :class:`HalPinValidator` refuses a pin nothing loads or the
+    generated HAL already wires.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.511Z
+updatedAt: 2026-12-28T23:01:18.145Z
+anchorHashes:
+  backend/system/services/halcompiler/components/TemperatureSensorHalMapper.py#method:INT-0330:sensor_kind: sha256:9a0c26a3c07dc597
+  backend/system/services/halcompiler/components/TemperatureSensorHalMapper.py#method:INT-0330:is_hal_sensor: sha256:b6e57ce300eaee2f
+  backend/system/services/halcompiler/components/TemperatureSensorHalMapper.py#method:INT-0330:is_board_sensor: sha256:f617a2dfd5b6f64b
+  backend/system/services/halcompiler/components/TemperatureSensorHalMapper.py#method:INT-0330:sensor_signal: sha256:f0b042e1be9f4bf7
+  backend/system/services/halcompiler/components/TemperatureSensorHalMapper.py#method:INT-0330:host_load_line: sha256:876ec60fd1f8a1df
+  backend/system/services/halcompiler/components/TemperatureSensorHalMapper.py#method:INT-0330:unclaimed_sensors: sha256:e79501eca0e24616
+  backend/system/services/halcompiler/components/TemperatureSensorHalMapper.py#method:INT-0330:to_fragment: sha256:f66b6fd4cc3ad78a

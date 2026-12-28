@@ -1,9 +1,4 @@
-"""Thread-local LinuxCNC error-channel management + history retrieval.
-
-Same per-thread rationale as ``channel_stat.py`` — ``error_channel``
-is the other read-only NML status buffer, and shares the exact same
-concurrent-reader-safety story.
-"""
+"""Thread-local LinuxCNC error-channel management + history retrieval."""
 from __future__ import annotations
 
 import threading
@@ -15,7 +10,7 @@ from .channel_stat import get_stat_channel
 _thread_local = threading.local()
 
 
-# @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
+# @intent:INT-0142 Thread-local LinuxCNC error-channel management + history retrieval
 def _thread_error_channel() -> _LazyChannel:
     """This calling thread's own `error_channel` wrapper (lazy)."""
     channel = getattr(_thread_local, "error_ch", None)
@@ -25,24 +20,24 @@ def _thread_error_channel() -> _LazyChannel:
     return channel
 
 
-# @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
+# @intent:INT-0142 Thread-local LinuxCNC error-channel management + history retrieval
 def get_error_channel() -> Optional[Any]:
     """Retrieve the calling thread's own LinuxCNC error channel.
 
     One independent NML connection per thread — see
-    ``channel_stat.py``'s module docstring for why this is not a
+    ``channel_stat.py``'s INT-0143 for why this is not a
     single shared global.
     """
     return _thread_error_channel().get()
 
 
-# @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
+# @intent:INT-0142 Thread-local LinuxCNC error-channel management + history retrieval
 def is_error_connected() -> bool:
     """Whether the calling thread's own `error_channel` has connected."""
     return _thread_error_channel().is_connected()
 
 
-# @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
+# @intent:INT-0142 Thread-local LinuxCNC error-channel management + history retrieval
 def read_error_history() -> List[str]:
     """
     Poll the status channel and extract the machine error history.
@@ -73,7 +68,7 @@ _MESSAGE_KINDS = frozenset(
 )
 
 
-# @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
+# @intent:INT-0142 Thread-local LinuxCNC error-channel management + history retrieval
 def message_severity(kind: int) -> str:
     """``"info"`` for an operator message, ``"error"`` for everything else.
 

@@ -1,17 +1,5 @@
 """Typed records of a ``hardware.json`` payload (the HAL compiler, the
-machine backend's calibration / homing, the G-code converter).
-
-The payload itself stays a plain dict (no :class:`HardwareJson` around
-it): only the records the mappers work on are validated into their
-models, so a mapper reads ``led.chain_count`` instead of
-``int(led.get("chain_count") or 1)``, and a default lives in one place,
-the model. A record that is not a dict is skipped (as before); a dict
-that is not a valid record raises :class:`pydantic.ValidationError`.
-
-:class:`MachineValidator` keeps reading the raw dicts: its job is to
-report what is wrong with an untyped payload, not to stop at the first
-field that does not validate.
-"""
+machine backend's calibration / homing, the G-code converter)."""
 from __future__ import annotations
 
 from typing import Any, Mapping, TypeVar

@@ -19,6 +19,8 @@ const GIT_COMMIT = /\bgit\b[^|;&\n]*\scommit\b/;
 const FIELDS = ['title', 'status', 'reason', 'whyThisWorkedBest', 'alternativesRejected', 'invariants', 'lessonsLearned'];
 // More intents than this in one commit are listed by file name only.
 const MAX_FULL = 15;
+// The reason of a record that has nothing to tell: not shown, never blocks.
+const EMPTY = /^reason:.*\bNothing recorded yet\./m;
 
 function read(path) {
   try {
@@ -27,6 +29,8 @@ function read(path) {
     return '';
   }
 }
+
+const recordPath = (id) => join(ROOT, '.code-factory/intents', `${id}.yaml`);
 
 function intentsOf(file) {
   const path = resolve(ROOT, file);
@@ -40,10 +44,18 @@ function changedFiles() {
   return [...git('diff', '--name-only', '-z', 'HEAD'), ...git('ls-files', '--others', '--exclude-standard', '-z')];
 }
 
+// `Related: INT-0001 (title)` at the end of a reason: that record is shown too.
+function withRelated(id) {
+  const related = /Related: ([^\n]*)/.exec(read(recordPath(id)));
+  return [id, ...(related?.[1].match(/INT-\d+(?= \()/g) ?? [])];
+}
+
 // The record without its metadata and hashes; empty lists are left out.
 function record(id) {
+  const text = read(recordPath(id));
+  if (EMPTY.test(text.replace(/^reason: [|>]-?\n\s*/m, 'reason: '))) return '';
   let keep = false;
-  const lines = read(join(ROOT, '.code-factory/intents', `${id}.yaml`)).split('\n').filter((line) => {
+  const lines = text.split('\n').filter((line) => {
     const key = /^([A-Za-z]+):(.*)$/.exec(line);
     if (key) keep = FIELDS.includes(key[1]) && key[2].trim() !== '[]';
     return keep && line.trim();
@@ -63,7 +75,7 @@ function main() {
   const dir = join(tmpdir(), 'code-factory-intents');
   const seenFile = join(dir, session);
   const seen = new Set(read(seenFile).split('\n'));
-  const ids = [...new Set(files.flatMap(intentsOf))].filter((id) => !seen.has(id));
+  const ids = [...new Set(files.flatMap(intentsOf).flatMap(withRelated))].filter((id) => !seen.has(id));
   const records = ids.map((id) => [id, record(id)]).filter(([, text]) => text);
   if (!records.length) return 0;
 

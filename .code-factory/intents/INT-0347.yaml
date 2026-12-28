@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: INT-0347
+title: Scalar coercion mixins and low-level INI helper functions
+status: ACTIVE
+language: python
+framework: fastapi
+layer: parser
+symbolName: primitives
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0077 (printer.cfg is parsed into a strict dataclass graph with actionable errors)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.519Z
+updatedAt: 2026-12-28T23:01:18.152Z
+anchorHashes:
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0347:_optional_string: sha256:c39b7564a80aac97
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0347:_required_string: sha256:e8905948cfa9c72c
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0347:_optional_float: sha256:e424bb697ce1ae89
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0347:_optional_int: sha256:73052f17a8f725a9
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0347:_strict_bool: sha256:b7fd8f773b103018
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0347:_positive_or_none: sha256:2ada4974b2d5a623
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0347:_non_negative: sha256:93def0aedcd15c00
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0347:_max_power: sha256:b9311fe072d1db7c
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0347:_gear_ratio: sha256:82b5364564c97484
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0347:_optional_bool: sha256:930426a88679df73
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0347:_ngc_lines: sha256:333cc553239ab61a
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0347:_drop_indented_comments: sha256:cd1ed893617b3bbd
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0347:_option_present: sha256:17cf7df354c5d75d
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0347:_find_section_name_for_mcu: sha256:dbd8628aebc0f44b
+  backend/system/services/machineconfig/parser/primitives.py#method:INT-0347:_option_stripped: sha256:e7082f8d56aa19de

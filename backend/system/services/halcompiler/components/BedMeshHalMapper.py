@@ -1,30 +1,5 @@
 """`[bed_mesh]` -> the realtime `bedmesh` component in `machine.hal`
-(`.agent/component/bed_mesh.md`).
-
-`bedmesh` (Remora-m8p `LinuxCNC/Components/BedMesh`, installed by
-`scripts/install_hal_components.sh`) interpolates the active mesh every
-servo period at the commanded X / Y (`axis.x.pos-cmd`, machine
-coordinates) and ramps its `offset` (mm) to that height. The offset goes
-into every Z joint's position loop through LinuxCNC's `offset` component,
-like Z tilt (`ZTiltHalMapper`): the motor gets `motor-pos-cmd + offset`,
-motion gets `motor-pos-fb - offset` back, so the planner never sees it::
-
-    loadrt bedmesh names=bed-mesh
-    net bed-mesh-x axis.x.pos-cmd => bed-mesh.x
-    net bed-mesh-y axis.y.pos-cmd => bed-mesh.y
-    net bed-mesh-offset bed-mesh.offset => zmesh-0.offset zmesh-1.offset
-
-It replaces the userspace `compensation` script, which updated every
-50 ms from halui's work-coordinate position and applied the result as
-an external offset limited to 20 % of Z's speed: the correction reached Z
-10-30 mm after the nozzle had passed (top layers squashed one way and
-starved the other, a corner squished, the same in every print).
-
-The machine backend loads `bed_mesh_active.txt` into the component
-(`BedMeshLoader`, the `webgui.bed-mesh-*` load pins in
-`BedMeshWebguiMapper`). Z's external offset stays for Pause & Inspect and
-the live Z offset alone (`PauseInspectWebguiMapper`).
-"""
+(`.agent/component/bed_mesh.md`)."""
 
 from __future__ import annotations
 
@@ -40,12 +15,12 @@ MAX_RATE_MM_PER_S = 5.0
 
 
 class BedMeshHalMapper:
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0301 [bed_mesh] -> the realtime bedmesh component in machine.hal
     @staticmethod
     def offset_name(index: int) -> str:
         return f"zmesh-{index}"
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0301 [bed_mesh] -> the realtime bedmesh component in machine.hal
     @staticmethod
     def to_fragment(z_joints: list[int]) -> HalFragment:
         """Put the offset into every Z joint's position loop."""

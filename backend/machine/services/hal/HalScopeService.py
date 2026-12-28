@@ -1,18 +1,5 @@
 """HAL pin values for the debug tab: a cheap 1 Hz read of chosen pins and
-the oscilloscope's fast sampler.
-
-Both read pins in-process with ``hal.get_value`` (microseconds per pin)
-through :func:`hardware.read_hal_pin` — not ``halcmd show pin``, which
-forks a process and lists every pin.
-
-**Sampler.** One background thread per oscilloscope connection samples
-its pins at ``rate_hz`` and hands blocks of samples (every ``BLOCK_S``)
-to the connection via ``emit``. Every sample carries the time it was
-actually taken (``time.perf_counter`` since the sampler started), so a
-late sample (Python is not realtime; LinuxCNC's servo thread is) shows
-up as a gap, never as a wrong waveform. The thread never touches the
-event loop itself — ``emit`` is responsible for that.
-"""
+the oscilloscope's fast sampler."""
 from __future__ import annotations
 
 import logging

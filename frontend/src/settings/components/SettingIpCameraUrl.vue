@@ -1,8 +1,5 @@
 <script setup lang="ts">
 // Editor for the IP camera URL (critical: read fresh by SettingRow).
-// Saving also seeds a preferences row for the new camera so it can be
-// renamed/oriented right away, then refreshes the device list. The
-// device refresh needs the machine backend; the save itself does not.
 import { computed, ref } from "vue";
 import { BaseButton } from "../../ui";
 import { useCameraStore } from "../../stores/cameraStore";
@@ -17,7 +14,7 @@ const saving = ref(false);
 const message = ref("");
 const error = ref("");
 
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0505 Editor for the IP camera URL (critical: read fresh by SettingRow)
 async function save() {
   const url = shown.value.trim();
   error.value = props.setting.problem(url) ?? "";

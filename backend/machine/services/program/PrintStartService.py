@@ -1,25 +1,5 @@
 """What a converted print asks to run before it starts
-(`.agent/component/gcode_upload.md` § 1, ``; LINUXCNC_UI_PRESTART:``).
-
-A slicer's start G-code homes (``G28``) and levels (``G29``); neither can
-run inside a LinuxCNC program (homing needs MANUAL mode, probing MDI).
-The upload moves them into the file's header line, and "Run" does them
-here, in order, on a worker thread, before the program starts:
-
-* ``home`` — the machine's ``[homing_override]`` routine, or every joint
-  by ``HOME_SEQUENCE`` (``HomingRoutineService.run_blocking``);
-* ``tilt`` — the file's ``Z_TILT_ADJUST`` (``[z_tilt]``);
-* ``level`` — ``Z_TILT_ADJUST`` when the machine has ``[z_tilt]``, then
-  ``BED_MESH_CALIBRATE`` when it has ``[bed_mesh]`` (``LevelingService``;
-  a console note when it has neither);
-* ``mesh`` / ``adaptive_mesh`` — the file's ``BED_MESH_CALIBRATE``
-  (``ADAPTIVE=1``: only the print's area); not again after ``level``;
-* ``bed=<°C>`` — the start G-code's bed temperature: reached before any
-  probing (a mesh of the hot bed, as in Klipper's start G-code);
-
-then ``AUTO_RUN``. The first failure stops it before the program starts,
-logged in the console.
-"""
+(`.agent/component/gcode_upload.md` § 1, ``; LINUXCNC_UI_PRESTART:``)."""
 from __future__ import annotations
 
 import logging

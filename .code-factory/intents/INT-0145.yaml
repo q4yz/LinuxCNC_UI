@@ -1,0 +1,36 @@
+schemaVersion: 1
+id: INT-0145
+title: The process that owns one linuxcnc.command() channel
+status: ACTIVE
+language: python
+layer: hardware
+symbolName: command_worker
+symbolKind: file
+reason: |-
+  The process that owns one ``linuxcnc.command()`` channel.
+
+  LinuxCNC's Python module holds the GIL while it sends (up to 5 s when
+  ``milltask`` hangs) and in ``wait_complete()``. Here that stops only this
+  process; the backend waits on a pipe, which releases its GIL
+  (``command_process.py``). Run as a plain script: it imports nothing of the
+  backend. It ends when its stdin closes, i.e. with the backend.
+
+  One JSON line per request, one per reply::
+
+      {"call": "jog", "args": [0, 0, 1]}  -> {"serial": 7, "acked": true}
+      {"wait": 1.0}                       -> {"result": 1, "serial": 7}
+                                          -> {"error": "..."}
+
+  Related: INT-0014 (One shared command channel; one lock over each whole dispatch round-trip)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.439Z
+updatedAt: 2026-12-28T23:01:18.066Z
+anchorHashes:
+  backend/common/hardware/Connection/command_worker.py#method:INT-0145:main: sha256:0dd672f6b96e05d2
+  backend/common/hardware/Connection/command_worker.py#method:INT-0145:reply: sha256:3ffb7a11328505d3
+  backend/common/hardware/Connection/command_worker.py#method:INT-0145:wait_complete: sha256:3b63fb51dad70510

@@ -1,18 +1,5 @@
 """Z tilt math (`.agent/component/z_tilt.md`), shared by the system
-backend (the ``.cfg`` checks) and the machine backend (the adjustment).
-
-Probed heights ``z`` at points ``(x, y)`` are fit by a plane
-``z = a*x + b*y + c`` (least squares). Each Z motor's correction is the
-plane's height at its pivot minus the mean of those heights: the motor
-under a high corner moves up by as much as the bed is high there, and
-the mean Z stays where it was.
-
-Sign: the corrections are added to each motor's joint position (the
-HAL ``offset`` component in front of it). A probe that triggers *higher*
-at a corner means the gap is smaller there; raising that motor's joint
-position (machine Z+ is "away from the bed" whichever part moves)
-opens the gap by the same amount. So ``+(height - mean)`` is the move.
-"""
+backend (the ``.cfg`` checks) and the machine backend (the adjustment)."""
 from __future__ import annotations
 
 from typing import Sequence

@@ -1,20 +1,4 @@
-"""HAL compiler: hardware.json -> a functional ``machine.hal``.
-
-:class:`.MachineValidator` answers "can this machine be compiled, and if
-not, why not" (Phase 0 — no emission); :class:`.HalPinValidator` checks
-``type: hal`` sensor pins against the generated HAL. :func:`.compile_machine_hal` is the
-emitter: it assembles every component/MCU mapper's contribution and
-renders the result. **Callers must validate first** — the assembler
-trusts a zero-error payload and does not re-check referential or
-motion-class rules.
-
-Phase 1 covers class A (step/dir realtime, parallel port); Phase 2
-adds class B (position-command, Remora SPI). A
-:class:`.HalAssembler.UnsupportedMcuError` on any other MCU connection
-type — including ``remora-eth``, still unrouted — is the honest "not
-implemented yet" rather than silently wrong output. Component specs
-live in ``.agent/component/``.
-"""
+"""HAL compiler: hardware.json -> a functional ``machine.hal``."""
 
 from mappers.machineconfig import PinStringMapper
 from models.machineconfig.HardwareJsonModels import Fan

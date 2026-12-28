@@ -31,8 +31,9 @@ the file, a constant table, a package name) uses `# @intent-file:INT-0009 …` i
 | INT-0014 | `backend/common/hardware/Connection/channel_cmd.py` — command dispatch lock |
 | INT-0015 | `backend/common/hardware/Connection/__init__.py` — `Connection` package name |
 
-From INT-0017 on, the records are module records for strict method coverage (one per
-module or group of modules); `grep -rl "@intent:INT-0020" backend frontend` finds a record's code.
+Every file has its own record; none is shared by several files. Rules for a whole folder are
+in [FOLDER_RULES.md](../.agent/context/FOLDER_RULES.md). `Nothing recorded yet.` as the reason
+means that nobody has written down why. `grep -rl "@intent:INT-0020" backend frontend` finds a record's code.
 
 ## Test (CI)
 
@@ -48,8 +49,8 @@ node --test .code-factory/intent.test.mjs
 ### Strict method coverage
 
 `INTENT_REQUIRE_METHODS=true` makes every method and function an error unless an
-`@intent:` sits above it. The aim is one record per module (a file, or a cohesive
-class): every method of the module anchors to it, and a method with a decision of
+`@intent:` sits above it. There is one record per file:
+every method of the file anchors to it, and a method with a decision of
 its own gets its own record. Paths in [intentignore](intentignore) (tests, the
 generated OpenAPI client) are exempt from the coverage check; their anchors are
 still checked.
@@ -62,7 +63,7 @@ node .code-factory/tool/dist/cli.js ack-drift INT-0017 .     # record the drift 
 ```
 
 Every method outside `intentignore` is covered, `.vue` components included (their
-`<script setup>` blocks; INT-0017..INT-0106 are the module records), and CI runs the
+`<script setup>` blocks), and CI runs the
 test strictly ("Intent Tests" in `.github/workflows/ci.yml`):
 
 ```yaml

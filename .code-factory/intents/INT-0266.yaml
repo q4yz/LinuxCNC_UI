@@ -1,0 +1,57 @@
+schemaVersion: 1
+id: INT-0266
+title: Is the bed empty?
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: bed_compare
+symbolKind: file
+reason: |-
+  Is the bed empty? — one camera picture against pictures of the empty bed.
+
+  Pure geometry and arithmetic (numpy): no camera, no files, no machine.
+
+  The camera is fixed, the bed is a flat rectangle that may stand at any
+  height. The operator marks its four corners in a picture of the empty bed
+  (a :class:`Reference`); a machine whose bed moves in Z gets two or more,
+  with the bed low and high.
+
+  * **Where is the bed?** A plane moving along Z keeps a known projection:
+    the corners as homogeneous camera points move by one common vector
+    (:func:`between`), so two references give the outline at every height
+    between them. The outline that fits the picture best — bed colour just
+    inside it, something else just outside — is taken.
+  * **What lies on it?** The bed is straightened to a square grid and
+    compared with the empty one, after evening out the brightness. A spot is
+    foreign when it looks neither like the same spot of the empty bed nor
+    like the bed's main colour nearby. The largest connected patch decides.
+
+  It answers "cannot tell" (:attr:`Result.clear` is ``None``) rather than
+  guess: too dark, no outline that fits.
+
+  Related: INT-0110 (Z homes only over an empty bed: X and Y home first, then one camera picture decides)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.490Z
+updatedAt: 2026-12-28T23:01:18.118Z
+anchorHashes:
+  backend/machine/services/vision/bed_compare.py#method:INT-0266:order_corners: sha256:c05287c77d7cc7d3
+  backend/machine/services/vision/bed_compare.py#method:INT-0266:_homography: sha256:ce58c577a6ee0928
+  backend/machine/services/vision/bed_compare.py#method:INT-0266:between: sha256:ad69aa3107ef7792
+  backend/machine/services/vision/bed_compare.py#method:INT-0266:_sample: sha256:085d0d3e13d1255c
+  backend/machine/services/vision/bed_compare.py#method:INT-0266:_grid: sha256:679b7f30d2a07dab
+  backend/machine/services/vision/bed_compare.py#method:INT-0266:_ring: sha256:9db29f5cff835ca7
+  backend/machine/services/vision/bed_compare.py#method:INT-0266:_different: sha256:5de27fdf2cb8ce55
+  backend/machine/services/vision/bed_compare.py#method:INT-0266:_distance: sha256:492f81767d35526d
+  backend/machine/services/vision/bed_compare.py#method:INT-0266:_largest_patch: sha256:68d4815a248f9841
+  backend/machine/services/vision/bed_compare.py#method:INT-0266:_near: sha256:2d95df0ccca2abba
+  backend/machine/services/vision/bed_compare.py#method:INT-0266:_outlines: sha256:1833fae844a05076
+  backend/machine/services/vision/bed_compare.py#method:INT-0266:_area: sha256:d8da869fa8ea277e
+  backend/machine/services/vision/bed_compare.py#method:INT-0266:compare: sha256:0ee02830d58caee0
+  backend/machine/services/vision/bed_compare.py#method:INT-0266:_gain: sha256:d2eaec5a1bcc53aa
+  backend/machine/services/vision/bed_compare.py#method:INT-0266:_in_hidden: sha256:f3e37534a2c80d4c

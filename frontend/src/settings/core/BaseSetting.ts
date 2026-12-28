@@ -1,26 +1,4 @@
 // Base class for every UI setting.
-//
-//   export const estopDisablesPower = new CheckboxSetting(
-//     "Machine", "Turn power off on E-Stop", "machine.estop_disables_power", false);
-//
-//   if (estopDisablesPower.value) { ... }      // anywhere, reactive
-//
-// A setting is defined once in ``settings/definitions/*`` (eagerly
-// imported), registers itself, shows up in the generated Settings view
-// under its category, and is persisted in the system service's single
-// settings store under its namespaced key.
-//
-// Value semantics:
-//   * normal: ``value`` = stored value, or the default until/unless one
-//     is stored (UI-only settings — a default is fine).
-//   * ``critical``: something outside this browser depends on it (the
-//     camera supervisor reads it). Never served from the session cache:
-//     ``value`` is ``null`` until a fresh ``load()`` has read it.
-//
-// Subclasses must not declare class fields: field initializers run after
-// ``super()``, i.e. after registration. Type config (options, min/max)
-// goes through ``options.config`` so it is part of the signature used to
-// detect conflicting definitions.
 
 import { markRaw, ref, shallowRef, type Component } from "vue";
 import { CommandResult } from "../../entities/common/CommandResult";

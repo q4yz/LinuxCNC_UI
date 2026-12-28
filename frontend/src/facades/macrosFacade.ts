@@ -1,8 +1,4 @@
-// Macros facade. CRUD + parse. Wraps the generated ``ModulesMacrosService``.
-// Every write / dispatch action returns a ``CommandResult`` so the
-// store / component layer can route through ``reportCommandFailure``.
-// Reads keep their raw return shape so the existing ``loadList`` /
-// ``readMacro`` call sites don't have to be rewritten.
+// Macros facade.
 
 import { ModulesMacrosService } from "../../generated/api/index";
 import { CommandResult } from "../entities/common/CommandResult";
@@ -10,7 +6,7 @@ import { describeError, errorStatus } from "../core/error-format";
 import type { MacroListResponse } from "../../generated/api/models/MacroListResponse";
 import type { MacroKind } from "../stores/macrosTypes";
 
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0470 Macros facade
 async function _commandResultFrom(
   promise: Promise<unknown>,
   commandId: string,
@@ -26,7 +22,7 @@ async function _commandResultFrom(
   }
 }
 
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0470 Macros facade
 async function list(kind: MacroKind): Promise<MacroListResponse> {
   return ModulesMacrosService.listMacros(kind);
 }
@@ -36,19 +32,19 @@ async function list(kind: MacroKind): Promise<MacroListResponse> {
  * ``readMacro``. The wire returns the macro body as ``text/plain``,
  * which the codegen types as ``any``; we narrow to ``string``.
  */
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0470 Macros facade
 function unwrapReadResponse(value: unknown): string {
   if (typeof value === "string") return value;
   if (value == null) return "";
   return String(value);
 }
 
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0470 Macros facade
 async function read(name: string, kind: MacroKind): Promise<string> {
   return unwrapReadResponse(await ModulesMacrosService.readMacro(name, kind));
 }
 
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0470 Macros facade
 async function write(
   name: string,
   content: string,
@@ -60,7 +56,7 @@ async function write(
   );
 }
 
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0470 Macros facade
 async function remove(
   name: string,
   kind: MacroKind,
@@ -79,7 +75,7 @@ async function remove(
  * positional parameters (``#1``, ``#2``, ...) of an ``.ngc``
  * subroutine call; the backend rejects them for any other kind.
  */
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0470 Macros facade
 async function start(
   name: string,
   kind: MacroKind,
@@ -92,18 +88,18 @@ async function start(
 }
 
 /** Stop the running Python macro (``POST /api/v1/modules/macros/{name}/stop``). */
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0470 Macros facade
 async function stop(name: string): Promise<CommandResult> {
   return _commandResultFrom(ModulesMacrosService.stopMacro(name), `stop:${name}`);
 }
 
 /** A macro's text through the JSON content endpoint (the editor's). */
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0470 Macros facade
 async function readContent(name: string, kind: MacroKind): Promise<string> {
   return (await ModulesMacrosService.readMacroContent(name, kind))?.content ?? "";
 }
 
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0470 Macros facade
 async function writeContent(name: string, content: string, kind: MacroKind): Promise<CommandResult> {
   return _commandResultFrom(
     ModulesMacrosService.writeMacroContent(name, { content }, kind),

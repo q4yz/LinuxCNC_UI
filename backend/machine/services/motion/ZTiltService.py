@@ -1,21 +1,5 @@
 """Z tilt adjust — level a Z axis driven by several motors
-(`.agent/component/z_tilt.md` § 4).
-
-One round: lift to ``horizontal_move_z``, probe every point
-(a probe move down to machine ``probe_min_z``, the height from
-``stat.probed_position``), fit a plane (``core.z_tilt``), move each Z
-motor by the plane's height at its pivot minus the mean of those
-heights. The move is a per-motor HAL offset (``ZTiltHalMapper``): this
-service writes the target to ``webgui.ztilt-<k>``, a ``limit2`` ramps it
-in. With ``retries`` it probes again until the probed heights differ by
-no more than ``retry_tolerance``; a spread that grows means the pivots
-do not match the motors and stops it.
-
-Runs as ``POST /api/v1/ztilt/adjust`` (its own worker), or as a
-``Z_TILT_ADJUST`` line inside a macro or the homing routine (that
-worker). Re-home Z afterwards (``G28 Z`` in the routine) if Z homes on
-the probe: the mean height is kept, the reference point is not.
-"""
+(`.agent/component/z_tilt.md` § 4)."""
 from __future__ import annotations
 
 import logging
@@ -65,12 +49,12 @@ class ZTiltService(HalPinService):
 
     # -- configuration ---------------------------------------------------- #
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0252 Z tilt adjust
     def settings(self) -> Optional[Dict[str, Any]]:
         value = self._config.load_payload().get("z_tilt")
         return value if isinstance(value, dict) and value.get("joints") else None
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0252 Z tilt adjust
     def preload_hal_pins(self) -> None:
         """One target pin per Z motor (``webgui.ztilt-<k>``). Call before
         ``HalPin.initialize_component()``."""
@@ -81,30 +65,30 @@ class ZTiltService(HalPinService):
             return
         self._pins = ZTiltMapper.create_ZTiltPins(len(settings["joints"]))
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0252 Z tilt adjust
     def offsets(self) -> List[float]:
         """The target offset per motor (mm), 0 while unset."""
         return list(ZTiltMapper.offsets(self._pins))
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0252 Z tilt adjust
     def state(self) -> ZTiltStateDTO:
         return ZTiltMapper.to_state_dto(self.settings() is not None, self.is_running(), self._pins,
                                         self.last_result.get("spread"))
 
     # -- running ---------------------------------------------------------- #
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0252 Z tilt adjust
     def is_running(self) -> bool:
         worker = self._worker
         return worker is not None and worker.is_alive()
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0252 Z tilt adjust
     def join(self, timeout: Optional[float] = None) -> None:
         worker = self._worker
         if worker is not None:
             worker.join(timeout)
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0252 Z tilt adjust
     def start(self, busy: bool = False) -> None:
         """Check and start on a worker thread (the endpoint); returns at once."""
         settings = self._require_settings()
@@ -118,7 +102,7 @@ class ZTiltService(HalPinService):
             self._worker = threading.Thread(target=self._run_worker, name="z-tilt", daemon=True)
             self._worker.start()
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0252 Z tilt adjust
     @stoppable_sequence()
     def _run_worker(self) -> None:
         console = get_console_logger()
@@ -130,7 +114,7 @@ class ZTiltService(HalPinService):
             logger.exception("Z tilt adjust crashed: %s", exc)
             console.log_event(f"Z tilt adjust aborted: {exc}", level=LogLevel.ERROR, source="CMD")
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0252 Z tilt adjust
     def run(self, stat: Any) -> List[float]:
         """The whole adjust, on the calling thread (a worker). Returns the
         final offsets; raises :class:`ZTiltError` with the reason it stopped."""
@@ -149,7 +133,7 @@ class ZTiltService(HalPinService):
         # Each measurement and the calculated corrections go to DEBUG,
         # one summary line to INFO when it succeeded.
 
-        # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+        # @intent:INT-0252 Z tilt adjust
         def done(attempt: int, spread: float) -> List[float]:
             offsets = self.offsets()
             from services.calibration.CalibrationService import record
@@ -214,7 +198,7 @@ class ZTiltService(HalPinService):
 
     # -- steps ------------------------------------------------------------ #
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0252 Z tilt adjust
     def _compensation_off(self, console: Any) -> bool:
         if not self._config.load_payload().get("bed_mesh"):
             return False
@@ -234,7 +218,7 @@ class ZTiltService(HalPinService):
                           source="CMD")
         return True
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0252 Z tilt adjust
     def _require_settings(self) -> Dict[str, Any]:
         settings = self.settings()
         if settings is None:
@@ -243,7 +227,7 @@ class ZTiltService(HalPinService):
             raise BadRequestError("Z tilt pins are not set up — restart the machine backend after regenerating.")
         return settings
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0252 Z tilt adjust
     def _check_machine(self, stat: Any, settings: Dict[str, Any]) -> None:
         if stat is None:
             raise BadRequestError("Cannot adjust Z tilt: LinuxCNC is not running.")
@@ -261,14 +245,14 @@ class ZTiltService(HalPinService):
         if missing:
             raise BadRequestError(f"Home X, Y and Z first (joint(s) {', '.join(map(str, missing))} not homed).")
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0252 Z tilt adjust
     def _probe_all(
         self, stat: Any, settings: Dict[str, Any], points: List[tuple[float, float]], attempt: int = 1,
         offsets: ProbeOffsets = ProbeOffsets(),
     ) -> List[float]:
         console = get_console_logger()
 
-        # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+        # @intent:INT-0252 Z tilt adjust
         def measured(k: int, height: float) -> None:
             x, y = points[k]
             console.log_event(
@@ -291,7 +275,7 @@ class ZTiltService(HalPinService):
         except ProbeError as exc:
             raise ZTiltError(str(exc)) from exc
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0252 Z tilt adjust
     def _apply(self, targets: List[float]) -> None:
         """Write the targets and wait until the ramps reached them."""
         current = self.offsets()
@@ -314,7 +298,7 @@ class ZTiltService(HalPinService):
 _SERVICE: Optional[ZTiltService] = None
 
 
-# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+# @intent:INT-0252 Z tilt adjust
 def get_z_tilt_service() -> ZTiltService:
     global _SERVICE
     if _SERVICE is None:

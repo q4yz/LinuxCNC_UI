@@ -7,7 +7,29 @@ framework: fastapi
 layer: service
 symbolName: AgentMcpService
 symbolKind: class
-reason: An AI assistant may read and act on the machine, but never with more rights than the agent role, and machine actions need the operator's approval.
+reason: |-
+  An AI assistant may read and act on the machine, but never with more rights than the agent role, and machine actions need the operator's approval.
+
+  The MCP server for the assistant (``/mcp`` on the system backend).
+
+  Its tools are the backends' OpenAPI operations
+  (:mod:`core.openapi_tools`), read from each backend's live
+  ``/openapi.json`` — no tool is defined here. A backend that is down
+  (the machine backend while LinuxCNC is stopped) simply contributes no
+  tools until it is back.
+
+  Every call goes to the REST API with the agent token
+  (:mod:`core.agent_token`), so the backend treats it as the ``agent``
+  role and its permission check decides — whoever connects to ``/mcp``
+  gets the agent's rights, never more.
+
+  Operations the agent may only use after the operator confirms
+  (``x-agent: confirm``) wait in :mod:`services.AgentConfirmationService`
+  until the operator approves or denies them in the assistant panel; an
+  approved one is sent with a signed approval of exactly that request
+  (:mod:`core.agent_approval`), which the backend checks.
+
+  Transport: MCP Streamable HTTP, stateless, JSON responses.
 whyThisWorkedBest: The MCP tools are the backends' OpenAPI operations and every call goes to the REST API with the agent token, so the backends' permission check decides; confirm routes wait for the operator's card and carry a single-use approval.
 alternativesRejected:
   - "Tools implemented in the MCP server: a second code path with its own permissions."
@@ -19,14 +41,8 @@ tags:
   - mcp
 linkedIssueId: null
 createdAt: 2026-12-07T20:25:07.000Z
-updatedAt: 2026-12-07T20:25:15.310Z
+updatedAt: 2026-12-28T23:01:18.032Z
 anchorHashes:
-  backend/system/services/AgentConfirmationService.py#method:INT-0082:_prune: sha256:9af4b15b1910dca7
-  backend/system/services/AgentConfirmationService.py#method:INT-0082:_decide: sha256:cfeac1c40da7552e
-  backend/system/services/AgentConfirmationService.py#method:INT-0082:list: sha256:a812fb435491db92
-  backend/system/services/AgentConfirmationService.py#method:INT-0082:request: sha256:696ace541d6bed8d
-  backend/system/services/AgentConfirmationService.py#method:INT-0082:answer: sha256:d52b96da5f5985e1
-  backend/system/services/AgentConfirmationService.py#method:INT-0082:get_agent_confirmation_service: sha256:1dd715a5912c8faa
   backend/system/services/AgentMcpService.py#method:INT-0082:actions_allowed: sha256:794ccb800a701bf6
   backend/system/services/AgentMcpService.py#method:INT-0082:offer_confirm: sha256:4283efa5e0f4c692
   backend/system/services/AgentMcpService.py#method:INT-0082:_backend_tools: sha256:5240b059d357eeb8
@@ -39,3 +55,4 @@ anchorHashes:
   backend/system/services/AgentMcpService.py#method:INT-0082:list_tools: sha256:f3573f6635841417
   backend/system/services/AgentMcpService.py#method:INT-0082:call_tool: sha256:a99b97b13c6355e7
   backend/system/services/AgentMcpService.py#method:INT-0082:run: sha256:b0ce0be2f71e9911
+  backend/system/services/AgentMcpService.py#method:INT-0082:_ensure_manager: sha256:1877735e1e1ea80b

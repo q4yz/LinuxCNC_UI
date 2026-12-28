@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0445
+title: The filament types the AMS card offers
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: filamentTypes
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0109 (The AMS slots' materials reach slicers through Moonraker's lane_data)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.540Z
+updatedAt: 2026-12-28T23:01:18.194Z
+anchorHashes:
+  frontend/src/core/filamentTypes.ts#method:INT-0445:filamentType: sha256:27673e563d73d1f8

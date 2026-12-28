@@ -63,7 +63,7 @@ const LEVEL_TO_TOAST_TYPE: Record<string, ToastType> = {
  * @param {string} type - The historic type token.
  * @returns {string} The canonical level token.
  */
-// @intent:INT-0090 Pinia stores own client state and front the facades
+// @intent:INT-0531 console
 export const typeToLevel = (type: string): ToastLevel => TYPE_TO_LEVEL[type] || 'info'
 
 export const useConsoleStore = defineStore('console', {
@@ -96,7 +96,7 @@ export const useConsoleStore = defineStore('console', {
     },
   },
   actions: {
-    // @intent:INT-0090 Pinia stores own client state and front the facades
+    // @intent:INT-0531 console
     _addMessage(text: string, type: string = 'info') {
       const level = typeToLevel(type)
       this.messages.push({
@@ -125,7 +125,7 @@ export const useConsoleStore = defineStore('console', {
      *   the toast store's default (5 s); ``null`` makes the toast
      *   persist until the operator closes it.
      */
-    // @intent:INT-0090 Pinia stores own client state and front the facades
+    // @intent:INT-0531 console
     _emitToast(level: string, text: string, opts?: ToastOptions) {
       if (!opts || !opts.popup) return
       // Dynamic import keeps the dependency one-way and avoids the
@@ -148,48 +148,48 @@ export const useConsoleStore = defineStore('console', {
         })
     },
 
-    // @intent:INT-0090 Pinia stores own client state and front the facades
+    // @intent:INT-0531 console
     error(text: string, opts?: ToastOptions) {
       this._addMessage(text, 'error')
       this._emitToast('error', text, opts)
     },
 
-    // @intent:INT-0090 Pinia stores own client state and front the facades
+    // @intent:INT-0531 console
     info(text: string, opts?: ToastOptions) {
       this._addMessage(text, 'info')
       this._emitToast('info', text, opts)
     },
 
-    // @intent:INT-0090 Pinia stores own client state and front the facades
+    // @intent:INT-0531 console
     debug(text: string, opts?: ToastOptions) {
       this._addMessage(text, 'debug')
       this._emitToast('debug', text, opts)
     },
 
-    // @intent:INT-0090 Pinia stores own client state and front the facades
+    // @intent:INT-0531 console
     warning(text: string, opts?: ToastOptions) {
       this._addMessage(text, 'warning')
       this._emitToast('warning', text, opts)
     },
 
-    // @intent:INT-0090 Pinia stores own client state and front the facades
+    // @intent:INT-0531 console
     command(text: string) {
       this._addMessage(text, 'command')
     },
 
-    // @intent:INT-0090 Pinia stores own client state and front the facades
+    // @intent:INT-0531 console
     success(text: string, opts?: ToastOptions) {
       this._addMessage(text, 'success')
       this._emitToast('success', text, opts)
     },
 
-    // @intent:INT-0090 Pinia stores own client state and front the facades
+    // @intent:INT-0531 console
     setFilterLevel(level: LogLevel) {
       if (!LOG_LEVELS.includes(level)) return
       this.filterLevel = level
     },
 
-    // @intent:INT-0090 Pinia stores own client state and front the facades
+    // @intent:INT-0531 console
     clearMessages() {
       this.messages = [];
     },

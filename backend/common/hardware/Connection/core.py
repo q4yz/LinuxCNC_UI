@@ -1,13 +1,5 @@
 """Core connection primitives: mock fallbacks, enums, the lazy NML
-channel wrapper, and the HAL pin read choke point.
-
-Split out of the historical monolithic ``hardware/Connection.py`` so
-mock routing, thread-local channel management, and command-dispatch
-locking each live in their own file with a strictly unidirectional
-dependency graph — this file has no dependency on any sibling in the
-package; ``channel_stat``/``channel_error``/``channel_cmd`` all
-depend on it, never the other way around.
-"""
+channel wrapper, and the HAL pin read choke point."""
 from __future__ import annotations
 
 import threading
@@ -140,7 +132,7 @@ MAX_BACKOFF_S = _LazyChannel.MAX_BACKOFF_S
 
 # ---------------------------------------------------------------------------
 # HAL pin read — single choke point, mirrors _LazyChannel's role for
-# NML channels. See channel_cmd.py's module docstring for the fuller
+# NML channels. See INT-0014 (channel_cmd.py) for the fuller
 # reliability-audit reasoning this was born from.
 # ---------------------------------------------------------------------------
 class _HalReadConnection:

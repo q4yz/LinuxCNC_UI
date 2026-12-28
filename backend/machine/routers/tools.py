@@ -1,29 +1,4 @@
-"""HTTP router for the tools module.
-
-The router is mounted by the registry under
-``/api/v1/modules/tools``. It exposes the three endpoints that
-drive the machine and operator commands:
-
-* ``POST /tools/{id}/target`` — set the target temperature for a
-  heating tool (extruder / heated_bed).
-* ``POST /spindle`` — start / reverse / stop a spindle using the
-  canonical ``M3 S{speed}`` / ``M4 S{speed}`` / ``M5`` codes.
-* ``POST /extruder`` — extrude or retract material on a 3D-printer
-  extruder axis (A) using relative (``G91``) ``G1 A{dist} F{speed}``
-  moves, restoring absolute (``G90``) mode afterwards.
-
-The router acts as a strict anti-corruption layer. It validates
-incoming HTTP payloads using Pydantic models, translates them into
-internal Domain DTOs via dedicated mappers, and delegates execution
-to the specialized service layer (:class:`SpindleDigitalService`,
-:class:`ExtruderService`, and :class:`HeaterService`).
-
-The router itself does not import ``hardware.*`` so the rule "no
-router is allowed to import any hardware file" stays strictly enforced.
-
-The router intentionally has no ``prefix`` argument — the registry
-prefixes it when mounting.
-"""
+"""HTTP router for the tools module."""
 
 from __future__ import annotations
 
@@ -84,7 +59,7 @@ _EXTRUDER_ACTIONS = {"extrude", "retract"}
     ),
     operation_id="controlSpindle",
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0224 HTTP router for the tools module
 def control_spindle(cmd: SpindleDigitalCommand) -> ToolCommandResponse:
     """Handle a spindle command request."""
     if cmd.action not in _SPINDLE_ACTIONS:
@@ -111,7 +86,7 @@ def control_spindle(cmd: SpindleDigitalCommand) -> ToolCommandResponse:
     summary="Control Extruder",
     operation_id="controlExtruder",
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0224 HTTP router for the tools module
 def control_extruder(cmd: ExtruderCommand) -> ToolCommandResponse:
     """Handle an extruder command request."""
     if cmd.action not in _EXTRUDER_ACTIONS:
@@ -128,7 +103,7 @@ def control_extruder(cmd: ExtruderCommand) -> ToolCommandResponse:
 # ---------------------------------------------------------------------- #
 
 
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0224 HTTP router for the tools module
 @router.post("/tools/{tool_id}/target", response_model=HeaterCommandStateResponse, operation_id="setToolTarget")
 def set_tool_target(tool_id: str, cmd: HeaterCommand) -> HeaterCommandStateResponse:
     """Set the target temperature for a heating tool."""
@@ -147,7 +122,7 @@ def set_tool_target(tool_id: str, cmd: HeaterCommand) -> HeaterCommandStateRespo
     )
 
 
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0224 HTTP router for the tools module
 @router.get("/spindle/{tool_id}", response_model=SpindleDigitalStateResponse, operation_id="getSpindleState")
 def get_spindle_state(tool_id: str) -> SpindleDigitalStateResponse:
     """Return the live spindle state for ``tool_id``."""

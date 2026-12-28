@@ -9,7 +9,7 @@ from ..netlist import get_signal, section
 
 
 class LedWebguiMapper:
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0318 [neopixel NAME] -> webgui_connections.hal
     @staticmethod
     def connect(led: Led) -> None:
         section(f"# LED: {led.id}")

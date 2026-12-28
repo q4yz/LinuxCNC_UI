@@ -1,52 +1,4 @@
 // Global machine-online heartbeat.
-//
-// The deployment splits the backend in two: the *system* service
-// (:8001, always up — configs, macros, machine start/stop) and the
-// *machine* service (:8000, telemetry + motion — can be down while
-// the system side keeps running). Every machine-level widget, the
-// 1 Hz snapshot poll and the telemetry WebSocket talk to :8000;
-// when that port is dead the browser used to spray 502s, hang
-// MJPEG streams and pop a false "connection stuck" modal.
-//
-// This composable is the single source of truth for "is the
-// machine side reachable":
-//
-//   * ``isMachineOnline === null``  → LOADING (boot; no UI mounted)
-//   * ``isMachineOnline === false`` → machine offline (gate UI)
-//   * ``isMachineOnline === true``  → machine online
-//
-// ``null`` is deliberately a *loading* state, never treated as
-// online — treating it as online would mount the camera, open the
-// WS and start 1 Hz polls against a possibly-dead port for the
-// first seconds ("reverse flash" of 502 spam).
-//
-// Probe contract: ``GET /api/v1/health`` on the machine service
-// with a 2 s ``AbortSignal.timeout`` — a hang and a 502 are both
-// failures. Flapping is guarded by hysteresis: after being online
-// it takes 2 consecutive failures to go offline (a single blip is
-// ignored); from the boot (null) state a single failure is enough
-// because nothing is mounted yet and the offline card should show
-// immediately. One success always restores online.
-//
-// Health body: ``linuxcnc_connected`` (the backend can read LinuxCNC's
-// status buffer) and ``shutting_down``. A backend that answers but
-// cannot read LinuxCNC yet, or is shutting down, counts as a failed
-// probe — the machine UI must not mount against it.
-//
-// While not online, the always-up system service is asked for the
-// session state, so the offline card can say *why* (``offlineReason``):
-// stopped / starting / connecting / stopping / external (LinuxCNC was
-// started outside this UI with another INI — no machine backend for
-// us; Start fails with the system service's explanation) / waiting
-// (LinuxCNC runs, backend not up yet) / unresponsive (that for > 20 s
-// — offer Stop) / system-offline. Before, every one of these looked
-// like "offline", and Start on a running session just got 409s.
-//
-// ``wakeMachine()`` drives the "Start machine" button on the
-// offline card: it calls the system service (:8001, always up) and
-// tightens the heartbeat to 1 Hz so the UI catches the exact
-// moment the machine service binds its ports. A 30 s give-up guard
-// resets the button so the operator is never stuck with a spinner.
 
 import { computed, ref, watch } from "vue";
 
@@ -118,7 +70,7 @@ let currentIntervalMs = NORMAL_INTERVAL_MS;
 let consecutiveFailures = 0;
 let wakeGiveUpAt = 0;
 
-// @intent:INT-0091 Composables share one reactive state per concern across cards
+// @intent:INT-0432 Global machine-online heartbeat
 function noteProbeFailure(): void {
   consecutiveFailures += 1;
   // Boot (null): first failure settles the loading state to
@@ -132,7 +84,7 @@ function noteProbeFailure(): void {
   }
 }
 
-// @intent:INT-0091 Composables share one reactive state per concern across cards
+// @intent:INT-0432 Global machine-online heartbeat
 async function checkMachineOnline(): Promise<void> {
   if (isChecking.value) return;
   isChecking.value = true;
@@ -162,7 +114,7 @@ async function checkMachineOnline(): Promise<void> {
 }
 
 /** Ask the always-up system service what the LinuxCNC session is doing. */
-// @intent:INT-0091 Composables share one reactive state per concern across cards
+// @intent:INT-0432 Global machine-online heartbeat
 async function refreshSessionState(): Promise<void> {
   now.value = Date.now();
   try {
@@ -196,7 +148,7 @@ const offlineReason = computed<OfflineReason | null>(() => {
   return "stopped";
 });
 
-// @intent:INT-0091 Composables share one reactive state per concern across cards
+// @intent:INT-0432 Global machine-online heartbeat
 function armHeartbeat(intervalMs: number): void {
   currentIntervalMs = intervalMs;
   if (heartbeatHandle !== null) window.clearInterval(heartbeatHandle);
@@ -228,21 +180,21 @@ watch(isMachineOnline, (next) => {
   }
 });
 
-// @intent:INT-0091 Composables share one reactive state per concern across cards
+// @intent:INT-0432 Global machine-online heartbeat
 export function useMachineOnline() {
   /**
    * Start the heartbeat: one immediate probe, then the periodic
    * cadence. Idempotent — the app shell may call it from every
    * mount without stacking intervals.
    */
-  // @intent:INT-0091 Composables share one reactive state per concern across cards
+  // @intent:INT-0432 Global machine-online heartbeat
   function startHeartbeat(): void {
     if (heartbeatHandle !== null) return;
     void checkMachineOnline();
     armHeartbeat(NORMAL_INTERVAL_MS);
   }
 
-  // @intent:INT-0091 Composables share one reactive state per concern across cards
+  // @intent:INT-0432 Global machine-online heartbeat
   function stopHeartbeat(): void {
     if (heartbeatHandle !== null) {
       window.clearInterval(heartbeatHandle);
@@ -256,7 +208,7 @@ export function useMachineOnline() {
    * 409 (already running) is fine — the machine service may just be
    * slow to bind. Any other failure releases the button and warns.
    */
-  // @intent:INT-0091 Composables share one reactive state per concern across cards
+  // @intent:INT-0432 Global machine-online heartbeat
   async function wakeMachine(): Promise<void> {
     if (isStarting.value) return;
     isStarting.value = true;
@@ -300,7 +252,7 @@ export function useMachineOnline() {
    * Stop the LinuxCNC session through the system service — the way out
    * of "LinuxCNC runs but the machine backend does not respond".
    */
-  // @intent:INT-0091 Composables share one reactive state per concern across cards
+  // @intent:INT-0432 Global machine-online heartbeat
   async function stopMachine(): Promise<void> {
     if (isStopping.value) return;
     isStopping.value = true;

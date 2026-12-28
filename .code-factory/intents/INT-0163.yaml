@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0163
+title: MockSpindleDigital
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: MockSpindleDigital
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0039 (The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.443Z
+updatedAt: 2026-12-28T23:01:18.073Z
+anchorHashes:
+  backend/common/hardware/mock/tools/MockSpindleDigital.py#method:INT-0163:execute_mdi: sha256:a02569f400c4e2b2
+  backend/common/hardware/mock/tools/MockSpindleDigital.py#method:INT-0163:update: sha256:0150c045113c9987

@@ -1,24 +1,4 @@
-"""Python macros (``macros/<name>.py``): the backend half.
-
-A macro runs in its own process (``macro/py_runner.py``) so Stop and the
-E-stop can end it at once, even in an endless loop, and so a crash
-cannot take the backend down. Its ``m.…`` calls come back here as JSON
-lines and are carried out by the backend:
-
-* ``mdi`` — one MDI line (through ``StateService.run_mdi``, so the UI's
-  own commands work too) and the wait until it finished; needs the
-  machine ON. Everything else works without homing or even power.
-* ``hal_get`` / ``hal_set`` — any pin or signal; setting only what nothing
-  else drives (the UI's ``webgui.*`` pins, an unconnected input, a signal
-  without a writer).
-* ``heater``, ``state``, ``console``.
-* ``ams_op`` / ``ams_move`` / ``ams_state`` — the filament unit, through
-  ``AmsService`` (HAL pins, gated by ``io-<board>.enable``); ``sensor``
-  an ``[input_pin]``; ``pause`` the running print.
-
-One macro at a time (shared with ``.ngc``). Editing macros
-is ``macros.write`` (admins), running them ``macros.run``.
-"""
+"""Python macros (``macros/<name>.py``): the backend half."""
 from __future__ import annotations
 
 import json

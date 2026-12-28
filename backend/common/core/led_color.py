@@ -1,12 +1,5 @@
 """LED colours and Klipper's ``SET_LED`` (`.agent/component/neopixel.md`),
-shared by the machine backend (sets them) and the upload converter.
-
-A segment's colour travels as one float, 0xRRGGBB (exact: a float has a
-24-bit mantissa), the Remora "RGB" module's set point. Klipper's
-``WHITE`` has no channel of its own there: an RGBW chip's white LED is
-taken from the colour by the firmware (W = min(R, G, B)), so white is
-added to R, G and B.
-"""
+shared by the machine backend (sets them) and the upload converter."""
 from __future__ import annotations
 
 import re

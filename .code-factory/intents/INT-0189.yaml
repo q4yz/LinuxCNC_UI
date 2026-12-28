@@ -1,0 +1,33 @@
+schemaVersion: 1
+id: INT-0189
+title: Tool State factory
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: ToolStateMapper
+symbolKind: file
+reason: |-
+  Tool State factory.
+
+  Single dispatch table that maps a typed HAL pin record into
+  the evaluated operator-facing state DTO:
+
+  * SpindleDigitalPins → SpindleDigitalStateDTO
+  * SpindleAnalogPins  → SpindleAnalogStateDTO
+  * ExtruderPins       → ExtruderStateDTO
+  * HeaterPins         → HeaterStateDTO
+
+  The factory is the single place that decides which State DTO a pin
+  record turns into, ensuring consumers can blindly pass any valid 
+  ToolPins object and receive the correct telemetry snapshot.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.448Z
+updatedAt: 2026-12-28T23:01:18.084Z
+anchorHashes:
+  backend/common/mappers/tools/ToolStateMapper.py#method:INT-0189:to_state_dto: sha256:f6dec9905317af34

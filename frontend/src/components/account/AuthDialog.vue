@@ -34,7 +34,7 @@ const title = computed(() => (props.mode === "password" ? "Change password" : "L
 
 const needsRepeat = computed(() => props.mode === "password");
 
-// @intent:INT-0094 The client keeps the session token and hides what the role may not open
+// @intent:INT-0374 Log in or change your password (#131)
 async function submit(): Promise<void> {
   if (busy.value || !props.mode) return;
   error.value = "";

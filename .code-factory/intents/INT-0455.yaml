@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0455
+title: Telemetry
+status: ACTIVE
+language: typescript
+framework: vue
+layer: entity
+symbolName: Telemetry
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.542Z
+updatedAt: 2026-12-28T23:01:18.198Z
+anchorHashes:
+  frontend/src/entities/servoThread/Telemetry.ts#method:INT-0455:toWcsIndex: sha256:927e69cf5045f328
+  frontend/src/entities/servoThread/Telemetry.ts#method:INT-0455:fromJSON: sha256:f0ab5ece3493bb11
+  frontend/src/entities/servoThread/Telemetry.ts#method:INT-0455:fromTelemetryJSON: sha256:391ced28df54a372
+  frontend/src/entities/servoThread/Telemetry.ts#method:INT-0455:toJSON: sha256:1469a6429cadecdc
+  frontend/src/entities/servoThread/Telemetry.ts#method:INT-0455:patch: sha256:1d86ac15eda44644

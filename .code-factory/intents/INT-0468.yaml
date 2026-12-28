@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: INT-0468
+title: Machine-state facade
+status: ACTIVE
+language: typescript
+framework: vue
+layer: facade
+symbolName: machineStateFacade
+symbolKind: file
+reason: |-
+  Machine-state facade. UI-facing API for machine-state reads +
+  writes (set state, set mode, send MDI line, home axis).
+
+  Reads piggyback on the existing ``stores/stateFacade.js`` (which
+  owns the WebSocket transport). Writes go through the generated
+  ``ModulesMachineStateService`` + ``ModulesAxisService`` and always
+  return a ``CommandResult`` so the store / component layer can
+  route through ``reportCommandFailure`` uniformly.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.544Z
+updatedAt: 2026-12-28T23:01:18.203Z
+anchorHashes:
+  frontend/src/facades/machineStateFacade.ts#method:INT-0468:_commandResultFrom: sha256:886b0a33fce3c1a2
+  frontend/src/facades/machineStateFacade.ts#method:INT-0468:setState: sha256:1fdd72a7151811f5
+  frontend/src/facades/machineStateFacade.ts#method:INT-0468:activateEstop: sha256:4c5df85754f9ba78
+  frontend/src/facades/machineStateFacade.ts#method:INT-0468:setMode: sha256:06a2c5be917ad298
+  frontend/src/facades/machineStateFacade.ts#method:INT-0468:sendMdi: sha256:716191e17541381e
+  frontend/src/facades/machineStateFacade.ts#method:INT-0468:setHomeAxis: sha256:ad7300fae1c0f8ca
+  frontend/src/facades/machineStateFacade.ts#method:INT-0468:health: sha256:b165c37944f75694

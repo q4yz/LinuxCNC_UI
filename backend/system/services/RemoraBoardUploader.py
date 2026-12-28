@@ -1,14 +1,5 @@
 """Manual upload of a machine's ``config_<mcu>.txt`` or ``firmware.bin``
-to its Remora SPI board — the Machines explorer's "Upload to board".
-
-Runs ``remora-upload`` (Remora-m8p ``LinuxCNC/Tools``, installed by
-``scripts/install_hal_components.sh``) with the same spidev / GPIO chip
-select / clock as the machine's ``loadrt remora-spi`` line
-(:meth:`RemoraRouterMapper.link_args`), read from the machine's own
-``hardware.json``. The tool only works while LinuxCNC does not own the
-SPI link; :meth:`MachineLifecycleService.upload_to_board` holds the
-lifecycle lock so a start cannot race it.
-"""
+to its Remora SPI board — the Machines explorer's "Upload to board"."""
 from __future__ import annotations
 
 import json

@@ -1,0 +1,42 @@
+schemaVersion: 1
+id: INT-0211
+title: "Debug tab: live HAL pin values (1 Hz) and the oscilloscope stream"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: hal_scope
+symbolKind: file
+reason: |-
+  Debug tab: live HAL pin values (1 Hz) and the oscilloscope stream.
+
+  * ``POST /api/v1/hal/pins/values`` — current values of the given pins
+    (the ones on screen), polled about once a second while visible.
+  * ``WS /ws/hal-scope`` — fast sampling of up to 16 pins. The client sends
+
+        {"type": "configure", "pins": ["motion.spindle-on", ...], "rate_hz": 200}
+        {"type": "stop"}
+
+    and receives ``{"type": "config", "pins": [...], "rate_hz": ...}``
+    once per configure, then ``{"type": "samples", "pins": [...],
+    "t": [seconds since configure], "v": [[values of pin 0], ...],
+    "missed": n}`` blocks about every 50 ms. Bits are sent as 0/1,
+    unreadable values as ``null``. Errors: ``{"type": "error", "message"}``.
+
+  Routing: ``/ws`` and ``/api/v1/hal`` both go to the machine backend
+  (``deploy/nginx/linuxcnc-ui-routes.conf``, vite ``DEV_PROXY``).
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.453Z
+updatedAt: 2026-12-28T23:01:18.094Z
+anchorHashes:
+  backend/machine/routers/hal_scope.py#method:INT-0211:read_pin_values: sha256:d6869f5abf5cd68b
+  backend/machine/routers/hal_scope.py#method:INT-0211:hal_scope: sha256:21e46274ac38d127
+  backend/machine/routers/hal_scope.py#method:INT-0211:enqueue: sha256:306214c2193acf8c
+  backend/machine/routers/hal_scope.py#method:INT-0211:emit: sha256:4744490292a0c936
+  backend/machine/routers/hal_scope.py#method:INT-0211:sender: sha256:967aa8dbef163b19
+  backend/machine/routers/hal_scope.py#method:INT-0211:stop_sampler: sha256:f65058ab37f7c020

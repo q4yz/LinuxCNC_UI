@@ -1,11 +1,4 @@
-"""Base-thread snapshot endpoint.
-
-LinuxCNC's runtime uses two parallel threads:
-* a fast **servo thread** that handles time-critical work.
-* a slower **base thread** that handles bookkeeping (UI updates, status reporting).
-
-The web UI mirrors that split via `/ws/telemetry` and this endpoint.
-"""
+"""Base-thread snapshot endpoint."""
 from __future__ import annotations
 
 from typing import Set
@@ -35,7 +28,7 @@ _VALID_MODES = {"static", "base", "progress", "sensors", "tools", "all"}
     ),
     operation_id="getBaseThreadSnapshot",
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0202 Base-thread snapshot endpoint
 def get_base_thread_snapshot(
         mode: str = Query(
             "all",

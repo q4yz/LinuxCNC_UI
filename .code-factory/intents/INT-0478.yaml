@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: INT-0478
+title: Tools facade
+status: ACTIVE
+language: typescript
+framework: vue
+layer: facade
+symbolName: toolsFacade
+symbolKind: file
+reason: |-
+  Tools facade: spindle / extruder commands and heater targets
+  (``/api/v1/modules/tools``). Every call resolves to a ``CommandResult``
+  (failures included) so the store reports them uniformly. The tool list
+  comes with the base-thread snapshot.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.545Z
+updatedAt: 2026-12-28T23:01:18.207Z
+anchorHashes:
+  frontend/src/facades/toolsFacade.ts#method:INT-0478:fromToolCommand: sha256:a8bc30ad180f7d15
+  frontend/src/facades/toolsFacade.ts#method:INT-0478:failure: sha256:06a94aed0c6c3f68
+  frontend/src/facades/toolsFacade.ts#method:INT-0478:controlSpindle: sha256:b772d9b65edb57eb
+  frontend/src/facades/toolsFacade.ts#method:INT-0478:controlExtruder: sha256:8ffa1df1456c477a
+  frontend/src/facades/toolsFacade.ts#method:INT-0478:setTarget: sha256:829cc4c660a1c902

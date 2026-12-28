@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0555
+title: What a macro button of kind "output" can drive
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: outputTargets
+symbolKind: file
+reason: |-
+  What a macro button of kind "output" can drive, from the machine's live
+  state (``stores/baseThread``: ``io`` and ``leds``) — the stored target is
+  ``"<type>:<id>"`` in the descriptor's ``macroName``:
+
+    out:<id>  [output_pin] switched -> a toggle;  PWM -> a slider 0 … scale
+    fan:<id>  [fan]                 -> a slider 0 … 100 %
+    led:<id>  [neopixel] chain      -> a colour picker (the whole chain)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.559Z
+updatedAt: 2026-12-28T23:01:18.239Z
+anchorHashes:
+  frontend/src/ui/outputTargets.ts#method:INT-0555:pretty: sha256:4821ec6ded2a077c
+  frontend/src/ui/outputTargets.ts#method:INT-0555:outputTargets: sha256:941e32f78bf3bdbf
+  frontend/src/ui/outputTargets.ts#method:INT-0555:findTarget: sha256:cb62f7beed0128e1
+  frontend/src/ui/outputTargets.ts#method:INT-0555:splitTarget: sha256:b3bc72b7307416da

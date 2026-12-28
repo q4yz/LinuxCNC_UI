@@ -7,7 +7,20 @@ framework: fastapi
 layer: service
 symbolName: ProgramService
 symbolKind: class
-reason: Open, start, pause, resume and stop are used by the UI, the slicer upload and jobs; LinuxCNC has no total line count for progress.
+reason: |-
+  Open, start, pause, resume and stop are used by the UI, the slicer upload and jobs; LinuxCNC has no total line count for progress.
+
+  Program module service — :class:`ProgramService`.
+
+  This is the canonical home for the program-lifecycle facade that
+  used to live on ``backend.services.machine_service.MachineControlService`.
+  The HTTP edge (``backend/modules/program/router.py``) is a thin
+  wrapper around :func:`get_program_lifecycle_service`; this module
+  owns the G-code program lifecycle (load / unload / start / stop /
+  pause / resume / progress).
+
+  Its :class:`ProgramProgressResponse` lives in
+  ``models/program/ProgramModels.py``.
 whyThisWorkedBest: One facade owns the lifecycle; the file is counted once at open and cached so progress polls never reread it.
 alternativesRejected: []
 lessonsLearned: []
@@ -17,14 +30,8 @@ tags:
   - program
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:32.000Z
-updatedAt: 2026-12-26T19:34:55.969Z
+updatedAt: 2026-12-28T23:01:18.022Z
 anchorHashes:
-  backend/machine/services/program/line_count_cache.py#method:INT-0066:register: sha256:de48d1b4b95bb258
-  backend/machine/services/program/line_count_cache.py#method:INT-0066:lookup: sha256:dfd98821b9454257
-  backend/machine/services/program/line_count_cache.py#method:INT-0066:unregister_all: sha256:e7a99fd8c5b44124
-  backend/machine/services/program/line_count_cache.py#method:INT-0066:count_lines: sha256:90ab3bf42857fedd
-  backend/machine/services/program/loaded_program.py#method:INT-0066:is_empty_program: sha256:e649f98f9362d57e
-  backend/machine/services/program/loaded_program.py#method:INT-0066:loaded_file: sha256:c9c47e611a447dde
   backend/machine/services/program/ProgramService.py#method:INT-0066:preload_hal_pins: sha256:1254d63f4c71048d
   backend/machine/services/program/ProgramService.py#method:INT-0066:_pause_inspect_pins: sha256:43464fcbabb92700
   backend/machine/services/program/ProgramService.py#method:INT-0066:_is_program_loaded: sha256:798e086cfd440501

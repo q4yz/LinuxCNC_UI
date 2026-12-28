@@ -1,19 +1,4 @@
-"""Empty-bed check before Z homes (UI setting ``smart.bed_check``, off by default).
-
-Homing Z drives the nozzle and the bed together; with a print still on the
-bed that is a crash. With the check on, ``HomingRoutineService`` homes X and
-Y first — the head is then out of the way, always at the same place — and
-asks :meth:`BedCheckService.refuse_z_homing` before anything goes towards
-the bed. Z's height is unknown then; ``bed_compare`` finds the bed in the
-picture by itself.
-
-It fails safe: no camera, too dark, no picture of the empty bed or an
-unclear one also refuses. The operator looks and lets the next homing pass
-(:meth:`skip_next`).
-
-Files (``data/bed_check/``): ``references.json`` and ``reference_<id>.jpg``
-(the empty bed), ``picture.jpg`` (the last one taken).
-"""
+"""Empty-bed check before Z homes (UI setting ``smart.bed_check``, off by default)."""
 from __future__ import annotations
 
 import asyncio

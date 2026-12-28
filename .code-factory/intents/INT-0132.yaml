@@ -1,0 +1,43 @@
+schemaVersion: 1
+id: INT-0132
+title: Manages G-code files in nc_files/
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: ProgramFileService
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0044 (Every file root goes through one FileService with per-root policy)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.433Z
+updatedAt: 2026-12-28T23:01:18.060Z
+anchorHashes:
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:gcode_filter: sha256:95567c47e813131b
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:read_head: sha256:53972e8c4e842d9f
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:save_upload_stream: sha256:91918aeeeb82de87
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:save_upload: sha256:362b7df7899df769
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:write_file: sha256:4c2b717ec710c75a
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:_convert_in_background: sha256:ebe69475e73ed847
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:_convert_and_store: sha256:2b0613339cbe9bdb
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:_convert_in_worker: sha256:f174a5f7a37f1cd2
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:_bed: sha256:8e16abf5c0c4224c
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:_merge_tolerance: sha256:bb3d5ea1f10de4fe
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:_machine_payload: sha256:534617443834bfc6
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:_velocity_extrusion: sha256:32499c32cda34bdf
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:_part_fans: sha256:f5d0eabf42a2521f
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:qualified: sha256:9030e2a76244a305
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:_led_names: sha256:caddee0e4158e022
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:_macro_names: sha256:5e77ce61e67891fc
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:ensure_empty_program: sha256:f5a4018b3624cdf0
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:delete_file: sha256:e8b96b69d6042a24
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:resolve_program_path: sha256:524048b9b5024cef
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:list_program_files: sha256:1058ccef757582c8
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:conversion_state: sha256:0362bae6195e83e9

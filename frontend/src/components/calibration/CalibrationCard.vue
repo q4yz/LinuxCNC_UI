@@ -1,8 +1,6 @@
 <script setup lang="ts">
 // One calibration on the Calibration tab: last tested, result, reminder
-// (once), benefit, instructions, its parameters and Start. Bed mesh opens
-// its details in a pop-up; Probe Z offset shows the paper-test buttons
-// while its session runs.
+// (once), benefit, instructions, its parameters and Start.
 import { computed, ref, watch } from "vue";
 import type { CalibrationItem } from "../../facades/calibrationFacade";
 import { CALIBRATIONS, REMINDER_PRESETS, addDays, relativeDate } from "../../config/calibrations";
@@ -43,9 +41,9 @@ watch(
 // guided calibrations: what was measured on the test print
 const measured = ref<Record<string, number | null>>({});
 // optional inputs (the all-in-one print): measure what you want
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0380 One calibration on the Calibration tab
 const isOptional = (p: unknown): boolean => !!(p as { optional?: boolean }).optional;
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0380 One calibration on the Calibration tab
 const filled = (name: string): boolean => typeof measured.value[name] === "number" && !Number.isNaN(measured.value[name]);
 const measuredComplete = computed(() => {
   const inputs = props.item.inputs ?? [];
@@ -53,13 +51,13 @@ const measuredComplete = computed(() => {
   if (props.item.kind !== "all_in_one") return true;
   return inputs.some((p) => filled(p.name)) || Math.abs(Number(props.item.values?.live_offset ?? 0)) >= 1e-4;
 });
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0380 One calibration on the Calibration tab
 function submitMeasured() {
   const values: Record<string, number> = {};
   for (const p of props.item.inputs ?? []) if (filled(p.name)) values[p.name] = Number(measured.value[p.name]);
   emit("submit", values);
 }
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0380 One calibration on the Calibration tab
 const inputLabel = (name: string): string => name.replace(/_/g, " ");
 
 const liveOffset = computed(() => {
@@ -83,7 +81,7 @@ const paperMoving = computed(() => (curve.value ? !!props.item.values?.moving : 
 // the probe temperature curve: start → probe → heat → probe → heat → probe → finished
 const CURVE_STEPS = ["Start", "Probe (cold)", "Heat", "Probe", "Heat", "Probe", "Finished"];
 const curveStep = computed(() => Number(props.item.values?.step ?? 0));
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0380 One calibration on the Calibration tab
 const curveTemp = (k: number): string => {
   const temps = props.item.values?.temps as number[] | undefined;
   if (k === 1) return "";
@@ -95,12 +93,12 @@ const soakLeft = computed(() => {
   if (typeof s !== "number") return "";
   return `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 });
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0380 One calibration on the Calibration tab
 const fmtC = (v: unknown): string => (typeof v === "number" ? `${v.toFixed(1)} °C` : "—");
 /** Paper test steps (mm): the nozzle starts at the probe's trigger height,
  *  a few mm above the bed — coarse to get close, fine for the paper. */
 const PAPER_STEPS = [-1, -0.5, -0.1, -0.01, 0.01, 0.1, 0.5, 1];
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0380 One calibration on the Calibration tab
 const fmtMm = (v: unknown, signed = false): string =>
   typeof v === "number" ? `${signed && v >= 0 ? "+" : ""}${v.toFixed(3)} mm` : "—";
 const startLabel = computed(() => {
@@ -128,7 +126,7 @@ const status = computed(() => {
 
 const inUse = computed(() => {
   const v = props.item.values ?? {};
-  // @intent:INT-0106 Machine cards show store state and send commands through facades
+  // @intent:INT-0380 One calibration on the Calibration tab
   const fmt = (x: unknown, d = 3) => (typeof x === "number" ? x.toFixed(d) : "—");
   switch (props.item.kind) {
     case "pid":
@@ -158,12 +156,12 @@ const inUse = computed(() => {
   }
 });
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0380 One calibration on the Calibration tab
 function setPreset(days: number) {
   emit("reminder", addDays(days));
   editingReminder.value = false;
 }
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0380 One calibration on the Calibration tab
 function saveReminder() {
   emit("reminder", reminderDate.value || null);
   editingReminder.value = false;

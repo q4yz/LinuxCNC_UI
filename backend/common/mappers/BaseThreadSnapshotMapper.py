@@ -1,15 +1,4 @@
-"""Mapper for the base-thread snapshot response.
-
-Builds a :class:`models.BaseThreadStateResponse.BaseThreadSnapshotResponse`
-from the already-populated sub-snapshot dicts produced by the
-``_read_progress`` / ``_sensors_snapshot`` / ``_tools_snapshot`` /
-``_axis_state`` helpers in :mod:`routers.base_thread`.
-
-The router owns the decision of *which* sub-snapshots to compute
-(controlled by ``?mode=``); this mapper only assembles the
-:class:`BaseThreadSnapshotResponse` and stamps the snapshot's
-``timestamp``.
-"""
+"""Mapper for the base-thread snapshot response."""
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -30,7 +19,7 @@ from mappers.tools.ToolResponseMapper import ToolStateResponseModel
 from models.tools.HeaterModels import HeaterStateResponse
 
 
-# @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+# @intent:INT-0164 Mapper for the base-thread snapshot response
 def _utc_timestamp() -> str:
     return (
         datetime.now(timezone.utc)
@@ -42,7 +31,7 @@ def _utc_timestamp() -> str:
 class BaseThreadSnapshotMapper:
     """Assembles the per-request base-thread snapshot payload."""
 
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0164 Mapper for the base-thread snapshot response
     @classmethod
     def to_response(
         cls,

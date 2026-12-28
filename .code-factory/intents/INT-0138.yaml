@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0138
+title: A dynamic HAL signal name that can only be read, not written
+status: ACTIVE
+language: python
+framework: fastapi
+layer: dto
+symbolName: ReadOnlyDynamicHalPin
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0040 (HAL pins are typed DTOs; every write goes through one component connection)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.434Z
+updatedAt: 2026-12-28T23:01:18.062Z
+anchorHashes:
+  backend/common/dtos/pins/ReadOnlyDynamicHalPin.py#method:INT-0138:get_value: sha256:0ec87c8059638e85
+  backend/common/dtos/pins/ReadOnlyDynamicHalPin.py#method:INT-0138:set_value: sha256:cc412a60de0dbb87
+  backend/common/dtos/pins/ReadOnlyDynamicHalPin.py#method:INT-0138:get_doc_string: sha256:3af87babb46f5e0a
+  backend/common/dtos/pins/ReadOnlyDynamicHalPin.py#method:INT-0138:get_direction: sha256:36bcff1692d3e2df
+  backend/common/dtos/pins/ReadOnlyDynamicHalPin.py#method:INT-0138:get_pin_name: sha256:ef24562a739374d9

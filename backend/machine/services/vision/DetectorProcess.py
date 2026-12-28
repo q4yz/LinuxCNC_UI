@@ -22,14 +22,14 @@ class DetectorProcess:
         self._folder = folder
         self._process: asyncio.subprocess.Process | None = None
 
-    # @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+    # @intent:INT-0265 The machine backend's end of detector_worker
     async def _spawn(self, *extra: str) -> None:
         env = dict(os.environ, PYTHONPATH=os.pathsep.join(p for p in sys.path if p))
         self._process = await asyncio.create_subprocess_exec(
             sys.executable, "-m", "services.vision.detector_worker", self.detector_id, str(self._folder), *extra,
             stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL, env=env)
 
-    # @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+    # @intent:INT-0265 The machine backend's end of detector_worker
     async def _answer(self, timeout: float) -> dict[str, object]:
         process = self._process
         assert process is not None and process.stdout is not None
@@ -51,7 +51,7 @@ class DetectorProcess:
             raise DetectorError(str(answer["error"]))
         return dict(answer)
 
-    # @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+    # @intent:INT-0265 The machine backend's end of detector_worker
     async def install(self) -> None:
         await self._spawn("--install")
         try:
@@ -59,7 +59,7 @@ class DetectorProcess:
         finally:
             await self.stop()
 
-    # @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+    # @intent:INT-0265 The machine backend's end of detector_worker
     async def look(self, jpeg: bytes) -> float:
         """The picture's score; starts the process when it does not run."""
         if self._process is None or self._process.returncode is not None:
@@ -80,7 +80,7 @@ class DetectorProcess:
         assert isinstance(score, (int, float))
         return float(score)
 
-    # @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+    # @intent:INT-0265 The machine backend's end of detector_worker
     async def stop(self) -> None:
         process, self._process = self._process, None
         if process is None:

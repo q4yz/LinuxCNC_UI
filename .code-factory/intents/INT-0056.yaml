@@ -7,7 +7,35 @@ framework: fastapi
 layer: service
 symbolName: TimelapseService
 symbolKind: class
-reason: Operators want a timelapse of every print without setting up anything per print.
+reason: |-
+  Operators want a timelapse of every print without setting up anything per print.
+
+  Timelapse: camera frames of every print, then a video.
+
+  On (UI setting ``timelapse.enabled``, on unless switched off), every job
+  the :class:`~services.program.JobTracker.JobTracker` runs is recorded. A
+  frame is taken:
+
+  * **slicer** — at the slicer's own timelapse frames, when the file has
+    them (``TIMELAPSE_TAKE_FRAME``, ``M240``, Bambu's ``M971 S11``): the
+    converter turned each into a short dwell marked ``[timelapse frame]``
+    and the frame is taken while the head stands there (its layer-change
+    G-code put it where the slicer wants it);
+  * **layer** — else at every layer change (``;LAYER_CHANGE``,
+    ``; CHANGE_LAYER``, ``;LAYER:<n>``, kept by the converter), without
+    moving the head;
+  * **interval** — a file without either: every :attr:`INTERVAL_S`;
+
+  plus one last frame of the finished part. A frame is one JPEG cut from
+  the default camera's MJPEG stream (the fan-out the browser's live view
+  uses); ``ffmpeg`` (when installed) renders ``timelapse.mp4`` at
+  :attr:`FPS` once the print ended.
+
+  The last :attr:`RECENT` prints' timelapses are kept on their own: a new
+  print drops the oldest. A **saved** one is kept until it is deleted.
+
+  Each print is a folder in ``data/timelapse/<id>/``: ``frame_00001.jpg``...,
+  ``meta.json`` and ``timelapse.mp4``.
 whyThisWorkedBest: The converter marks slicer frame commands as short dwells, so the frame is taken while the head stands where the slicer put it; without them each layer change is a frame. Recording follows the JobTracker's jobs.
 alternativesRejected:
   - "Frames on a timer: the head blurs through every frame."
@@ -19,7 +47,7 @@ tags:
   - timelapse
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:22.000Z
-updatedAt: 2026-12-24T15:38:00.575Z
+updatedAt: 2026-12-28T23:01:17.465Z
 anchorHashes:
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:camera_orientation: sha256:8ab3c8c7951f56e2
   backend/machine/services/camera/TimelapseService.py#method:INT-0056:video_filter: sha256:24c4bcb7a64ea909

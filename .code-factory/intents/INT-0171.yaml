@@ -1,0 +1,20 @@
+schemaVersion: 1
+id: INT-0171
+title: FanMapper
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: FanMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.444Z
+updatedAt: 2026-12-28T23:01:18.076Z
+anchorHashes:
+  backend/common/mappers/fans/FanMapper.py#method:INT-0171:from_dict_to_FanPins: sha256:ed7c8346be1eb286

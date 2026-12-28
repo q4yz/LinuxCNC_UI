@@ -17,7 +17,7 @@ const error = ref('')
 const auth = useAuthStore()
 const canDelete = computed(() => auth.can('files.write'))
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0392 The Files page's Statistics tab
 async function load(): Promise<void> {
   loading.value = true
   try {
@@ -32,7 +32,7 @@ async function load(): Promise<void> {
   }
 }
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0392 The Files page's Statistics tab
 async function remove(job: JobRecord): Promise<void> {
   try {
     await jobsFacade.remove(job.id)
@@ -42,7 +42,7 @@ async function remove(job: JobRecord): Promise<void> {
   }
 }
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0392 The Files page's Statistics tab
 async function clearAll(): Promise<void> {
   const ok = await useConfirm({
     title: 'Clear the statistics',

@@ -7,7 +7,22 @@ framework: fastapi
 layer: core
 symbolName: UserStore
 symbolKind: class
-reason: Both backends need the same accounts (the system backend changes them, the machine backend checks tokens), and a fresh or locked-out controller must still be reachable.
+reason: |-
+  Both backends need the same accounts (the system backend changes them, the machine backend checks tokens), and a fresh or locked-out controller must still be reachable.
+
+  User accounts (#131): a SQLite database both backends read.
+
+  ``backend/data/users.db`` (``LINUXCNC_UI_USERS_DB`` overrides it). The
+  system backend creates and changes accounts; the machine backend only
+  reads them to check a session token (:mod:`core.session_token`).
+
+  An account is a name, a password (scrypt) and a role (``admin``,
+  ``user`` or ``viewer``; :mod:`core.permissions`). Like SSH on a fresh
+  system there is always a login: an empty database gets the default
+  admin ``remora`` / ``remora`` (change its password). Deleting
+  ``users.db`` brings that default back — the way out when locked out. ``token_version``
+  revokes every session token of the account when it changes (password
+  changed, "log out everywhere"); a deleted account's tokens fail too.
 whyThisWorkedBest: SQLite in WAL mode is shared by two processes with transactions and no server. scrypt hashes the passwords. An empty database gets remora/remora like SSH on a fresh system, so deleting users.db is the documented way out when locked out.
 alternativesRejected:
   - "Accounts in a JSON file: no safe concurrent writes between two processes."
@@ -22,7 +37,7 @@ tags:
   - sqlite
 linkedIssueId: null
 createdAt: 2026-12-07T20:16:02.000Z
-updatedAt: 2026-12-07T20:16:05.076Z
+updatedAt: 2026-12-28T23:01:17.427Z
 anchorHashes:
   backend/common/core/users_db.py#method:INT-0020:hash_password: sha256:f1652d78b8fb8a7f
   backend/common/core/users_db.py#method:INT-0020:verify_password: sha256:8dacfab019f91e89

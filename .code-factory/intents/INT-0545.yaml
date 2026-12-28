@@ -1,0 +1,22 @@
+schemaVersion: 1
+id: INT-0545
+title: BaseRange
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: BaseRange
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.558Z
+updatedAt: 2026-12-28T23:01:18.235Z
+anchorHashes:
+  frontend/src/ui/BaseRange.vue#method:INT-0545:readValue: sha256:10fcb714cfa8bdc1
+  frontend/src/ui/BaseRange.vue#method:INT-0545:onInput: sha256:2ea94175131079ae
+  frontend/src/ui/BaseRange.vue#method:INT-0545:onChange: sha256:0989422c45a50f59

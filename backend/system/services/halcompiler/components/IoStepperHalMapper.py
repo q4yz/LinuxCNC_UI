@@ -1,7 +1,5 @@
 """``[io_stepper <name>]`` -> :class:`HalFragment`: a motor on an
-``[io_board]`` for macros. Its pins route as one ``STEP`` / ``DIR`` /
-``ENABLE`` motor with its ``motor_id`` (``IoBoardRouterMapper`` wires the
-command channel, the E-stop gate, abort and ``stop-ext``)."""
+``[io_board]`` for macros."""
 from __future__ import annotations
 
 from mappers.machineconfig import PinStringMapper

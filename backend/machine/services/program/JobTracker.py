@@ -1,23 +1,4 @@
-"""One print = one job, from Start until the program has ended.
-
-A print's start runs homing and levelling first (``PrintStartService``:
-MANUAL / MDI moves, short idle gaps between them), then ``AUTO_RUN``. From
-LinuxCNC's raw state alone the UI saw Busy -> Idle -> Busy -> Running and the
-loaded file flickered. The telemetry reports the job instead
-(``ServoThreadService``): ``job_active`` from Start until the machine has
-been idle for :attr:`SETTLE_S` (finished, stopped, failed), and ``file`` =
-the job's file all along — the UI shows Running and the job's program.
-
-How a job ended (the print statistics, ``JobHistory``; the timelapse):
-
-* ``completed`` — the program ran to its end (motion reached the last
-  lines of the file);
-* ``cancelled`` — Stop;
-* ``aborted`` — E-stop or the machine switched off before the end;
-* ``failed`` — it went idle before the end otherwise (an error).
-
-Listeners (:meth:`JobTracker.add_listener`) hear the start and the end.
-"""
+"""One print = one job, from Start until the program has ended."""
 from __future__ import annotations
 
 import logging

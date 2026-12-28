@@ -1,14 +1,6 @@
 <script setup lang="ts">
 // The Files page: a switch at the top between the G-code / NGC programs
 // (``FileManager``), the prints' timelapses and the print statistics.
-// The tab rides in the URL (``?tab=timelapse``) so a reload or a link
-// keeps it.
-//
-// ``edit`` events are forwarded as-is to the parent (``App.vue``) so the
-// full-screen ``ConfigEditor`` receives the same mode tag. Keeping
-// the forwarding in the view (not in ``FileManager``) preserves
-// the layout-vs-display boundary and lets the file list be reused
-// in other layouts.
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import FileManager from '../components/FileManager.vue';
@@ -20,7 +12,7 @@ const emit = defineEmits(['edit']);
 
 // ``...args`` keeps the four-argument inner-emit signature so
 // ``mode="profile"`` survives the trip up to App.vue.
-// @intent:INT-0102 Views compose panels for one page and keep page-level state only
+// @intent:INT-0564 The Files page
 function handleEdit(...args: unknown[]) {
   emit('edit', ...args);
 }
@@ -40,7 +32,7 @@ const tab = computed<TabId>(() => {
   return TABS.find((t) => t.id === wanted)?.id ?? 'programs';
 });
 
-// @intent:INT-0102 Views compose panels for one page and keep page-level state only
+// @intent:INT-0564 The Files page
 function select(id: TabId) {
   if (id === tab.value) return;
   void router.replace({ query: { ...route.query, tab: id === 'programs' ? undefined : id } });

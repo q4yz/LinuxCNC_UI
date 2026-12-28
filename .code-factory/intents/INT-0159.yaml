@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: INT-0159
+title: Test shortcuts into the mock
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: mock_helpers
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0039 (The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.442Z
+updatedAt: 2026-12-28T23:01:18.072Z
+anchorHashes:
+  backend/common/hardware/mock/test_helpers/mock_helpers.py#method:INT-0159:seed_temperature: sha256:b4d379921b0ec0fa
+  backend/common/hardware/mock/test_helpers/mock_helpers.py#method:INT-0159:seed_spindle: sha256:917b6aab846e70c5
+  backend/common/hardware/mock/test_helpers/mock_helpers.py#method:INT-0159:seed_spindle_actual: sha256:13461908fceb919c
+  backend/common/hardware/mock/test_helpers/mock_helpers.py#method:INT-0159:force_hal_pin: sha256:9ef39dbce38c8765
+  backend/common/hardware/mock/test_helpers/mock_helpers.py#method:INT-0159:set_mock_task_state: sha256:e9f5f6a121a7a4bd
+  backend/common/hardware/mock/test_helpers/mock_helpers.py#method:INT-0159:set_mock_program_file: sha256:ebb166fd0a3abd1e
+  backend/common/hardware/mock/test_helpers/mock_helpers.py#method:INT-0159:reset_program_state: sha256:894fbc9ed8ff29b8
+  backend/common/hardware/mock/test_helpers/mock_helpers.py#method:INT-0159:reset_error_history: sha256:f930c5f314a78755
+  backend/common/hardware/mock/test_helpers/mock_helpers.py#method:INT-0159:push_mock_error: sha256:41f6d684bc51558f
+  backend/common/hardware/mock/test_helpers/mock_helpers.py#method:INT-0159:reset_simulator_state: sha256:ebf37e4524f6cdd0

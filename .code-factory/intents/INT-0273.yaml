@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0273
+title: /api/v1/agent/chat and /api/v1/agent/config
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: agent_chat
+symbolKind: file
+reason: |-
+  ``/api/v1/agent/chat`` and ``/api/v1/agent/config`` — the in-app
+  assistant (``services/AssistantChatService.py``). The API key is
+  write-only: reads report only whether one is set and its last four
+  characters.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.491Z
+updatedAt: 2026-12-28T23:01:18.122Z
+anchorHashes:
+  backend/system/routers/agent_chat.py#method:INT-0273:_config: sha256:0f4620c56a099640
+  backend/system/routers/agent_chat.py#method:INT-0273:_conversation: sha256:15a4216a032408d1
+  backend/system/routers/agent_chat.py#method:INT-0273:get_config: sha256:7b37565270c72aa0
+  backend/system/routers/agent_chat.py#method:INT-0273:update_config: sha256:50d799ae7f641d22
+  backend/system/routers/agent_chat.py#method:INT-0273:send: sha256:862e32fda3849b81
+  backend/system/routers/agent_chat.py#method:INT-0273:get_conversation: sha256:a88bf88a34224293
+  backend/system/routers/agent_chat.py#method:INT-0273:stop: sha256:2d3b23702fd63c2e
+  backend/system/routers/agent_chat.py#method:INT-0273:delete: sha256:f19413c8d46829e5

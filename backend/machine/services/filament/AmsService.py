@@ -1,17 +1,4 @@
-"""The AMS in the machine backend (``[ams]``): pure HAL-pin facade.
-
-No serial port, no client, no protocol — ``io-<board>`` owns the hardware and
-NGC M-codes (``M640``–``M644`` via ``o<io_move>``) run the tool changes.
-This service only:
-
-* reads ``webgui.ams-connected``, ``webgui.ams-slot-<n>-sensor`` and the
-  ``[input_pin]`` filament sensors for the 1 Hz UI snapshot;
-* drives the ``webgui.ams-manual-*`` -> ``io-<board>.manual.*`` command port
-  for manual feed / wind-back (works even while a print is paused);
-* drives ``webgui.io-abort`` for UI stop-all;
-* keeps ``webgui.ams-current`` (loaded slot: -1 none, -2 unknown), told by the
-  NGC through the user M-code ``M187``.
-"""
+"""The AMS in the machine backend (``[ams]``): pure HAL-pin facade."""
 from __future__ import annotations
 
 import asyncio
@@ -115,7 +102,7 @@ class AmsService(HalPinService):
 
     # -- HAL --------------------------------------------------------------- #
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def preload_hal_pins(self) -> None:
         if self.config is None:
             from models.machineconfig.HardwareRecords import HardwareRecords
@@ -161,7 +148,7 @@ class AmsService(HalPinService):
             slot_modes=slot_modes,
         )
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def apply_initial(self) -> None:
         self._current = self._stored_slot()
         if self._pins is None:
@@ -170,7 +157,7 @@ class AmsService(HalPinService):
         self._write(self._pins.abort, False)
         self._write(self._pins.manual_start, False)
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     @staticmethod
     def _write(pin: Any, value: Any) -> None:
         try:
@@ -178,7 +165,7 @@ class AmsService(HalPinService):
         except Exception as exc:  # noqa: BLE001
             logger.warning("AMS: HAL write failed: %s", exc)
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     @staticmethod
     def _read(pin: Any) -> Any:
         try:
@@ -189,22 +176,22 @@ class AmsService(HalPinService):
 
     # -- lifecycle --------------------------------------------------------- #
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     @property
     def slot_count(self) -> int:
         return len(self.config.slots) if self.config is not None else 4
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     @property
     def configured(self) -> bool:
         return self.config is not None
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     @property
     def changing(self) -> bool:
         return self._busy
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     async def start(self) -> None:
         if self.config is None:
             return
@@ -214,13 +201,13 @@ class AmsService(HalPinService):
             self._write(self._pins.current, float(self._current))
         logger.info("AMS: started (HAL-only, %d slots)", self.slot_count)
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     async def stop(self) -> None:
         self._loop = None
 
     # -- loaded slot ------------------------------------------------------- #
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def _stored_slot(self) -> int:
         try:
             value = int(json.loads(self._state_file.read_text(encoding="utf-8")).get("current_slot", contract.NO_SLOT))
@@ -229,7 +216,7 @@ class AmsService(HalPinService):
         valid = (contract.NO_SLOT, contract.UNKNOWN_SLOT, *range(self.slot_count))
         return value if value in valid else contract.NO_SLOT
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def set_current(self, slot: int) -> None:
         """The operator says which slot is really loaded (after handling it by hand)."""
         if self.config is None:
@@ -238,7 +225,7 @@ class AmsService(HalPinService):
             raise ConflictError("A tool change or manual move is running.")
         self._store_current(slot)
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def record_current(self, slot: int) -> None:
         """``M187 P<slot>`` from the tool change's NGC: what is loaded now
         (-2 while filament moves, so an aborted change is not guessed at)."""
@@ -248,7 +235,7 @@ class AmsService(HalPinService):
             raise BadRequestError(f"M187: slot must be -2 to {self.slot_count - 1}, got {slot}")
         self._store_current(slot)
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def _store_current(self, slot: int) -> None:
         self._current = slot
         self.last_error = ""
@@ -259,7 +246,7 @@ class AmsService(HalPinService):
         except OSError as exc:
             logger.warning("AMS: could not store the loaded slot: %s", exc)
 
-    # @intent:INT-0109 The AMS slots' materials reach slicers through Moonraker's lane_data
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def set_material(self, index: int, material: AmsMaterial | None) -> None:
         """The operator says what is in a slot (``None``: forget it). Allowed
         at any time, also while a print runs: nothing moves."""
@@ -274,13 +261,13 @@ class AmsService(HalPinService):
 
     # -- state ------------------------------------------------------------- #
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def _default_sensor(self, name: str) -> bool | None:
         from services.io.IoService import get_io_service
 
         return get_io_service().input_value(name)
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def _read_sensor(self, name: str | None) -> bool | None:
         if not name:
             return None
@@ -290,13 +277,13 @@ class AmsService(HalPinService):
             logger.debug("AMS: sensor %r read failed: %s", name, exc)
             return None
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def _default_analog(self, name: str) -> float | None:
         from services.io.IoService import get_io_service
 
         return get_io_service().analog_input_value(name)
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def _read_buffer(self) -> float | bool | None:
         """The ``buffer`` sensor: an [analog_input]'s reading, or for an
         [input_pin] whether the buffer is under tension (``None``: no buffer,
@@ -317,7 +304,7 @@ class AmsService(HalPinService):
         # the same sense as ams_feed.comp: on = 1, off = 0
         return on == (self.config.buffer_tension > self.config.buffer_neutral)
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def _default_task_state(self) -> int | None:
         from hardware.Connection import get_stat_channel
 
@@ -327,7 +314,7 @@ class AmsService(HalPinService):
         stat.poll()
         return int(stat.task_state)
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def _out_of_estop(self) -> bool:
         """The board's own gate is ``io-<board>.enable``, FALSE in E-stop only
         (a machine that is merely off does not stop it). Without LinuxCNC's
@@ -338,7 +325,7 @@ class AmsService(HalPinService):
             logger.debug("AMS: task state read failed: %s", exc)
             return True
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def _is_following(self) -> bool:
         """A slot's motor really follows. Not ``ams-feed.active``: that only
         asks for it, also in E-stop, without a link or after a manual move."""
@@ -346,7 +333,7 @@ class AmsService(HalPinService):
             return False
         return any(self._read(pin) == _MODE_FOLLOW for pin in self._pins.slot_modes.values())
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def state(self) -> AmsStateResponse:
         if self.config is None:
             return AmsStateResponse(configured=False)
@@ -382,7 +369,7 @@ class AmsService(HalPinService):
 
     # -- manual command port (works while paused) -------------------------- #
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     async def _manual_move(self, index: int, distance: float, speed: float, stop_mode: int = motion_io.STOP_NONE) -> float:
         if self.config is None:
             raise ConflictError("This machine has no [ams] in its profile.")
@@ -435,15 +422,15 @@ class AmsService(HalPinService):
         finally:
             self._busy = False
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     async def feed(self, index: int, length: float, speed: float) -> None:
         await self._manual_move(index, abs(length), speed)
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     async def unwind(self, index: int, length: float, speed: float) -> None:
         await self._manual_move(index, -abs(length), speed)
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def abort_all(self, active: bool) -> None:
         """Drive ``webgui.io-abort`` (TRUE holds all IO-board motors stopped)."""
         if self._pins is not None:
@@ -451,7 +438,7 @@ class AmsService(HalPinService):
 
     # -- console / MDI / macro helpers ------------------------------------- #
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def run_op_blocking(self, op: int, slot: int = contract.NO_SLOT, timeout: float = 900.0) -> None:
         """Run M640–M644 through MDI (for macros and console commands)."""
         if self.config is None:
@@ -472,7 +459,7 @@ class AmsService(HalPinService):
             raise BadRequestError(f"unknown AMS operation {op}")
         get_state_service().run_mdi(cmd)
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def translate_mdi(self, command: str) -> str:
         """``T<n>`` / ``AMS_CHANGE_TOOL TOOL=<n>`` typed in MDI -> ``M640 P<n>``."""
         if self.config is None:
@@ -482,7 +469,7 @@ class AmsService(HalPinService):
             match = re.search(r"TOOL\s*=\s*(-?\d+)", command, re.IGNORECASE)
         return f"{contract.M_CODE} P{int(match.group(1))}" if match else command
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def home_xy_first(self, command: str, then: Callable[[], None]) -> bool:
         """A typed tool change parks and cuts at machine positions, which mean
         nothing before X and Y are homed (``NO_FORCE_HOMING``): home those two,
@@ -501,7 +488,7 @@ class AmsService(HalPinService):
         homing.start_xy(then)
         return True
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def run_command(self, command: str) -> bool:
         """``AMS_FEED`` / ``AMS_RETRACT`` / ``AMS_LOAD`` / ``AMS_UNLOAD`` /
         ``AMS_FEED_TO_SENSOR`` / ``AMS_ASSIST`` typed in the console."""
@@ -527,7 +514,7 @@ class AmsService(HalPinService):
             return True
         raise BadRequestError(f"Unknown AMS command {word}")
 
-    # @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def _run_from_thread(self, coro: Any, timeout: float = 30.0) -> None:
         if self._loop is None:
             coro.close()
@@ -545,7 +532,7 @@ class AmsService(HalPinService):
 _service: AmsService | None = None
 
 
-# @intent:INT-0029 The ACE tool change is an M640 NGC contract over HAL pins with the backend
+# @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
 def get_ams_service() -> AmsService:
     global _service
     if _service is None:

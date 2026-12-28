@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: INT-0176
+title: STM32 GPIO name -> the underscored spelling Remora's config.txt
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: RemoraFirmwarePinMapper
+symbolKind: file
+reason: |-
+  STM32 GPIO name -> the underscored spelling Remora's `config.txt` expects.
+
+  Klipper (and this project's `.cfg` grammar) writes STM32 pins without a
+  separator — `PF13`, `PA0`. Remora's firmware config uses an underscore
+  between the port letter and the pin number — `PF_13`, `PA_0` — see the
+  real, working reference at `machine_config/example/ender3/config.txt`
+  (every `"Pin"`/`"Step Pin"`/`"RX pin"` value there is underscored).
+  Getting this wrong doesn't fail loudly: `ArduinoJSON` just won't match
+  the pin name against the board's pin table, so the module silently
+  never initialises.
+
+  Only used building `config.txt` firmware modules — never in `.hal`
+  text, which doesn't care about hardware pin-naming conventions at all.
+
+  Related: INT-0042 (Klipper pin strings are parsed once and spelled per target by small mappers)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.446Z
+updatedAt: 2026-12-28T23:01:18.078Z
+anchorHashes:
+  backend/common/mappers/machineconfig/RemoraFirmwarePinMapper.py#method:INT-0176:to_firmware_pin: sha256:bfe0eb9f2af04f4c

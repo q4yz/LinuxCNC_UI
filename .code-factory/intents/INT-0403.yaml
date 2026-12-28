@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0403
+title: Shared behaviour of the Profiles / Machines explorers' "⋮" menu
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: explorerActions
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.535Z
+updatedAt: 2026-12-28T23:01:18.176Z
+anchorHashes:
+  frontend/src/components/machineconfig/explorerActions.ts#method:INT-0403:suggestCopyPath: sha256:1576c6a621f3784b
+  frontend/src/components/machineconfig/explorerActions.ts#method:INT-0403:folderContents: sha256:08408ecf26c952e3
+  frontend/src/components/machineconfig/explorerActions.ts#method:INT-0403:plural: sha256:c817b490e686723b
+  frontend/src/components/machineconfig/explorerActions.ts#method:INT-0403:confirmDelete: sha256:71165fa9fc7fc7ef
+  frontend/src/components/machineconfig/explorerActions.ts#method:INT-0403:downloadText: sha256:4d6b1a47961e7b14

@@ -1,0 +1,33 @@
+schemaVersion: 1
+id: INT-0204
+title: /api/v1/ams — the AMS filament unit (services.filament.AmsService)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: ams
+symbolKind: file
+reason: |-
+  ``/api/v1/ams`` — the AMS filament unit (``services.filament.AmsService``).
+
+  A tool change goes through MDI (``M640 P<slot>``) so the motion half —
+  park, cut, purge — runs too; the other commands talk to the unit only.
+  The unit's state is part of the base-thread snapshot (``ams``); each
+  command answers with it too.
+
+  Related: INT-0109 (The AMS slots' materials reach slicers through Moonraker's lane_data)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.452Z
+updatedAt: 2026-12-28T23:01:18.091Z
+anchorHashes:
+  backend/machine/routers/ams.py#method:INT-0204:change: sha256:6c4a6d5a4eff5657
+  backend/machine/routers/ams.py#method:INT-0204:feed: sha256:e4697ffbf3b5a423
+  backend/machine/routers/ams.py#method:INT-0204:unwind: sha256:ce57dfdb5d98befc
+  backend/machine/routers/ams.py#method:INT-0204:set_current: sha256:cd6fe6473ec60378
+  backend/machine/routers/ams.py#method:INT-0204:set_material: sha256:e6dcbd959f2134af
+  backend/machine/routers/ams.py#method:INT-0204:clear_material: sha256:bd6a07b0887d8420

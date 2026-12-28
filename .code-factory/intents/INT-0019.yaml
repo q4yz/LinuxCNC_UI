@@ -7,7 +7,19 @@ framework: fastapi
 layer: core
 symbolName: agent_approval
 symbolKind: module
-reason: An agent action that moves the machine must only run after the operator approved that exact action, not any later or modified request.
+reason: |-
+  An agent action that moves the machine must only run after the operator approved that exact action, not any later or modified request.
+
+  Proof that the operator approved one exact agent request.
+
+  When the operator approves an agent action (``services.AgentConfirmationService``
+  on the system backend), the MCP server sends the request with an
+  ``X-Agent-Approval`` header: an id, an expiry, and an HMAC — keyed with
+  the agent token both backends know — over the request's method, path,
+  query string and body bytes. :func:`core.auth.make_authorize` lets the
+  agent through a ``confirm`` route only with a valid, unexpired, unused
+  approval for *that* request: another path, other arguments or a second
+  use are refused.
 whyThisWorkedBest: An HMAC over method, path, query and body bytes, keyed with the agent token both backends know, binds the approval to the request; an id with expiry and an in-process used-set make it single use without shared storage.
 alternativesRejected:
   - "A boolean 'approved' flag per session: approves every following request, including different ones."
@@ -21,7 +33,7 @@ tags:
   - security
 linkedIssueId: null
 createdAt: 2026-12-07T20:16:02.000Z
-updatedAt: 2026-12-07T20:16:04.660Z
+updatedAt: 2026-12-28T23:01:17.398Z
 anchorHashes:
   backend/common/core/agent_approval.py#method:INT-0019:_message: sha256:e540cf6ff7fe36e8
   backend/common/core/agent_approval.py#method:INT-0019:sign: sha256:b94bc73edf61ab8e

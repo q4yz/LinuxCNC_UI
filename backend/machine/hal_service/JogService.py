@@ -1,38 +1,4 @@
-"""Jog hardware service.
-
-Owns every call into the LinuxCNC NML command channel for jog
-control, plus the watchdog's active-jog map (``_active_jogs``).
-The 500 ms keep-alive watchdog in
-:mod:`axis.jog_watchdog` is pure logic — it has
-no ``from hardware import …`` — and calls into this service for
-state reads (``snapshot_active_jogs``) and the hardware-stop
-dispatch (``stop_axis``).
-
-A continuous jog must end whatever hangs. Its stop goes over the stop lane;
-when LinuxCNC has not confirmed it after ``STOP_CONFIRM_S``, or refuses it,
-the realtime guard (``JogGuard``) stops the axis in HAL, and the watchdog
-repeats the stop. The guard is released only after a confirmed stop.
-
-Public functions used by the WebSocket dispatcher in
-:mod:`backend.routers.servo_thread` (and the deprecated REST
-handlers, kept as a back-compat fallback):
-
-* :func:`jog_axis` — issue a jog command, continuous or step.
-* :func:`jog_stop` — stop continuous jogs on the listed axes.
-* :func:`jog_keepalive` — refresh the watchdog timer.
-* :func:`stop_axis` — force-stop a single axis (used by both
-  :func:`jog_stop` and the watchdog).
-
-State helpers used by the watchdog and tests:
-
-* :func:`snapshot_active_jogs` — copy of ``_active_jogs``.
-* :func:`clear_active_jogs` — drop every entry.
-
-The dead Pydantic request / response models from the deprecated
-REST endpoints (``JogCommand`` / ``JogStopCommand`` /
-``JogResponse`` / ``JogStatusResponse``) were removed in this
-refactor; ``grep`` confirms zero references anywhere else.
-"""
+"""Jog hardware service."""
 from __future__ import annotations
 
 import logging
@@ -70,7 +36,7 @@ _pending: Dict[int, int] = {}
 _failed_stops: Set[int] = set()
 
 
-# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
+# @intent:INT-0200 Jog hardware service
 def claim_jog(axes: List[int]) -> Dict[int, int]:
     """Register continuous jogs, before they are sent: a stop that overtakes
     the jog command then wins. Returns the claims for :func:`jog_axis`."""
@@ -87,13 +53,13 @@ def claim_jog(axes: List[int]) -> Dict[int, int]:
     return claims
 
 
-# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
+# @intent:INT-0200 Jog hardware service
 def _is_claimed(axis: int, claim: int) -> bool:
     with _active_jogs_lock:
         return axis in _active_jogs and _claims.get(axis) == claim
 
 
-# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
+# @intent:INT-0200 Jog hardware service
 def _settle(axis: int, stopped: Optional[bool] = None) -> None:
     """One command for ``axis`` is over; release the guard after the last."""
     with _active_jogs_lock:
@@ -108,14 +74,14 @@ def _settle(axis: int, stopped: Optional[bool] = None) -> None:
             get_jog_guard().release()
 
 
-# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
+# @intent:INT-0200 Jog hardware service
 def failed_stops() -> List[int]:
     """Axes LinuxCNC did not confirm the stop of. The watchdog tries again."""
     with _active_jogs_lock:
         return sorted(_failed_stops)
 
 
-# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
+# @intent:INT-0200 Jog hardware service
 def _unregister_active_jog(axis: int) -> None:
     """Drop ``axis`` from the active set.
 
@@ -126,7 +92,7 @@ def _unregister_active_jog(axis: int) -> None:
         _active_jogs.pop(axis, None)
 
 
-# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
+# @intent:INT-0200 Jog hardware service
 def snapshot_active_jogs() -> Dict[int, float]:
     """Return a copy of the active-jog map (axis → last-ping timestamp).
 
@@ -137,7 +103,7 @@ def snapshot_active_jogs() -> Dict[int, float]:
         return dict(_active_jogs)
 
 
-# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
+# @intent:INT-0200 Jog hardware service
 def clear_active_jogs() -> None:
     """Drop every entry in :data:`_active_jogs`.
 
@@ -155,7 +121,7 @@ def clear_active_jogs() -> None:
 # ────────────────────────────────────────────────────────────────────── #
 
 
-# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
+# @intent:INT-0200 Jog hardware service
 def _halt_unless_stopped(done: threading.Event) -> None:
     if not done.wait(STOP_CONFIRM_S):
         logger.error("LinuxCNC has not confirmed the jog stop: stopping in HAL.")
@@ -164,7 +130,7 @@ def _halt_unless_stopped(done: threading.Event) -> None:
                 get_jog_guard().halt()
 
 
-# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
+# @intent:INT-0200 Jog hardware service
 def stop_axis(axis: int) -> None:
     """Force-stop a single axis: over the stop lane, or in HAL."""
     done = threading.Event()
@@ -192,7 +158,7 @@ def stop_axis(axis: int) -> None:
     _settle(axis, stopped=True)
 
 
-# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
+# @intent:INT-0200 Jog hardware service
 def jog_axis(velocities: Dict[int, float], distance: float, claims: Optional[Dict[int, int]] = None) -> None:
     """Issue a jog command. Continuous-vs-step is decided by ``distance``.
     ``claims``: from :func:`claim_jog`, for a continuous jog."""
@@ -227,7 +193,7 @@ def jog_axis(velocities: Dict[int, float], distance: float, claims: Optional[Dic
         raise
 
 
-# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
+# @intent:INT-0200 Jog hardware service
 def _manual_joint_flag() -> int:
     """Manual mode; 1 = jog joints, 0 = jog axes (TELEOP)."""
     manual = getattr(linuxcnc, "MODE_MANUAL", 1)
@@ -250,7 +216,7 @@ def _manual_joint_flag() -> int:
     return 0 if s.motion_mode == getattr(linuxcnc, "TRAJ_MODE_TELEOP", 3) else 1
 
 
-# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
+# @intent:INT-0200 Jog hardware service
 def jog_stop(axes: List[int]) -> None:
     """Stop continuous jogs on the listed axes."""
     for axis in axes:
@@ -265,7 +231,7 @@ def jog_stop(axes: List[int]) -> None:
         raise failure
 
 
-# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
+# @intent:INT-0200 Jog hardware service
 def jog_keepalive(axes: List[int]) -> None:
     """Refresh the watchdog timer for ``axes``."""
     now = time.monotonic()

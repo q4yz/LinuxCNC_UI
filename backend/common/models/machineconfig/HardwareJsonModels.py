@@ -1,47 +1,4 @@
-"""Pydantic models for the canonical ``hardware.json`` v2 shape.
-
-The ``hardware.json`` payload is the machine's hardware contract —
-emitted by the Klipper compiler, consumed by the runtime (the
-temperature module seeds its sensors from ``temperature_sensors``,
-the jog watchdog reads the endstop records, the ToolPanel reads
-the ``tools`` list, etc.).
-
-Versioning
-----------
-The top-level model is pinned to ``version: "2.1"`` so the
-consumer can branch on the shape without guessing. The shape is
-flat with explicit ``id`` fields so every cross-reference is a
-string handle — the cross-reference validator walks the graph in
-one pass and rejects any unresolved link.
-
-Naming convention
------------------
-Entity list names are the type discriminator. ``temperature_sensors``
-and ``fans`` stay as separate top-level lists because they can exist
-without an associated tool (CPU temp sensors, standalone cooling
-fans). ``tools`` is the operator-facing list — every entity the
-operator can command from the dashboard — and it absorbs what used
-to be the ``heaters`` list. ``extruder`` and ``heated_bed`` both
-land in ``tools`` with a ``type`` discriminator; spindle variants
-land there too. A future ``laser`` type is reserved on the schema
-literal but no current compiler emits it.
-
-Cross-references inside a tool entry resolve into the matching
-top-level list — ``tool.sensor`` into ``temperature_sensors[].id``,
-``tool.fan`` into ``fans[].id``. The parent list is the type
-discriminator; a spindle tool's ``pwm_pin`` does NOT resolve into
-``fans`` even when a fan happens to share the pin.
-
-Axis identification
--------------------
-An axis is identified by a string ``id`` (the canonical LinuxCNC
-letter — ``x``, ``y``, ``z``, ``a``, ...) and lists its constituent
-joints as ``joint_numbers: list[int]``. ``joints`` are the motors
-(physical steppers) — they keep their own ``joint_number`` integer
-that maps to a Remora stepgen channel ``remora.joint.{N}.*``. An
-axis owns one or more joints; a multi-motor axis (e.g. dual-motor
-Y) lists every driving joint in ``joint_numbers``.
-"""
+"""Pydantic models for the canonical ``hardware.json`` v2 shape."""
 
 from __future__ import annotations
 
@@ -125,7 +82,7 @@ class Axis(BaseModel):
     max_velocity: float | None = None
     max_acceleration: float | None = None
 
-    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    # @intent:INT-0193 Pydantic models for the canonical hardware.json v2 shape
     @model_validator(mode="after")
     def _validate_endstop_exclusive(self) -> "Axis":
         if self.endstop is not None and self.endstop_pin is not None:
@@ -577,12 +534,12 @@ class Ams(BaseModel):
     feed_source: str | None = None
     feed_ratio: float = Field(1.0, ge=0.5, le=1.5)
 
-    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    # @intent:INT-0193 Pydantic models for the canonical hardware.json v2 shape
     @property
     def has_buffer(self) -> bool:
         return self.buffer is not None
 
-    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    # @intent:INT-0193 Pydantic models for the canonical hardware.json v2 shape
     @property
     def slot_count(self) -> int:
         return len(self.slots)
@@ -1008,7 +965,7 @@ class HardwareJson(BaseModel):
     # README.md` § 3). Empty for a profile that declares none.
     duplicate_pin_overrides: list[str] = Field(default_factory=list)
 
-    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    # @intent:INT-0193 Pydantic models for the canonical hardware.json v2 shape
     @model_validator(mode="after")
     def _validate_references(self) -> "HardwareJson":
         """Enforce every reference resolves into the right list.
@@ -1150,7 +1107,7 @@ class HardwareJson(BaseModel):
             )
         return self
 
-    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    # @intent:INT-0193 Pydantic models for the canonical hardware.json v2 shape
     def _check_unique_ids(self, list_attr: str, errors: list[str]) -> None:
         seen: dict[str, int] = {}
         for i, entity in enumerate(getattr(self, list_attr)):
@@ -1169,7 +1126,7 @@ class HardwareJson(BaseModel):
 # ---------------------------------------------------------------------- #
 
 
-# @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+# @intent:INT-0193 Pydantic models for the canonical hardware.json v2 shape
 def model_validate(data: Any) -> HardwareJson:
     """Validate ``data`` against :class:`HardwareJson` and return the model.
 
@@ -1181,7 +1138,7 @@ def model_validate(data: Any) -> HardwareJson:
     return HardwareJson.model_validate(data)
 
 
-# @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+# @intent:INT-0193 Pydantic models for the canonical hardware.json v2 shape
 def to_dict(model: HardwareJson) -> dict[str, Any]:
     """Serialise the model to a JSON-compatible dict."""
 

@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0116
+title: "The agent's credential: a random token both backends know"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: agent_token
+symbolKind: file
+reason: |-
+  The agent's credential: a random token both backends know.
+
+  The MCP server sends it as ``Authorization: Bearer <token>`` on every
+  call it makes for the agent; :func:`core.auth.current_user` then gives
+  that call the ``agent`` role, so the backends' own permission check is
+  what limits the agent. Created on first use (``backend/data/agent.token``,
+  readable by the owner only); ``LINUXCNC_UI_AGENT_TOKEN`` overrides it.
+
+  Related: INT-0017 (Shared secrets and service tokens live in owner-only files both backends create on first use)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.399Z
+updatedAt: 2026-12-28T23:01:18.053Z
+anchorHashes:
+  backend/common/core/agent_token.py#method:INT-0116:agent_token: sha256:a222f2a1e5abc262
+  backend/common/core/agent_token.py#method:INT-0116:is_agent_token: sha256:bc768790e05a768c

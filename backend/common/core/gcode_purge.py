@@ -1,23 +1,4 @@
-"""KAMP's ``LINE_PURGE``: a purge line just in front of the print.
-
-A slicer's start G-code for Klipper with KAMP ends with ``LINE_PURGE``
-(KAMP's macro; ``ADAPTIVE_PURGE`` is taken as the same). The G-code
-converter turns it into a line ``purge_margin`` mm in front of (below in
-Y) the area the print extrudes in (``; LINUXCNC_UI_BOUNDS:``), centred on
-the print in X, ``purge_amount`` mm long, extruding ``purge_amount`` mm of
-filament at ``flow_rate`` mm³/s, at ``purge_height`` — inside the bed
-(the X / Y travel). The machine's ``[adaptive_purge]`` sets the values
-(KAMP's names); without the section, KAMP's defaults.
-
-The print's area is known only once the whole file was read: the
-converter writes :func:`placeholder` where the file asks for the purge
-and :func:`purge_lines` fills it in at the end, from the converter's
-state at that place (:class:`PurgePoint`).
-
-After the line the extruder retracts :data:`RETRACT_MM` (like KAMP) and A
-is set back to where the file's own A count stands (``G92 A``): the
-print's absolute A values go on unchanged.
-"""
+"""KAMP's ``LINE_PURGE``: a purge line just in front of the print."""
 from __future__ import annotations
 
 import math

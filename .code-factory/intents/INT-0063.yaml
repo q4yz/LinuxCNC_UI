@@ -7,7 +7,24 @@ framework: fastapi
 layer: service
 symbolName: StateService
 symbolKind: class
-reason: E-stop, power, mode changes, MDI and user M-codes are used by routers, macros, jobs and the agent; the business rules (retries for the MCU link, mode switching) must live once.
+reason: |-
+  E-stop, power, mode changes, MDI and user M-codes are used by routers, macros, jobs and the agent; the business rules (retries for the MCU link, mode switching) must live once.
+
+  State module service — :class:`StateService`.
+
+  This is the canonical home for the machine-state / mode / MDI facade
+  that used to live on ``backend.services.machine_service.MachineControlService``.
+  The HTTP edge (``backend/modules/state/router.py``) is a thin wrapper
+  around :func:`get_state_service`; this module owns all business
+  logic. The operator-facing :class:`MachineState` enum lives in
+  ``dtos.state.MachineStateDto`` (pure Python, per the DTO-layer
+  convention) and is re-exported here since ``SpindleDigitalService``
+  and this module's own tests already import it from this path.
+
+  The HTTP router imports only :func:`get_state_service` — never the
+  class directly — so the singleton lifecycle mirrors the historical
+  ``get_machine_control_service`` pattern and a refactor of the
+  facade does not touch the router.
 whyThisWorkedBest: Facades own the rules and use the shared command channel; routers import only the getter. McodeService runs user M-codes directly against the services so M104-M190 work over HTTP like in a program.
 alternativesRejected:
   - "Commands issued from routers: rules duplicated between HTTP, macros and jobs."
@@ -20,26 +37,8 @@ tags:
   - linuxcnc
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:22.000Z
-updatedAt: 2026-12-27T00:06:40.039Z
+updatedAt: 2026-12-28T23:01:18.019Z
 anchorHashes:
-  backend/machine/services/machine/MachineService.py#method:INT-0063:safe_execute_gcode: sha256:f81a774a787c9ccd
-  backend/machine/services/machine/MachineService.py#method:INT-0063:ensure_mdi_mode: sha256:d8cc6d8ef31e29b5
-  backend/machine/services/machine/MachineService.py#method:INT-0063:dispatch_mdi: sha256:f3007b218626381a
-  backend/machine/services/machine/MachineService.py#method:INT-0063:get_machine_service: sha256:e5379a8536482526
-  backend/machine/services/machine/McodeService.py#method:INT-0063:_qualified: sha256:09a9c6401e5abc2c
-  backend/machine/services/machine/McodeService.py#method:INT-0063:_part_fans: sha256:be3e5fd968a4b0e2
-  backend/machine/services/machine/McodeService.py#method:INT-0063:_resolve_heater: sha256:b441d2e5ac92ab93
-  backend/machine/services/machine/McodeService.py#method:INT-0063:_read_actual_temperature: sha256:aaea4c2517f57736
-  backend/machine/services/machine/McodeService.py#method:INT-0063:_hardware: sha256:a95447a3f0ad3767
-  backend/machine/services/machine/McodeService.py#method:INT-0063:_log_error: sha256:3c841940fbbe2884
-  backend/machine/services/machine/McodeService.py#method:INT-0063:execute: sha256:26900084a6a187b5
-  backend/machine/services/machine/McodeService.py#method:INT-0063:_dispatch: sha256:0e842d9ad93fd9dc
-  backend/machine/services/machine/McodeService.py#method:INT-0063:get_mcode_service: sha256:eba17a0ab8d6e34a
-  backend/machine/services/machine/McuService.py#method:INT-0063:preload_hal_pins: sha256:7f8fbae14c1442f7
-  backend/machine/services/machine/McuService.py#method:INT-0063:get_halpins: sha256:6bb980d674ff6a63
-  backend/machine/services/machine/McuService.py#method:INT-0063:resettable_mcus: sha256:bbc2b7ee4497c137
-  backend/machine/services/machine/McuService.py#method:INT-0063:reset_mcus: sha256:6e617fbf72e7e123
-  backend/machine/services/machine/McuService.py#method:INT-0063:get_mcu_service: sha256:39894cec3eec0fd6
   backend/machine/services/machine/StateService.py#method:INT-0063:preload_hal_pins: sha256:764227a9b72e5bbb
   backend/machine/services/machine/StateService.py#method:INT-0063:get_halpins: sha256:64b6a51e69e8d178
   backend/machine/services/machine/StateService.py#method:INT-0063:_resolve: sha256:f3976664dff3f683

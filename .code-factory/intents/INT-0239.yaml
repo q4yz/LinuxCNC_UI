@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: INT-0239
+title: Machine Command Service — hardware-layer G-code and MDI facade
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: MachineService
+symbolKind: file
+reason: |-
+  Machine Command Service — hardware-layer G-code and MDI facade.
+
+  This module provides the central :class:`MachineService` used by
+  higher-level modules (SpindleDigital, Axes, Program, etc.) to dispatch
+  commands to the LinuxCNC hardware layer.
+
+  By routing all execution through this service, API consumers can
+  ask to "ensure MDI mode" or "dispatch this M-code" without needing
+  to know the low-level sync mechanics or linuxcnc channel specifics.
+
+  Related: INT-0063 (State, mode, MDI and M-code commands go through service facades over the NML channels)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.474Z
+updatedAt: 2026-12-28T23:01:18.106Z
+anchorHashes:
+  backend/machine/services/machine/MachineService.py#method:INT-0239:safe_execute_gcode: sha256:e742bc9c05895e25
+  backend/machine/services/machine/MachineService.py#method:INT-0239:ensure_mdi_mode: sha256:133ec5f5c0bae9e8
+  backend/machine/services/machine/MachineService.py#method:INT-0239:dispatch_mdi: sha256:0784277f78997e8b
+  backend/machine/services/machine/MachineService.py#method:INT-0239:get_machine_service: sha256:a355719a641005ca

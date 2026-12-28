@@ -1,25 +1,4 @@
-"""Is the bed empty? — one camera picture against pictures of the empty bed.
-
-Pure geometry and arithmetic (numpy): no camera, no files, no machine.
-
-The camera is fixed, the bed is a flat rectangle that may stand at any
-height. The operator marks its four corners in a picture of the empty bed
-(a :class:`Reference`); a machine whose bed moves in Z gets two or more,
-with the bed low and high.
-
-* **Where is the bed?** A plane moving along Z keeps a known projection:
-  the corners as homogeneous camera points move by one common vector
-  (:func:`between`), so two references give the outline at every height
-  between them. The outline that fits the picture best — bed colour just
-  inside it, something else just outside — is taken.
-* **What lies on it?** The bed is straightened to a square grid and
-  compared with the empty one, after evening out the brightness. A spot is
-  foreign when it looks neither like the same spot of the empty bed nor
-  like the bed's main colour nearby. The largest connected patch decides.
-
-It answers "cannot tell" (:attr:`Result.clear` is ``None``) rather than
-guess: too dark, no outline that fits.
-"""
+"""Is the bed empty? — one camera picture against pictures of the empty bed."""
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -68,7 +47,7 @@ class Result:
     patch: tuple[Point, ...] = ()  # around the largest patch
 
 
-# @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+# @intent:INT-0266 Is the bed empty?
 def order_corners(corners: Sequence[Point], like: Sequence[Point] | None = None) -> tuple[Point, Point, Point, Point]:
     """Around the bed, starting at the same corner as ``like`` (another
     reference's), else at the top left. Raises ``ValueError`` when the four
@@ -92,7 +71,7 @@ def order_corners(corners: Sequence[Point], like: Sequence[Point] | None = None)
     return best[0], best[1], best[2], best[3]
 
 
-# @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+# @intent:INT-0266 Is the bed empty?
 def _homography(corners: np.ndarray) -> np.ndarray:
     """Unit square -> ``corners``."""
     rows, rhs = [], []
@@ -102,7 +81,7 @@ def _homography(corners: np.ndarray) -> np.ndarray:
     return np.append(np.linalg.solve(np.array(rows, float), np.array(rhs, float)), 1.0).reshape(3, 3)
 
 
-# @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+# @intent:INT-0266 Is the bed empty?
 def between(low: np.ndarray, high: np.ndarray, part: float) -> np.ndarray:
     """The corners with the bed ``part`` of the way from ``low`` to ``high``.
 
@@ -116,7 +95,7 @@ def between(low: np.ndarray, high: np.ndarray, part: float) -> np.ndarray:
     return points[:, :2] / points[:, 2:]
 
 
-# @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+# @intent:INT-0266 Is the bed empty?
 def _sample(image: np.ndarray, corners: np.ndarray, u: np.ndarray, v: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """The colours at bed positions ``u``, ``v`` and where they are in the
     picture (parts of it); NaN outside the picture."""
@@ -130,14 +109,14 @@ def _sample(image: np.ndarray, corners: np.ndarray, u: np.ndarray, v: np.ndarray
     return out, xy
 
 
-# @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+# @intent:INT-0266 Is the bed empty?
 def _grid() -> tuple[np.ndarray, np.ndarray]:
     at = (np.arange(GRID) + 0.5) / GRID
     u, v = np.meshgrid(at, at)
     return u, v
 
 
-# @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+# @intent:INT-0266 Is the bed empty?
 def _ring(distance: float) -> tuple[np.ndarray, np.ndarray]:
     """Positions along the bed's edge, ``distance`` inside it (- outside)."""
     t = np.linspace(0.04, 0.96, 40)
@@ -145,7 +124,7 @@ def _ring(distance: float) -> tuple[np.ndarray, np.ndarray]:
     return np.concatenate([t, far, t, near]), np.concatenate([near, t, far, t])
 
 
-# @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+# @intent:INT-0266 Is the bed empty?
 def _different(a: np.ndarray, b: np.ndarray, tolerance: tuple[float, float]) -> np.ndarray:
     """Per spot: more different than allowed, in brightness or in colour."""
     d = a - b
@@ -154,13 +133,13 @@ def _different(a: np.ndarray, b: np.ndarray, tolerance: tuple[float, float]) -> 
     return (np.abs(brightness) > tolerance[0]) | (colour > tolerance[1])
 
 
-# @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+# @intent:INT-0266 Is the bed empty?
 def _distance(a: np.ndarray, b: np.ndarray, full: float) -> float:
     """Mean difference, each spot counted from 0 to 1 (``full`` or more)."""
     return float(np.nanmean(np.clip(np.abs(a - b).max(axis=-1) / full, 0, 1)))
 
 
-# @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+# @intent:INT-0266 Is the bed empty?
 def _largest_patch(foreign: np.ndarray) -> np.ndarray:
     """The largest connected patch of ``foreign`` (same shape, bool)."""
     left = foreign.copy()
@@ -186,7 +165,7 @@ def _largest_patch(foreign: np.ndarray) -> np.ndarray:
     return best
 
 
-# @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+# @intent:INT-0266 Is the bed empty?
 def _near(values: np.ndarray, reach: int) -> list[np.ndarray]:
     """``values`` shifted by up to ``reach`` cells each way (edges repeated)."""
     padded = np.pad(values, ((reach, reach), (reach, reach), (0, 0)), mode="edge")
@@ -194,7 +173,7 @@ def _near(values: np.ndarray, reach: int) -> list[np.ndarray]:
     return [padded[r:r + n, c:c + m] for r in range(2 * reach + 1) for c in range(2 * reach + 1)]
 
 
-# @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+# @intent:INT-0266 Is the bed empty?
 def _outlines(references: Sequence[Reference]) -> list[tuple[np.ndarray, Reference]]:
     """Every outline to try, with the reference nearest to it."""
     refs = sorted(references, key=lambda r: _area(np.array(r.corners)))
@@ -211,13 +190,13 @@ def _outlines(references: Sequence[Reference]) -> list[tuple[np.ndarray, Referen
     return out
 
 
-# @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+# @intent:INT-0266 Is the bed empty?
 def _area(corners: np.ndarray) -> float:
     x, y = corners[:, 0], corners[:, 1]
     return float(abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1))) / 2)
 
 
-# @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+# @intent:INT-0266 Is the bed empty?
 def compare(image: np.ndarray, references: Sequence[Reference], min_percent: float = 0.25,
             strictness: float = 1.0) -> Result:
     """Does anything of at least ``min_percent`` of the bed lie on it?
@@ -285,7 +264,7 @@ def compare(image: np.ndarray, references: Sequence[Reference], min_percent: flo
                   tuple((float(x / w), float(y / w)) for x, y, w in around))
 
 
-# @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+# @intent:INT-0266 Is the bed empty?
 def _gain(now: np.ndarray, empty: np.ndarray) -> np.ndarray:
     """How much brighter (per colour) the picture is than the empty bed's;
     limited, so a cover over the whole bed is not evened out to look empty."""
@@ -296,7 +275,7 @@ def _gain(now: np.ndarray, empty: np.ndarray) -> np.ndarray:
     return overall * np.clip(ratio / overall, 0.88, 1.14)
 
 
-# @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+# @intent:INT-0266 Is the bed empty?
 def _in_hidden(at: np.ndarray, ref: Reference) -> np.ndarray:
     if ref.hidden is None:
         return np.zeros(at.shape[:-1], bool)

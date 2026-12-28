@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0396
+title: LED colour helpers (no imports, so the node tests load them directly)
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: ledColor
+symbolKind: file
+reason: |-
+  LED colour helpers (no imports, so the node tests load them directly):
+  ``<input type="color">``'s ``#rrggbb`` <-> Klipper SET_LED channels 0 ... 1.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.534Z
+updatedAt: 2026-12-28T23:01:18.173Z
+anchorHashes:
+  frontend/src/components/io/ledColor.ts#method:INT-0396:hexToColor: sha256:26947f0866ec38da
+  frontend/src/components/io/ledColor.ts#method:INT-0396:colorToHex: sha256:43b07c6ea85ca98f
+  frontend/src/components/io/ledColor.ts#method:INT-0396:byte: sha256:8d838449d3396767

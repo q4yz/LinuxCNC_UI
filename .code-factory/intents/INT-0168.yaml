@@ -1,0 +1,22 @@
+schemaVersion: 1
+id: INT-0168
+title: linuxcnc.stat -> SpeedOverrideDTO -> SpeedOverrideResponse
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: SpeedOverrideMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.443Z
+updatedAt: 2026-12-28T23:01:18.075Z
+anchorHashes:
+  backend/common/mappers/axis/SpeedOverrideMapper.py#method:INT-0168:_finite: sha256:2046d8847c24ec45
+  backend/common/mappers/axis/SpeedOverrideMapper.py#method:INT-0168:from_stat: sha256:e92aa27f924524c0
+  backend/common/mappers/axis/SpeedOverrideMapper.py#method:INT-0168:to_response: sha256:e53f4d47123479ed

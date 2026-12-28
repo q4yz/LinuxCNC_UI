@@ -1,5 +1,5 @@
 import { StreamLanguage } from '@codemirror/language'
 import { properties } from '@codemirror/legacy-modes/mode/properties'
 
-// @intent:INT-0100 Editors highlight G-code, HAL and INI with small CodeMirror language packs
+// @intent:INT-0559 codemirror-lang-ini
 export const ini = () => StreamLanguage.define(properties)

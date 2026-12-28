@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0481
+title: Slicer-thumbnail cache for the G-code file list (filesFacade.thumbnail
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: fileThumbnails
+symbolKind: file
+reason: |-
+  Slicer-thumbnail cache for the G-code file list
+  (``filesFacade.thumbnail``: ``GET /api/v1/programs/thumbnail/{filename}``,
+  system backend — pure filesystem, no LinuxCNC needed).
+
+  Safe to call while the machine backend is offline. Results are cached
+  per filename for the session; a failed request resolves to the empty
+  thumbnail (generic icon) rather than rejecting — the list must render
+  regardless.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.546Z
+updatedAt: 2026-12-28T23:01:18.208Z
+anchorHashes:
+  frontend/src/helpers/fileThumbnails.ts#method:INT-0481:fetchFileThumbnail: sha256:89db83469b531d96
+  frontend/src/helpers/fileThumbnails.ts#method:INT-0481:promise: sha256:d212b36cd0ebab7d
+  frontend/src/helpers/fileThumbnails.ts#method:INT-0481:clearThumbnailCache: sha256:a576b3c113cb118d

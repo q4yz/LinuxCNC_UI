@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: INT-0348
+title: Calibration, homing, probing, and accessory section parsers
+status: ACTIVE
+language: python
+framework: fastapi
+layer: parser
+symbolName: sections_calibration
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0077 (printer.cfg is parsed into a strict dataclass graph with actionable errors)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.519Z
+updatedAt: 2026-12-28T23:01:18.152Z
+anchorHashes:
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0348:_xy_list: sha256:9c9aa5f430f7456c
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0348:_parse_z_tilt: sha256:38920dd7fcf8a8f9
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0348:_parse_homing_override: sha256:b85480de52166639
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0348:_parse_input_shaper: sha256:8705c8e156c574cf
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0348:_parse_skew: sha256:781a606277f4e292
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0348:_parse_adxl345: sha256:0468b7001ea7e8a7
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0348:_parse_float_section: sha256:1c83155dc5af24f5
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0348:_parse_ams: sha256:28c0cd6c02c2b9d3
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0348:_parse_ams_slot: sha256:397ed52a64ace3fe
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0348:_parse_io_stepper: sha256:e28a1b809e59dc1c
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0348:_finish_ams: sha256:8ebccc07afecc8e1
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0348:_parse_safe_z_home: sha256:3d35b31e4cdcf954
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0348:_parse_bed_mesh: sha256:185fe161f898b988
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0348:_bed_mesh_probing: sha256:6dece88fc3c2d690
+  backend/system/services/machineconfig/parser/sections_calibration.py#method:INT-0348:_parse_probe: sha256:e9db0cf28b139766

@@ -1,22 +1,4 @@
-"""LinuxCNC Web API — system service (FastAPI application).
-
-The always-running half of the two-service backend split. It owns
-every domain that must stay reachable while the machine (or the
-machine backend) is down:
-
-* machineconfig — profile CRUD, compile, deploy, machine templates
-* programs — NGC file uploads for ``nc_files/``
-* macros — macro/m-code file CRUD (the ``/start`` execution endpoint
-  lives in the machine backend)
-* system — version / update
-* machine lifecycle — start/stop the ``linuxcnc`` process and switch
-  the active machine (compile → deploy → restart)
-
-The machine-coupled domains (telemetry WebSocket, NML state/MDI
-commands, jogging, program execution, tools, temperature, cameras)
-live in the machine backend (``backend/machine/main.py``) on port
-8000; nginx routes this service's path prefixes to port 8001.
-"""
+"""LinuxCNC Web API — system service (FastAPI application)."""
 import logging
 import sys
 from contextlib import asynccontextmanager

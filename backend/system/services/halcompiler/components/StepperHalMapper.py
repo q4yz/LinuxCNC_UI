@@ -1,35 +1,4 @@
-"""Joint + axis -> :class:`HalFragment` (`.agent/component/stepper.md`).
-
-Class A only (software `stepgen`) for this pass — see
-`.agent/component/README.md` § 2. A class B/C machine needs a
-different per-joint body (position-command, or a hard reject); that
-mapper lands when Phase 2/3 needs it, not here.
-
-Home-switch wiring is resolved per **joint**, not once per axis: a
-dual-motor (gantry) axis's second stepper can declare its own,
-distinct switch (`hardware_json_generator.py`'s per-joint `endstop`
-field) — sharing one switch across every joint on the axis would
-leave that second switch permanently unwired, which is exactly what
-used to happen (a real HAL bug: LinuxCNC homes a gantry expecting
-independent switches per joint so it can square the gantry; blinding
-one motor to the other's switch causes an immediate position error
-during the latch phase). A joint with no switch of its own falls back
-to its axis's `endstop` — the common case (a single-joint axis, or a
-gantry whose second motor genuinely shares one physical switch)
-behaves exactly as before.
-
-Two axes can also share one physical endstop (PrintNC-WEBGUI's X and
-Z both home off "home-xz") — `stepper.md` documents `net
-<axis>-home-sw => joint.N.home-sw-in` once per (axis, joint) pair.
-The signal name is derived from the **endstop's own id**
-(`<endstop_id>-sw`), not the axis id — two axes (or two joints)
-referencing the same endstop id then naturally produce the same
-signal name, so they collapse onto one writer with two-or-more
-readers instead of two writers fighting over one physical pin. The
-assembler is what actually de-duplicates the resulting
-:class:`PinRequest` (same signal requested twice) down to a single
-route.
-"""
+"""Joint + axis -> :class:`HalFragment` (`.agent/component/stepper.md`)."""
 
 from __future__ import annotations
 

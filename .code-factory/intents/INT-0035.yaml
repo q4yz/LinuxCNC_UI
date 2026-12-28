@@ -7,7 +7,25 @@ framework: fastapi
 layer: core
 symbolName: calibration_prints
 symbolKind: module
-reason: Skew, pressure advance, flow, e-steps, first layer and retraction need test prints sized to the machine, and results computed from the operator's measurements.
+reason: |-
+  Skew, pressure advance, flow, e-steps, first layer and retraction need test prints sized to the machine, and results computed from the operator's measurements.
+
+  Calibration test prints, generated from the machine's profile as
+  Marlin-style G-code (the G-code converter turns it into the machine's
+  NGC like any slicer file: heating, homing, ``E`` -> A, ``M186``).
+
+  * :func:`skew_square` — a square frame for XY skew: measure the
+    diagonals AC, BD and the side AD (A front left, B front right, C back
+    right, D back left — a solid tab inside corner A marks it).
+  * :func:`pa_tower` — a single-wall square tower whose pressure advance
+    grows with the height (``SET_PRESSURE_ADVANCE`` every band): the
+    height where the corners look best gives ``start + factor * height``.
+
+  * :func:`all_in_one` — all of them on one plate (skew frame, first-layer
+    patch, flow cube, pressure advance tower, retraction pillars), the
+    pressure advance and the retraction ramped on their own object only.
+
+  And the results: :func:`skew_result`, :func:`pa_result`.
 whyThisWorkedBest: Writing Marlin-style G-code reuses the converter's heating, homing, E -> A and M186 handling exactly as for a slicer file; each print has a matching *_result function, so print and formula stay together.
 alternativesRejected:
   - "Shipping fixed STL/G-code files: wrong size and temperatures for other machines."
@@ -19,7 +37,7 @@ tags:
   - gcode
 linkedIssueId: null
 createdAt: 2026-12-07T20:16:02.000Z
-updatedAt: 2026-12-07T20:16:11.129Z
+updatedAt: 2026-12-28T23:01:17.407Z
 anchorHashes:
   backend/common/core/calibration_prints.py#method:INT-0035:layer: sha256:99b782aeb99e997c
   backend/common/core/calibration_prints.py#method:INT-0035:width: sha256:fd1db35649abe10c

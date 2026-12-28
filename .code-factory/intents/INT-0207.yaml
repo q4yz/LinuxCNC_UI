@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0207
+title: /api/v1/bedmesh
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: bed_mesh
+symbolKind: file
+reason: |-
+  ``/api/v1/bedmesh`` — bed mesh compensation on / off (a HAL pin, so
+  the machine backend). The meshes are system-service files:
+  ``/api/v1/modules/bedmesh``.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.453Z
+updatedAt: 2026-12-28T23:01:18.092Z
+anchorHashes:
+  backend/machine/routers/bed_mesh.py#method:INT-0207:get_enable: sha256:71dc5de096a877b8
+  backend/machine/routers/bed_mesh.py#method:INT-0207:set_enable: sha256:94a7227d2d8ddbc5
+  backend/machine/routers/bed_mesh.py#method:INT-0207:calibrate: sha256:7cc436026140e879
+  backend/machine/routers/bed_mesh.py#method:INT-0207:calibrate_status: sha256:c7913a3b8b0f618e

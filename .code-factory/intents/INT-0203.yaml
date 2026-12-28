@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0203
+title: Servo-thread telemetry stream
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: ServoThreadRouter
+symbolKind: file
+reason: |-
+  Servo-thread telemetry stream.
+
+  LinuxCNC's runtime uses two parallel threads:
+  * a fast servo thread (position controllers, trajectory planner)
+  * a slower base thread (UI updates, status reporting).
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.452Z
+updatedAt: 2026-12-28T23:01:18.090Z
+anchorHashes:
+  backend/machine/routers/ServoThreadRouter.py#method:INT-0203:_export_ws_schema: sha256:6d73e5b481bfba42
+  backend/machine/routers/ServoThreadRouter.py#method:INT-0203:websocket_telemetry: sha256:f6c699750fcd8bbf

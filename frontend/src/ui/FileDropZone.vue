@@ -1,13 +1,6 @@
 <script setup lang="ts">
 // Shared file selector: drag & drop onto the wrapped content plus a
-// hidden <input type="file"> the slot opens via ``openPicker``. Every
-// file selector in the app (G-code files, profiles, machines) uses
-// this, so selection always allows several files at once.
-//
-// Drag tracking counts dragenter/dragleave pairs: moving across child
-// elements fires a leave for the parent, and a plain boolean would
-// flicker the overlay (the old MachinesExplorer bug). Drags without
-// files (text, a row being dragged) are ignored.
+// hidden <input type="file"> the slot opens via ``openPicker``.
 import { ref } from "vue";
 
 const props = withDefaults(
@@ -33,12 +26,12 @@ const input = ref<HTMLInputElement | null>(null);
 const isDragging = ref(false);
 let dragDepth = 0;
 
-// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
+// @intent:INT-0548 Shared file selector
 function carriesFiles(event: DragEvent): boolean {
   return Array.from(event.dataTransfer?.types ?? []).includes("Files");
 }
 
-// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
+// @intent:INT-0548 Shared file selector
 function matchesAccept(file: File): boolean {
   const rules = props.accept.split(",").map((r) => r.trim().toLowerCase()).filter(Boolean);
   if (!rules.length) return true;
@@ -51,7 +44,7 @@ function matchesAccept(file: File): boolean {
   });
 }
 
-// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
+// @intent:INT-0548 Shared file selector
 function deliver(files: File[]): void {
   const picked = props.multiple ? files : files.slice(0, 1);
   const accepted = picked.filter(matchesAccept);
@@ -60,7 +53,7 @@ function deliver(files: File[]): void {
   if (accepted.length) emit("files", accepted);
 }
 
-// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
+// @intent:INT-0548 Shared file selector
 function onDragEnter(event: DragEvent): void {
   if (props.disabled || !carriesFiles(event)) return;
   event.preventDefault();
@@ -68,21 +61,21 @@ function onDragEnter(event: DragEvent): void {
   isDragging.value = true;
 }
 
-// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
+// @intent:INT-0548 Shared file selector
 function onDragOver(event: DragEvent): void {
   if (props.disabled || !carriesFiles(event)) return;
   event.preventDefault();
   if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
 }
 
-// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
+// @intent:INT-0548 Shared file selector
 function onDragLeave(event: DragEvent): void {
   if (props.disabled || !carriesFiles(event)) return;
   dragDepth = Math.max(0, dragDepth - 1);
   if (dragDepth === 0) isDragging.value = false;
 }
 
-// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
+// @intent:INT-0548 Shared file selector
 function onDrop(event: DragEvent): void {
   if (props.disabled || !carriesFiles(event)) return;
   event.preventDefault();
@@ -91,12 +84,12 @@ function onDrop(event: DragEvent): void {
   deliver(Array.from(event.dataTransfer?.files ?? []));
 }
 
-// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
+// @intent:INT-0548 Shared file selector
 function openPicker(): void {
   if (!props.disabled) input.value?.click();
 }
 
-// @intent:INT-0103 Base UI primitives give every form the same look and optimistic backend sync
+// @intent:INT-0548 Shared file selector
 function onPicked(event: Event): void {
   const el = event.target as HTMLInputElement;
   deliver(Array.from(el.files ?? []));

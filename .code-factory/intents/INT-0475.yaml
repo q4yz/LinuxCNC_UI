@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0475
+title: System facade. Version read, update trigger + update progress
+status: ACTIVE
+language: typescript
+framework: vue
+layer: facade
+symbolName: systemFacade
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.545Z
+updatedAt: 2026-12-28T23:01:18.206Z
+anchorHashes:
+  frontend/src/facades/systemFacade.ts#method:INT-0475:fetchVersion: sha256:133219ce7ee8244d
+  frontend/src/facades/systemFacade.ts#method:INT-0475:triggerUpdate: sha256:f8135b6dcd223ad1
+  frontend/src/facades/systemFacade.ts#method:INT-0475:fetchUpdateStatus: sha256:f82e19e24e34306c
+  frontend/src/facades/systemFacade.ts#method:INT-0475:listReleases: sha256:1d61287730689c66

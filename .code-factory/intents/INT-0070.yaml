@@ -7,7 +7,28 @@ framework: fastapi
 layer: service
 symbolName: PrintTuningService
 symbolKind: class
-reason: Operators adjust Z offset, flow, pressure advance and excluded objects during a print, and want progress and time left.
+reason: |-
+  Operators adjust Z offset, flow, pressure advance and excluded objects during a print, and want progress and time left.
+
+  Print tuning while a print runs: the live Z offset (babystepping), the
+  flow (M221), excluding objects, and the slicer's progress / time left.
+
+  * **Live Z offset** — ``webgui.z-offset`` (mm), added to Z's external
+    offset in HAL (with the bed mesh and the Pause & Inspect lift).
+    ``SET_GCODE_OFFSET Z=<mm>`` / ``Z_ADJUST=<mm>`` (console, macros;
+    ``M185`` in converted files), the Job card's buttons.
+  * **Flow** — ``webgui.flow`` (%), the Remora ``extruder`` component's
+    flow stage scales the extruder's moves. ``M221 S<%>`` (``M184``).
+  * **Exclude object** — ``webgui.exclude-object-<n>``: a converted file
+    wraps each object's moves in ``o<…> if [#<_hal[webgui.exclude-object-n]>
+    GT 0]`` (``core.gcode_converter``), its header lists the objects. Takes
+    effect for the moves the interpreter has not read ahead yet.
+  * **Pressure advance** — ``webgui.pressure-advance`` (mm per mm/s) into
+    the ``extruder`` component; starts at the profile's ``[extruder]
+    pressure_advance``. ``SET_PRESSURE_ADVANCE ADVANCE=<k>`` (console),
+    ``M900 K<k>`` / ``M186`` in files.
+  * **Progress** — the slicer's ``M73 P<%> R<min>`` lines (kept as
+    comments by the converter) at or before the line that runs now.
 whyThisWorkedBest: Each value is a webgui pin read by the realtime or the converted program (exclude-object conditionals), so changes apply at once without touching the program.
 alternativesRejected: []
 lessonsLearned: []
@@ -16,7 +37,7 @@ tags:
   - print-tuning
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:32.000Z
-updatedAt: 2026-12-07T20:22:36.200Z
+updatedAt: 2026-12-28T23:01:17.482Z
 anchorHashes:
   backend/machine/services/program/PrintTuningService.py#method:INT-0070:m73_index: sha256:ae0735de0f5c4f9a
   backend/machine/services/program/PrintTuningService.py#method:INT-0070:progress_at: sha256:37fa3d70ba5f6e91

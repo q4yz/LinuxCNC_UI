@@ -1,22 +1,6 @@
 """``[output_pin NAME]`` / ``[input_pin NAME]`` -> machine.hal
 (`.agent/component/io_pins.md`; the webgui / halui half is
-`InputPinWebguiMapper`).
-
-* Switched output: a digital output fed by ``<id>-out`` (``webgui.<id>``,
-  a bit).
-* PWM output: an analog output (``remora.SP.N``, 0 ... 100 %) fed by a
-  ``scale`` from ``webgui.<id>`` in the profile's ``scale`` units.
-* Input: a digital input ``<id>-in``. Its ``rising_ngc`` /
-  ``falling_ngc`` run as halui MDI commands (``o<sub> call`` of a
-  generated subroutine, `mdi_commands`); the falling edge goes through a
-  ``not`` because an MDI command fires on a rising pin.
-* ``rising_halpin_set`` / ``falling_halpin_set``: an input edge sets one of
-  the profile's own outputs to a value, in realtime HAL (no MDI, works
-  while a program runs). HAL allows one writer per signal, so such a
-  target output is latched (`OutputLatchHalMapper`): every event — an
-  input edge, or the UI toggling ``webgui.<id>-set`` — puts its value
-  into ``<id>-latched``; the last one wins.
-"""
+`InputPinWebguiMapper`)."""
 from __future__ import annotations
 
 from mappers.machineconfig import PinStringMapper
@@ -27,12 +11,12 @@ from ..netlist import get_signal
 
 
 class InputPinHalMapper:
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0313 [output_pin NAME] / [input_pin NAME] -> machine.hal
     @staticmethod
     def halpin_set(pin: InputPin, edge: str) -> list[HardwareHalpinSet]:
         return pin.rising_halpin_set if edge == "rising" else pin.falling_halpin_set
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0313 [output_pin NAME] / [input_pin NAME] -> machine.hal
     @staticmethod
     def halpin_sets(input_pins: list[InputPin]) -> list[HalpinSetAction]:
         """Every ``*_halpin_set`` entry, in declaration order (= latch order)."""
@@ -43,12 +27,12 @@ class InputPinHalMapper:
             for entry in InputPinHalMapper.halpin_set(pin, edge)
         ]
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0313 [output_pin NAME] / [input_pin NAME] -> machine.hal
     @staticmethod
     def latched_output_ids(input_pins: list[InputPin]) -> set[str]:
         return {s.output_id for s in InputPinHalMapper.halpin_sets(input_pins)}
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0313 [output_pin NAME] / [input_pin NAME] -> machine.hal
     @staticmethod
     def mdi_commands(input_pins: list[InputPin]) -> list[MdiCommand]:
         """Every input edge with G-code, in declaration order — the INI's
@@ -62,7 +46,7 @@ class InputPinHalMapper:
                     commands.append(MdiCommand(len(commands), pin.id, edge, f"{pin.id}_{edge}".lower(), gcode))
         return commands
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0313 [output_pin NAME] / [input_pin NAME] -> machine.hal
     @staticmethod
     def to_fragment(input_pin: InputPin) -> HalFragment:
         pin_id = input_pin.id

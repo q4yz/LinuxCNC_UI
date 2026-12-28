@@ -1,18 +1,6 @@
 // Camera module Pinia store. Owns the device list, the per-camera
 // preferences working copy, the active-camera pointer, and the
 // diagnostic stream message.
-//
-// Persistence goes through the central UI settings
-// (``settings/definitions/camera``):
-//   * ``camera.preferences`` — the per-device map. The store keeps a
-//     camelCase working copy (``cameraPreferences``) so typing a custom
-//     name never fights a save echo; writes are **serialised** through
-//     one promise chain so rapid keystrokes reach the server in order.
-//   * ``camera.ip_camera_url`` — critical (the machine backend reads it),
-//     so ``deleteIpCamera`` reads it fresh before deciding to clear it.
-//   * On unmount the in-flight write is awaited via
-//     ``awaitInFlightPreferenceWrite`` so the last keystroke survives
-//     page navigation.
 
 import { defineStore } from "pinia";
 import { ref } from "vue";
@@ -54,7 +42,7 @@ const EDITABLE_KEYS = new Set<EditablePreferenceKey>([
  * internally for ``ensurePreference`` and for first-paint rows
  * that have not yet been persisted.
  */
-// @intent:INT-0090 Pinia stores own client state and front the facades
+// @intent:INT-0530 Camera module Pinia store
 export function defaultPreferenceForActive(): CameraPreference {
   return defaultPreference();
 }
@@ -98,7 +86,7 @@ export const useCameraStore = defineStore(STORE_ID, () => {
    * queued on the serialised write chain. Rejects when the save fails
    * (the setting has already reported it).
    */
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0530 Camera module Pinia store
   function writePreferences(snapshot: CameraPreferenceMap): Promise<unknown> {
     const wire = serializePreferences(snapshot);
     const next = currentWrite
@@ -116,7 +104,7 @@ export const useCameraStore = defineStore(STORE_ID, () => {
    * not lose the most recent keystroke. Thin wrapper over the shared
    * ``currentWrite`` chain.
    */
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0530 Camera module Pinia store
   async function awaitInFlightPreferenceWrite(): Promise<void> {
     try {
       await currentWrite;
@@ -125,7 +113,7 @@ export const useCameraStore = defineStore(STORE_ID, () => {
     }
   }
 
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0530 Camera module Pinia store
   async function fetchDevices(): Promise<boolean> {
     isLoading.value = true;
     error.value = "";
@@ -185,7 +173,7 @@ export const useCameraStore = defineStore(STORE_ID, () => {
    * ``camera.preferences`` setting. Called from ``fetchDevices``;
    * idempotent. Waits for the one global settings fetch (memoized).
    */
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0530 Camera module Pinia store
   async function hydratePreferences(): Promise<void> {
     try {
       await settingsRegistry.fetchAll();
@@ -212,7 +200,7 @@ export const useCameraStore = defineStore(STORE_ID, () => {
    *
    * Returns the new ``message`` (empty when healthy).
    */
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0530 Camera module Pinia store
   async function refreshStreamMessage(): Promise<string> {
     try {
       const payload = (await cameraFacade.status()) as { message?: unknown };
@@ -258,7 +246,7 @@ export const useCameraStore = defineStore(STORE_ID, () => {
    *
    * Returns the diagnostic message (empty when healthy).
    */
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0530 Camera module Pinia store
   async function probeStreamFailure(): Promise<string> {
     if (probeInFlight) {
       return streamMessage.value;
@@ -327,7 +315,7 @@ export const useCameraStore = defineStore(STORE_ID, () => {
    * surfaces the reason (same as for any other reachable-but-broken
    * upstream).
    */
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0530 Camera module Pinia store
   function mergeStoredCamerasIntoDevices(): void {
     const known = new Set(devices.value.map((d) => d.id));
     const additions: CameraDevice[] = [];
@@ -358,14 +346,14 @@ export const useCameraStore = defineStore(STORE_ID, () => {
    * was removed so a user can view any camera they have
    * configured.
    */
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0530 Camera module Pinia store
   function visibleDevices(): CameraDevice[] {
     return devices.value.filter(
       (device) => cameraPreferences.value[device.id]?.hidden !== true,
     );
   }
 
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0530 Camera module Pinia store
   function cycleCamera(): void {
     const visible = visibleDevices();
     if (visible.length === 0) {
@@ -403,7 +391,7 @@ export const useCameraStore = defineStore(STORE_ID, () => {
    * Returns ``true`` when a row was seeded, ``false`` when the call
    * was a no-op (row already present or ``id`` was empty).
    */
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0530 Camera module Pinia store
   async function ensurePreference(id: string): Promise<boolean> {
     if (!id || typeof id !== "string") return false;
     if (cameraPreferences.value[id]) return false;
@@ -430,7 +418,7 @@ export const useCameraStore = defineStore(STORE_ID, () => {
    * shared ``writePreferences`` chain so two rapid keystrokes never
    * overlap on the wire.
    */
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0530 Camera module Pinia store
   function updatePreference(
     id: string,
     key: EditablePreferenceKey,
@@ -483,7 +471,7 @@ export const useCameraStore = defineStore(STORE_ID, () => {
    * Returns ``true`` when the row was removed, ``false`` when the
    * caller asked to delete a non-IP device.
    */
-  // @intent:INT-0090 Pinia stores own client state and front the facades
+  // @intent:INT-0530 Camera module Pinia store
   async function deleteIpCamera(device: CameraDevice | null | undefined): Promise<boolean> {
     if (!device || device.source !== "ip") {
       // eslint-disable-next-line no-console

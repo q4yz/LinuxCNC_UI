@@ -1,13 +1,4 @@
-"""Session tokens (#131): a JSON Web Token (HS256) naming an account.
-
-``{"sub": <name>, "ver": <token_version>, "iat": <time>}``, signed with
-a secret both backends share (``backend/data/session.secret``;
-``LINUXCNC_UI_SESSION_SECRET`` overrides it). The token does not expire
-— logging in once on a device is enough — and ends when the account's
-``token_version`` moves on (password changed, "log out everywhere") or
-the account is deleted. The role is read from the database on every
-request, so a role change applies at once.
-"""
+"""Session tokens (#131): a JSON Web Token (HS256) naming an account."""
 from __future__ import annotations
 
 import base64

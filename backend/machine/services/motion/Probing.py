@@ -1,31 +1,5 @@
 """Probing a list of X, Y points over MDI — Z tilt (``ZTiltService``) and
-the bed mesh (``BedMeshProbeService``).
-
-The points are where the *probe* touches the bed: the nozzle goes to
-``X - x_offset, Y - y_offset`` (``[probe]``, Klipper's meaning) and a
-height is the nozzle's Z at the trigger minus ``z_offset`` — the bed
-under the probe in nozzle Z.
-
-Per point: ``G53 G1 X Y`` at the travel speed, :func:`probe_down`, ``G53 G0
-Z<safe>`` back up.
-
-:func:`probe_down` — every probing move (Z tilt, bed mesh, ``PROBE_ACCURACY``,
-``PROBE_CALIBRATE``):
-
-* **Two passes** (``[probe] second_speed`` / ``second_retract``, defaults
-  :data:`DEFAULT_SECOND_SPEED` / :data:`DEFAULT_SECOND_RETRACT`): fast down to
-  find the bed, back up ``second_retract`` (until the probe reports released),
-  then slowly. LinuxCNC sees the probe once per servo period (1 ms): at 5 mm/s
-  that is a 0.005 mm grid plus a few ms of jitter, at 1 mm/s a fifth of it.
-* **The board's latch** (Remora "Probe Latch", the HAL signal ``probe-latch``):
-  Z's step count at the trigger edge, exact to 25 us; used instead of
-  ``stat.probed_position`` when it captured during the move and agrees within
-  :data:`LATCH_SANITY_MM`. Without one, LinuxCNC's own latched position. LinuxCNC takes ``G53`` with
-``G0``/``G1`` only ("Must use g0 or g1 with g53"), so the probe move is
-relative — ``G91 G38.2 Z-<safe - bottom>`` from machine ``Z<safe>`` —
-and independent of the work offsets. Each line waits until it is
-finished (``MacroExecutionService._wait_until_idle``).
-"""
+the bed mesh (``BedMeshProbeService``)."""
 from __future__ import annotations
 
 from contextlib import contextmanager

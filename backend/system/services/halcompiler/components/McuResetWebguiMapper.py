@@ -1,15 +1,4 @@
-"""The UI's MCU reset -> `webgui_connections.hal`.
-
-`McuService.reset_mcus()` (machine backend) pulses
-``webgui.<mcu_id>-reset`` True -> False for every resettable MCU (a
-Remora board that declared a ``board_reset_pin``). This binds that pin to
-the Remora driver's ``PRU-reset`` input — a plain passthrough net, the
-same shape as the E-stop binding (`EstopWebguiMapper`).
-
-Which MCUs qualify and the pin's name come from the runtime's own
-`McuMapper`, so the compiler can never net a ``webgui.*`` pin the
-runtime does not register (a HAL load error).
-"""
+"""The UI's MCU reset -> `webgui_connections.hal`."""
 
 from __future__ import annotations
 
@@ -22,7 +11,7 @@ from ..netlist import get_signal, section
 class McuResetWebguiMapper:
     """`net` line binding `webgui.<id>-reset` onto `remora.PRU-reset`."""
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0319 The UI's MCU reset -> webgui_connections.hal
     @staticmethod
     def connect(mcu: McuInfo) -> None:
         # McuMapper's rule (shared with the runtime, which reads dicts)

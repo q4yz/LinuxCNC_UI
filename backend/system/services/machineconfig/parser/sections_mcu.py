@@ -22,7 +22,7 @@ from .primitives import _option_present
 class McuSectionsMixin:
     """Mixin parsing ``[mcu]`` and ``[mcu NAME]`` sections."""
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0350 MCU section parser
     def _parse_mcu(
         self,
         section_name: str,
@@ -125,7 +125,7 @@ class McuSectionsMixin:
             **can,
         )
 
-    # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
+    # @intent:INT-0350 MCU section parser
     def _parse_io_board(self, section_name: str, section: configparser.SectionProxy) -> MCU:
         """``[io_board NAME]``: an MCU with ``connection: io_board`` implied
         and the USB serial device in ``serial`` (Klipper's key for a USB
@@ -138,7 +138,7 @@ class McuSectionsMixin:
             baud_rate=self._optional_int(section_name, section, "baud_rate"),
         )
 
-    # @intent:INT-0107 A slow USB IO node is an MCU driven by one userspace HAL component
+    # @intent:INT-0350 MCU section parser
     def _check_io_board(self, section_name: str, section: configparser.SectionProxy, device_key: str) -> None:
         """The serial device is required (the component opens exactly that
         port); the line speed, when given, is a positive integer."""
@@ -151,7 +151,7 @@ class McuSectionsMixin:
         if baud is not None and baud <= 0:
             raise InvalidValueError(section_name, "baud_rate", str(baud), "a positive line speed, e.g. 115200")
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0350 MCU section parser
     def _step_rate(self, section_name: str, section: configparser.SectionProxy, connection: str) -> int | None:
         """``step_rate``: the step rate (steps/s per motor) ``remora-spi``
         allows, apart from the firmware's base thread. Only for firmware
@@ -170,7 +170,7 @@ class McuSectionsMixin:
             )
         return rate
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0350 MCU section parser
     def _parse_can(
         self,
         section_name: str,
@@ -212,7 +212,7 @@ class McuSectionsMixin:
             "mandatory": mandatory,
         }
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0350 MCU section parser
     def _parse_parity(
         self,
         section_name: str,

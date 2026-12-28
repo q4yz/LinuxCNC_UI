@@ -12,7 +12,7 @@ from mappers.tools.OptionalMappers import OptionalMappers
 
 class TemperatureSensorMapper:
 
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0180 TemperatureSensorMapper
     @classmethod
     def from_dict_to_TemperaturePins(cls, data: Dict[str, Any]) -> TemperaturePin:
         """Translates the hardware.json dictionary into a SensorPin dataclass.
@@ -36,7 +36,7 @@ class TemperatureSensorMapper:
             actual_temperature=ReadOnlyDynamicHalPin[float](sensor_id, HalDataType.FLOAT, "")
         )
 
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0180 TemperatureSensorMapper
     @classmethod
     def to_state_dto(cls, halpin: TemperaturePin) -> TemperatureStateDto:
         """Reads the HAL pins and translates them into the runtime State DTO."""
@@ -45,7 +45,7 @@ class TemperatureSensorMapper:
             actual_temperature=OptionalMappers.as_float(halpin.actual_temperature.get_value())
         )
 
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0180 TemperatureSensorMapper
     @classmethod
     def to_response(cls, dto: TemperatureStateDto, r : ResponseTier = ResponseTier.ALL) -> TemperatureStateResponse:
         """Reads the HAL pins and translates them into the runtime State DTO."""

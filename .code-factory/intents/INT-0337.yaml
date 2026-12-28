@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0337
+title: Log line tagging
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: lifecycle_logs
+symbolKind: file
+reason: |-
+  Log line tagging, bounded tail reading, and merged multi-source console
+  log formatting for ``MachineLifecycleService``.
+
+  Extracted from ``MachineLifecycleService.py`` with zero circular imports.
+
+  Related: INT-0080 (LinuxCNC runs as a supervised session the system service can find, log and clean up)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.515Z
+updatedAt: 2026-12-28T23:01:18.147Z
+anchorHashes:
+  backend/system/services/lifecycle_logs.py#method:INT-0337:tag_linuxcnc_line: sha256:77c04c6f03d26937
+  backend/system/services/lifecycle_logs.py#method:INT-0337:tag_ui_line: sha256:9645df09d13d9c3c
+  backend/system/services/lifecycle_logs.py#method:INT-0337:linuxcnc_sources: sha256:1cd7d0211d4f21aa
+  backend/system/services/lifecycle_logs.py#method:INT-0337:read_log_tail: sha256:28f9f3143b3b9c05
+  backend/system/services/lifecycle_logs.py#method:INT-0337:merged_tail: sha256:648690fd2dab6cb8
+  backend/system/services/lifecycle_logs.py#method:INT-0337:rotate_if_large: sha256:6f4f95b6cf5d7ae8

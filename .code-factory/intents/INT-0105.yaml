@@ -7,7 +7,17 @@ framework: vue
 layer: component
 symbolName: FileManager
 symbolKind: module
-reason: Programs, profiles, machines, macros and M-codes are browsed and edited the same way.
+reason: |-
+  Programs, profiles, machines, macros and M-codes are browsed and edited the same way.
+
+  File manager — G-code programs under nc_files/, with project folders.
+  File calls go through ``filesFacade``, Load through ``progressFacade``;
+  rows are the shared ``FileEntry`` entity, addressed by their path
+  relative to nc_files/ (``project/part.ngc``). The open folder lives in
+  the URL (``?programsDir=``) so returning from the editor keeps it.
+  Upload / drop go into the open folder (shared ``FileDropZone``); the
+  blue ⊕ in the corner creates a folder. Routes the user to
+  ``EditorView`` on Edit so the page chrome stays visible while editing.
 whyThisWorkedBest: Explorers use the shared drag & drop, directory-in-URL and file-format helpers and open files through the one editor store, so each root only adds its own actions.
 alternativesRejected:
   - "A separate file UI per root: different behaviours for the same gestures."
@@ -19,9 +29,8 @@ tags:
   - editor
 linkedIssueId: null
 createdAt: 2026-12-07T20:37:36.000Z
-updatedAt: 2026-12-24T15:38:00.931Z
+updatedAt: 2026-12-28T23:01:18.045Z
 anchorHashes:
-  frontend/src/components/Editor.vue#method:INT-0105:forwardUpdate: sha256:653b58fa584600cc
   frontend/src/components/FileManager.vue#method:INT-0105:inCurrent: sha256:25b130e10ddbc25d
   frontend/src/components/FileManager.vue#method:INT-0105:sortBy: sha256:0c8966f8c7022980
   frontend/src/components/FileManager.vue#method:INT-0105:sortMark: sha256:b9756f6132a50575
@@ -52,68 +61,3 @@ anchorHashes:
   frontend/src/components/FileManager.vue#method:INT-0105:onFolderMenu: sha256:efc1304e3da3bc52
   frontend/src/components/FileManager.vue#method:INT-0105:downloadFile: sha256:31b414e782c2236a
   frontend/src/components/FileManager.vue#method:INT-0105:editFile: sha256:baae89ff5c82901e
-  frontend/src/components/files/PrintStatistics.vue#method:INT-0105:load: sha256:7ad9b7b136778dfb
-  frontend/src/components/files/PrintStatistics.vue#method:INT-0105:remove: sha256:0a0c3c1119943d22
-  frontend/src/components/files/PrintStatistics.vue#method:INT-0105:clearAll: sha256:5479db1c0a2648a7
-  frontend/src/components/files/TimelapsePanel.vue#method:INT-0105:load: sha256:fdc2ad844c90dc79
-  frontend/src/components/files/TimelapsePanel.vue#method:INT-0105:toggle: sha256:e4b4819ab08550c1
-  frontend/src/components/files/TimelapsePanel.vue#method:INT-0105:modeLabel: sha256:726a0ecd3a47649f
-  frontend/src/components/files/TimelapsePanel.vue#method:INT-0105:save: sha256:570fcdb1ccac4453
-  frontend/src/components/files/TimelapsePanel.vue#method:INT-0105:remove: sha256:9eac61d77d7cbf76
-  frontend/src/components/files/TimelapsePanel.vue#method:INT-0105:stopPlayback: sha256:556687f4d37e61c7
-  frontend/src/components/files/TimelapsePanel.vue#method:INT-0105:play: sha256:ba20de692b4dabb0
-  frontend/src/components/files/TimelapsePanel.vue#method:INT-0105:show: sha256:be5bb55bd20d2128
-  frontend/src/components/files/TimelapsePanel.vue#method:INT-0105:close: sha256:2cd58b0cdd027cf2
-  frontend/src/components/files/TimelapsePanel.vue#method:INT-0105:when: sha256:8bb9683af28177c4
-  frontend/src/components/files/TimelapsePanel.vue#method:INT-0105:duration: sha256:8a7c90ae39f4a169
-  frontend/src/components/files/TimelapsePanel.vue#method:INT-0105:frameTransform: sha256:a3d5d4b822911f46
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:isMachineFolder: sha256:a7a2b10ccd7ea433
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:isBoardFile: sha256:d4de11652c6a1ca9
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:uploadToBoard: sha256:aaa365fab7c0dfaf
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:refreshLifecycleStatus: sha256:a0ab26477e176d87
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:lifecycleError: sha256:bbbc90081dc9d9e5
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:startMachine: sha256:c1c2fe08fc1b1808
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:selectAsMain: sha256:329fcaede2cfddf2
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:joinPath: sha256:c2c595265bd85001
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:navigate: sha256:4bd29449cea01346
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:goBack: sha256:aee00df65d0e443d
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:goToCrumb: sha256:7c66461e748cf95f
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:editFile: sha256:cc16f69198c94177
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:onCreate: sha256:445c6a780e71c532
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:menuItems: sha256:10608646e8b1cde6
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:onMenu: sha256:b89bb8de5608312d
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:copyEntry: sha256:2d1c4a8e9da2bd49
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:moveEntry: sha256:acf8583d7031c146
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:deleteEntry: sha256:898b1a83a147e93b
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:uploadFiles: sha256:f7d9edda1c18ff8f
-  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0105:downloadMachineFile: sha256:098c5d42239c2518
-  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0105:joinPath: sha256:c2c595265bd85001
-  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0105:navigate: sha256:f001e1bebcbd458f
-  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0105:goBack: sha256:aee00df65d0e443d
-  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0105:goToCrumb: sha256:7c66461e748cf95f
-  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0105:editFile: sha256:ef19046fd11260f5
-  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0105:onGenerate: sha256:d25bce56b8658bc6
-  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0105:problemsOf: sha256:f182d9e46930a03d
-  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0105:onCreate: sha256:2bf2dbe64b165e96
-  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0105:isProfileCfg: sha256:168b4104aeb2b4f2
-  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0105:menuItems: sha256:fbbfb7d496e6423e
-  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0105:onMenu: sha256:340b013837024a26
-  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0105:copyEntry: sha256:4a3468f4a5de6635
-  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0105:moveEntry: sha256:b68a128b65008983
-  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0105:deleteEntry: sha256:d0f761020734bda8
-  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0105:uploadFiles: sha256:64f908d77b5a4d5b
-  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0105:downloadProfile: sha256:4ecf211a400ed255
-  frontend/src/components/macros/MacroManagerPanel.vue#method:INT-0105:openInEditorView: sha256:79bc53fd9c98e9f3
-  frontend/src/components/macros/MacroManagerPanel.vue#method:INT-0105:deleteMacro: sha256:f888e40af978e1a2
-  frontend/src/components/macros/MacroManagerPanel.vue#method:INT-0105:startCreate: sha256:06ebf4b7c2bc5873
-  frontend/src/components/macros/MacroManagerPanel.vue#method:INT-0105:commitCreate: sha256:10838cfcd1709d80
-  frontend/src/components/macros/MacroPanel.vue#method:INT-0105:onRun: sha256:8ddf4ec1b6b4f91c
-  frontend/src/components/macros/MacroPanel.vue#method:INT-0105:parseCounterPayload: sha256:ef5a5d99515e3640
-  frontend/src/components/macros/MacroPanel.vue#method:INT-0105:onRefresh: sha256:630ed320a34a0307
-  frontend/src/components/macros/MacroPanel.vue#method:INT-0105:formatResult: sha256:7606b43653c7ae1f
-  frontend/src/components/macros/McodeManagerPanel.vue#method:INT-0105:openEditor: sha256:6b62e90619405070
-  frontend/src/components/macros/McodeManagerPanel.vue#method:INT-0105:deleteMacro: sha256:aee3900e1805748a
-  frontend/src/components/macros/McodeManagerPanel.vue#method:INT-0105:startCreate: sha256:3249375d807c2a5b
-  frontend/src/components/macros/McodeManagerPanel.vue#method:INT-0105:commitCreate: sha256:2688f7d6ae1711ad
-  frontend/src/components/macros/McodePanel.vue#method:INT-0105:onRefresh: sha256:6ba5e9cb28cba80b
-  frontend/src/components/macros/McodePanel.vue#method:INT-0105:onDelete: sha256:a351f88728a78d07

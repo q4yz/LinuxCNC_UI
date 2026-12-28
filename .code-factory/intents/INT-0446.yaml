@@ -1,0 +1,50 @@
+schemaVersion: 1
+id: INT-0446
+title: LinuxCNC error kind → human-readable translation
+status: ACTIVE
+language: typescript
+framework: vue
+layer: core
+symbolName: linuxcnc-errors
+symbolKind: file
+reason: |-
+  LinuxCNC error kind → human-readable translation.
+
+  Background
+  ----------
+  `error_channel.poll()` returns ``(kind, text)`` tuples where
+  ``kind`` is a small integer the LinuxCNC NML stack stamps on
+  every error. The integer is stable across the upstream sources
+  (see ``src/emc/nml_intf/emc.hh``) and is the same number the AXIS
+  GUI would surface as a tooltip. We keep the integer on every
+  error so a power-user can grep the LinuxCNC source for the
+  exact code, but operators usually want to read a one-liner.
+
+  Wire format
+  -----------
+  The backend's ``ServoThreadStateResponse.errors`` array and the
+  ``{type:"error", data:...}`` envelope both carry
+  ``{kind, text, time}``. ``kind`` is preserved verbatim. ``time``
+  is the ISO-8601 stamp the backend applied on receipt — useful
+  when the bounded history is replayed after a reconnect.
+
+  Keeping this table static (rather than fetching it from a
+  backend endpoint) means it ships with the bundle, has zero
+  latency on the error path, and tree-shakes cleanly. Adding new
+  kinds is a one-line edit + a translation test in
+  ``frontend/tests/test-linuxcnc-errors.mjs``.
+
+  Related: INT-0093 (Operator messages go through one toast store, confirm dialog and error translation)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.540Z
+updatedAt: 2026-12-28T23:01:18.194Z
+anchorHashes:
+  frontend/src/core/linuxcnc-errors.ts#method:INT-0446:isLinuxCNCMessage: sha256:3049dc91e73e397c
+  frontend/src/core/linuxcnc-errors.ts#method:INT-0446:lookupLinuxCNCError: sha256:f7ef56c12bd1c1fe
+  frontend/src/core/linuxcnc-errors.ts#method:INT-0446:formatLinuxCNCError: sha256:53ca7368d8151486
+  frontend/src/core/linuxcnc-errors.ts#method:INT-0446:isLinuxCNCError: sha256:688b227be968cb6c

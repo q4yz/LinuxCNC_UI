@@ -1,33 +1,4 @@
-"""Persistent console history logger.
-
-The LinuxCNC UI exposes an in-browser terminal that shows every
-command the user issues and every response / telemetry message the
-backend produces. Issue #40 asks for an on-disk mirror of that
-stream so developers can replay a session after the fact.
-
-This module owns a small, dependency-free file writer that appends
-each event as a single line. The format is intentionally simple so
-the file can be tailed with ``tail -f`` and ingested by ``grep`` /
-``awk`` without any bespoke tooling:
-
-    2025-07-15T12:34:56.789Z [INFO ] CMD > G1 X10
-
-The line prefix is an ISO-8601 timestamp followed by the level in a
-fixed-width column. ``CMD`` events are user-issued MDI commands,
-``RES`` events are backend responses, and ``TEL`` events are
-telemetry messages that the WebSocket layer would have broadcast.
-
-The writer is asynchronous with respect to the FastAPI event loop
-because most calls happen from a thread (the synchronous
-``execute_sync_cmd`` path) or from the asyncio telemetry loop. The
-lock is small enough that the contended critical section is just
-the ``write()`` call — anything that takes longer (path lookup,
-file creation) is handled outside the lock.
-
-The destination path defaults to ``<repo>/console_history.log`` and
-can be overridden per-instance. Tests construct a logger with a
-``tmp_path`` so they never touch the real file.
-"""
+"""Persistent console history logger."""
 from __future__ import annotations
 
 import logging

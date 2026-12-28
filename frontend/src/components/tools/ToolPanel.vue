@@ -1,7 +1,5 @@
 <script setup lang="ts">
-// Tools panel. One tab per tool from the base-thread snapshot
-// (``toolsStore.toolList``), each with its live reading (°C, RPM);
-// the body is the selected tool's card, dispatched on the entity class.
+// Tools panel.
 
 import { computed } from "vue";
 import { storeToRefs } from "pinia";
@@ -24,7 +22,7 @@ const { toolList, selectedToolId, selectedTool } = storeToRefs(toolStore);
 
 const tools = computed<ToolItem[]>(() => toolList.value?.all() ?? []);
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0417 Tools panel
 function heaterOf(tool: ToolItem): HeaterState | null {
   if (tool instanceof HeaterState) return tool;
   if (tool instanceof Extruder) return tool.heater;
@@ -32,7 +30,7 @@ function heaterOf(tool: ToolItem): HeaterState | null {
 }
 
 /** The short live reading on a tab. */
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0417 Tools panel
 function reading(tool: ToolItem): string {
   const heater = heaterOf(tool);
   if (heater) return `${Math.round(heater.actualCelsius)}°`;
@@ -41,7 +39,7 @@ function reading(tool: ToolItem): string {
   return "";
 }
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0417 Tools panel
 function dotClass(tool: ToolItem): string {
   const heater = heaterOf(tool);
   if (heater) {

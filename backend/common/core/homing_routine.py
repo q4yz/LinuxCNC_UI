@@ -1,28 +1,4 @@
-"""A homing routine's lines -> steps (`.agent/component/homing_override.md`).
-
-Shared by the system backend (the ``.cfg`` parser checks the routine)
-and the machine backend (which runs it). A routine is G-code, one
-command per line, where ``G28`` means *home* — Klipper's
-``[homing_override]`` convention, not LinuxCNC's "go to the G28
-position":
-
-* ``G28 X`` / ``G28 X Y`` / ``G28 X0`` — home those axes (values are
-  ignored), in the order given;
-* ``G28`` alone — home every joint by the INI's ``HOME_SEQUENCE``;
-* ``Z_TILT_ADJUST`` — level the Z motors (``[z_tilt]``, the machine
-  backend's ``ZTiltService``);
-* ``BED_MESH_CALIBRATE [PROFILE=x]`` — probe the bed mesh (``[bed_mesh]``,
-  ``BedMeshProbeService``);
-* ``G29`` — both, like MDI ``G29`` (``LevelingService``; LinuxCNC itself
-  has no ``G29``);
-* any other line — sent to LinuxCNC as MDI, waiting until it finished.
-
-LinuxCNC itself cannot home from G-code (homing needs MANUAL mode, a
-program runs in AUTO), so the routine runs line by line from the
-machine backend instead of as one program — O-word loops and branches
-spanning several lines are not supported; a single-line
-``o<sub> call`` is.
-"""
+"""A homing routine's lines -> steps (`.agent/component/homing_override.md`)."""
 from __future__ import annotations
 
 import re

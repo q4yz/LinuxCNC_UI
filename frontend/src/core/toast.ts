@@ -1,26 +1,6 @@
 // Frontend toast notification store. Surfaces operator-facing
 // popups on top of the existing console panel so messages are
 // visible without searching the log.
-//
-// Design notes (issue #99):
-//
-// * **Pinia store, not a composable factory.** A single instance is
-//   the only sensible target — every call site must agree on the
-//   active toast list. Using Pinia keeps the toast subscription
-//   reactive so the ``<ToastContainer>`` re-renders automatically
-//   when new popups arrive.
-//
-// * **Lifetime is configurable per call.** The public parameter is
-//   ``opts.lifetime`` measured in **seconds**. ``undefined`` falls
-//   back to ``DEFAULT_LIFETIME_SECONDS`` (5 s); ``null`` opts the
-//   toast out of auto-dismiss entirely so it persists until the
-//   operator closes it. ``success(msg, { lifetime: 1 })`` overrides
-//   the default for callers that know their popup is short-lived.
-//
-// * **No Vue / DOM imports in this module.** ``ToastContainer.vue``
-//   owns the rendering; this file is purely state. Tests can drive
-//   the store through ``node --test`` by reading the source — see
-//   ``frontend/tests/test-console-features.mjs``.
 
 import { defineStore } from "pinia";
 

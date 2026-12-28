@@ -1,0 +1,44 @@
+schemaVersion: 1
+id: INT-0405
+title: Dashboard macro panel
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: MacroPanel
+symbolKind: file
+reason: |-
+  Dashboard macro panel. Lists every persisted macro with a "Run"
+  button; "Run" parses the macro into blocks (via the JS port of
+  ``backend/modules/macros/parser.py``) and dispatches each
+  ``static`` block as one MDI command per non-blank line. ``python``
+  blocks are surfaced to the console as warnings; the backend
+  interpreter is not implemented yet.
+
+  Three ``kind`` values share this panel; each row carries a kind
+  tag so operators can tell the surface apart:
+
+    * ``ngc`` (LinuxCNC subroutines) and ``py`` (Python macros) — Run button.
+    * ``ngc`` (LinuxCNC native subroutine) — body size + Edit only.
+    * ``mcode`` (LinuxCNC custom M-code M100..M199) — listed in
+      the sibling ``McodePanel``; this panel filters them out so
+      they don't double-render across the dashboard.
+
+  ``runMacro`` is sourced from the Pinia store so the E-Stop check
+  and the per-block dispatch live in one place. Buttons stay
+  disabled while the store is busy or the machine is in E-Stop.
+
+  Related: INT-0105 (File explorers and the editor share listing, drag and drop and the universal editor)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.535Z
+updatedAt: 2026-12-28T23:01:18.177Z
+anchorHashes:
+  frontend/src/components/macros/MacroPanel.vue#method:INT-0405:onRun: sha256:4ec7f929eaffaa4f
+  frontend/src/components/macros/MacroPanel.vue#method:INT-0405:parseCounterPayload: sha256:75ee11d78e59892a
+  frontend/src/components/macros/MacroPanel.vue#method:INT-0405:onRefresh: sha256:1dee7452f0ee4f24
+  frontend/src/components/macros/MacroPanel.vue#method:INT-0405:formatResult: sha256:813c907c6b7802cf

@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0499
+title: unsavedChangesGuard
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: unsavedChangesGuard
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0094 (The client keeps the session token and hides what the role may not open)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.550Z
+updatedAt: 2026-12-28T23:01:18.216Z
+anchorHashes:
+  frontend/src/router/guards/unsavedChangesGuard.ts#method:INT-0499:useUnsavedChangesGuard: sha256:d2aa7e2db83fb6d4
+  frontend/src/router/guards/unsavedChangesGuard.ts#method:INT-0499:guard: sha256:60b20dc277512e6b

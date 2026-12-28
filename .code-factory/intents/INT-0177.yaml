@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0177
+title: Converts hardware.json mcus[] records into the runtime McuPins DTO and
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: McuMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.447Z
+updatedAt: 2026-12-28T23:01:18.079Z
+anchorHashes:
+  backend/common/mappers/mcu/McuMapper.py#method:INT-0177:reset_pin_name: sha256:f9c4794b2d953920
+  backend/common/mappers/mcu/McuMapper.py#method:INT-0177:is_resettable: sha256:b4e6ff0991a78d11
+  backend/common/mappers/mcu/McuMapper.py#method:INT-0177:from_dict_to_McuPins: sha256:73a2116b0292a23f
+  backend/common/mappers/mcu/McuMapper.py#method:INT-0177:to_response: sha256:9a62a0216a8654b0

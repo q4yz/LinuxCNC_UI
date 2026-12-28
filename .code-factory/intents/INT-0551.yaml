@@ -1,0 +1,67 @@
+schemaVersion: 1
+id: INT-0551
+title: Settings-pane editor for the per-module "custom macro buttons" config
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: MacroButtonEditor
+symbolKind: file
+reason: |-
+  Settings-pane editor for the per-module "custom macro buttons"
+  config.
+
+  Renders one row per ``slot`` declared by the host (e.g. DRO X /
+  Y / Z, Camera viewer button). Each row exposes:
+
+    * an enable toggle,
+    * a name input (the button's label),
+    * a free-text icon input — the host renderer (``MacroButton``)
+      treats a known ``<Icon>`` name as an SVG glyph and any other
+      string (emoji, plain text) as a literal,
+    * a kind picker (``ngc`` / ``py``; ``mcode`` is excluded —
+      see the comment in ``MacroButton.vue``),
+    * a macro dropdown sourced from the OpenAPI-generated client
+      ``ModulesMacrosService.listMacros`` (one fetch per kind on
+      mount). The editor does NOT go through the macros Pinia
+      store — that coupling used to leave the dropdown empty when
+      the editor mounted in a settings tab before the macros
+      store had been touched.
+
+  The editor uses ``v-model`` against a ``MacroButtonDescriptor[]``.
+  Persistence is the host's job (the host's ``@update:model-value``
+  handler saves the ``machine.macro_buttons`` setting). The editor
+  keeps a local draft and emits on input ``change`` events (not
+  per keystroke) so a settings tab with five slots does not fire
+  five writes per field edit.
+
+  Slots the host declares but the operator has not configured yet
+  are still rendered as rows — an empty row is the discoverable
+  affordance. The editor keeps the row even when ``enabled`` is
+  false so the operator can revisit a configuration without
+  re-typing the slot id.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.558Z
+updatedAt: 2026-12-28T23:01:18.238Z
+anchorHashes:
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0551:asKind: sha256:0a6abe59d0b13a69
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0551:loadMacroOptions: sha256:6c3c1e747afb6aa8
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0551:emptyDescriptor: sha256:716526c553ba571f
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0551:stripExtension: sha256:9f736dd1948d04d7
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0551:normaliseDraft: sha256:b832c5b7263f3633
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0551:markDirty: sha256:c7c20e0b6645050a
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0551:commitRow: sha256:c340eb4ce86e2ce5
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0551:sameRow: sha256:f5ff8d3f3f759451
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0551:onToggleEnabled: sha256:20aec494d6e2e7a5
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0551:onChangeName: sha256:4f7135a90ed44730
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0551:onChangeIcon: sha256:6deeb3cebe6e7650
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0551:onChangeKind: sha256:6eb528140eacb25d
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0551:onChangeMacro: sha256:fcde1a3a89a785c6
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0551:problemsFor: sha256:b4fd6c14e7eb7c5a
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0551:descriptorFor: sha256:e78d07498f73dc79
+  frontend/src/ui/MacroButtonEditor.vue#method:INT-0551:optionsFor: sha256:efae7505f90ff168

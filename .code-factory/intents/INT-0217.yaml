@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0217
+title: /api/v1/modules/mcu — MCU actions
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: mcu
+symbolKind: file
+reason: |-
+  ``/api/v1/modules/mcu`` — MCU actions.
+
+  The MCU list itself is static machine configuration and travels with
+  the base-thread snapshot (``?mode=static`` → ``mcus``); this router
+  only holds the actions.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.454Z
+updatedAt: 2026-12-28T23:01:18.096Z
+anchorHashes:
+  backend/machine/routers/mcu.py#method:INT-0217:reset_mcus: sha256:06cfd86cdf071dbf

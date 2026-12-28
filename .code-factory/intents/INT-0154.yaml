@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0154
+title: A drop-in replacement for the real LinuxCNC 'hal' Python module
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: HalModuleFacade
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0039 (The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.441Z
+updatedAt: 2026-12-28T23:01:18.070Z
+anchorHashes:
+  backend/common/hardware/mock/facade/HalModuleFacade.py#method:INT-0154:get_value: sha256:76262f28c5e7c6ee
+  backend/common/hardware/mock/facade/HalModuleFacade.py#method:INT-0154:get_p: sha256:9188570166a90328
+  backend/common/hardware/mock/facade/HalModuleFacade.py#method:INT-0154:set_p: sha256:683535a7d0da994c
+  backend/common/hardware/mock/facade/HalModuleFacade.py#method:INT-0154:component: sha256:dddb9e5c45cf94c1
+  backend/common/hardware/mock/facade/HalModuleFacade.py#method:INT-0154:pins: sha256:851d30fb137b8db8

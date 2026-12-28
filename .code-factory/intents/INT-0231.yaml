@@ -1,0 +1,69 @@
+schemaVersion: 1
+id: INT-0231
+title: Linux-first USB camera detection utility
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: camera_detection
+symbolKind: file
+reason: |-
+  Linux-first USB camera detection utility.
+
+  The camera module must list the actual hardware available on the host so
+  the Vue frontend can render a meaningful picker (rather than guessing
+  indices). This module is the single source of truth for that list.
+
+  Platform behaviour:
+
+  * **Linux (production target)**
+      1. Enumerate ``/dev/video*`` via :mod:`glob`.
+      2. Ask each node what it is (``VIDIOC_QUERYCAP``) and keep only
+         real capture devices. Not every node is a camera: on the BTT
+         CB1's Allwinner H616 ``/dev/video0`` is ``cedrus``, the hardware
+         video decoder (memory-to-memory), and a UVC webcam brings a
+         second, metadata-only node. ``QUERYCAP`` only reads the driver's
+         capability flags — it does not start or claim a stream, so it
+         never races ustreamer.
+      3. Name: the card name from ``QUERYCAP``, else
+         ``v4l2-ctl --list-devices``, else a synthetic ``"USB Camera N"``.
+      4. Id: the stable ``/dev/v4l/by-id/...`` link of the node (else
+         ``/dev/v4l/by-path/...``, else ``/dev/videoN``) — ``N`` can change
+         between boots or replugs, the by-id name does not. A saved
+         ``/dev/videoN`` still resolves through :func:`resolve_device_id`.
+
+  * **Windows / macOS / other**
+      Return an empty list. The camera module is Linux-only because
+      ``ustreamer`` is Linux-only; the operator-facing empty state
+      surfaces the reason through the ``streamMessage`` field on
+      ``GET /api/v1/modules/camera/status``. The frontend renders that
+      message verbatim so operators on Windows see a "this is not
+      supported on this platform" hint rather than a silently-broken
+      camera panel.
+
+  The module never raises. ``v4l2-ctl`` missing, no cameras attached,
+  or any other internal failure degrades to an empty list (with a log
+  entry). The endpoint that consumes this list (``GET /devices``)
+  serves the result verbatim.
+
+  Related: INT-0055 (Each USB camera is one supervised ustreamer process)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.466Z
+updatedAt: 2026-12-28T23:01:18.102Z
+anchorHashes:
+  backend/machine/services/camera/camera_detection.py#method:INT-0231:to_dict: sha256:1006ccfd74a74ffe
+  backend/machine/services/camera/camera_detection.py#method:INT-0231:detect_usb_cameras: sha256:f9c62817e9b54236
+  backend/machine/services/camera/camera_detection.py#method:INT-0231:_detect_linux: sha256:b65a01dff9a3c8cc
+  backend/machine/services/camera/camera_detection.py#method:INT-0231:resolve_device_id: sha256:8354995b2824285a
+  backend/machine/services/camera/camera_detection.py#method:INT-0231:_query_capabilities: sha256:c14a10f20f79fab8
+  backend/machine/services/camera/camera_detection.py#method:INT-0231:_is_capture_device: sha256:bb8d288170fc06d1
+  backend/machine/services/camera/camera_detection.py#method:INT-0231:_stable_links: sha256:8deaece108257297
+  backend/machine/services/camera/camera_detection.py#method:INT-0231:_list_video_device_paths: sha256:67684bdb9d1e30a6
+  backend/machine/services/camera/camera_detection.py#method:INT-0231:_video_number: sha256:5b6d62557f18c09b
+  backend/machine/services/camera/camera_detection.py#method:INT-0231:_query_v4l2_names: sha256:ee840efa1cb70ad2
+  backend/machine/services/camera/camera_detection.py#method:INT-0231:_parse_v4l2ctl_output: sha256:6ee4be4b806ed129

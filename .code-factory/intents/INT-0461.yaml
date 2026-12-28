@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: INT-0461
+title: The in-app assistant (system service, /api/v1/agent/chat and /config)
+status: ACTIVE
+language: typescript
+framework: vue
+layer: agent
+symbolName: assistantFacade
+symbolKind: file
+reason: |-
+  The in-app assistant (system service, ``/api/v1/agent/chat`` and
+  ``/config``). Wraps the generated ``AssistantService``; the API key is
+  write-only — reads only say whether one is set.
+
+  Related: INT-0095 (The assistant panel talks to the system service's assistant and shows its approvals)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.543Z
+updatedAt: 2026-12-28T23:01:18.200Z
+anchorHashes:
+  frontend/src/facades/assistantFacade.ts#method:INT-0461:toConfig: sha256:875835b297db2b0f
+  frontend/src/facades/assistantFacade.ts#method:INT-0461:toConversation: sha256:ffe9404fbcde5981
+  frontend/src/facades/assistantFacade.ts#method:INT-0461:config: sha256:e0f717cfba837691
+  frontend/src/facades/assistantFacade.ts#method:INT-0461:updateConfig: sha256:9ead9a6077f38874
+  frontend/src/facades/assistantFacade.ts#method:INT-0461:send: sha256:6a3e2e0e0ad319e3
+  frontend/src/facades/assistantFacade.ts#method:INT-0461:conversation: sha256:6e209face565182d
+  frontend/src/facades/assistantFacade.ts#method:INT-0461:stop: sha256:debb1123a707ba3d
+  frontend/src/facades/assistantFacade.ts#method:INT-0461:forget: sha256:9104645577efe80f

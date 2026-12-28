@@ -1,11 +1,10 @@
-// Reads an STL, OBJ or 3MF file into plain geometries (mm, as drawn). The
-// loaders are only fetched when a model is read.
+// Reads an STL, OBJ or 3MF file into plain geometries (mm, as drawn).
 import type { BufferGeometry, Mesh, Object3D } from "three";
 
 export const MODEL_EXTENSIONS = [".stl", ".obj", ".3mf"] as const;
 
 /** The model's surfaces; throws with a reason for the operator. */
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0485 Reads an STL, OBJ or 3MF file into plain geometries (mm, as drawn)
 export async function parseModel(fileName: string, data: ArrayBuffer): Promise<BufferGeometry[]> {
   const extension = fileName.slice(fileName.lastIndexOf(".")).toLowerCase();
   let geometries: BufferGeometry[];
@@ -31,7 +30,7 @@ export async function parseModel(fileName: string, data: ArrayBuffer): Promise<B
 }
 
 /** Every mesh under ``root``, placed as the file places it. */
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0485 Reads an STL, OBJ or 3MF file into plain geometries (mm, as drawn)
 function surfaces(root: Object3D): BufferGeometry[] {
   root.updateMatrixWorld(true);
   const found: BufferGeometry[] = [];

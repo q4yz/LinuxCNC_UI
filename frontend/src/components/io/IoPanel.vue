@@ -1,9 +1,5 @@
 <script setup lang="ts">
-// I/O card: a slider per [fan] (0 ... 100 %) and per PWM [output_pin]
-// (0 ... its scale), a toggle per switched [output_pin], a lamp per
-// [input_pin], and below them the [neopixel] LEDs (LedControls). The state comes with the base-thread snapshot
-// (``stores/baseThread`` ``io``), so inputs and values set elsewhere
-// (G-code, another client) show up; a slider is only sent on release.
+// I/O card: a slider per [fan] (0 ...
 import { computed, ref } from "vue";
 import { storeToRefs } from "pinia";
 import { ioFacade } from "../../facades/ioFacade";
@@ -22,17 +18,17 @@ const dragging = ref<Record<string, number>>({});
 const hasIo = computed(() => Boolean(io.value.fans?.length || io.value.outputs?.length || io.value.inputs?.length || io.value.analog_inputs?.length));
 const isEmpty = computed(() => !hasIo.value && !leds.value.length);
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0394 I/O card: a slider per [fan] (0 
 function shown(id: string, value: number | null | undefined): number {
   return dragging.value[id] ?? value ?? 0;
 }
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0394 I/O card: a slider per [fan] (0 
 function onDrag(id: string, event: Event) {
   dragging.value = { ...dragging.value, [id]: Number((event.target as HTMLInputElement).value) };
 }
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0394 I/O card: a slider per [fan] (0 
 async function send(id: string, value: number) {
   try {
     baseThread.applyIo(await ioFacade.set(id, value));
@@ -44,7 +40,7 @@ async function send(id: string, value: number) {
   }
 }
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0394 I/O card: a slider per [fan] (0 
 function label(id: string): string {
   return id.replace(/_/g, " ");
 }

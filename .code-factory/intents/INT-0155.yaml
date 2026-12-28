@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0155
+title: A drop-in replacement for the real 'linuxcnc' Python module
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: LinuxcncModuleFacade
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0039 (The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.441Z
+updatedAt: 2026-12-28T23:01:18.070Z
+anchorHashes:
+  backend/common/hardware/mock/facade/LinuxcncModuleFacade.py#method:INT-0155:stat: sha256:2ccdc246e08cf9dd
+  backend/common/hardware/mock/facade/LinuxcncModuleFacade.py#method:INT-0155:command: sha256:9cd654d1a6e31964
+  backend/common/hardware/mock/facade/LinuxcncModuleFacade.py#method:INT-0155:error_channel: sha256:368eeeb672bca87d
+  backend/common/hardware/mock/facade/LinuxcncModuleFacade.py#method:INT-0155:poll: sha256:09bf1984d0f5ff2e
+  backend/common/hardware/mock/facade/LinuxcncModuleFacade.py#method:INT-0155:errors: sha256:2f87768a77dbc68e

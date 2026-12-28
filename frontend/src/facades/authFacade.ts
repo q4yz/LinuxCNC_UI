@@ -1,6 +1,5 @@
 // Accounts and logins (#131): ``/api/v1/auth`` and ``/api/v1/users`` on
-// the system backend. Reads and commands throw an ``Error`` whose
-// message is the backend's reason (shown to the operator as is).
+// the system backend.
 import { AuthService } from "../../generated/api/services/AuthService";
 import type { CurrentUserResponse } from "../../generated/api/models/CurrentUserResponse";
 import type { LoginResponse } from "../../generated/api/models/LoginResponse";
@@ -10,7 +9,7 @@ import { describeError } from "../core/error-format";
 
 export type { CurrentUserResponse, LoginResponse, UserListResponse, UserResponse };
 
-// @intent:INT-0094 The client keeps the session token and hides what the role may not open
+// @intent:INT-0462 Accounts and logins (#131)
 async function call<T>(action: () => Promise<T>): Promise<T> {
   try {
     return await action();

@@ -1,10 +1,5 @@
 """``[ams]`` -> `webgui_connections.hal`: UI manual command port, abort button,
-connected status, slot sensors and motor modes for the AMS card.
-
-Program moves go directly from NGC (``motion.*``) to ``io-<board>.cmd.*`` in
-``machine.hal`` — no backend handshake. Manual moves (including while paused)
-go from ``webgui.ams-manual-*`` to ``io-<board>.manual.*``.
-"""
+connected status, slot sensors and motor modes for the AMS card."""
 from __future__ import annotations
 
 from core import filament_contract as c
@@ -17,7 +12,7 @@ from ..signals import AMS_PAUSE, IO_ABORT
 
 
 class AmsWebguiMapper:
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0298 [ams] -> webgui_connections.hal
     @staticmethod
     def connect(ams: Ams) -> None:
         boards: list[str] = []

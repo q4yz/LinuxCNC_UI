@@ -1,25 +1,4 @@
-"""Shared LinuxCNC command channels and thread-safe execution dispatchers.
-
-LinuxCNC's module keeps Python's GIL while it sends and in
-``wait_complete()``. On a real machine a command channel is therefore a
-process of its own (``command_process.CommandProcess``); the mock is
-called directly. Calling ``linuxcnc.command()`` in this process would
-freeze the telemetry, the jog watchdog and every stop with it.
-
-Two lanes, each with its own channel and lock:
-
-* the normal lane: ``_cmd_lock`` is held over each whole round-trip (the
-  MDI mode switch, the dispatch, ``wait_complete``), as ``wait_complete``
-  tracks one command per channel. NOT reentrant: only the public
-  functions take it, once each.
-* the stop lane (:func:`execute_stop_cmd`): jog stop, abort, pause,
-  E-stop. It never waits for the normal lane. LinuxCNC's command buffer is
-  a queue, so neither lane overwrites the other's command.
-
-A routine of several MDI lines runs in :func:`stoppable_sequence`: after an
-abort or E-stop its next line is refused. LinuxCNC only drops the line it
-runs, and is ready for the next one at once.
-"""
+"""Shared LinuxCNC command channels and thread-safe execution dispatchers."""
 from __future__ import annotations
 
 import threading

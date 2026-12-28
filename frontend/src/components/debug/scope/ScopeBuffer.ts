@@ -1,8 +1,4 @@
-// Sample store for the HAL oscilloscope. Fed by `/ws/hal-scope` frames
-// ({ pins, t: seconds, v: [[values of pin 0], ...] }); keeps the last
-// `maxSeconds` of data. Plain arrays, trimmed in chunks (amortised O(1))
-// — never reactive: the canvas reads it every animation frame and Vue
-// proxies would cost more than the drawing.
+// Sample store for the HAL oscilloscope.
 
 import type { ScopeFrame } from "../../../entities/hal/ScopeFrame";
 

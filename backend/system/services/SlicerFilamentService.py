@@ -1,9 +1,4 @@
-"""The AMS slots as a slicer's filament sync reads them (``routers/moonraker.py``).
-
-What is in a slot is the operator's entry on the AMS card
-(``core.filament_materials``). While LinuxCNC runs, the machine backend
-adds what only it knows: how many slots there are, and which are empty.
-"""
+"""The AMS slots as a slicer's filament sync reads them (``routers/moonraker.py``)."""
 from __future__ import annotations
 
 import json

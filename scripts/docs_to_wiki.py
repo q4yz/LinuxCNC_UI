@@ -1,20 +1,5 @@
 #!/usr/bin/env python3
-"""docs/ (Sphinx + MyST Markdown) -> a GitHub wiki (plain Markdown).
-
-    python3 scripts/docs_to_wiki.py <wiki-checkout> [--commit <sha>]
-
-The wiki is flat, so every page becomes ``<Title-With-Dashes>.md`` (its
-first ``# `` heading); ``docs/index.md`` becomes ``Home.md``, its toctrees
-the sidebar (``_Sidebar.md``) and the section lists on Home. Converted:
-
-* ``{doc}`path``` / ``{doc}`text <path>``` -> ``[Title](Page-Name)``
-* ``:::{admonition} Title`` boxes -> a ``> **Title**`` quote
-* definition lists (``Term`` / ``: text``) -> ``**Term** — text``
-* ``../images/x.png`` -> the image on the repository's main branch
-
-Every page the wiki had that docs/ no longer has is removed: docs/ is the
-source, the wiki a generated copy (``_Footer.md`` says so).
-"""
+"""docs/ (Sphinx + MyST Markdown) -> a GitHub wiki (plain Markdown)."""
 from __future__ import annotations
 
 import argparse

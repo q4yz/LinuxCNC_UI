@@ -1,22 +1,4 @@
-"""The probe temperature curve, guided from the Calibration tab:
-
-    start -> probe -> heat -> probe -> heat -> probe -> finished
-
-* **start** (bed cold, Z homed): the saved curve points are removed (a new
-  curve), the bed is switched off and the first paper test starts at the
-  position the nozzle is at (``PROBE_CALIBRATE``).
-* **probe**: the paper test (``TESTZ`` / ``ACCEPT`` from the card).
-  ``ACCEPT`` saves the point ``(bed °C, z_offset)`` as always
-  (:func:`record_probe_z_offset`); the nozzle then lifts
-  :data:`LIFT_MM`.
-* **heat**: the bed to the next temperature, held there ``soak`` minutes
-  so the probe warms up as it will in a print (*Skip* ends the wait).
-  Then *Probe*: back to the start X / Y, the next paper test.
-* **finished**: the bed off, the curve's description as the result.
-
-*Abort* (or E-stop / machine off / a lost bed sensor) ends it with the bed
-off; the points taken so far stay.
-"""
+"""The probe temperature curve, guided from the Calibration tab."""
 from __future__ import annotations
 
 import logging

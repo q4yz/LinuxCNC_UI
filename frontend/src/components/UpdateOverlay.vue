@@ -1,8 +1,6 @@
 <script setup lang="ts">
 // Full-screen system-update overlay, mounted once in App.vue so it
-// survives navigation. Driven by ``stores/systemUpdate``: it stays
-// until the update script reports "done" (page reloads into the new
-// build) or "failed" (reason + log tail, Close button).
+// survives navigation.
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useSystemUpdateStore } from '../stores/systemUpdate'
@@ -28,7 +26,7 @@ const currentIndex = computed(() =>
   STEPS.value.findIndex((step) => step.phase === status.value?.phase),
 )
 
-// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
+// @intent:INT-0371 Full-screen system-update overlay
 function stepState(index: number): 'done' | 'current' | 'pending' {
   if (currentIndex.value < 0) return 'pending'
   if (index < currentIndex.value) return 'done'

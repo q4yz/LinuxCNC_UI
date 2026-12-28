@@ -42,7 +42,7 @@ class BaseThreadSnapshotService:
 
         # --- MAIN ENGINE ---
 
-    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     def get_snapshot(self, mode: ResponseTier = ResponseTier.ALL) -> BaseThreadSnapshotResponse:
         """Assembles the snapshot based on the requested mode."""
         started = time.monotonic()
@@ -104,17 +104,17 @@ class BaseThreadSnapshotService:
 
         # --- WRAPPERS ---
 
-    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     def get_base_response(self) -> BaseThreadSnapshotResponse:
         """Returns ONLY the dynamic 1Hz data."""
         return self.get_snapshot(ResponseTier.BASE)
 
-    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     def get_static_response(self) -> BaseThreadSnapshotResponse:
         """Returns ONLY the static machine configuration."""
         return self.get_snapshot(ResponseTier.STATIC)
 
-    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     def _read_progress(self) -> ProgramProgressResponse:
         progress = self.program_service.progress_program()
         logger.debug(
@@ -126,7 +126,7 @@ class BaseThreadSnapshotService:
         )
         return progress
 
-    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     def _tools_snapshot(self, mode: ResponseTier) -> Dict[str, ToolStateResponseModel]:
         """Build the operator-facing tool list via the tool mappers."""
         logger.debug("base_thread.snapshot: building tools overlay")
@@ -149,7 +149,7 @@ class BaseThreadSnapshotService:
             )
         return out
 
-    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     def _sensors_snapshot(self, mode: ResponseTier) -> Dict[str, Union[HeaterStateResponse, TemperatureStateResponse]]:
         """Build the sensors dictionary using the strongly typed response models."""
         logger.debug("base_thread.snapshot: building sensors overlay")
@@ -171,7 +171,7 @@ class BaseThreadSnapshotService:
             )
         return out
 
-    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     def _axis_state(self, mode: ResponseTier) -> Dict[str, AxisStateResponse]:
         out = {}
         for axis in self.axes_service.get_axis():
@@ -182,7 +182,7 @@ class BaseThreadSnapshotService:
 
 
 
-    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     @staticmethod
     def _io_state(mode: ResponseTier = ResponseTier.ALL) -> Optional[IoState]:
         from mappers.io.IoMapper import IoMapper
@@ -194,7 +194,7 @@ class BaseThreadSnapshotService:
             logger.warning("base_thread.snapshot: io state failed: %s", exc)
             return None
 
-    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     @staticmethod
     def _led_state() -> Optional[List[Led]]:
         from mappers.leds.LedMapper import LedMapper
@@ -206,7 +206,7 @@ class BaseThreadSnapshotService:
             logger.warning("base_thread.snapshot: led state failed: %s", exc)
             return None
 
-    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     @staticmethod
     def _print_tuning_state() -> Optional[PrintTuningState]:
         from mappers.print_tuning.PrintTuningMapper import PrintTuningMapper
@@ -219,7 +219,7 @@ class BaseThreadSnapshotService:
             logger.warning("base_thread.snapshot: print tuning state failed: %s", exc)
             return None
 
-    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     @staticmethod
     def _ams_state() -> Optional[AmsStateResponse]:
         from services.filament.AmsService import get_ams_service
@@ -231,7 +231,7 @@ class BaseThreadSnapshotService:
             return None
         return state if state.configured else None
 
-    # @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     def _mcu_state(self, mode: ResponseTier) -> Dict[str, McuStateResponse]:
         out = {}
         for mcu in self.mcu_service.get_halpins():
@@ -243,7 +243,7 @@ class BaseThreadSnapshotService:
 _SERVICE_INSTANCE = None
 
 
-# @intent:INT-0060 Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot
+# @intent:INT-0238 Service responsible for aggregating and building the base-thread
 def get_base_thread_service() -> BaseThreadSnapshotService:
     global _SERVICE_INSTANCE
     if _SERVICE_INSTANCE is None:

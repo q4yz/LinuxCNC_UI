@@ -1,9 +1,4 @@
-"""``/api/v1/system/machine-models`` — the 3D models of the machine's parts.
-
-Files only: which part a model is, where it sits and which axes move it is
-the UI setting ``viewer.machine_parts`` (the frontend owns its shape). See
-``domain_file_services.MachineModelFileService``.
-"""
+"""``/api/v1/system/machine-models`` — the 3D models of the machine's parts."""
 from __future__ import annotations
 
 from fastapi import APIRouter, File, Path, Response, UploadFile
@@ -22,7 +17,7 @@ _FILE = Path(..., description="Name the model is stored under.")
              summary="Upload a machine part's 3D model",
              description="STL, OBJ or 3MF, at most 50 MB. Always stored as a new file.",
              responses={400: {"description": "Another format, empty or too large."}})
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0278 /api/v1/system/machine-models — the 3D models of the machine's parts
 def upload_model(file: UploadFile = File(...)) -> MachineModelResponse:
     try:
         return MachineModelResponse(file=get_machine_model_service().save_model(file.filename or "", file.file))
@@ -34,7 +29,7 @@ def upload_model(file: UploadFile = File(...)) -> MachineModelResponse:
 
 @router.get("/{file}", response_class=FileResponse, operation_id="readMachineModel",
             summary="Download a machine part's 3D model", responses={404: {"description": "No such model."}})
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0278 /api/v1/system/machine-models — the 3D models of the machine's parts
 def read_model(file: str = _FILE) -> FileResponse:
     try:
         path = get_machine_model_service().model_path(file)
@@ -47,7 +42,7 @@ def read_model(file: str = _FILE) -> FileResponse:
 
 @router.delete("/{file}", status_code=204, operation_id="deleteMachineModel",
                summary="Delete a machine part's 3D model", responses={404: {"description": "No such model."}})
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0278 /api/v1/system/machine-models — the 3D models of the machine's parts
 def delete_model(file: str = _FILE) -> Response:
     try:
         get_machine_model_service().model_path(file).unlink()

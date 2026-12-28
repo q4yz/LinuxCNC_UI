@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: INT-0447
+title: "Frontend TelemetryBus: high-frequency pub/sub"
+status: ACTIVE
+language: typescript
+framework: vue
+layer: core
+symbolName: telemetry-bus
+symbolKind: file
+reason: |-
+  Frontend TelemetryBus: high-frequency pub/sub. Payloads are
+  delivered by reference so the 100 Hz stream doesn't pay a clone
+  cost per tick. Subscribers must clone before storing. See
+  ``.agent/STATE.md`` § 3.
+
+  Related: INT-0092 (The frontend has two buses, a cloning event bus and a by-reference telemetry bus)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.540Z
+updatedAt: 2026-12-28T23:01:18.195Z
+anchorHashes:
+  frontend/src/core/telemetry-bus.ts#method:INT-0447:subscribe: sha256:50659bd8a29c80f6
+  frontend/src/core/telemetry-bus.ts#method:INT-0447:unsubscribe: sha256:1faadfb972808185
+  frontend/src/core/telemetry-bus.ts#method:INT-0447:publish: sha256:f1a9721dd65875b8
+  frontend/src/core/telemetry-bus.ts#method:INT-0447:topics: sha256:145e0cb4b524b1f3

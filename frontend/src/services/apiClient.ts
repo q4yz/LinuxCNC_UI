@@ -1,16 +1,9 @@
 // Runtime configuration for the generated OpenAPI client.
-//
-// The generator emits a fully typed client under `./api`, but leaves `OpenAPI.BASE`
-// as an empty string so the generated URLs are relative (e.g. `/api/v1/...`). To keep
-// parity with the previous hand-written client — which targeted the FastAPI backend on
-// port 8000 of the page's hostname — this module wires `OpenAPI.BASE` to that same
-// origin on import. Side-effecting the import once from the app entry-point is
-// sufficient; service classes read `OpenAPI` lazily at request time.
 
 import { OpenAPI } from '../../generated/api';
 import { getToken } from '../core/authToken';
 
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0501 Runtime configuration for the generated OpenAPI client
 const configuredBase = (() => {
   if (typeof window === 'undefined') {
     return '';

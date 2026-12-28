@@ -1,24 +1,4 @@
-"""The MCP server for the assistant (``/mcp`` on the system backend).
-
-Its tools are the backends' OpenAPI operations
-(:mod:`core.openapi_tools`), read from each backend's live
-``/openapi.json`` — no tool is defined here. A backend that is down
-(the machine backend while LinuxCNC is stopped) simply contributes no
-tools until it is back.
-
-Every call goes to the REST API with the agent token
-(:mod:`core.agent_token`), so the backend treats it as the ``agent``
-role and its permission check decides — whoever connects to ``/mcp``
-gets the agent's rights, never more.
-
-Operations the agent may only use after the operator confirms
-(``x-agent: confirm``) wait in :mod:`services.AgentConfirmationService`
-until the operator approves or denies them in the assistant panel; an
-approved one is sent with a signed approval of exactly that request
-(:mod:`core.agent_approval`), which the backend checks.
-
-Transport: MCP Streamable HTTP, stateless, JSON responses.
-"""
+"""The MCP server for the assistant (``/mcp`` on the system backend)."""
 from __future__ import annotations
 
 import asyncio

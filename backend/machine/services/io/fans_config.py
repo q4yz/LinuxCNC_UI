@@ -1,10 +1,4 @@
-"""Shared helper for reading the active ``hardware.json``'s ``fans[]``.
-
-Same pattern as ``temperature_config.get_temperature_sensors`` —
-one thin, testable wrapper over :class:`HardwareConfigService` so a
-missing file or corrupt JSON returns an empty list instead of
-crashing the caller.
-"""
+"""Shared helper for reading the active ``hardware.json``'s ``fans[]``."""
 
 from __future__ import annotations
 
@@ -14,7 +8,7 @@ from typing import Any, Dict, List
 from services.machine.HardwareConfigService import HardwareConfigService
 
 
-# @intent:INT-0059 Fans, output and input pins and LED chains are one IO surface from the profile
+# @intent:INT-0237 Shared helper for reading the active hardware.json's fans[]
 def get_fans(active_path: Path | None = None) -> List[Dict[str, Any]]:
     config_service = HardwareConfigService(active_path)
     raw_fans = config_service.get_fans()

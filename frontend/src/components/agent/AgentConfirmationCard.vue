@@ -1,8 +1,7 @@
 <script setup lang="ts">
 // One action the assistant wants to run: what it is in one sentence
 // ("Home all axes"), the exact request folded under "Details", and
-// Approve / Deny. Decided ones (kept ~30 s by the backend) show their
-// outcome instead of the buttons.
+// Approve / Deny.
 
 import { computed, ref } from "vue";
 
@@ -35,7 +34,7 @@ const OUTCOME: Record<string, string> = {
   expired: "Expired, nothing was done",
 };
 
-// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
+// @intent:INT-0376 One action the assistant wants to run
 function deny(): void {
   if (!showReason.value) {
     showReason.value = true;

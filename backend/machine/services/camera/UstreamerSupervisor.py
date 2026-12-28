@@ -1,20 +1,4 @@
-"""``UstreamerSupervisor`` — one ``ustreamer`` subprocess per camera.
-
-Extracted from ``routers/camera.py`` (see that module's docstring for
-the architecture rationale — ustreamer over OpenCV). The camera
-module doesn't fit the Router → Service → DTO → Mapper → Storage
-split used elsewhere in the codebase: there is no domain data to map,
-just a process to supervise and bytes to proxy. Splitting along that
-line here would be ceremony, not clarity. What genuinely helps
-readability instead is a plain **process-boundary split** — this file
-owns subprocess lifecycle and diagnostics; ``routers/camera.py`` owns
-HTTP endpoints and stream proxying — so each file has one job and
-neither reads like two modules stapled together.
-
-Router precedent: ``services/camera/MjpegProxy.py`` and
-``services/camera/SharedMjpegProxy.py`` already live under this
-same ``services/camera/`` package; this file completes that layout.
-"""
+"""``UstreamerSupervisor`` — one ``ustreamer`` subprocess per camera."""
 from __future__ import annotations
 
 import logging

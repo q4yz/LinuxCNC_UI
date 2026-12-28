@@ -1,0 +1,42 @@
+schemaVersion: 1
+id: INT-0556
+title: Shared optimistic-update state machine for backend-bound form
+status: ACTIVE
+language: typescript
+framework: vue
+layer: composable
+symbolName: useBackendSync
+symbolKind: file
+reason: |-
+  Shared optimistic-update state machine for backend-bound form primitives
+  (``BaseCheckbox``, ``BaseRange``, ``BaseSelect``).
+
+  Contract:
+    * ``modelValue`` is the backend's value. ``null`` / ``undefined`` means
+      "not received yet" — the primitive renders an *unsynced* state and
+      never invents a default.
+    * A user change emits ``update:modelValue`` and shows the requested value
+      (optimistic) until the backend echoes it back through ``modelValue``.
+    * No echo within ``timeoutMs`` → revert to the backend value and log an
+      error.
+    * Parents with no backend read-back confirm by assigning the emitted
+      value to their own ref (``@update:model-value="v => local = v"``).
+    * Parents with no ``update:modelValue`` listener at all get a local-only
+      toggle and a warning, so missing wiring is loud rather than silent.
+
+  Every log line is prefixed with the primitive's ``label`` so the console
+  says *which* control did what.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.559Z
+updatedAt: 2026-12-28T23:01:18.240Z
+anchorHashes:
+  frontend/src/ui/useBackendSync.ts#method:INT-0556:fmt: sha256:33d9f438b99c9c73
+  frontend/src/ui/useBackendSync.ts#method:INT-0556:useBackendSync: sha256:2de6625807cec1d6
+  frontend/src/ui/useBackendSync.ts#method:INT-0556:clearTimer: sha256:6b777bcbabeeca41
+  frontend/src/ui/useBackendSync.ts#method:INT-0556:onTimeout: sha256:4b26106feaa9b25f
+  frontend/src/ui/useBackendSync.ts#method:INT-0556:commit: sha256:95f327ee5838b3b4

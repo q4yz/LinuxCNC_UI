@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0372
+title: The account control at the bottom of the sidebar (#131)
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: AccountMenu
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0094 (The client keeps the session token and hides what the role may not open)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.531Z
+updatedAt: 2026-12-28T23:01:18.163Z
+anchorHashes:
+  frontend/src/components/account/AccountMenu.vue#method:INT-0372:onClick: sha256:0bb0650b23255f28
+  frontend/src/components/account/AccountMenu.vue#method:INT-0372:openApiKeys: sha256:efd3786e1124a6a4
+  frontend/src/components/account/AccountMenu.vue#method:INT-0372:logout: sha256:ddbd6544c479fb96
+  frontend/src/components/account/AccountMenu.vue#method:INT-0372:openPassword: sha256:2c2420775b6c5e23

@@ -1,17 +1,4 @@
-"""Tool State factory.
-
-Single dispatch table that maps a typed HAL pin record into
-the evaluated operator-facing state DTO:
-
-* SpindleDigitalPins → SpindleDigitalStateDTO
-* SpindleAnalogPins  → SpindleAnalogStateDTO
-* ExtruderPins       → ExtruderStateDTO
-* HeaterPins         → HeaterStateDTO
-
-The factory is the single place that decides which State DTO a pin
-record turns into, ensuring consumers can blindly pass any valid 
-ToolPins object and receive the correct telemetry snapshot.
-"""
+"""Tool State factory."""
 
 from __future__ import annotations
 
@@ -39,7 +26,7 @@ from mappers.tools.HeaterMapper import HeaterMapper
 
 class ToolStateMapper:
 
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0189 Tool State factory
     @staticmethod
     def to_state_dto(pins: ToolPins) -> Optional[ToolStateDTO]:
 

@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0553
+title: The E-stop box
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: estopClearance
+symbolKind: file
+reason: |-
+  The E-stop box (EStopHeader) is fixed to the top-right corner, over the
+  page. Whatever card row is under it right now — the top-right card,
+  any card scrolled up beneath it, the first card of a single-column
+  (narrow) layout — would have its right-hand buttons covered: BaseCard
+  pads that row by what ``estopOverlap`` returns, re-measured on scroll
+  (of any container), resize and size changes.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.559Z
+updatedAt: 2026-12-28T23:01:18.239Z
+anchorHashes:
+  frontend/src/ui/estopClearance.ts#method:INT-0553:estopOverlap: sha256:a17c3607869b3e54
+  frontend/src/ui/estopClearance.ts#method:INT-0553:estopBox: sha256:77708308b58a0b42
+  frontend/src/ui/estopClearance.ts#method:INT-0553:runAll: sha256:a9e4ed57477d8225
+  frontend/src/ui/estopClearance.ts#method:INT-0553:scheduleEstopCheck: sha256:c898129ba954b579
+  frontend/src/ui/estopClearance.ts#method:INT-0553:watchEstop: sha256:2e9c2c4d07f9aa54
+  frontend/src/ui/estopClearance.ts#method:INT-0553:applyShift: sha256:c56da102973a14f2

@@ -1,0 +1,62 @@
+schemaVersion: 1
+id: INT-0258
+title: Runs one Python macro (macros/<name>.py) in its own process
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: py_runner
+symbolKind: file
+reason: |-
+  Runs one Python macro (``macros/<name>.py``) in its own process.
+
+  Started by ``services.program.PythonMacroService`` as
+  ``python -I py_runner.py <file>``; only the standard library, nothing of
+  the backend. The macro defines ``run(m)``; every ``m.…`` call is a JSON
+  line on stdout (``{"id": n, "call": ..., "args": [...]}``) answered on
+  stdin (``{"id": n, "result": ...}`` or ``{"id": n, "error": "..."}``) —
+  the backend does the work (MDI, HAL, heaters). ``print()`` goes to the
+  console. The last line is ``{"done": true}`` or ``{"done": true,
+  "error": "<traceback>"}``.
+
+  The process can be killed at any time (Stop, E-stop): that is why a
+  macro runs here and not in a thread of the backend.
+
+  Related: INT-0068 (Macros run off the event loop; Python macros run isolated in their own process)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.485Z
+updatedAt: 2026-12-28T23:01:18.115Z
+anchorHashes:
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:call: sha256:04072c6e0db1c102
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:send: sha256:d8a806630e9f283e
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:get: sha256:a2de13875868ccaa
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:set: sha256:f4ab910e97aedc8c
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:load: sha256:902284c7f52bf067
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:unload: sha256:0955705330080719
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:change: sha256:18b1a75f299c6a7d
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:feed_to_sensor: sha256:d7ae37695c69ab4c
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:buffer: sha256:c4ff442eca95b7a7
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:feed: sha256:9637aa24ee45f39c
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:retract: sha256:10736b1c71960e10
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:state: sha256:3db6bcc8c0ba1ddb
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:current: sha256:c7b98a1e05ac54d9
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:wait_idle: sha256:e6da5964b1abdd53
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:console: sha256:f62b1309908debdc
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:mdi: sha256:cf7cb2a9506ee920
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:state:144: sha256:6dfc28d7ae277aff
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:temp: sha256:87bf0af118edb798
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:heater: sha256:647636e34c1c92ce
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:sensor: sha256:96f11ba96a2a07b6
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:pause: sha256:e25006c95590e6cd
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:sleep: sha256:f246f8f63de09865
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:wait_until: sha256:0c125f86b87958c5
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:wait_pin: sha256:215b5bc79486be0f
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:wait_sensor: sha256:8f440dc1c1a81e80
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:write: sha256:7c1eeba3c2f67213
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:flush: sha256:613bc550f4863bd6
+  backend/machine/services/program/macro/py_runner.py#method:INT-0258:main: sha256:6972d7148ff0706b

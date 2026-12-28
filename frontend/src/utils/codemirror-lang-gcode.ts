@@ -1,26 +1,4 @@
 // G-code (RS-274 / LinuxCNC) language pack for CodeMirror 6.
-// Built on top of the shared ``simpleMode`` factory from
-// ``@codemirror/legacy-modes`` so we get a clean state-machine
-// lexer without hand-rolling the boilerplate.
-//
-// Token buckets (each regex is matched against the current stream
-// position in declaration order — first match wins):
-//
-//   ; ...                 -> comment                  (full-line comment)
-//   G<digits> / M<digits> -> keyword + number         (preparatory / misc)
-//   N<digits>             -> meta + number            (line number)
-//   O<digits>             -> def + number             (subprogram label)
-//   T<digits>             -> keyword + number         (tool select)
-//   F<digits> / S<digits> -> attributeName + number  (feed / spindle)
-//   <axis X Y Z A B C U V W I J K R P Q L><digits> -> propertyName + number
-//
-// Anything that does not match is left uncoloured (whitespace,
-// ``%`` program delimiters, parentheses-style messages, etc.).
-//
-// References:
-//   - LinuxCNC G-code reference: https://linuxcnc.org/docs/html/gcode/
-//   - RS-274: starts each word with a letter, optionally followed by
-//     a signed decimal value; ``;`` starts a comment to EOL.
 
 import { StreamLanguage } from '@codemirror/language'
 import { simpleMode } from '@codemirror/legacy-modes/mode/simple-mode'
@@ -39,7 +17,7 @@ const SPINDLE_FEED_RE = /^([FS])\s*(-?\d+(?:\.\d+)?)/i
 // P, L, Q for dwells / repeat counts.
 const AXIS_RE = /^([XYZABCUVWIJKRPQL])\s*(-?\d+(?:\.\d+)?)/i
 
-// @intent:INT-0100 Editors highlight G-code, HAL and INI with small CodeMirror language packs
+// @intent:INT-0557 G-code (RS-274 / LinuxCNC) language pack for CodeMirror 6
 export const gcode = () =>
   StreamLanguage.define(
     simpleMode({

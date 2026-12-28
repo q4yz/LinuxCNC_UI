@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0223
+title: /api/v1/timelapse
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: timelapse
+symbolKind: file
+reason: |-
+  ``/api/v1/timelapse`` — the prints' timelapses: list, frames, video, save,
+  delete (``TimelapseService``). Recording is the UI setting
+  ``timelapse.enabled`` (on by default).
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.455Z
+updatedAt: 2026-12-28T23:01:18.098Z
+anchorHashes:
+  backend/machine/routers/timelapse.py#method:INT-0223:list_timelapses: sha256:b95e90435dfa4a60
+  backend/machine/routers/timelapse.py#method:INT-0223:get_frame: sha256:8d73c2ad21d056fe
+  backend/machine/routers/timelapse.py#method:INT-0223:get_video: sha256:73f78c1971baea94
+  backend/machine/routers/timelapse.py#method:INT-0223:save_timelapse: sha256:971738772903a8d7
+  backend/machine/routers/timelapse.py#method:INT-0223:delete_timelapse: sha256:083e9c06b01e6b82

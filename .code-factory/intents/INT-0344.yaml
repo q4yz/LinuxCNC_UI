@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: INT-0344
+title: Tools, temperature sensors, and fans assembly for hardware.json v2
+status: ACTIVE
+language: python
+framework: fastapi
+layer: generator
+symbolName: hwjson_tools
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0078 (hardware.json is generated from the parsed graph as the backends' one hardware overview)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.519Z
+updatedAt: 2026-12-28T23:01:18.150Z
+anchorHashes:
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0344:_friendly_tool_name: sha256:285ac535c7711ec9
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0344:_tool_payload_from_heater: sha256:c78e3f232cf3c3fc
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0344:_tool_payload_from_spindle_analog: sha256:a3739175b2d5be38
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0344:_tool_payload_from_spindle_digital: sha256:45c1420971efcef5
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0344:_temperature_sensor_payload: sha256:563f4fc9acf1f746
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0344:_standalone_sensor_payload: sha256:d7794923ba3bb285
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0344:_fan_payload: sha256:e74268ec0877d2e6
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0344:_standalone_fan_payload: sha256:7b4e395f25625a33
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0344:_heater_fan_payload: sha256:d51a4667f5888404
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0344:_common_fan_fields: sha256:7d4fcde5d3bb4db9
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0344:_controller_fan_payload: sha256:8f3d0af700181b40
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0344:_temperature_fan_payload: sha256:ba79d5b547ff50cf
+  backend/system/services/machineconfig/hwjson_tools.py#method:INT-0344:build_tools_and_fans: sha256:7b0d774400a6ac19

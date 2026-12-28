@@ -1,16 +1,5 @@
 """The AMS M-codes and webgui pin names (no backend handshake — moves go
-directly from NGC to ``io-<board>`` over ``core.motion_io``).
-
-* ``M640 P<slot>`` (``ams_change.ngc``) — park, cut, unload, load, push, purge.
-* ``M641`` (``ams_unload.ngc``) — unload the loaded slot.
-* ``M642 P<slot>`` (``ams_load.ngc``) — feed slot to toolhead sensor, mark loaded, assist on.
-* ``M643 P<slot>`` (``ams_feed.ngc``) — feed slot to toolhead sensor only.
-* ``M644 P<0|1>`` (``ams_assist.ngc``) — feed assist for loaded slot on / off.
-
-The NGC records the loaded slot with the user M-code ``M187 P<slot>``. A REMAP's
-``P`` is ``#<p>`` in the remapped sub only: subs it calls get their arguments
-as ``#1``, ``#2`` (``test_ams_ngc_calls.py`` checks every call).
-"""
+directly from NGC to ``io-<board>`` over ``core.motion_io``)."""
 # @intent-file:INT-0029 The AMS tool change is an M640 NGC contract over HAL pins
 from __future__ import annotations
 

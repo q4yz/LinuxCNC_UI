@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: INT-0431
+title: Which G-code program LinuxCNC has loaded
+status: ACTIVE
+language: typescript
+framework: vue
+layer: composable
+symbolName: useLoadedProgram
+symbolKind: file
+reason: |-
+  Which G-code program LinuxCNC has loaded — one rule for every list
+  that highlights it (G-code files, the dashboard's active-print widget).
+
+  LinuxCNC reports the loaded file as an absolute path; lists know paths
+  relative to nc_files/ (``project/part.ngc``). With folders, base names
+  are not unique, so `loadedPathAmong` picks the longest relative path
+  the absolute one ends with (``/…/nc_files/project/a.ngc`` is
+  ``project/a.ngc``, not the top-level ``a.ngc``). Nothing counts as
+  loaded while the machine is idle (no program open).
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.538Z
+updatedAt: 2026-12-28T23:01:18.187Z
+anchorHashes:
+  frontend/src/composables/useLoadedProgram.ts#method:INT-0431:programBaseName: sha256:58fd61a89d366f1a
+  frontend/src/composables/useLoadedProgram.ts#method:INT-0431:matchLoadedPath: sha256:e122df0c05399acb
+  frontend/src/composables/useLoadedProgram.ts#method:INT-0431:programRelativePath: sha256:b7510e84802b6916
+  frontend/src/composables/useLoadedProgram.ts#method:INT-0431:useLoadedProgram: sha256:7f4c237b833d960b
+  frontend/src/composables/useLoadedProgram.ts#method:INT-0431:isLoadedFile: sha256:c1edb375b4b38e48
+  frontend/src/composables/useLoadedProgram.ts#method:INT-0431:loadedPathAmong: sha256:0b01fd57e8095d5b

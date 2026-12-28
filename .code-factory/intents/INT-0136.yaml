@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: INT-0136
+title: The HAL pins of the calibration services
+status: ACTIVE
+language: python
+framework: fastapi
+layer: dto
+symbolName: CalibrationPinsDto
+symbolKind: file
+reason: |-
+  The HAL pins of the calibration services: input shaper / skew /
+  resonance test (``ShaperService``), the PID relay (``PidCalibrateService``)
+  and a CAN node accelerometer's recording (``ResonanceService``). Their
+  state reaches the UI through the calibration catalog.
+
+  Related: INT-0040 (HAL pins are typed DTOs; every write goes through one component connection)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.433Z
+updatedAt: 2026-12-28T23:01:18.062Z
+anchorHashes:
+  backend/common/dtos/calibration/CalibrationPinsDto.py#method:INT-0136:shaper_freq: sha256:942125cb9e507a39
+  backend/common/dtos/calibration/CalibrationPinsDto.py#method:INT-0136:resonance_amp: sha256:86512278f351a98d
+  backend/common/dtos/calibration/CalibrationPinsDto.py#method:INT-0136:of: sha256:75b3a186239e8899

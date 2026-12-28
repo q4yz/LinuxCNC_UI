@@ -1,9 +1,4 @@
-"""What is in each AMS slot: ``data/ams_materials.json``.
-
-The operator sets it on the AMS card (machine backend); the system
-service reads it for the slicer's filament sync, so the slicer also gets
-it while the machine is off.
-"""
+"""What is in each AMS slot: ``data/ams_materials.json``."""
 from __future__ import annotations
 
 import json
@@ -21,12 +16,12 @@ logger = logging.getLogger("backend.filament.materials")
 FILE_ENV = "LINUXCNC_UI_AMS_MATERIALS"
 
 
-# @intent:INT-0109 The AMS slots' materials reach slicers through Moonraker's lane_data
+# @intent:INT-0118 What is in each AMS slot: data/ams_materials.json
 def materials_file() -> Path:
     return Path(os.environ.get(FILE_ENV) or DATA_DIR / "ams_materials.json")
 
 
-# @intent:INT-0109 The AMS slots' materials reach slicers through Moonraker's lane_data
+# @intent:INT-0118 What is in each AMS slot: data/ams_materials.json
 def load_materials(path: Path | None = None) -> dict[int, AmsMaterial]:
     """Slot index -> material; slots nobody described are left out."""
     path = path or materials_file()
@@ -47,7 +42,7 @@ def load_materials(path: Path | None = None) -> dict[int, AmsMaterial]:
     return out
 
 
-# @intent:INT-0109 The AMS slots' materials reach slicers through Moonraker's lane_data
+# @intent:INT-0118 What is in each AMS slot: data/ams_materials.json
 def save_material(index: int, material: AmsMaterial | None, path: Path | None = None) -> dict[int, AmsMaterial]:
     """Store one slot's material (``None``: forget it) and return all."""
     path = path or materials_file()

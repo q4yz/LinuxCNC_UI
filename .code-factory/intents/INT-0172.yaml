@@ -1,0 +1,21 @@
+schemaVersion: 1
+id: INT-0172
+title: FileMetadata (any file root) → the shared FileEntryResponse
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: FileEntryMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.444Z
+updatedAt: 2026-12-28T23:01:18.077Z
+anchorHashes:
+  backend/common/mappers/files/FileEntryMapper.py#method:INT-0172:to_response: sha256:5b0aae92c0736ffd
+  backend/common/mappers/files/FileEntryMapper.py#method:INT-0172:to_responses: sha256:b577b3ee687f7884

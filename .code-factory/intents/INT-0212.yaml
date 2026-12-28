@@ -1,0 +1,21 @@
+schemaVersion: 1
+id: INT-0212
+title: /api/v1/modules/io — fans, output pins and input pins (IoService)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: io
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.453Z
+updatedAt: 2026-12-28T23:01:18.094Z
+anchorHashes:
+  backend/machine/routers/io.py#method:INT-0212:get_io_state: sha256:bc95f489091b0b1e
+  backend/machine/routers/io.py#method:INT-0212:set_io_value: sha256:af7fa2ffe2969297

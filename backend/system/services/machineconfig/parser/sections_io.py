@@ -35,7 +35,7 @@ _HAL_NAME = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.\-]*$")
 class IoSectionsMixin:
     """Mixin parsing heater, spindle, pin, sensor, neopixel, and fan sections."""
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0349 IO section parsers: heater, spindles, pins, sensors, neopixel, fans
     def _parse_heater(
         self,
         section_name: str,
@@ -57,7 +57,7 @@ class IoSectionsMixin:
             max_power=self._max_power(section_name, section),
         )
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0349 IO section parsers: heater, spindles, pins, sensors, neopixel, fans
     def _parse_spindle_analog(
         self,
         section_name: str,
@@ -70,7 +70,7 @@ class IoSectionsMixin:
             min_rpm=self._optional_float(section_name, section, "min_rpm"),
         )
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0349 IO section parsers: heater, spindles, pins, sensors, neopixel, fans
     def _parse_spindle_digital(
         self,
         section_name: str,
@@ -91,7 +91,7 @@ class IoSectionsMixin:
             error_count_pin=self._optional_string(section, "error_count_pin"),
         )
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0349 IO section parsers: heater, spindles, pins, sensors, neopixel, fans
     def _parse_duplicate_pin_override(
         self,
         section_name: str,
@@ -121,7 +121,7 @@ class IoSectionsMixin:
             overrides.add(f"{mcu_id or 'mcu'}:{pin_id}")
         return frozenset(overrides)
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0349 IO section parsers: heater, spindles, pins, sensors, neopixel, fans
     def _parse_estop(
         self,
         section_name: str,
@@ -138,7 +138,7 @@ class IoSectionsMixin:
             out_pin=self._optional_string(section, "out_pin"),
         )
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0349 IO section parsers: heater, spindles, pins, sensors, neopixel, fans
     def _parse_output_pin(
         self,
         section_name: str,
@@ -184,7 +184,7 @@ class IoSectionsMixin:
             scale=scale,
         )
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0349 IO section parsers: heater, spindles, pins, sensors, neopixel, fans
     def _parse_input_pin(
         self,
         section_name: str,
@@ -202,7 +202,7 @@ class IoSectionsMixin:
             falling_halpin_set=self._halpin_sets(section_name, section, "falling_halpin_set"),
         )
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0349 IO section parsers: heater, spindles, pins, sensors, neopixel, fans
     def _parse_analog_input(
         self,
         section_name: str,
@@ -226,7 +226,7 @@ class IoSectionsMixin:
             update_hz=update_hz,
         )
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0349 IO section parsers: heater, spindles, pins, sensors, neopixel, fans
     def _parse_temperature_sensor(
         self,
         section_name: str,
@@ -276,7 +276,7 @@ class IoSectionsMixin:
                 )
         return sensor
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0349 IO section parsers: heater, spindles, pins, sensors, neopixel, fans
     def _halpin_sets(
         self, section_name: str, section: configparser.SectionProxy, key: str
     ) -> list[tuple[str, float]]:
@@ -297,7 +297,7 @@ class IoSectionsMixin:
                 raise InvalidValueError(section_name, key, line.strip(), "'<output_pin>, <value>'")
         return sets
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0349 IO section parsers: heater, spindles, pins, sensors, neopixel, fans
     def _parse_neopixel(self, section_name: str, name: str, section: configparser.SectionProxy) -> Neopixel:
         """Build a :class:`Neopixel` (Klipper's keys and defaults).
 
@@ -352,7 +352,7 @@ class IoSectionsMixin:
             initial=(initial[0], initial[1], initial[2], initial[3]),
         )
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0349 IO section parsers: heater, spindles, pins, sensors, neopixel, fans
     def _parse_fan(
         self,
         section_name: str,
@@ -377,7 +377,7 @@ class IoSectionsMixin:
             shutdown_speed=shutdown_speed,
         )
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0349 IO section parsers: heater, spindles, pins, sensors, neopixel, fans
     def _parse_heater_fan(
         self,
         section_name: str,
@@ -403,7 +403,7 @@ class IoSectionsMixin:
             fan_speed=self._optional_float(section_name, section, "fan_speed"),
         )
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0349 IO section parsers: heater, spindles, pins, sensors, neopixel, fans
     def _speed(self, section_name: str, section: configparser.SectionProxy, key: str,
                default: float | None) -> float | None:
         value = self._optional_float(section_name, section, key)
@@ -413,7 +413,7 @@ class IoSectionsMixin:
             raise InvalidValueError(section_name, key, f"{value:g}", "0.0 ... 1.0")
         return value
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0349 IO section parsers: heater, spindles, pins, sensors, neopixel, fans
     def _parse_controller_fan(
         self,
         section_name: str,
@@ -442,7 +442,7 @@ class IoSectionsMixin:
             idle_timeout=30.0 if idle_timeout is None else idle_timeout,
         )
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0349 IO section parsers: heater, spindles, pins, sensors, neopixel, fans
     def _parse_temperature_fan(
         self,
         section_name: str,
@@ -480,7 +480,7 @@ class IoSectionsMixin:
         )
         return fan, sensor
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0349 IO section parsers: heater, spindles, pins, sensors, neopixel, fans
     @staticmethod
     def _log_ignored_fan_keys(
         section_name: str,

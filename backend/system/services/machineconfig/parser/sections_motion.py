@@ -17,7 +17,7 @@ logger = logging.getLogger("backend.MachineConfigParser")
 class MotionSectionsMixin:
     """Mixin parsing printer, stepper, endstop, extruder, and TMC2209 sections."""
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0351 Motion section parsers: printer, stepper, endstop, extruder, tmc2209
     def _parse_printer(
         self,
         section_name: str,
@@ -49,7 +49,7 @@ class MotionSectionsMixin:
             max_z_accel=self._optional_float(section_name, section, "max_z_accel"),
         )
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0351 Motion section parsers: printer, stepper, endstop, extruder, tmc2209
     def _parse_stepper(
         self,
         axis: str,
@@ -83,7 +83,7 @@ class MotionSectionsMixin:
             pgain=self._optional_float(section_name, section, "pgain"),
         )
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0351 Motion section parsers: printer, stepper, endstop, extruder, tmc2209
     def _parse_endstop(
         self,
         name: str,
@@ -107,7 +107,7 @@ class MotionSectionsMixin:
             type=switch_type,
         )
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0351 Motion section parsers: printer, stepper, endstop, extruder, tmc2209
     def _parse_extruder(
         self,
         section_name: str,
@@ -150,7 +150,7 @@ class MotionSectionsMixin:
             max_power=self._max_power(section_name, section),
         )
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0351 Motion section parsers: printer, stepper, endstop, extruder, tmc2209
     def _parse_tmc2209(
         self,
         stepper: str,
@@ -172,7 +172,7 @@ class MotionSectionsMixin:
             driver_sgthrs=self._sgthrs(section_name, section),
         )
 
-    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
+    # @intent:INT-0351 Motion section parsers: printer, stepper, endstop, extruder, tmc2209
     def _sgthrs(self, section_name: str, section: configparser.SectionProxy) -> int | None:
         value = self._optional_int(section_name, section, "driver_SGTHRS")
         if value is not None and not 0 <= value <= 255:

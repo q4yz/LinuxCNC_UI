@@ -1,21 +1,4 @@
-"""Build LinuxCNC :class:`Axis` / :class:`Joint` objects from a parsed Klipper graph.
-
-The builder is the bridge between the input-side
-:class:`~..models.KlipperModels.MachineConfigGraph` and the
-output-side :class:`~..models.LinuxCNCModels.Axis` /
-:class:`~..models.LinuxCNCModels.Joint` model. It enforces no
-strict 1:1 axis-to-joint mapping; a single Klipper axis letter may
-end up with multiple joints (dual-motor Y) or vice versa if a
-future Klipper profile ever needs that.
-
-Why a builder rather than direct conversion?
-
-* The mapping policy lives in *one* place. The renderer never has
-  to know whether ``stepper_y`` + ``stepper_y1`` is one axis or two.
-* Adding a future Klipper construct (rotational axes, a second
-  Z stepper, kinematic switches) is a builder change, not a
-  renderer change.
-"""
+"""Build LinuxCNC :class:`Axis` / :class:`Joint` objects from a parsed Klipper graph."""
 
 from __future__ import annotations
 
@@ -93,7 +76,7 @@ _FIRST_HOME_SEQUENCE = 1
 _HOME_BACKOFF_MM = 5.0
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
 def _get_float(stepper: Stepper, name: str, default: float) -> float:
     """Read an optional float field off a :class:`Stepper`.
 
@@ -117,7 +100,7 @@ def _get_float(stepper: Stepper, name: str, default: float) -> float:
 # --------------------------------------------------------------------- #
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
 def stepgen_scale(stepper: Stepper) -> float:
     """LinuxCNC ``SCALE`` (steps / unit) from a Klipper stepper.
 
@@ -183,11 +166,11 @@ class AxisBuilder:
         # within one ``build`` call.
         self._axes: dict[str, Axis] = {}
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     def _sequential_allocator(self) -> Callable[[], int]:
         counter = {"n": 0}
 
-        # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+        # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
         def alloc() -> int:
             n = counter["n"]
             counter["n"] += 1
@@ -197,7 +180,7 @@ class AxisBuilder:
 
     # ----- Public API ----------------------------------------------- #
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     def build(self) -> list[Axis]:
         """Return the axes in canonical LinuxCNC order (X, Y, Z, ...)."""
         from models.machineconfig import Extruder
@@ -245,7 +228,7 @@ class AxisBuilder:
         self._negate_gantry_home_sequences(ordered)
         return ordered
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     @staticmethod
     def _number_joints_canonically(axes: list[Axis]) -> None:
         """Joint numbers in canonical order — every X joint, then Y, Z,
@@ -265,7 +248,7 @@ class AxisBuilder:
                 joint.joint_number = n
                 n += 1
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     def _home_z_on_probe(self, axes: list[Axis]) -> None:
         """Z on the probe (``probe:z_virtual_endstop``): LinuxCNC's own
         homing with the probe as the Z home switch (``ProbeHalMapper``
@@ -298,7 +281,7 @@ class AxisBuilder:
                 joint.home_offset = endstop
                 joint.home_position = home
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     @staticmethod
     def _negate_gantry_home_sequences(axes: list[Axis]) -> None:
         """A multi-joint (gantry) axis's ``HOME_SEQUENCE`` must be
@@ -317,7 +300,7 @@ class AxisBuilder:
 
     # ----- Internals ------------------------------------------------ #
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     def _add_stepper(self, stepper: Stepper) -> None:
         letter = stepper.axis.upper()
         axis = self._axes.get(letter) or self._new_axis(letter, stepper)
@@ -332,7 +315,7 @@ class AxisBuilder:
         else:
             raise ValueError(f"Unknown axis mapping policy: {self.policy}")
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     def _new_axis(self, letter: str, stepper: Stepper) -> Axis:
         # This initial value is immediately overwritten by
         # ``_apply_axis_envelope_from_joint`` once the first joint is
@@ -351,7 +334,7 @@ class AxisBuilder:
         self._axes[letter] = axis
         return axis
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     def _merge_into_axis(self, axis: Axis, stepper: Stepper) -> None:
         """Replace any existing joint on ``axis`` with this stepper.
 
@@ -362,7 +345,7 @@ class AxisBuilder:
         axis.joints = [joint]
         self._apply_axis_envelope_from_joint(axis, joint)
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     def _append_joint(self, axis: Axis, stepper: Stepper) -> None:
         # A second (and later) stepper on a SPLIT axis is a gantry
         # motor sharing the first joint's rail — Klipper convention is
@@ -378,7 +361,7 @@ class AxisBuilder:
         if len(axis.joints) == 1:
             self._apply_axis_envelope_from_joint(axis, joint)
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     def _make_joint(
         self, stepper: Stepper, letter: str, joint_number: int, fallback: Joint | None = None
     ) -> Joint:
@@ -457,7 +440,7 @@ class AxisBuilder:
             enable_pin=stepper.enable_pin,
         )
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     @staticmethod
     def _toward_switch(
         speed: float, position_endstop: float, min_limit: float, max_limit: float, positive: bool | None = None,
@@ -478,7 +461,7 @@ class AxisBuilder:
         midpoint = (min_limit + max_limit) / 2
         return speed if position_endstop >= midpoint else -speed
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     @staticmethod
     def _direction_sign(stepper: Stepper) -> float:
         """``-1`` when ``dir_pin`` is inverted (``!PF12`` / ``!par0:09``).
@@ -496,7 +479,7 @@ class AxisBuilder:
         except ValueError:
             return 1.0
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     @staticmethod
     def _home_position_with_backoff(
         position_endstop: float, min_limit: float, max_limit: float,
@@ -531,14 +514,14 @@ class AxisBuilder:
             positive = position_endstop >= (min_limit + max_limit) / 2
         return position_endstop - backoff if positive else position_endstop + backoff
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     def _apply_axis_envelope_from_joint(self, axis: Axis, joint: Joint) -> None:
         axis.max_velocity = joint.max_velocity
         axis.max_acceleration = joint.max_acceleration
         axis.min_limit = joint.min_limit
         axis.max_limit = joint.max_limit
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     def _make_extruder_joint(self, extruder, joint_number: int) -> Joint:
         """Build a synthetic :class:`Joint` for an :class:`Extruder`.
 
@@ -588,7 +571,7 @@ class AxisBuilder:
         joint.home_sequence = 0
         return joint
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     def _extrude_only_limits(self, extruder) -> tuple[float, float]:
         """Klipper's ``max_extrude_only_velocity`` / ``_accel`` (mm/s,
         mm/s^2), else its defaults: the printer's ``max_velocity`` /
@@ -611,7 +594,7 @@ class AxisBuilder:
                 accel = self._printer_accel() * ratio if ratio else self._printer_accel()
         return float(velocity), float(accel)
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     def _step_rate_velocity_cap(self, step_pin: str | None, steps_per_mm: float) -> float | None:
         """The fastest the extruder's Remora step generator can go (mm/s),
         with STEP_RATE_MARGIN: a CAN node's 20 kHz, a remora-spi board's
@@ -636,19 +619,19 @@ class AxisBuilder:
 
     # ----- Velocity helpers ---------------------------------------- #
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     def _printer_velocity(self) -> float:
         if self.graph.printer and self.graph.printer.max_velocity is not None:
             return float(self.graph.printer.max_velocity)
         return 250.0
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     def _printer_accel(self) -> float:
         if self.graph.printer and self.graph.printer.max_accel is not None:
             return float(self.graph.printer.max_accel)
         return 750.0
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     def _printer_z_velocity(self) -> float:
         """``[machine] max_z_velocity``, falling back to a Z-specific
         default — never to :meth:`_printer_velocity` (X/Y's), since a
@@ -658,7 +641,7 @@ class AxisBuilder:
             return float(self.graph.printer.max_z_velocity)
         return 5.0
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     def _printer_z_accel(self) -> float:
         """``[machine] max_z_accel``, same Z-specific-default rule as
         :meth:`_printer_z_velocity`."""
@@ -666,12 +649,12 @@ class AxisBuilder:
             return float(self.graph.printer.max_z_accel)
         return 200.0
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     def _stepper_velocity(self, stepper: Stepper) -> float:
         raw = getattr(stepper, "max_velocity", None)
         return float(raw) if raw is not None else 0.0
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0338 Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
     def _stepper_accel(self, stepper: Stepper) -> float:
         raw = getattr(stepper, "max_accel", None)
         return float(raw) if raw is not None else 0.0

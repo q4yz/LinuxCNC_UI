@@ -1,18 +1,7 @@
 """Resonance measurement for input shaping (Klipper's ``TEST_RESONANCES`` /
 ``SHAPER_CALIBRATE``): an ADXL345 on the host's SPI (``[adxl345]``,
 ``Adxl345``), the test signal from the Remora ``jointshape`` component
-(``ShaperService``).
-
-``SHAPER_CALIBRATE [AXIS=X|Y]`` (``TEST_RESONANCES AXIS=...`` the same, one
-axis): at the current position the axis vibrates with a sine swept from
-``min_freq`` to ``max_freq`` (``hz_per_sec``), ``accel_per_hz`` × f of
-acceleration (amplitude a / (2πf)²), while the accelerometer is read. Then
-the spectrum (Welch) of the axis' acceleration is scored for every shaper
-— Klipper's residual vibration, at damping 0.075 / 0.1 / 0.15 — and the
-best frequency per shaper and an overall recommendation go to the console,
-as profile lines (``[input_shaper] shaper_type_x: … shaper_freq_x: …``).
-``ACCELEROMETER_QUERY`` reads the chip once.
-"""
+(``ShaperService``)."""
 from __future__ import annotations
 
 import logging

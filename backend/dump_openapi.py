@@ -1,18 +1,4 @@
-"""Write one backend app's OpenAPI schema to a file — no server, no port.
-
-    python backend/dump_openapi.py machine <out.json>
-    python backend/dump_openapi.py system  <out.json>
-
-Imports ``backend/<app>/main.py`` and calls ``app.openapi()``. The
-lifespan never runs, so nothing is bound to :8000/:8001 and no HAL
-pins, camera supervisor or machine process are started. The update
-(``rebuild_ui.sh``) uses this instead of booting temporary backends on
-the real ports, which made the UI believe the system was back up.
-
-One app per process: both apps have their own top-level ``main``,
-``routers`` and ``services`` modules, which would collide in one
-interpreter.
-"""
+"""Write one backend app's OpenAPI schema to a file — no server, no port."""
 from __future__ import annotations
 
 import json
@@ -23,7 +9,7 @@ from pathlib import Path
 APPS = ("machine", "system")
 
 
-# @intent:INT-0085 The frontend client is generated from both backends' OpenAPI documents
+# @intent:INT-0199 Write one backend app's OpenAPI schema to a file — no server, no port
 def main(argv: list[str]) -> int:
     if len(argv) != 3 or argv[1] not in APPS:
         print(f"usage: {argv[0]} {{{'|'.join(APPS)}}} <out.json>", file=sys.stderr)

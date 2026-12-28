@@ -1,0 +1,46 @@
+schemaVersion: 1
+id: INT-0387
+title: HAL oscilloscope (debug tab)
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: HalScope
+symbolKind: file
+reason: |-
+  HAL oscilloscope (debug tab). Channels are HAL pins (v-model: pin
+  names); samples arrive over `/ws/hal-scope` into a non-reactive
+  ScopeBuffer and are drawn on a canvas every animation frame.
+
+  Bench-scope controls: run/stop + single shot, sample rate, time/div,
+  trigger (source, rising/falling, level, auto/normal/off, position),
+  and per channel show/hide, V/div, shift up/down, auto-scale, remove.
+
+  Related: INT-0097 (The HAL oscilloscope keeps the last window of samples and triggers with pure math)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.532Z
+updatedAt: 2026-12-28T23:01:18.169Z
+anchorHashes:
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0387:removeChannel: sha256:26025e195e10a8cb
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0387:shift: sha256:2d79f3553d957c71
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0387:rescale: sha256:62121eecf5deb984
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0387:fitChannel: sha256:4833d6cf6fb2ad7f
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0387:fitAll: sha256:58a5e1f76b633f1a
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0387:stepTime: sha256:57b8c8a638a70884
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0387:toggleRun: sha256:d3d7bbbc2f3a9279
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0387:armSingle: sha256:995a49f1ba142385
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0387:yOf: sha256:8e634f5ad0c6014f
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0387:drawGrid: sha256:db4b26e2e8ed243b
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0387:drawTrace: sha256:91e79474485cd11e
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0387:xOf: sha256:fe7671a21a23c700
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0387:flush: sha256:9218b8f0fe2f4987
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0387:drawMarkers: sha256:7d95850e6957a6e9
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0387:draw: sha256:2cf6224fa76e98bd
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0387:valueAt: sha256:bf7121d068e40a9a
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0387:updateReadout: sha256:3e055da44342ed61
+  frontend/src/components/debug/scope/HalScope.vue#method:INT-0387:onPointerMove: sha256:8e8ce56ca864f700

@@ -1,23 +1,4 @@
-"""Background watchdog for continuous jog safety.
-
-Pure logic — no hardware imports. Reads active-jog state from
-:mod:`hal_service.JogService` and force-stops expired
-axes by calling :func:`hal_service.JogService.stop_axis`.
-
-Mirrors the historical 500 ms keep-alive window from the legacy
-``backend/routers/jog.py``. The watchdog is started by
-:meth:`axis.module.AxisModule.on_load` and
-stopped by :meth:`axis.module.AxisModule.on_unload`.
-Because the registry may invoke ``on_unload`` more than once
-under ``uvicorn --reload``, :func:`start_watchdog` and
-:func:`stop_watchdog` are idempotent.
-
-Configuration
--------------
-
-``WATCHDOG_TIMEOUT_MS`` is a fixed safety constant — not an operator
-setting. The frontend's jog keep-alive (250 ms) must stay well below it.
-"""
+"""Background watchdog for continuous jog safety."""
 from __future__ import annotations
 
 import asyncio

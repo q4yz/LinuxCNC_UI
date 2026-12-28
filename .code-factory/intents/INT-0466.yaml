@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: INT-0466
+title: HAL oscilloscope stream facade (machine backend /ws/hal-scope)
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: halScopeFacade
+symbolKind: file
+reason: |-
+  HAL oscilloscope stream facade (machine backend ``/ws/hal-scope``): the
+  socket and its protocol — ``configure`` / ``stop`` out, ``samples`` /
+  ``config`` / ``error`` frames in. Reconnecting and buffering are the
+  caller's (``components/debug/scope/useHalScopeStream``).
+
+  Related: INT-0097 (The HAL oscilloscope keeps the last window of samples and triggers with pure math)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.544Z
+updatedAt: 2026-12-28T23:01:18.202Z
+anchorHashes:
+  frontend/src/facades/halScopeFacade.ts#method:INT-0466:socketUrl: sha256:c285bea7101e44c8
+  frontend/src/facades/halScopeFacade.ts#method:INT-0466:connect: sha256:4017c3e8936c518e
+  frontend/src/facades/halScopeFacade.ts#method:INT-0466:send: sha256:d5b3e4c20c73ce0d

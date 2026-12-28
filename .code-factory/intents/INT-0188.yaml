@@ -1,0 +1,22 @@
+schemaVersion: 1
+id: INT-0188
+title: Translates internal Tool Domain DTOs into flattened HTTP Response
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: ToolResponseMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.448Z
+updatedAt: 2026-12-28T23:01:18.084Z
+anchorHashes:
+  backend/common/mappers/tools/ToolResponseMapper.py#method:INT-0188:to_response: sha256:4c0e1d3072f78e2f
+  backend/common/mappers/tools/ToolResponseMapper.py#method:INT-0188:to_base_response: sha256:234732f7eed0ef7a
+  backend/common/mappers/tools/ToolResponseMapper.py#method:INT-0188:to_static_response: sha256:620bdb112522ae4b

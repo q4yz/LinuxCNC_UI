@@ -1,0 +1,43 @@
+schemaVersion: 1
+id: INT-0255
+title: Macro execution — machine-backend half of the macros domain
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: MacroExecutionService
+symbolKind: file
+reason: |-
+  Macro execution — machine-backend half of the macros domain.
+
+  ``POST /api/v1/modules/macros/{name}/start`` dispatches MDI commands
+  over the NML channel, so it must live in the machine backend next to
+  the other hardware-coupled services. The file-CRUD half of the macros
+  domain (list/read/write/delete/content) lives in the system service.
+
+  Macros are ``.ngc`` (an ``o<name> call`` on a worker, one macro at a
+  time) and ``.py`` (``PythonMacroService``); the ``.macro`` format was removed.
+
+  Related: INT-0068 (Macros run off the event loop; Python macros run isolated in their own process)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.481Z
+updatedAt: 2026-12-28T23:01:18.113Z
+anchorHashes:
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0255:is_running: sha256:1f4b2eefd91c0c6b
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0255:join: sha256:38b3c5ab8e81c45e
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0255:_validate_kind: sha256:895b398f28c05ebe
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0255:_read_macro_body: sha256:46baae518ea1faa8
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0255:_format_args: sha256:a02757a8e3c9c066
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0255:start_macro: sha256:3158ada5f43ebee9
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0255:_python: sha256:c45db991de4d00ff
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0255:_start_python: sha256:fea6deb96f6b259b
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0255:stop_macro: sha256:b262f8df036ef3a0
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0255:_run_worker: sha256:7df7eb9a51b6f96a
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0255:_run_lines: sha256:92787cd102055d0e
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0255:_wait_until_idle: sha256:bf6424a60b3e39dc
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0255:get_macro_execution_service: sha256:c22d08bfafa43465

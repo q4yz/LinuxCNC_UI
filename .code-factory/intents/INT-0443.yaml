@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0443
+title: confirm
+status: ACTIVE
+language: typescript
+framework: vue
+layer: core
+symbolName: confirm
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0093 (Operator messages go through one toast store, confirm dialog and error translation)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.539Z
+updatedAt: 2026-12-28T23:01:18.193Z
+anchorHashes:
+  frontend/src/core/confirm.ts#method:INT-0443:enqueue: sha256:01139a01775ba066
+  frontend/src/core/confirm.ts#method:INT-0443:settle: sha256:0eee3cc354b2a8e9
+  frontend/src/core/confirm.ts#method:INT-0443:useConfirm: sha256:9fa8dccea1da4823

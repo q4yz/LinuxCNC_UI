@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0420
+title: Homing stopped before Z because the bed is not empty
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: BedCheckNotice
+symbolKind: file
+reason: |-
+  Homing stopped before Z because the bed is not empty (or the camera
+  cannot tell): the picture and what to do. Mounted once in App.vue; the
+  1 Hz snapshot says when.
+
+  Related: INT-0110 (Z homes only over an empty bed: X and Y home first, then one camera picture decides)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.537Z
+updatedAt: 2026-12-28T23:01:18.183Z
+anchorHashes:
+  frontend/src/components/vision/BedCheckNotice.vue#method:INT-0420:answer: sha256:6bd59a2802e479cd

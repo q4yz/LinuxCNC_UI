@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: INT-0257
+title: The program the operator has loaded — "" when none
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: loaded_program
+symbolKind: file
+reason: |-
+  The program the operator has loaded — ``""`` when none.
+
+  LinuxCNC always keeps *some* file open: "unload" opens
+  ``nc_files/EmptyProgram.ngc`` (``ProgramFileService.EMPTY_PROGRAM``, the
+  ``/program/unload`` route). That file is a workaround, never the
+  operator's program: everything that reports or checks "the loaded file"
+  (the state's LOADED / IDLE, the progress and telemetry, the start guard,
+  the agent's summary, macros' ``m.state``) goes through
+  :func:`loaded_file`, so the machine looks idle with no file loaded.
+  ``stat.file`` itself stays the truth for "did LinuxCNC open what I asked"
+  (``ProgramService._await_load``).
+
+  Related: INT-0066 (The program lifecycle and its progress are owned by ProgramService)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.485Z
+updatedAt: 2026-12-28T23:01:18.114Z
+anchorHashes:
+  backend/machine/services/program/loaded_program.py#method:INT-0257:is_empty_program: sha256:82f0a9a9e55fb7d2
+  backend/machine/services/program/loaded_program.py#method:INT-0257:loaded_file: sha256:80a5e0649e05ed61

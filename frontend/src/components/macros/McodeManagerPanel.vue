@@ -1,18 +1,5 @@
 <script setup lang="ts">
-// Machine Config → M-codes sub-panel. Mirror of ``MacroManagerPanel``
-// for the ``machine_config/m_codes/`` root (the REMAPs' ``.ngc`` files
-// are listed and editable, not deletable). New names follow the
-// strict LinuxCNC range ``M100..M199`` (regex ``^M1\d{2}$``) so the
-// create-dialog form is a single name field with no kind picker —
-// there is only one kind.
-//
-// Editing deep-links into the universal editor with the bare
-// ``M<num>`` name (``/editor?source=m_codes&name=M101``). The
-// universal editor's source-driven dispatch routes reads / writes
-// through the machineconfig router's ``/m-codes/...`` endpoints,
-// so the same CodeMirror surface that edits profiles and
-// macro files also edits M-codes — operators get one
-// consistent editor experience across every kind.
+// Machine Config → M-codes sub-panel.
 
 import { computed, onMounted, ref, watch } from "vue";
 import type { Ref } from "vue";
@@ -43,7 +30,7 @@ const sorted = computed<MacroEntry[]>(() =>
   [...mcodeFiles.value].sort((a, b) => a.name.localeCompare(b.name)),
 );
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0406 Machine Config → M-codes sub-panel
 function openEditor(name: string): void {
   // The universal editor handles the M-code body via
   // ``source='m_codes'`` — the store dispatches to
@@ -51,7 +38,7 @@ function openEditor(name: string): void {
   openInEditor({ source: "m_codes", name });
 }
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0406 Machine Config → M-codes sub-panel
 async function deleteMacro(name: string): Promise<void> {
   const shouldDelete = await useConfirm({
     title: `Delete ${name}`,
@@ -66,14 +53,14 @@ async function deleteMacro(name: string): Promise<void> {
   }
 }
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0406 Machine Config → M-codes sub-panel
 function startCreate(): void {
   createName.value = "";
   createError.value = "";
   createOpen.value = true;
 }
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0406 Machine Config → M-codes sub-panel
 async function commitCreate(): Promise<void> {
   createError.value = "";
   const name = createName.value.trim();

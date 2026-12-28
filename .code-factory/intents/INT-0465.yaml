@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: INT-0465
+title: Facade for the HAL surface of the machine backend
+status: ACTIVE
+language: typescript
+framework: vue
+layer: facade
+symbolName: halFacade
+symbolKind: file
+reason: |-
+  Facade for the HAL surface of the machine backend (the Debug page's
+  pin tree, pin values).
+
+  Wraps the generated `HalService` client so the view never imports
+  generated code directly and never throws raw transport errors into
+  the UI: a failed call resolves to `null` and the caller renders an
+  error state instead.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.544Z
+updatedAt: 2026-12-28T23:01:18.202Z
+anchorHashes:
+  frontend/src/facades/halFacade.ts#method:INT-0465:fetchLayout: sha256:9b0b0352f277ec23
+  frontend/src/facades/halFacade.ts#method:INT-0465:fetchPinStates: sha256:87215b104e591f32
+  frontend/src/facades/halFacade.ts#method:INT-0465:readPinValues: sha256:0bfae22b19ff03d4

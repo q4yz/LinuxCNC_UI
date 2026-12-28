@@ -1,10 +1,6 @@
 // What a macro button of kind "output" can drive, from the machine's live
 // state (``stores/baseThread``: ``io`` and ``leds``) — the stored target is
-// ``"<type>:<id>"`` in the descriptor's ``macroName``:
-//
-//   out:<id>  [output_pin] switched -> a toggle;  PWM -> a slider 0 … scale
-//   fan:<id>  [fan]                 -> a slider 0 … 100 %
-//   led:<id>  [neopixel] chain      -> a colour picker (the whole chain)
+// ``"<type>:<id>"`` in the descriptor's ``macroName``.
 import type { IoState, Led } from "../../generated/api";
 
 export type OutputControlKind = "toggle" | "slider" | "color";
@@ -18,10 +14,10 @@ export interface OutputTarget {
   unit: string;
 }
 
-// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
+// @intent:INT-0555 What a macro button of kind "output" can drive
 const pretty = (id: string) => id.replace(/_/g, " ");
 
-// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
+// @intent:INT-0555 What a macro button of kind "output" can drive
 export function outputTargets(io: IoState | null | undefined, leds: Led[] | null | undefined): OutputTarget[] {
   const out: OutputTarget[] = [];
   for (const o of io?.outputs ?? []) {
@@ -39,13 +35,13 @@ export function outputTargets(io: IoState | null | undefined, leds: Led[] | null
 }
 
 /** The target ``value`` names, or ``undefined`` when the machine has no such output (now). */
-// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
+// @intent:INT-0555 What a macro button of kind "output" can drive
 export function findTarget(value: string, io: IoState | null | undefined, leds: Led[] | null | undefined): OutputTarget | undefined {
   return outputTargets(io, leds).find((t) => t.value === value);
 }
 
 /** ``"out:light"`` -> ``["out", "light"]``. */
-// @intent:INT-0098 Pure UI helpers keep no Vue or imports so node tests load them directly
+// @intent:INT-0555 What a macro button of kind "output" can drive
 export function splitTarget(value: string): [string, string] {
   const at = value.indexOf(":");
   return at < 0 ? ["", value] : [value.slice(0, at), value.slice(at + 1)];

@@ -1,0 +1,71 @@
+schemaVersion: 1
+id: INT-0193
+title: Pydantic models for the canonical hardware.json v2 shape
+status: ACTIVE
+language: python
+framework: fastapi
+layer: model
+symbolName: HardwareJsonModels
+symbolKind: file
+reason: |-
+  Pydantic models for the canonical ``hardware.json`` v2 shape.
+
+  The ``hardware.json`` payload is the machine's hardware contract —
+  emitted by the Klipper compiler, consumed by the runtime (the
+  temperature module seeds its sensors from ``temperature_sensors``,
+  the jog watchdog reads the endstop records, the ToolPanel reads
+  the ``tools`` list, etc.).
+
+  Versioning
+  ----------
+  The top-level model is pinned to ``version: "2.1"`` so the
+  consumer can branch on the shape without guessing. The shape is
+  flat with explicit ``id`` fields so every cross-reference is a
+  string handle — the cross-reference validator walks the graph in
+  one pass and rejects any unresolved link.
+
+  Naming convention
+  -----------------
+  Entity list names are the type discriminator. ``temperature_sensors``
+  and ``fans`` stay as separate top-level lists because they can exist
+  without an associated tool (CPU temp sensors, standalone cooling
+  fans). ``tools`` is the operator-facing list — every entity the
+  operator can command from the dashboard — and it absorbs what used
+  to be the ``heaters`` list. ``extruder`` and ``heated_bed`` both
+  land in ``tools`` with a ``type`` discriminator; spindle variants
+  land there too. A future ``laser`` type is reserved on the schema
+  literal but no current compiler emits it.
+
+  Cross-references inside a tool entry resolve into the matching
+  top-level list — ``tool.sensor`` into ``temperature_sensors[].id``,
+  ``tool.fan`` into ``fans[].id``. The parent list is the type
+  discriminator; a spindle tool's ``pwm_pin`` does NOT resolve into
+  ``fans`` even when a fan happens to share the pin.
+
+  Axis identification
+  -------------------
+  An axis is identified by a string ``id`` (the canonical LinuxCNC
+  letter — ``x``, ``y``, ``z``, ``a``, ...) and lists its constituent
+  joints as ``joint_numbers: list[int]``. ``joints`` are the motors
+  (physical steppers) — they keep their own ``joint_number`` integer
+  that maps to a Remora stepgen channel ``remora.joint.{N}.*``. An
+  axis owns one or more joints; a multi-motor axis (e.g. dual-motor
+  Y) lists every driving joint in ``joint_numbers``.
+
+  Related: INT-0043 (Machine configuration is typed models; hardware.json stays a dict validated per record)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.449Z
+updatedAt: 2026-12-28T23:01:18.086Z
+anchorHashes:
+  backend/common/models/machineconfig/HardwareJsonModels.py#method:INT-0193:_validate_endstop_exclusive: sha256:9b2ea2a0eb8de8c6
+  backend/common/models/machineconfig/HardwareJsonModels.py#method:INT-0193:has_buffer: sha256:a5e6be33a337cd0a
+  backend/common/models/machineconfig/HardwareJsonModels.py#method:INT-0193:slot_count: sha256:1f7d93796bc69b97
+  backend/common/models/machineconfig/HardwareJsonModels.py#method:INT-0193:_validate_references: sha256:8c923fe85a04c763
+  backend/common/models/machineconfig/HardwareJsonModels.py#method:INT-0193:_check_unique_ids: sha256:8a1e574e75ff0e43
+  backend/common/models/machineconfig/HardwareJsonModels.py#method:INT-0193:model_validate: sha256:d38ec3261d14442b
+  backend/common/models/machineconfig/HardwareJsonModels.py#method:INT-0193:to_dict: sha256:c36a9d7b331b14d4

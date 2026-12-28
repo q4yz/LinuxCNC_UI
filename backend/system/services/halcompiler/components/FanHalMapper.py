@@ -1,38 +1,4 @@
-"""One fan entry (`fans[]`) -> :class:`HalFragment` (`.agent/component/fan.md`).
-
-Two fan `kind`s, matching Klipper's own two section types — mutually
-exclusive control models, never both on the same fan:
-
-* **`"part"`** (`[fan]` / `[fan_generic ...]`, plus a heater's own
-  auto-derived placeholder sharing its `heater_pin`). Operator/G-code
-  commandable. Gets its own direct pin route unconditionally — the
-  writer side (`webgui.<id>` -> `<id>-SP`) lives in
-  `webgui_connections.hal` via `FanWebguiMapper`, this mapper only
-  ever emits the `PinRequest` so the router can bind the physical pin.
-
-* **`"heater"`** (`[heater_fan <name>]`). Never operator/G-code
-  commandable — the HAL wires it straight off the referenced heater's
-  own sensor reading: a `wcomp` (window comparator) turns "block
-  temperature > heater_temp" into a bit, `conv_bit_float` + `scale`
-  turn that bit into 0 or `fan_speed` (as a percent, matching every
-  other `remora.SP.N` channel's own 0-100 convention — heater.md's PID
-  `CVmax`/watermark's `scale.gain` both default to 100.0 the same
-  way). No `webgui_connections.hal` entry at all: nothing should be
-  able to command it by hand. An honest gap, not a crash, when the
-  referenced heater has no sensor to gate on — there is nothing to
-  read a temperature from.
-
-* **`"controller"`** (`[controller_fan <name>]`). Runs while the motors
-  are enabled (`motion.motion-enabled`: LinuxCNC enables every joint at
-  once), then `idle_speed` for `idle_timeout` s (a `timedelay`'s
-  off-delay), then off: `sum2` of the two bits, `fan_speed - idle_speed`
-  and `idle_speed` as its gains (percent).
-
-* **`"temperature"`** (`[temperature_fan <name>]`, `control: watermark`).
-  A `comp` with hysteresis on the fan's own sensor: on above
-  `target_temp + max_delta` (`max_speed`), off below `target_temp -
-  max_delta` (`min_speed`) — `scale` with `min_speed` as its offset.
-"""
+"""One fan entry (`fans[]`) -> :class:`HalFragment` (`.agent/component/fan.md`)."""
 
 from __future__ import annotations
 
@@ -59,7 +25,7 @@ _DEFAULT_MAX_DELTA = 2.0
 _DEFAULT_MIN_SPEED = 0.3
 
 
-# @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+# @intent:INT-0309 One fan entry (fans[]) -> :class:HalFragment (.agent/component/fan.md)
 def _fmt(value: float) -> str:
     return f"{round(float(value), 4):g}"
 
@@ -68,7 +34,7 @@ class FanHalMapper:
     """The `fans[]` component — direct pin route (`part`) or a
     temperature-gated one (`heater`)."""
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0309 One fan entry (fans[]) -> :class:HalFragment (.agent/component/fan.md)
     @staticmethod
     def to_fragment(
         fan: Fan,
@@ -85,7 +51,7 @@ class FanHalMapper:
             return FanHalMapper._temperature_fragment(fan, sensors_by_id)
         return FanHalMapper._part_fragment(fan)
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0309 One fan entry (fans[]) -> :class:HalFragment (.agent/component/fan.md)
     @staticmethod
     def _request(fan: Fan) -> PinRequest:
         return PinRequest(
@@ -97,7 +63,7 @@ class FanHalMapper:
 
     # -- kind: controller ------------------------------------------------ #
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0309 One fan entry (fans[]) -> :class:HalFragment (.agent/component/fan.md)
     @staticmethod
     def _controller_fragment(fan: Fan) -> HalFragment:
         fan_id = fan.id
@@ -120,7 +86,7 @@ class FanHalMapper:
 
     # -- kind: temperature ----------------------------------------------- #
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0309 One fan entry (fans[]) -> :class:HalFragment (.agent/component/fan.md)
     @staticmethod
     def _temperature_fragment(fan: Fan, sensors_by_id: Mapping[str, TemperatureSensor]) -> HalFragment:
         fan_id = fan.id
@@ -139,7 +105,7 @@ class FanHalMapper:
         get_signal(TemperatureSensorHalMapper.sensor_signal(sensor)).read(f"{compare}.in1")
         return fragment
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0309 One fan entry (fans[]) -> :class:HalFragment (.agent/component/fan.md)
     @staticmethod
     def _on_off(fragment: HalFragment, fan_id: str, switch: str, **scale_pins: float | str) -> None:
         """The bit pin ``switch`` turns the fan on: bit -> float -> percent."""
@@ -151,14 +117,14 @@ class FanHalMapper:
 
     # -- kind: part ---------------------------------------------------- #
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0309 One fan entry (fans[]) -> :class:HalFragment (.agent/component/fan.md)
     @staticmethod
     def _part_fragment(fan: Fan) -> HalFragment:
         return HalFragment(requests=[FanHalMapper._request(fan)])
 
     # -- kind: heater ---------------------------------------------------- #
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0309 One fan entry (fans[]) -> :class:HalFragment (.agent/component/fan.md)
     @staticmethod
     def _heater_fragment(
         fan: Fan,

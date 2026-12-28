@@ -1,34 +1,4 @@
-"""
-Asynchronous publish/subscribe EventBus for inter-module communication.
-
-This module provides a lightweight event bus that lets backend modules
-(e.g. Temperature, VFD, SpindleDigital) communicate without importing each
-other directly. Modules publish events to topics and subscribe to topics
-of interest. Subscribers are async callables invoked concurrently.
-
-Two guarantees are enforced:
-
-1.  **Payload immutability.** Every :meth:`EventBus.publish` call
-    re-instantiates a fresh Pydantic model from
-    ``payload.model_dump()`` before fanning out, so a buggy subscriber
-    mutating the payload cannot affect other subscribers. This is the
-    rule from ``MODULE_SYSTEM_ROADMAP.md`` § 12 Gotcha #3.
-
-2.  **State-topic rate-limiting.** Topics prefixed with ``"state."``
-    are deduplicated: if the incoming payload equals the last value
-    cached for that topic, the publish call becomes a no-op. This keeps
-    high-frequency publishers (encoder, temperature sampler) from
-    flooding downstream subscribers.
-
-The two rules are deliberately orthogonal: this bus is **by-value**
-— payloads are frozen Pydantic models — so module-to-module commands
-across independent codebases stay safe. A separate by-reference
-pub/sub channel had been prototyped under ``backend.core.telemetry.bus``
-(removed as orphan code; the high-frequency telemetry stream has no
-in-process consumer yet) — when the high-frequency telemetry stream
-needs to be pub/sub, it should be re-introduced as a fresh module
-rather than ``HTTPException``-throwing through this one.
-"""
+"""Asynchronous publish/subscribe EventBus for inter-module communication."""
 
 from __future__ import annotations
 

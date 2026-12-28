@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0190
+title: "Z tilt: the motor offset pins, the state DTO, the response"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: ZTiltMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.448Z
+updatedAt: 2026-12-28T23:01:18.084Z
+anchorHashes:
+  backend/common/mappers/z_tilt/ZTiltMapper.py#method:INT-0190:create_ZTiltPins: sha256:a117dadbd9c2abee
+  backend/common/mappers/z_tilt/ZTiltMapper.py#method:INT-0190:offsets: sha256:a7fb9385c5fcd674
+  backend/common/mappers/z_tilt/ZTiltMapper.py#method:INT-0190:to_state_dto: sha256:607c8c3efc7adbfc
+  backend/common/mappers/z_tilt/ZTiltMapper.py#method:INT-0190:to_response: sha256:2cf1db997b0ecb90

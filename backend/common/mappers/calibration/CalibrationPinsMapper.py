@@ -9,10 +9,10 @@ from dtos.pins.ReadWriteDynamicHalPin import ReadWriteDynamicHalPin
 
 
 class ShaperMapper:
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0170 The calibration services' pins
     @staticmethod
     def create_ShaperPins() -> ShaperPins:
-        # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+        # @intent:INT-0170 The calibration services' pins
         def pin(name: str) -> ReadWriteDynamicHalPin[float]:
             return ReadWriteDynamicHalPin(name, HalDataType.FLOAT, f"jointshape: {name}")
 
@@ -28,7 +28,7 @@ class ShaperMapper:
 
 
 class PidCalibrateMapper:
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0170 The calibration services' pins
     @staticmethod
     def from_dict_to_PidCalibratePins(heaters: Iterable[Mapping[str, Any]]) -> PidCalibratePins:
         """The PID heaters of ``hardware.json`` (``tools`` with ``control: pid``)."""
@@ -43,7 +43,7 @@ class PidCalibrateMapper:
 
 
 class ResonanceMapper:
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0170 The calibration services' pins
     @staticmethod
     def create_ResonancePins(record_pin: str | None) -> ResonancePins:
         """``record_pin``: the node accelerometer's record pin name, ``None``

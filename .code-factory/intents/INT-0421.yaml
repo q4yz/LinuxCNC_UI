@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0421
+title: Setting up the empty-bed check
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: BedCheckSetup
+symbolKind: file
+reason: |-
+  Setting up the empty-bed check: pictures of the empty bed with its four
+  corners marked, one per bed height, and a test. Nothing here needs the
+  check to be switched on.
+
+  Related: INT-0110 (Z homes only over an empty bed: X and Y home first, then one camera picture decides)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.537Z
+updatedAt: 2026-12-28T23:01:18.183Z
+anchorHashes:
+  frontend/src/components/vision/BedCheckSetup.vue#method:INT-0421:run: sha256:a2e26b7e38af478d
+  frontend/src/components/vision/BedCheckSetup.vue#method:INT-0421:forget: sha256:3dab7e7a35a07422
+  frontend/src/components/vision/BedCheckSetup.vue#method:INT-0421:takePicture: sha256:418cab34dc7c7dec
+  frontend/src/components/vision/BedCheckSetup.vue#method:INT-0421:onTap: sha256:2abc547d4e68404a
+  frontend/src/components/vision/BedCheckSetup.vue#method:INT-0421:save: sha256:4c36647958f4667b
+  frontend/src/components/vision/BedCheckSetup.vue#method:INT-0421:remove: sha256:e302aa4ce915bad0
+  frontend/src/components/vision/BedCheckSetup.vue#method:INT-0421:test: sha256:849aabdea50fe34b

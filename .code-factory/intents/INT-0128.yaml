@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0128
+title: Manages machine_config/profiles/
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: ConfigFileService
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0044 (Every file root goes through one FileService with per-root policy)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.429Z
+updatedAt: 2026-12-28T23:01:18.058Z
+anchorHashes:
+  backend/common/domain_file_services/ConfigFileService.py#method:INT-0128:cfg_filter: sha256:d53a3ccf18d0eeac

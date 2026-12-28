@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0169
+title: "Bed mesh compensation: the webgui pins, the state DTO, the response"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: BedMeshMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.443Z
+updatedAt: 2026-12-28T23:01:18.076Z
+anchorHashes:
+  backend/common/mappers/bed_mesh/BedMeshMapper.py#method:INT-0169:create_BedMeshPins: sha256:20859db8d7492743
+  backend/common/mappers/bed_mesh/BedMeshMapper.py#method:INT-0169:pin: sha256:86f8b9af2264daa7
+  backend/common/mappers/bed_mesh/BedMeshMapper.py#method:INT-0169:to_state_dto: sha256:09f6658a2fa15995
+  backend/common/mappers/bed_mesh/BedMeshMapper.py#method:INT-0169:to_response: sha256:072744d422d2f43d

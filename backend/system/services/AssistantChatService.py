@@ -1,22 +1,4 @@
-"""The in-app assistant: Claude, with the MCP server's tools, in the panel.
-
-A conversation lives here (in memory; a restart forgets it). Each
-operator message starts a run: a Messages API tool loop, streamed, whose
-tools are exactly the MCP catalog's (:class:`services.AgentMcpService.ToolCatalog`)
-— same agent role, same permission check, and the same operator
-approval for actions (a tool call that needs it waits for the card in
-the panel). The UI polls the conversation for the reply as it streams.
-
-The API history is append-only (Claude Opus 5.5 checks replayed
-thinking against it); the only edit is the documented one after a
-mid-output refusal fallback (:func:`echo_content`).
-
-Every user turn sent to the model — the operator's message and each
-round of tool results — carries a fresh ``<machine_state>`` block
-(:mod:`services.MachineSummaryService`), stored with that turn: the
-operator acts on the machine between messages, and the assistant must
-not answer from an E-stop it saw earlier.
-"""
+"""The in-app assistant: Claude, with the MCP server's tools, in the panel."""
 from __future__ import annotations
 
 import asyncio

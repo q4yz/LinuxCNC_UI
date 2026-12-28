@@ -1,28 +1,4 @@
 // LinuxCNC error kind → human-readable translation.
-//
-// Background
-// ----------
-// `error_channel.poll()` returns ``(kind, text)`` tuples where
-// ``kind`` is a small integer the LinuxCNC NML stack stamps on
-// every error. The integer is stable across the upstream sources
-// (see ``src/emc/nml_intf/emc.hh``) and is the same number the AXIS
-// GUI would surface as a tooltip. We keep the integer on every
-// error so a power-user can grep the LinuxCNC source for the
-// exact code, but operators usually want to read a one-liner.
-//
-// Wire format
-// -----------
-// The backend's ``ServoThreadStateResponse.errors`` array and the
-// ``{type:"error", data:...}`` envelope both carry
-// ``{kind, text, time}``. ``kind`` is preserved verbatim. ``time``
-// is the ISO-8601 stamp the backend applied on receipt — useful
-// when the bounded history is replayed after a reconnect.
-//
-// Keeping this table static (rather than fetching it from a
-// backend endpoint) means it ships with the bundle, has zero
-// latency on the error path, and tree-shakes cleanly. Adding new
-// kinds is a one-line edit + a translation test in
-// ``frontend/tests/test-linuxcnc-errors.mjs``.
 
 export type LinuxCNCErrorKind = number;
 
@@ -40,7 +16,7 @@ export interface LinuxCNCErrorPayload {
 }
 
 /** True for an operator message (``(MSG, ...)``) rather than a fault. */
-// @intent:INT-0093 Operator messages go through one toast store, confirm dialog and error translation
+// @intent:INT-0446 LinuxCNC error kind → human-readable translation
 export function isLinuxCNCMessage(payload: LinuxCNCErrorPayload | null | undefined): boolean {
     return payload?.severity === "info";
 }
@@ -139,7 +115,7 @@ const UNKNOWN_KIND: LinuxCNCErrorEntry = Object.freeze({
  * layer, including the toast pipeline and the console replay
  * loop, without memoisation.
  */
-// @intent:INT-0093 Operator messages go through one toast store, confirm dialog and error translation
+// @intent:INT-0446 LinuxCNC error kind → human-readable translation
 export function lookupLinuxCNCError(kind: LinuxCNCErrorKind): LinuxCNCErrorEntry {
     if (typeof kind !== "number" || !Number.isFinite(kind)) {
         return UNKNOWN_KIND;
@@ -159,7 +135,7 @@ export function lookupLinuxCNCError(kind: LinuxCNCErrorKind): LinuxCNCErrorEntry
  * optional in the OpenAPI schema because real LinuxCNC's
  * ``stat.errors`` is a list of plain strings).
  */
-// @intent:INT-0093 Operator messages go through one toast store, confirm dialog and error translation
+// @intent:INT-0446 LinuxCNC error kind → human-readable translation
 export function formatLinuxCNCError(error: LinuxCNCErrorPayload | null | undefined): string {
     const text = (error?.text ?? "").toString().trim() || "(no message)";
     // An operator message reads as itself — no "[Operator message #13]"
@@ -183,7 +159,7 @@ export function formatLinuxCNCError(error: LinuxCNCErrorPayload | null | undefin
  * that need the typed fields use this guard before accessing
  * ``kind`` / ``text`` / ``time``.
  */
-// @intent:INT-0093 Operator messages go through one toast store, confirm dialog and error translation
+// @intent:INT-0446 LinuxCNC error kind → human-readable translation
 export function isLinuxCNCError(value: unknown): value is LinuxCNCErrorPayload {
     if (!value || typeof value !== "object") return false;
     const candidate = value as Record<string, unknown>;

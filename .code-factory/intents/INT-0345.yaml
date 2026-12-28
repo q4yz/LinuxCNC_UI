@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0345
+title: Structured validation errors raised by the machine-configuration
+status: ACTIVE
+language: python
+framework: fastapi
+layer: parser
+symbolName: errors
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0077 (printer.cfg is parsed into a strict dataclass graph with actionable errors)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.519Z
+updatedAt: 2026-12-28T23:01:18.151Z
+anchorHashes:
+  backend/system/services/machineconfig/parser/errors.py#method:INT-0345:to_dict: sha256:4ecc4a2dfc811fd1
+  backend/system/services/machineconfig/parser/errors.py#method:INT-0345:_wrap_configparser_error: sha256:04b75f332dfd0af9

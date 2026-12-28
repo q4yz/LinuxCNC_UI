@@ -1,0 +1,54 @@
+schemaVersion: 1
+id: INT-0368
+title: NgcCoordinateSystemViewer
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: NgcCoordinateSystemViewer
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0104 (The 3D viewers render a parsed toolpath; the passive one has no stores or network); INT-0112 (The machine body: uploaded models that move by the axis directions the operator picks)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.529Z
+updatedAt: 2026-12-28T23:01:18.161Z
+anchorHashes:
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:readPrintedOnly: sha256:98b57aebf72ce8db
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:readShowMachine: sha256:8e42147f65364d3d
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:requestRender: sha256:5fb1aba5220987b5
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:formatOffset: sha256:31a8c1a06f841d3f
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:fmt: sha256:0457507c9498d147
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:cleanMaterial: sha256:710868fe9ead8da8
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:initThreeJS: sha256:f361d943e8b9d6fd
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:updateToolheadPosition: sha256:4885cf134577af4f
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:onBodyChanged: sha256:538373493393db94
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:syncMachineBody: sha256:011aeea95602a5c4
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:setupWatchers: sha256:3d51200e59e07d62
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:easeInOutCubic: sha256:553665be88838415
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:setCameraMode: sha256:646789ab55ffbd86
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:advanceCameraTween: sha256:6cc981d75d10017a
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:jogStart: sha256:e2415c9ca399c72a
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:jogStop: sha256:41b4b6a7dd9e2ec0
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:stopAllJogging: sha256:5499e7e55df9458d
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:isTypingInField: sha256:46e877a898433102
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:handleKeyDown: sha256:b653a5a0a55edc5a
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:handleKeyUp: sha256:474bf3e656954dc0
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:handleWindowBlur: sha256:61e94cdefe2e6f32
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:onFocusOut: sha256:9d6ae5e188e3a515
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:setMachineLimits: sha256:22d3135a19019361
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:loadProgramToolpath: sha256:33bc60a9142f7f2a
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:redrawToolpath: sha256:6175f7467c2572c3
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:replaceToolpathMesh: sha256:9ec5a6a907e7d7f1
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:shade: sha256:65959ec1d46ecfc1
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:clearToolpathMesh: sha256:229b09cac8f5a293
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:clearToolpath: sha256:a494941561e92740
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:updateWcsMarker: sha256:b788e7e92168274a
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:updateFog: sha256:107d1ca26c0feeea
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:animate: sha256:60e29783e3e46c26

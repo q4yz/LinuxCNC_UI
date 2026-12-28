@@ -1,31 +1,4 @@
-"""G-code sent by a slicer over the network (``routers/octoprint.py``).
-
-Stores the file under ``nc_files/`` like the UI's own upload and, when
-the slicer asks for it (OctoPrint's ``select`` / ``print``), loads it
-into LinuxCNC through the machine backend.
-
-``print`` (the slicer's "Upload and print") also **starts** it — only
-when the operator switched that on (UI setting ``slicer.allow_start``,
-Settings -> Slicer; off by default: a network upload then never sets the
-machine in motion). The start is the Start button's: the machine
-backend's ``program/run``, so the file's G28 / G29 run first and an
-unhomed, switched-off or busy machine refuses.
-
-With ``slicer.power_cycle`` on as well (Settings -> Slicer) the start is
-``program/run_powered``: the E-stop is released and the machine switched
-on for the job, and switched off once the job ended.
-
-The calls to the machine backend carry the slicer's API key (a login's
-token): the machine backend checks the caller like any other.
-
-A slicer's ``.gcode`` is converted to ``.ngc`` in the background
-(``ProgramFileService.save_upload(background=True)``, as the UI's own
-upload): a long print takes minutes on a small host, longer than nginx
-(and the slicer) wait for an answer. The upload answers at once; the
-load / start the slicer asked for runs on a thread once the file is
-converted (:meth:`SlicerUploadService.after_upload`), and not at all when
-the conversion fails.
-"""
+"""G-code sent by a slicer over the network (``routers/octoprint.py``)."""
 from __future__ import annotations
 
 import json
@@ -68,11 +41,11 @@ class SlicerUploadService:
         self._pending: list[threading.Thread] = []
         self._pending_lock = threading.Lock()
 
-    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    # @intent:INT-0290 G-code sent by a slicer over the network (routers/octoprint.py)
     def machine_running(self) -> bool:
         return bool(linuxcnc_pids())
 
-    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    # @intent:INT-0290 G-code sent by a slicer over the network (routers/octoprint.py)
     def save_stream(self, filename: str, directory: str, stream: BinaryIO) -> str:
         """Stream ``stream`` to ``directory/filename`` (overwriting, as
         OctoPrint does) and return that path relative to ``nc_files/``."""
@@ -89,7 +62,7 @@ class SlicerUploadService:
                     ", converting" if self.converting(path) else "")
         return path
 
-    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    # @intent:INT-0290 G-code sent by a slicer over the network (routers/octoprint.py)
     def save(self, filename: str, directory: str, data: bytes) -> str:
         """Store ``data`` as ``directory/filename`` (overwriting, as
         OctoPrint does) and return that path relative to ``nc_files/``.
@@ -102,14 +75,14 @@ class SlicerUploadService:
 
         return self.save_stream(filename, directory, io.BytesIO(data))
 
-    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    # @intent:INT-0290 G-code sent by a slicer over the network (routers/octoprint.py)
     @staticmethod
     def converting(path: str) -> bool:
         """``path`` is still being converted (not failed, not done)."""
         state = ProgramFileService.conversion_state(path)
         return state is not None and state.get("error") is None
 
-    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    # @intent:INT-0290 G-code sent by a slicer over the network (routers/octoprint.py)
     def wait_converted(self, path: str, timeout: float = CONVERSION_WAIT_S) -> bool:
         """Wait until ``path``'s background conversion is done: ``True``
         when the file is there, ``False`` when it failed or took too long."""
@@ -125,7 +98,7 @@ class SlicerUploadService:
             return False
         return self._programs.safe_join(path).is_file()
 
-    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    # @intent:INT-0290 G-code sent by a slicer over the network (routers/octoprint.py)
     def finish(self, path: str, select: bool, print_: bool, token: str = "") -> tuple[bool, bool]:
         """What the slicer asked for once the file is stored: ``print``
         starts it when allowed (else loads it like ``select``); ``(loaded,
@@ -136,7 +109,7 @@ class SlicerUploadService:
             return self.load(path, token), False
         return False, False
 
-    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    # @intent:INT-0290 G-code sent by a slicer over the network (routers/octoprint.py)
     def after_upload(self, path: str, select: bool, print_: bool, token: str = "") -> tuple[bool, bool]:
         """Run :meth:`finish` now, or, while ``path`` converts, on a thread
         once it is converted. Returns ``(loaded, started)`` — for a deferred
@@ -147,7 +120,7 @@ class SlicerUploadService:
         if not self.converting(path):
             return self.finish(path, select, print_, token)
 
-        # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+        # @intent:INT-0290 G-code sent by a slicer over the network (routers/octoprint.py)
         def follow_up() -> None:
             if self.wait_converted(path):
                 loaded, started = self.finish(path, select, print_, token)
@@ -160,7 +133,7 @@ class SlicerUploadService:
         running = self.machine_running()
         return running, running and print_ and self.start_allowed()
 
-    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    # @intent:INT-0290 G-code sent by a slicer over the network (routers/octoprint.py)
     def join_pending(self, timeout: Optional[float] = None) -> None:
         """Wait for the deferred loads / starts (tests, shutdown)."""
         with self._pending_lock:
@@ -168,7 +141,7 @@ class SlicerUploadService:
         for thread in pending:
             thread.join(timeout)
 
-    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    # @intent:INT-0290 G-code sent by a slicer over the network (routers/octoprint.py)
     def load(self, path: str, token: str = "") -> bool:
         """Load ``path`` into LinuxCNC; ``False`` when LinuxCNC is not
         running or the machine backend refuses (e.g. a program runs)."""
@@ -180,7 +153,7 @@ class SlicerUploadService:
             return True
         return False
 
-    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    # @intent:INT-0290 G-code sent by a slicer over the network (routers/octoprint.py)
     @staticmethod
     def _setting_on(key: str) -> bool:
         from exceptions import NotFoundError
@@ -194,17 +167,17 @@ class SlicerUploadService:
             logger.warning("Failed to read %s (%s); treating as disabled", key, exc)
             return False
 
-    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    # @intent:INT-0290 G-code sent by a slicer over the network (routers/octoprint.py)
     def start_allowed(self) -> bool:
         """The operator let the slicer start prints (``slicer.allow_start``)."""
         return self._setting_on(ALLOW_START_KEY)
 
-    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    # @intent:INT-0290 G-code sent by a slicer over the network (routers/octoprint.py)
     def power_cycle(self) -> bool:
         """The slicer's start powers the machine on and off (``slicer.power_cycle``)."""
         return self._setting_on(POWER_CYCLE_KEY)
 
-    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    # @intent:INT-0290 G-code sent by a slicer over the network (routers/octoprint.py)
     def start(self, path: str, token: str = "") -> tuple[bool, bool]:
         """Load ``path`` and start it like the Start button; ``(loaded,
         started)``. The machine backend refuses a start it cannot do
@@ -217,7 +190,7 @@ class SlicerUploadService:
             return True, True
         return True, False
 
-    # @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+    # @intent:INT-0290 G-code sent by a slicer over the network (routers/octoprint.py)
     def _post(self, route: str, body: Optional[dict[str, Any]], what: str, token: str = "") -> bool:
         headers = {"Content-Type": "application/json"}
         if token:
@@ -236,7 +209,7 @@ class SlicerUploadService:
             return False
 
 
-# @intent:INT-0049 Slicers upload through an OctoPrint-compatible subset served by the system backend
+# @intent:INT-0290 G-code sent by a slicer over the network (routers/octoprint.py)
 @lru_cache(maxsize=1)
 def get_slicer_upload_service() -> SlicerUploadService:
     return SlicerUploadService(get_program_service())

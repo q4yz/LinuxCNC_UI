@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: INT-0503
+title: Settings → Assistant
+status: ACTIVE
+language: typescript
+framework: vue
+layer: settings
+symbolName: SettingAssistantConnection
+symbolKind: file
+reason: |-
+  Settings → Assistant: how to add this machine to an AI assistant, and
+  whether the MCP server is offering it tools right now.
+
+  The address is this page's own origin + the MCP path: the UI and /mcp
+  are served by the same host (nginx, or the dev proxy).
+
+  Related: INT-0096 (UI settings are typed setting objects in one registry, stored by the backend)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.551Z
+updatedAt: 2026-12-28T23:01:18.218Z
+anchorHashes:
+  frontend/src/settings/components/SettingAssistantConnection.vue#method:INT-0503:refresh: sha256:9cda70c6bfe20b02
+  frontend/src/settings/components/SettingAssistantConnection.vue#method:INT-0503:copy: sha256:0364abcf046996cf

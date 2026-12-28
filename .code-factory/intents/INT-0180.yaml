@@ -1,0 +1,22 @@
+schemaVersion: 1
+id: INT-0180
+title: TemperatureSensorMapper
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: TemperatureSensorMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.447Z
+updatedAt: 2026-12-28T23:01:18.080Z
+anchorHashes:
+  backend/common/mappers/temperature/TemperatureSensorMapper.py#method:INT-0180:from_dict_to_TemperaturePins: sha256:af8c4b34673fd86d
+  backend/common/mappers/temperature/TemperatureSensorMapper.py#method:INT-0180:to_state_dto: sha256:f02f0bd6470cf1d5
+  backend/common/mappers/temperature/TemperatureSensorMapper.py#method:INT-0180:to_response: sha256:f273f7be4f796e03

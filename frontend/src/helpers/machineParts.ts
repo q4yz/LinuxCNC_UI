@@ -1,9 +1,5 @@
 // The machine's own parts in the 3D viewer (frame, bed, beam, head): the
 // shape of the setting ``viewer.machine_parts`` and the movement rule.
-//
-// A part moves by a sign per axis times the machine position:
-// ``{ x: 0, y: 0, z: -1 }`` is a bed that goes down 100 mm at Z 100, all 0
-// is the frame. No Three.js in here (helpers/machineBody.ts draws it).
 
 export type Vec3 = [number, number, number];
 export type Axis = "x" | "y" | "z";
@@ -36,22 +32,22 @@ const PART_COLORS = ["#94a3b8", "#38bdf8", "#f59e0b", "#a78bfa", "#34d399", "#f4
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 const FILE = /^[0-9a-f]{32}\.(stl|obj|3mf)$/;
 
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0484 The machine's own parts in the 3D viewer (frame, bed, beam, head)
 const finite = (raw: unknown, fallback: number): number =>
   typeof raw === "number" && Number.isFinite(raw) ? raw : fallback;
 
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0484 The machine's own parts in the 3D viewer (frame, bed, beam, head)
 const vec3 = (raw: unknown): Vec3 => {
   const list: unknown[] = Array.isArray(raw) ? raw : [];
   return [finite(list[0], 0), finite(list[1], 0), finite(list[2], 0)];
 };
 
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0484 The machine's own parts in the 3D viewer (frame, bed, beam, head)
 const sign = (raw: unknown): AxisSign => (raw === 1 || raw === -1 ? raw : 0);
 
 /** A stored list as parts: entries without a model are dropped, values out of
  * range fall back, and only the first part that carries the print does. */
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0484 The machine's own parts in the 3D viewer (frame, bed, beam, head)
 export function normaliseParts(raw: unknown[]): MachinePart[] {
   const parts: MachinePart[] = [];
   let carried = false;
@@ -82,7 +78,7 @@ export function normaliseParts(raw: unknown[]): MachinePart[] {
 }
 
 /** A new part for an uploaded model: static, where the model was drawn. */
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0484 The machine's own parts in the 3D viewer (frame, bed, beam, head)
 export function newPart(fileName: string, file: string, existing: readonly MachinePart[]): MachinePart {
   return {
     id: file.split(".")[0],
@@ -101,20 +97,20 @@ export function newPart(fileName: string, file: string, existing: readonly Machi
 
 /** One of the six directions pressed: it applies, a second press takes it
  * off, and the opposite one goes. */
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0484 The machine's own parts in the 3D viewer (frame, bed, beam, head)
 export function toggleDirection(motion: PartMotion, axis: Axis, direction: 1 | -1): PartMotion {
   return { ...motion, [axis]: motion[axis] === direction ? 0 : direction };
 }
 
 /** "Static", "+X +Y", "−Z". */
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0484 The machine's own parts in the 3D viewer (frame, bed, beam, head)
 export function motionText(motion: PartMotion): string {
   const moved = AXES.filter((axis) => motion[axis] !== 0);
   return moved.map((axis) => `${motion[axis] > 0 ? "+" : "−"}${axis.toUpperCase()}`).join(" ") || "Static";
 }
 
 /** How far the machine at ``position`` has moved the part. */
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0484 The machine's own parts in the 3D viewer (frame, bed, beam, head)
 export function partDisplacement(motion: PartMotion, position: readonly number[]): Vec3 {
   const [x, y, z] = vec3(position);
   // + 0: no -0
@@ -122,7 +118,7 @@ export function partDisplacement(motion: PartMotion, position: readonly number[]
 }
 
 /** How far the print has moved: with the part that carries it. */
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0484 The machine's own parts in the 3D viewer (frame, bed, beam, head)
 export function printDisplacement(parts: readonly MachinePart[], position: readonly number[]): Vec3 {
   const carrier = parts.find((part) => part.carriesPrint);
   return carrier ? partDisplacement(carrier.motion, position) : [0, 0, 0];

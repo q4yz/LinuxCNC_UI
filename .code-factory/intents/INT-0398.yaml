@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0398
+title: DroPanel
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: DroPanel
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.535Z
+updatedAt: 2026-12-28T23:01:18.174Z
+anchorHashes:
+  frontend/src/components/machine/DroPanel.vue#method:INT-0398:openSetPosition: sha256:5e0065b468245a80
+  frontend/src/components/machine/DroPanel.vue#method:INT-0398:closeSetPosition: sha256:be0023243f92696f
+  frontend/src/components/machine/DroPanel.vue#method:INT-0398:applySetPosition: sha256:e9943edddae7fce7
+  frontend/src/components/machine/DroPanel.vue#method:INT-0398:selectWcs: sha256:a57227212cbf6e90

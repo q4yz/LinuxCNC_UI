@@ -1,27 +1,6 @@
 """The Calibration tab: the machine's calibrations, their last result and
 reminder, and what saving a result does (``calibration.ini``,
-``core.calibration_file``).
-
-Each automatic calibration's service calls :func:`record` when it
-finishes: the time, a one-line result and — where it produces one — the
-value, written to ``calibration.ini`` and applied right away where that
-is possible:
-
-==================  ===============================  ==========================
-id                  saved                            applied now
-==================  ===============================  ==========================
-bed_mesh            (the mesh file, as before)       yes
-z_tilt              (the motor offsets, as before)   yes
-probe_accuracy      —                                —
-probe_z_offset      [CALIBRATION] PROBE_Z_OFFSET     probing; Z homing on the
-                    (+ PROBE_Z_OFFSET_TEMPS: one     probe after a restart;
-                    point per bed temperature)       the bed mesh by the bed's
-                                                     temperature (2+ points)
-pid_<heater>        [<HEATER>] PID_KP / KI / KD      PID-<heater>.KP … (halcmd)
-input_shaper        [CALIBRATION] SHAPER_FREQ_X …,   frequency; type (halcmd)
-                    [INPUT_SHAPER] TYPE_X …
-==================  ===============================  ==========================
-"""
+``core.calibration_file``)."""
 from __future__ import annotations
 
 import datetime as _dt

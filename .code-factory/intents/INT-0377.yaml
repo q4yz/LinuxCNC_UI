@@ -1,0 +1,38 @@
+schemaVersion: 1
+id: INT-0377
+title: Fold-out assistant chat on the right edge
+status: ACTIVE
+language: typescript
+framework: vue
+layer: agent
+symbolName: AgentPanel
+symbolKind: file
+reason: |-
+  Fold-out assistant chat on the right edge.
+
+  Folded: a small tab on the right edge (with a count of replies that
+  came in while folded). Unfolded: a panel from below the E-stop box to
+  the bottom, over the page but without a backdrop, so the machine
+  stays visible and usable. The E-stop box stays on top of it (the
+  panel's z-40 is below the E-stop's, see test-z-index.ts). The agent behind it is pluggable: see
+  ``agent/agentChat.ts`` (``AgentTransport``).
+
+  Actions the assistant asks to run (through MCP: homing, MDI, heaters …)
+  appear as cards on top with Approve / Deny; a new one unfolds the panel.
+
+  Related: INT-0095 (The assistant panel talks to the system service's assistant and shows its approvals)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.531Z
+updatedAt: 2026-12-28T23:01:18.165Z
+anchorHashes:
+  frontend/src/components/agent/AgentPanel.vue#method:INT-0377:measureTop: sha256:7d0b02ca89cc41fa
+  frontend/src/components/agent/AgentPanel.vue#method:INT-0377:scrollToEnd: sha256:fff5cddaa30d0559
+  frontend/src/components/agent/AgentPanel.vue#method:INT-0377:touchOnly: sha256:194dce82ad3cca7e
+  frontend/src/components/agent/AgentPanel.vue#method:INT-0377:onKeydown: sha256:23dd3f3ff4b3a476
+  frontend/src/components/agent/AgentPanel.vue#method:INT-0377:onWindowKey: sha256:edc99d60950d3538
+  frontend/src/components/agent/AgentPanel.vue#method:INT-0377:time: sha256:d0fbaf5bd1a5dfdb

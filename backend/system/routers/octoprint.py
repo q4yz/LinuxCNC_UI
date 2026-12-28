@@ -1,22 +1,6 @@
 """OctoPrint-compatible slicer API — send G-code from OrcaSlicer /
 PrusaSlicer ("Physical printer", host type OctoPrint) or Cura (OctoPrint
-Connection plugin) straight into ``nc_files/``.
-
-Only the subset the slicers use (the same Moonraker emulates):
-
-    GET  /api/version  /api/server  /api/settings  /api/printerprofiles
-    GET  /api/printer  /api/job  /api/connection
-    POST /api/login
-    POST /api/files/local   multipart: file, path, select, print
-
-The API key is an account's token (account menu -> Copy API key): the
-upload needs a login that may write files, and it is passed on to the
-machine backend for the load and start. ``select`` / ``print``
-load the file into LinuxCNC when it runs; ``print`` also starts it when
-the operator allowed that (Settings -> Slicer, off by default;
-``SlicerUploadService``). Lives in the always-up system service, so
-files can be sent while the machine is off.
-"""
+Connection plugin) straight into ``nc_files/``."""
 from __future__ import annotations
 
 from urllib.parse import quote

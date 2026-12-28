@@ -1,0 +1,60 @@
+schemaVersion: 1
+id: INT-0229
+title: Input shaper and skew correction at runtime
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: ShaperService
+symbolKind: file
+reason: |-
+  Input shaper and skew correction at runtime, and the resonance test
+  signal — the HAL pins the Remora ``jointshape`` component reads on the X / Y
+  joints (`JointShapeHalMapper`):
+
+  * ``webgui.shaper-freq-x`` / ``-y`` (Hz, 0 = off) — start at the profile's
+    ``[input_shaper]``; ``SET_INPUT_SHAPER SHAPER_FREQ_X=<hz> SHAPER_FREQ_Y=<hz>``.
+    The component takes a new value over once the axis stands still.
+  * ``webgui.skew-xy`` — X gets x - factor * y; starts at ``[skew_correction]``;
+    ``SET_SKEW XY=<ac>,<bd>,<ad>`` (the calibration print's diagonals and
+    side), ``SET_SKEW CLEAR=1``, ``GET_CURRENT_SKEW``.
+  * ``webgui.resonance-amp-x`` / ``-y`` (mm), ``webgui.resonance-freq`` (Hz):
+    the test signal (``ResonanceService``).
+  * ``webgui.shaper-align-delay`` (s): time alignment. A shaper delays its
+    joint by its mean delay (``shape-j<n>.own-delay``, EI at 74 Hz ~5.7 ms);
+    every jointshape — the shapers and the ``align-j<n>`` on Z / the
+    extruder — pads to this, the largest own delay, so all joints stay in
+    step (without it, at 300 mm/s the Z hop came down and the extruder
+    pushed 1.7 mm early: scraping, blobs where walls start).
+    :meth:`sync_align_delay` keeps it current (every second; the component
+    takes a change over once each joint stands still).
+
+  Runtime values last until LinuxCNC restarts: put them into the profile.
+
+  Related: INT-0054 (Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.463Z
+updatedAt: 2026-12-28T23:01:18.101Z
+anchorHashes:
+  backend/machine/services/calibration/ShaperService.py#method:INT-0229:preload_hal_pins: sha256:4952bed5693bf964
+  backend/machine/services/calibration/ShaperService.py#method:INT-0229:apply_initial: sha256:f55ae8c1df1f3ff7
+  backend/machine/services/calibration/ShaperService.py#method:INT-0229:_payload: sha256:c76356c31f219b3f
+  backend/machine/services/calibration/ShaperService.py#method:INT-0229:available: sha256:976b21616bec767c
+  backend/machine/services/calibration/ShaperService.py#method:INT-0229:_write: sha256:a2fa0b4ccfc8e541
+  backend/machine/services/calibration/ShaperService.py#method:INT-0229:set_shaper: sha256:a067f004d254e77a
+  backend/machine/services/calibration/ShaperService.py#method:INT-0229:_shaper_components: sha256:d6bc83aed2139f2a
+  backend/machine/services/calibration/ShaperService.py#method:INT-0229:sync_align_delay: sha256:e23ba166b10ad810
+  backend/machine/services/calibration/ShaperService.py#method:INT-0229:start_alignment: sha256:862402ff69475180
+  backend/machine/services/calibration/ShaperService.py#method:INT-0229:stop_alignment: sha256:e552a8a068dcb95f
+  backend/machine/services/calibration/ShaperService.py#method:INT-0229:_align_loop: sha256:5dcdc3225fcd53d0
+  backend/machine/services/calibration/ShaperService.py#method:INT-0229:set_skew: sha256:062e992d7011c1f4
+  backend/machine/services/calibration/ShaperService.py#method:INT-0229:test_signal: sha256:0cc48fcd2a8f2a20
+  backend/machine/services/calibration/ShaperService.py#method:INT-0229:stop_test: sha256:fb74775847109167
+  backend/machine/services/calibration/ShaperService.py#method:INT-0229:run_command: sha256:c9133bcf9f28932a
+  backend/machine/services/calibration/ShaperService.py#method:INT-0229:_number: sha256:56163e5cc4becc1e
+  backend/machine/services/calibration/ShaperService.py#method:INT-0229:get_shaper_service: sha256:c44bf79c25d0bfc3

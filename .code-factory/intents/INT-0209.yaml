@@ -1,0 +1,86 @@
+schemaVersion: 1
+id: INT-0209
+title: Camera module — HTTP router + streaming proxy orchestration
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: camera
+symbolKind: file
+reason: |-
+  Camera module — HTTP router + streaming proxy orchestration.
+
+  The previous implementation kept a background thread with an OpenCV
+  ``VideoCapture`` open on every active camera. The fragility of that
+  loop (Windows C++ exceptions on locked hardware, ``opencv-python``
+  wheels emitting SIGILL on mismatched ABIs, ``cv2.imencode`` paying a
+  numpy round-trip per frame) and the cost of supporting per-frame
+  ``jpeg_quality`` / ``target_fps`` knobs pushed the streaming concern
+  out of the backend.
+
+  The camera module is now a thin layer on top of ``ustreamer`` — a
+  pure-C MJPEG/HTTP server that already powers every 3D-printer camera
+  panel on the planet (OctoPrint, Mainsail, Fluidd). Each detected
+  ``/dev/videoN`` device gets its own ``ustreamer`` subprocess bound to
+  ``http://127.0.0.1:{8080+index}/?action=stream``; the backend
+  ``/stream`` endpoint proxies those bytes same-origin. The subprocess
+  supervisor (``UstreamerSupervisor``) lives in
+  ``services/camera/UstreamerSupervisor.py`` — this file owns HTTP
+  endpoints and the MJPEG proxy orchestration, that one owns process
+  lifecycle. Camera doesn't fit the Router → Service → DTO → Mapper →
+  Storage split used elsewhere (no domain data to map, just a process
+  to supervise and bytes to proxy); this plain module-boundary split is
+  what actually keeps each file readable as one job instead of two
+  stapled together.
+
+  Endpoints (mounted by the registry under ``/api/v1/modules/camera``):
+
+  * ``GET /devices`` — combination of detected USB devices (via
+    ``/dev/video*`` + ``v4l2-ctl --list-devices``) plus the IP-camera
+    URL configured in settings, so the Vue picker has one place to look.
+  * ``GET /stream`` — proxied MJPEG bytes (same-origin
+    ``StreamingResponse``) for both per-device ``ustreamer`` URLs and
+    HTTP / HTTPS IP-camera URLs, or a 503 with a plain-English
+    ``message`` describing why the stream cannot be served (dependency
+    missing, device absent, platform unsupported, upstream
+    unreachable, etc.).
+  * ``GET /status`` — ``{running, active_id, ustreamer_url, message}``
+    for the Settings panel's status row. ``message`` is empty when the
+    stream is healthy and carries a single-line operator hint otherwise.
+  * ``GET /usb`` — kept URL-compatible with the legacy router so the
+    frontend picker does not change; today it is the same shape as
+    ``GET /devices`` minus the IP-camera row.
+
+  Every stream is proxied — the browser never leaves the SPA's origin.
+  That keeps ``<img src>`` working in dev (Vite proxies ``/api`` to
+  8000) and in production behind the HTTPS reverse proxy without ever
+  triggering mixed-content blocking, and keeps upstream credentials
+  (query parameters or embedded userinfo) out of the browser entirely.
+
+  Why no OpenCV / no Python capture? See
+  ``.agent/context/LESSONS_LEARNED.md`` § 4.1 — the original
+  ``opencv-python-headless`` import was the SIGILL trap that crashed
+  the FastAPI lifespan on misconfigured hosts, and ustreamer is faster,
+  lighter, and predictable. Do NOT reintroduce ``cv2`` into this
+  module; the supervisor owns the only process boundary the camera
+  needs.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.453Z
+updatedAt: 2026-12-28T23:01:18.093Z
+anchorHashes:
+  backend/machine/routers/camera.py#method:INT-0209:_safe_host: sha256:f953ab5ad1dcae74
+  backend/machine/routers/camera.py#method:INT-0209:detect_usb: sha256:55684b6903b3af80
+  backend/machine/routers/camera.py#method:INT-0209:list_devices: sha256:7e98a9b4958a5677
+  backend/machine/routers/camera.py#method:INT-0209:camera_stream: sha256:971f7a5eb91ef0bb
+  backend/machine/routers/camera.py#method:INT-0209:body: sha256:4c37624b500f7c8b
+  backend/machine/routers/camera.py#method:INT-0209:_subscribe_camera: sha256:584d0d69c28c2400
+  backend/machine/routers/camera.py#method:INT-0209:_open_stream_subscription: sha256:392639e20845b9bf
+  backend/machine/routers/camera.py#method:INT-0209:camera_stream_diagnostic: sha256:b78213116416e2d0
+  backend/machine/routers/camera.py#method:INT-0209:camera_status: sha256:4251ae5e4fdfbed5
+  backend/machine/routers/camera.py#method:INT-0209:stop_manager_async: sha256:a75ad526a25dfe33
+  backend/machine/routers/camera.py#method:INT-0209:stop_manager: sha256:a6f1b8df2427ab0f

@@ -1,20 +1,4 @@
-"""Heaters off when the machine leaves ON — and they stay off.
-
-E-stop, power off, a fault that drops the machine out of ON (a joint
-following error, the CAN status bit, ...): every heater target goes to 0.
-The HAL loops already stop heating while the machine is off (each heater's
-``heat-ok`` gate), but the target stayed — so powering back on resumed
-heating on its own, unattended. Now nothing heats again until someone sets
-a target (the UI, M104 / M140 of the next print). No automatic recovery.
-
-The heater faults themselves are realtime: each heater's ``heater``
-component (generated HAL) cuts its output and E-stops the machine on a
-temperature outside min_temp ... max_temp or a thermal runaway. Its message
-only reaches LinuxCNC's log, so this service also reads every heater's
-``heater-<id>.fault-code`` and says in the console which heater and why.
-
-Fed from the servo telemetry loop (10 Hz, runs with or without a browser).
-"""
+"""Heaters off when the machine leaves ON — and they stay off."""
 from __future__ import annotations
 
 import logging

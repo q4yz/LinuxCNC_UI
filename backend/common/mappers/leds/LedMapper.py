@@ -11,7 +11,7 @@ from models.LedModels import Led, LedSegment
 
 
 class LedMapper:
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0174 LED chains: pins from the profile, the state DTO, the response
     @staticmethod
     def from_dict_to_LedPins(led: Dict[str, Any]) -> LedPins:
         """A ``hardware.json`` ``leds`` entry; no ``segments``: one segment, the whole chain."""
@@ -31,7 +31,7 @@ class LedMapper:
             initial=(float(initial[0]), float(initial[1]), float(initial[2]), float(initial[3])),
         )
 
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0174 LED chains: pins from the profile, the state DTO, the response
     @staticmethod
     def to_state_dto(pins: LedPins) -> LedStateDTO:
         segments = []
@@ -40,7 +40,7 @@ class LedMapper:
             segments.append(LedSegmentDTO(first, count, red, green, blue))
         return LedStateDTO(pins.id, pins.chain_count, pins.color_order, tuple(segments))
 
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0174 LED chains: pins from the profile, the state DTO, the response
     @staticmethod
     def to_response(dto: LedStateDTO) -> Led:
         return Led(

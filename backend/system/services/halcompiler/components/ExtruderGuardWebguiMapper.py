@@ -9,7 +9,7 @@ from ..netlist import get_signal, section
 
 
 class ExtruderGuardWebguiMapper:
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0308 An extruder's cold-extrusion guard -> webgui_connections.hal
     @staticmethod
     def connect(tool: Tool, velocity_extrusion: bool = False) -> None:
         tool_id = tool.id

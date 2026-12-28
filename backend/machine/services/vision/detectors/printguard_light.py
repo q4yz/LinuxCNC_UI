@@ -1,10 +1,4 @@
-"""PrintGuard's "Light" model (a small MobileNetV4) on onnxruntime.
-
-The model is AGPL-3.0-only (or a commercial licence from its author), this
-repository is MIT: the model is not part of it. It is downloaded, with its
-licence, to the machine whose operator switches the detection on.
-onnxruntime (MIT) goes into the detector's folder, not the backend's venv.
-"""
+"""PrintGuard's "Light" model (a small MobileNetV4) on onnxruntime."""
 from __future__ import annotations
 
 import hashlib
@@ -42,7 +36,7 @@ _OVERLAP = 0.2
 _MAX_SQUARES = 4
 
 
-# @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+# @intent:INT-0269 PrintGuard's "Light" model (a small MobileNetV4) on onnxruntime
 def squares(width: int, height: int) -> list[tuple[int, int, int, int]]:
     """The squares (left, top, right, bottom) that cover the picture along
     its long side: the model only knows squares."""
@@ -68,11 +62,11 @@ class PrintGuardLight(FailureDetector):
 
     # -- install ------------------------------------------------------------ #
 
-    # @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+    # @intent:INT-0269 PrintGuard's "Light" model (a small MobileNetV4) on onnxruntime
     def installed(self) -> bool:
         return all((self.folder / name).is_file() for name in _FILES) and (self._runtime / "onnxruntime").is_dir()
 
-    # @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+    # @intent:INT-0269 PrintGuard's "Light" model (a small MobileNetV4) on onnxruntime
     def install(self) -> None:
         self.folder.mkdir(parents=True, exist_ok=True)
         for name, (url, digest) in _FILES.items():
@@ -81,7 +75,7 @@ class PrintGuardLight(FailureDetector):
         if not (self._runtime / "onnxruntime").is_dir():
             self._install_runtime()
 
-    # @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+    # @intent:INT-0269 PrintGuard's "Light" model (a small MobileNetV4) on onnxruntime
     def _download(self, name: str, url: str, digest: str) -> None:
         import httpx
 
@@ -96,7 +90,7 @@ class PrintGuardLight(FailureDetector):
         part.write_bytes(answer.content)
         os.replace(part, self.folder / name)
 
-    # @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+    # @intent:INT-0269 PrintGuard's "Light" model (a small MobileNetV4) on onnxruntime
     def _install_runtime(self) -> None:
         """onnxruntime alone: to run a model it needs only numpy, which the backend has."""
         part = self.folder / "runtime.part"
@@ -117,7 +111,7 @@ class PrintGuardLight(FailureDetector):
 
     # -- looking ------------------------------------------------------------ #
 
-    # @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+    # @intent:INT-0269 PrintGuard's "Light" model (a small MobileNetV4) on onnxruntime
     def load(self) -> None:
         sys.path.append(str(self._runtime))  # behind the backend's own packages: its numpy counts
         try:
@@ -131,7 +125,7 @@ class PrintGuardLight(FailureDetector):
         except Exception as exc:  # noqa: BLE001 - onnxruntime raises its own classes
             raise DetectorError(f"the model does not load: {exc}") from exc
 
-    # @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+    # @intent:INT-0269 PrintGuard's "Light" model (a small MobileNetV4) on onnxruntime
     def score(self, jpeg: bytes) -> float:
         """The worst square's probability of a failed print."""
         worst = 0.0
@@ -142,7 +136,7 @@ class PrintGuardLight(FailureDetector):
             worst = max(worst, value)
         return worst
 
-    # @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+    # @intent:INT-0269 PrintGuard's "Light" model (a small MobileNetV4) on onnxruntime
     @staticmethod
     def _tensors(jpeg: bytes) -> list[np.ndarray]:
         import numpy as np

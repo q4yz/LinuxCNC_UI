@@ -1,18 +1,5 @@
 """Probing a bed mesh — Klipper's ``BED_MESH_CALIBRATE``
-(`.agent/component/bed_mesh.md` § 5).
-
-``probe_count`` points over ``mesh_min`` ... ``mesh_max`` (a zig-zag,
-row by row), each probed like a Z tilt point (``services.motion.Probing``),
-with compensation switched off so its Z offset does not shift the
-readings. The heights are saved as ``bed_meshes/<profile>.txt`` (less
-the height at ``zero_reference_position``, when set), made the active
-mesh, and compensation is switched back on — the component reloads the
-active file then.
-
-Runs as a ``BED_MESH_CALIBRATE [PROFILE=<name>]`` line (MDI, a macro,
-the homing routine), ``POST /api/v1/bedmesh/calibrate``, or a print's
-``G29`` (``LevelingService``). X, Y and Z must be homed.
-"""
+(`.agent/component/bed_mesh.md` § 5)."""
 from __future__ import annotations
 
 import logging
@@ -52,7 +39,7 @@ class BedMeshError(RuntimeError):
     """Why probing the mesh stopped."""
 
 
-# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+# @intent:INT-0246 Probing a bed mesh
 def parse_command(line: str) -> Optional[str]:
     """``BED_MESH_CALIBRATE [PROFILE=x]`` -> the profile name; ``None``
     for any other line."""
@@ -66,14 +53,14 @@ def parse_command(line: str) -> Optional[str]:
     return name
 
 
-# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+# @intent:INT-0246 Probing a bed mesh
 def parse_adaptive(line: str) -> bool:
     """``BED_MESH_CALIBRATE ADAPTIVE=1``: probe only the loaded print's area."""
     match = re.search(r"\bADAPTIVE\s*=\s*(\S+)", line.split(";", 1)[0], re.IGNORECASE)
     return match is not None and match.group(1).lower() not in ("0", "false")
 
 
-# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+# @intent:INT-0246 Probing a bed mesh
 def adaptive_area(settings: Dict[str, Any], bounds: tuple[float, float, float, float]) -> Dict[str, Any]:
     """``settings`` with mesh_min / mesh_max shrunk to the print's area plus
     ``adaptive_margin``, inside the configured mesh; at least 1 mm wide."""
@@ -86,7 +73,7 @@ def adaptive_area(settings: Dict[str, Any], bounds: tuple[float, float, float, f
     return {**settings, "mesh_min": [lo_x, lo_y], "mesh_max": [hi_x, hi_y]}
 
 
-# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+# @intent:INT-0246 Probing a bed mesh
 def grid(settings: Dict[str, Any]) -> tuple[List[float], List[float]]:
     """The mesh's X and Y coordinates."""
     (x0, y0), (x1, y1) = settings["mesh_min"], settings["mesh_max"]
@@ -96,7 +83,7 @@ def grid(settings: Dict[str, Any]) -> tuple[List[float], List[float]]:
     return xs, ys
 
 
-# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+# @intent:INT-0246 Probing a bed mesh
 def zigzag(xs: List[float], ys: List[float]) -> List[tuple[int, int]]:
     """``(row, col)`` in probing order: rows alternate direction."""
     order: List[tuple[int, int]] = []
@@ -106,10 +93,10 @@ def zigzag(xs: List[float], ys: List[float]) -> List[tuple[int, int]]:
     return order
 
 
-# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+# @intent:INT-0246 Probing a bed mesh
 def bilinear(xs: List[float], ys: List[float], z: List[List[float]], x: float, y: float) -> float:
     """The mesh height at ``(x, y)`` (clamped to the mesh)."""
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0246 Probing a bed mesh
     def locate(values: List[float], v: float) -> tuple[int, float]:
         v = min(max(v, values[0]), values[-1])
         i = max(0, min(len(values) - 2, next((k for k in range(len(values) - 1) if v <= values[k + 1]), len(values) - 2)))
@@ -129,23 +116,23 @@ class BedMeshProbeService:
         self._worker: Optional[threading.Thread] = None
         self._lock = threading.Lock()
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0246 Probing a bed mesh
     def settings(self) -> Optional[Dict[str, Any]]:
         value = self._config.load_payload().get("bed_mesh")
         return value if isinstance(value, dict) and value.get("mesh_min") and value.get("mesh_max") else None
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0246 Probing a bed mesh
     def is_running(self) -> bool:
         worker = self._worker
         return worker is not None and worker.is_alive()
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0246 Probing a bed mesh
     def join(self, timeout: Optional[float] = None) -> None:
         worker = self._worker
         if worker is not None:
             worker.join(timeout)
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0246 Probing a bed mesh
     def start(self, profile: str = DEFAULT_PROFILE, busy: bool = False, adaptive: bool = False) -> None:
         """Check and probe on a worker thread (the endpoint, MDI)."""
         settings = self._require_settings()
@@ -160,7 +147,7 @@ class BedMeshProbeService:
             self._worker.start()
         del settings  # checked above, read again by run()
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0246 Probing a bed mesh
     @stoppable_sequence()
     def _run_worker(self, profile: str, adaptive: bool = False) -> None:
         try:
@@ -171,7 +158,7 @@ class BedMeshProbeService:
             logger.exception("Bed mesh probing crashed: %s", exc)
             get_console_logger().log_event(f"{COMMAND} aborted: {exc}", level=LogLevel.ERROR, source="CMD")
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0246 Probing a bed mesh
     def run(self, stat: Any, profile: str = DEFAULT_PROFILE, adaptive: bool = False) -> str:
         """Probe, save, activate, switch compensation on — on the calling
         (worker) thread. Returns the mesh name; raises :class:`BedMeshError`.
@@ -186,7 +173,7 @@ class BedMeshProbeService:
         points = [(xs[col], ys[row]) for row, col in order]
         console.log_event(f"{COMMAND}: probing {len(xs)} x {len(ys)} points.", level=LogLevel.DEBUG, source="CMD")
 
-        # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+        # @intent:INT-0246 Probing a bed mesh
         def measured(k: int, height: float) -> None:
             x, y = points[k]
             console.log_event(
@@ -274,7 +261,7 @@ class BedMeshProbeService:
         )
         return profile
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0246 Probing a bed mesh
     def run_command(self, line: str, stat: Any) -> bool:
         """A ``BED_MESH_CALIBRATE`` line on the calling worker (a macro,
         the homing routine): probe and ``True``; ``False`` for another line."""
@@ -284,7 +271,7 @@ class BedMeshProbeService:
         self.run(stat, profile, parse_adaptive(line))
         return True
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0246 Probing a bed mesh
     @staticmethod
     def _adaptive_settings(stat: Any, settings: Dict[str, Any], console: Any) -> Dict[str, Any]:
         """The mesh over the loaded print's area (``read_bounds``), or the
@@ -313,14 +300,14 @@ class BedMeshProbeService:
 
     # -- checks ----------------------------------------------------------- #
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0246 Probing a bed mesh
     def _require_settings(self) -> Dict[str, Any]:
         settings = self.settings()
         if settings is None:
             raise BadRequestError("This machine has no [bed_mesh] section (regenerate it for probing).")
         return settings
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0246 Probing a bed mesh
     def _check_machine(self, stat: Any) -> None:
         if stat is None:
             raise BadRequestError(f"Cannot run {COMMAND}: LinuxCNC is not running.")
@@ -336,7 +323,7 @@ class BedMeshProbeService:
         if missing:
             raise BadRequestError(f"Home X, Y and Z first (joint(s) {', '.join(map(str, missing))} not homed).")
 
-    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+    # @intent:INT-0246 Probing a bed mesh
     @staticmethod
     def _wait_offset_zero() -> None:
         """The realtime bedmesh component ramps its Z offset back to 0 after
@@ -353,7 +340,7 @@ class BedMeshProbeService:
 _SERVICE: Optional[BedMeshProbeService] = None
 
 
-# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+# @intent:INT-0246 Probing a bed mesh
 def get_bed_mesh_probe_service() -> BedMeshProbeService:
     global _SERVICE
     if _SERVICE is None:

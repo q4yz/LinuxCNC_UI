@@ -1,0 +1,64 @@
+schemaVersion: 1
+id: INT-0338
+title: Build LinuxCNC :class:Axis / :class:Joint objects from a parsed
+status: ACTIVE
+language: python
+framework: fastapi
+layer: generator
+symbolName: AxisBuilder
+symbolKind: file
+reason: |-
+  Build LinuxCNC :class:`Axis` / :class:`Joint` objects from a parsed Klipper graph.
+
+  The builder is the bridge between the input-side
+  :class:`~..models.KlipperModels.MachineConfigGraph` and the
+  output-side :class:`~..models.LinuxCNCModels.Axis` /
+  :class:`~..models.LinuxCNCModels.Joint` model. It enforces no
+  strict 1:1 axis-to-joint mapping; a single Klipper axis letter may
+  end up with multiple joints (dual-motor Y) or vice versa if a
+  future Klipper profile ever needs that.
+
+  Why a builder rather than direct conversion?
+
+  * The mapping policy lives in *one* place. The renderer never has
+    to know whether ``stepper_y`` + ``stepper_y1`` is one axis or two.
+  * Adding a future Klipper construct (rotational axes, a second
+    Z stepper, kinematic switches) is a builder change, not a
+    renderer change.
+
+  Related: INT-0078 (hardware.json is generated from the parsed graph as the backends' one hardware overview)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.516Z
+updatedAt: 2026-12-28T23:01:18.148Z
+anchorHashes:
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_get_float: sha256:1b002bbe58345a05
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:stepgen_scale: sha256:d79d402672f3ab9c
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_sequential_allocator: sha256:bc39bb765563cc0e
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:alloc: sha256:e7910aed61d0b5c4
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:build: sha256:1fa033055c8c3d24
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_number_joints_canonically: sha256:1ee61fc49fb311a6
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_home_z_on_probe: sha256:4c2eaf15f604ca17
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_negate_gantry_home_sequences: sha256:94badf588ae7e5a5
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_add_stepper: sha256:afd785e5b4046dc0
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_new_axis: sha256:a245aecce912ed4c
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_merge_into_axis: sha256:9ebaa36147710090
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_append_joint: sha256:cd5a276b576ac5e9
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_make_joint: sha256:920b055661efe2a7
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_toward_switch: sha256:4bed64991ff645e1
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_direction_sign: sha256:868a94ee727cae28
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_home_position_with_backoff: sha256:4c86474283fac72d
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_apply_axis_envelope_from_joint: sha256:720650dff74c375e
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_make_extruder_joint: sha256:f00e6d4515540670
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_extrude_only_limits: sha256:00391b4944cc5edc
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_step_rate_velocity_cap: sha256:fb9849d7c04658f5
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_printer_velocity: sha256:7049f6cc6e49c4d7
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_printer_accel: sha256:c9083d454b619890
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_printer_z_velocity: sha256:32e733d74a0345a0
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_printer_z_accel: sha256:f091ac287b2a1bbe
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_stepper_velocity: sha256:da5eb0d4da93fcbb
+  backend/system/services/machineconfig/AxisBuilder.py#method:INT-0338:_stepper_accel: sha256:577e4d138fd91206

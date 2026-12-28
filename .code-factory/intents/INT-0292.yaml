@@ -1,0 +1,40 @@
+schemaVersion: 1
+id: INT-0292
+title: Running version and the latest GitHub release, for the update card
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: VersionService
+symbolKind: file
+reason: |-
+  Running version and the latest GitHub release, for the update card.
+
+  The running version comes from git (``git describe --tags``: the tag on
+  a release install, ``v1.2.0-3-gabc1234`` on a commit build). The latest
+  release is asked from the GitHub API — short timeout, cached, and an
+  offline machine simply reports ``None`` instead of failing the request.
+
+  Related: INT-0084 (Updates run as a detached script that reports progress through a status file)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.501Z
+updatedAt: 2026-12-28T23:01:18.130Z
+anchorHashes:
+  backend/system/services/VersionService.py#method:INT-0292:parse_version: sha256:2f5ec24c8f18b982
+  backend/system/services/VersionService.py#method:INT-0292:_git: sha256:fcdbc0b22cc26562
+  backend/system/services/VersionService.py#method:INT-0292:commit: sha256:0f36f435acfd9341
+  backend/system/services/VersionService.py#method:INT-0292:describe: sha256:edc52c72ee735a97
+  backend/system/services/VersionService.py#method:INT-0292:nearest_tag: sha256:3e7c8a2b11ef1aa3
+  backend/system/services/VersionService.py#method:INT-0292:repo_slug: sha256:23d05549059b396e
+  backend/system/services/VersionService.py#method:INT-0292:_fetch_latest: sha256:926a5a8ce2f07257
+  backend/system/services/VersionService.py#method:INT-0292:latest_release: sha256:10cff210d56e2551
+  backend/system/services/VersionService.py#method:INT-0292:_fetch_releases: sha256:57ce8ee20a32ceb5
+  backend/system/services/VersionService.py#method:INT-0292:releases: sha256:e7820d90397762fd
+  backend/system/services/VersionService.py#method:INT-0292:release_available: sha256:6508d111dac63a84
+  backend/system/services/VersionService.py#method:INT-0292:get_version_service: sha256:45e753f005429045
+  backend/system/services/VersionService.py#method:INT-0292:set_version_service: sha256:979d53c51b6e9993

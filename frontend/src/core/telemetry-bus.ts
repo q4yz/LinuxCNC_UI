@@ -1,7 +1,4 @@
-// Frontend TelemetryBus: high-frequency pub/sub. Payloads are
-// delivered by reference so the 100 Hz stream doesn't pay a clone
-// cost per tick. Subscribers must clone before storing. See
-// ``.agent/STATE.md`` § 3.
+// Frontend TelemetryBus: high-frequency pub/sub.
 
 type TelemetryHandler = (topic: string, payload: unknown) => void;
 
@@ -19,7 +16,7 @@ export class TelemetryBus {
    * @param {string} topic
    * @param {TelemetryHandler} handler
    */
-  // @intent:INT-0092 The frontend has two buses, a cloning event bus and a by-reference telemetry bus
+  // @intent:INT-0447 Frontend TelemetryBus: high-frequency pub/sub
   subscribe(topic: string, handler: TelemetryHandler): void {
     let set = this._subscribers.get(topic);
     if (!set) {
@@ -35,7 +32,7 @@ export class TelemetryBus {
    * @param {TelemetryHandler} handler
    * @returns {boolean}
    */
-  // @intent:INT-0092 The frontend has two buses, a cloning event bus and a by-reference telemetry bus
+  // @intent:INT-0447 Frontend TelemetryBus: high-frequency pub/sub
   unsubscribe(topic: string, handler: TelemetryHandler): boolean {
     const set = this._subscribers.get(topic);
     if (!set) return false;
@@ -52,7 +49,7 @@ export class TelemetryBus {
    * @param {string} topic
    * @param {unknown} payload
    */
-  // @intent:INT-0092 The frontend has two buses, a cloning event bus and a by-reference telemetry bus
+  // @intent:INT-0447 Frontend TelemetryBus: high-frequency pub/sub
   publish(topic: string, payload: unknown): void {
     const set = this._subscribers.get(topic);
     if (!set || set.size === 0) return;
@@ -67,7 +64,7 @@ export class TelemetryBus {
   }
 
   /** @returns {string[]} */
-  // @intent:INT-0092 The frontend has two buses, a cloning event bus and a by-reference telemetry bus
+  // @intent:INT-0447 Frontend TelemetryBus: high-frequency pub/sub
   topics(): string[] {
     return Array.from(this._subscribers.keys());
   }

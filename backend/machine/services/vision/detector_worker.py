@@ -1,15 +1,4 @@
-"""Runs one print-failure detector in a process of its own.
-
-``python -m services.vision.detector_worker <detector id> <folder>``, started
-by ``SpaghettiService`` for a print and ended after it: the model's memory is
-used only then, LinuxCNC and the UI come first (``nice``), and a crash (an
-instruction the CPU does not know, out of memory) ends only this process.
-
-stdin: per picture its length (4 bytes, little endian) and the JPEG.
-stdout: one JSON object per line, ``{"ready": true}`` once loaded, then
-``{"score": 0.12}`` per picture; ``{"error": "..."}`` instead of either.
-``--install`` as a third argument: fetch what the detector needs, then exit.
-"""
+"""Runs one print-failure detector in a process of its own."""
 from __future__ import annotations
 
 import json
@@ -24,7 +13,7 @@ _NICENESS = 15
 _DARK = 14
 
 
-# @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+# @intent:INT-0267 Runs one print-failure detector in a process of its own
 def _background() -> None:
     try:
         os.nice(_NICENESS)
@@ -36,7 +25,7 @@ def _background() -> None:
         pass
 
 
-# @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+# @intent:INT-0267 Runs one print-failure detector in a process of its own
 def too_dark(jpeg: bytes) -> bool:
     import io
 
@@ -47,7 +36,7 @@ def too_dark(jpeg: bytes) -> bool:
         return ImageStat.Stat(image.convert("L")).mean[0] < _DARK
 
 
-# @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+# @intent:INT-0267 Runs one print-failure detector in a process of its own
 def serve(detector: Any, source: IO[bytes], say: Any) -> None:
     """Answer every picture until stdin closes."""
     while len(head := source.read(4)) == 4:
@@ -61,7 +50,7 @@ def serve(detector: Any, source: IO[bytes], say: Any) -> None:
             say({"error": str(exc) or type(exc).__name__})
 
 
-# @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+# @intent:INT-0267 Runs one print-failure detector in a process of its own
 def main(argv: list[str]) -> int:
     from services.vision.detectors import DETECTORS
 
@@ -70,7 +59,7 @@ def main(argv: list[str]) -> int:
     out = os.fdopen(os.dup(1), "w", encoding="utf-8")
     os.dup2(2, 1)
 
-    # @intent:INT-0111 Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default
+    # @intent:INT-0267 Runs one print-failure detector in a process of its own
     def say(answer: dict[str, Any]) -> None:
         out.write(json.dumps(answer) + "\n")
         out.flush()

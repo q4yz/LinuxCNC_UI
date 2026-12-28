@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0137
+title: Is used for the visual ui editor not for pin registration
+status: ACTIVE
+language: python
+framework: fastapi
+layer: dto
+symbolName: MachineHalPin
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0040 (HAL pins are typed DTOs; every write goes through one component connection)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.434Z
+updatedAt: 2026-12-28T23:01:18.062Z
+anchorHashes:
+  backend/common/dtos/pins/MachineHalPin.py#method:INT-0137:get_value: sha256:29d4535c19fd09e7
+  backend/common/dtos/pins/MachineHalPin.py#method:INT-0137:get_doc_string: sha256:efb230497a65768f
+  backend/common/dtos/pins/MachineHalPin.py#method:INT-0137:get_direction: sha256:2e7af76f2edb9731
+  backend/common/dtos/pins/MachineHalPin.py#method:INT-0137:get_comp_name: sha256:7e450ee283e9b281
+  backend/common/dtos/pins/MachineHalPin.py#method:INT-0137:get_pin_name: sha256:a0d91ab70aea09d6

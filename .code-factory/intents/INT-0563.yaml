@@ -1,0 +1,50 @@
+schemaVersion: 1
+id: INT-0563
+title: Universal editor shell
+status: ACTIVE
+language: typescript
+framework: vue
+layer: view
+symbolName: EditorView
+symbolKind: file
+reason: |-
+  Universal editor shell — the ONLY mount point for ``<Editor>``
+  anywhere in the app (issue #132).
+
+  Contract
+  --------
+  The view consumes three query-string inputs:
+
+      /editor?source=profiles&name=klipper.cfg&readOnly=false
+      /editor?source=active&name=hardware.json&readOnly=true
+      /editor?source=staged&name=machine.cfg&readOnly=true
+      /editor?source=m_codes&name=M101&readOnly=false
+      /editor?source=programs&name=foo.gcode&readOnly=false
+      /editor?source=macros&name=my_macro&readOnly=false
+
+  ``source`` selects the dispatch branch in :func:`useEditorStore`
+  (the store is the only place that knows the backend surface).
+  ``name`` is the filename, or path-within-profiles. ``readOnly`` is
+  optional — ``active`` and ``staged`` default to read-only.
+
+  The component never reads the filename extension to decide
+  routing; that was the bug behind the ``.txt`` profile miss. The
+  ``source`` query param drives everything; the extension only
+  decides CodeMirror's syntax overlay.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.560Z
+updatedAt: 2026-12-28T23:01:18.242Z
+anchorHashes:
+  frontend/src/views/EditorView.vue#method:INT-0563:loadFromRoute: sha256:a7623b536b124cbb
+  frontend/src/views/EditorView.vue#method:INT-0563:promptUnsavedClose: sha256:7ae31b3f691c0b81
+  frontend/src/views/EditorView.vue#method:INT-0563:saveEditor: sha256:349c917029f35082
+  frontend/src/views/EditorView.vue#method:INT-0563:saveAndCloseEditor: sha256:b9fa22e0aaaaa265
+  frontend/src/views/EditorView.vue#method:INT-0563:confirmClose: sha256:0776649346165054
+  frontend/src/views/EditorView.vue#method:INT-0563:closeEditor: sha256:edfac69aa1ace77f
+  frontend/src/views/EditorView.vue#method:INT-0563:handleEditorUpdate: sha256:d3e8f0546e95b2e4
+  frontend/src/views/EditorView.vue#method:INT-0563:onSaveShortcut: sha256:26a0632523b2fcd2

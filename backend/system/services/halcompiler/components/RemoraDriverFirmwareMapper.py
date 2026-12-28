@@ -1,35 +1,4 @@
-"""TMC2209 UART tuning -> a `config.txt` firmware module, per joint.
-
-Firmware-only, like a joint's own `Stepgen` module
-(`RemoraStepperHalMapper`) — TMC2209 UART configuration never touches
-`machine.hal` at all. `machine_config/example/ender3/config.txt` is
-the ground truth for every key here (verified against real, working
-firmware, not generic Remora documentation):
-
-```json
-{
-  "Name": "driver_stepper_x",
-  "Thread": "On load",
-  "Type": "TMC2209",
-  "Comment": "X - Joint 0 TMC driver",
-  "RX pin": "PC_6",
-  "RSense": 0.11,
-  "Current": 800,
-  "Microsteps": 16,
-  "Stealth chop": "on",
-  "Stall sensitivity": 0
-}
-```
-
-Two things worth flagging explicitly, because they contradict generic
-Remora advice that doesn't hold for this actual firmware target:
-
-* `"Stealth chop"` is the **string** `"on"`/`"off"`, not a JSON
-  boolean — matches the reference file exactly.
-* Only `"RX pin"` is present — no `"TX pin"`, no `"Address"`. This
-  project's Remora build shares one UART pin for TX/RX (a common
-  single-wire TMC2209 wiring) and doesn't use Modbus-style addressing.
-"""
+"""TMC2209 UART tuning -> a `config.txt` firmware module, per joint."""
 
 from __future__ import annotations
 
@@ -68,7 +37,7 @@ _DEFAULT_HOMING_SPEED = 20.0
 _HOMING_TPWMTHRS_HEADROOM = 1.25
 
 
-# @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+# @intent:INT-0326 TMC2209 UART tuning -> a config.txt firmware module, per joint
 def _tpwmthrs(joint: Stepper, driver: Driver, stall: int) -> int:
     """TMC2209 ``TPWMTHRS`` register value (0 = StealthChop at all speeds).
 
@@ -100,7 +69,7 @@ def _tpwmthrs(joint: Stepper, driver: Driver, stall: int) -> int:
 class RemoraDriverFirmwareMapper:
     """One `TMC2209` firmware module per joint whose driver has a UART pin."""
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0326 TMC2209 UART tuning -> a config.txt firmware module, per joint
     @staticmethod
     def to_fragment(joints: list[Stepper], drivers_by_id: Mapping[str, Driver]) -> HalFragment:
         fragment = HalFragment()

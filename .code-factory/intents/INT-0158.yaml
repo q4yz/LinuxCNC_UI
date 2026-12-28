@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0158
+title: Shape the mock after a machine's hardware.json
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: seed
+symbolKind: file
+reason: |-
+  Shape the mock after a machine's ``hardware.json``.
+
+  Called by the machine backend at start (mock mode) and by tests.
+
+  Related: INT-0039 (The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.442Z
+updatedAt: 2026-12-28T23:01:18.071Z
+anchorHashes:
+  backend/common/hardware/mock/seed.py#method:INT-0158:reseed_from_hardware_json: sha256:d57fb24389cda15a
+  backend/common/hardware/mock/seed.py#method:INT-0158:reseed_mock_from_json: sha256:df3d15146827f2c8

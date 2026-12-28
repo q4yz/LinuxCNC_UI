@@ -1,20 +1,4 @@
-"""``[ams]`` / ``[ams_slot <n>]`` -> :class:`HalFragment`:
-
-* Every slot's feed motor (``step_pin``, ``dir_pin``, optional ``enable_pin``)
-  routes through its MCU's router (``IoBoardRouterMapper``) as ordinary
-  ``PinRole.STEP`` / ``DIR`` / ``ENABLE`` requests with motor metadata
-  ``(motor_id, steps_per_mm, accel, stop_signal)``.
-* Every slot's optional ``sensor_pin`` routes as ``PinRole.DIGITAL_IN``
-  (signal ``ams-slot-<n>-sensor``).
-* The ``toolhead_sensor`` input signal (``<toolhead_sensor>-in``) is netted
-  into ``motion.digital-in-11`` (``motion_io.TOOLHEAD_SENSOR``) so NGC
-  subroutines can check filament presence directly with ``M66``.
-* When ``buffer`` or ``feed_source`` is set, loads the realtime ``ams_feed``
-  component (extruder high-water feed-forward, buffer trim, slow ratio
-  adaptation, and buffer-limit pause) and wires it to ``io-<board>.follow.*``.
-* Optional ``enable_output`` drives an external hardware E-stop wire from
-  LinuxCNC's enable chain (``user-enable-out`` / ``estop-out``).
-"""
+"""``[ams]`` / ``[ams_slot <n>]`` -> :class:`HalFragment`."""
 from __future__ import annotations
 
 from typing import AbstractSet, Mapping
@@ -31,12 +15,12 @@ from ..signals import AMS_PAUSE
 
 
 class AmsHalMapper:
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0297 [ams] / [ams_slot <n>] -> :class:HalFragment
     @staticmethod
     def has_feed_assist(ams: Ams | None) -> bool:
         return ams is not None and (ams.buffer is not None or ams.feed_source is not None)
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0297 [ams] / [ams_slot <n>] -> :class:HalFragment
     @staticmethod
     def to_fragment(
         ams: Ams | None,

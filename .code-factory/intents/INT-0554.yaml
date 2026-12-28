@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0554
+title: Shared shape of a configurable macro button
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: macroButtonTypes
+symbolKind: file
+reason: |-
+  Shared shape of a configurable macro button (DRO rows, toolpath
+  viewer slots). Persisted as the ``machine.macro_buttons`` UI setting
+  (``settings/definitions/machine``); rendered by ``MacroButton.vue``,
+  edited by ``MacroButtonEditor.vue``.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.559Z
+updatedAt: 2026-12-28T23:01:18.239Z
+anchorHashes:
+  frontend/src/ui/macroButtonTypes.ts#method:INT-0554:normaliseMacroButtons: sha256:13ffdd99dffcbf65
+  frontend/src/ui/macroButtonTypes.ts#method:INT-0554:macroButtonProblems: sha256:c1accc2eff16e076
+  frontend/src/ui/macroButtonTypes.ts#method:INT-0554:isMacroButtonComplete: sha256:ebfdf022dd65e1c6

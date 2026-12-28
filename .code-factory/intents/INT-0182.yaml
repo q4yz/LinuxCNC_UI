@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0182
+title: ExtruderMapper
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: ExtruderMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.447Z
+updatedAt: 2026-12-28T23:01:18.081Z
+anchorHashes:
+  backend/common/mappers/tools/ExtruderMapper.py#method:INT-0182:from_dict_to_ExtruderPins: sha256:657b82133475c70d
+  backend/common/mappers/tools/ExtruderMapper.py#method:INT-0182:to_state_dto: sha256:492cb5ddd66fb68e
+  backend/common/mappers/tools/ExtruderMapper.py#method:INT-0182:from_command_to_settings_dto: sha256:f51de201ec58f8e8
+  backend/common/mappers/tools/ExtruderMapper.py#method:INT-0182:to_response: sha256:5d1aa3a14404ec88

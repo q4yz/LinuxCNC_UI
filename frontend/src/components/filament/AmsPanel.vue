@@ -1,9 +1,5 @@
 <script setup lang="ts">
-// The filament unit card: an AMS ([ams], up to four slots). Shows the slots
-// (ready / empty), loading one (M640 through MDI: park, cut, change, purge),
-// unloading, the change's progress and errors, the filament sensors, buffer
-// reading, and a manual feed / wind back for setting up. Hidden on machines
-// without [ams].
+// The filament unit card: an AMS ([ams], up to four slots).
 import { computed, ref } from "vue";
 import { storeToRefs } from "pinia";
 
@@ -69,13 +65,13 @@ const currentText = computed(() => {
   return `T${current.value}`;
 });
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0391 The filament unit card: an AMS ([ams], up to four slots)
 function sensorClass(value: boolean | null | undefined): string {
   if (value === null || value === undefined) return "bg-gray-700 text-gray-400";
   return value ? "bg-green-700 text-green-100" : "bg-gray-700 text-gray-300";
 }
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0391 The filament unit card: an AMS ([ams], up to four slots)
 function sensorText(value: boolean | null | undefined): string {
   if (value === null || value === undefined) return "?";
   return value ? "filament" : "empty";
@@ -83,14 +79,14 @@ function sensorText(value: boolean | null | undefined): string {
 
 // -- correcting the loaded slot after handling filament by hand -- //
 const correction = ref<number>(NO_SLOT);
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0391 The filament unit card: an AMS ([ams], up to four slots)
 async function applyCorrection() {
   await ams.setCurrent(correction.value);
 }
 
 // -- what is in a slot (the slicer syncs it) -- //
 const editing = ref<number | null>(null);
-// @intent:INT-0109 The AMS slots' materials reach slicers through Moonraker's lane_data
+// @intent:INT-0391 The filament unit card: an AMS ([ams], up to four slots)
 async function storeMaterial(material: AmsMaterial | null) {
   const index = editing.value;
   if (index !== null && (await ams.setMaterial(index, material)) && editing.value === index) editing.value = null;

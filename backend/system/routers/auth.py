@@ -1,15 +1,4 @@
-"""``/api/v1/auth`` and ``/api/v1/users`` — accounts and logins (#131).
-
-* Anyone without a login is a viewer (``core.auth.current_user``).
-* Like SSH there is always a login: the default admin ``remora`` /
-  ``remora`` (``core.users_db.DEFAULT_USER``) — ``/auth/me`` and the
-  login say when its password is still the default.
-* ``POST /auth/login`` trades a user name and password for a session
-  token (``core.session_token``) that does not expire; it ends with a
-  password change, ``POST /auth/logout-everywhere`` or the account's
-  deletion.
-* ``/users`` — admins add, change and delete accounts.
-"""
+"""``/api/v1/auth`` and ``/api/v1/users`` — accounts and logins (#131)."""
 from __future__ import annotations
 
 import threading
@@ -38,19 +27,19 @@ class _Failures:
         self._lock = threading.Lock()
         self._by_name: dict[str, tuple[int, float]] = {}
 
-    # @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+    # @intent:INT-0275 /api/v1/auth and /api/v1/users — accounts and logins (#131)
     def locked_for(self, name: str, now: float) -> float:
         with self._lock:
             count, last = self._by_name.get(name.lower(), (0, 0.0))
             return max(0.0, last + LOCKOUT_S - now) if count >= MAX_FAILURES else 0.0
 
-    # @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+    # @intent:INT-0275 /api/v1/auth and /api/v1/users — accounts and logins (#131)
     def failed(self, name: str, now: float) -> None:
         with self._lock:
             count, _ = self._by_name.get(name.lower(), (0, 0.0))
             self._by_name[name.lower()] = (count + 1, now)
 
-    # @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+    # @intent:INT-0275 /api/v1/auth and /api/v1/users — accounts and logins (#131)
     def succeeded(self, name: str) -> None:
         with self._lock:
             self._by_name.pop(name.lower(), None)
@@ -103,7 +92,7 @@ class UserUpdate(BaseModel):
     password: str | None = Field(None, description="A new password (ends the user's sessions).")
 
 
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0275 /api/v1/auth and /api/v1/users — accounts and logins (#131)
 def _me(name: str, role: str, authenticated: bool) -> CurrentUserResponse:
     default = authenticated and get_user_store().uses_default_password(name)
     return CurrentUserResponse(
@@ -112,17 +101,17 @@ def _me(name: str, role: str, authenticated: bool) -> CurrentUserResponse:
     )
 
 
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0275 /api/v1/auth and /api/v1/users — accounts and logins (#131)
 def _account_me(account: Account) -> CurrentUserResponse:
     return _me(account.name, account.role, True)
 
 
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0275 /api/v1/auth and /api/v1/users — accounts and logins (#131)
 def _bad(exc: UserError) -> HTTPException:
     return HTTPException(status.HTTP_400_BAD_REQUEST, str(exc))
 
 
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0275 /api/v1/auth and /api/v1/users — accounts and logins (#131)
 def _require_account(request: Request) -> Account:
     user = current_user(request)
     account = get_user_store().get(user.name) if user.name not in ("local", "guest", "agent") else None
@@ -133,7 +122,7 @@ def _require_account(request: Request) -> Account:
 
 @router.get("/api/v1/auth/me", response_model=CurrentUserResponse, operation_id="authMe",
             summary="Who is calling")
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0275 /api/v1/auth and /api/v1/users — accounts and logins (#131)
 def me(request: Request) -> CurrentUserResponse:
     user = current_user(request)
     store = get_user_store()
@@ -144,7 +133,7 @@ def me(request: Request) -> CurrentUserResponse:
 @router.post("/api/v1/auth/login", response_model=LoginResponse, operation_id="authLogin",
              summary="Log in", responses={401: {"description": "Wrong user name or password."},
                                           429: {"description": "Too many failed attempts: wait."}})
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0275 /api/v1/auth and /api/v1/users — accounts and logins (#131)
 def login(body: Credentials) -> LoginResponse:
     now = time.time()
     wait = _failures.locked_for(body.username, now)
@@ -160,7 +149,7 @@ def login(body: Credentials) -> LoginResponse:
 
 @router.put("/api/v1/auth/password", response_model=LoginResponse, operation_id="authChangePassword",
             summary="Change your own password (other sessions end)")
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0275 /api/v1/auth and /api/v1/users — accounts and logins (#131)
 def change_password(body: PasswordChange, request: Request) -> LoginResponse:
     account = _require_account(request)
     store = get_user_store()
@@ -177,13 +166,13 @@ def change_password(body: PasswordChange, request: Request) -> LoginResponse:
 
 @router.post("/api/v1/auth/logout-everywhere", status_code=204, operation_id="authLogoutEverywhere",
              summary="End every session of your account")
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0275 /api/v1/auth and /api/v1/users — accounts and logins (#131)
 def logout_everywhere(request: Request) -> Response:
     get_user_store().revoke_sessions(_require_account(request).name)
     return Response(status_code=204)
 
 
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0275 /api/v1/auth and /api/v1/users — accounts and logins (#131)
 @router.get("/api/v1/users", response_model=UserListResponse, operation_id="listUsers", summary="List accounts")
 def list_users() -> UserListResponse:
     return UserListResponse(users=[UserResponse(name=a.name, role=a.role) for a in get_user_store().list()],
@@ -192,7 +181,7 @@ def list_users() -> UserListResponse:
 
 @router.post("/api/v1/users", response_model=UserResponse, status_code=201, operation_id="createUser",
              summary="Add an account")
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0275 /api/v1/auth and /api/v1/users — accounts and logins (#131)
 def create_user(body: UserCreate) -> UserResponse:
     try:
         account = get_user_store().create(body.username, body.password, body.role)
@@ -203,7 +192,7 @@ def create_user(body: UserCreate) -> UserResponse:
 
 @router.put("/api/v1/users/{name}", response_model=UserResponse, operation_id="updateUser",
             summary="Change an account's role or password")
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0275 /api/v1/auth and /api/v1/users — accounts and logins (#131)
 def update_user(body: UserUpdate, name: str = _NAME) -> UserResponse:
     store = get_user_store()
     try:
@@ -218,7 +207,7 @@ def update_user(body: UserUpdate, name: str = _NAME) -> UserResponse:
     return UserResponse(name=account.name, role=account.role)
 
 
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0275 /api/v1/auth and /api/v1/users — accounts and logins (#131)
 @router.delete("/api/v1/users/{name}", status_code=204, operation_id="deleteUser", summary="Delete an account")
 def delete_user(name: str = _NAME) -> Response:
     try:
@@ -251,7 +240,7 @@ class ApiKeyCreated(ApiKeyInfo):
     key: str = Field(..., description="The key itself — shown only now; paste it as the slicer's OctoPrint API key.")
 
 
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0275 /api/v1/auth and /api/v1/users — accounts and logins (#131)
 def _require_login(request: Request) -> Account:
     """The account of a login (not of an API key: a slicer's key cannot
     make or revoke keys)."""
@@ -265,7 +254,7 @@ def _require_login(request: Request) -> Account:
 
 @router.get("/api/v1/auth/api-keys", response_model=ApiKeyListResponse, operation_id="listApiKeys",
             summary="This account's slicer API keys")
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0275 /api/v1/auth and /api/v1/users — accounts and logins (#131)
 def list_api_keys(request: Request) -> ApiKeyListResponse:
     account = _require_login(request)
     return ApiKeyListResponse(keys=[ApiKeyInfo(**row) for row in get_user_store().api_keys(account.name)])
@@ -276,7 +265,7 @@ def list_api_keys(request: Request) -> ApiKeyListResponse:
              description="A key for a slicer's OctoPrint upload, acting as this account. Unlike a login it "
                          "survives a password change and 'log out everywhere'; delete it to revoke it. The "
                          "key is in this answer only (stored as a hash).")
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0275 /api/v1/auth and /api/v1/users — accounts and logins (#131)
 def create_api_key(body: ApiKeyCreate, request: Request) -> ApiKeyCreated:
     account = _require_login(request)
     key, row = get_user_store().create_api_key(account.name, body.label)
@@ -285,7 +274,7 @@ def create_api_key(body: ApiKeyCreate, request: Request) -> ApiKeyCreated:
 
 @router.delete("/api/v1/auth/api-keys/{key_id}", status_code=204, operation_id="deleteApiKey",
                summary="Revoke one of this account's slicer API keys")
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0275 /api/v1/auth and /api/v1/users — accounts and logins (#131)
 def delete_api_key(request: Request, key_id: int = Path(..., ge=1)) -> Response:
     account = _require_login(request)
     if not get_user_store().delete_api_key(account.name, key_id):

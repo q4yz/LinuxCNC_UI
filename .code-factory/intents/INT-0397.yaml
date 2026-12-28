@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0397
+title: "The Tuning card: speed multiplier and max speed, and"
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: AxisSpeedControl
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.534Z
+updatedAt: 2026-12-28T23:01:18.174Z
+anchorHashes:
+  frontend/src/components/machine/AxisSpeedControl.vue#method:INT-0397:roundToStep: sha256:ec68754042b3eb29
+  frontend/src/components/machine/AxisSpeedControl.vue#method:INT-0397:applyAxisSettings: sha256:1af0c3f4a53b681d
+  frontend/src/components/machine/AxisSpeedControl.vue#method:INT-0397:handleSpeedMultiplierChange: sha256:984708b91cdf738c
+  frontend/src/components/machine/AxisSpeedControl.vue#method:INT-0397:handleMaxSpeedChange: sha256:2d9a55d417e101fb

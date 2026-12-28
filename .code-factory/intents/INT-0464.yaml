@@ -1,0 +1,33 @@
+schemaVersion: 1
+id: INT-0464
+title: Files facade
+status: ACTIVE
+language: typescript
+framework: vue
+layer: facade
+symbolName: filesFacade
+symbolKind: file
+reason: |-
+  Files facade. UI-facing API for program file CRUD. Wraps the
+  generated ``ProgramFilesService`` + ``ActivePrintWidget``-facing
+  helpers.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.544Z
+updatedAt: 2026-12-28T23:01:18.201Z
+anchorHashes:
+  frontend/src/facades/filesFacade.ts#method:INT-0464:listFiles: sha256:037ac2f3e2968cff
+  frontend/src/facades/filesFacade.ts#method:INT-0464:readFile: sha256:1ad77d767d0850e5
+  frontend/src/facades/filesFacade.ts#method:INT-0464:readFileForEditor: sha256:a3e7691d5ae4d127
+  frontend/src/facades/filesFacade.ts#method:INT-0464:_commandResultFrom: sha256:0183f8f4d055c54b
+  frontend/src/facades/filesFacade.ts#method:INT-0464:uploadFile: sha256:c5ec656ece2f0fd1
+  frontend/src/facades/filesFacade.ts#method:INT-0464:deleteFile: sha256:f8960f6fa880ce61
+  frontend/src/facades/filesFacade.ts#method:INT-0464:createFolder: sha256:ba5e757e29e1ad51
+  frontend/src/facades/filesFacade.ts#method:INT-0464:moveEntry: sha256:ac29d9087a93b5b9
+  frontend/src/facades/filesFacade.ts#method:INT-0464:copyEntry: sha256:cbde041a05fa6754
+  frontend/src/facades/filesFacade.ts#method:INT-0464:thumbnail: sha256:834eb6846b0eb6c6
+  frontend/src/facades/filesFacade.ts#method:INT-0464:writeFile: sha256:64f8e775db07c264

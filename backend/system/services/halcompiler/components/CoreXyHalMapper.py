@@ -1,29 +1,6 @@
 """``[machine] kinematics: corexy`` -> the CoreXY math in HAL, between
 LinuxCNC's joints and the Remora step generators
-(`.agent/component/corexy.md`).
-
-LinuxCNC keeps ``trivkins`` with Cartesian joints X and Y — homing,
-endstops and soft limits stay per axis — and HAL turns them into the two
-belt motors, Klipper's convention (``[stepper_x]`` = motor A,
-``[stepper_y]`` = motor B):
-
-    command   A = X + Y      B = X - Y
-    feedback  X = (A + B)/2  Y = (A - B)/2
-
-Stock ``sum2`` components, no ``corexykins``. Motor A is the Remora joint
-of the X joint number, motor B that of Y; their ``pos-cmd`` / ``pos-fb``
-nets replace `RemoraStepperHalMapper`'s direct ones.
-
-With input shaping / skew (``shaped``: `JointShapeHalMapper` on the X / Y
-joints) the shapers sit *before* the mixing — they shape the Cartesian X
-and Y, as Klipper does on CoreXY — and get the recovered X / Y back::
-
-    joint.X.motor-pos-cmd -> shape-jX -> j<X>pos-cmd-shaped -> A, B -> motors
-    motors -> X, Y feedback -> j<X>pos-fb -> shape-jX -> joint.X.motor-pos-fb
-
-The mixing is linear, so a stepgen error on A / B maps back to the X / Y
-error the shaper expects.
-"""
+(`.agent/component/corexy.md`)."""
 
 from __future__ import annotations
 
@@ -34,7 +11,7 @@ A_CMD, B_CMD, X_FB, Y_FB = "corexy-a", "corexy-b", "corexy-x", "corexy-y"
 
 
 class CoreXyHalMapper:
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0303 [machine] kinematics
     @staticmethod
     def to_fragment(x: int, y: int, shaped: bool = False) -> HalFragment:
         """``x`` / ``y``: the joint numbers of the X and Y axes. ``shaped``:

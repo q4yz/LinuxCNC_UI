@@ -1,0 +1,22 @@
+schemaVersion: 1
+id: INT-0213
+title: /api/v1/jobs
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: jobs
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.454Z
+updatedAt: 2026-12-28T23:01:18.094Z
+anchorHashes:
+  backend/machine/routers/jobs.py#method:INT-0213:get_jobs: sha256:cc58b0155b958617
+  backend/machine/routers/jobs.py#method:INT-0213:delete_job: sha256:97685f3f8b0f37cc
+  backend/machine/routers/jobs.py#method:INT-0213:clear_jobs: sha256:418195ce361a8f80

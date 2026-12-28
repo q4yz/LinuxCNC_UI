@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: INT-0561
+title: Calibration tab
+status: ACTIVE
+language: typescript
+framework: vue
+layer: view
+symbolName: CalibrationView
+symbolKind: file
+reason: |-
+  Calibration tab: one card per calibration of the machine, side by side
+  (scroll sideways). Results and reminders live in the machine's
+  calibration.ini (backend CalibrationService). The bed mesh's details —
+  the mesh list, heatmap, editing — open in a pop-up.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.559Z
+updatedAt: 2026-12-28T23:01:18.242Z
+anchorHashes:
+  frontend/src/views/CalibrationView.vue#method:INT-0561:apply: sha256:954a66b387865f82
+  frontend/src/views/CalibrationView.vue#method:INT-0561:refresh: sha256:c89ecbcb1b9dfb96
+  frontend/src/views/CalibrationView.vue#method:INT-0561:act: sha256:2ba04a00f5c48bc1
+  frontend/src/views/CalibrationView.vue#method:INT-0561:start: sha256:8183f81263ae22da
+  frontend/src/views/CalibrationView.vue#method:INT-0561:reminder: sha256:ec2bae2bae6fa84c
+  frontend/src/views/CalibrationView.vue#method:INT-0561:clear: sha256:af0e19016242ba32
+  frontend/src/views/CalibrationView.vue#method:INT-0561:submit: sha256:8a20e88ed4cf882b
+  frontend/src/views/CalibrationView.vue#method:INT-0561:liveZ: sha256:bd35091ca7bc18ad
+  frontend/src/views/CalibrationView.vue#method:INT-0561:threshold: sha256:ba401cf356cd003b
+  frontend/src/views/CalibrationView.vue#method:INT-0561:command: sha256:16920db513e4b8c9
+  frontend/src/views/CalibrationView.vue#method:INT-0561:scrollBy: sha256:235271472d4a530f
+  frontend/src/views/CalibrationView.vue#method:INT-0561:onKey: sha256:6d83ace2bb49504c

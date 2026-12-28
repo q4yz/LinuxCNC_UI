@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0156
+title: Mocks a LinuxCNC HAL component so Windows development doesn't crash
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: MockHalComponent
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0039 (The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.442Z
+updatedAt: 2026-12-28T23:01:18.071Z
+anchorHashes:
+  backend/common/hardware/mock/facade/MockHalComponent.py#method:INT-0156:newpin: sha256:df3d9bae099153f2
+  backend/common/hardware/mock/facade/MockHalComponent.py#method:INT-0156:ready: sha256:288f6b6379e6e865
+  backend/common/hardware/mock/facade/MockHalComponent.py#method:INT-0156:exit: sha256:1fb665e6a310aff8

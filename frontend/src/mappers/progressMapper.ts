@@ -6,7 +6,7 @@ import { ProgramProgress, InterpState } from "../entities/progress/ProgramProgre
  * @param wire The raw snapshot entry from the backend.
  * @returns A strongly typed ProgramProgress instance.
  */
-// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+// @intent:INT-0493 progressMapper
 export function toProgramProgress(wire: unknown): ProgramProgress {
   if (!wire || typeof wire !== "object") {
     return new ProgramProgress();

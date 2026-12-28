@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: INT-0249
+title: The webgui side of the realtime jog guard (JogGuardHalMapper)
+status: ACTIVE
+language: python
+framework: linuxcnc-hal
+layer: service
+symbolName: JogGuard
+symbolKind: file
+reason: |-
+  The ``webgui`` side of the realtime jog guard (``JogGuardHalMapper``).
+
+  A continuous jog runs until it is stopped, and both the stop button and the
+  keep-alive watchdog need this process and ``milltask``. The guard needs
+  neither: while ``jog-active`` is set, HAL stops the jog when
+  ``jog-heartbeat`` has not changed for 0.5 s or ``jog-halt`` is set.
+
+  ``jog-heartbeat`` changes only when a keep-alive arrives from the browser,
+  never from a timer here: whatever hangs in between, the jog stops.
+
+  Related: INT-0114 (A realtime HAL guard stops a continuous jog without the backend or milltask)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.476Z
+updatedAt: 2026-12-28T23:01:18.110Z
+anchorHashes:
+  backend/machine/services/motion/JogGuard.py#method:INT-0249:preload_hal_pins: sha256:ad7f20c1b60ce308
+  backend/machine/services/motion/JogGuard.py#method:INT-0249:apply_initial: sha256:eddd26468052c2e4
+  backend/machine/services/motion/JogGuard.py#method:INT-0249:arm: sha256:d1890f83d88e56fc
+  backend/machine/services/motion/JogGuard.py#method:INT-0249:beat: sha256:450ee0f26482f504
+  backend/machine/services/motion/JogGuard.py#method:INT-0249:halt: sha256:4658ac901bd697b2
+  backend/machine/services/motion/JogGuard.py#method:INT-0249:release: sha256:7951140481a7cf9e
+  backend/machine/services/motion/JogGuard.py#method:INT-0249:get_jog_guard: sha256:f165ea0adf19581f

@@ -1,0 +1,73 @@
+schemaVersion: 1
+id: INT-0550
+title: Shared "custom macro button" primitive
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: MacroButton
+symbolKind: file
+reason: |-
+  Shared "custom macro button" primitive.
+
+  Renders an operator-configurable button anywhere a UI surface wants
+  to expose a one-click macro dispatch. The host component looks up
+  the resolved config for its ``slot`` id (``macroButtons.bySlot`` from
+  the ``machine.macro_buttons`` setting) and passes it down; the
+  component itself is fully presentational and knows nothing about
+  how the config was persisted.
+
+  Visibility contract:
+
+    * ``descriptor == null``           → render nothing.
+    * ``descriptor.enabled === false`` → render nothing.
+    * ``descriptor.macroName === ""``  → render nothing.
+    * ``descriptor.name`` empty/blank  → render nothing.
+
+  The last two rules (``isMacroButtonComplete``) keep an enabled but
+  unfilled row out of the host surface: no phantom or unlabelled
+  button. The settings editor flags such a row red (#126).
+
+  Dispatch path:
+
+    * ``macroKind === "output"`` → not a button: the output's control
+      (``OutputControl``: toggle / slider / colour) next to the name.
+    * ``macroKind === "component"`` → opens the panel ``macroName`` (a
+      ``pagePanels.PANELS`` id) in a floating window (``useFloatingPanels``).
+    * ``macroKind === "ngc"``   → ``useMacrosStore().runMacroOfKind("ngc", name)``,
+      which routes through the generated client's ``startMacro`` so
+      the backend's ``POST /api/v1/modules/macros/{name}/start?kind=ngc``
+      switches the controller to MDI mode and runs the NGC
+      subroutine. ``.mcode`` is intentionally excluded from the
+      selector: an operator who needs an mcode calls it from an
+      ``.ngc`` / ``.py`` macro (see ``.agent/contracts/frontend-module.md`` for
+      the kind taxonomy).
+
+  Icon rendering:
+
+    * ``icon`` matching one of the names in ``<Icon>`` → renders
+      via the shared primitive, so a future icon-set change
+      propagates automatically.
+    * Anything else (emoji, plain text) → renders verbatim in a
+      ``<span>`` so the operator can drop ``💡`` / ``🔦`` / ``▶``
+      without us maintaining a separate emoji dictionary.
+
+  Disabled while:
+
+    * the machine is in E-Stop (the macros store also blocks
+      dispatch, but disabling here keeps the button visually
+      muted).
+    * another macro is already running (``isBusy``).
+
+  The button is non-functional while loading and shows the shared
+  ``<BaseButton>`` spinner so the operator sees the in-flight state.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.558Z
+updatedAt: 2026-12-28T23:01:18.237Z
+anchorHashes:
+  frontend/src/ui/MacroButton.vue#method:INT-0550:onClick: sha256:0cb7363f3f117a77

@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: INT-0395
+title: The I/O card's LED section
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: LedControls
+symbolKind: file
+reason: |-
+  The I/O card's LED section: a colour picker per segment of every [neopixel] chain
+  (`.agent/component/neopixel.md`), and "off" per chain. The colours
+  come with the base-thread snapshot (``stores/baseThread`` ``leds``),
+  so a SET_LED / M150 from G-code shows up; a colour is sent when the
+  picker closes.
+
+  While a picker is open its colour is kept locally: each snapshot used
+  to rewrite the input's value, so the picker snapped back to the old
+  colour and, on closing, sent that old colour again.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.534Z
+updatedAt: 2026-12-28T23:01:18.172Z
+anchorHashes:
+  frontend/src/components/io/LedControls.vue#method:INT-0395:key: sha256:1e3536b9485785f4
+  frontend/src/components/io/LedControls.vue#method:INT-0395:shown: sha256:004a6204d3c16e75
+  frontend/src/components/io/LedControls.vue#method:INT-0395:onInput: sha256:b8e0c023e93b6ac1
+  frontend/src/components/io/LedControls.vue#method:INT-0395:pick: sha256:920554fb9324141d
+  frontend/src/components/io/LedControls.vue#method:INT-0395:off: sha256:b6c44ae31a952c98
+  frontend/src/components/io/LedControls.vue#method:INT-0395:label: sha256:3bb9df32d3d87a29
+  frontend/src/components/io/LedControls.vue#method:INT-0395:range: sha256:6b980212923857a2

@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0210
+title: HTTP router for the machine's HAL pins (the Debug page's pin tree)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: hal
+symbolKind: file
+reason: |-
+  HTTP router for the machine's HAL pins (the Debug page's pin tree).
+
+  ``/layout``: every IN and OUT pin, from live ``halcmd`` introspection (or
+  its mock fallback) via :class:`HalPinSignalService`, cached;
+  ``/pins``: every pin with its value, fresh; the pin values router reads
+  the ones on screen. (The Visual HAL editor and its ``.hal`` file
+  reading / saving were removed.)
+
+  This stays a machine-backend-only concern: the system backend never
+  imports anything from this module.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.453Z
+updatedAt: 2026-12-28T23:01:18.093Z
+anchorHashes:
+  backend/machine/routers/hal.py#method:INT-0210:get_layout: sha256:f86377c8eae7438c
+  backend/machine/routers/hal.py#method:INT-0210:get_pin_states: sha256:1ac1ee31e36cf3e2

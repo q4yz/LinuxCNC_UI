@@ -1,23 +1,5 @@
 """The realtime jog guard: a continuous UI jog stops without the backend
-and without ``milltask``.
-
-``webgui.jog-heartbeat`` changes with every keep-alive of the browser
-(250 ms) and re-triggers a ``oneshot``. When it runs out during a jog
-(``webgui.jog-active``), or ``webgui.jog-halt`` resets it::
-
-    stale  -> motion.jog-stop              (decelerates)
-    stale and still jogging after 0.5 s
-           -> motion.enable low            (motion off)
-
-The second step is needed: ``motion.jog-stop`` does nothing while the
-overrides are off (M49, M51 P0; LinuxCNC masks it with the spindle override's
-enable bit). ``motion.feed-inhibit`` does not stop a jog at all.
-
-``webgui.estop`` pulls ``motion.enable`` low as well, so the on-screen E-stop
-works when ``halui`` or ``milltask`` hang.
-
-Step jogs, handwheels and other UIs never set ``jog-active``.
-"""
+and without ``milltask``."""
 from __future__ import annotations
 
 from models.machineconfig.HalFragmentModels import HalFragment

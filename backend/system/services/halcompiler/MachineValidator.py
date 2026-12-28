@@ -1,17 +1,4 @@
-"""Can this machine be compiled, and if not, why not?
-
-Runs the rules from ``.agent/component/README.md`` § 3 (plus the
-per-component ones) over a ``hardware.json`` payload and returns every
-finding at once. Nothing is raised: a config with six problems reports
-six, so the operator fixes them in one pass.
-
-Reads a plain ``dict`` rather than the Pydantic model on purpose — a
-hand-edited ``hardware.json`` is exactly the case worth checking, and
-it may not survive strict model validation.
-
-No emission happens here. This is the gate the compiler runs before it
-writes anything.
-"""
+"""Can this machine be compiled, and if not, why not?"""
 
 from __future__ import annotations
 

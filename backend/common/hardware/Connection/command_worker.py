@@ -1,17 +1,4 @@
-"""The process that owns one ``linuxcnc.command()`` channel.
-
-LinuxCNC's Python module holds the GIL while it sends (up to 5 s when
-``milltask`` hangs) and in ``wait_complete()``. Here that stops only this
-process; the backend waits on a pipe, which releases its GIL
-(``command_process.py``). Run as a plain script: it imports nothing of the
-backend. It ends when its stdin closes, i.e. with the backend.
-
-One JSON line per request, one per reply::
-
-    {"call": "jog", "args": [0, 0, 1]}  -> {"serial": 7, "acked": true}
-    {"wait": 1.0}                       -> {"result": 1, "serial": 7}
-                                        -> {"error": "..."}
-"""
+"""The process that owns one ``linuxcnc.command()`` channel."""
 from __future__ import annotations
 
 import json
@@ -21,7 +8,7 @@ import sys
 import time
 
 
-# @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+# @intent:INT-0145 The process that owns one linuxcnc.command() channel
 def main() -> None:
     # This folder has modules named like common ones (core, errors).
     sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != os.path.dirname(os.path.abspath(__file__))]
@@ -30,11 +17,11 @@ def main() -> None:
     os.dup2(2, 1)
     signal.signal(signal.SIGINT, signal.SIG_IGN)
 
-    # @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+    # @intent:INT-0145 The process that owns one linuxcnc.command() channel
     def reply(**message: object) -> None:
         replies.write(json.dumps(message) + "\n")
 
-    # @intent:INT-0014 One shared command channel; one lock over each whole dispatch round-trip
+    # @intent:INT-0145 The process that owns one linuxcnc.command() channel
     def wait_complete(timeout: float) -> int:
         """The module's own one says "done" as soon as another lane's
         command arrives. -1: not finished in time."""

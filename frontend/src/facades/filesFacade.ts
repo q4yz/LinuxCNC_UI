@@ -1,6 +1,4 @@
-// Files facade. UI-facing API for program file CRUD. Wraps the
-// generated ``ProgramFilesService`` + ``ActivePrintWidget``-facing
-// helpers.
+// Files facade.
 
 import {
   ProgramFilesService,
@@ -14,7 +12,7 @@ import { describeError, errorStatus } from "../core/error-format";
 /**
  * @returns {Promise<FileEntry[]>}
  */
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0464 Files facade
 async function listFiles(): Promise<ReturnType<typeof toFileListing>> {
   try {
     const wire = await ProgramFilesService.listFiles();
@@ -34,7 +32,7 @@ const inFlightReads = new Map<string, Promise<string>>();
 
 /** Raw text of one program file (``text/plain``). Throws on failure (404
  * included). Concurrent calls for the same file share one request. */
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0464 Files facade
 async function readFile(name: string): Promise<string> {
   const pending = inFlightReads.get(name);
   if (pending) return pending;
@@ -49,7 +47,7 @@ async function readFile(name: string): Promise<string> {
 export const EDITOR_MAX_CHARS = 8 * 1024 * 1024;
 
 /** A program's text for the editor: refused when it is too large to edit. */
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0464 Files facade
 async function readFileForEditor(name: string): Promise<string> {
   const text = await readFile(name);
   if (text.length > EDITOR_MAX_CHARS) {
@@ -59,7 +57,7 @@ async function readFileForEditor(name: string): Promise<string> {
   return text;
 }
 
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0464 Files facade
 async function _commandResultFrom(
   promise: Promise<unknown>,
   commandId: string,
@@ -81,7 +79,7 @@ async function _commandResultFrom(
  * declares ``file`` as ``string`` but multipart upload accepts
  * ``File`` / ``Blob`` at runtime, so the raw value is passed through.
  */
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0464 Files facade
 async function uploadFile(name: string, blob: Blob, directory = ""): Promise<CommandResult> {
   return _commandResultFrom(
     ProgramFilesService.uploadFile({ file: blob as unknown as string, directory }),
@@ -90,7 +88,7 @@ async function uploadFile(name: string, blob: Blob, directory = ""): Promise<Com
 }
 
 /** ``recursive``: also a folder with content (the UI asks first). */
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0464 Files facade
 async function deleteFile(path: string, recursive = false): Promise<CommandResult> {
   return _commandResultFrom(
     ProgramFilesService.deleteFile(path, recursive),
@@ -98,12 +96,12 @@ async function deleteFile(path: string, recursive = false): Promise<CommandResul
   );
 }
 
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0464 Files facade
 async function createFolder(path: string): Promise<CommandResult> {
   return _commandResultFrom(ProgramFilesService.createProgramFolder({ path }), `folder:${path}`);
 }
 
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0464 Files facade
 async function moveEntry(source: string, destination: string): Promise<CommandResult> {
   return _commandResultFrom(
     ProgramFilesService.moveProgramEntry({ source, destination }),
@@ -111,7 +109,7 @@ async function moveEntry(source: string, destination: string): Promise<CommandRe
   );
 }
 
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0464 Files facade
 async function copyEntry(source: string, destination: string): Promise<CommandResult> {
   return _commandResultFrom(
     ProgramFilesService.copyProgramEntry({ source, destination }),
@@ -120,13 +118,13 @@ async function copyEntry(source: string, destination: string): Promise<CommandRe
 }
 
 /** A file's slicer-embedded thumbnail (``data_url`` null without one). */
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0464 Files facade
 function thumbnail(name: string): Promise<FileThumbnailResponse> {
   return ProgramFilesService.getFileThumbnail(name);
 }
 
 /** Overwrite (or create) one program file with ``content``. */
-// @intent:INT-0088 Facades are the only callers of the generated client and return typed entities
+// @intent:INT-0464 Files facade
 async function writeFile(name: string, content: string): Promise<CommandResult> {
   return _commandResultFrom(ProgramFilesService.writeFile(name, { content }), `write:${name}`);
 }

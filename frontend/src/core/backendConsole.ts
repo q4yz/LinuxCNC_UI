@@ -1,7 +1,6 @@
 // The backend's own console messages — homing routine, Z_TILT_ADJUST,
 // BED_MESH_CALIBRATE, PROBE_ACCURACY, macros — arrive on the servo-thread
 // websocket as ``{"type": "console", "data": {level, text, time}}``.
-// No imports, so the node tests load it directly.
 
 export interface ConsoleSink {
     debug(text: string): void;
@@ -11,7 +10,7 @@ export interface ConsoleSink {
 }
 
 /** A ``{"type": "console"}`` frame's ``{level, text}`` into the console. */
-// @intent:INT-0093 Operator messages go through one toast store, confirm dialog and error translation
+// @intent:INT-0442 The backend's own console messages
 export function emitBackendConsole(
     consoleStore: ConsoleSink,
     data: unknown,

@@ -1,13 +1,4 @@
-"""The ``webgui`` side of the realtime jog guard (``JogGuardHalMapper``).
-
-A continuous jog runs until it is stopped, and both the stop button and the
-keep-alive watchdog need this process and ``milltask``. The guard needs
-neither: while ``jog-active`` is set, HAL stops the jog when
-``jog-heartbeat`` has not changed for 0.5 s or ``jog-halt`` is set.
-
-``jog-heartbeat`` changes only when a keep-alive arrives from the browser,
-never from a timer here: whatever hangs in between, the jog stops.
-"""
+"""The ``webgui`` side of the realtime jog guard (``JogGuardHalMapper``)."""
 from __future__ import annotations
 
 import logging
@@ -37,7 +28,7 @@ class JogGuard(HalPinService):
         self._pins: Optional[JogGuardPins] = None
         self._beat = False
 
-    # @intent:INT-0114 A realtime HAL guard stops a continuous jog without the backend or milltask
+    # @intent:INT-0249 The webgui side of the realtime jog guard (JogGuardHalMapper)
     def preload_hal_pins(self) -> None:
         self._pins = JogGuardPins(
             active=ReadWriteDynamicHalPin("jog-active", HalDataType.BIT, "a continuous jog runs"),
@@ -45,14 +36,14 @@ class JogGuard(HalPinService):
             halt=ReadWriteDynamicHalPin("jog-halt", HalDataType.BIT, "stop the jog now"),
         )
 
-    # @intent:INT-0114 A realtime HAL guard stops a continuous jog without the backend or milltask
+    # @intent:INT-0249 The webgui side of the realtime jog guard (JogGuardHalMapper)
     def apply_initial(self) -> None:
         if HAS_HAL and read_hal_pin("jog-guard-alive.out") is None:
             logger.warning(
                 "This machine's HAL has no jog guard: a hanging LinuxCNC or UI cannot stop a jog. "
                 "Generate the machine again and restart LinuxCNC.")
 
-    # @intent:INT-0114 A realtime HAL guard stops a continuous jog without the backend or milltask
+    # @intent:INT-0249 The webgui side of the realtime jog guard (JogGuardHalMapper)
     def arm(self) -> None:
         """Before a continuous jog is sent."""
         if self._pins is not None:
@@ -60,19 +51,19 @@ class JogGuard(HalPinService):
             self._pins.halt.set_value(False)
             self._pins.active.set_value(True)
 
-    # @intent:INT-0114 A realtime HAL guard stops a continuous jog without the backend or milltask
+    # @intent:INT-0249 The webgui side of the realtime jog guard (JogGuardHalMapper)
     def beat(self) -> None:
         if self._pins is not None:
             self._beat = not self._beat
             self._pins.heartbeat.set_value(self._beat)
 
-    # @intent:INT-0114 A realtime HAL guard stops a continuous jog without the backend or milltask
+    # @intent:INT-0249 The webgui side of the realtime jog guard (JogGuardHalMapper)
     def halt(self) -> None:
         """Stop in HAL, now. Holds until :meth:`release` or :meth:`arm`."""
         if self._pins is not None:
             self._pins.halt.set_value(True)
 
-    # @intent:INT-0114 A realtime HAL guard stops a continuous jog without the backend or milltask
+    # @intent:INT-0249 The webgui side of the realtime jog guard (JogGuardHalMapper)
     def release(self) -> None:
         """LinuxCNC confirmed that no jog runs."""
         if self._pins is not None:
@@ -83,7 +74,7 @@ class JogGuard(HalPinService):
 _SERVICE_INSTANCE: JogGuard | None = None
 
 
-# @intent:INT-0114 A realtime HAL guard stops a continuous jog without the backend or milltask
+# @intent:INT-0249 The webgui side of the realtime jog guard (JogGuardHalMapper)
 def get_jog_guard() -> JogGuard:
     global _SERVICE_INSTANCE
     if _SERVICE_INSTANCE is None:

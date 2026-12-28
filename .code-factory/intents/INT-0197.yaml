@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: INT-0197
+title: The parsed form of a pin string, and what an MCU can do with one
+status: ACTIVE
+language: python
+framework: fastapi
+layer: model
+symbolName: PinModels
+symbolKind: file
+reason: |-
+  The parsed form of a pin string, and what an MCU can do with one.
+
+  A pin value in ``hardware.json`` is a Klipper-style string — the source
+  format the profiles are written in:
+
+      [modifiers][<mcu_id>:]<pin_id>
+
+  ``!PF14`` (inverted), ``^PC0`` (pull-up), ``par0:02`` (explicit MCU),
+  ``PE3`` (bare). See ``.agent/component/README.md`` § 1 for the grammar
+  and § 2 for the capability classes.
+
+  These are compile-time concerns: the pin string says where a signal is
+  physically wired, which is what the HAL compiler needs to route it. The
+  runtime never looks at them — it reads values off named HAL pins.
+
+  Related: INT-0043 (Machine configuration is typed models; hardware.json stays a dict validated per record)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.451Z
+updatedAt: 2026-12-28T23:01:18.087Z
+anchorHashes:
+  backend/common/models/machineconfig/PinModels.py#method:INT-0197:qualified: sha256:d2d1ae8a25c187b7
+  backend/common/models/machineconfig/PinModels.py#method:INT-0197:for_connection: sha256:03909a749a676a43

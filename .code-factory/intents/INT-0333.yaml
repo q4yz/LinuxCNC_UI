@@ -1,0 +1,20 @@
+schemaVersion: 1
+id: INT-0333
+title: "[z_tilt] -> webgui_connections.hal"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: ZTiltWebguiMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.511Z
+updatedAt: 2026-12-28T23:01:18.146Z
+anchorHashes:
+  backend/system/services/halcompiler/components/ZTiltWebguiMapper.py#method:INT-0333:connect: sha256:ce43181489f33eba

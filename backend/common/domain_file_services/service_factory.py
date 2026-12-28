@@ -1,10 +1,4 @@
-"""Service factory helpers for domain file services.
-
-Lives inside the ``domain_file_services`` package (moved from
-``factories/DomainFileServiceFactory.py`` during the two-service
-split) so both the machine backend and the system service can share
-the cached instances through one import path.
-"""
+"""Service factory helpers for domain file services."""
 from pathlib import Path
 from typing import Optional, Dict
 
@@ -18,46 +12,46 @@ from .ProgramFileService import ProgramFileService
 
 _SERVICE_CACHE: Dict[str, FileService] = {}
 
-# @intent:INT-0044 Every file root goes through one FileService with per-root policy
+# @intent:INT-0134 Service factory helpers for domain file services
 def _cache_key(cls: type, root: Optional[Path]) -> str:
     return f"{cls.__name__}:{Path(root).resolve() if root else '<default>'}"
 
-# @intent:INT-0044 Every file root goes through one FileService with per-root policy
+# @intent:INT-0134 Service factory helpers for domain file services
 def get_config_service(root: Optional[Path] = None) -> ConfigFileService:
     key = _cache_key(ConfigFileService, root)
     if key not in _SERVICE_CACHE:
         _SERVICE_CACHE[key] = ConfigFileService(root=root)
     return _SERVICE_CACHE[key]
 
-# @intent:INT-0044 Every file root goes through one FileService with per-root policy
+# @intent:INT-0134 Service factory helpers for domain file services
 def get_program_service(root: Optional[Path] = None) -> ProgramFileService:
     key = _cache_key(ProgramFileService, root)
     if key not in _SERVICE_CACHE:
         _SERVICE_CACHE[key] = ProgramFileService(root=root)
     return _SERVICE_CACHE[key]
 
-# @intent:INT-0044 Every file root goes through one FileService with per-root policy
+# @intent:INT-0134 Service factory helpers for domain file services
 def get_mcode_service(root: Optional[Path] = None) -> MCodeFileService:
     key = _cache_key(MCodeFileService, root)
     if key not in _SERVICE_CACHE:
         _SERVICE_CACHE[key] = MCodeFileService(root=root)
     return _SERVICE_CACHE[key]
 
-# @intent:INT-0044 Every file root goes through one FileService with per-root policy
+# @intent:INT-0134 Service factory helpers for domain file services
 def get_macro_service(root: Optional[Path] = None) -> MacroFileService:
     key = _cache_key(MacroFileService, root)
     if key not in _SERVICE_CACHE:
         _SERVICE_CACHE[key] = MacroFileService(root=root)
     return _SERVICE_CACHE[key]
 
-# @intent:INT-0044 Every file root goes through one FileService with per-root policy
+# @intent:INT-0134 Service factory helpers for domain file services
 def get_machine_service(root: Optional[Path] = None) -> MachineFileService:
     key = _cache_key(MachineFileService, root)
     if key not in _SERVICE_CACHE:
         _SERVICE_CACHE[key] = MachineFileService(root=root)
     return _SERVICE_CACHE[key]
 
-# @intent:INT-0044 Every file root goes through one FileService with per-root policy
+# @intent:INT-0134 Service factory helpers for domain file services
 def get_machine_model_service(root: Optional[Path] = None) -> MachineModelFileService:
     key = _cache_key(MachineModelFileService, root)
     if key not in _SERVICE_CACHE:
@@ -66,7 +60,7 @@ def get_machine_model_service(root: Optional[Path] = None) -> MachineModelFileSe
     assert isinstance(service, MachineModelFileService)
     return service
 
-# @intent:INT-0044 Every file root goes through one FileService with per-root policy
+# @intent:INT-0134 Service factory helpers for domain file services
 def reset_service_cache() -> None:
     _SERVICE_CACHE.clear()
 

@@ -59,6 +59,18 @@ it('does not hold up files without an intent, new files or files elsewhere', () 
   for (const file of ['b.py', 'new.py', '../a.py']) assert.ok(!edit(file).blocked, file);
 });
 
+it('is silent about an empty intent but shows the related one', () => {
+  const intent = (id, reason) => writeFileSync(join(repo, `.code-factory/intents/${id}.yaml`), `id: ${id}\ntitle: t\nreason: ${reason}\n`);
+  intent('INT-0002', 'Nothing recorded yet.');
+  intent('INT-0003', '|-\n  Nothing recorded yet.\n\n  Related: INT-0001 (Jog guard)');
+  writeFileSync(join(repo, 'c.py'), '# @intent:INT-0002 t\ndef c(): ...\n');
+  writeFileSync(join(repo, 'd.py'), '# @intent:INT-0003 t\ndef d(): ...\n');
+  assert.ok(!edit('c.py').blocked);
+  const related = edit('d.py');
+  assert.match(related.text, /INT-0001\n/);
+  assert.doesNotMatch(related.text, /Nothing recorded/);
+});
+
 it('checks files changed by a shell command before the commit', () => {
   const commit = { command: 'git add -A && git commit -m "x"' };
   assert.ok(!hook('Bash', commit).blocked);

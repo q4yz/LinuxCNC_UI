@@ -1,12 +1,4 @@
-"""VFD-on-RS485 MCU: base emission + pin routing.
-
-`.agent/component/mcu_vfd_rs485.md` § 3 (`loadusr -W vfdmod`, the
-`vfd.ini` sidecar) and § 4 (the pin router — class C, one peripheral,
-never motion). `pin_id` here is not a GPIO number but a **logical
-drive function** (`run-forward`, `rpm-out`, ...) — the router looks it
-up in a fixed table rather than allocating an index the way
-:class:`.RemoraRouterMapper` does for its inputs.
-"""
+"""VFD-on-RS485 MCU: base emission + pin routing."""
 
 from __future__ import annotations
 

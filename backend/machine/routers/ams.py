@@ -1,9 +1,4 @@
-"""``/api/v1/ams`` — the AMS filament unit (``services.filament.AmsService``).
-
-A tool change goes through MDI (``M640 P<slot>``) so the motion half —
-park, cut, purge — runs too; the other commands talk to the unit only.
-The unit's state is part of the base-thread snapshot (``ams``); each
-command answers with it too."""
+"""``/api/v1/ams`` — the AMS filament unit (``services.filament.AmsService``)."""
 from __future__ import annotations
 
 from core import filament_contract
@@ -26,7 +21,7 @@ _INDEX = Path(..., ge=0, le=3, description="The slot, 0-3.")
 @router.post("/change", response_model=AmsStateResponse, operation_id="amsChangeTool",
              summary="Load a slot (or -1: unload) — runs M640 (park, cut, change, purge)",
              responses={409: {"description": "No [ams], or a change is running."}})
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0204 /api/v1/ams — the AMS filament unit (services.filament.AmsService)
 def change(payload: AmsChangeRequest) -> AmsStateResponse:
     service = get_ams_service()
     if not service.configured:
@@ -41,7 +36,7 @@ def change(payload: AmsChangeRequest) -> AmsStateResponse:
 
 @router.post("/slots/{index}/feed", response_model=AmsStateResponse, operation_id="amsFeed",
              summary="Push filament of a slot towards the printer (setup)")
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0204 /api/v1/ams — the AMS filament unit (services.filament.AmsService)
 async def feed(payload: AmsMoveRequest, index: int = _INDEX) -> AmsStateResponse:
     service = get_ams_service()
     await service.feed(index, payload.length, payload.speed)
@@ -50,7 +45,7 @@ async def feed(payload: AmsMoveRequest, index: int = _INDEX) -> AmsStateResponse
 
 @router.post("/slots/{index}/unwind", response_model=AmsStateResponse, operation_id="amsUnwind",
              summary="Pull filament of a slot back (setup)")
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0204 /api/v1/ams — the AMS filament unit (services.filament.AmsService)
 async def unwind(payload: AmsMoveRequest, index: int = _INDEX) -> AmsStateResponse:
     service = get_ams_service()
     await service.unwind(index, payload.length, payload.speed)
@@ -59,7 +54,7 @@ async def unwind(payload: AmsMoveRequest, index: int = _INDEX) -> AmsStateRespon
 
 @router.put("/current", response_model=AmsStateResponse, operation_id="amsSetCurrentSlot",
             summary="Say which slot is really loaded (after loading / unloading by hand)")
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0204 /api/v1/ams — the AMS filament unit (services.filament.AmsService)
 def set_current(payload: AmsCurrentRequest) -> AmsStateResponse:
     service = get_ams_service()
     service.set_current(payload.slot)
@@ -68,7 +63,7 @@ def set_current(payload: AmsCurrentRequest) -> AmsStateResponse:
 
 @router.put("/slots/{index}/material", response_model=AmsStateResponse, operation_id="amsSetMaterial",
             summary="Say what is in a slot (type, colour, temperatures) — the slicer syncs it")
-# @intent:INT-0109 The AMS slots' materials reach slicers through Moonraker's lane_data
+# @intent:INT-0204 /api/v1/ams — the AMS filament unit (services.filament.AmsService)
 def set_material(payload: AmsMaterial, index: int = _INDEX) -> AmsStateResponse:
     service = get_ams_service()
     service.set_material(index, payload)
@@ -77,7 +72,7 @@ def set_material(payload: AmsMaterial, index: int = _INDEX) -> AmsStateResponse:
 
 @router.delete("/slots/{index}/material", response_model=AmsStateResponse, operation_id="amsClearMaterial",
                summary="Forget what is in a slot")
-# @intent:INT-0109 The AMS slots' materials reach slicers through Moonraker's lane_data
+# @intent:INT-0204 /api/v1/ams — the AMS filament unit (services.filament.AmsService)
 def clear_material(index: int = _INDEX) -> AmsStateResponse:
     service = get_ams_service()
     service.set_material(index, None)

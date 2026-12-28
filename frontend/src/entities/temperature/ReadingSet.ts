@@ -34,31 +34,31 @@ export class ReadingSet {
   }
 
   /** True iff the id exists in the set. */
-  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+  // @intent:INT-0457 ReadingSet
   has(id: string): boolean {
     return this._byId.has(id);
   }
 
   /** Iterable of every reading. */
-  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+  // @intent:INT-0457 ReadingSet
   all(): AnyReading[] {
     return Array.from(this._byId.values());
   }
 
   /** Iterable of just the read-only sensors. */
-  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+  // @intent:INT-0457 ReadingSet
   sensors(): SensorReading[] {
     return [...this._sensors];
   }
 
   /** Iterable of just the controllable heaters. */
-  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+  // @intent:INT-0457 ReadingSet
   heaters(): HeaterReading[] {
     return [...this._heaters];
   }
 
   /** Convenience: list of all ids. */
-  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+  // @intent:INT-0457 ReadingSet
   ids(): string[] {
     return Array.from(this._byId.keys());
   }

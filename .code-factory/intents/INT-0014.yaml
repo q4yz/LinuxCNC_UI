@@ -6,7 +6,30 @@ language: python
 layer: hardware
 symbolName: _cmd_lock
 symbolKind: file
-reason: wait_complete() tracks one in-flight command per channel object, so two threads dispatching on the shared command channel could each see the other's completion.
+reason: |-
+  wait_complete() tracks one in-flight command per channel object, so two threads dispatching on the shared command channel could each see the other's completion.
+
+  Shared LinuxCNC command channels and thread-safe execution dispatchers.
+
+  LinuxCNC's module keeps Python's GIL while it sends and in
+  ``wait_complete()``. On a real machine a command channel is therefore a
+  process of its own (``command_process.CommandProcess``); the mock is
+  called directly. Calling ``linuxcnc.command()`` in this process would
+  freeze the telemetry, the jog watchdog and every stop with it.
+
+  Two lanes, each with its own channel and lock:
+
+  * the normal lane: ``_cmd_lock`` is held over each whole round-trip (the
+    MDI mode switch, the dispatch, ``wait_complete``), as ``wait_complete``
+    tracks one command per channel. NOT reentrant: only the public
+    functions take it, once each.
+  * the stop lane (:func:`execute_stop_cmd`): jog stop, abort, pause,
+    E-stop. It never waits for the normal lane. LinuxCNC's command buffer is
+    a queue, so neither lane overwrites the other's command.
+
+  A routine of several MDI lines runs in :func:`stoppable_sequence`: after an
+  abort or E-stop its next line is refused. LinuxCNC only drops the line it
+  runs, and is ready for the next one at once.
 whyThisWorkedBest: LinuxCNC task processes one command at a time anyway, and dispatching is operator-paced, so one lock held for the whole round-trip (including execute_gcode's MDI mode-switch preamble) costs nothing and keeps a mode switch from interleaving with another dispatch.
 alternativesRejected:
   - "A command channel per thread like stat/error_channel: it would still need its own lock around dispatch + wait_complete."
@@ -25,10 +48,10 @@ tags:
   - hardware
   - concurrency
 linkedIssueId: null
-createdAt: 2026-12-06T23:14:34.495Z
-updatedAt: 2026-12-27T00:06:41.460Z
+createdAt: 2026-12-06T23:14:34.000Z
+updatedAt: 2026-12-28T23:01:17.991Z
 anchorHashes:
-  backend/common/hardware/Connection/channel_cmd.py#file:INT-0014: sha256:2fef8607d267d820
+  backend/common/hardware/Connection/channel_cmd.py#file:INT-0014: sha256:feeee9144c67c46e
   backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:get_cmd_channel: sha256:eb9a1c288d03a919
   backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:get_stop_channel: sha256:711be8d1b7b59ebd
   backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:connect_command_channels: sha256:25fe99c67c26b8a3
@@ -47,12 +70,3 @@ anchorHashes:
   backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:execute_stop_cmd: sha256:01c339ba2e274ee4
   backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:_run: sha256:38282e1878002f03
   backend/common/hardware/Connection/channel_cmd.py#method:INT-0014:ensure_mdi_mode: sha256:dd05f8edfb1d03b6
-  backend/common/hardware/Connection/command_process.py#method:INT-0014:_start: sha256:32ac222e10fb2e39
-  backend/common/hardware/Connection/command_process.py#method:INT-0014:_kill: sha256:4a02d3039123c96d
-  backend/common/hardware/Connection/command_process.py#method:INT-0014:_read: sha256:f2370e1e7323ea9b
-  backend/common/hardware/Connection/command_process.py#method:INT-0014:_request: sha256:f67f30289a300dd3
-  backend/common/hardware/Connection/command_process.py#method:INT-0014:wait_complete: sha256:e19a1c303c91c16a
-  backend/common/hardware/Connection/command_process.py#method:INT-0014:call: sha256:5beb6c5a5c6a4928
-  backend/common/hardware/Connection/command_worker.py#method:INT-0014:main: sha256:73444e1cc80c6d83
-  backend/common/hardware/Connection/command_worker.py#method:INT-0014:reply: sha256:0f862b1663f0b667
-  backend/common/hardware/Connection/command_worker.py#method:INT-0014:wait_complete: sha256:1b8d162b30c88eb4

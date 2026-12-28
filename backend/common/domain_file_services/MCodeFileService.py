@@ -16,7 +16,7 @@ class MCodeFileService(FileService):
     FILE_NAME = re.compile(r"^(?:M1\d{2}|[a-z][a-z0-9_]{0,59}\.ngc)$")
     KIND = "mcode"
 
-    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
+    # @intent:INT-0129 Manages LinuxCNC custom M-codes in machine_config/m_codes/
     @classmethod
     def mcode_filter(cls, name: str) -> bool:
         return bool(cls.FILE_NAME.match(name))
@@ -25,7 +25,7 @@ class MCodeFileService(FileService):
         super().__init__(root or paths.M_CODES_DIR)
         self.filename_filter = self.mcode_filter
 
-    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
+    # @intent:INT-0129 Manages LinuxCNC custom M-codes in machine_config/m_codes/
     def write_file(self, filepath: str, content: str, overwrite: bool = True) -> None:
         """LinuxCNC only finds user M-code programs that are executable."""
         super().write_file(filepath, content, overwrite)

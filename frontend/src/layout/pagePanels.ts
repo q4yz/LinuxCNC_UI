@@ -1,8 +1,5 @@
 // Page layouts (Settings -> Page layout): which panels the Dashboard and
 // the Running page show, in which column, in which order.
-//
-// Plain data + pure functions (no .vue imports) so the tests load it
-// directly; ``PageLayout.vue`` maps the ids to the components.
 
 export type PageId = "dashboard" | "running";
 /** 1, 2 or 3 columns. */
@@ -71,7 +68,7 @@ const LEGACY_LEDS = "leds";
 
 export const PANEL_IDS: readonly string[] = Object.freeze(PANELS.map((p) => p.id));
 
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0489 Page layouts (Settings -> Page layout)
 export function panelDef(id: string): PanelDef | undefined {
   return PANELS.find((p) => p.id === id);
 }
@@ -79,16 +76,16 @@ export function panelDef(id: string): PanelDef | undefined {
 let uidCounter = 0;
 
 /** A new item id (unique within a page). */
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0489 Page layouts (Settings -> Page layout)
 export function newUid(): string {
   uidCounter += 1;
   return `${Date.now().toString(36)}${uidCounter.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0489 Page layouts (Settings -> Page layout)
 const items = (ids: string[]): PanelItem[] => ids.map((panel, k) => ({ uid: `${panel}-${k}`, panel }));
 
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0489 Page layouts (Settings -> Page layout)
 function pageLayout(one: string[], two: [string[], string[], [number, number]],
                     three: [string[], string[], string[], [number, number, number]], threeEnabled = false): PageLayout {
   return {
@@ -119,10 +116,10 @@ export const DEFAULT_LAYOUTS: Readonly<Record<PageId, PageLayout>> = Object.free
   ),
 });
 
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0489 Page layouts (Settings -> Page layout)
 const clone = (value: PageLayout): PageLayout => JSON.parse(JSON.stringify(value));
 
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0489 Page layouts (Settings -> Page layout)
 function cleanWidths(raw: unknown, n: number, fallback: number[]): number[] {
   if (!Array.isArray(raw) || raw.length !== n) return [...fallback];
   const widths = raw.map((w) => Math.round(Number(w)));
@@ -137,7 +134,7 @@ function cleanWidths(raw: unknown, n: number, fallback: number[]): number[] {
  * column layout, its one column version both in a row, three columns off.
  * ``undefined`` for a value that is not a layout at all.
  */
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0489 Page layouts (Settings -> Page layout)
 export function normaliseLayout(raw: unknown, fallback: PageLayout): PageLayout | undefined {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
   const source = raw as Record<string, unknown>;
@@ -151,7 +148,7 @@ export function normaliseLayout(raw: unknown, fallback: PageLayout): PageLayout 
     const given = (source.layouts as unknown[])[k];
     const base = fallback.layouts[k];
     const entry = given && typeof given === "object" ? (given as Record<string, unknown>) : {};
-    // @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+    // @intent:INT-0489 Page layouts (Settings -> Page layout)
     const panelOf = (item: unknown): string | null => {
       const record = item && typeof item === "object" ? (item as Record<string, unknown>) : null;
       return typeof record?.panel === "string" ? record.panel : typeof item === "string" ? item : null;
@@ -188,7 +185,7 @@ export function normaliseLayout(raw: unknown, fallback: PageLayout): PageLayout 
   return { version: 2, layouts };
 }
 
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0489 Page layouts (Settings -> Page layout)
 function normaliseLegacy(source: Record<string, unknown>, fallback: PageLayout): LegacyLayout | undefined {
   const places = ["left", "right", "hidden"] as const;
   if (!places.some((p) => Array.isArray(source[p]))) return undefined;
@@ -211,7 +208,7 @@ function normaliseLegacy(source: Record<string, unknown>, fallback: PageLayout):
   return out;
 }
 
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0489 Page layouts (Settings -> Page layout)
 function fromLegacy(old: LegacyLayout, fallback: PageLayout): PageLayout {
   const value = clone(fallback);
   value.layouts[0].columns = [items([...old.left, ...old.right])];
@@ -222,7 +219,7 @@ function fromLegacy(old: LegacyLayout, fallback: PageLayout): PageLayout {
 // -- editing (each returns a new value; the given one stays as it is) ------- //
 
 /** ``panel`` at the end of the first column of the ``n``-column layout. */
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0489 Page layouts (Settings -> Page layout)
 export function addPanel(value: PageLayout, n: ColumnCount, panel: string): PageLayout {
   const next = clone(value);
   next.layouts[n - 1].columns[0].push({ uid: newUid(), panel });
@@ -230,7 +227,7 @@ export function addPanel(value: PageLayout, n: ColumnCount, panel: string): Page
 }
 
 /** The item ``uid`` to ``column`` at ``index`` (its place counted without it). */
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0489 Page layouts (Settings -> Page layout)
 export function moveItem(value: PageLayout, n: ColumnCount, uid: string, column: number, index: number): PageLayout {
   const next = clone(value);
   const layout = next.layouts[n - 1];
@@ -245,7 +242,7 @@ export function moveItem(value: PageLayout, n: ColumnCount, uid: string, column:
   return next;
 }
 
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0489 Page layouts (Settings -> Page layout)
 export function removeItem(value: PageLayout, n: ColumnCount, uid: string): PageLayout {
   const next = clone(value);
   const layout = next.layouts[n - 1];
@@ -256,7 +253,7 @@ export function removeItem(value: PageLayout, n: ColumnCount, uid: string): Page
 /** Column ``column`` ``delta`` twelfths wider (+) / narrower (-), taken from /
  * given to its right neighbour (the last column: its left one); each column
  * keeps at least one twelfth. */
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0489 Page layouts (Settings -> Page layout)
 export function resizeColumn(value: PageLayout, n: ColumnCount, column: number, delta: number): PageLayout {
   if (n === 1) return value;
   const widths = [...value.layouts[n - 1].widths];
@@ -272,7 +269,7 @@ export function resizeColumn(value: PageLayout, n: ColumnCount, column: number, 
 }
 
 /** Switch a layout on / off; the last one on stays on. */
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0489 Page layouts (Settings -> Page layout)
 export function setEnabled(value: PageLayout, n: ColumnCount, enabled: boolean): PageLayout {
   if (!enabled && value.layouts.filter((l) => l.enabled).length <= 1 && value.layouts[n - 1].enabled) return value;
   const next = clone(value);
@@ -288,7 +285,7 @@ export function setEnabled(value: PageLayout, n: ColumnCount, enabled: boolean):
  * when none fits, the fewest-column enabled one — its columns then wrap
  * one below the other.
  */
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0489 Page layouts (Settings -> Page layout)
 export function chooseLayout(value: PageLayout, width: number, gap = 24): ColumnCount {
   const enabled = COLUMN_COUNTS.filter((n) => value.layouts[n - 1].enabled);
   for (const n of [...enabled].reverse()) {
@@ -299,7 +296,7 @@ export function chooseLayout(value: PageLayout, width: number, gap = 24): Column
 }
 
 /** The page width (px) from which the ``n``-column layout fits. */
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0489 Page layouts (Settings -> Page layout)
 export function minPageWidth(value: PageLayout, n: ColumnCount, gap = 24): number {
   const widths = value.layouts[n - 1].widths;
   return Math.ceil(Math.max(...widths.map((w) => (MIN_COLUMN_PX * GRID) / w)) + gap * (n - 1));

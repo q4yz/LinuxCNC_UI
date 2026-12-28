@@ -1,7 +1,6 @@
 // One short sentence for an action the assistant asks to run ("Home all
 // axes", "Heat extruder to 210 °C"), shown on its confirmation card in
-// place of the raw request. An action without a rule of its own reads as
-// its endpoint's summary plus its arguments in plain words.
+// place of the raw request.
 
 import type { AgentConfirmation } from "../facades/agentConfirmationsFacade";
 

@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: INT-0470
+title: Macros facade
+status: ACTIVE
+language: typescript
+framework: vue
+layer: facade
+symbolName: macrosFacade
+symbolKind: file
+reason: |-
+  Macros facade. CRUD + parse. Wraps the generated ``ModulesMacrosService``.
+  Every write / dispatch action returns a ``CommandResult`` so the
+  store / component layer can route through ``reportCommandFailure``.
+  Reads keep their raw return shape so the existing ``loadList`` /
+  ``readMacro`` call sites don't have to be rewritten.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.544Z
+updatedAt: 2026-12-28T23:01:18.204Z
+anchorHashes:
+  frontend/src/facades/macrosFacade.ts#method:INT-0470:_commandResultFrom: sha256:6549060413e6958e
+  frontend/src/facades/macrosFacade.ts#method:INT-0470:list: sha256:f8083e0ee1bbac71
+  frontend/src/facades/macrosFacade.ts#method:INT-0470:unwrapReadResponse: sha256:fd087bd393df8125
+  frontend/src/facades/macrosFacade.ts#method:INT-0470:read: sha256:7a0cae59adabfcd4
+  frontend/src/facades/macrosFacade.ts#method:INT-0470:write: sha256:e6848a1edbcd3cd8
+  frontend/src/facades/macrosFacade.ts#method:INT-0470:remove: sha256:5b2be09e86595135
+  frontend/src/facades/macrosFacade.ts#method:INT-0470:start: sha256:4637e63e2e0dab5f
+  frontend/src/facades/macrosFacade.ts#method:INT-0470:stop: sha256:87a511e5156a8bbf
+  frontend/src/facades/macrosFacade.ts#method:INT-0470:readContent: sha256:d9c2d9880de1ba52
+  frontend/src/facades/macrosFacade.ts#method:INT-0470:writeContent: sha256:8dfaf7928bfbda32

@@ -1,0 +1,45 @@
+schemaVersion: 1
+id: INT-0175
+title: A heater/extruder tool's id -> its machine.ini PID section name
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: HeaterIniSectionMapper
+symbolKind: file
+reason: |-
+  A heater/extruder tool's id -> its `machine.ini` PID section name.
+
+  One name, two independent consumers that must never drift apart:
+  `HeaterHalMapper` writes `setp PID-<id>.KP [<SECTION>]PID_KP` into
+  `machine.hal`, and `ini_template_generator` writes the matching
+  `[<SECTION>]` block into `machine.ini` — if the two ever compute this
+  differently, the HAL loads fine but every gain resolves to an
+  undefined ini variable, silently zeroing the loop.
+
+  Uses the tool's own id verbatim (uppercased), not a LinuxCNC-style
+  `EXT0`/`BED` abbreviation: `heater_bed` -> `HEATER_BED`,
+  `heater_extruder` -> `HEATER_EXTRUDER`. Two consequences worth being
+  explicit about:
+
+  * It reads as "temperature control", not "extruder-specific" — the
+    same shape names a heated bed, a hot end, or a `heater_generic`
+    chamber heater alike.
+  * It is unique by construction for multiple extruders/heaters,
+    because `tools[].id` already has to be (every heater-shaped id is
+    distinct — see `heater.md` § 2's `E_HEATER_ID_COLLISION`). A second
+    extruder (`heater_extruder_test`) gets its own section
+    (`HEATER_EXTRUDER_TEST`) for free, with no separate numbering
+    scheme to keep in sync.
+
+  Related: INT-0042 (Klipper pin strings are parsed once and spelled per target by small mappers)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.444Z
+updatedAt: 2026-12-28T23:01:18.078Z
+anchorHashes:
+  backend/common/mappers/machineconfig/HeaterIniSectionMapper.py#method:INT-0175:heater_ini_section: sha256:8251f35c46a292a3

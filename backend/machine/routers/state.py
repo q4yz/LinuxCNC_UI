@@ -1,29 +1,4 @@
-"""HTTP router for the machine-state module.
-
-Exposes the four endpoints that operate on the machine's overall
-state rather than on a specific axis::
-
-    GET  /state   — read the clean ``MachineState`` snapshot.
-    POST /state   — set machine E-Stop / Power state.
-    POST /mode    — change the task mode (manual / auto / mdi).
-    POST /mdi     — dispatch a single MDI (G-Code) command.
-
-The ``/home`` endpoint lives in :mod:`axis.router`
-because homing is an axis-motion action; this module owns everything
-else that used to live on the historical
-``backend.services.machine_service::machine_control_router``.
-
-Each handler is a thin wrapper around :class:`StateService`
-in :mod:`backend.services.machine.StateService`. The router imports only
-the singleton accessor (``get_state_service``) — never the
-facade class — so the layer-2 split can evolve independently of the
-HTTP surface.
-
-Tag is ``modules:machine_state`` so the regenerated OpenAPI client
-groups these operations under ``ModulesMachineStateService``. The
-``/home`` operation keeps the ``modules:axis`` tag and therefore
-stays inside ``ModulesAxisService`` on the frontend side.
-"""
+"""HTTP router for the machine-state module."""
 from __future__ import annotations
 
 import logging
@@ -66,7 +41,7 @@ router = APIRouter(
     operation_id="getMachineState",
     response_model=StateSnapshotResponse,
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0221 HTTP router for the machine-state module
 def _get_state_endpoint() -> StateSnapshotResponse:
     """Read-side facade — delegates to
     :meth:`StateService.get_state_snapshot`, which already returns
@@ -81,7 +56,7 @@ def _get_state_endpoint() -> StateSnapshotResponse:
     operation_id="setMachineState",
     response_model=StatusResponse,
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0221 HTTP router for the machine-state module
 def _set_state_endpoint(cmd: StateCommand) -> StatusResponse:
     """Translate ``state`` via the facade and dispatch.
 
@@ -102,7 +77,7 @@ def _set_state_endpoint(cmd: StateCommand) -> StatusResponse:
     operation_id="setMachineMode",
     response_model=StatusResponse,
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0221 HTTP router for the machine-state module
 def _set_mode_endpoint(cmd: ModeCommand) -> StatusResponse:
     """Translate ``mode`` via the facade and dispatch."""
     try:
@@ -122,7 +97,7 @@ def _set_mode_endpoint(cmd: ModeCommand) -> StatusResponse:
     operation_id="runMdiCommand",
     response_model=StatusResponse,
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0221 HTTP router for the machine-state module
 def _run_mdi_endpoint(cmd: MdiCommand) -> StatusResponse:
     """Dispatch a single MDI command via the facade.
 
@@ -167,7 +142,7 @@ def _run_mdi_endpoint(cmd: MdiCommand) -> StatusResponse:
     operation_id="activateEstop",
     response_model=StatusResponse,
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0221 HTTP router for the machine-state module
 async def _activate_estop_endpoint() -> StatusResponse:
     """Drive ``webgui.estop`` directly (see ``StateService.activate_estop``
     for the pulse itself — this only has to await it).
@@ -201,7 +176,7 @@ __all__ = ["router"]
         "LinuxCNC then ends the program, and its own error does not reach the UI."
     ),
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0221 HTTP router for the machine-state module
 def _report_mcode_error_endpoint(report: McodeErrorReport) -> StatusResponse:
     code = report.code.strip().upper()[:16] or "M-code"
     get_console_logger().log_event(

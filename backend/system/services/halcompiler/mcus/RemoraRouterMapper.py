@@ -1,14 +1,4 @@
-"""Remora SPI MCU: base emission + pin routing.
-
-`.agent/component/mcu_spi_remora.md` § 3 (base `loadrt`/E-stop chain/
-`addf`) and § 4 (the pin router — endstops, plus `remora.SP.N`/
-`remora.PV.N` for heater/fan/spindle analog channels).
-
-The SPI link doubles as the watchdog (§ 3): `SPI-enable`/`SPI-reset`/
-`SPI-status` are wired unconditionally in ``base_fragment``, the same
-way :class:`ParportRouterMapper` always wires its own reset-time setup
-— MCU-intrinsic, not something any request triggers.
-"""
+"""Remora SPI MCU: base emission + pin routing."""
 
 from __future__ import annotations
 

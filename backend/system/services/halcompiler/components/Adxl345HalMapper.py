@@ -1,26 +1,5 @@
 """``[adxl345] cs_pin: <node>:PB12`` -> the ADXL345 of a CAN node
-(Remora-m8p ``CAN_PROTOCOL.md`` § Accelerometer).
-
-The node reads the sensor; the hub writes the machine X / Y accelerations
-(mm/s², the node's ``axes_map`` applied) into two process variables. The
-pin request makes the Remora router pick them and write the node's
-``ADXL345`` module; this fragment records them every servo period in a
-``sampler`` the machine backend reads with ``halsampler`` (the resonance
-test, ``ResonanceService``)::
-
-    net adxl345-x <= remora.PV.3          (router)
-    net adxl345-y <= remora.PV.4
-    loadrt sampler depth=4000 cfg=ff
-    addf sampler.0 servo-thread
-    net adxl345-x => sampler.0.pin.0
-    net adxl345-y => sampler.0.pin.1
-
-    webgui_connections.hal:
-    net adxl345-record webgui.accel-record => sampler.0.enable
-
-Without ``cs_pin`` the backend reads an ADXL345 on the host's SPI itself:
-no HAL at all.
-"""
+(Remora-m8p ``CAN_PROTOCOL.md`` § Accelerometer)."""
 from __future__ import annotations
 
 from mappers.machineconfig import PinStringMapper
@@ -34,19 +13,19 @@ SAMPLER = "sampler.0"
 SAMPLER_DEPTH = 4000
 
 
-# @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+# @intent:INT-0295 [adxl345] cs_pin
 def _bare(pin: str | None) -> str | None:
     return PinStringMapper.from_string(pin).pin_id if pin else None
 
 
 class Adxl345HalMapper:
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0295 [adxl345] cs_pin
     @staticmethod
     def on_node(adxl: Adxl345 | None) -> bool:
         """The accelerometer sits on a CAN node (``cs_pin``), not the host's SPI."""
         return adxl is not None and bool(adxl.cs_pin)
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0295 [adxl345] cs_pin
     @staticmethod
     def to_fragment(adxl: Adxl345 | None) -> HalFragment:
         fragment = HalFragment()

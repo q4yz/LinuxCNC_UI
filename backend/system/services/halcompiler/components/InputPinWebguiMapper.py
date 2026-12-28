@@ -9,7 +9,7 @@ from ..netlist import get_signal, section
 
 
 class InputPinWebguiMapper:
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0314 [input_pin NAME] -> webgui_connections.hal
     @staticmethod
     def connect(input_pin: InputPin, commands: list[MdiCommand]) -> None:
         pin_id = input_pin.id

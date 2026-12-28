@@ -1,10 +1,4 @@
-"""Parallel-port MCU: base emission + pin routing.
-
-`.agent/component/mcu_parallelport.md` § 3 (base `loadrt`/`addf`) and
-§ 4 (the pin router — class A, step/dir realtime). Single-port only:
-``port_index`` is always ``0``, matching the spec's
-``computed.port_index = 0``.
-"""
+"""Parallel-port MCU: base emission + pin routing."""
 
 from __future__ import annotations
 
@@ -35,7 +29,7 @@ _INPUT_ROLES = {PinRole.ENDSTOP, PinRole.DIGITAL_IN}
 class ParportRouterMapper:
     """Routes :class:`PinRequest` entries whose ``pin.mcu_id`` is this MCU."""
 
-    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
+    # @intent:INT-0334 Parallel-port MCU: base emission + pin routing
     @staticmethod
     def base_fragment(target: RouterMcu) -> HalFragment:
         """§ 3 — the driver load, independent of what ends up wired to it.
@@ -60,7 +54,7 @@ class ParportRouterMapper:
             ],
         )
 
-    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
+    # @intent:INT-0334 Parallel-port MCU: base emission + pin routing
     @staticmethod
     def route(requests: list[PinRequest]) -> HalFragment:
         """§ 4 — one `net` (+ `setp`) pair per request."""
@@ -87,7 +81,7 @@ class ParportRouterMapper:
 
         return fragment
 
-    # @intent:INT-0076 Pin requests are routed in a second pass by the MCU's own router
+    # @intent:INT-0334 Parallel-port MCU: base emission + pin routing
     @staticmethod
     def _normalize_pin_id(pin_id: str) -> str:
         """`"2"` -> `"02"` — parport pins are two digits (`pin-NN-*`).

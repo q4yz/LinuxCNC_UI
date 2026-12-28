@@ -6,7 +6,22 @@ language: python
 layer: service
 symbolName: validate
 symbolKind: method
-reason: The compiler needs a gate before it writes anything, and an operator fixing a hand-edited hardware.json should see all its problems, not one per run.
+reason: |-
+  The compiler needs a gate before it writes anything, and an operator fixing a hand-edited hardware.json should see all its problems, not one per run.
+
+  Can this machine be compiled, and if not, why not?
+
+  Runs the rules from ``.agent/component/README.md`` § 3 (plus the
+  per-component ones) over a ``hardware.json`` payload and returns every
+  finding at once. Nothing is raised: a config with six problems reports
+  six, so the operator fixes them in one pass.
+
+  Reads a plain ``dict`` rather than the Pydantic model on purpose — a
+  hand-edited ``hardware.json`` is exactly the case worth checking, and
+  it may not survive strict model validation.
+
+  No emission happens here. This is the gate the compiler runs before it
+  writes anything.
 whyThisWorkedBest: "Nothing is raised: every rule adds a Diagnostic, so a config with six problems reports six. It reads the plain dict on purpose, because a hand-edited file may not survive strict Pydantic validation and is exactly the case worth checking."
 alternativesRejected:
   - "Validating through the Pydantic model: a broken file would fail before the rules could explain it."
@@ -20,12 +35,9 @@ tags:
   - hal-compiler
   - validation
 linkedIssueId: null
-createdAt: 2026-12-06T23:14:33.871Z
-updatedAt: 2026-12-26T13:46:15.391Z
+createdAt: 2026-12-06T23:14:33.000Z
+updatedAt: 2026-12-28T23:01:17.989Z
 anchorHashes:
-  backend/system/services/halcompiler/HalPinValidator.py#method:INT-0012:_hal_commands: sha256:9d29ad48ce2c24e9
-  backend/system/services/halcompiler/HalPinValidator.py#method:INT-0012:loaded_components: sha256:ddb2c61e72790786
-  backend/system/services/halcompiler/HalPinValidator.py#method:INT-0012:diagnostics: sha256:818f9571bd3590e3
   backend/system/services/halcompiler/MachineValidator.py#method:INT-0012:validate: sha256:8749a59284992605
   backend/system/services/halcompiler/MachineValidator.py#method:INT-0012:has_errors: sha256:73c1be0bd0af1b68
   backend/system/services/halcompiler/MachineValidator.py#method:INT-0012:_records: sha256:f72f8a0aac63055a

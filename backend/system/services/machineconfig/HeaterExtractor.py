@@ -1,20 +1,4 @@
-"""Extract the heaters array from a parsed Klipper graph for ``hardware.json``.
-
-The hardware.json ``heaters`` field is the canonical record of every
-temperature-controlled device the backend knows about. It is produced
-at compile time from the parsed Klipper configuration and consumed by
-the runtime (the temperature module seeds its sensors from this list).
-
-The extraction is a one-way transformation: the input is a
-:class:`~.models.machineconfig.MachineConfigGraph`, the
-output is a sorted list of :class:`HardwareHeater` Pydantic models
-serialised to JSON-safe dicts.
-
-Naming convention lives in :func:`derive_heater_name`. The function
-is the single source of truth for the section-header -> heater-name
-mapping; the parser uses it for storage and the extractor uses it
-for sorting.
-"""
+"""Extract the heaters array from a parsed Klipper graph for ``hardware.json``."""
 
 from __future__ import annotations
 
@@ -50,7 +34,7 @@ class HardwareHeater(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+# @intent:INT-0339 Extract the heaters array from a parsed Klipper graph for
 def derive_heater_name(section_name: str) -> str:
     """Return the canonical heater name for a Klipper section header.
 
@@ -87,7 +71,7 @@ def derive_heater_name(section_name: str) -> str:
 class HeaterExtractor:
     """Static extractor: turn a parsed graph into a sorted list of dicts."""
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0339 Extract the heaters array from a parsed Klipper graph for
     @staticmethod
     def extract(graph: MachineConfigGraph) -> list[HardwareHeater]:
         """Return every heater on the graph, sorted by canonical name.
@@ -116,7 +100,7 @@ class HeaterExtractor:
             for h in sorted(graph.heaters.values(), key=lambda x: x.name)
         ]
 
-    # @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
+    # @intent:INT-0339 Extract the heaters array from a parsed Klipper graph for
     @staticmethod
     def to_dicts(graph: MachineConfigGraph) -> list[dict[str, Any]]:
         """Convenience wrapper that returns plain dicts for JSON dumps.

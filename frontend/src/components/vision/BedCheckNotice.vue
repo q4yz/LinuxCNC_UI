@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // Homing stopped before Z because the bed is not empty (or the camera
-// cannot tell): the picture and what to do. Mounted once in App.vue; the
-// 1 Hz snapshot says when.
+// cannot tell): the picture and what to do.
 import { computed, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 
@@ -32,7 +31,7 @@ watch(() => hold.value?.picture, async (picture) => {
   }
 }, { immediate: true });
 
-// @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+// @intent:INT-0420 Homing stopped before Z because the bed is not empty
 async function answer(skip: boolean): Promise<void> {
   const picture = hold.value?.picture ?? null;
   try {

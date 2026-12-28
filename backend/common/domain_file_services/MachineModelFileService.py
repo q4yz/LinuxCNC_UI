@@ -29,12 +29,12 @@ class MachineModelFileService(FileService):
         super().__init__(root or paths.MACHINE_MODELS_DIR)
         self.filename_filter = self.model_filter
 
-    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
+    # @intent:INT-0130 The 3D models of the machine's own parts
     @classmethod
     def model_filter(cls, name: str) -> bool:
         return name.lower().endswith(cls.ALLOWED_EXTENSIONS)
 
-    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
+    # @intent:INT-0130 The 3D models of the machine's own parts
     def save_model(self, filename: str, source: BinaryIO) -> str:
         """Store an upload; returns the stored file's name. ``ValueError``:
         another format, empty or too large."""
@@ -62,7 +62,7 @@ class MachineModelFileService(FileService):
         logger.info("Stored machine model %s (%s, %d bytes)", name, filename, size)
         return name
 
-    # @intent:INT-0044 Every file root goes through one FileService with per-root policy
+    # @intent:INT-0130 The 3D models of the machine's own parts
     def model_path(self, name: str) -> Path:
         """The stored model ``name``. ``FileNotFoundError`` when there is none."""
         path = self.safe_join(name)

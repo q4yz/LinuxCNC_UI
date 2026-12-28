@@ -1,0 +1,52 @@
+schemaVersion: 1
+id: INT-0326
+title: TMC2209 UART tuning -> a config.txt firmware module, per joint
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: RemoraDriverFirmwareMapper
+symbolKind: file
+reason: |-
+  TMC2209 UART tuning -> a `config.txt` firmware module, per joint.
+
+  Firmware-only, like a joint's own `Stepgen` module
+  (`RemoraStepperHalMapper`) — TMC2209 UART configuration never touches
+  `machine.hal` at all. `machine_config/example/ender3/config.txt` is
+  the ground truth for every key here (verified against real, working
+  firmware, not generic Remora documentation):
+
+  ```json
+  {
+    "Name": "driver_stepper_x",
+    "Thread": "On load",
+    "Type": "TMC2209",
+    "Comment": "X - Joint 0 TMC driver",
+    "RX pin": "PC_6",
+    "RSense": 0.11,
+    "Current": 800,
+    "Microsteps": 16,
+    "Stealth chop": "on",
+    "Stall sensitivity": 0
+  }
+  ```
+
+  Two things worth flagging explicitly, because they contradict generic
+  Remora advice that doesn't hold for this actual firmware target:
+
+  * `"Stealth chop"` is the **string** `"on"`/`"off"`, not a JSON
+    boolean — matches the reference file exactly.
+  * Only `"RX pin"` is present — no `"TX pin"`, no `"Address"`. This
+    project's Remora build shares one UART pin for TX/RX (a common
+    single-wire TMC2209 wiring) and doesn't use Modbus-style addressing.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.510Z
+updatedAt: 2026-12-28T23:01:18.143Z
+anchorHashes:
+  backend/system/services/halcompiler/components/RemoraDriverFirmwareMapper.py#method:INT-0326:_tpwmthrs: sha256:cff3bef8aa6f37e8
+  backend/system/services/halcompiler/components/RemoraDriverFirmwareMapper.py#method:INT-0326:to_fragment: sha256:99f3342153c5a0be

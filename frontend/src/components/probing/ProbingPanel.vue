@@ -1,15 +1,7 @@
 <script setup lang="ts">
 // Probing panel (a Dashboard panel, Settings -> Page layout): a 3x3 grid
 // of corner / edge probing cycles plus circle / rectangle (Inside /
-// Outside) center-finders, with the target WCS. The probe's tip diameter
-// and search feed are settings (Settings -> Probing).
-//
-// Clicking a cycle opens ``ProbeParamsDialog`` for the values that
-// cycle needs (``config/probing.ts``), then switches to the target
-// WCS if it isn't active yet and starts the matching ``.ngc`` macro
-// in ``macros/`` with positional arguments. The macros zero the
-// *active* WCS (``G10 L20 P0``), which is why the target WCS is
-// activated first.
+// Outside) center-finders, with the target WCS.
 
 import {computed, ref, watch} from "vue";
 import {storeToRefs} from "pinia";
@@ -38,7 +30,7 @@ const {status} = storeToRefs(machineStore);
 const probeMode = ref<ProbeMode>("inside");
 const isOutside = computed(() => probeMode.value === "outside");
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0410 Probing panel (a Dashboard panel, Settings -> Page layout)
 function toggleProbeMode() {
   probeMode.value = probeMode.value === "inside" ? "outside" : "inside";
 }
@@ -47,7 +39,7 @@ const WCS_OPTIONS = ["G54", "G55", "G56", "G57", "G58", "G59"] as const;
 type WcsCode = (typeof WCS_OPTIONS)[number];
 
 /** Active WCS name, or ``null`` until telemetry has reported it. */
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0410 Probing panel (a Dashboard panel, Settings -> Page layout)
 function activeWcsName(): string | null {
   return WORK_COORDINATE_SYSTEMS.find((s) => s.index === status.value.g5xIndex)?.name ?? null;
 }
@@ -68,7 +60,7 @@ watch(
     {immediate: true},
 );
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0410 Probing panel (a Dashboard panel, Settings -> Page layout)
 function selectTargetWcs(code: WcsCode) {
   targetWcsTouched.value = true;
   targetWcs.value = code;
@@ -81,7 +73,7 @@ function selectTargetWcs(code: WcsCode) {
 // per-operator convenience, so storage failures are simply ignored.
 const LAST_VALUES_KEY = "probing.lastValues";
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0410 Probing panel (a Dashboard panel, Settings -> Page layout)
 function loadLastValues(): Record<string, number> {
   try {
     const raw = window.localStorage.getItem(LAST_VALUES_KEY);
@@ -94,7 +86,7 @@ function loadLastValues(): Record<string, number> {
 
 const lastValues = ref<Record<string, number>>(loadLastValues());
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0410 Probing panel (a Dashboard panel, Settings -> Page layout)
 function rememberValues(values: Record<string, number>) {
   lastValues.value = {...lastValues.value, ...values};
   try {
@@ -113,13 +105,13 @@ const dialogTitle = computed(() =>
     pendingCycle.value ? probeCycleTitle(pendingCycle.value, probeMode.value) : "",
 );
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0410 Probing panel (a Dashboard panel, Settings -> Page layout)
 function triggerCycle(cycle: ProbeCycle) {
   pendingCycle.value = cycle;
   dialogOpen.value = true;
 }
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0410 Probing panel (a Dashboard panel, Settings -> Page layout)
 async function runProbe(values: Record<string, number>) {
   const cycle = pendingCycle.value;
   if (!cycle) return;
@@ -177,7 +169,7 @@ const CORNER_DOT_OFFSET = 20;
 type Pt = { x: number; y: number };
 type Ring = { tl: Pt; tm: Pt; tr: Pt; ml: Pt; mr: Pt; bl: Pt; bm: Pt; br: Pt };
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0410 Probing panel (a Dashboard panel, Settings -> Page layout)
 function ringPoints(half: number): Ring {
   const c = CENTER;
   return {
@@ -210,7 +202,7 @@ const CORNER_IDS: CornerId[] = ["tl", "tr", "bl", "br"];
 // horizontal, one purely vertical — never a diagonal), shortened by
 // ARROW_GAP so the arrowhead lands just short of the dot instead of
 // disappearing underneath it.
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0410 Probing panel (a Dashboard panel, Settings -> Page layout)
 function cornerDotPair(corner: CornerId, ring: Ring): { a: Pt; b: Pt } {
   const p = ring[corner];
   const dx = corner === "tl" || corner === "bl" ? CORNER_DOT_OFFSET : -CORNER_DOT_OFFSET;
@@ -220,7 +212,7 @@ function cornerDotPair(corner: CornerId, ring: Ring): { a: Pt; b: Pt } {
 
 const ARROW_GAP = 6;
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0410 Probing panel (a Dashboard panel, Settings -> Page layout)
 function shrinkToward(from: Pt, to: Pt, gap: number): Pt {
   const dx = to.x - from.x;
   const dy = to.y - from.y;

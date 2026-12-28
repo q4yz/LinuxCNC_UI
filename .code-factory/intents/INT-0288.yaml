@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: INT-0288
+title: A short machine summary for the assistant
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: MachineSummaryService
+symbolKind: file
+reason: |-
+  A short machine summary for the assistant, read fresh for every model
+  call (``services.AssistantChatService``).
+
+  The operator acts on the machine between messages (resets the E-stop,
+  homes, starts a print); without a fresh look the assistant answered
+  from what it had seen earlier ("the machine is in E-stop"). Each request
+  to the model now carries a ``<machine_state>`` block taken just before
+  it: the machine backend's state, homing, program and heaters, or that
+  LinuxCNC is not running. Short timeouts: a slow backend delays a reply
+  by at most a second or two.
+
+  Related: INT-0083 (The in-app assistant runs a streamed Messages API tool loop over the MCP catalog)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.498Z
+updatedAt: 2026-12-28T23:01:18.128Z
+anchorHashes:
+  backend/system/services/MachineSummaryService.py#method:INT-0288:_num: sha256:232d75b841d560ac
+  backend/system/services/MachineSummaryService.py#method:INT-0288:render: sha256:c68739f15b33ca15
+  backend/system/services/MachineSummaryService.py#method:INT-0288:_get: sha256:4036504ec6d8095e
+  backend/system/services/MachineSummaryService.py#method:INT-0288:machine_summary: sha256:06e389f89de16347

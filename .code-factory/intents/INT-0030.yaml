@@ -7,7 +7,33 @@ framework: fastapi
 layer: core
 symbolName: parse_homing_routine
 symbolKind: function
-reason: Operators port printer.cfg [homing_override] from Klipper; LinuxCNC's G28 means "go to stored position".
+reason: |-
+  Operators port printer.cfg [homing_override] from Klipper; LinuxCNC's G28 means "go to stored position".
+
+  A homing routine's lines -> steps (`.agent/component/homing_override.md`).
+
+  Shared by the system backend (the ``.cfg`` parser checks the routine)
+  and the machine backend (which runs it). A routine is G-code, one
+  command per line, where ``G28`` means *home* — Klipper's
+  ``[homing_override]`` convention, not LinuxCNC's "go to the G28
+  position":
+
+  * ``G28 X`` / ``G28 X Y`` / ``G28 X0`` — home those axes (values are
+    ignored), in the order given;
+  * ``G28`` alone — home every joint by the INI's ``HOME_SEQUENCE``;
+  * ``Z_TILT_ADJUST`` — level the Z motors (``[z_tilt]``, the machine
+    backend's ``ZTiltService``);
+  * ``BED_MESH_CALIBRATE [PROFILE=x]`` — probe the bed mesh (``[bed_mesh]``,
+    ``BedMeshProbeService``);
+  * ``G29`` — both, like MDI ``G29`` (``LevelingService``; LinuxCNC itself
+    has no ``G29``);
+  * any other line — sent to LinuxCNC as MDI, waiting until it finished.
+
+  LinuxCNC itself cannot home from G-code (homing needs MANUAL mode, a
+  program runs in AUTO), so the routine runs line by line from the
+  machine backend instead of as one program — O-word loops and branches
+  spanning several lines are not supported; a single-line
+  ``o<sub> call`` is.
 whyThisWorkedBest: Parsing the routine into steps (home axes, z_tilt, bed_mesh, level, mdi) once, shared by the system backend's config check and the machine backend that runs it, reports a bad line with its number before the machine starts.
 alternativesRejected:
   - "Running the routine as a LinuxCNC program: homing needs MANUAL mode and cannot run in a program."
@@ -19,7 +45,7 @@ tags:
   - klipper
 linkedIssueId: null
 createdAt: 2026-12-07T20:16:02.000Z
-updatedAt: 2026-12-07T20:16:08.997Z
+updatedAt: 2026-12-28T23:01:17.417Z
 anchorHashes:
   backend/common/core/homing_routine.py#method:INT-0030:_is_g28: sha256:3f1f762a6cb58cff
   backend/common/core/homing_routine.py#method:INT-0030:_is_g: sha256:d7a39231a35751ea

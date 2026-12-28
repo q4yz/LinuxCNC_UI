@@ -15,7 +15,7 @@ class OutputLatchHalMapper:
     toggles), then one stage per input edge (its ``HalpinSetAction.value``).
     A switched output is ``<id>-latched`` > 0.5."""
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0321 An output that input edges set too (<edge>_halpin_set)
     @staticmethod
     def to_fragment(output_pin: OutputPin, sets: list[HalpinSetAction]) -> HalFragment:
         pin_id = output_pin.id

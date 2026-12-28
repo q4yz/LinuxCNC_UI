@@ -1,27 +1,4 @@
-"""User M-code execution service (``POST /api/v1/mcode``).
-
-Centralises the Marlin / helper user M-codes (``M104``, ``M106``, ``M107``,
-``M109``, ``M140``, ``M180``–``M187``, ``M190``) inside the machine backend
-so the executables in ``machine_config/m_codes/`` are thin forwarders rather
-than duplicating hardware.json parsing, HAL polling, and endpoint routing.
-
-Supported codes:
-
-* ``M104 P<°C> [Q<extruder>]``   hotend target (``M180``)
-* ``M109 P<°C> [Q<extruder>]``   hotend target, wait (``M181``)
-* ``M140 P<°C>``                 bed target (``M180 Q-1``)
-* ``M190 P<°C>``                 bed target, wait (``M181 Q-1``)
-* ``M106 [P<0-255>] [Q<fan>]``   part fan, no P = full speed (``M182``)
-* ``M107 [Q<fan>]``              part fan off (``M182 P0``)
-* ``M180 P<°C> Q<heater>``       set a heater's target
-* ``M181 P<°C> Q<heater>``       set a heater's target and wait until reached
-* ``M182 P<0-255> Q<fan>``       set a part fan's speed
-* ``M183 P<0xRRGGBB> Q<chain*100+LED>``  set an LED chain/index colour
-* ``M184 P<%>``                  flow rate (``M221 S<%>``)
-* ``M185 P<mm> Q<0|1>``          live Z offset (Q0 set, Q1 adjust)
-* ``M186 P<k>``                  pressure advance (``M900 K``)
-* ``M187 P<slot>``               the AMS slot loaded now (-1 none, -2 unknown), from ``ams_*.ngc``
-"""
+"""User M-code execution service (``POST /api/v1/mcode``)."""
 from __future__ import annotations
 
 import asyncio
@@ -55,13 +32,13 @@ MARLIN_ALIASES: dict[str, tuple[str, Optional[int]]] = {
 }
 
 
-# @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
+# @intent:INT-0240 User M-code execution service (POST /api/v1/mcode)
 def _qualified(pin: Any) -> str:
     text = str(pin or "").lstrip("!^~")
     return text if ":" in text else "mcu:" + text
 
 
-# @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
+# @intent:INT-0240 User M-code execution service (POST /api/v1/mcode)
 def _part_fans(payload: dict[str, Any]) -> list[str]:
     # A heater's placeholder fan shares the heater's pin: never a target.
     shared = set(payload.get("duplicate_pin_overrides") or [])
@@ -75,7 +52,7 @@ def _part_fans(payload: dict[str, Any]) -> list[str]:
     ]
 
 
-# @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
+# @intent:INT-0240 User M-code execution service (POST /api/v1/mcode)
 def _resolve_heater(payload: dict[str, Any], index: int) -> tuple[str, str]:
     tools = [t for t in payload.get("tools") or [] if isinstance(t, dict)]
     if index < 0:
@@ -90,7 +67,7 @@ def _resolve_heater(payload: dict[str, Any], index: int) -> tuple[str, str]:
     return str(found[index]["id"]), str(found[index].get("sensor") or "")
 
 
-# @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
+# @intent:INT-0240 User M-code execution service (POST /api/v1/mcode)
 def _read_actual_temperature(temperature_service: Any, tool_id: str, sensor_id: str) -> float:
     states = temperature_service.get_states()
     by_id = {s.id: s for s in states}
@@ -130,11 +107,11 @@ class McodeService:
         self._poll_interval = poll_interval
         self._timeout_s = timeout_s
 
-    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
+    # @intent:INT-0240 User M-code execution service (POST /api/v1/mcode)
     def _hardware(self) -> dict[str, Any]:
         return (self._config or HardwareConfigService()).load_payload()
 
-    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
+    # @intent:INT-0240 User M-code execution service (POST /api/v1/mcode)
     def _log_error(self, code: str, message: str) -> None:
         logger = self._console_logger or get_console_logger()
         logger.log_event(
@@ -143,7 +120,7 @@ class McodeService:
             source="CMD",
         )
 
-    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
+    # @intent:INT-0240 User M-code execution service (POST /api/v1/mcode)
     async def execute(
         self,
         code: str,
@@ -164,7 +141,7 @@ class McodeService:
             raise BadRequestError(message) from exc
         return {"status": "ok", "code": orig_code, "action": action}
 
-    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
+    # @intent:INT-0240 User M-code execution service (POST /api/v1/mcode)
     async def _dispatch(
         self,
         orig_code: str,
@@ -262,7 +239,7 @@ class McodeService:
 _mcode_service: Optional[McodeService] = None
 
 
-# @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
+# @intent:INT-0240 User M-code execution service (POST /api/v1/mcode)
 def get_mcode_service() -> McodeService:
     global _mcode_service
     if _mcode_service is None:

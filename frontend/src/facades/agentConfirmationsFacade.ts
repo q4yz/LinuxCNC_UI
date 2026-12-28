@@ -1,6 +1,5 @@
 // The assistant's actions waiting for the operator (system service,
-// ``/api/v1/agent/confirmations``). Wraps the generated
-// ``AssistantService``; the entity is camelCase and time is in ms.
+// ``/api/v1/agent/confirmations``).
 
 import { AssistantService } from "../../generated/api/services/AssistantService";
 import type { AgentConfirmationResponse } from "../../generated/api/models/AgentConfirmationResponse";
@@ -26,7 +25,7 @@ export interface AgentConfirmation {
 
 const DECISIONS: readonly AgentDecision[] = ["pending", "approved", "denied", "expired"];
 
-// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
+// @intent:INT-0460 The assistant's actions waiting for the operator
 export function toConfirmation(wire: AgentConfirmationResponse): AgentConfirmation {
   const decision = DECISIONS.includes(wire.decision as AgentDecision) ? (wire.decision as AgentDecision) : "expired";
   return {
@@ -45,13 +44,13 @@ export function toConfirmation(wire: AgentConfirmationResponse): AgentConfirmati
 }
 
 /** Pending and recently decided requests. Throws on transport failure. */
-// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
+// @intent:INT-0460 The assistant's actions waiting for the operator
 async function list(): Promise<AgentConfirmation[]> {
   const response = await AssistantService.listAgentConfirmations();
   return (response?.confirmations ?? []).map(toConfirmation);
 }
 
-// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
+// @intent:INT-0460 The assistant's actions waiting for the operator
 async function decide(id: string, approve: boolean, reason = ""): Promise<CommandResult> {
   const commandId = `agent:${approve ? "approve" : "deny"}:${id}`;
   try {
@@ -76,7 +75,7 @@ export interface AgentStatus {
 }
 
 /** The assistant's MCP server. Throws on transport failure. */
-// @intent:INT-0095 The assistant panel talks to the system service's assistant and shows its approvals
+// @intent:INT-0460 The assistant's actions waiting for the operator
 async function status(): Promise<AgentStatus> {
   const wire = await AssistantService.getAgentStatus();
   return {

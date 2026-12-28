@@ -1,13 +1,7 @@
 """Demo heaters for the mock (no LinuxCNC / HAL): an extruder and a
 heated bed, so the Tools panel and the temperature plot have something
 to show on a development PC whose machine has no heaters (a CNC
-profile, or no machine at all).
-
-Added only when the active ``hardware.json`` declares no extruder and
-no heated bed, and only in mock mode. ``LINUXCNC_UI_MOCK_DEMO_TOOLS=0``
-turns it off. The mock simulates them like configured ones
-(:class:`MockHeater`: heats at 2 °C/s, cools at 0.5 °C/s).
-"""
+profile, or no machine at all)."""
 from __future__ import annotations
 
 import copy
@@ -27,12 +21,12 @@ DEMO_SENSORS = [
 _HEATING = ("extruder", "heated_bed", "heater")
 
 
-# @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+# @intent:INT-0152 Demo heaters for the mock (no LinuxCNC / HAL)
 def enabled() -> bool:
     return os.environ.get(ENV_FLAG, "1").strip().lower() not in ("0", "false", "no", "off")
 
 
-# @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+# @intent:INT-0152 Demo heaters for the mock (no LinuxCNC / HAL)
 def with_demo_tools(payload: Dict[str, Any]) -> Dict[str, Any]:
     """``payload`` plus the demo extruder and bed when it has no heater
     (a copy; ``payload`` itself is left alone)."""

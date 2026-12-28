@@ -7,7 +7,94 @@ framework: fastapi
 layer: core
 symbolName: convert
 symbolKind: function
-reason: Slicers write Marlin/Klipper G-code that LinuxCNC rejects (E axis, unknown M-codes, G28 semantics, Klipper macros); operators must be able to print any slicer file unchanged.
+reason: |-
+  Slicers write Marlin/Klipper G-code that LinuxCNC rejects (E axis, unknown M-codes, G28 semantics, Klipper macros); operators must be able to print any slicer file unchanged.
+
+  Marlin / slicer G-code -> LinuxCNC NGC (`.agent/component/gcode_upload.md`).
+
+  A slicer writes G-code for Marlin/Klipper; LinuxCNC rejects much of it
+  (no ``E`` axis, unknown M-codes, ``G28`` meaning "go to stored
+  position"). Every uploaded ``.gcode`` file is converted line by line:
+
+  * ``E`` -> ``A`` (the extruder axis), always as an **absolute** A: the
+    converter tracks ``M82`` / ``M83`` / ``G90`` / ``G91`` / ``G92 E`` and
+    writes the running total, so no ``G92`` offset is ever set. Under
+    ``G91`` the A delta is written, like X/Y/Z.
+  * ``M104 / M109 / M140 / M190 / M106 / M107`` keep their number (user
+    M-code programs in ``machine_config/m_codes/``: LinuxCNC cannot REMAP
+    M100-M199, ``marlin_mcodes``), Marlin's
+    ``S`` / ``R`` (value) and ``T`` / ``P`` (heater / fan index) become
+    ``P`` and ``Q``: ``M104 S200 T1`` -> ``M104 P200 Q1``. A bare ``M106``
+    (full speed) is written ``M106 P255``. An ``M106`` / ``M107`` for a
+    part fan the machine does not have (``part_fans``; the program would
+    fail there: "this machine has no part fan") is commented out.
+    :func:`convert_mdi` does the same for a line typed in MDI.
+  * ``G4 S2`` -> ``G4 P2``; ``G4 P500`` (Marlin: ms) -> ``G4 P0.5``.
+  * ``M117 text`` -> ``(MSG, text)``.
+  * ``G28`` / ``G29`` in the start G-code (before the first extruding
+    move) cannot run inside a LinuxCNC program (homing needs MANUAL mode,
+    probing MDI): they are commented out and listed in a header line,
+    ``; LINUXCNC_UI_PRESTART: home level``, which the machine backend runs
+    when the program is started — the machine's homing routine
+    (``[homing_override]``), then ``Z_TILT_ADJUST`` (``[z_tilt]``). A
+    later ``G28 X`` (parking in the end G-code) becomes a move to the home
+    position, ``o<g28> call [1] [0] [0]`` (``machine_config/m_codes/g28.ngc``,
+    the positions from the INI's ``[UI_HOME]``); a later ``G29`` is
+    commented out. Klipper's ``Z_TILT_ADJUST`` and
+    ``BED_MESH_CALIBRATE [ADAPTIVE=1]`` in the start G-code are listed the
+    same way (``tilt``, ``mesh`` / ``adaptive_mesh``: only the print's
+    area, ``; LINUXCNC_UI_BOUNDS:``).
+  * KAMP's ``LINE_PURGE`` (or ``ADAPTIVE_PURGE``) becomes a purge line just
+    in front of the print (``core.gcode_purge``, the machine's
+    ``[adaptive_purge]``).
+  * Marlin's ``T<n>`` and every M-code LinuxCNC does not know are
+    commented out with a note (LinuxCNC aborts the program on an unknown
+    M-code).
+  * A line naming a macro — ``start 60 200``,
+    ``PRINT_START BED=60 EXTRUDER=200`` — becomes
+    ``o<start> call [60] [200]`` when ``macros/<name>.ngc`` exists
+    (values in the order given); otherwise it is commented out.
+  * Klipper's ``SET_LED LED=sb RED=1 INDEX=2`` and Marlin's
+    ``M150 R255 U0 B0 [W] [P<brightness>] [I<index>] [S<strip>]`` become
+    ``M183 P<0xRRGGBB> Q<chain * 100 + LED>`` (``machine_config/m_codes/M183``;
+    chain = the ``[neopixel]`` in declaration order, LED from 1, 0 = all)
+    when the machine has LEDs; a ``SET_LED`` naming no LED is commented out.
+  * ``M2`` is appended when the file has no ``M2`` / ``M30``.
+  * Firmware retraction: a bare ``G10`` / ``G11`` (no ``L``: that is a
+    LinuxCNC offset) becomes the ``[firmware_retraction]`` move on A
+    (``retraction``); without one it is commented out.
+  * ``M221 S<%>`` (flow) -> ``M184 P<%>``; ``SET_GCODE_OFFSET Z=`` /
+    ``Z_ADJUST=`` -> ``M185 P<mm> Q0`` / ``Q1`` (the live Z offset). Both
+    are user M-codes (``machine_config/m_codes``).
+  * ``M900 K<k>`` / ``SET_PRESSURE_ADVANCE ADVANCE=<k>`` -> ``M186 P<k>``
+    (pressure advance, a user M-code).
+  * ``M600`` (filament change) stays: the machine REMAPs it (``m600.ngc``).
+  * A filament unit (``tool_slots``, the ACE Pro's 4): the slicer's tool
+    change ``T<n>`` (and the ACE drivers' ``ACE_CHANGE_TOOL TOOL=<n>``)
+    becomes ``M640 P<n>`` — REMAPped to ``ace_change.ngc`` (LinuxCNC's own
+    ``T0`` means "no tool"). Without one ``T<n>`` is commented out.
+  * Objects (Klipper's ``EXCLUDE_OBJECT_START NAME=`` / ``_END``, Marlin's
+    ``M486 S<n>`` / ``S-1``, slicer comments ``; printing object`` /
+    ``; stop printing object``, ``; OBJECT_ID:`` and Cura's ``;MESH:<name>`` /
+    ``;MESH:NONMESH``): each object's part of
+    a layer is wrapped in ``o<exclude_N> if [#<_hal[webgui.exclude-object-K]>
+    GT 0]`` — an excluded object skips its moves (its other lines still
+    run) and sets A to where the moves would have left it (``G92 A``). The
+    objects are listed in a header line, ``; LINUXCNC_UI_OBJECTS: [...]``
+    (``read_objects``); at most :data:`MAX_OBJECTS`. A file with objects or
+    ``M600`` / ``M640`` starts with ``G92.1`` (an earlier print's A offset
+    cleared).
+  * Every file that moves A starts with ``G92.1`` and ``G92 A0``: A is
+    written absolute from 0, so the print starts at A0 wherever the last
+    print or a jog left the extruder (without it, a second print wound the
+    whole first print's filament back).
+  * A line longer than :data:`MAX_LINE` (252) characters is cut to its
+    first 249 and ``...`` (LinuxCNC refuses longer lines). The cut always
+    falls in a comment; a line whose *code* is that long is commented out
+    instead (a cut move would still run, wrong).
+
+  ``;`` comments (and the slicer's thumbnail blocks) pass through:
+  LinuxCNC reads ``;`` as a comment.
 whyThisWorkedBest: A streaming line converter keeps line numbers close to the source and handles huge files. E becomes an absolute A written as a running total (no G92 offsets); M-codes map to user M-code programs; start-G-code homing and leveling move to a PRESTART header the machine backend runs; header lines (objects, bounds, filament) carry metadata for the UI. The modules form a DAG (headers -> extrusion -> converter) so helpers stay testable. ngc_klipper applies the same Klipper handling to NGC saved from the editor.
 alternativesRejected:
   - "Converting in the slicer (post-processing script): every operator and slicer would need it set up."
@@ -23,11 +110,17 @@ tags:
   - upload
 linkedIssueId: null
 createdAt: 2026-12-07T20:16:02.000Z
-updatedAt: 2026-12-13T15:54:14.212Z
+updatedAt: 2026-12-28T23:01:17.995Z
 anchorHashes:
-  backend/common/core/gcode_converter.py#method:INT-0025:convert: sha256:7ff712640fc54961
+  backend/common/core/gcode_converter.py#method:INT-0025:convert: sha256:533111cf818d7998
   backend/common/core/gcode_converter.py#method:INT-0025:close_block: sha256:fcd3ce86280b58bb
-  backend/common/core/gcode_converter.py#method:INT-0025:_limit_length: sha256:a6e9bc5d0faf6cf0
+  backend/common/core/gcode_converter.py#method:INT-0025:_build_headers: sha256:7bf125a50fb4f593
+  backend/common/core/gcode_converter.py#method:INT-0025:_wrap_excluded_block: sha256:36062e98b902f040
+  backend/common/core/gcode_converter.py#method:INT-0025:convert_file: sha256:ee7f8d38f707d678
+  backend/common/core/gcode_converter.py#method:INT-0025:add_note: sha256:2e876f66920aadeb
+  backend/common/core/gcode_converter.py#method:INT-0025:emit: sha256:9a585524689b5ee5
+  backend/common/core/gcode_converter.py#method:INT-0025:close_block:366: sha256:492381aa1884c1e6
+  backend/common/core/gcode_converter.py#method:INT-0025:_limit_length: sha256:2f556ddb66f905ad
   backend/common/core/gcode_converter.py#method:INT-0025:_is_ratio: sha256:b650739385107eaa
   backend/common/core/gcode_converter.py#method:INT-0025:_is_move: sha256:fea7726c0d395a57
   backend/common/core/gcode_converter.py#method:INT-0025:_track_position: sha256:4b1d1f6913021ea4
@@ -49,22 +142,3 @@ anchorHashes:
   backend/common/core/gcode_converter.py#method:INT-0025:_remapped: sha256:b64e5fd94e4ca2ad
   backend/common/core/gcode_converter.py#method:INT-0025:ngc_name: sha256:ac78e3b55a2e6994
   backend/common/core/gcode_converter.py#method:INT-0025:needs_conversion: sha256:73381c17301becf0
-  backend/common/core/gcode_extrusion.py#method:INT-0025:_ve_line: sha256:fe16763145ce7e6c
-  backend/common/core/gcode_extrusion.py#method:INT-0025:_ve_zero: sha256:1a7d94ac5162bd13
-  backend/common/core/gcode_extrusion.py#method:INT-0025:_retraction: sha256:5fa1d08e63bef326
-  backend/common/core/gcode_extrusion.py#method:INT-0025:_path_length: sha256:20774666fc9c7e04
-  backend/common/core/gcode_extrusion.py#method:INT-0025:_extrude: sha256:15632071283aff89
-  backend/common/core/gcode_extrusion.py#method:INT-0025:_ve_extrude: sha256:8b5ff9da49235750
-  backend/common/core/gcode_headers.py#method:INT-0025:_fmt: sha256:fb4137801f5805c1
-  backend/common/core/gcode_headers.py#method:INT-0025:_split_comment: sha256:f2bce1d2958c4bce
-  backend/common/core/gcode_headers.py#method:INT-0025:_commented: sha256:0db67f490ffd43f9
-  backend/common/core/gcode_headers.py#method:INT-0025:_words: sha256:37c48711e71e16c2
-  backend/common/core/gcode_headers.py#method:INT-0025:read_objects: sha256:d62c4c7841858790
-  backend/common/core/gcode_headers.py#method:INT-0025:_object_marker: sha256:7359f40b065ba7c8
-  backend/common/core/gcode_headers.py#method:INT-0025:read_filament: sha256:bff128f0612fa7c4
-  backend/common/core/gcode_headers.py#method:INT-0025:read_bounds: sha256:6c9078730badd7df
-  backend/common/core/gcode_headers.py#method:INT-0025:_grow_bounds: sha256:3d8ba866ea2ff4f1
-  backend/common/core/gcode_headers.py#method:INT-0025:read_prestart: sha256:c48c97ea93f1530e
-  backend/common/core/gcode_headers.py#method:INT-0025:prestart_bed: sha256:ff476d9c551c386b
-  backend/common/core/ngc_klipper.py#method:INT-0025:fix_klipper_lines: sha256:5e57a17cb24f68c5
-  backend/common/core/ngc_klipper.py#method:INT-0025:_with_prestart: sha256:00283e42a7228831

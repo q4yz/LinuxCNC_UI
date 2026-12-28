@@ -1,34 +1,4 @@
-"""One digital spindle's status/control signals -> `webgui_connections.hal`.
-
-Not `machine.hal` content — this is the UI-bindings pass
-`DigitalSpindleHalMapper`'s own docstrings have deferred throughout
-this compiler's build ("nothing in this component consumes
-fault/is-connected/error-count yet"). It exists because the runtime
-already expects these exact pin names: `common/mappers/tools/
-SpindleDigitalMapper.py::from_dict_to_SpindleDigitalPins` builds the
-webgui side of every one of them, suffixed by
-`tool_id.replace("spindle_digital", "")` — a second spindle
-(`spindle_digital_test`) gets `webgui.spindle-at-speed_test`, not a
-bare `webgui.spindle-at-speed` colliding with the first. Get a name
-wrong here and the net binds to a pin nothing reads.
-
-Every signal name on the machine.hal side (`spindle-at-speed`,
-`spindle-speed-cmd`, `<id>-target-rpm`, `<id>-web-target-rpm`,
-`<id>-use-web-rpm`, ...) is exactly what `DigitalSpindleHalMapper`
-already emits — this only adds one more reader/writer onto an
-already-existing signal, in the separate file the operator hand-edits
-(so it must never assume a signal exists that mapper didn't actually
-create, hence the same presence checks on the raw spindle dict).
-
-**Scope for this pass:** read-only status display (at-speed,
-commanded/actual RPM, forward/reverse, health), the percentage RPM
-override via halui, AND the absolute manual RPM override
-(`webgui.absolute-master-override(-enable)`). The latter only ever
-ADDS the two `webgui.*` pins onto the `mux2.in1`/`mux2.sel` signals
-`DigitalSpindleHalMapper.build_speed_command` already declared — the
-`mux2` selector itself lives in `machine.hal`, centralized, not here;
-see `.agent/component/digital_spindle.md`.
-"""
+"""One digital spindle's status/control signals -> `webgui_connections.hal`."""
 
 from __future__ import annotations
 
@@ -52,7 +22,7 @@ _READOUTS: tuple[tuple[str, str, str], ...] = (
 class SpindleWebguiMapper:
     """`net` lines binding one spindle's status onto its `webgui.*` pins."""
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0329 One digital spindle's status/control signals -> webgui_connections.hal
     @staticmethod
     def connect(spindle: Tool) -> None:
         spindle_id = spindle.id

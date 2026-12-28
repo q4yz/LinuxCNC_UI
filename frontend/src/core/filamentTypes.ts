@@ -26,7 +26,7 @@ export const FILAMENT_TYPES: readonly FilamentType[] = [
   { name: "BVOH", nozzle: 210, bed: 60 },
 ];
 
-// @intent:INT-0109 The AMS slots' materials reach slicers through Moonraker's lane_data
+// @intent:INT-0445 The filament types the AMS card offers
 export function filamentType(name: string): FilamentType | undefined {
   const wanted = name.trim().toUpperCase();
   return FILAMENT_TYPES.find((type) => type.name === wanted);

@@ -1,14 +1,4 @@
-"""Axis module service — :class:`AxisService` (homing facade).
-
-This is the canonical home for the home-axis dispatch that used to
-live on ``backend.services.machine_service.MachineControlService``.
-The HTTP edge (``backend/modules/axis/router.py``) is a thin
-wrapper around :func:`get_axis_service`; this module owns the
-``MODE_MANUAL`` pre-switch and the per-axis ``home`` dispatch.
-
-The facade stays whole — the HTTP routing was split, but the
-business logic does not need to follow that split.
-"""
+"""Axis module service — :class:`AxisService` (homing facade)."""
 from __future__ import annotations
 
 import asyncio
@@ -30,7 +20,7 @@ logger = logging.getLogger("backend.services.motion.AxisService")
 _JOG_THREAD = ThreadPoolExecutor(max_workers=1, thread_name_prefix="jog")
 
 
-# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
+# @intent:INT-0244 Axis module service — :class:AxisService (homing facade)
 def _log_failed_jog(jog: "asyncio.Future[None]") -> None:
     if not jog.cancelled() and jog.exception() is not None:
         logger.error("Jog failed: %s", jog.exception())
@@ -49,7 +39,7 @@ class AxisService(HalPinService):
     def __init__(self) -> None:
         self._state_cache = None
 
-    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
+    # @intent:INT-0244 Axis module service — :class:AxisService (homing facade)
     def preload_hal_pins(self) -> None:
         """
         Forces the factory to build the DTOs.
@@ -71,7 +61,7 @@ class AxisService(HalPinService):
         logging.info("Preloaded %d axes.", len(out))
 
 
-    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
+    # @intent:INT-0244 Axis module service — :class:AxisService (homing facade)
     def get_axis(self) -> List[AxisStateDTO]:
         if self._state_cache is None:
             self.preload_hal_pins()
@@ -79,7 +69,7 @@ class AxisService(HalPinService):
 
 
 
-    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
+    # @intent:INT-0244 Axis module service — :class:AxisService (homing facade)
     def home_all_axes(self) -> None:
         """Home all axes according to the INI file's HOME_SEQUENCE.
 
@@ -91,7 +81,7 @@ class AxisService(HalPinService):
         execute_sync_cmd("home", 3, -1)
 
 
-    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
+    # @intent:INT-0244 Axis module service — :class:AxisService (homing facade)
     def home_single_axes(self, axis: str) -> None:
         """Home a single axis by letter, or every axis when ``"all"``.
 
@@ -134,7 +124,7 @@ class AxisService(HalPinService):
         # Coupled axes synchronize automatically via HOME_SEQUENCE
         execute_sync_cmd("home", 3.0, target_axis.joint_numbers[0])
 
-    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
+    # @intent:INT-0244 Axis module service — :class:AxisService (homing facade)
     def get_speed_override(self) -> SpeedOverrideDTO:
         """Live feed override + absolute speed cap, as LinuxCNC applies them
         — the read-back for :meth:`update_settings`."""
@@ -148,12 +138,12 @@ class AxisService(HalPinService):
             return SpeedOverrideDTO()
         return SpeedOverrideMapper.from_stat(stat)
 
-    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
+    # @intent:INT-0244 Axis module service — :class:AxisService (homing facade)
     def update_settings(self, multiplier: float, absolute_speed_limit: int) -> None:
         execute_sync_cmd("feedrate", 0, float(multiplier))
         execute_sync_cmd("maxvel", 0, float(absolute_speed_limit) / 60.0)
 
-    # @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
+    # @intent:INT-0244 Axis module service — :class:AxisService (homing facade)
     async def dispatch_inbound(self, msg: Dict[str, Any]) -> bool:
         """
         Route an inbound axis-related JSON command.
@@ -216,7 +206,7 @@ class AxisService(HalPinService):
 _axis_service: Optional[AxisService] = None
 
 
-# @intent:INT-0064 Homing runs the [homing_override] routine line by line in MANUAL mode
+# @intent:INT-0244 Axis module service — :class:AxisService (homing facade)
 def get_axis_service() -> AxisService:
     """Lazy module-level singleton (homing facade).
 

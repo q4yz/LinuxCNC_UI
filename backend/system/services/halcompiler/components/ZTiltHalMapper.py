@@ -1,18 +1,5 @@
 """``[z_tilt]`` -> a per-motor offset in each Z joint's position loop
-(`.agent/component/z_tilt.md` § 3).
-
-LinuxCNC drives every joint of one axis together; Z tilt needs to move
-one Z motor alone. So each Z joint's position command and feedback go
-through LinuxCNC's ``offset`` component: the motor gets
-``motor-pos-cmd + offset``, motion gets ``motor-pos-fb - offset`` back,
-so the planner never sees the correction. The offset ramps to the
-target the machine backend writes (``webgui.ztilt-<k>``) through a
-``limit2`` at :data:`RAMP_MM_PER_S`, clamped to ``±max_adjust``.
-
-Runs after the stepper mappers: it goes into their two position signals
-per Z joint (whichever driver they feed — ``remora.joint.N`` or
-``stepgen.N``) rather than every stepper mapper knowing about it.
-"""
+(`.agent/component/z_tilt.md` § 3)."""
 from __future__ import annotations
 
 from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragment
@@ -24,23 +11,23 @@ RAMP_MM_PER_S = 2.0
 
 
 class ZTiltHalMapper:
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0332 [z_tilt] -> a per-motor offset in each Z joint's position loop
     @staticmethod
     def offset_name(index: int) -> str:
         return f"ztilt-{index}"
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0332 [z_tilt] -> a per-motor offset in each Z joint's position loop
     @staticmethod
     def ramp_name(index: int) -> str:
         return f"ztilt-ramp-{index}"
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0332 [z_tilt] -> a per-motor offset in each Z joint's position loop
     @staticmethod
     def target_pin(index: int) -> str:
         """The machine backend's pin (``webgui.<this>``) for motor ``index``."""
         return f"ztilt-{index}"
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0332 [z_tilt] -> a per-motor offset in each Z joint's position loop
     @staticmethod
     def to_fragment(z_tilt: ZTilt) -> HalFragment:
         """Put an offset into every Z joint's position loop."""
@@ -53,7 +40,7 @@ class ZTiltHalMapper:
             get_signal(f"ztilt-{k}-offset").write(f"{ramp}.out").read(f"{offset}.offset")
         return fragment
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0332 [z_tilt] -> a per-motor offset in each Z joint's position loop
     @staticmethod
     def insert_offset(
         fragment: HalFragment, joint: int, offset: str, *, cmd_suffix: str, fb_suffix: str, order: float

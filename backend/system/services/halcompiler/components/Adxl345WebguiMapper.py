@@ -9,7 +9,7 @@ from ..netlist import get_signal, section
 
 
 class Adxl345WebguiMapper:
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0296 [adxl345] on a CAN node -> webgui_connections.hal
     @staticmethod
     def connect(adxl: Adxl345 | None) -> None:
         if Adxl345HalMapper.on_node(adxl):

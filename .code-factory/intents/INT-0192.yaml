@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: INT-0192
+title: What one component or MCU router contributes to machine.hal
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: HalFragmentModels
+symbolKind: file
+reason: |-
+  What one component or MCU router contributes to `machine.hal`.
+
+  Mappers never emit text. They return a :class:`HalFragment`, because
+  HAL is a netlist, not a document — `addf` order is functionally
+  meaningful (which thread runs a function first), and a signal a
+  component exports as a :class:`PinRequest` isn't real HAL until an MCU
+  router (a second, separate mapper) binds it to a physical pin. Text
+  assembly and ordering are the assembler's job
+  (`.agent/component/README.md` § 4), never a mapper's.
+
+  Related: INT-0115 (Mappers connect signals of a per-compile netlist; only listed signals take several writers); INT-0043 (Machine configuration is typed models; hardware.json stays a dict validated per record)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.449Z
+updatedAt: 2026-12-28T23:01:18.085Z
+anchorHashes:
+  backend/common/models/machineconfig/HalFragmentModels.py#method:INT-0192:load: sha256:aeaa43221bf76ba4
+  backend/common/models/machineconfig/HalFragmentModels.py#method:INT-0192:set: sha256:69937d1f94809d9d
+  backend/common/models/machineconfig/HalFragmentModels.py#method:INT-0192:extend: sha256:fb3a8f9163008628
+  backend/common/models/machineconfig/HalFragmentModels.py#method:INT-0192:combine: sha256:45b2887125f9aac6

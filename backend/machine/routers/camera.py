@@ -1,60 +1,4 @@
-"""Camera module — HTTP router + streaming proxy orchestration.
-
-The previous implementation kept a background thread with an OpenCV
-``VideoCapture`` open on every active camera. The fragility of that
-loop (Windows C++ exceptions on locked hardware, ``opencv-python``
-wheels emitting SIGILL on mismatched ABIs, ``cv2.imencode`` paying a
-numpy round-trip per frame) and the cost of supporting per-frame
-``jpeg_quality`` / ``target_fps`` knobs pushed the streaming concern
-out of the backend.
-
-The camera module is now a thin layer on top of ``ustreamer`` — a
-pure-C MJPEG/HTTP server that already powers every 3D-printer camera
-panel on the planet (OctoPrint, Mainsail, Fluidd). Each detected
-``/dev/videoN`` device gets its own ``ustreamer`` subprocess bound to
-``http://127.0.0.1:{8080+index}/?action=stream``; the backend
-``/stream`` endpoint proxies those bytes same-origin. The subprocess
-supervisor (``UstreamerSupervisor``) lives in
-``services/camera/UstreamerSupervisor.py`` — this file owns HTTP
-endpoints and the MJPEG proxy orchestration, that one owns process
-lifecycle. Camera doesn't fit the Router → Service → DTO → Mapper →
-Storage split used elsewhere (no domain data to map, just a process
-to supervise and bytes to proxy); this plain module-boundary split is
-what actually keeps each file readable as one job instead of two
-stapled together.
-
-Endpoints (mounted by the registry under ``/api/v1/modules/camera``):
-
-* ``GET /devices`` — combination of detected USB devices (via
-  ``/dev/video*`` + ``v4l2-ctl --list-devices``) plus the IP-camera
-  URL configured in settings, so the Vue picker has one place to look.
-* ``GET /stream`` — proxied MJPEG bytes (same-origin
-  ``StreamingResponse``) for both per-device ``ustreamer`` URLs and
-  HTTP / HTTPS IP-camera URLs, or a 503 with a plain-English
-  ``message`` describing why the stream cannot be served (dependency
-  missing, device absent, platform unsupported, upstream
-  unreachable, etc.).
-* ``GET /status`` — ``{running, active_id, ustreamer_url, message}``
-  for the Settings panel's status row. ``message`` is empty when the
-  stream is healthy and carries a single-line operator hint otherwise.
-* ``GET /usb`` — kept URL-compatible with the legacy router so the
-  frontend picker does not change; today it is the same shape as
-  ``GET /devices`` minus the IP-camera row.
-
-Every stream is proxied — the browser never leaves the SPA's origin.
-That keeps ``<img src>`` working in dev (Vite proxies ``/api`` to
-8000) and in production behind the HTTPS reverse proxy without ever
-triggering mixed-content blocking, and keeps upstream credentials
-(query parameters or embedded userinfo) out of the browser entirely.
-
-Why no OpenCV / no Python capture? See
-``.agent/context/LESSONS_LEARNED.md`` § 4.1 — the original
-``opencv-python-headless`` import was the SIGILL trap that crashed
-the FastAPI lifespan on misconfigured hosts, and ustreamer is faster,
-lighter, and predictable. Do NOT reintroduce ``cv2`` into this
-module; the supervisor owns the only process boundary the camera
-needs.
-"""
+"""Camera module — HTTP router + streaming proxy orchestration."""
 from __future__ import annotations
 
 import asyncio
@@ -97,7 +41,7 @@ _supervisor = UstreamerSupervisor()
 # ---------------------------------------------------------------------- #
 
 
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0209 Camera module — HTTP router + streaming proxy orchestration
 def _safe_host(url: str) -> str:
     """Return a short, display-safe host portion of a URL."""
     try:
@@ -119,7 +63,7 @@ def _safe_host(url: str) -> str:
     ),
     operation_id="detectUsbCameras",
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0209 Camera module — HTTP router + streaming proxy orchestration
 def detect_usb() -> Dict[str, object]:
     devices = detect_usb_cameras()
     return {
@@ -140,7 +84,7 @@ def detect_usb() -> Dict[str, object]:
     ),
     operation_id="listCameraDevices",
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0209 Camera module — HTTP router + streaming proxy orchestration
 def list_devices() -> Dict[str, object]:
     out: List[Dict[str, str]] = [
         {"id": d.id, "name": d.name, "source": "usb"}
@@ -182,7 +126,7 @@ def list_devices() -> Dict[str, object]:
     response_class=StreamingResponse,
     responses={200: {"description": "MJPEG stream", "content": {"multipart/x-mixed-replace": {}}}},
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0209 Camera module — HTTP router + streaming proxy orchestration
 async def camera_stream(
     id: Optional[str] = Query(
         default=None,
@@ -196,7 +140,7 @@ async def camera_stream(
     camera_id = id or _supervisor.read_default_device_id()
     content_type, iterator, sub, fanout_url = await _subscribe_camera(camera_id)
 
-    # @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+    # @intent:INT-0209 Camera module — HTTP router + streaming proxy orchestration
     async def body() -> AsyncIterator[bytes]:
         try:
             async for chunk in iterator:
@@ -224,7 +168,7 @@ async def camera_stream(
     )
 
 
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0209 Camera module — HTTP router + streaming proxy orchestration
 async def _subscribe_camera(camera_id: str):
     """Resolve any camera id to a fan-out proxy subscription.
 
@@ -298,7 +242,7 @@ async def _subscribe_camera(camera_id: str):
     return content_type, iterator, sub, info["url"]
 
 
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0209 Camera module — HTTP router + streaming proxy orchestration
 async def _open_stream_subscription(url: str):
     """Open (or join) the fan-out proxy subscription for ``url``.
 
@@ -365,7 +309,7 @@ async def _open_stream_subscription(url: str):
     ),
     operation_id="diagnoseCameraStream",
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0209 Camera module — HTTP router + streaming proxy orchestration
 async def camera_stream_diagnostic(
     id: Optional[str] = Query(
         default=None,
@@ -418,7 +362,7 @@ async def camera_stream_diagnostic(
     ),
     operation_id="getCameraStatus",
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0209 Camera module — HTTP router + streaming proxy orchestration
 def camera_status() -> Dict[str, object]:
     return _supervisor.status()
 
@@ -428,7 +372,7 @@ def camera_status() -> Dict[str, object]:
 # ---------------------------------------------------------------------- #
 
 
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0209 Camera module — HTTP router + streaming proxy orchestration
 async def stop_manager_async() -> None:
     """Shutdown: stop the ustreamer children, then *await* the closing of
     every MJPEG fan-out proxy (``stop_manager`` can only schedule it,
@@ -437,7 +381,7 @@ async def stop_manager_async() -> None:
     await MjpegFanout.aclose_all()
 
 
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0209 Camera module — HTTP router + streaming proxy orchestration
 def stop_manager() -> None:
     """Tear the supervisor down for ``on_unload``.
 

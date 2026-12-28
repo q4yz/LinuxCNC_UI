@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: INT-0284
+title: The assistant's actions waiting for the operator
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: AgentConfirmationService
+symbolKind: file
+reason: |-
+  The assistant's actions waiting for the operator.
+
+  The MCP server (:mod:`services.AgentMcpService`) puts each ``confirm``
+  tool call here and waits; the UI (the assistant panel) lists the
+  pending ones and approves or denies them through
+  ``/api/v1/agent/confirmations``. Nothing is persisted: a restart
+  forgets pending requests, and the waiting tool calls end with them.
+
+  Related: INT-0082 (The assistant reaches the machine only through the MCP server's agent-role tools)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.494Z
+updatedAt: 2026-12-28T23:01:18.126Z
+anchorHashes:
+  backend/system/services/AgentConfirmationService.py#method:INT-0284:_prune: sha256:31cf29a7a3a4c2e1
+  backend/system/services/AgentConfirmationService.py#method:INT-0284:_decide: sha256:98f9838174a8ecce
+  backend/system/services/AgentConfirmationService.py#method:INT-0284:list: sha256:7775caf4dd162b41
+  backend/system/services/AgentConfirmationService.py#method:INT-0284:request: sha256:96b1d4c0c389bde5
+  backend/system/services/AgentConfirmationService.py#method:INT-0284:answer: sha256:30f456169b063a28
+  backend/system/services/AgentConfirmationService.py#method:INT-0284:get_agent_confirmation_service: sha256:4902b28c9f2ec42e

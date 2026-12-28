@@ -1,24 +1,4 @@
 // Central registry + cache for every UI setting.
-//
-// A plain module, not a Pinia store: settings are instantiated at import
-// time (``settings/definitions``), before any app or Pinia exists.
-//
-//   * ``register`` — called by every ``BaseSetting`` constructor. The same
-//     key may only be defined once; an identical re-definition (HMR
-//     re-running a definitions module) replaces the old instance, a
-//     *different* one throws — two meanings for one key is a bug.
-//   * ``fetchAll`` — one GET for the whole session (memoized), cached in
-//     ``rawCache``. Settings that register later still hydrate from it.
-//     Desync with another client is acceptable (UI-only settings): a
-//     page reload picks up their changes.
-//   * ``critical`` settings never hydrate from the cache — they are read
-//     fresh via ``setting.load()`` (see BaseSetting).
-//   * ``categories`` — settings grouped for the generated Settings view.
-//   * Per-login values: the admin's values are the shared set, everyone
-//     else (viewers, the agent) sees them; a user's own overrides come on
-//     top. ``personal`` lists the keys the caller set for themselves,
-//     ``machineKeys`` the machine-wide keys only an admin changes. A login
-//     or logout (``onTokenChange``) refetches.
 
 import { computed, ref, shallowReactive } from "vue";
 import type { BaseSetting } from "./BaseSetting";
@@ -37,18 +17,18 @@ const fetched = ref(false);
 const personal = ref<ReadonlySet<string>>(new Set());
 const machineKeys = ref<readonly string[]>([]);
 
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0514 Central registry + cache for every UI setting
 function isMachineKey(key: string): boolean {
   return machineKeys.value.some((k) => (k.endsWith(".") ? key.startsWith(k) : key === k));
 }
 
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0514 Central registry + cache for every UI setting
 function hydrateFromCache(setting: AnySetting): void {
   if (rawCache === null || setting.critical) return;
   setting.hydrate(Object.prototype.hasOwnProperty.call(rawCache, setting.key) ? rawCache[setting.key] : undefined);
 }
 
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0514 Central registry + cache for every UI setting
 function register(setting: AnySetting): void {
   const existing = settings.get(setting.key);
   if (existing && existing.signature() !== setting.signature()) {
@@ -62,7 +42,7 @@ function register(setting: AnySetting): void {
 }
 
 /** Load every stored setting once per session. Resolves ``true`` on success. */
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0514 Central registry + cache for every UI setting
 function fetchAll(): Promise<boolean> {
   if (fetchPromise) return fetchPromise;
   fetchPromise = (async () => {
@@ -86,7 +66,7 @@ function fetchAll(): Promise<boolean> {
 }
 
 /** Forget the session cache and load again (login/logout, a user's reset). */
-// @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+// @intent:INT-0514 Central registry + cache for every UI setting
 async function refetch(): Promise<boolean> {
   if (fetchPromise) await fetchPromise.catch(() => undefined);
   fetchPromise = null;
@@ -124,7 +104,7 @@ export const settingsRegistry = Object.freeze({
   get: (key: string): AnySetting | undefined => settings.get(key),
   all: (): AnySetting[] => [...settings.values()],
   /** Test-only: forget every setting and the cache. */
-  // @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+  // @intent:INT-0514 Central registry + cache for every UI setting
   _resetForTests(): void {
     settings.clear();
     rawCache = null;

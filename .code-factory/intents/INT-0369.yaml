@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: INT-0369
+title: ToastContainer
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: ToastContainer
+symbolKind: file
+reason: |-
+  ToastContainer — renders the toasts queued by ``useToast()``
+  and handles their lifecycle (auto-dismiss timer + manual close).
+
+  The component is mounted once at the application root (see
+  ``App.vue``) so every module's toast calls land in the same DOM
+  subtree. Tailwind utilities drive the colour palette so the
+  styling stays consistent with the rest of the dark theme
+  (``bg-gray-800`` / ``border-gray-700``).
+
+  Related: INT-0101 (The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.529Z
+updatedAt: 2026-12-28T23:01:18.162Z
+anchorHashes:
+  frontend/src/components/ToastContainer.vue#method:INT-0369:scheduleDismiss: sha256:4019bbbd1bcc5e21
+  frontend/src/components/ToastContainer.vue#method:INT-0369:styleFor: sha256:4128e464f5dd49bc
+  frontend/src/components/ToastContainer.vue#method:INT-0369:onClose: sha256:f2ffcf2674f7b9ab

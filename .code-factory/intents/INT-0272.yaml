@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0272
+title: Response model for GET /system/version
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: SystemRouter
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.491Z
+updatedAt: 2026-12-28T23:01:18.121Z
+anchorHashes:
+  backend/system/routers/SystemRouter.py#method:INT-0272:get_version: sha256:b00a495152f1aa5d
+  backend/system/routers/SystemRouter.py#method:INT-0272:trigger_update: sha256:41217cb3894441fc
+  backend/system/routers/SystemRouter.py#method:INT-0272:list_releases: sha256:fccd7ea869d4c913
+  backend/system/routers/SystemRouter.py#method:INT-0272:get_update_status: sha256:484f45a9c8fe0b4b

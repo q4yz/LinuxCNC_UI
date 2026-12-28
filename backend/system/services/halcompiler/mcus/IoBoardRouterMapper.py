@@ -1,26 +1,4 @@
-"""Slow USB IO node (``connection: io_board``): one userspace HAL component.
-
-`.agent/component/io_board.md`. The component owns the serial port and exports
-the board's pins as ``io-<board>.*``.
-
-Class C: nothing here runs in a realtime thread (no ``addf`` for the board
-itself), and the link may drop at any time — the component then reads every
-input Low.
-
-* ``DIGITAL_IN`` / ``ENDSTOP`` -> an input, ``io-<board>.<pin>.in``.
-  ``!`` inverts on the board (the protocol reports the logical level),
-  ``^`` / ``~`` pull up / down.
-* ``DIGITAL_OUT`` -> an output, ``io-<board>.<pin>.out``; ``!`` inverts.
-* ``STEP`` / ``DIR`` / ``ENABLE`` of one owner -> one move-based motor
-  ``io-<board>.<owner>.*``. ``!`` on DIR inverts the direction, an enable
-  without ``!`` is active high (Klipper's convention). When the ``STEP``
-  request carries ``motor=(motor_id, steps_per_mm, accel, stop_signal)``,
-  the router also wires the fixed ``[MOTION_IO]`` command channel, E-stop
-  gate (``user-enable-out``), abort OR-gate (``io-abort``), and per-motor
-  ``stop-ext`` signal.
-
-Anything else (analog, LED, accelerometer) is :class:`IoBoardPinError`.
-"""
+"""Slow USB IO node (``connection: io_board``): one userspace HAL component."""
 
 from __future__ import annotations
 

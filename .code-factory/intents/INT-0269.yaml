@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: INT-0269
+title: PrintGuard's "Light" model (a small MobileNetV4) on onnxruntime
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: printguard_light
+symbolKind: file
+reason: |-
+  PrintGuard's "Light" model (a small MobileNetV4) on onnxruntime.
+
+  The model is AGPL-3.0-only (or a commercial licence from its author), this
+  repository is MIT: the model is not part of it. It is downloaded, with its
+  licence, to the machine whose operator switches the detection on.
+  onnxruntime (MIT) goes into the detector's folder, not the backend's venv.
+
+  Related: INT-0111 (Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.490Z
+updatedAt: 2026-12-28T23:01:18.119Z
+anchorHashes:
+  backend/machine/services/vision/detectors/printguard_light.py#method:INT-0269:squares: sha256:0fa615c021d39a6f
+  backend/machine/services/vision/detectors/printguard_light.py#method:INT-0269:installed: sha256:6b3710536ea19e38
+  backend/machine/services/vision/detectors/printguard_light.py#method:INT-0269:install: sha256:bd064c6b22fd3ab3
+  backend/machine/services/vision/detectors/printguard_light.py#method:INT-0269:_download: sha256:90139849bd65a9c8
+  backend/machine/services/vision/detectors/printguard_light.py#method:INT-0269:_install_runtime: sha256:89d98a0615992234
+  backend/machine/services/vision/detectors/printguard_light.py#method:INT-0269:load: sha256:cd75418510691c58
+  backend/machine/services/vision/detectors/printguard_light.py#method:INT-0269:score: sha256:20b48489f7bd65dd
+  backend/machine/services/vision/detectors/printguard_light.py#method:INT-0269:_tensors: sha256:09faa13862c4a53f

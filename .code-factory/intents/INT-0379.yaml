@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0379
+title: Bed mesh math for the heatmap canvas
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: bedMeshMath
+symbolKind: file
+reason: |-
+  Bed mesh math for the heatmap canvas: the Z offset anywhere on the mesh
+  (bilinear between the probe points), the colour gradient and the nearest
+  probe point. Kept free of Vue / DOM so it can be tested on its own.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.531Z
+updatedAt: 2026-12-28T23:01:18.166Z
+anchorHashes:
+  frontend/src/components/bedmesh/bedMeshMath.ts#method:INT-0379:locate: sha256:c34ae99846fb31f0
+  frontend/src/components/bedmesh/bedMeshMath.ts#method:INT-0379:interpolate: sha256:1040fb573aed66b0
+  frontend/src/components/bedmesh/bedMeshMath.ts#method:INT-0379:nearestPoint: sha256:83ae0bf6e823a9ff
+  frontend/src/components/bedmesh/bedMeshMath.ts#method:INT-0379:maxDeviation: sha256:e91a6b857de64839
+  frontend/src/components/bedmesh/bedMeshMath.ts#method:INT-0379:gradientColor: sha256:f252b1bd3eed5c40

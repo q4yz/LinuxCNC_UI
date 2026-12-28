@@ -1,13 +1,4 @@
-"""HTTP router for the temperature module (DEPRECATED).
-
-This router is mounted by the registry under ``/api/v1/modules/temperature``.
-It exists solely to intercept legacy requests from older frontends and
-safely redirect them to the new Domain-Driven Tools module.
-
-All live telemetry (reading temperatures) and hardware dispatch (setting
-targets) is now handled natively by the `tools` module and the core
-`TemperatureService`.
-"""
+"""HTTP router for the temperature module (DEPRECATED)."""
 
 from __future__ import annotations
 
@@ -34,7 +25,7 @@ router = APIRouter(
     ),
     deprecated=True,
 )
-# @intent:INT-0047 Machine-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0222 HTTP router for the temperature module (DEPRECATED)
 def set_target(name: str, req: Any) :
     """Set the target temperature for ``name`` (DEPRECATED)."""
 

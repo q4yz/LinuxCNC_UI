@@ -23,7 +23,7 @@ export class MachinePartsSetting extends BaseSetting<MachinePart[]> {
     return true;
   }
 
-  // @intent:INT-0096 UI settings are typed setting objects in one registry, stored by the backend
+  // @intent:INT-0519 MachinePartsSetting
   validate(raw: unknown): MachinePart[] | undefined {
     return Array.isArray(raw) ? normaliseParts(raw) : undefined;
   }

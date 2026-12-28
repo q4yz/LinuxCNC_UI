@@ -68,18 +68,18 @@ export class HeaterReading {
   }
 
   /** `true` iff both `minTemp` and `maxTemp` are finite numbers. */
-  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+  // @intent:INT-0456 HeaterReading
   hasBounds(): boolean {
     return this._min !== null && this._max !== null;
   }
 
   /** Human-friendly range string, e.g. `"0 – 300 °C"`. */
-  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+  // @intent:INT-0456 HeaterReading
   boundsLabel(unit: TemperatureUnit = TemperatureUnit.CELSIUS): string {
     if (!this.hasBounds()) {
       return "";
     }
-    // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+    // @intent:INT-0456 HeaterReading
     const show = (c: number) => Math.round(celsiusTo(c, unit) * 100) / 100;
     return `${show(this._min as number)} – ${show(this._max as number)} ${temperatureSymbol(unit)}`;
   }
@@ -89,28 +89,28 @@ export class HeaterReading {
    * Returns a **new** `Temperature` instance; the original is
    * untouched. `value` outside the bounds is snapped to the bound.
    */
-  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+  // @intent:INT-0456 HeaterReading
   clampCelsius(value: number): Temperature {
     // Note: Assuming Temperature.clampTo can handle `number | null` bounds.
     return new Temperature(value).clampTo(this._min, this._max);
   }
 
-  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+  // @intent:INT-0456 HeaterReading
   formatActual(unit: TemperatureUnit): string {
     return this._actual.formatIn(unit);
   }
 
-  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+  // @intent:INT-0456 HeaterReading
   formatTarget(unit: TemperatureUnit): string {
     return this._target.formatIn(unit);
   }
 
-  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+  // @intent:INT-0456 HeaterReading
   actualInUnit(unit: TemperatureUnit): number {
     return this._actual.toUnit(unit);
   }
 
-  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+  // @intent:INT-0456 HeaterReading
   targetInUnit(unit: TemperatureUnit): number {
     return this._target.toUnit(unit);
   }

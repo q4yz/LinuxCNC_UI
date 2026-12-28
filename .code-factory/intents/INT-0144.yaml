@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0144
+title: linuxcnc.command() in its own process (command_worker.py)
+status: ACTIVE
+language: python
+layer: hardware
+symbolName: command_process
+symbolKind: file
+reason: |-
+  ``linuxcnc.command()`` in its own process (``command_worker.py``).
+
+  Has the methods of the real object, so ``channel_cmd`` uses either. A call
+  that LinuxCNC does not take raises instead of returning as if it had.
+
+  Related: INT-0014 (One shared command channel; one lock over each whole dispatch round-trip)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.438Z
+updatedAt: 2026-12-28T23:01:18.065Z
+anchorHashes:
+  backend/common/hardware/Connection/command_process.py#method:INT-0144:_start: sha256:c0e56458e1d33b0c
+  backend/common/hardware/Connection/command_process.py#method:INT-0144:_kill: sha256:bea81e2e1ed649cf
+  backend/common/hardware/Connection/command_process.py#method:INT-0144:_read: sha256:acbfbc98e757757a
+  backend/common/hardware/Connection/command_process.py#method:INT-0144:_request: sha256:83d825f3162e3e03
+  backend/common/hardware/Connection/command_process.py#method:INT-0144:wait_complete: sha256:52efdd9c2dc1cccf
+  backend/common/hardware/Connection/command_process.py#method:INT-0144:call: sha256:543100bd05bd0cf0

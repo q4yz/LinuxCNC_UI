@@ -1,15 +1,14 @@
 <script setup lang="ts">
 // A camera picture with the bed's outline and what was found drawn on it.
-// Emits taps as parts of the picture (0 ... 1).
 import type { BedArea, BedPoint } from "../../facades/bedCheckFacade";
 
 defineProps<{ src: string; outline?: BedPoint[]; patch?: BedPoint[]; hidden?: BedArea | null; tappable?: boolean }>();
 const emit = defineEmits<{ tap: [point: BedPoint] }>();
 
-// @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+// @intent:INT-0422 A camera picture with the bed's outline and what was found drawn on it
 const path = (points: BedPoint[]): string => points.map((p) => `${p.x},${p.y}`).join(" ");
 
-// @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+// @intent:INT-0422 A camera picture with the bed's outline and what was found drawn on it
 function onClick(event: MouseEvent): void {
   const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
   emit("tap", { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height });

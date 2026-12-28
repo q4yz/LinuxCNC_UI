@@ -1,53 +1,4 @@
-"""HTTP router for the machineconfig module.
-
-Endpoint groups (mounted by the registry under
-``/api/v1/modules/machineconfig``):
-
-* **Profiles CRUD** — full hierarchical read/write of
-  ``machine_config/profiles`` (list, read, write, create folder,
-  create file, delete, rename). Backed by
-  :class:`ConfigFileService`. Each listed file also carries
-  ``has_marker`` — whether it contains the ``#Start`` token, a purely
-  cosmetic readiness badge in the frontend explorer.
-* **Machines (template generation + CRUD)** — ``POST
-  /machines/generate`` parses a profile and writes the per-machine
-  template set (``machine.cfg``, ``hardware.json``, ``machine.ini``,
-  ``machine.hal``, ``custom.hal``, ``webgui_connections.hal``,
-  ``tool.tbl``) under ``machine_config/machines/<name>/configs/``;
-  the remaining ``/machines/...`` endpoints mirror the profiles CRUD
-  surface for hand-editing the generated templates. Backed by
-  :mod:`services.machinetemplates`.
-* **M-codes** — ``GET/PUT/DELETE /m-codes/...`` exposes the bare
-  ``M<num>`` files under ``machine_config/m_codes/`` so the
-  universal editor can edit them the same way it edits
-  ``.cfg`` / ``.ini`` profiles. Backed by
-  :class:`MCodeFileService` (same instance the macros module's
-  ``?kind=mcode`` path uses).
-
-The router is intentionally a thin HTTP wrapper: every filesystem
-operation is delegated to the corresponding service.
-
-A previous revision of this router also exposed a pluggable
-``Compiler`` framework (``GET /compilers``, ``POST /compile``,
-``GET /staged`` + content) that translated a profile into a Remora
-``config.txt`` flash payload staged under
-``machine_config/ready_for_deploy``. That framework — and the
-Remora-specific flashing concept generally — has been retired in
-favour of the template generator above.
-
-A later revision also had a ``machine_config/active`` deploy step
-(``GET /active`` + content, ``POST /deploy``, ``GET /machine-name``)
-that copied a generated machine's templates into a fixed ``active/``
-    folder before starting. That's gone too: a machine's config now
-    lives directly under ``machine_config/machines/<name>/`` and is
-    addressed by name — see
-    ``MachineLifecycleService.start()``/``machine_ini()`` (system
-    service) and ``HardwareConfigService`` (machine backend) /
-    ``domain_file_services.paths.default_machine_hardware_json``
-    (shared) for how the machine backend resolves the *current* machine's
-    ``hardware.json`` without either app depending on the other's
-    process being up.
-"""
+"""HTTP router for the machineconfig module."""
 
 from __future__ import annotations
 
@@ -132,7 +83,7 @@ router = APIRouter(
 # input; retrying without changes will keep failing.
 
 
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def register_exception_handlers(app: FastAPI) -> None:
     """Attach the structured-error handler to ``app``.
 
@@ -154,7 +105,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     )
 
 
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 async def _config_validation_exception_handler(
     request: Request, exc: ConfigValidationError
 ) -> JSONResponse:
@@ -185,7 +136,7 @@ async def _config_validation_exception_handler(
 PROFILE_MARKER = "#Start"
 
 
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def _has_marker(path, *, max_bytes: int = 8192) -> bool:
     """Return ``True`` when ``path`` contains :data:`PROFILE_MARKER`.
 
@@ -213,7 +164,7 @@ def _has_marker(path, *, max_bytes: int = 8192) -> bool:
     description="Flat listing of every file/folder under machine_config/profiles.",
     response_model=DirectoryListing,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def get_profiles_tree() -> DirectoryListing:
     """Return the entire ``profiles/`` tree as a flat list."""
     service: ConfigFileService = get_config_service()
@@ -244,7 +195,7 @@ def get_profiles_tree() -> DirectoryListing:
     ),
     response_model=ProfileContent,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def read_profile(path: str) -> ProfileContent:
     """Read a profile file by relative path.
 
@@ -275,7 +226,7 @@ def read_profile(path: str) -> ProfileContent:
     ),
     response_model=StatusMessage,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def save_profile(path: str, payload: ProfileWriteRequest) -> StatusMessage:
     """Persist ``payload.content`` to ``profiles/<path>``.
 
@@ -297,7 +248,7 @@ def save_profile(path: str, payload: ProfileWriteRequest) -> StatusMessage:
     description="Create a folder (and any missing parents) under machine_config/profiles.",
     response_model=StatusMessage,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def create_folder(payload: CreateEntryRequest) -> StatusMessage:
     service: ConfigFileService = get_config_service()
     try:
@@ -315,7 +266,7 @@ def create_folder(payload: CreateEntryRequest) -> StatusMessage:
     description="Create an empty (or stub-seeded) file under machine_config/profiles.",
     response_model=StatusMessage,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def create_file(payload: CreateEntryRequest) -> StatusMessage:
     service: ConfigFileService = get_config_service()
     try:
@@ -336,7 +287,7 @@ def create_file(payload: CreateEntryRequest) -> StatusMessage:
     ),
     response_model=StatusMessage,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 async def upload_profile(path: str, file: UploadFile = File(...)) -> StatusMessage:
     service: ConfigFileService = get_config_service()
     try:
@@ -352,7 +303,7 @@ async def upload_profile(path: str, file: UploadFile = File(...)) -> StatusMessa
     description="Copy a file or a whole folder under machine_config/profiles. Never overwrites (409).",
     response_model=StatusMessage,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def copy_profiles_entry(payload: CopyRequest) -> StatusMessage:
     service: ConfigFileService = get_config_service()
     try:
@@ -374,7 +325,7 @@ def copy_profiles_entry(payload: CopyRequest) -> StatusMessage:
     description="Rename a file or folder under machine_config/profiles.",
     response_model=StatusMessage,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def rename_profile(payload: RenameRequest) -> StatusMessage:
     service: ConfigFileService = get_config_service()
     try:
@@ -403,7 +354,7 @@ def rename_profile(payload: RenameRequest) -> StatusMessage:
     ),
     response_model=StatusMessage,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def delete_profile(path: str, recursive: bool = False) -> StatusMessage:
     service: ConfigFileService = get_config_service()
     try:
@@ -437,7 +388,7 @@ def delete_profile(path: str, recursive: bool = False) -> StatusMessage:
     description="Flat listing of every file/folder under machine_config/machines.",
     response_model=DirectoryListing,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def get_machines_tree() -> DirectoryListing:
     """Return the entire ``machines/`` tree as a flat list."""
     service: MachineFileService = get_machine_service()
@@ -448,7 +399,7 @@ def get_machines_tree() -> DirectoryListing:
     )
 
 
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def _running_main_machine() -> Optional[str]:
     lifecycle = get_machine_lifecycle_service()
     return lifecycle.default_machine() if lifecycle.is_running() else None
@@ -472,7 +423,7 @@ def _running_main_machine() -> Optional[str]:
     ),
     response_model=GenerateResponse,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def generate_machine(payload: GenerateRequest) -> GenerateResponse:
     """Generate templates for ``payload.profile_path`` into machines/."""
     try:
@@ -571,7 +522,7 @@ def generate_machine(payload: GenerateRequest) -> GenerateResponse:
     ),
     response_model=ProfileContent,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def read_machine_file(path: str) -> ProfileContent:
     service: MachineFileService = get_machine_service()
     try:
@@ -592,7 +543,7 @@ def read_machine_file(path: str) -> ProfileContent:
     ),
     response_model=StatusMessage,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def save_machine_file(path: str, payload: ProfileWriteRequest) -> StatusMessage:
     service: MachineFileService = get_machine_service()
     try:
@@ -610,7 +561,7 @@ def save_machine_file(path: str, payload: ProfileWriteRequest) -> StatusMessage:
     description="Create a folder (and any missing parents) under machine_config/machines.",
     response_model=StatusMessage,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def create_machine_folder(payload: CreateEntryRequest) -> StatusMessage:
     service: MachineFileService = get_machine_service()
     try:
@@ -628,7 +579,7 @@ def create_machine_folder(payload: CreateEntryRequest) -> StatusMessage:
     description="Create an empty file under machine_config/machines.",
     response_model=StatusMessage,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def create_machine_file(payload: CreateEntryRequest) -> StatusMessage:
     service: MachineFileService = get_machine_service()
     try:
@@ -649,7 +600,7 @@ def create_machine_file(payload: CreateEntryRequest) -> StatusMessage:
     ),
     response_model=StatusMessage,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 async def upload_machine_file(path: str, file: UploadFile = File(...)) -> StatusMessage:
     service: MachineFileService = get_machine_service()
     try:
@@ -671,7 +622,7 @@ async def upload_machine_file(path: str, file: UploadFile = File(...)) -> Status
     response_model=StatusMessage,
     operation_id="uploadMachineFileToBoard",
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def upload_machine_file_to_board(payload: BoardUploadRequest) -> StatusMessage:
     try:
         file = get_machine_service().safe_join(payload.path)
@@ -687,7 +638,7 @@ def upload_machine_file_to_board(payload: BoardUploadRequest) -> StatusMessage:
     description="Copy a file or a whole folder under machine_config/machines. Never overwrites (409).",
     response_model=StatusMessage,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def copy_machines_entry(payload: CopyRequest) -> StatusMessage:
     service: MachineFileService = get_machine_service()
     try:
@@ -709,7 +660,7 @@ def copy_machines_entry(payload: CopyRequest) -> StatusMessage:
     description="Rename a file or folder under machine_config/machines.",
     response_model=StatusMessage,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def rename_machine_entry(payload: RenameRequest) -> StatusMessage:
     service: MachineFileService = get_machine_service()
     try:
@@ -735,7 +686,7 @@ def rename_machine_entry(payload: RenameRequest) -> StatusMessage:
     ),
     response_model=StatusMessage,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def delete_machine_entry(path: str, recursive: bool = False) -> StatusMessage:
     service: MachineFileService = get_machine_service()
     try:
@@ -767,7 +718,7 @@ def delete_machine_entry(path: str, recursive: bool = False) -> StatusMessage:
 # router); anything else is a ``400``.
 
 
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def _validate_mcode_name(name: str, *, program_only: bool = False) -> str:
     """Return ``name`` if it is ``M100``-``M199`` or, unless
     ``program_only`` (delete), a REMAP's ``<name>.ngc``.
@@ -794,7 +745,7 @@ def _validate_mcode_name(name: str, *, program_only: bool = False) -> str:
     response_model=MCodeListResponse,
     operation_id="listMCodes",
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def list_mcodes() -> MCodeListResponse:
     """List M-codes via :class:`MCodeFileService`."""
     service: MCodeFileService = get_mcode_service()
@@ -821,7 +772,7 @@ def list_mcodes() -> MCodeListResponse:
         404: {"description": "No M-code with that name."},
     },
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def read_mcode(
     path: str = Query(
         ...,
@@ -858,7 +809,7 @@ def read_mcode(
         422: {"description": "Zero-byte payload."},
     },
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def write_mcode(
     payload: MCodeWriteRequest = Body(...),
     path: str = Query(
@@ -902,7 +853,7 @@ def write_mcode(
         400: {"description": "Invalid M-code name."},
     },
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0279 HTTP router for the machineconfig module
 def delete_mcode(
     name: str = Path(
         ...,

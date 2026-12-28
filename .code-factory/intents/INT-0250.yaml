@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: INT-0250
+title: G29 — level the machine (.agent/component/bed_mesh.md § 5, z_tilt.md)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: LevelingService
+symbolKind: file
+reason: |-
+  ``G29`` — level the machine (`.agent/component/bed_mesh.md` § 5,
+  `z_tilt.md`): ``Z_TILT_ADJUST`` when it has ``[z_tilt]``, then
+  ``BED_MESH_CALIBRATE`` when it has ``[bed_mesh]``. A print's start
+  G-code ``G29`` (``PrintStartService``) and MDI ``G29`` run it.
+
+  Related: INT-0065 (Probing, Z tilt, bed mesh and leveling share one MDI probing routine)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.476Z
+updatedAt: 2026-12-28T23:01:18.111Z
+anchorHashes:
+  backend/machine/services/motion/LevelingService.py#method:INT-0250:level: sha256:5267f25713dd9f4e
+  backend/machine/services/motion/LevelingService.py#method:INT-0250:is_running: sha256:a059bcb1dda73a91
+  backend/machine/services/motion/LevelingService.py#method:INT-0250:start: sha256:8251732bc6532647
+  backend/machine/services/motion/LevelingService.py#method:INT-0250:run: sha256:2ddcb613e3c8eef1

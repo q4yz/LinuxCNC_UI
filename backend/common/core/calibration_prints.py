@@ -1,20 +1,6 @@
 """Calibration test prints, generated from the machine's profile as
 Marlin-style G-code (the G-code converter turns it into the machine's
-NGC like any slicer file: heating, homing, ``E`` -> A, ``M186``).
-
-* :func:`skew_square` — a square frame for XY skew: measure the
-  diagonals AC, BD and the side AD (A front left, B front right, C back
-  right, D back left — a solid tab inside corner A marks it).
-* :func:`pa_tower` — a single-wall square tower whose pressure advance
-  grows with the height (``SET_PRESSURE_ADVANCE`` every band): the
-  height where the corners look best gives ``start + factor * height``.
-
-* :func:`all_in_one` — all of them on one plate (skew frame, first-layer
-  patch, flow cube, pressure advance tower, retraction pillars), the
-  pressure advance and the retraction ramped on their own object only.
-
-And the results: :func:`skew_result`, :func:`pa_result`.
-"""
+NGC like any slicer file: heating, homing, ``E`` -> A, ``M186``)."""
 from __future__ import annotations
 
 import math

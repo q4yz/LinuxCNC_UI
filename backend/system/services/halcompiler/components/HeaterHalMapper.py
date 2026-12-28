@@ -1,23 +1,5 @@
 """One heater/heated_bed/extruder tool's thermal half -> :class:`HalFragment`
-(`.agent/component/heater.md` § 3, `exturder.md` § 3's "thermal half").
-
-Covers both `[extruder]` and `[heater_bed]`-shaped tools identically —
-`exturder.md` says as much ("the thermal half is heater.md verbatim
-and is not repeated here"). The extruder's *motion* half (the joint
-and its axis) is already handled by `StepperHalMapper`/
-`RemoraStepperHalMapper`; this mapper only ever emits the PID/watermark
-loop, the sensor reading, and (if the tool references one) a passthrough
-export for its cooling fan — never step/dir/enable.
-
-Grounded in `machine_config/example/ender3/3Dprinter.hal`'s real bed
-and extruder-0 `PIDcontroller` sections, including the `.auto` wiring
-off `remora-status` — the link-health watchdog that holds the loop in
-manual until the board answers, so a dead MCU can't leave the heater
-output latched. That signal only exists because `RemoraRouterMapper`
-emits it unconditionally; heater support is Remora-only for now (the
-same class-A gap `heater.md` § 4 already documents — no ADC on a bare
-parallel port, `E_NO_ANALOG_INPUT`).
-"""
+(`.agent/component/heater.md` § 3, `exturder.md` § 3's "thermal half")."""
 
 from __future__ import annotations
 
@@ -50,19 +32,19 @@ _DEFAULT_MAX_POWER = 100.0
 class HeaterHalMapper:
     """PID or watermark control loop, sensor reading, optional fan export."""
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0311 One heater/heated_bed/extruder tool's thermal half
     @staticmethod
     def component(heater_id: str) -> str:
         """The heater's ``heater`` safety component instance."""
         return f"heater-{heater_id}"
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0311 One heater/heated_bed/extruder tool's thermal half
     @staticmethod
     def guarded(heater: Tool, sensor: TemperatureSensor | None) -> bool:
         """The heater gets the ``heater`` component (it needs a sensor)."""
         return sensor is not None
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0311 One heater/heated_bed/extruder tool's thermal half
     @staticmethod
     def to_fragment(
         heater: Tool,
@@ -109,7 +91,7 @@ class HeaterHalMapper:
 
         return fragment
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0311 One heater/heated_bed/extruder tool's thermal half
     @staticmethod
     def control(heater: Tool) -> str:
         """``pid`` (Klipper's default) or ``watermark``."""
@@ -117,7 +99,7 @@ class HeaterHalMapper:
 
     # -- E-stop, min / max temperature, thermal runaway ------------------- #
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0311 One heater/heated_bed/extruder tool's thermal half
     @staticmethod
     def _safety(
         fragment: HalFragment,
@@ -160,7 +142,7 @@ class HeaterHalMapper:
             get_signal(fault_in).read(f"{comp}.fault-in")
         get_signal(fault_out).write(f"{comp}.fault-out")
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0311 One heater/heated_bed/extruder tool's thermal half
     @staticmethod
     def _heat_ok(fragment: HalFragment, heater_id: str) -> None:
         """No sensor (no ``heater`` component): ``<id>-heat-ok`` = the board
@@ -172,7 +154,7 @@ class HeaterHalMapper:
 
     # -- control loops ----------------------------------------------------- #
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0311 One heater/heated_bed/extruder tool's thermal half
     @staticmethod
     def _pid_loop(fragment: HalFragment, heater_id: str, sensor_id: str | None, loop_out: str) -> None:
         section = heater_ini_section(heater_id)
@@ -199,7 +181,7 @@ class HeaterHalMapper:
                          ("SPmin", "SPMIN"), ("SPmax", "SPMAX"), ("CVmin", "CVMIN"), ("CVmax", "CVMAX")):
             fragment.set(pid, **{pin: f"[{section}]PID_{key}"})
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0311 One heater/heated_bed/extruder tool's thermal half
     @staticmethod
     def _watermark_loop(
         fragment: HalFragment, heater: Tool, heater_id: str, sensor_id: str | None, loop_out: str
@@ -236,7 +218,7 @@ class HeaterHalMapper:
 
     # -- shared -------------------------------------------------------------- #
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0311 One heater/heated_bed/extruder tool's thermal half
     @staticmethod
     def _request(
         fragment: HalFragment,

@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0346
+title: Canonical name, pin-splitting, and board-chip derivation helpers
+status: ACTIVE
+language: python
+framework: fastapi
+layer: parser
+symbolName: naming
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0077 (printer.cfg is parsed into a strict dataclass graph with actionable errors)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.519Z
+updatedAt: 2026-12-28T23:01:18.151Z
+anchorHashes:
+  backend/system/services/machineconfig/parser/naming.py#method:INT-0346:chip_for_board: sha256:2c9a92440ff6994d
+  backend/system/services/machineconfig/parser/naming.py#method:INT-0346:split_pin: sha256:138e85aac35d68b1
+  backend/system/services/machineconfig/parser/naming.py#method:INT-0346:_strip_modifiers: sha256:19c15ea42c10f842
+  backend/system/services/machineconfig/parser/naming.py#method:INT-0346:derive_heater_name: sha256:84ed944abf6a2583
+  backend/system/services/machineconfig/parser/naming.py#method:INT-0346:derive_heater_sensor_id: sha256:f3f5b00b44e4da2b
+  backend/system/services/machineconfig/parser/naming.py#method:INT-0346:derive_fan_name: sha256:b19af23676433ba7
+  backend/system/services/machineconfig/parser/naming.py#method:INT-0346:derive_axis_letter: sha256:1bf0c1c32e384343
+  backend/system/services/machineconfig/parser/naming.py#method:INT-0346:derive_spindle_name: sha256:72108062d47546be

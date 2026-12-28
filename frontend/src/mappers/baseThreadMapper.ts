@@ -10,7 +10,7 @@ import { McuState } from "../entities/mcu/McuState";
 import { SpeedOverride } from "../entities/axis/SpeedOverride";
 
 
-// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+// @intent:INT-0490 baseThreadMapper
 export function toAxisState(wire: unknown): AxisState {
   if (!wire || typeof wire !== "object") return new AxisState()
   const w = wire as Record<string, unknown>
@@ -26,7 +26,7 @@ export function toAxisState(wire: unknown): AxisState {
   })
 }
 
-// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+// @intent:INT-0490 baseThreadMapper
 export function toAxesMap(wire: unknown): Record<string, AxisState> {
   if (!wire || typeof wire !== "object") return {}
   const out: Record<string, AxisState> = {}
@@ -40,7 +40,7 @@ export function toAxesMap(wire: unknown): Record<string, AxisState> {
 }
 
 
-// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+// @intent:INT-0490 baseThreadMapper
 export function toMcuState(wire: unknown): McuState {
   if (!wire || typeof wire !== "object") return new McuState()
   const w = wire as Record<string, unknown>
@@ -51,7 +51,7 @@ export function toMcuState(wire: unknown): McuState {
   })
 }
 
-// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+// @intent:INT-0490 baseThreadMapper
 export function toMcuMap(wire: unknown): Record<string, McuState> {
   if (!wire || typeof wire !== "object") return {}
   const out: Record<string, McuState> = {}
@@ -64,7 +64,7 @@ export function toMcuMap(wire: unknown): Record<string, McuState> {
 }
 
 
-// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+// @intent:INT-0490 baseThreadMapper
 export function toSpeedOverride(wire: unknown): SpeedOverride {
   if (!wire || typeof wire !== "object") return new SpeedOverride()
   const w = wire as Record<string, unknown>
@@ -76,7 +76,7 @@ export function toSpeedOverride(wire: unknown): SpeedOverride {
 
 
 /** The snapshot's ``io`` block; missing lists become empty ones. */
-// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+// @intent:INT-0490 baseThreadMapper
 export function toIoState(wire: unknown): IoState {
   if (!wire || typeof wire !== "object") return EMPTY_IO;
   const w = wire as Partial<IoState>;
@@ -88,7 +88,7 @@ export function toIoState(wire: unknown): IoState {
   } as IoState;
 }
 
-// @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+// @intent:INT-0490 baseThreadMapper
 export function toSnapshot(wire: unknown): Snapshot {
   if (!wire || typeof wire !== "object") {
     return new Snapshot();

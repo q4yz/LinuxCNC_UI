@@ -1,9 +1,5 @@
 <script setup lang="ts">
 // Heater controls — shared by ``HeatedBedCard`` and ``ExtruderCard``.
-// Reads the typed ``HeaterState`` from the base-thread snapshot
-// (``actualCelsius`` / ``targetCelsius`` / ``minTemp`` / ``maxTemp``).
-// The set-point input is a local working value: the snapshot replaces
-// the entity every second, so binding to it would wipe what is typed.
 
 import { computed, ref, watch } from "vue";
 
@@ -48,14 +44,14 @@ const marker = computed(() => {
   return f === null ? null : f * 100;
 });
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0415 Heater controls — shared by HeatedBedCard and ExtruderCard
 async function applyTemp() {
   const t = clampTarget(inputTemp.value, props.heater);
   inputTemp.value = t;
   await toolStore.sendToolTarget(props.toolId, t);
 }
 
-// @intent:INT-0106 Machine cards show store state and send commands through facades
+// @intent:INT-0415 Heater controls — shared by HeatedBedCard and ExtruderCard
 async function turnOff() {
   inputTemp.value = 0;
   await toolStore.sendToolTarget(props.toolId, 0);

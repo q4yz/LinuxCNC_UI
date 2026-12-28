@@ -1,8 +1,4 @@
-"""Klipper pin string -> :class:`ParsedPin`.
-
-Pure translation, no I/O — the mapper layer's contract
-(``.agent/context/BACKEND_LAYERS.md`` § 1.4).
-"""
+"""Klipper pin string -> :class:`ParsedPin`."""
 
 from __future__ import annotations
 

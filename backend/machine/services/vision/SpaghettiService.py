@@ -1,18 +1,5 @@
 """Spaghetti detection: watches a print with the camera (UI setting
-``smart.spaghetti``, off by default).
-
-While a program runs, one picture every :attr:`INTERVAL_S` goes to the
-chosen detector (``services.vision.detectors``, an exchangeable interface;
-``.agent/component/failure_detector.md``). :attr:`CONFIRM` bad pictures in a
-row raise the notice in the UI, and pause the print when
-``smart.spaghetti_action`` is ``pause``.
-
-It is a helper, not a safety device: a camera or detector that fails never
-stops a print, it says so in the console once per print and in the state.
-
-What a detector needs is downloaded when the setting is on and no print
-runs, into ``data/detectors/<id>``.
-"""
+``smart.spaghetti``, off by default)."""
 from __future__ import annotations
 
 import asyncio

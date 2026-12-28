@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0342
+title: MCU inventory and hal_type assembly for hardware.json v2
+status: ACTIVE
+language: python
+framework: fastapi
+layer: generator
+symbolName: hwjson_mcus
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0078 (hardware.json is generated from the parsed graph as the backends' one hardware overview)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.518Z
+updatedAt: 2026-12-28T23:01:18.150Z
+anchorHashes:
+  backend/system/services/machineconfig/hwjson_mcus.py#method:INT-0342:build_mcu_inventory: sha256:24cf0b49fe8f8ad8

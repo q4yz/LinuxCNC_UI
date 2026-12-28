@@ -1,0 +1,47 @@
+schemaVersion: 1
+id: INT-0195
+title: Klipper-side data model
+status: ACTIVE
+language: python
+framework: fastapi
+layer: model
+symbolName: KlipperModels
+symbolKind: file
+reason: |-
+  Klipper-side data model.
+
+  Dataclasses produced by :mod:`backend.MachineConfigParser`
+  from a Klipper ``.cfg`` source. Every type here describes a piece of the
+  *input* configuration; the LinuxCNC-side mirror lives in
+  :mod:`.LinuxCNCModels`.
+
+  Keeping the two sides in separate files makes the one-to-many
+  relationship between an :class:`~.LinuxCNCModels.Axis` and its
+  list of :class:`~.LinuxCNCModels.Joint` objects explicit — a
+  single Klipper stepper (or several) flows through one joint; the
+  axis is the LinuxCNC-level grouping that owns the list.
+
+  Heater extraction onto ``hardware.json`` is its own concern; see
+  :mod:`backend.services.machineconfig.HeaterExtractor`.
+
+  Related: INT-0043 (Machine configuration is typed models; hardware.json stays a dict validated per record)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.451Z
+updatedAt: 2026-12-28T23:01:18.087Z
+anchorHashes:
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0195:connection_to_hal_type: sha256:a16182f3d314d92f
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0195:section_name: sha256:88efe94a1f37a7c1
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0195:is_hal: sha256:321dfbf1d62d04e6
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0195:is_board_pin: sha256:119cc23a301e8441
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0195:steps_per_mm: sha256:06186fc7b18126f9
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0195:steps_per_unit: sha256:295119be6da7620d
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0195:has_buffer: sha256:3979789bc0095f1b
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0195:hal_type: sha256:72bc23a725692576
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0195:mcu: sha256:8cc1c9e1e465975b
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0195:spindle_digital: sha256:87d396cbb7e78479
+  backend/common/models/machineconfig/KlipperModels.py#method:INT-0195:find_stepper: sha256:5e2a6e73f2a420d3

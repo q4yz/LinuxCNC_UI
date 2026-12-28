@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0280
+title: macros
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: macros
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.492Z
+updatedAt: 2026-12-28T23:01:18.125Z
+anchorHashes:
+  backend/system/routers/macros.py#method:INT-0280:list_macros: sha256:0e0d6cdb4463fe21
+  backend/system/routers/macros.py#method:INT-0280:read_macro: sha256:bfeaffee2452d734
+  backend/system/routers/macros.py#method:INT-0280:write_macro: sha256:c2121b3a72b7b5a1
+  backend/system/routers/macros.py#method:INT-0280:delete_macro: sha256:dd7404bf80dcf6fd
+  backend/system/routers/macros.py#method:INT-0280:read_macro_content: sha256:5002aa1d3bd1e34a
+  backend/system/routers/macros.py#method:INT-0280:write_macro_content: sha256:d5c9f90cce7cc6eb

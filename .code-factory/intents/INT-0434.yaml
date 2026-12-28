@@ -1,0 +1,33 @@
+schemaVersion: 1
+id: INT-0434
+title: Shared, per-browser setting controlling 3D-viewer render quality
+status: ACTIVE
+language: typescript
+framework: vue
+layer: composable
+symbolName: useRenderQuality
+symbolKind: file
+reason: |-
+  Shared, per-browser setting controlling 3D-viewer render quality.
+
+  Defaults to "high" (antialias + full devicePixelRatio) so nothing
+  changes visually until someone opts out. On a GPU-less Raspberry
+  Pi 4, antialiasing and a >1 device pixel ratio both multiply the
+  per-pixel work of every WebGL render pass; "low" trades that
+  polish for a lighter render. Persisted in localStorage (not a
+  backend settings module — there's no ``viewer`` module on the
+  backend, and this is a purely client-side rendering knob) so the
+  choice survives reloads. State is module-scope so every viewer
+  instance and the toggle control share one value.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.538Z
+updatedAt: 2026-12-28T23:01:18.189Z
+anchorHashes:
+  frontend/src/composables/useRenderQuality.ts#method:INT-0434:readStored: sha256:4e36d05a099fbb35
+  frontend/src/composables/useRenderQuality.ts#method:INT-0434:setQuality: sha256:7cf6cee3e1b86e81
+  frontend/src/composables/useRenderQuality.ts#method:INT-0434:useRenderQuality: sha256:5cfae5ab8af994a0

@@ -1,11 +1,4 @@
 // Temperature domain entities.
-//
-// Two flavours of reading come off the backend base-thread snapshot:
-//   - `SensorReading`: read-only, only carries the actual temp.
-//   - `HeaterReading`: controllable, carries target + min/max too.
-//
-// The discriminator lives in the mapper (`wire.target !== undefined`)
-// so the entity layer never has to look at wire-shape details.
 
 import { EntityId } from "../common/EntityId";
 import { Temperature } from "../common/Temperature";
@@ -49,13 +42,13 @@ export class SensorReading {
   }
 
   /** Format the actual temp for the active display unit. */
-  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+  // @intent:INT-0458 Temperature domain entities
   formatActual(unit: TemperatureUnit): string {
     return this._actual.formatIn(unit);
   }
 
   /** Plain number in the active unit. */
-  // @intent:INT-0089 Entities mirror the response models and mappers convert wire shapes into them
+  // @intent:INT-0458 Temperature domain entities
   actualInUnit(unit: TemperatureUnit): number {
     return this._actual.toUnit(unit);
   }

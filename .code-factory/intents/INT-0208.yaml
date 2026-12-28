@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0208
+title: /api/v1/calibration
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: calibration
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.453Z
+updatedAt: 2026-12-28T23:01:18.092Z
+anchorHashes:
+  backend/machine/routers/calibration.py#method:INT-0208:_list: sha256:11c2ac74ef329ed5
+  backend/machine/routers/calibration.py#method:INT-0208:get_calibrations: sha256:321335a0f7285e8a
+  backend/machine/routers/calibration.py#method:INT-0208:start_calibration: sha256:4fdfcfe08d5efe89
+  backend/machine/routers/calibration.py#method:INT-0208:submit_result: sha256:90e69b7332b81bca
+  backend/machine/routers/calibration.py#method:INT-0208:set_reminder: sha256:7ec4787c04d745f0
+  backend/machine/routers/calibration.py#method:INT-0208:clear_values: sha256:6c321aeb73de286f

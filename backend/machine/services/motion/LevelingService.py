@@ -1,8 +1,6 @@
 """``G29`` — level the machine (`.agent/component/bed_mesh.md` § 5,
 `z_tilt.md`): ``Z_TILT_ADJUST`` when it has ``[z_tilt]``, then
-``BED_MESH_CALIBRATE`` when it has ``[bed_mesh]``. A print's start
-G-code ``G29`` (``PrintStartService``) and MDI ``G29`` run it.
-"""
+``BED_MESH_CALIBRATE`` when it has ``[bed_mesh]``."""
 from __future__ import annotations
 
 import logging
@@ -20,7 +18,7 @@ _worker: Optional[threading.Thread] = None
 _lock = threading.Lock()
 
 
-# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+# @intent:INT-0250 G29 — level the machine (.agent/component/bed_mesh.md § 5, z_tilt.md)
 def level(stat: Any, tilt: bool = True, mesh_too: bool = True, adaptive: Optional[bool] = None,
           what: str = "G29") -> Optional[str]:
     """Run whatever the machine has, on the calling worker; the reason it
@@ -57,12 +55,12 @@ def level(stat: Any, tilt: bool = True, mesh_too: bool = True, adaptive: Optiona
     return None
 
 
-# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+# @intent:INT-0250 G29 — level the machine (.agent/component/bed_mesh.md § 5, z_tilt.md)
 def is_running() -> bool:
     return _worker is not None and _worker.is_alive()
 
 
-# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+# @intent:INT-0250 G29 — level the machine (.agent/component/bed_mesh.md § 5, z_tilt.md)
 def start(busy: bool = False) -> None:
     """MDI ``G29``: :func:`level` on a worker thread."""
     global _worker
@@ -72,7 +70,7 @@ def start(busy: bool = False) -> None:
         if is_running():
             raise ConflictError("Leveling is already running.")
 
-        # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
+        # @intent:INT-0250 G29 — level the machine (.agent/component/bed_mesh.md § 5, z_tilt.md)
         @stoppable_sequence()
         def run() -> None:
             reason = level(get_stat_channel())

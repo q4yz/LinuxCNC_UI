@@ -1,30 +1,4 @@
-"""Timelapse: camera frames of every print, then a video.
-
-On (UI setting ``timelapse.enabled``, on unless switched off), every job
-the :class:`~services.program.JobTracker.JobTracker` runs is recorded. A
-frame is taken:
-
-* **slicer** — at the slicer's own timelapse frames, when the file has
-  them (``TIMELAPSE_TAKE_FRAME``, ``M240``, Bambu's ``M971 S11``): the
-  converter turned each into a short dwell marked ``[timelapse frame]``
-  and the frame is taken while the head stands there (its layer-change
-  G-code put it where the slicer wants it);
-* **layer** — else at every layer change (``;LAYER_CHANGE``,
-  ``; CHANGE_LAYER``, ``;LAYER:<n>``, kept by the converter), without
-  moving the head;
-* **interval** — a file without either: every :attr:`INTERVAL_S`;
-
-plus one last frame of the finished part. A frame is one JPEG cut from
-the default camera's MJPEG stream (the fan-out the browser's live view
-uses); ``ffmpeg`` (when installed) renders ``timelapse.mp4`` at
-:attr:`FPS` once the print ended.
-
-The last :attr:`RECENT` prints' timelapses are kept on their own: a new
-print drops the oldest. A **saved** one is kept until it is deleted.
-
-Each print is a folder in ``data/timelapse/<id>/``: ``frame_00001.jpg``...,
-``meta.json`` and ``timelapse.mp4``.
-"""
+"""Timelapse: camera frames of every print, then a video."""
 from __future__ import annotations
 
 import asyncio

@@ -1,0 +1,40 @@
+schemaVersion: 1
+id: INT-0393
+title: The Files page's Timelapse tab (TimelapseService)
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: TimelapsePanel
+symbolKind: file
+reason: |-
+  The Files page's Timelapse tab (``TimelapseService``): the last three
+  prints' timelapses on top (newest first; a new print drops the oldest),
+  below them the saved ones, a player, and the switch that records every
+  print (machine-wide setting ``timelapse.enabled``, on by default).
+
+  The player shows the MP4 when the machine rendered one (ffmpeg
+  installed), else it steps through the frames itself.
+
+  Related: INT-0105 (File explorers and the editor share listing, drag and drop and the universal editor)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.534Z
+updatedAt: 2026-12-28T23:01:18.171Z
+anchorHashes:
+  frontend/src/components/files/TimelapsePanel.vue#method:INT-0393:load: sha256:aa3b32c7c28379c0
+  frontend/src/components/files/TimelapsePanel.vue#method:INT-0393:toggle: sha256:8027d06e97fccf5d
+  frontend/src/components/files/TimelapsePanel.vue#method:INT-0393:modeLabel: sha256:862a01f2b533206d
+  frontend/src/components/files/TimelapsePanel.vue#method:INT-0393:save: sha256:f10ee98c8fbb32f8
+  frontend/src/components/files/TimelapsePanel.vue#method:INT-0393:remove: sha256:f90f0e271fa7b173
+  frontend/src/components/files/TimelapsePanel.vue#method:INT-0393:stopPlayback: sha256:945d33159b8005c4
+  frontend/src/components/files/TimelapsePanel.vue#method:INT-0393:play: sha256:ad71ba4093bebd58
+  frontend/src/components/files/TimelapsePanel.vue#method:INT-0393:show: sha256:54b8bf2d438c4866
+  frontend/src/components/files/TimelapsePanel.vue#method:INT-0393:close: sha256:83de5b0287fce9d4
+  frontend/src/components/files/TimelapsePanel.vue#method:INT-0393:when: sha256:fcf6958c4d400ee5
+  frontend/src/components/files/TimelapsePanel.vue#method:INT-0393:duration: sha256:e820c862f58d31b4
+  frontend/src/components/files/TimelapsePanel.vue#method:INT-0393:frameTransform: sha256:cce4d15bd26c313c

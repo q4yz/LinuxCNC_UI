@@ -7,7 +7,18 @@ framework: fastapi
 layer: service
 symbolName: HalPinService
 symbolKind: class
-reason: LinuxCNC's hal module only creates a userspace component's pins before ready(), and a write before the component exists is lost; the machine backend must also run inside LinuxCNC while the config domains stay in the system backend.
+reason: |-
+  LinuxCNC's hal module only creates a userspace component's pins before ready(), and a write before the component exists is lost; the machine backend must also run inside LinuxCNC while the config domains stay in the system backend.
+
+  The lifecycle every service with ``webgui.*`` HAL pins follows.
+
+  LinuxCNC's ``hal`` module creates a userspace component's pins only
+  before ``ready()``: so first every service queues its pins
+  (:meth:`HalPinService.preload_hal_pins`), then the ``webgui`` component
+  is locked (``HalPin.initialize_component``), then every service writes
+  its start values (:meth:`HalPinService.apply_initial`) — a write before
+  the component exists is lost. ``main.setup_hal_pins`` runs the three
+  steps over :func:`services.HalPinServices.hal_pin_services`.
 whyThisWorkedBest: Three passes over one ordered list of services (queue pins, lock the webgui component, apply initial values) make the order explicit and testable; main.py wires only what needs a live LinuxCNC session.
 alternativesRejected:
   - "Each service creating its pins on first use: pins after ready() fail and early writes vanish."
@@ -21,15 +32,7 @@ tags:
   - machine-backend
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:22.000Z
-updatedAt: 2026-12-26T19:34:52.320Z
+updatedAt: 2026-12-28T23:01:18.009Z
 anchorHashes:
-  backend/machine/main.py#method:INT-0050:setup_hal_pins: sha256:a9751aa1d3dfb64e
-  backend/machine/main.py#method:INT-0050:lifespan: sha256:36bd6144f91d7175
-  backend/machine/main.py#method:INT-0050:start_watchdog_if_available: sha256:e98693d0762a3e56
-  backend/machine/main.py#method:INT-0050:stop_watchdog_if_running: sha256:1e6c758b21b6bf9c
-  backend/machine/main.py#method:INT-0050:read_root: sha256:dedc788ff7cd2ba6
-  backend/machine/main.py#method:INT-0050:machine_health: sha256:636da9e0bc1530f6
-  backend/machine/main.py#method:INT-0050:_linuxcnc_reachable: sha256:1272d64e42f9efa1
   backend/machine/services/HalPinService.py#method:INT-0050:preload_hal_pins: sha256:caf17da24cadd93c
   backend/machine/services/HalPinService.py#method:INT-0050:apply_initial: sha256:6ff51647c9efb88c
-  backend/machine/services/HalPinServices.py#method:INT-0050:hal_pin_services: sha256:e2c19d83fd895966

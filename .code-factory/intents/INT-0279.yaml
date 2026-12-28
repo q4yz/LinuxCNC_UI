@@ -1,0 +1,97 @@
+schemaVersion: 1
+id: INT-0279
+title: HTTP router for the machineconfig module
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: machineconfig
+symbolKind: file
+reason: |-
+  HTTP router for the machineconfig module.
+
+  Endpoint groups (mounted by the registry under
+  ``/api/v1/modules/machineconfig``):
+
+  * **Profiles CRUD** — full hierarchical read/write of
+    ``machine_config/profiles`` (list, read, write, create folder,
+    create file, delete, rename). Backed by
+    :class:`ConfigFileService`. Each listed file also carries
+    ``has_marker`` — whether it contains the ``#Start`` token, a purely
+    cosmetic readiness badge in the frontend explorer.
+  * **Machines (template generation + CRUD)** — ``POST
+    /machines/generate`` parses a profile and writes the per-machine
+    template set (``machine.cfg``, ``hardware.json``, ``machine.ini``,
+    ``machine.hal``, ``custom.hal``, ``webgui_connections.hal``,
+    ``tool.tbl``) under ``machine_config/machines/<name>/configs/``;
+    the remaining ``/machines/...`` endpoints mirror the profiles CRUD
+    surface for hand-editing the generated templates. Backed by
+    :mod:`services.machinetemplates`.
+  * **M-codes** — ``GET/PUT/DELETE /m-codes/...`` exposes the bare
+    ``M<num>`` files under ``machine_config/m_codes/`` so the
+    universal editor can edit them the same way it edits
+    ``.cfg`` / ``.ini`` profiles. Backed by
+    :class:`MCodeFileService` (same instance the macros module's
+    ``?kind=mcode`` path uses).
+
+  The router is intentionally a thin HTTP wrapper: every filesystem
+  operation is delegated to the corresponding service.
+
+  A previous revision of this router also exposed a pluggable
+  ``Compiler`` framework (``GET /compilers``, ``POST /compile``,
+  ``GET /staged`` + content) that translated a profile into a Remora
+  ``config.txt`` flash payload staged under
+  ``machine_config/ready_for_deploy``. That framework — and the
+  Remora-specific flashing concept generally — has been retired in
+  favour of the template generator above.
+
+  A later revision also had a ``machine_config/active`` deploy step
+  (``GET /active`` + content, ``POST /deploy``, ``GET /machine-name``)
+  that copied a generated machine's templates into a fixed ``active/``
+      folder before starting. That's gone too: a machine's config now
+      lives directly under ``machine_config/machines/<name>/`` and is
+      addressed by name — see
+      ``MachineLifecycleService.start()``/``machine_ini()`` (system
+      service) and ``HardwareConfigService`` (machine backend) /
+      ``domain_file_services.paths.default_machine_hardware_json``
+      (shared) for how the machine backend resolves the *current* machine's
+      ``hardware.json`` without either app depending on the other's
+      process being up.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.492Z
+updatedAt: 2026-12-28T23:01:18.124Z
+anchorHashes:
+  backend/system/routers/machineconfig.py#method:INT-0279:register_exception_handlers: sha256:898e141bea9b59ec
+  backend/system/routers/machineconfig.py#method:INT-0279:_config_validation_exception_handler: sha256:b5c16c5eec22fb8a
+  backend/system/routers/machineconfig.py#method:INT-0279:_has_marker: sha256:845c29d2b121f77b
+  backend/system/routers/machineconfig.py#method:INT-0279:get_profiles_tree: sha256:846f594280b24ff8
+  backend/system/routers/machineconfig.py#method:INT-0279:read_profile: sha256:26f8bcf3105113ca
+  backend/system/routers/machineconfig.py#method:INT-0279:save_profile: sha256:e87a9e653eca714c
+  backend/system/routers/machineconfig.py#method:INT-0279:create_folder: sha256:b4268cb00c64e032
+  backend/system/routers/machineconfig.py#method:INT-0279:create_file: sha256:0831fdfdcc05d869
+  backend/system/routers/machineconfig.py#method:INT-0279:upload_profile: sha256:db6db692d6ea40b5
+  backend/system/routers/machineconfig.py#method:INT-0279:copy_profiles_entry: sha256:d97822e884265226
+  backend/system/routers/machineconfig.py#method:INT-0279:rename_profile: sha256:e77a8319b31641eb
+  backend/system/routers/machineconfig.py#method:INT-0279:delete_profile: sha256:2b8b340d23b7b408
+  backend/system/routers/machineconfig.py#method:INT-0279:get_machines_tree: sha256:26f2c0dd98d261d5
+  backend/system/routers/machineconfig.py#method:INT-0279:_running_main_machine: sha256:f307b8baaa9e239b
+  backend/system/routers/machineconfig.py#method:INT-0279:generate_machine: sha256:cb04043a13f4a917
+  backend/system/routers/machineconfig.py#method:INT-0279:read_machine_file: sha256:d6993cd7b764ae7e
+  backend/system/routers/machineconfig.py#method:INT-0279:save_machine_file: sha256:f5960b9507f08891
+  backend/system/routers/machineconfig.py#method:INT-0279:create_machine_folder: sha256:385eb77730783c95
+  backend/system/routers/machineconfig.py#method:INT-0279:create_machine_file: sha256:c180ec5ec93200a8
+  backend/system/routers/machineconfig.py#method:INT-0279:upload_machine_file: sha256:8dee071cb3a113e5
+  backend/system/routers/machineconfig.py#method:INT-0279:upload_machine_file_to_board: sha256:2d08a33ba0b23515
+  backend/system/routers/machineconfig.py#method:INT-0279:copy_machines_entry: sha256:4b57085d83430a38
+  backend/system/routers/machineconfig.py#method:INT-0279:rename_machine_entry: sha256:ecbdd9a6a6c7c64c
+  backend/system/routers/machineconfig.py#method:INT-0279:delete_machine_entry: sha256:e930cf294db5d844
+  backend/system/routers/machineconfig.py#method:INT-0279:_validate_mcode_name: sha256:ea87d16bfc1a8934
+  backend/system/routers/machineconfig.py#method:INT-0279:list_mcodes: sha256:59f3b7e3485c474d
+  backend/system/routers/machineconfig.py#method:INT-0279:read_mcode: sha256:49d680f7fda40991
+  backend/system/routers/machineconfig.py#method:INT-0279:write_mcode: sha256:2456b534046e07aa
+  backend/system/routers/machineconfig.py#method:INT-0279:delete_mcode: sha256:0ef60ade7f1f20ac

@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: INT-0238
+title: Service responsible for aggregating and building the base-thread
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: BaseThreadService
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0060 (Telemetry is a 10 Hz servo-thread WebSocket and a 1 Hz base-thread snapshot)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.470Z
+updatedAt: 2026-12-28T23:01:18.106Z
+anchorHashes:
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0238:get_snapshot: sha256:5a4ce133fdf1f773
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0238:get_base_response: sha256:7b171df970381e06
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0238:get_static_response: sha256:75d0c34fb7fcdd21
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0238:_read_progress: sha256:5248a6ef74c1eded
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0238:_tools_snapshot: sha256:9772029ae8dc5bca
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0238:_sensors_snapshot: sha256:475c99a6bc3466d9
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0238:_axis_state: sha256:4fce5202066f770c
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0238:_io_state: sha256:06fad39908f527b9
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0238:_led_state: sha256:29893a5d13aade8a
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0238:_print_tuning_state: sha256:f661ff71a1f8f9c1
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0238:_ams_state: sha256:de74e2d9cb09994a
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0238:_mcu_state: sha256:b2019c090cac9321
+  backend/machine/services/machine/BaseThreadService.py#method:INT-0238:get_base_thread_service: sha256:2e467c98fb6ff905

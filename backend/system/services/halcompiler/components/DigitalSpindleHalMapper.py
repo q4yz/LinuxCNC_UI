@@ -1,19 +1,4 @@
-"""One digital spindle -> :class:`HalFragment` (`.agent/component/digital_spindle.md` § 3).
-
-Transport-independent: this mapper never mentions RS-485, Modbus or
-EtherCAT. It emits the hardware-agnostic half of the spindle wiring
-(scale stages, at-speed derivation, health exports) plus a
-:class:`PinRequest` per declared pin; whichever MCU router owns the
-pin's `<mcu_id>:` prefix supplies the other half. That split is what
-lets one spindle template serve every transport (README § 2 — a
-`vfd_rs485` MCU is capability class C, "carries a spindle, never a
-joint").
-
-Runs once per `tools[]` entry of `type == "spindle_digital"`,
-independent of the machine's motion capability class — a spindle has
-its own MCU and is never dispatched through
-:class:`.StepperHalMapper`/:class:`.RemoraStepperHalMapper`.
-"""
+"""One digital spindle -> :class:`HalFragment` (`.agent/component/digital_spindle.md` § 3)."""
 
 from __future__ import annotations
 
@@ -47,7 +32,7 @@ class _SpindleContext:
         self.spindle_id = spindle.id
         self.n = spindle.spindle_number or 0
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0304 One digital spindle -> :class:HalFragment
     def request(self, field: str, signal: str, role: PinRole) -> None:
         """Helper to conditionally append a PinRequest if the field exists."""
         raw: str | None = getattr(self.spindle, field)
@@ -61,7 +46,7 @@ class _SpindleContext:
                 )
             )
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0304 One digital spindle -> :class:HalFragment
     def build_speed_command(self) -> None:
         """Generates speed scaling logic and routes the winning speed to the drive.
 
@@ -107,7 +92,7 @@ class _SpindleContext:
         get_signal(target_signal).write(f"{mux_name}.out")
         self.request("speed_pin", target_signal, PinRole.SPINDLE_OUT)
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0304 One digital spindle -> :class:HalFragment
     def build_run_reverse(self) -> None:
         get_signal("spindle-forward").write(f"spindle.{self.n}.forward")
         self.request("run_pin", "spindle-forward", PinRole.SPINDLE_OUT)
@@ -116,7 +101,7 @@ class _SpindleContext:
             get_signal("spindle-reverse").write(f"spindle.{self.n}.reverse")
             self.request("reverse_pin", "spindle-reverse", PinRole.SPINDLE_OUT)
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0304 One digital spindle -> :class:HalFragment
     def build_feedback_and_at_speed(self) -> None:
         has_speed_fb = bool(self.spindle.speed_fb_pin)
         has_at_speed = bool(self.spindle.at_speed_pin)
@@ -153,7 +138,7 @@ class _SpindleContext:
         else:
             self.fragment.set(f"spindle.{self.n}", at_speed="true")
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0304 One digital spindle -> :class:HalFragment
     def build_health(self) -> None:
         for field, suffix in _HEALTH_PINS:
             if getattr(self.spindle, field):
@@ -163,7 +148,7 @@ class _SpindleContext:
 class DigitalSpindleHalMapper:
     """Speed command, run/reverse, feedback/at-speed, health — one spindle."""
 
-    # @intent:INT-0075 Each component maps to a HalFragment; its realtime and UI halves are separate mappers
+    # @intent:INT-0304 One digital spindle -> :class:HalFragment
     @staticmethod
     def to_fragment(spindle: Tool) -> HalFragment:
         ctx = _SpindleContext(spindle)

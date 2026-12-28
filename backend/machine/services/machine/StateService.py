@@ -1,19 +1,4 @@
-"""State module service — :class:`StateService`.
-
-This is the canonical home for the machine-state / mode / MDI facade
-that used to live on ``backend.services.machine_service.MachineControlService``.
-The HTTP edge (``backend/modules/state/router.py``) is a thin wrapper
-around :func:`get_state_service`; this module owns all business
-logic. The operator-facing :class:`MachineState` enum lives in
-``dtos.state.MachineStateDto`` (pure Python, per the DTO-layer
-convention) and is re-exported here since ``SpindleDigitalService``
-and this module's own tests already import it from this path.
-
-The HTTP router imports only :func:`get_state_service` — never the
-class directly — so the singleton lifecycle mirrors the historical
-``get_machine_control_service`` pattern and a refactor of the
-facade does not touch the router.
-"""
+"""State module service — :class:`StateService`."""
 from __future__ import annotations
 
 import asyncio

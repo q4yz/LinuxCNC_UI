@@ -3,9 +3,6 @@
 // prints' timelapses on top (newest first; a new print drops the oldest),
 // below them the saved ones, a player, and the switch that records every
 // print (machine-wide setting ``timelapse.enabled``, on by default).
-//
-// The player shows the MP4 when the machine rendered one (ffmpeg
-// installed), else it steps through the frames itself.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { timelapseFacade, type Timelapse } from '../../facades/timelapseFacade'
 import { describeErrorOr } from '../../core/error-format'
@@ -27,7 +24,7 @@ const canDelete = computed(() => auth.can('files.write'))
 
 let poll: ReturnType<typeof setInterval> | null = null
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0393 The Files page's Timelapse tab (TimelapseService)
 async function load(): Promise<void> {
   try {
     const listing = await timelapseFacade.list()
@@ -43,7 +40,7 @@ async function load(): Promise<void> {
   }
 }
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0393 The Files page's Timelapse tab (TimelapseService)
 async function toggle(): Promise<void> {
   saving.value = true
   const want = !enabled.value
@@ -65,12 +62,12 @@ const MODE_LABEL: Record<string, string> = {
   interval: 'a frame every 30 s',
 }
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0393 The Files page's Timelapse tab (TimelapseService)
 function modeLabel(mode: string | undefined): string {
   return MODE_LABEL[mode ?? 'layer'] ?? mode ?? ''
 }
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0393 The Files page's Timelapse tab (TimelapseService)
 async function save(item: Timelapse): Promise<void> {
   try {
     await timelapseFacade.save(item.id)
@@ -80,7 +77,7 @@ async function save(item: Timelapse): Promise<void> {
   }
 }
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0393 The Files page's Timelapse tab (TimelapseService)
 async function remove(item: Timelapse): Promise<void> {
   const ok = await useConfirm({
     title: 'Delete timelapse',
@@ -106,14 +103,14 @@ const playing = ref(false)
 const fps = ref(15)
 let timer: ReturnType<typeof setInterval> | null = null
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0393 The Files page's Timelapse tab (TimelapseService)
 function stopPlayback(): void {
   playing.value = false
   if (timer) clearInterval(timer)
   timer = null
 }
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0393 The Files page's Timelapse tab (TimelapseService)
 function play(): void {
   const item = open.value
   if (!item || item.frames < 2) return
@@ -128,14 +125,14 @@ function play(): void {
 
 watch(fps, () => { if (playing.value) { stopPlayback(); play() } })
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0393 The Files page's Timelapse tab (TimelapseService)
 function show(item: Timelapse): void {
   open.value = item
   frame.value = item.frames
   stopPlayback()
 }
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0393 The Files page's Timelapse tab (TimelapseService)
 function close(): void {
   stopPlayback()
   open.value = null
@@ -152,12 +149,12 @@ watch(frame, (n) => {
 
 // -- formatting ------------------------------------------------------------ //
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0393 The Files page's Timelapse tab (TimelapseService)
 function when(t: number): string {
   return new Date(t * 1000).toLocaleString()
 }
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0393 The Files page's Timelapse tab (TimelapseService)
 function duration(item: Timelapse): string {
   if (!item.ended_at) return 'recording…'
   const s = Math.max(0, Math.round(item.ended_at - item.started_at))
@@ -166,7 +163,7 @@ function duration(item: Timelapse): string {
   return h ? `${h} h ${m} min` : `${m} min`
 }
 
-// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+// @intent:INT-0393 The Files page's Timelapse tab (TimelapseService)
 function frameTransform(item: Timelapse): string {
   const rotate = item.rotate ?? 0
   const mirror = Boolean(item.mirror)

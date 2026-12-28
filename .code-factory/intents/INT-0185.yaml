@@ -1,0 +1,21 @@
+schemaVersion: 1
+id: INT-0185
+title: SpindleAnalogMapper
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: SpindleAnalogMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.448Z
+updatedAt: 2026-12-28T23:01:18.082Z
+anchorHashes:
+  backend/common/mappers/tools/SpindleAnalogMapper.py#method:INT-0185:from_dict_to_SpindleAnalogPins: sha256:6955e10c710759aa
+  backend/common/mappers/tools/SpindleAnalogMapper.py#method:INT-0185:to_state_dto: sha256:b1d7aa16f1bd64f9

@@ -1,17 +1,4 @@
-"""The single UI settings store: backed by SQLite (``core.users_db``).
-
-Shared (admin / machine-wide) settings live in the ``user_settings`` table
-of ``users.db`` under :data:`core.users_db.SHARED_SETTINGS_OWNER` (``""``),
-alongside per-user personal settings. The frontend owns every setting's type,
-default and validation (``frontend/src/settings``); this module only guarantees:
-
-* keys are namespaced identifiers (``camera.ip_camera_url``);
-* values are JSON and bounded in size;
-* reads/writes are transactional via SQLite WAL, so other processes
-  (``ui_settings_reader``) see every saved value immediately.
-
-A key that was never written is simply *unset* — there are no backend defaults.
-"""
+"""The single UI settings store: backed by SQLite (``core.users_db``)."""
 from __future__ import annotations
 
 import json

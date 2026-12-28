@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0382
+title: CameraViewer
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: CameraViewer
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.532Z
+updatedAt: 2026-12-28T23:01:18.167Z
+anchorHashes:
+  frontend/src/components/camera/CameraViewer.vue#method:INT-0382:releaseStream: sha256:80b31bccd4342995
+  frontend/src/components/camera/CameraViewer.vue#method:INT-0382:streamUrlFor: sha256:f8914e1a1861dcf5
+  frontend/src/components/camera/CameraViewer.vue#method:INT-0382:openStream: sha256:481c3b3c55ba25f6
+  frontend/src/components/camera/CameraViewer.vue#method:INT-0382:scheduleStreamOpen: sha256:121a8bdfa3641a28
+  frontend/src/components/camera/CameraViewer.vue#method:INT-0382:handleStreamError: sha256:bbed6b85c8df94d2
+  frontend/src/components/camera/CameraViewer.vue#method:INT-0382:handleStreamLoad: sha256:d029b5cef5c04f25

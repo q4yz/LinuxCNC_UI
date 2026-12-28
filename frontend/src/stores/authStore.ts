@@ -1,10 +1,4 @@
 // Who is using this client (#131): the logged-in account, or a viewer.
-//
-// ``refresh()`` asks the backend (``/auth/me``): the role and what it may
-// do (``can``). A stored token the backend no longer accepts (password
-// changed elsewhere, account deleted) is dropped — the client is a
-// viewer again. Like SSH there is always a login: the default admin
-// ``remora`` / ``remora``; ``defaultPassword`` asks to change it.
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 

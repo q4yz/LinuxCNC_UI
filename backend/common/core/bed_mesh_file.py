@@ -1,12 +1,6 @@
 """Bed mesh files (`.agent/component/bed_mesh.md` § 4), shared by the
 system service (list / edit / activate) and the machine backend (writes a
-probed mesh).
-
-``bed_meshes/<name>.txt``: one ``x y z`` line per point on a regular
-grid, row by row, X fastest — LinuxCNC's ``gridprobe.ngc`` order, single
-spaces (the ``compensation`` component reads it with ``delimiter=" "``).
-The active copy, ``bed_mesh_active.txt``, starts with ``# mesh: <name>``.
-"""
+probed mesh)."""
 from __future__ import annotations
 
 from pathlib import Path

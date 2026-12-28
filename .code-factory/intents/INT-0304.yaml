@@ -1,0 +1,40 @@
+schemaVersion: 1
+id: INT-0304
+title: One digital spindle -> :class:HalFragment
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: DigitalSpindleHalMapper
+symbolKind: file
+reason: |-
+  One digital spindle -> :class:`HalFragment` (`.agent/component/digital_spindle.md` § 3).
+
+  Transport-independent: this mapper never mentions RS-485, Modbus or
+  EtherCAT. It emits the hardware-agnostic half of the spindle wiring
+  (scale stages, at-speed derivation, health exports) plus a
+  :class:`PinRequest` per declared pin; whichever MCU router owns the
+  pin's `<mcu_id>:` prefix supplies the other half. That split is what
+  lets one spindle template serve every transport (README § 2 — a
+  `vfd_rs485` MCU is capability class C, "carries a spindle, never a
+  joint").
+
+  Runs once per `tools[]` entry of `type == "spindle_digital"`,
+  independent of the machine's motion capability class — a spindle has
+  its own MCU and is never dispatched through
+  :class:`.StepperHalMapper`/:class:`.RemoraStepperHalMapper`.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.506Z
+updatedAt: 2026-12-28T23:01:18.134Z
+anchorHashes:
+  backend/system/services/halcompiler/components/DigitalSpindleHalMapper.py#method:INT-0304:request: sha256:c3f4b7095d48d588
+  backend/system/services/halcompiler/components/DigitalSpindleHalMapper.py#method:INT-0304:build_speed_command: sha256:764d3c13456cb49a
+  backend/system/services/halcompiler/components/DigitalSpindleHalMapper.py#method:INT-0304:build_run_reverse: sha256:b57dcfc6fc96d638
+  backend/system/services/halcompiler/components/DigitalSpindleHalMapper.py#method:INT-0304:build_feedback_and_at_speed: sha256:abae4b94ded73e9a
+  backend/system/services/halcompiler/components/DigitalSpindleHalMapper.py#method:INT-0304:build_health: sha256:2b9888724094d87f
+  backend/system/services/halcompiler/components/DigitalSpindleHalMapper.py#method:INT-0304:to_fragment: sha256:86e2c7b342495aac

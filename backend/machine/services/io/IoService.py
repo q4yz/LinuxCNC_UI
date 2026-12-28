@@ -1,22 +1,5 @@
 """Fans, ``[output_pin]`` outputs and ``[input_pin]`` inputs for the UI
-(`.agent/component/io_pins.md`).
-
-Every one is a ``webgui.<id>`` pin netted in ``webgui_connections.hal``:
-
-* a part fan: float, 0 ... 100 % into ``remora.SP.N`` (``FansService``
-  owns the pin — a heater-derived fan is left to its heater);
-* a switched output: bit; a PWM output: float in its ``scale`` units
-  (HAL scales it to %);
-* an input: bit, read only.
-
-An output an ``[input_pin]`` sets (``*_halpin_set``) is latched in HAL
-(``OutputLatchHalMapper``): the UI is one event of it — write the value
-to ``webgui.<id>`` (float), then toggle ``webgui.<id>-set`` — and the
-latched result comes back on ``webgui.<id>-state``.
-
-Outputs start at their profile ``value`` once the component is up
-(``apply_initial``).
-"""
+(`.agent/component/io_pins.md`)."""
 from __future__ import annotations
 
 import logging

@@ -1,27 +1,5 @@
 """Homing routine — runs a machine's ``[homing_override]``
-(`.agent/component/homing_override.md`).
-
-LinuxCNC cannot home from G-code: homing needs MANUAL mode and a
-program runs in AUTO. So the routine (``hardware.json``'s
-``homing_override.gcode``) runs here, one line at a time, on a worker
-thread like a macro (:class:`MacroExecutionService`):
-
-* ``G28 X`` — MANUAL mode, ``home(<joint of X>)``, wait until every
-  joint of X is homed (a gantry's twin joints home together through
-  their shared negative ``HOME_SEQUENCE``);
-* ``G28`` — ``home(-1)``: every joint by ``HOME_SEQUENCE``;
-* anything else — MDI, waiting until the interpreter is idle again.
-
-The routine stops at the first failure (E-stop, machine off, a line
-LinuxCNC rejects, a joint that stops homing without being homed, a
-timeout) and says why in the console log. The generator sets
-``[TRAJ] NO_FORCE_HOMING = 1`` for such a machine so the routine's
-moves run before every joint is homed; :meth:`require_homed` keeps a
-program from starting on a machine that is not.
-
-With the empty-bed check on (``services.vision.BedCheckService``) a homing
-that includes Z homes X and Y first, then looks at the bed, then homes Z.
-"""
+(`.agent/component/homing_override.md`)."""
 from __future__ import annotations
 
 import logging
@@ -240,7 +218,7 @@ class HomingRoutineService:
         execute_sync_cmd("mode", 1.0, _MODE_MANUAL)
         return None
 
-    # @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+    # @intent:INT-0248 Homing routine
     def _bed_guard(self) -> Optional[BedCheckService]:
         """The empty-bed check, when it is switched on."""
         if self._bed_check is None:
@@ -249,7 +227,7 @@ class HomingRoutineService:
             self._bed_check = get_bed_check_service()
         return self._bed_check if self._bed_check.enabled() else None
 
-    # @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+    # @intent:INT-0248 Homing routine
     def _home_guarded(self, stat: Any, step: HomingStep, guard: BedCheckService,
                       done: set[str]) -> tuple[Optional[str], bool]:
         """``step`` with the bed check in it: as soon as X and Y are homed
@@ -276,7 +254,7 @@ class HomingRoutineService:
             reason = self._home(stat, HomingStep(kind="home", line=step.line, axes=("Z",)))
         return reason, True
 
-    # @intent:INT-0110 Z homes only over an empty bed: X and Y home first, then one camera picture decides
+    # @intent:INT-0248 Homing routine
     def start_xy(self, then: Optional[Callable[[], None]] = None) -> None:
         """The homing as far as X and Y, then stop: the head where the bed
         check looks past it. Z is not homed. ``then``: see :meth:`start`."""

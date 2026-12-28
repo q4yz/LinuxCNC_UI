@@ -38,7 +38,7 @@ const nozzle = new THREE.Mesh(
   new THREE.MeshBasicMaterial({ color: 0xef4444 }),
 );
 
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0419 The machine's parts as the 3D viewer will show them
 function draw(): void {
   if (frame) return;
   frame = requestAnimationFrame(() => {
@@ -47,7 +47,7 @@ function draw(): void {
   });
 }
 
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0419 The machine's parts as the 3D viewer will show them
 function move(): void {
   if (!body) return;
   const at = [position.x, position.y, position.z];
@@ -59,7 +59,7 @@ function move(): void {
 }
 
 /** The whole machine in the picture. */
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0419 The machine's parts as the 3D viewer will show them
 function fit(): void {
   const sphere = body?.bounds()?.getBoundingSphere(new THREE.Sphere()) ?? new THREE.Sphere(new THREE.Vector3(100, 0, -100), 150);
   controls?.target.copy(sphere.center);
@@ -68,7 +68,7 @@ function fit(): void {
   draw();
 }
 
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0419 The machine's parts as the 3D viewer will show them
 function onChanged(loaded: boolean): void {
   draw();
   if (!body || !loaded) return;
@@ -80,7 +80,7 @@ function onChanged(loaded: boolean): void {
   }
 }
 
-// @intent:INT-0112 The machine body: uploaded models that move by the axis directions the operator picks
+// @intent:INT-0419 The machine's parts as the 3D viewer will show them
 function report(): void {
   const info: Record<string, ModelInfo> = {};
   for (const part of props.parts) {

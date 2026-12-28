@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: INT-0351
+title: "Motion section parsers: printer, stepper, endstop, extruder, tmc2209"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: parser
+symbolName: sections_motion
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0077 (printer.cfg is parsed into a strict dataclass graph with actionable errors)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.519Z
+updatedAt: 2026-12-28T23:01:18.153Z
+anchorHashes:
+  backend/system/services/machineconfig/parser/sections_motion.py#method:INT-0351:_parse_printer: sha256:69a1b650d07ec6ea
+  backend/system/services/machineconfig/parser/sections_motion.py#method:INT-0351:_parse_stepper: sha256:a31c5fb786e365e2
+  backend/system/services/machineconfig/parser/sections_motion.py#method:INT-0351:_parse_endstop: sha256:cbbbeb837378f64e
+  backend/system/services/machineconfig/parser/sections_motion.py#method:INT-0351:_parse_extruder: sha256:442278a532941391
+  backend/system/services/machineconfig/parser/sections_motion.py#method:INT-0351:_parse_tmc2209: sha256:f737023acb90071b
+  backend/system/services/machineconfig/parser/sections_motion.py#method:INT-0351:_sgthrs: sha256:f45700c400d284df

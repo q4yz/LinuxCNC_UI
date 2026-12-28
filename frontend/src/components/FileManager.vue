@@ -1,12 +1,5 @@
 <script setup lang="ts">
 // File manager — G-code programs under nc_files/, with project folders.
-// File calls go through ``filesFacade``, Load through ``progressFacade``;
-// rows are the shared ``FileEntry`` entity, addressed by their path
-// relative to nc_files/ (``project/part.ngc``). The open folder lives in
-// the URL (``?programsDir=``) so returning from the editor keeps it.
-// Upload / drop go into the open folder (shared ``FileDropZone``); the
-// blue ⊕ in the corner creates a folder. Routes the user to
-// ``EditorView`` on Edit so the page chrome stays visible while editing.
 
 import {ref, shallowRef, computed, onMounted, onBeforeUnmount, watch} from 'vue'
 

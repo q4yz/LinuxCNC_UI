@@ -6,7 +6,7 @@ from dtos.axis.SpeedOverrideDto import SpeedOverrideDTO
 from models.AxisModels import SpeedOverrideResponse
 
 
-# @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+# @intent:INT-0168 linuxcnc.stat -> SpeedOverrideDTO -> SpeedOverrideResponse
 def _finite(raw: Any, *, positive: bool) -> Optional[float]:
     try:
         value = float(raw)
@@ -22,7 +22,7 @@ def _finite(raw: Any, *, positive: bool) -> Optional[float]:
 class SpeedOverrideMapper:
     """``linuxcnc.stat`` -> ``SpeedOverrideDTO`` -> ``SpeedOverrideResponse``."""
 
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0168 linuxcnc.stat -> SpeedOverrideDTO -> SpeedOverrideResponse
     @classmethod
     def from_stat(cls, stat: Any) -> SpeedOverrideDTO:
         if stat is None:
@@ -34,7 +34,7 @@ class SpeedOverrideMapper:
             max_velocity=_finite(getattr(stat, "max_velocity", None), positive=True),
         )
 
-    # @intent:INT-0041 Mappers turn pins into state DTOs and DTOs into response models, one direction each
+    # @intent:INT-0168 linuxcnc.stat -> SpeedOverrideDTO -> SpeedOverrideResponse
     @classmethod
     def to_response(cls, dto: SpeedOverrideDTO, r: ResponseTier = ResponseTier.ALL) -> SpeedOverrideResponse:
         # Live values — only on the 1 Hz base tier (and ``all``).

@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: INT-0134
+title: Service factory helpers for domain file services
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: service_factory
+symbolKind: file
+reason: |-
+  Service factory helpers for domain file services.
+
+  Lives inside the ``domain_file_services`` package (moved from
+  ``factories/DomainFileServiceFactory.py`` during the two-service
+  split) so both the machine backend and the system service can share
+  the cached instances through one import path.
+
+  Related: INT-0044 (Every file root goes through one FileService with per-root policy)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.433Z
+updatedAt: 2026-12-28T23:01:18.061Z
+anchorHashes:
+  backend/common/domain_file_services/service_factory.py#method:INT-0134:_cache_key: sha256:3f73d3c9c9291359
+  backend/common/domain_file_services/service_factory.py#method:INT-0134:get_config_service: sha256:fe73503613b9cb94
+  backend/common/domain_file_services/service_factory.py#method:INT-0134:get_program_service: sha256:4c32a3957c4e125d
+  backend/common/domain_file_services/service_factory.py#method:INT-0134:get_mcode_service: sha256:f2fec1612b556c50
+  backend/common/domain_file_services/service_factory.py#method:INT-0134:get_macro_service: sha256:7c5972d0ccd62756
+  backend/common/domain_file_services/service_factory.py#method:INT-0134:get_machine_service: sha256:aaf92823370a86e7
+  backend/common/domain_file_services/service_factory.py#method:INT-0134:get_machine_model_service: sha256:c90723104165294e
+  backend/common/domain_file_services/service_factory.py#method:INT-0134:reset_service_cache: sha256:359457a5f5489b81

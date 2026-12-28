@@ -1,0 +1,55 @@
+schemaVersion: 1
+id: INT-0252
+title: Z tilt adjust
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: ZTiltService
+symbolKind: file
+reason: |-
+  Z tilt adjust — level a Z axis driven by several motors
+  (`.agent/component/z_tilt.md` § 4).
+
+  One round: lift to ``horizontal_move_z``, probe every point
+  (a probe move down to machine ``probe_min_z``, the height from
+  ``stat.probed_position``), fit a plane (``core.z_tilt``), move each Z
+  motor by the plane's height at its pivot minus the mean of those
+  heights. The move is a per-motor HAL offset (``ZTiltHalMapper``): this
+  service writes the target to ``webgui.ztilt-<k>``, a ``limit2`` ramps it
+  in. With ``retries`` it probes again until the probed heights differ by
+  no more than ``retry_tolerance``; a spread that grows means the pivots
+  do not match the motors and stops it.
+
+  Runs as ``POST /api/v1/ztilt/adjust`` (its own worker), or as a
+  ``Z_TILT_ADJUST`` line inside a macro or the homing routine (that
+  worker). Re-home Z afterwards (``G28 Z`` in the routine) if Z homes on
+  the probe: the mean height is kept, the reference point is not.
+
+  Related: INT-0065 (Probing, Z tilt, bed mesh and leveling share one MDI probing routine)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.479Z
+updatedAt: 2026-12-28T23:01:18.112Z
+anchorHashes:
+  backend/machine/services/motion/ZTiltService.py#method:INT-0252:settings: sha256:82c7e5061bd9d313
+  backend/machine/services/motion/ZTiltService.py#method:INT-0252:preload_hal_pins: sha256:ff8ca2e86466c09d
+  backend/machine/services/motion/ZTiltService.py#method:INT-0252:offsets: sha256:3522a56b216dd7e1
+  backend/machine/services/motion/ZTiltService.py#method:INT-0252:state: sha256:dfc62c5ff7486c62
+  backend/machine/services/motion/ZTiltService.py#method:INT-0252:is_running: sha256:835136e726e39fab
+  backend/machine/services/motion/ZTiltService.py#method:INT-0252:join: sha256:d3fcf28c60e48ec1
+  backend/machine/services/motion/ZTiltService.py#method:INT-0252:start: sha256:7ee6e4168bcca263
+  backend/machine/services/motion/ZTiltService.py#method:INT-0252:_run_worker: sha256:d8a309d3e744fac9
+  backend/machine/services/motion/ZTiltService.py#method:INT-0252:run: sha256:9c417f30f2382162
+  backend/machine/services/motion/ZTiltService.py#method:INT-0252:done: sha256:cef87f2c91d5bef9
+  backend/machine/services/motion/ZTiltService.py#method:INT-0252:_compensation_off: sha256:395dd943eef83321
+  backend/machine/services/motion/ZTiltService.py#method:INT-0252:_require_settings: sha256:3f26c867a85dccce
+  backend/machine/services/motion/ZTiltService.py#method:INT-0252:_check_machine: sha256:dc3bf244b851f840
+  backend/machine/services/motion/ZTiltService.py#method:INT-0252:_probe_all: sha256:dadd17ea08be129e
+  backend/machine/services/motion/ZTiltService.py#method:INT-0252:measured: sha256:f3014c2979d19966
+  backend/machine/services/motion/ZTiltService.py#method:INT-0252:_apply: sha256:8e76d162aec8f6b2
+  backend/machine/services/motion/ZTiltService.py#method:INT-0252:get_z_tilt_service: sha256:44e4284b90ef9f41

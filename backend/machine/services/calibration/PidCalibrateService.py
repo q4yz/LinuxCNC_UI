@@ -1,21 +1,5 @@
 """``PID_CALIBRATE HEATER=<name> TARGET=<°C>`` — Klipper's relay autotune on
-a PID heater.
-
-The heater's HAL loop has a ``tune-<id>`` mux between the PID output and the
-heater (`HeaterHalMapper`): while ``webgui.tune-<id>-enable`` is on (and the
-board answers, out of E-stop) the heater gets ``webgui.tune-<id>-duty``
-instead. This service switches full power on below ``TARGET - 5`` and off
-above ``TARGET`` (a relay), records the temperature peaks and, after 12 of
-them, computes Ziegler-Nichols gains (Klipper's ``calc_pid``)::
-
-    Ku = 4 * max_duty / (pi * amplitude)      Tu = the oscillation period
-    Kp = 0.6 * Ku    Ki = Kp / (0.5 * Tu)    Kd = Kp * 0.125 * Tu
-
-The duty is in percent (``PIDcontroller``'s ``CVmax`` 100 * max_power), so
-the gains fit ``pid_Kp`` / ``pid_Ki`` / ``pid_Kd`` of this machine's profile
-as they are: Klipper's own numbers (base 255) are 2.55 times larger.
-Nothing is written: the console prints the lines for the profile.
-"""
+a PID heater."""
 from __future__ import annotations
 
 import logging

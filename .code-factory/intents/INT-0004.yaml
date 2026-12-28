@@ -7,7 +7,28 @@ framework: fastapi
 layer: service
 symbolName: _loop
 symbolKind: function
-reason: A continuous jog only ends on an explicit stop; a lost WebSocket, a closed tab or a frozen browser would otherwise leave an axis moving.
+reason: |-
+  A continuous jog only ends on an explicit stop; a lost WebSocket, a closed tab or a frozen browser would otherwise leave an axis moving.
+
+  Background watchdog for continuous jog safety.
+
+  Pure logic — no hardware imports. Reads active-jog state from
+  :mod:`hal_service.JogService` and force-stops expired
+  axes by calling :func:`hal_service.JogService.stop_axis`.
+
+  Mirrors the historical 500 ms keep-alive window from the legacy
+  ``backend/routers/jog.py``. The watchdog is started by
+  :meth:`axis.module.AxisModule.on_load` and
+  stopped by :meth:`axis.module.AxisModule.on_unload`.
+  Because the registry may invoke ``on_unload`` more than once
+  under ``uvicorn --reload``, :func:`start_watchdog` and
+  :func:`stop_watchdog` are idempotent.
+
+  Configuration
+  -------------
+
+  ``WATCHDOG_TIMEOUT_MS`` is a fixed safety constant — not an operator
+  setting. The frontend's jog keep-alive (250 ms) must stay well below it.
 whyThisWorkedBest: "The frontend pings every 250 ms and the watchdog checks every 100 ms, so one missed ping is tolerated and a dead client stops the axis within about 0.6 s. It has no hardware imports: it reads the active-jog map and calls JogService.stop_axis, so it is tested without LinuxCNC."
 alternativesRejected:
   - "A lifetime cap on the watchdog task (once 10 minutes, to bound tests): it silently turned jog protection off on a real machine."
@@ -25,23 +46,9 @@ tags:
   - safety
   - jog
 linkedIssueId: null
-createdAt: 2026-12-06T23:09:57.026Z
-updatedAt: 2026-12-26T19:35:00.607Z
+createdAt: 2026-12-06T23:09:57.000Z
+updatedAt: 2026-12-28T23:01:17.984Z
 anchorHashes:
-  backend/machine/hal_service/JogService.py#method:INT-0004:claim_jog: sha256:5f6ffd0158f1ee77
-  backend/machine/hal_service/JogService.py#method:INT-0004:_is_claimed: sha256:d9580e1827062548
-  backend/machine/hal_service/JogService.py#method:INT-0004:_settle: sha256:4b6fc204886ad701
-  backend/machine/hal_service/JogService.py#method:INT-0004:failed_stops: sha256:68525548a4a6116e
-  backend/machine/hal_service/JogService.py#method:INT-0004:_unregister_active_jog: sha256:255b6fbbc4f30e7c
-  backend/machine/hal_service/JogService.py#method:INT-0004:snapshot_active_jogs: sha256:9f74f459d4a11b8e
-  backend/machine/hal_service/JogService.py#method:INT-0004:clear_active_jogs: sha256:4a547e8df5528e44
-  backend/machine/hal_service/JogService.py#method:INT-0004:_halt_unless_stopped: sha256:0c5b2d91e9dc3509
-  backend/machine/hal_service/JogService.py#method:INT-0004:stop_axis: sha256:7d74a7d290f97070
-  backend/machine/hal_service/JogService.py#method:INT-0004:jog_axis: sha256:0604efb160ff5528
-  backend/machine/hal_service/JogService.py#method:INT-0004:_manual_joint_flag: sha256:e14baeb55b85fa4e
-  backend/machine/hal_service/JogService.py#method:INT-0004:jog_stop: sha256:6d165b0cfc68c6fd
-  backend/machine/hal_service/JogService.py#method:INT-0004:jog_keepalive: sha256:644ed70f1966545f
-  backend/machine/services/motion/AxisService.py#method:INT-0004:_log_failed_jog: sha256:65e82f66fa294218
   backend/machine/services/motion/jog_watchdog.py#method:INT-0004:_loop: sha256:3d0c5a530f2322ca
   backend/machine/services/motion/jog_watchdog.py#method:INT-0004:start_watchdog: sha256:26ac6de7e5c8063b
   backend/machine/services/motion/jog_watchdog.py#method:INT-0004:stop_watchdog: sha256:c812bd986a4d953c

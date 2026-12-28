@@ -1,34 +1,4 @@
-"""``/api/v1/programs`` HTTP surface.
-
-Thin wrapper around :class:`ProgramFileService` for the file-CRUD
-endpoints (``list``, ``upload``, ``delete``, ``content``). The
-``load_program`` flow keeps its original shape because wrapping
-the ``linuxcnc.execute_sync_cmd`` calls behind a
-:class:`ProgramLoader` service is explicitly out of scope for
-this pass â€” the body of the handler is marked with a ``TODO``
-that points to the follow-up.
-
-All filesystem calls are funneled through the service. The
-``os``/``shutil`` imports are gone; the helper that used to
-normalize ``\\`` and split on ``/`` now lives in
-:meth:`ProgramFileService.safe_join` so the path-safety contract
-stays single-sourced.
-
-Endpoint naming follows the same pattern as the machineconfig
-module:
-
-    GET    /api/v1/programs                     — list files and folders (recursive)
-    POST   /api/v1/programs/upload             — upload a file (optional ``directory``)
-    POST   /api/v1/programs/folder             — create a folder
-    PUT    /api/v1/programs/rename             — move / rename a file or folder
-    POST   /api/v1/programs/copy               — copy a file or folder
-    DELETE /api/v1/programs/{path}             — delete (``recursive`` for a folder with content)
-    GET    /api/v1/programs/content/{path}     — read file content
-    PUT    /api/v1/programs/content/{path}     — write file content
-
-Every ``path`` is relative to ``nc_files/`` and may contain folders
-(``project/part.ngc``) — programs of one project live together.
-"""
+"""``/api/v1/programs`` HTTP surface."""
 
 import logging
 from typing import List, Optional
@@ -89,7 +59,7 @@ class FileThumbnailResponse(BaseModel):
     operation_id="listFiles",
     response_model=List[FileEntryResponse],
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0271 /api/v1/programs HTTP surface
 def list_files() -> List[FileEntryResponse]:
     """List G-code files via :class:`ProgramFileService`."""
     try:
@@ -107,7 +77,7 @@ def list_files() -> List[FileEntryResponse]:
     operation_id="uploadFile",
     response_model=UploadFileResponse,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0271 /api/v1/programs HTTP surface
 def upload_file(
     file: UploadFile = File(...),
     directory: str = Form("", description="Folder under nc_files/ to store the file in ('' = top level)."),
@@ -162,7 +132,7 @@ class ProgramMoveRequest(BaseModel):
     destination: str = Field(..., description="New path, relative to nc_files/ (must not exist yet)")
 
 
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0271 /api/v1/programs HTTP surface
 def _entry_errors(action: str, path: str, call) -> None:
     """Run ``call`` with the shared error → HTTP status mapping."""
     try:
@@ -187,7 +157,7 @@ def _entry_errors(action: str, path: str, call) -> None:
     operation_id="createProgramFolder",
     response_model=StatusMessageResponse,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0271 /api/v1/programs HTTP surface
 def create_folder(payload: ProgramFolderRequest) -> StatusMessageResponse:
     service: ProgramFileService = get_program_service()
     _entry_errors("create", payload.path, lambda: service.create_directory(payload.path))
@@ -201,7 +171,7 @@ def create_folder(payload: ProgramFolderRequest) -> StatusMessageResponse:
     operation_id="moveProgramEntry",
     response_model=StatusMessageResponse,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0271 /api/v1/programs HTTP surface
 def move_entry(payload: ProgramMoveRequest) -> StatusMessageResponse:
     service: ProgramFileService = get_program_service()
     _entry_errors("move", payload.source, lambda: service.rename(payload.source, payload.destination))
@@ -215,7 +185,7 @@ def move_entry(payload: ProgramMoveRequest) -> StatusMessageResponse:
     operation_id="copyProgramEntry",
     response_model=StatusMessageResponse,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0271 /api/v1/programs HTTP surface
 def copy_entry(payload: ProgramMoveRequest) -> StatusMessageResponse:
     service: ProgramFileService = get_program_service()
     _entry_errors("copy", payload.source, lambda: service.copy(payload.source, payload.destination))
@@ -232,7 +202,7 @@ def copy_entry(payload: ProgramMoveRequest) -> StatusMessageResponse:
     operation_id="deleteFile",
     response_model=StatusMessageResponse,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0271 /api/v1/programs HTTP surface
 def delete_file(filename: str, recursive: bool = False) -> StatusMessageResponse:
     """Delete a G-code file or folder via :class:`ProgramFileService`."""
     service: ProgramFileService = get_program_service()
@@ -266,7 +236,7 @@ def delete_file(filename: str, recursive: bool = False) -> StatusMessageResponse
     operation_id="getFileThumbnail",
     response_model=FileThumbnailResponse,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0271 /api/v1/programs HTTP surface
 def get_file_thumbnail(filename: str) -> FileThumbnailResponse:
     """Extract the slicer-embedded thumbnail via head-scan.
 
@@ -303,7 +273,7 @@ def get_file_thumbnail(filename: str) -> FileThumbnailResponse:
     response_class=FileResponse,
     responses={200: {"content": {"text/plain": {"schema": {"type": "string"}}}}},
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0271 /api/v1/programs HTTP surface
 def read_file(filename: str) -> FileResponse:
     """Stream a G-code file's text via :class:`ProgramFileService`.
 
@@ -347,7 +317,7 @@ class GCodeContentPayload(BaseModel):
     operation_id="writeFile",
     response_model=StatusMessageResponse,
 )
-# @intent:INT-0048 System-backend routers are thin HTTP wrappers over services, permissioned by the route table
+# @intent:INT-0271 /api/v1/programs HTTP surface
 def write_file(filename: str, payload: GCodeContentPayload) -> StatusMessageResponse:
     """Overwrite a G-code file's text content via :class:`ProgramFileService`.
 

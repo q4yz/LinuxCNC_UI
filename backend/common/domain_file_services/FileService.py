@@ -1,37 +1,4 @@
-"""Base :class:`FileService` for the layered filesystem architecture.
-
-Issue #49 funnels every router-level filesystem call through a small
-family of service objects so the routers can stay thin HTTP wrappers.
-The base class is the generic, reusable primitive; the domain
-subclasses (:class:`ConfigFileService`, :class:`ProgramFileService`,
-:class:`MachineFileService`, :class:`MCodeFileService`,
-:class:`MacroFileService`) live in sibling modules and add the small
-bits of policy (read-only mode, profile filtering, G-code
-extensions) that each root needs.
-
-Scope (mirrors the original ``backend/modules/machineconfig/filesystem.py``
-helpers that this class replaces):
-
-* ``list_files(subpath="")`` — flat listing with size, mtime, and a
-  ``read_only`` boolean driven by the service-level
-  :attr:`default_read_only` policy. POSIX mode bits are no longer
-  consulted — see :meth:`_is_path_read_only` for the rationale.
-* ``read_file(filepath)`` — return raw text content.
-* ``write_file(filepath, content, overwrite=True)`` — create or
-  overwrite. Honors the ``read_only`` flag for the staged/active
-  roots by raising :class:`PermissionError`.
-* ``create_directory(dirpath)`` — recursive ``mkdir``.
-* ``delete(path)`` — unlink files and empty folders.
-* ``set_read_only(filepath, read_only=True)`` — no-op kept for API
-  parity. The previous implementation flipped POSIX write bits via
-  :func:`os.chmod`, which the backend no longer relies on.
-
-Path safety stays minimal (the ``safe_join`` invariant from
-``filesystem.py``): a path that escapes the root raises
-:class:`ValueError` so the router can surface a ``400`` to the
-frontend. A full traversal hardening pass is out of scope for
-issue #49 (and explicitly so for issue #41).
-"""
+"""Base :class:`FileService` for the layered filesystem architecture."""
 
 from __future__ import annotations
 
