@@ -86,6 +86,8 @@ function toHit(doc: IntentSearchDocument, score: number): IntentSearchHit {
 // title or the file name says more than one in the text.
 const NAME_WEIGHT = 0.6;
 const TEXT_WEIGHT = 0.3;
+// More than all else together: a query that names an ID wants that intent first.
+const ID_BONUS = 2;
 
 function words(text: string): Set<string> {
   const spaced = text.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
@@ -247,13 +249,15 @@ export class LocalVectorSearchBackend implements IntentSearchBackend {
     const topK = options.topK ?? 10;
     const minScore = options.minScore ?? 0.05;
     const queryWords = words(queryText);
+    const queryIds = new Set(queryText.toUpperCase().match(/[A-Z0-9_]+-\d+/g) ?? []);
 
     const scored: IntentSearchHit[] = [];
     for (const doc of docs) {
       if (!matchesMetadataFilters(doc, options)) {
         continue;
       }
-      const score = cosineSimilarity(queryVector, doc.embedding) + wordScore(queryWords, doc);
+      const score = cosineSimilarity(queryVector, doc.embedding) + wordScore(queryWords, doc)
+        + (queryIds.has(doc.id.toUpperCase()) ? ID_BONUS : 0);
       if (score >= minScore) {
         scored.push(toHit(doc, score));
       }

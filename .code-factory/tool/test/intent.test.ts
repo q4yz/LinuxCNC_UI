@@ -679,6 +679,13 @@ describe('What an agent gets of an intent', () => {
     assert.equal(fileIntentsText('c.py', [], intents), 'No intent in c.py.');
   });
 
+  it('is found first by its ID, also inside a question', async () => {
+    const root = makeRepo();
+    for (const query of ['INT-0002', 'int-0002', 'why jog guard INT-0002?']) {
+      assert.equal((await new IntentSearchService().search(root, query))[0].intentId, 'INT-0002', query);
+    }
+  });
+
   it('is searched in an index that follows the records', async () => {
     const root = makeRepo();
     const search = new IntentSearchService();
