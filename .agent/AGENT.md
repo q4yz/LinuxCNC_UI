@@ -46,12 +46,29 @@
 
 ## Intent DB (Code-Factory)
 
+### Read the why before you edit
+
+The code shows what it does. The intent says **why**: old requirements, failures on the real machine, and solutions that were already tried and rejected. You cannot see these in the code, and tests may not cover them.
+
+Before the first edit of a file:
+
+1. Read `reason`, `alternativesRejected`, `invariants` and `lessonsLearned` of every intent in it. Skip `anchorHashes`.
+2. Tell the user in one or two lines which rules affect your change, or "no intent affects this".
+3. If the code looks odd or unnecessary, assume there is a reason. Look for it before you remove it. If you find none, ask.
+
+If your change breaks a rule, stop and ask the user. If they agree, update the intent in the same commit.
+
+After the edit, write down what the next agent cannot see in the code: what failed, what surprised you, what must not change. Do not describe what the code does. If there is nothing new, write nothing.
+
+In Claude Code a hook (`.claude/settings.json` → `.code-factory/show-intent.mjs`) shows the intents before the first edit and before `git commit`, once per session. Other agents read them themselves.
+
+### Records, anchors and the CI gate
+
 - **Purpose:** `.code-factory/intents/*.yaml` is the codebase's structured decision index and agent search engine. Use it to **find where a concern already lives** (preventing duplicate implementations) and to **check *why* a method or line exists** (reason, rejected alternatives, invariants) while keeping the source code itself concise and uncluttered.
 - **Anchor placement:** Every method and function outside `.code-factory/intentignore` must have an `@intent:INT-xxxx <title>` comment directly above it (`# @intent:INT-xxxx …` above Python decorators, `// @intent:INT-xxxx …` in TS/Vue `<script setup>`). Whole-file decisions use `@intent-file:INT-xxxx …`. Do **not** use `#region` blocks or place `@intent:` on anything other than a method/function — CI rejects them.
-- **Before editing anchored code:** Read the linked `.code-factory/intents/INT-xxxx.yaml` record first. Preserve its invariants, or update the record if the decision intentionally changed.
 - **Adding & reviewing anchors:**
   - Anchor new methods to the module's existing record (`python3 .code-factory/annotate.py add INT-xxxx <file>`) or create a new record (`node .code-factory/tool/dist/cli.js create . …`) when introducing a distinct architectural decision.
-  - After changing an anchored method and verifying its record still holds, refresh its drift hash: `node .code-factory/tool/dist/cli.js ack-drift INT-xxxx .`.
+  - After changing an anchored method and verifying its record still holds, refresh its drift hash: `node .code-factory/tool/dist/cli.js ack-drift INT-xxxx .`. One intent at a time, after re-reading its rules — never all of them with a script.
 - **Strict CI gate:** CI runs:
   `INTENT_REQUIRE_METHODS=true INTENT_STRICT_DRIFT=true INTENT_STRICT_ORPHANS=true node --test .code-factory/intent.test.mjs`
   — failing on uncovered methods, unacknowledged drift, broken refs, `#region` blocks, or unreferenced active records. See [.code-factory/README.md](.code-factory/README.md).
