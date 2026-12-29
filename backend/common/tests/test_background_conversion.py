@@ -25,10 +25,12 @@ def service(tmp_path, monkeypatch):
     return ProgramFileService(tmp_path)
 
 
-def _wait(service, path, timeout=5.0):
-    deadline = time.monotonic() + timeout
-    while service.conversion_state(path) is not None and time.monotonic() < deadline:
-        time.sleep(0.01)
+def _wait_settled(service, stored):
+    """Until converted or failed; the limit is generous for a busy machine."""
+    deadline = time.monotonic() + 30
+    while service.conversion_state(stored) and service.conversion_state(stored).get("error") is None \
+            and time.monotonic() < deadline:
+        time.sleep(0.02)
 
 
 def test_converting_then_listed(service, monkeypatch, tmp_path):
@@ -36,10 +38,11 @@ def test_converting_then_listed(service, monkeypatch, tmp_path):
     real = module.convert
 
     def slow_convert(*a, **k):
-        gate.wait(5)
+        gate.wait(30)
         return real(*a, **k)
 
     monkeypatch.setattr(module, "convert", slow_convert)
+    monkeypatch.setattr(module, "CONVERT_IN_WORKER", False)  # the gate lives in this process
     stored = service.save_upload("parts/cube.gcode", GCODE, background=True)
     assert stored == "parts/cube.ngc"
     entry = next(f for f in service.list_program_files() if f.path == "parts/cube.ngc")
@@ -48,7 +51,7 @@ def test_converting_then_listed(service, monkeypatch, tmp_path):
         service.save_upload("parts/cube.gcode", GCODE, background=True)
     assert not (tmp_path / "parts" / "cube.ngc").exists()
     gate.set()
-    _wait(service, stored)
+    _wait_settled(service, stored)
     entry = next(f for f in service.list_program_files() if f.path == "parts/cube.ngc")
     assert entry.status is None and entry.size_bytes > 0
     assert "LINUXCNC_UI_PRESTART" in (tmp_path / "parts" / "cube.ngc").read_text()
@@ -62,9 +65,7 @@ def test_a_failed_conversion_is_listed(service, monkeypatch):
     monkeypatch.setattr(module, "convert", broken)
     monkeypatch.setattr(module, "CONVERT_IN_WORKER", False)  # the patch lives in this process
     stored = service.save_upload("bad.gcode", GCODE, background=True)
-    deadline = time.monotonic() + 5
-    while (service.conversion_state(stored) or {}).get("error") is None and time.monotonic() < deadline:
-        time.sleep(0.01)
+    _wait_settled(service, stored)
     entry = next(f for f in service.list_program_files() if f.path == "bad.ngc")
     assert entry.status == "failed" and entry.message == "bad G-code"
     monkeypatch.setattr(module, "convert", module.__dict__["convert"])  # a retry is allowed after a failure
@@ -77,13 +78,6 @@ def test_synchronous_upload_unchanged(service, tmp_path):
     assert (tmp_path / "x.ngc").exists() and service.conversion_state("x.ngc") is None
     assert service.save_upload("y.ngc", b"G0 X1\nM2\n", background=True) == "y.ngc"  # no conversion
     assert (tmp_path / "y.ngc").read_bytes() == b"G0 X1\nM2\n"
-
-
-def _wait_settled(service, stored):
-    deadline = time.monotonic() + 30
-    while service.conversion_state(stored) and service.conversion_state(stored).get("error") is None \
-            and time.monotonic() < deadline:
-        time.sleep(0.02)
 
 
 def test_the_converter_process_writes_the_same_program(service, tmp_path):
