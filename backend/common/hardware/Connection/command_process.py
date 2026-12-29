@@ -72,6 +72,7 @@ class CommandProcess:
                 raise CommandTimeoutError(NO_ANSWER)
             data = self._proc.stdout.read(4096)
             if not data:
+                self._kill()
                 raise CommandError("the command process ended")
             self._rest += data
         line, self._rest = self._rest.split(b"\n", 1)

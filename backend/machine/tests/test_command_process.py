@@ -40,6 +40,9 @@ class _Command:
         if line == "NOISE": os.write(1, b"C++ prints this\\n")
         if line == "RAISE": raise ValueError("bad line")
         if line == "DIE": os._exit(1)
+        if line == "DIE SLOWLY":
+            os.closerange(1, 100)
+            time.sleep(5)
 def command():
     if os.environ.get("FAKE_DOWN"): raise RuntimeError("no emcCommand buffer")
     return _Command()
@@ -103,9 +106,11 @@ def test_an_error_and_foreign_output_do_not_break_the_channel(lanes):
     assert lanes[0].serial == 2
 
 
-def test_a_dead_worker_is_started_again(lanes):
+@pytest.mark.parametrize("line", ["DIE", "DIE SLOWLY"])
+def test_a_dead_worker_is_started_again(lanes, line):
+    """Also while the system still lists the dying process as running."""
     with pytest.raises(Exception, match="ended"):
-        lanes[0].mdi("DIE")
+        lanes[0].mdi(line)
     lanes[0].mode(1)
     assert lanes[0].serial == 1
 
