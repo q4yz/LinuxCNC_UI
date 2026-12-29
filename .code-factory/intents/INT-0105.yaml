@@ -29,7 +29,7 @@ tags:
   - editor
 linkedIssueId: null
 createdAt: 2026-12-07T20:37:36.000Z
-updatedAt: 2026-12-28T23:01:18.045Z
+updatedAt: 2026-12-29T22:34:57.008Z
 anchorHashes:
   frontend/src/components/FileManager.vue#method:INT-0105:inCurrent: sha256:25b130e10ddbc25d
   frontend/src/components/FileManager.vue#method:INT-0105:sortBy: sha256:0c8966f8c7022980
@@ -55,8 +55,9 @@ anchorHashes:
   frontend/src/components/FileManager.vue#method:INT-0105:createFolder: sha256:9d2f3ec6b8eac6df
   frontend/src/components/FileManager.vue#method:INT-0105:isLoaded: sha256:1916171868b50deb
   frontend/src/components/FileManager.vue#method:INT-0105:containsLoaded: sha256:44895243cce08d68
-  frontend/src/components/FileManager.vue#method:INT-0105:loadFile: sha256:dc55b0f19cdf2741
+  frontend/src/components/FileManager.vue#method:INT-0105:loadFile: sha256:e977d524db00c1b2
   frontend/src/components/FileManager.vue#method:INT-0105:unloadFile: sha256:bf6745f194874913
+  frontend/src/components/FileManager.vue#method:INT-0105:runLoaded: sha256:1f791d08cded09ca
   frontend/src/components/FileManager.vue#method:INT-0105:onRowMenu: sha256:b9e034c4814c1f6b
   frontend/src/components/FileManager.vue#method:INT-0105:onFolderMenu: sha256:efc1304e3da3bc52
   frontend/src/components/FileManager.vue#method:INT-0105:downloadFile: sha256:31b414e782c2236a

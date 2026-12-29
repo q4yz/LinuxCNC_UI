@@ -2,7 +2,7 @@
 
 The **Files** page has three tabs, switched at its top:
 
-- **Programs** lists `nc_files/`: upload, preview (slicer thumbnail, toolpath), load, rename,
+- **Programs** lists `nc_files/`: upload, preview (slicer thumbnail, toolpath), load, run (once loaded), rename,
   move (drag an entry onto a folder), delete. The toolpath preview draws the **working moves
   only**: in a print every move that extrudes, in a CNC program every move but `G0`. Arcs
   (`G2` / `G3`) are drawn round to within 0.01 mm.

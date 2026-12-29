@@ -3,9 +3,11 @@
 
 import {ref, shallowRef, computed, onMounted, onBeforeUnmount, watch} from 'vue'
 
+import {storeToRefs} from 'pinia'
 import {useConsoleStore} from '../stores/console'
+import {SystemState, useMachineStore} from '../stores/stateFacade'
 import {openInEditor} from '../helpers/openInEditor'
-import {describeErrorOr, errorStatus} from '../core/error-format'
+import {describeErrorOr, errorStatus, reportCommandFailure} from '../core/error-format'
 import {filesFacade} from '../facades/filesFacade'
 import {progressFacade} from '../facades/progressFacade'
 import type {FileEntry} from '../entities/files'
@@ -313,14 +315,13 @@ async function createFolder() {
   await afterChange(result, `Created folder ${path}`, `Failed to create ${path}`)
 }
 
-// ---- Program lifecycle: load via ``progressFacade`` -------------- //
+// ---- Program lifecycle: load / run via ``progressFacade`` -------------- //
 //
 // Lifecycle calls live on the program module (``/api/v1/modules/program``)
 // — different endpoint family than the file CRUD above, hence the
 // separate facade. The button label is "Load" because it mirrors
 // LinuxCNC's ``program_open`` (the "load" step in the two-step
-// lifecycle); the operator still has to press Start in the
-// dashboard widget to begin execution.
+// lifecycle); it starts with Run here or Start on the dashboard.
 
 // The loaded program is highlighted (matched by path — base names are
 // not unique across folders); its row offers Unload instead.
@@ -340,7 +341,7 @@ async function loadFile(filename: string) {
   try {
     consoleStore.command(`Loading file ${filename}...`)
     const result = await progressFacade.loadProgram(filename)
-    if (result.ok) consoleStore.success(`Loaded ${filename} — press Start to begin.`)
+    if (result.ok) consoleStore.success(`Loaded ${filename} — press Run to begin.`)
     else consoleStore.error(`Failed to load ${filename}: ${result.failureReason}`)
   } finally {
     busyFile.value = null
@@ -355,6 +356,22 @@ async function unloadFile(filename: string) {
     const result = await progressFacade.unloadProgram()
     if (result.ok) consoleStore.info(`Unloaded ${filename}`)
     else consoleStore.error(`Failed to unload ${filename}: ${result.failureReason}`)
+  } finally {
+    busyFile.value = null
+  }
+}
+
+const { systemState } = storeToRefs(useMachineStore())
+const canRun = computed(() => systemState.value === SystemState.LOADED && busyFile.value === null)
+const runTitle = computed(() => canRun.value ? 'Start the loaded program' : `Cannot start now (${systemState.value})`)
+
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+async function runLoaded(filename: string) {
+  if (!canRun.value) return
+  busyFile.value = filename
+  try {
+    const result = await progressFacade.runProgram()
+    if (result.failed) reportCommandFailure('start program', result)
   } finally {
     busyFile.value = null
   }
@@ -594,6 +611,15 @@ onMounted(() => {
           <td class="py-2 px-2" @click.stop>
             <div class="flex items-center justify-end gap-2">
               <BaseButton
+                  v-if="isLoaded(file.path)"
+                  size="sm"
+                  variant="success"
+                  :disabled="!canRun"
+                  :title="runTitle"
+                  :data-test="`file-row-run-${file.path}`"
+                  @click="runLoaded(file.path)"
+              >Run</BaseButton>
+              <BaseButton
                   size="sm"
                   :variant="isLoaded(file.path) ? 'danger' : 'primary'"
                   :disabled="!isMachineOnline || busyFile !== null || file.status !== null"
@@ -678,6 +704,16 @@ onMounted(() => {
                 Machine offline
               </span>
               <BaseButton
+                  v-if="isLoaded(previewFile.path)"
+                  variant="success"
+                  size="sm"
+                  :disabled="!canRun"
+                  :title="runTitle"
+                  :data-test="`file-run-${previewFile.path}`"
+                  @click="runLoaded(previewFile.path)"
+              >Run</BaseButton>
+              <BaseButton
+                  v-else
                   variant="success"
                   size="sm"
                   :disabled="!isMachineOnline"
