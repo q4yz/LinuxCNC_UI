@@ -23,3 +23,20 @@ it("the I/O card shows an [analog_input] with its live value", async () => {
   }
   app.unmount();
 });
+
+it("LEDs are rows of the card, without a heading of their own", async () => {
+  const pinia = createPinia();
+  setActivePinia(pinia);
+  const host = document.createElement("div");
+  const app = createApp(IoPanel).use(pinia);
+  app.mount(host);
+  await vi.waitFor(() => expect(host.querySelector("[data-test=basecard-skeleton]")).toBeNull());
+  useBaseThreadStore().applyLeds([
+    { id: "case", segments: [{ first: 1, count: 1, red: 1, green: 0, blue: 0 }] },
+  ] as Parameters<ReturnType<typeof useBaseThreadStore>["applyLeds"]>[0]);
+  await nextTick();
+  const row = host.querySelector('[data-testid="led-case"]');
+  expect(row?.querySelector<HTMLInputElement>("input[type=color]")?.value).toBe("#ff0000");
+  expect(host.textContent).not.toContain("LEDs");
+  app.unmount();
+});

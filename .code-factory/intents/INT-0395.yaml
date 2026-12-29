@@ -8,7 +8,7 @@ layer: component
 symbolName: LedControls
 symbolKind: file
 reason: |-
-  The I/O card's LED section: a colour picker per segment of every [neopixel] chain
+  The I/O card's LED rows: a colour picker per segment of every [neopixel] chain
   (`.agent/component/neopixel.md`), and "off" per chain. The colours
   come with the base-thread snapshot (``stores/baseThread`` ``leds``),
   so a SET_LED / M150 from G-code shows up; a colour is sent when the

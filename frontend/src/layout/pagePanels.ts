@@ -53,7 +53,7 @@ export const PANELS: readonly PanelDef[] = Object.freeze([
   { id: "probe", label: "Probing", gate: "Probing" },
   { id: "tools", label: "Tools", gate: "Tools" },
   { id: "temperature", label: "Temperatures", gate: "Temperature" },
-  { id: "io", label: "I/O & LEDs", gate: "I/O" },
+  { id: "io", label: "I/O", gate: "I/O" },
   { id: "ams", label: "AMS (filament)", gate: "AMS" },
   { id: "job", label: "Job status", gate: "Job status" },
   { id: "axis_speed", label: "Tuning (speed, Z offset, flow)", gate: "Tuning" },

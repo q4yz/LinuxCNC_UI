@@ -28,8 +28,7 @@ a row); three columns starts off.
 | Probing | probing cycles: edges, corners, bore / boss and pocket / block centres into the active work offset (the dropdown is the same as the DRO's); the probe's tip diameter and search feed are **Settings → Probing** |
 | Tools | extruder, spindle and heater controls |
 | Temperatures | readings, targets, chart |
-| I/O | fans, output and input pins |
-| LEDs | `[neopixel]` colours |
+| I/O | fans, output and input pins, analog inputs (the live reading), `[neopixel]` colours |
 | Job status | the loaded program, start / pause / stop, progress |
 | Axis speed | speed multiplier (feed override), max speed |
 | Console | log and MDI — {doc}`console-commands` |

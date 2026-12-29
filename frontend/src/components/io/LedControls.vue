@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The I/O card's LED section: a colour picker per segment of every [neopixel] chain
+// The I/O card's LED rows: a colour picker per segment of every [neopixel] chain
 // (`.agent/component/neopixel.md`), and "off" per chain.
 import { ref } from "vue";
 import { storeToRefs } from "pinia";
@@ -61,32 +61,31 @@ function range(first: number, count: number): string {
 </script>
 
 <template>
-  <div v-if="leds.length" class="space-y-4" data-testid="led-panel">
-      <div v-for="led in leds" :key="led.id" class="space-y-2" :data-testid="`led-${led.id}`">
-        <div class="flex items-center justify-between text-sm">
-          <span class="capitalize text-gray-200">{{ label(led.id) }}</span>
-          <button
-            type="button"
-            class="rounded bg-gray-600 px-2 py-0.5 text-xs text-gray-200 hover:bg-gray-500"
-            @click="off(led.id)"
-          >
-            Off
-          </button>
-        </div>
-        <div class="flex flex-wrap gap-3">
-          <label
-            v-for="seg in led.segments" :key="seg.first"
-            class="flex items-center gap-2 text-xs text-gray-400"
-          >
-            <input
-              type="color" class="h-8 w-10 cursor-pointer rounded border border-gray-600 bg-transparent"
-              :value="shown(led.id, seg.first, seg)"
-              @input="onInput(led.id, seg.first, $event)"
-              @change="pick(led.id, seg.first, $event)"
-            />
-            <span v-if="led.segments.length > 1">{{ range(seg.first, seg.count) }}</span>
-          </label>
-        </div>
+  <div
+    v-for="led in leds" :key="led.id"
+    class="flex items-center justify-between gap-3 text-sm" :data-testid="`led-${led.id}`"
+  >
+    <span class="capitalize text-gray-200">{{ label(led.id) }}</span>
+    <div class="flex flex-wrap items-center justify-end gap-3">
+      <label
+        v-for="seg in led.segments" :key="seg.first"
+        class="flex items-center gap-2 text-xs text-gray-400"
+      >
+        <span v-if="led.segments.length > 1">{{ range(seg.first, seg.count) }}</span>
+        <input
+          type="color" class="h-8 w-10 cursor-pointer rounded border border-gray-600 bg-transparent"
+          :value="shown(led.id, seg.first, seg)"
+          @input="onInput(led.id, seg.first, $event)"
+          @change="pick(led.id, seg.first, $event)"
+        />
+      </label>
+      <button
+        type="button"
+        class="rounded bg-gray-600 px-2 py-0.5 text-xs text-gray-200 hover:bg-gray-500"
+        @click="off(led.id)"
+      >
+        Off
+      </button>
     </div>
   </div>
 </template>

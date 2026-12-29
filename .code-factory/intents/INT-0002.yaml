@@ -33,14 +33,14 @@ tags:
   - performance
 linkedIssueId: null
 createdAt: 2026-12-06T22:36:41.000Z
-updatedAt: 2026-12-28T23:01:17.543Z
+updatedAt: 2026-12-29T22:38:57.771Z
 anchorHashes:
   frontend/src/facades/baseThreadFacade.ts#method:INT-0002:isObject: sha256:652118d632dd5b13
   frontend/src/facades/baseThreadFacade.ts#method:INT-0002:deepMerge: sha256:8c22b9bc62a095f0
   frontend/src/facades/baseThreadFacade.ts#method:INT-0002:mergeById: sha256:53727ed8d03c5cd9
   frontend/src/facades/baseThreadFacade.ts#method:INT-0002:mergeRows: sha256:9209f645feccb13c
   frontend/src/facades/baseThreadFacade.ts#method:INT-0002:withHeaterReadings: sha256:e96c3e02f7edec84
-  frontend/src/facades/baseThreadFacade.ts#method:INT-0002:mergeTiers: sha256:46c5f442bd2259fa
+  frontend/src/facades/baseThreadFacade.ts#method:INT-0002:mergeTiers: sha256:e270d835863ba843
   frontend/src/facades/baseThreadFacade.ts#method:INT-0002:fetchSnapshot: sha256:723dc0c37e68fa5e
   frontend/src/facades/baseThreadFacade.ts#method:INT-0002:fetchStatic: sha256:548442927a930482
   frontend/src/facades/baseThreadFacade.ts#method:INT-0002:resetStatic: sha256:92939b38ce48ed6c

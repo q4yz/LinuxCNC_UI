@@ -76,12 +76,10 @@ function withHeaterReadings(tools: unknown, sensors: unknown): unknown {
  * ``?mode=all`` returns, without asking for the static fields each second. */
 export function mergeTiers(fixed: Wire, live: Wire): Wire {
   const sensors = mergeById(fixed.sensors, live.sensors);
-  const io = isObject(fixed.io) && isObject(live.io)
-    ? {
-        fans: mergeRows(fixed.io.fans, live.io.fans),
-        outputs: mergeRows(fixed.io.outputs, live.io.outputs),
-        inputs: mergeRows(fixed.io.inputs, live.io.inputs),
-      }
+  const fixedIo = isObject(fixed.io) ? fixed.io : {};
+  // every list the backend sends, not a list of names to keep up to date
+  const io = isObject(live.io)
+    ? Object.fromEntries(Object.entries(live.io).map(([kind, rows]) => [kind, mergeRows(fixedIo[kind], rows)]))
     : live.io;
   return {
     ...live,

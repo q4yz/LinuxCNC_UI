@@ -15,8 +15,7 @@ const { io, leds } = storeToRefs(baseThread);
 // the slider being dragged keeps its local value until it is released
 const dragging = ref<Record<string, number>>({});
 
-const hasIo = computed(() => Boolean(io.value.fans?.length || io.value.outputs?.length || io.value.inputs?.length || io.value.analog_inputs?.length));
-const isEmpty = computed(() => !hasIo.value && !leds.value.length);
+const isEmpty = computed(() => !leds.value.length && Object.values(io.value).every((rows) => !rows?.length));
 
 // @intent:INT-0394 I/O card: a slider per [fan] (0 
 function shown(id: string, value: number | null | undefined): number {
@@ -47,7 +46,7 @@ function label(id: string): string {
 </script>
 
 <template>
-  <BaseCard :title="leds.length ? 'I/O & LEDs' : 'I/O'" data-testid="io-panel">
+  <BaseCard title="I/O" data-testid="io-panel">
     <div class="space-y-4 p-4">
       <p v-if="isEmpty" class="text-center text-sm text-gray-500">
         No fans, output pins, input pins or LEDs in this machine's profile.
@@ -95,6 +94,8 @@ function label(id: string): string {
         </label>
       </div>
 
+      <LedControls />
+
       <div v-for="inp in io.inputs" :key="inp.id" class="flex items-center justify-between text-sm" :data-testid="`io-input-${inp.id}`">
         <span class="capitalize text-gray-200">{{ label(inp.id) }}</span>
         <span class="flex items-center gap-2 font-mono text-xs text-gray-400">
@@ -108,11 +109,6 @@ function label(id: string): string {
         <span class="font-mono text-xs text-gray-400">
           {{ an.value != null ? an.value.toFixed(3) : "—" }}
         </span>
-      </div>
-
-      <div v-if="leds.length" :class="hasIo ? 'border-t border-gray-700 pt-4' : ''">
-        <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">LEDs</h3>
-        <LedControls />
       </div>
     </div>
   </BaseCard>

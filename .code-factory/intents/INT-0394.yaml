@@ -10,7 +10,8 @@ symbolKind: file
 reason: |-
   I/O card: a slider per [fan] (0 ... 100 %) and per PWM [output_pin]
   (0 ... its scale), a toggle per switched [output_pin], a lamp per
-  [input_pin], and below them the [neopixel] LEDs (LedControls). The state comes with the base-thread snapshot
+  [input_pin], a reading per [analog_input], and the
+  [neopixel] LEDs as rows among them (LedControls). The state comes with the base-thread snapshot
   (``stores/baseThread`` ``io``), so inputs and values set elsewhere
   (G-code, another client) show up; a slider is only sent on release.
 whyThisWorkedBest: ""
