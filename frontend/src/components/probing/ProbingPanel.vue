@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // Probing panel (a Dashboard panel, Settings -> Page layout): a 3x3 grid
 // of corner / edge probing cycles plus circle / rectangle (Inside /
-// Outside) center-finders, with the target WCS.
+// Outside) center-finders. The result goes into the active WCS.
 
-import {computed, ref, watch} from "vue";
+import {computed, ref} from "vue";
 import {storeToRefs} from "pinia";
 import {BaseButton} from "../../ui";
 import BaseCard from "../../ui/BaseCard.vue";
@@ -12,7 +12,7 @@ import ProbeParamsDialog from "./ProbeParamsDialog.vue";
 import {useMachineStore} from "../../stores/machine";
 import {useMacrosStore} from "../../stores/macrosStore";
 import {useConsoleStore} from "../../stores/console";
-import {WORK_COORDINATE_SYSTEMS} from "../../config/gcodes";
+import WcsSelect from "../machine/WcsSelect.vue";
 import {
   buildProbeCall,
   probeCycleFields,
@@ -21,10 +21,9 @@ import {
   type ProbeMode,
 } from "../../config/probing";
 
-const machineStore = useMachineStore();
 const macrosStore = useMacrosStore();
 const consoleStore = useConsoleStore();
-const {status} = storeToRefs(machineStore);
+const {status} = storeToRefs(useMachineStore());
 
 // --- Cycle-selector / job state (would be the "volatile" half). ---
 const probeMode = ref<ProbeMode>("inside");
@@ -33,37 +32,6 @@ const isOutside = computed(() => probeMode.value === "outside");
 // @intent:INT-0410 Probing panel (a Dashboard panel, Settings -> Page layout)
 function toggleProbeMode() {
   probeMode.value = probeMode.value === "inside" ? "outside" : "inside";
-}
-
-const WCS_OPTIONS = ["G54", "G55", "G56", "G57", "G58", "G59"] as const;
-type WcsCode = (typeof WCS_OPTIONS)[number];
-
-/** Active WCS name, or ``null`` until telemetry has reported it. */
-// @intent:INT-0410 Probing panel (a Dashboard panel, Settings -> Page layout)
-function activeWcsName(): string | null {
-  return WORK_COORDINATE_SYSTEMS.find((s) => s.index === status.value.g5xIndex)?.name ?? null;
-}
-
-// Follows the active WCS until the operator picks one, so probing
-// without touching the selector never switches coordinate systems
-// behind the operator. Until telemetry reports the active WCS nothing
-// is pre-selected (no assumed G54).
-const targetWcs = ref<WcsCode | null>(null);
-const targetWcsTouched = ref(false);
-watch(
-    () => status.value.g5xIndex,
-    () => {
-      if (targetWcsTouched.value) return;
-      const active = activeWcsName();
-      targetWcs.value = (WCS_OPTIONS as readonly string[]).includes(active ?? "") ? (active as WcsCode) : null;
-    },
-    {immediate: true},
-);
-
-// @intent:INT-0410 Probing panel (a Dashboard panel, Settings -> Page layout)
-function selectTargetWcs(code: WcsCode) {
-  targetWcsTouched.value = true;
-  targetWcs.value = code;
 }
 
 // --- Cycle dialog + dispatch -------------------------------------------
@@ -125,15 +93,10 @@ async function runProbe(values: Record<string, number>) {
       values,
   );
 
-  const target = targetWcs.value;
-  if (target === null) {
-    consoleStore.warning("Probe refused: pick a target WCS (active WCS not reported by the backend yet)");
+  // The macros zero the active WCS: it has to be known.
+  if (status.value.g5xIndex === null) {
+    consoleStore.warning("Probe refused: the active WCS is not reported by the backend yet");
     return;
-  }
-  // Unknown active WCS counts as "different" — switching is explicit and safe.
-  if (activeWcsName() !== target) {
-    const switched = await machineStore.setCoordinateSystem(target);
-    if (switched.failed) return;
   }
   await macrosStore.runMacroOfKind("ngc", call.macro, call.args);
 }
@@ -278,19 +241,10 @@ const TILES: { id: string; cycle: ProbeCycle | null; title: string; testId: stri
           (Settings → Probing)
         </span>
       </div>
-      <!-- WCS target selection -->
+      <!-- The WCS the result goes into: the active one, as in the DRO -->
       <div class="flex flex-wrap items-center gap-2">
-        <span class="text-xs font-medium text-gray-400 uppercase tracking-wider mr-2">Target WCS</span>
-        <BaseButton
-            v-for="code in WCS_OPTIONS"
-            :key="code"
-            :variant="targetWcs === code ? 'primary' : 'secondary'"
-            size="sm"
-            @click="selectTargetWcs(code)"
-            :data-testid="`wcs-${code}`"
-        >
-          {{ code }}
-        </BaseButton>
+        <span class="text-xs font-medium text-gray-400 uppercase tracking-wider mr-2">WCS</span>
+        <WcsSelect />
       </div>
 
       <!-- Grid + bore/boss selector -->

@@ -67,7 +67,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <BaseCard title="Raw Machine State (3s Snapshot)" class="overflow-hidden">
+  <BaseCard title="Raw Machine State" class="overflow-hidden">
     <div class="p-4 bg-gray-900 overflow-x-auto">
       <pre class="text-xs text-green-400 font-mono"><code>{{ formatState(throttledState) }}</code></pre>
     </div>

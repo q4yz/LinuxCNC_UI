@@ -440,7 +440,7 @@ onMounted(() => {
       @files="uploadFiles"
       @rejected="rejectFiles"
   >
-  <BaseCard title="G-code / NGC" icon="folder" class="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+  <BaseCard title="Programs" icon="folder" class="relative flex min-h-0 flex-1 flex-col overflow-hidden">
     <template #header-actions>
       <BaseButton
           variant="primary"

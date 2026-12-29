@@ -3,13 +3,12 @@ import {computed, ref} from 'vue'
 import {storeToRefs} from 'pinia'
 import {Axis, useMachineStore} from '../../stores/machine'
 import {useBaseThreadStore} from '../../stores/baseThread'
-import {WORK_COORDINATE_SYSTEMS} from '../../config/gcodes'
 import {Icon, MacroButton} from '../../ui'
 import {macroButtons} from '../../settings/definitions/machine'
 import BaseCard from "../../ui/BaseCard.vue";
 import {BaseButton} from "../../ui";
 import BaseInput from "../../ui/BaseInput.vue";
-import BaseSelect from "../../ui/BaseSelect.vue";
+import WcsSelect from "./WcsSelect.vue";
 
 const store = useMachineStore()
 const baseThreadStore = useBaseThreadStore()
@@ -80,40 +79,14 @@ async function applySetPosition() {
   closeSetPosition()
 }
 
-// The select shows the backend's ``g5x_index`` (telemetry) and only
-// *requests* a change; BaseSelect keeps the requested WCS on screen
-// until telemetry echoes it back, or reverts after its sync timeout.
-// @intent:INT-0398 DroPanel
-function selectWcs(index: string | number) {
-  const system = WORK_COORDINATE_SYSTEMS.find(s => s.index === Number(index))
-  if (system) {
-    store.setCoordinateSystem(system.name)
-  }
-}
 </script>
 
 <template>
   <!-- DRO (Digital Readout) Panel -->
-  <BaseCard title="Toolhead / DRO" footer="Machine Pos">
+  <BaseCard title="DRO" footer="Machine Pos">
     <template #header-actions>
       <div class="flex items-center space-x-2">
-        <!-- WCS Dropdown -->
-        <BaseSelect
-            :model-value="status.g5xIndex"
-            label="Work Coordinate System"
-            @update:model-value="selectWcs"
-            class="text-xs"
-            title="Work Coordinate System"
-            :disabled="!isMachineOn"
-        >
-          <option
-              v-for="sys in WORK_COORDINATE_SYSTEMS"
-              :key="sys.index"
-              :value="sys.index"
-          >
-            {{ sys.name }}
-          </option>
-        </BaseSelect>
+        <WcsSelect />
         <BaseButton
             @click="store.homeAll()"
             :disabled="!isMachineOn"

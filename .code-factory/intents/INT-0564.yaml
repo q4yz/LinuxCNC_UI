@@ -8,7 +8,7 @@ layer: view
 symbolName: FilesView
 symbolKind: file
 reason: |-
-  The Files page: a switch at the top between the G-code / NGC programs
+  The Files page: a switch at the top between the programs
   (``FileManager``), the prints' timelapses and the print statistics.
   The tab rides in the URL (``?tab=timelapse``) so a reload or a link
   keeps it.

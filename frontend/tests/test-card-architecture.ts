@@ -53,8 +53,8 @@ test("the cards that used to be hand-built are BaseCards with a title", () => {
   for (const [file, title] of [
     ["components/machineconfig/MachinesExplorer.vue", 'title="Machines"'],
     ["components/machineconfig/ProfilesExplorer.vue", 'title="Profiles"'],
-    ["components/FileManager.vue", 'title="G-code / NGC"'],
-    ["components/DebugPanel.vue", 'title="Raw Machine State (3s Snapshot)"'],
+    ["components/FileManager.vue", 'title="Programs"'],
+    ["components/DebugPanel.vue", 'title="Raw Machine State"'],
     ["components/debug/HalPinStatePanel.vue", 'title="HAL pins"'],
   ]) {
     const text = readFileSync(join(src, file), "utf-8");

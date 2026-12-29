@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The Files page: a switch at the top between the G-code / NGC programs
+// The Files page: a switch at the top between the programs
 // (``FileManager``), the prints' timelapses and the print statistics.
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -18,7 +18,7 @@ function handleEdit(...args: unknown[]) {
 }
 
 const TABS = [
-  { id: 'programs', label: 'G-code / NGC', icon: 'programs' },
+  { id: 'programs', label: 'Programs', icon: 'programs' },
   { id: 'timelapse', label: 'Timelapse', icon: 'film' },
   { id: 'statistics', label: 'Statistics', icon: 'chart' },
 ] as const;
