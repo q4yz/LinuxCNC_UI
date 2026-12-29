@@ -7,7 +7,10 @@ framework: vue
 layer: component
 symbolName: JogControls
 symbolKind: file
-reason: Nothing recorded yet.
+reason: |-
+  The position is kept as log10(mm/s) whatever the slider's scale is
+  (setting ``jog.speed_scale``): + and - then change the speed by the same
+  factor, slow or fast. Only the slider itself is converted.
 whyThisWorkedBest: ""
 alternativesRejected: []
 lessonsLearned: []
@@ -15,7 +18,7 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.535Z
-updatedAt: 2026-12-28T23:01:18.174Z
+updatedAt: 2026-12-29T14:39:13.858Z
 anchorHashes:
   frontend/src/components/machine/JogControls.vue#method:INT-0399:clampSlider: sha256:326c57b86c9b28c3
   frontend/src/components/machine/JogControls.vue#method:INT-0399:setSliderPos: sha256:2650fe30f68abbd1

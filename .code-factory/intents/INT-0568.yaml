@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0568
+title: Slider scale of a speed
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: speedScale
+symbolKind: file
+reason: |-
+  The jog slider was logarithmic and nothing showed it: its middle is far
+  below half the speed. The operator wanted marks that make it clear, and a
+  setting for a linear one.
+
+  Marks are computed in the unit shown, so they are round in mm/min too.
+
+  Related: INT-0399 (JogControls)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-29T14:38:21.460Z
+updatedAt: 2026-12-29T14:39:14.378Z
+anchorHashes:
+  frontend/src/helpers/speedScale.ts#method:INT-0568:toSlider: sha256:b28137e941d20d8e
+  frontend/src/helpers/speedScale.ts#method:INT-0568:fromSlider: sha256:e221925339a24b99
+  frontend/src/helpers/speedScale.ts#method:INT-0568:speedMarks: sha256:07d464a3ceacf004
+  frontend/src/helpers/speedScale.ts#method:INT-0568:add: sha256:c5ecc6a535f9b4dc

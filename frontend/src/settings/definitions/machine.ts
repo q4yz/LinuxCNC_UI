@@ -1,6 +1,8 @@
 // Machine-wide UI settings.
+import { SpeedScale } from "../../helpers/speedScale";
 import { CheckboxSetting } from "../types/CheckboxSetting";
 import { MacroButtonsSetting } from "../types/MacroButtonsSetting";
+import { SelectSetting } from "../types/SelectSetting";
 
 /**
  * The system service starts LinuxCNC (the default machine) when the
@@ -16,6 +18,23 @@ export const machineAutostart = new CheckboxSetting(
     description:
       "When the device boots, LinuxCNC starts with the default machine, in E-stop: nothing moves " +
       "or heats until the E-stop is released.",
+  },
+);
+
+export const jogSpeedScale = new SelectSetting<SpeedScale>(
+  "Machine",
+  "Jog speed slider",
+  "jog.speed_scale",
+  SpeedScale.LOG,
+  [
+    { value: SpeedScale.LOG, label: "Logarithmic" },
+    { value: SpeedScale.LINEAR, label: "Linear" },
+  ],
+  {
+    description:
+      "Logarithmic: slow speeds get most of the slider and are easy to set. Linear: the middle of " +
+      "the slider is half the speed.",
+    order: 2,
   },
 );
 

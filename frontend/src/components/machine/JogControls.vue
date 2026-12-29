@@ -11,7 +11,9 @@ import {BaseButton} from "../../ui/index.ts";
 import BaseCard from "../../ui/BaseCard.vue";
 import { useSharedValue } from '../../composables/useSharedValue'
 import { useSpeedUnit } from '../../settings/definitions/units'
-import { formatSpeed } from '../../entities/common/Unit'
+import { formatSpeed, speedFromMmPerSec } from '../../entities/common/Unit'
+import { fromSlider, speedMarks, SpeedScale, toSlider } from '../../helpers/speedScale'
+import { jogSpeedScale } from '../../settings/definitions/machine'
 
 
 
@@ -58,6 +60,16 @@ watch([defaultJogVelocity, maxSliderPos], ([velocity, max]) => {
 const jogSpeed = computed<number | null>(() => (sliderPos.value === null ? null : Math.pow(10, sliderPos.value)))
 // Shown in the chosen speed unit (Settings → Machine → Speed unit).
 const speedUnit = useSpeedUnit()
+
+// The slider itself: linear or logarithmic (Settings → Machine).
+const MIN_SLIDER_SPEED = 10 ** 0.5 // mm/s
+const scale = computed(() => jogSpeedScale.value ?? SpeedScale.LOG)
+const maxSpeed = computed(() => (maxSliderPos.value === null ? null : Math.pow(10, maxSliderPos.value)))
+const marks = computed(() => (maxSpeed.value === null ? [] : speedMarks(
+    speedFromMmPerSec(MIN_SLIDER_SPEED, speedUnit.value),
+    speedFromMmPerSec(maxSpeed.value, speedUnit.value),
+    scale.value,
+)))
 
 // The jog speed every client shows (#128): sent as mm/s, so another
 // client clamps it to its own axis limit. A received speed counts as
@@ -315,7 +327,6 @@ onBeforeUnmount(() => {
 
     <template #header-actions :class="isActive ? 'bg-blue-900/40' : 'bg-gray-700/50'">
       <span v-if="isActive" class="ml-3 px-2 py-0.5 rounded text-[10px] bg-blue-500/20 text-blue-300 border border-blue-500/30">Active</span>
-      <span class="text-xs text-gray-400">Hold Numpad (8/2/4/6/9/3) or Arrows</span>
     </template>
 
 
@@ -328,15 +339,28 @@ onBeforeUnmount(() => {
         <span class="text-[10px] text-gray-500">Use +/- to scale</span>
       </div>
       <BaseRange
-          :model-value="sliderPos"
+          :key="scale"
+          :model-value="jogSpeed === null ? null : toSlider(jogSpeed, scale)"
           label="Jog Speed"
-          @update:model-value="setSliderPos"
-          min="0.5"
-          :max="maxSliderPos ?? undefined"
-          :disabled="maxSliderPos === null"
-          step="0.01"
+          @update:model-value="(position) => setSliderPos(Math.log10(fromSlider(position, scale)))"
+          :min="toSlider(MIN_SLIDER_SPEED, scale)"
+          :max="maxSpeed === null ? undefined : toSlider(maxSpeed, scale)"
+          :disabled="maxSpeed === null"
+          step="any"
           tabindex="-1"
       />
+      <!-- BaseRange's margin and half a thumb: a mark is where the thumb's middle stops -->
+      <div class="relative mx-4 -mt-1 h-5" aria-hidden="true" data-test="jog-speed-marks">
+        <div
+            v-for="mark in marks"
+            :key="mark.at"
+            class="absolute flex -translate-x-1/2 flex-col items-center"
+            :style="{ left: `${mark.at * 100}%` }"
+        >
+          <div class="w-px" :class="mark.label ? 'h-2 bg-gray-400' : 'h-1 bg-gray-600'"></div>
+          <span class="font-mono text-[9px] leading-tight text-gray-400">{{ mark.label }}</span>
+        </div>
+      </div>
     </div>
 
     <!-- Jog Direction Buttons -->

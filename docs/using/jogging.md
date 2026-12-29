@@ -12,8 +12,11 @@ any jog.
 | Page Up / Down / Numpad 9 3 | Z |
 | + / − | jog speed |
 
-A button or key jogs while it is held. The speed slider is logarithmic; it starts at the
+A button or key jogs while it is held. The speed slider starts at the
 fastest axis's limit (at most 500 mm/s).
+
+The marks below the slider show its scale: logarithmic (slow speeds get most of the slider) or
+linear, as chosen under **Settings → Machine → Jog speed slider**.
 
 Jogging is refused while a program runs (state *Running*); a jog in progress stops when a
 program starts.
