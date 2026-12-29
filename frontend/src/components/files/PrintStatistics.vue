@@ -80,7 +80,7 @@ const tiles = computed(() => {
   return [
     { label: 'Prints', value: String(t.jobs) },
     { label: 'Completed', value: `${t.by_result.completed ?? 0} (${successRate.value})` },
-    { label: 'Print time', value: formatDuration(t.print_time_s) },
+    { label: 'Run time', value: formatDuration(t.print_time_s) },
     { label: 'Filament', value: formatFilament(t.filament_mm) },
     { label: 'Longest print', value: t.longest_s ? formatDuration(t.longest_s) : '–' },
     {

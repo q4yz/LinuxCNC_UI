@@ -103,7 +103,7 @@ watch(isActive, (active) => {
 });
 
 // The header says what the machine does with the program.
-const cardTitle = computed(() => (isPaused.value ? "Paused" : isRunning.value ? "Printing" : "Programs"));
+const cardTitle = computed(() => (isPaused.value ? "Paused" : isRunning.value ? "Running" : "Programs"));
 
 // The slicer's own progress (M73), when the file has it: then it is the only
 // one shown — percent, bar and time left — instead of the line count and

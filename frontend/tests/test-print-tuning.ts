@@ -40,7 +40,7 @@ test("Z offset / flow / PA on the Tuning card, objects on the Programs card, sta
 test("Programs card: state in the header, the program's thumbnail, the slicer's estimate first", () => {
   const card = read("components/ActivePrintWidget.vue");
   assert.match(card, /<BaseCard :title="cardTitle"/);
-  assert.match(card, /isPaused\.value \? "Paused" : isRunning\.value \? "Printing" : "Programs"/);
+  assert.match(card, /isPaused\.value \? "Paused" : isRunning\.value \? "Running" : "Programs"/);
   assert.match(card, /data-testid="active-print-thumbnail"/);
   assert.match(card, /ensureThumbnail\(path\)/);
   // With the slicer's M73 progress only that is shown (percent, bar, time left).
