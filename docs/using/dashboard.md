@@ -43,12 +43,14 @@ stays mm/min.
 - **Lines:** the program's lines are shaded by height (lower layers darker) and fade with
   distance from the camera, so near and far lines and the layers stand apart. Processed lines are
   pink, pending ones blue.
-- **Processed only:** the checkbox under the view buttons (Default / Top / Front / …) shows only
-  the part that already ran; off, the whole program.
+- **The eyes** under the view buttons (Default / Top / Front / …) show or hide a part of the view:
+  an open eye is shown, a crossed-out one hidden. Each browser remembers its choice.
+  - **Unprocessed path:** hidden, only the part of the program that already ran is drawn.
+  - **Working area:** the outline of the axis limits (the bed) and its grid. To hide only the grid,
+    use Settings → Interface → 3D Viewer.
+  - **Machine:** your own machine around the print, once its parts are set up (next section).
 - **Jog buttons:** in the flat views, the viewer's jog buttons and keys are locked while a
   program runs or is paused, or the machine is busy (MDI, homing, a macro).
-- **Machine:** shows your own machine around the print, once its parts are set up (next section).
-  Off, only the program and the nozzle marker. Each browser remembers its choice.
 
 Machine panels only appear while the machine backend is reachable (LinuxCNC running); the
 console always shows — it explains why the machine is offline.

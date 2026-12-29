@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0570
+title: An on/off choice kept in this browser
+status: ACTIVE
+language: typescript
+framework: vue
+layer: composable
+symbolName: useStoredFlag
+symbolKind: file
+reason: |-
+  The 3D view had the same read / write / private-mode code once per checkbox.
+  ``"1"`` / ``"0"`` is what those checkboxes already stored, so saved choices
+  stay valid.
+
+  Related: INT-0368 (NgcCoordinateSystemViewer)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-29T22:51:46.731Z
+updatedAt: 2026-12-29T22:52:10.958Z
+anchorHashes:
+  frontend/src/composables/useStoredFlag.ts#method:INT-0570:useStoredFlag: sha256:2ba85d9f2b3246de

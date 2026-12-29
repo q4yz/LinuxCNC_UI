@@ -18,6 +18,8 @@ import type { ParsedSegment } from '../parsers/gcodeParser'
 import { MacroButton } from '../ui'
 import { macroButtons } from '../settings/definitions/machine'
 import { useRenderQuality } from '../composables/useRenderQuality'
+import EyeToggle from './viewer/EyeToggle.vue'
+import { useStoredFlag } from '../composables/useStoredFlag'
 import { useViewerGridSetting } from '../composables/useViewerGridSetting'
 import { machineModelsFacade } from '../facades/machineModelsFacade'
 import { MachineBody, bodyLights } from '../helpers/machineBody'
@@ -142,30 +144,19 @@ const COLOR_PENDING_B = 0xfa / 255
 const FOG_FAR_FADE = 0.5        // how much the farthest line fades (0 none, 1 gone)
 const BACKGROUND = '#1f2937'
 
-// The "Processed only" checkbox under the view buttons: only the part of
-// the program that already ran, else everything (pending and printed).
-const PRINTED_ONLY_KEY = 'ngcViewer.printedOnly'
-// @intent:INT-0368 NgcCoordinateSystemViewer
-const readPrintedOnly = (): boolean => {
-  try { return localStorage.getItem(PRINTED_ONLY_KEY) === '1' } catch { return false }
-}
-const printedOnly = ref(readPrintedOnly())
-watch(printedOnly, (on) => {
-  try { localStorage.setItem(PRINTED_ONLY_KEY, on ? '1' : '0') } catch { /* private mode */ }
-  if (lastLoadedFilename) redrawToolpath()
-})
-
-// The "Machine" checkbox (only with parts in Settings > 3D machine model):
-// the machine's own parts, moving with the axes. Per browser: a weak tablet
-// may leave them out.
-const SHOW_MACHINE_KEY = 'ngcViewer.showMachine'
-// @intent:INT-0368 NgcCoordinateSystemViewer
-const readShowMachine = (): boolean => {
-  try { return localStorage.getItem(SHOW_MACHINE_KEY) !== '0' } catch { return true }
-}
-const showMachine = ref(readShowMachine())
-watch(showMachine, (on) => {
-  try { localStorage.setItem(SHOW_MACHINE_KEY, on ? '1' : '0') } catch { /* private mode */ }
+// The eyes under the view buttons; each browser remembers its choice.
+// Unprocessed path off: only the part of the program that already ran.
+const printedOnly = useStoredFlag('ngcViewer.printedOnly', false)
+const showUnprocessed = computed({ get: () => !printedOnly.value, set: (on) => { printedOnly.value = !on } })
+watch(printedOnly, () => { if (lastLoadedFilename) redrawToolpath() })
+// The machine's own parts (Settings > 3D machine model), moving with the
+// axes: a weak tablet may leave them out.
+const showMachine = useStoredFlag('ngcViewer.showMachine', true)
+// The bed area: the axis limits' outline and its grid.
+const showWorkArea = useStoredFlag('ngcViewer.showWorkArea', true)
+watch(showWorkArea, (on) => {
+  if (limitsGroup) limitsGroup.visible = on
+  requestRender()
 })
 const hasMachineParts = computed(() => (machineParts.value ?? []).some((part) => part.visible))
 const shownParts = computed(() => (showMachine.value ? machineParts.value ?? [] : []))
@@ -498,6 +489,7 @@ const initThreeJS = () => {
   updateToolheadPosition()
 
   limitsGroup = new THREE.Group()
+  limitsGroup.visible = showWorkArea.value
   workGroup.add(limitsGroup)
 
   wcsMarkerGroup = new THREE.Group()
@@ -1210,22 +1202,12 @@ watch(showGrid, (visible) => {
       >{{ m.label }}</button>
     </div>
 
-    <!-- Below the view buttons: printed part only, or everything -->
-    <label
-      class="absolute top-14 left-4 flex items-center gap-2 bg-gray-900/80 backdrop-blur border border-gray-700 rounded-lg px-2.5 py-1 text-xs text-gray-300 cursor-pointer select-none pointer-events-auto"
-      data-test="viewer-printed-only"
-    >
-      <input v-model="printedOnly" type="checkbox" tabindex="-1" class="h-3.5 w-3.5 accent-blue-500">
-      Processed only
-    </label>
-    <label
-      v-if="hasMachineParts"
-      class="absolute top-[5.5rem] left-4 flex items-center gap-2 bg-gray-900/80 backdrop-blur border border-gray-700 rounded-lg px-2.5 py-1 text-xs text-gray-300 cursor-pointer select-none pointer-events-auto"
-      data-test="viewer-show-machine"
-    >
-      <input v-model="showMachine" type="checkbox" tabindex="-1" class="h-3.5 w-3.5 accent-blue-500">
-      Machine
-    </label>
+    <!-- Below the view buttons: what is shown -->
+    <div class="absolute top-14 left-4 flex flex-col items-start gap-1 pointer-events-auto">
+      <EyeToggle v-model="showUnprocessed" label="Unprocessed path" data-test="viewer-show-unprocessed" />
+      <EyeToggle v-model="showWorkArea" label="Working area" data-test="viewer-show-work-area" />
+      <EyeToggle v-if="hasMachineParts" v-model="showMachine" label="Machine" data-test="viewer-show-machine" />
+    </div>
 
     <!-- Direction buttons (bigger touch targets) -->
     <template v-if="isPlanarView">

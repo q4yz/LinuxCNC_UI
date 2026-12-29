@@ -18,15 +18,13 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.529Z
-updatedAt: 2026-12-28T23:01:18.161Z
+updatedAt: 2026-12-29T22:52:10.353Z
 anchorHashes:
-  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:readPrintedOnly: sha256:98b57aebf72ce8db
-  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:readShowMachine: sha256:8e42147f65364d3d
   frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:requestRender: sha256:5fb1aba5220987b5
   frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:formatOffset: sha256:31a8c1a06f841d3f
   frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:fmt: sha256:0457507c9498d147
   frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:cleanMaterial: sha256:710868fe9ead8da8
-  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:initThreeJS: sha256:f361d943e8b9d6fd
+  frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:initThreeJS: sha256:9dceb25d39f8a78a
   frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:updateToolheadPosition: sha256:4885cf134577af4f
   frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:onBodyChanged: sha256:538373493393db94
   frontend/src/components/NgcCoordinateSystemViewer.vue#method:INT-0368:syncMachineBody: sha256:011aeea95602a5c4
