@@ -142,7 +142,7 @@ const COLOR_PENDING_B = 0xfa / 255
 const FOG_FAR_FADE = 0.5        // how much the farthest line fades (0 none, 1 gone)
 const BACKGROUND = '#1f2937'
 
-// The "Printed only" checkbox under the view buttons: only the part of
+// The "Processed only" checkbox under the view buttons: only the part of
 // the program that already ran, else everything (pending and printed).
 const PRINTED_ONLY_KEY = 'ngcViewer.printedOnly'
 // @intent:INT-0368 NgcCoordinateSystemViewer
@@ -1216,7 +1216,7 @@ watch(showGrid, (visible) => {
       data-test="viewer-printed-only"
     >
       <input v-model="printedOnly" type="checkbox" tabindex="-1" class="h-3.5 w-3.5 accent-blue-500">
-      Printed only
+      Processed only
     </label>
     <label
       v-if="hasMachineParts"

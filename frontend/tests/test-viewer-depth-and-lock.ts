@@ -1,5 +1,5 @@
 // The 3D viewer: height shading + depth fog on the toolpath lines, the
-// "Printed only" checkbox, and its jog pad locked while the machine runs
+// "Processed only" checkbox, and its jog pad locked while the machine runs
 // or is busy.
 
 import { test } from "node:test";
@@ -32,7 +32,7 @@ test("only the toolpath fades with distance", () => {
   assert.match(viewer, /updateFog\(\)/);
 });
 
-test("Printed only sits under the view buttons and filters the lines", () => {
+test("Processed only sits under the view buttons and filters the lines", () => {
   const viewer = read("components/NgcCoordinateSystemViewer.vue");
   assert.match(viewer, /data-test="viewer-printed-only"/);
   assert.match(viewer, /v-model="printedOnly" type="checkbox"/);
