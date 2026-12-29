@@ -236,14 +236,8 @@ const TILES: { id: string; cycle: ProbeCycle | null; title: string; testId: stri
                     :title="isOutside ? 'Probing a boss / block (from outside)' : 'Probing a hole / pocket (from inside)'">
           {{ isOutside ? "Outside" : "Inside" }}
         </BaseButton>
-        <span class="text-xs text-gray-500" data-testid="probe-settings-summary">
-          tip {{ probeDiameter.value ?? probeDiameter.defaultValue }} mm, {{ probingFeedrate.value ?? probingFeedrate.defaultValue }} mm/min
-          (Settings → Probing)
-        </span>
-      </div>
-      <!-- The WCS the result goes into: the active one, as in the DRO -->
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="text-xs font-medium text-gray-400 uppercase tracking-wider mr-2">WCS</span>
+        <!-- The WCS the result goes into: the active one, as in the DRO -->
+        <span class="text-xs font-medium text-gray-400 uppercase tracking-wider ml-2">WCS</span>
         <WcsSelect />
       </div>
 
