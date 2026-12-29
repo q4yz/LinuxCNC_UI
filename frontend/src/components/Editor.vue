@@ -6,58 +6,48 @@ import { Codemirror } from 'vue-codemirror'
 import { javascript } from '@codemirror/lang-javascript'
 import { json } from '@codemirror/lang-json'
 import { oneDark } from '@codemirror/theme-one-dark'
-import { ini } from '../utils/codemirror-lang-ini'
+import { config, ini } from '../utils/codemirror-lang-ini'
 import { hal } from '../utils/codemirror-lang-hal'
 import { gcode } from '../utils/codemirror-lang-gcode'
 import { StreamLanguage } from '@codemirror/language'
+import type { Extension } from '@codemirror/state'
+import { css } from '@codemirror/legacy-modes/mode/css'
 import { python } from '@codemirror/legacy-modes/mode/python'
+import { shell } from '@codemirror/legacy-modes/mode/shell'
+import { html, xml } from '@codemirror/legacy-modes/mode/xml'
+import { yaml } from '@codemirror/legacy-modes/mode/yaml'
 
 const props = defineProps({
   filename: { type: String, required: true },
   modelValue: { type: String, default: '' },
   readOnly: { type: Boolean, default: false },
-  /**
-   * Editor mode. Controls which CodeMirror language extension is
-   * loaded:
-   *   ``"profile"`` / ``"config"`` / ``"ini"`` / ``"cfg"`` —
-   *     Klipper/LinuxCNC INI-style configuration. Highlighted via
-   *     the ``properties`` StreamLanguage.
-   *   ``"hal"`` — LinuxCNC HAL files. Highlighted with a C-like
-   *     grammar and HAL keywords.
-   *   ``"gcode"`` / ``"ngc"`` — G-code (RS-274 / LinuxCNC).
-   *   ``"js"`` / ``"javascript"`` — JavaScript syntax highlighting.
-   *   ``"json"`` — JSON syntax highlighting.
-   *   ``"text"`` — Plain text fallback.
-   */
+  /** A key of ``LANGUAGES``; any other mode is plain text. */
   mode: { type: String, default: 'config' }
 })
 
 const emit = defineEmits(['update:modelValue'])
 
-// Pick the CodeMirror extensions for the active mode. ``oneDark``
-// is always present so the surrounding dark theme is consistent
-// across file types. A language pack is added per mode so that
-// tokens actually get coloured — a theme alone cannot highlight
-// plain text.
+const LANGUAGES: Record<string, () => Extension> = {
+  config,
+  ini,
+  hal,
+  gcode,
+  javascript: () => javascript(),
+  typescript: () => javascript({ typescript: true }),
+  json,
+  python: () => StreamLanguage.define(python),
+  shell: () => StreamLanguage.define(shell),
+  xml: () => StreamLanguage.define(xml),
+  html: () => StreamLanguage.define(html),
+  css: () => StreamLanguage.define(css),
+  yaml: () => StreamLanguage.define(yaml),
+}
+
+// ``oneDark`` is always present so the surrounding dark theme is
+// consistent across file types.
 const editorExtensions = computed(() => {
-  const m = (props.mode || 'config').toLowerCase()
-  switch (m) {
-    case 'js':
-    case 'javascript':
-      return [javascript(), oneDark]
-    case 'json':
-      return [json(), oneDark]
-    case 'config':
-      return [ini(), oneDark]
-    case 'hal':
-      return [hal(), oneDark]
-    case 'gcode':
-      return [gcode(), oneDark]
-    case 'python':
-      return [StreamLanguage.define(python), oneDark]
-    default:
-      return [oneDark]
-  }
+  const language = LANGUAGES[props.mode]
+  return language ? [language(), oneDark] : [oneDark]
 })
 
 // Forward CodeMirror's update event directly to the parent. No

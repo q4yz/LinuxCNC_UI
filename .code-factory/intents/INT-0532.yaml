@@ -47,10 +47,11 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.556Z
-updatedAt: 2026-12-28T23:01:18.230Z
+updatedAt: 2026-12-29T22:28:19.774Z
 anchorHashes:
   frontend/src/stores/editor.ts#method:INT-0532:sourceLabel: sha256:b8b2024cd425cdd3
-  frontend/src/stores/editor.ts#method:INT-0532:modeForFilename: sha256:1ba3dc3e8bf26373
+  frontend/src/stores/editor.ts#method:INT-0532:modeForFilename: sha256:8554814ec9552f6e
+  frontend/src/stores/editor.ts#method:INT-0532:modeForShebang: sha256:2458aafd79fb72fa
   frontend/src/stores/editor.ts#method:INT-0532:orThrow: sha256:f1c5969ee39a3789
   frontend/src/stores/editor.ts#method:INT-0532:readProfileContent: sha256:fc62a3935fb90163
   frontend/src/stores/editor.ts#method:INT-0532:writeProfileContent: sha256:74b76a7fc33c8acc
@@ -67,6 +68,6 @@ anchorHashes:
   frontend/src/stores/editor.ts#method:INT-0532:dispatchRead: sha256:a1437da012944b46
   frontend/src/stores/editor.ts#method:INT-0532:dispatchWrite: sha256:10505af300c5f7e3
   frontend/src/stores/editor.ts#method:INT-0532:describeError: sha256:b525246543be4c25
-  frontend/src/stores/editor.ts#method:INT-0532:loadFile: sha256:62d974434e7f0aa5
+  frontend/src/stores/editor.ts#method:INT-0532:loadFile: sha256:ea3d6afb87265960
   frontend/src/stores/editor.ts#method:INT-0532:saveFile: sha256:be279f9e59b84cc9
   frontend/src/stores/editor.ts#method:INT-0532:close: sha256:d01eec3a8854583c

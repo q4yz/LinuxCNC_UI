@@ -41,5 +41,6 @@ test("macro buttons can start a Python macro", () => {
 
 test("the editor opens .py macros with Python highlighting", () => {
   assert.match(read("stores/editor.ts"), /lower\.endsWith\('\.py'\)[\s\S]*?kind: 'py'/);
-  assert.match(read("components/Editor.vue"), /case 'python':\s*return \[StreamLanguage\.define\(python\), oneDark\]/);
+  // The colouring itself: tests/vitest/editorHighlight.test.ts
+  assert.match(read("components/Editor.vue"), /python: \(\) => StreamLanguage\.define\(python\)/);
 });

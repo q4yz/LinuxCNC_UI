@@ -64,15 +64,19 @@ const READ_ONLY_SOURCES = new Set<string>([
 const EXTENSION_MODES: Record<string, string> = {
   // Machineconfig (Klipper / LinuxCNC INI-style)
   cfg: 'config',
-  ini: 'config',
+  ini: 'ini',
   conf: 'config',
   toml: 'config',
   // LinuxCNC HAL files
   hal: 'hal',
   // Programs (G-code)
   gcode: 'gcode',
+  gco: 'gcode',
+  g: 'gcode',
   ngc: 'gcode',
   nc: 'gcode',
+  // The tool table is written in G-code words (``T1 P1 Z-0.8 ;name``)
+  tbl: 'gcode',
   // Code
   py: 'python',
   js: 'javascript',
@@ -90,38 +94,37 @@ const EXTENSION_MODES: Record<string, string> = {
   xml: 'xml',
   svg: 'xml',
   // Docs / data
-  md: 'markdown',
   yml: 'yaml',
   yaml: 'yaml',
-  toml_data: 'yaml',
   // Shell / config
   sh: 'shell',
   bash: 'shell',
   zsh: 'shell',
 }
 
-// Filename-level overrides that take precedence over the
-// extension-based lookup. Used to map a fixed name (whose extension
-// would otherwise fall through to ``text``) to a real mode.
-const FILENAME_MODES: Record<string, string> = {
-  // The platform stores its snapshot as ``config.txt`` even though
-  // the payload is JSON. Force JSON highlighting so the operator
-  // sees the structure, not a wall of plain text.
-  'config.txt': 'json',
-}
+// Remora board configs are JSON in a ``.txt``: ``config.txt``,
+// ``config_mcu.txt``, one per board.
+const REMORA_CONFIG = /^config(_.+)?\.txt$/
 
 const DEFAULT_SYNTAX_MODE = 'text'
 
 // @intent:INT-0532 Universal editor store
 export function modeForFilename(filename: string): string {
   if (!filename) return DEFAULT_SYNTAX_MODE
-  const exact = FILENAME_MODES[filename]
-  if (exact) return exact
-  const lower = filename.toLowerCase()
+  const lower = filename.toLowerCase().split('/').pop() ?? ''
+  if (REMORA_CONFIG.test(lower)) return 'json'
   const dot = lower.lastIndexOf('.')
   if (dot < 0) return DEFAULT_SYNTAX_MODE
   const ext = lower.slice(dot + 1)
   return EXTENSION_MODES[ext] ?? DEFAULT_SYNTAX_MODE
+}
+
+/** M-codes have no extension (``M190``): their first line names the language. */
+// @intent:INT-0532 Universal editor store
+export function modeForShebang(content: string): string {
+  const [, interpreter] = /^#!.*\b(python|bash|sh)/.exec(content) ?? []
+  if (!interpreter) return DEFAULT_SYNTAX_MODE
+  return interpreter === 'python' ? 'python' : 'shell'
 }
 
 // ---------------------------------------------------------------------- //
@@ -350,6 +353,7 @@ export const useEditorStore = defineStore('editor', {
         const text = await dispatchRead(this.source, this.name)
         this.content = text
         this.pristineContent = text
+        if (this.syntaxMode === DEFAULT_SYNTAX_MODE) this.syntaxMode = modeForShebang(text)
       } catch (error: unknown) {
         this.error = describeError(error)
         throw error

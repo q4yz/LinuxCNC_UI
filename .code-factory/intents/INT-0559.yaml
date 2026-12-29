@@ -7,7 +7,11 @@ framework: vue
 layer: helper
 symbolName: codemirror-lang-ini
 symbolKind: file
-reason: Nothing recorded yet.
+reason: |-
+  Two modes, because the comment rules differ: the UI's ``.cfg`` parser allows a
+  comment after a value (``inline_comment_prefixes``) and takes an indented line
+  as part of the value above.
+  The LinuxCNC ``.ini`` mode colours comments only on their own line.
 whyThisWorkedBest: ""
 alternativesRejected: []
 lessonsLearned: []
@@ -15,6 +19,7 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.559Z
-updatedAt: 2026-12-28T23:01:18.241Z
+updatedAt: 2026-12-29T22:28:19.253Z
 anchorHashes:
-  frontend/src/utils/codemirror-lang-ini.ts#method:INT-0559:ini: sha256:c5c41a0a1f9d3eda
+  frontend/src/utils/codemirror-lang-ini.ts#method:INT-0559:ini: sha256:c8aabaf17fa93f97
+  frontend/src/utils/codemirror-lang-ini.ts#method:INT-0559:config: sha256:072a56a3ae951416

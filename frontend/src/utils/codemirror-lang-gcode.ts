@@ -3,43 +3,38 @@
 import { StreamLanguage } from '@codemirror/language'
 import { simpleMode } from '@codemirror/legacy-modes/mode/simple-mode'
 
-// Motion / miscellaneous verb codes (G, M).
-const VERB_RE = /^([GM])\s*(-?\d+(?:\.\d+)?)/i
-// Block line number.
-const LINE_NUMBER_RE = /^(N)(\d+)/i
-// Subprogram / subroutine label.
-const SUB_RE = /^(O)(\d+)/i
-// Tool selection.
-const TOOL_RE = /^(T)(\d+)/i
-// Feed rate / spindle speed.
-const SPINDLE_FEED_RE = /^([FS])\s*(-?\d+(?:\.\d+)?)/i
-// Axis / arc / parameter words. Includes I, J, K, R for arc centres;
-// P, L, Q for dwells / repeat counts.
-const AXIS_RE = /^([XYZABCUVWIJKRPQL])\s*(-?\d+(?:\.\d+)?)/i
+const NUMBER = String.raw`[-+]?(?:\d+\.?\d*|\.\d+)`
+// @intent:INT-0557 G-code (RS-274 / LinuxCNC) language pack for CodeMirror 6
+const word = (letters: string) => new RegExp(String.raw`([${letters}])(\s*${NUMBER})`, 'i')
+// The value is an expression or a parameter, coloured on its own.
+// @intent:INT-0557 G-code (RS-274 / LinuxCNC) language pack for CodeMirror 6
+const wordBeforeExpression = (letters: string) => new RegExp(String.raw`[${letters}](?=\s*[-+]?[\[#])`, 'i')
+const CODES = 'GMT'
+const AXES_AND_PARAMETERS = 'A-FH-LP-SU-Z'
 
 // @intent:INT-0557 G-code (RS-274 / LinuxCNC) language pack for CodeMirror 6
 export const gcode = () =>
   StreamLanguage.define(
     simpleMode({
       start: [
-        // Full-line ``;`` comment. Matches first so the rest of the
-        // line is never tokenised as parameters.
-        { regex: /^;.*$/, sol: true, token: 'comment' },
-        // Inline ``;`` comment after a word, e.g. ``G1 X10 ; move``.
-        { regex: /\s*;.*$/, token: 'comment' },
-        // Whitespace — advance the stream, no token.
+        { regex: /;.*/, token: 'comment' },
+        // Comments LinuxCNC acts on, then plain ones.
+        { regex: /\(\s*(?:msg|debug|print|abort|log|logopen|logappend|logclose|probeopen|probeclose)\b[^)]*\)?/i, token: 'string' },
+        { regex: /\([^)]*\)?/, token: 'comment' },
         { regex: /\s+/, token: null },
-        // Worded codes (verb > line-number > sub-label > tool > rate
-        // > axis). The letter and the number are emitted as separate
-        // token tags so the theme can colour them independently.
-        { regex: VERB_RE, token: ['keyword', 'number'] },
-        { regex: LINE_NUMBER_RE, token: ['meta', 'number'] },
-        { regex: SUB_RE, token: ['def', 'number'] },
-        { regex: TOOL_RE, token: ['keyword', 'number'] },
-        { regex: SPINDLE_FEED_RE, token: ['attributeName', 'number'] },
-        { regex: AXIS_RE, token: ['propertyName', 'number'] },
-        // Anything else (e.g. ``%``, ``(msg,...)``): consume one char
-        // so the lexer never loops forever on an unrecognised byte.
+        { regex: /o(?:<[^>]*>|\d+|(?=[#[]))/i, token: 'labelName' },
+        { regex: /(?:sub|endsub|call|return|if|elseif|else|endif|while|endwhile|do|repeat|endrepeat|break|continue)\b/i, token: 'keyword' },
+        { regex: /(?:eq|ne|gt|ge|lt|le|and|or|xor|mod)\b/i, token: 'operator' },
+        { regex: /(?:abs|acos|asin|atan|cos|exp|fix|fup|ln|round|sin|sqrt|tan|exists)(?=\s*\[)/i, token: 'labelName' },
+        { regex: /#+(?:<[^>]*>|\d+)/, token: 'atom' },
+        { regex: word(CODES), token: ['keyword', 'number'] },
+        { regex: wordBeforeExpression(CODES), token: 'keyword' },
+        { regex: /N\d+/i, token: 'meta' },
+        { regex: word(AXES_AND_PARAMETERS), token: ['propertyName', 'number'] },
+        { regex: wordBeforeExpression(AXES_AND_PARAMETERS), token: 'propertyName' },
+        // Any other name (slicer commands) in one piece, not letter by letter.
+        { regex: /[a-z_]\w*/i, token: null },
+        { regex: new RegExp(NUMBER), token: 'number' },
         { regex: /./, token: null },
       ],
       languageData: {

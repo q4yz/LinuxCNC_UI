@@ -8,29 +8,14 @@ layer: helper
 symbolName: codemirror-lang-gcode
 symbolKind: file
 reason: |-
-  G-code (RS-274 / LinuxCNC) language pack for CodeMirror 6.
-  Built on top of the shared ``simpleMode`` factory from
-  ``@codemirror/legacy-modes`` so we get a clean state-machine
-  lexer without hand-rolling the boilerplate.
+  Names, keywords and operators are matched as whole words before the single
+  letters. Otherwise the letters of ``endif``, ``EQ`` or a comment text were
+  read as axis or motion words.
 
-  Token buckets (each regex is matched against the current stream
-  position in declaration order — first match wins):
+  Comments LinuxCNC acts on (``(MSG,``, ``(ABORT,``, ``(DEBUG,`` ...) look
+  different from plain ones, because deleting them changes what the program does.
 
-    ; ...                 -> comment                  (full-line comment)
-    G<digits> / M<digits> -> keyword + number         (preparatory / misc)
-    N<digits>             -> meta + number            (line number)
-    O<digits>             -> def + number             (subprogram label)
-    T<digits>             -> keyword + number         (tool select)
-    F<digits> / S<digits> -> attributeName + number  (feed / spindle)
-    <axis X Y Z A B C U V W I J K R P Q L><digits> -> propertyName + number
-
-  Anything that does not match is left uncoloured (whitespace,
-  ``%`` program delimiters, parentheses-style messages, etc.).
-
-  References:
-    - LinuxCNC G-code reference: https://linuxcnc.org/docs/html/gcode/
-    - RS-274: starts each word with a letter, optionally followed by
-      a signed decimal value; ``;`` starts a comment to EOL.
+  Reference: https://linuxcnc.org/docs/html/gcode/
 whyThisWorkedBest: ""
 alternativesRejected: []
 lessonsLearned: []
@@ -38,6 +23,8 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.559Z
-updatedAt: 2026-12-28T23:01:18.240Z
+updatedAt: 2026-12-29T22:29:21.067Z
 anchorHashes:
-  frontend/src/utils/codemirror-lang-gcode.ts#method:INT-0557:gcode: sha256:fe00774b046bc487
+  frontend/src/utils/codemirror-lang-gcode.ts#method:INT-0557:word: sha256:8aac64a34f164913
+  frontend/src/utils/codemirror-lang-gcode.ts#method:INT-0557:wordBeforeExpression: sha256:5e4d9ce6a2bb4af8
+  frontend/src/utils/codemirror-lang-gcode.ts#method:INT-0557:gcode: sha256:ab1296c4571b089d
