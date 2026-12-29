@@ -51,12 +51,13 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.557Z
-updatedAt: 2026-12-28T23:01:18.231Z
+updatedAt: 2026-12-29T10:28:06.874Z
 anchorHashes:
   frontend/src/stores/macrosStore.ts#method:INT-0535:describeError: sha256:14f951e0e7ab98d2
   frontend/src/stores/macrosStore.ts#method:INT-0535:normalizeEmpty: sha256:0fb9e2e318dcbfb9
-  frontend/src/stores/macrosStore.ts#method:INT-0535:normalizeListEntries: sha256:0310594a84136850
+  frontend/src/stores/macrosStore.ts#method:INT-0535:normalizeListEntries: sha256:0c0750ca9b4eb50f
   frontend/src/stores/macrosStore.ts#method:INT-0535:counterPayload: sha256:7c52a4e0070e6f8c
+  frontend/src/stores/macrosStore.ts#method:INT-0535:noteRestartNeeded: sha256:aa4b1cb24597beaa
   frontend/src/stores/macrosStore.ts#method:INT-0535:failureFromLegacy: sha256:1370fdaabc97280d
   frontend/src/stores/macrosStore.ts#method:INT-0535:failureFromError: sha256:91d1576cf89c1d07
   frontend/src/stores/macrosStore.ts#method:INT-0535:listRefFor: sha256:5c87dfe1f6c6f910
@@ -65,8 +66,8 @@ anchorHashes:
   frontend/src/stores/macrosStore.ts#method:INT-0535:cacheKey: sha256:9aec3be4612be53e
   frontend/src/stores/macrosStore.ts#method:INT-0535:readMacro: sha256:d221b0b90d161dd6
   frontend/src/stores/macrosStore.ts#method:INT-0535:ensureMacroContent: sha256:3c958d481d6db3ff
-  frontend/src/stores/macrosStore.ts#method:INT-0535:saveMacro: sha256:f41cd2fa76f579fd
-  frontend/src/stores/macrosStore.ts#method:INT-0535:deleteMacro: sha256:a51418b834df4467
+  frontend/src/stores/macrosStore.ts#method:INT-0535:saveMacro: sha256:1c74b19b34fe9ebb
+  frontend/src/stores/macrosStore.ts#method:INT-0535:deleteMacro: sha256:e25a8608bb7ca6d7
   frontend/src/stores/macrosStore.ts#method:INT-0535:runMacro: sha256:05afc3c4fd4bff70
   frontend/src/stores/macrosStore.ts#method:INT-0535:runMacroOfKind: sha256:2861fc3ef2f7dff8
   frontend/src/stores/macrosStore.ts#method:INT-0535:stopMacro: sha256:a82266f3d1e6c595

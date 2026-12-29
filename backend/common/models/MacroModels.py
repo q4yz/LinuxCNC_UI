@@ -18,6 +18,11 @@ class MacroListItem(FileEntryResponse):
 
     macro_name: str = Field(..., description="Macro name without extension (e.g. 'probe').")
     macro_kind: str = Field(..., description="One of macro / ngc / mcode.")
+    has_default: bool = Field(
+        False,
+        description="M-codes: a default of this name exists. ``read_only`` rows are that default, "
+        "others the operator's own file, which replaces it.",
+    )
 
 
 class MacroListResponse(BaseModel):

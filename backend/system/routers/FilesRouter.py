@@ -332,7 +332,7 @@ def write_file(filename: str, payload: GCodeContentPayload) -> StatusMessageResp
     try:
         service.write_file(filename, payload.content, overwrite=True)
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail="Invalid file path.") from exc
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail="File not found.") from exc
     except PermissionError as exc:

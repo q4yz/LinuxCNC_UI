@@ -50,22 +50,12 @@ class MacrosService:
         return f"{name}.{kind}"
 
     # @intent:INT-0289 Macro file CRUD — system-service half of the macros domain
-    def _storage_size(self, name: str, kind: str) -> int:
-        service = self._get_service(kind)
-        filename = self._resolve_filename(name, kind)
-        try:
-            target = service.safe_join(filename)
-            return target.stat().st_size if target.exists() else 0
-        except ValueError:
-            return 0
-
-    # @intent:INT-0289 Macro file CRUD — system-service half of the macros domain
-    @staticmethod
-    def _list_item(entry: FileMetadata, macro_name: str, kind: str) -> MacroListItem:
+    def _list_item(self, entry: FileMetadata, macro_name: str, kind: str) -> MacroListItem:
         return MacroListItem(
             **FileEntryMapper.to_response(entry).model_dump(),
             macro_name=macro_name,
             macro_kind=kind,
+            has_default=kind == MacroKind.MCODE and self._mcode_service.has_default(entry.name),
         )
 
     # @intent:INT-0289 Macro file CRUD — system-service half of the macros domain
@@ -95,10 +85,9 @@ class MacrosService:
         filename = self._resolve_filename(name, kind)
 
         try:
-            target = service.safe_join(filename)
-            if not target.exists():
-                raise NotFoundError(f"{kind} not found: {name}")
-            return target.read_text(encoding="utf-8")
+            return service.read_file(filename)
+        except FileNotFoundError as exc:
+            raise NotFoundError(f"{kind} not found: {name}") from exc
         except ValueError as exc:
             raise BadRequestError(str(exc))
 
@@ -121,14 +110,11 @@ class MacrosService:
         self._validate_kind(kind)
         service = self._get_service(kind)
         filename = self._resolve_filename(name, kind)
-        if kind == MacroKind.MCODE and not MCodeFileService.MCODE_NAME.match(name):
-            raise BadRequestError(f"{name} belongs to a built-in M-code and cannot be deleted")
 
         try:
-            target = service.safe_join(filename)
-            if not target.exists():
-                raise NotFoundError(f"{kind} not found: {name}")
             service.delete(filename)
+        except FileNotFoundError as exc:
+            raise NotFoundError(f"{kind} not found: {name}") from exc
         except ValueError as exc:
             raise BadRequestError(str(exc))
 
@@ -139,7 +125,7 @@ class MacrosService:
             name=name,
             kind=kind,
             content=content,
-            size_bytes=self._storage_size(name, kind),
+            size_bytes=len(content.encode("utf-8")),
         )
 
     # @intent:INT-0289 Macro file CRUD — system-service half of the macros domain

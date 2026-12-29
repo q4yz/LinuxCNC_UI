@@ -10,8 +10,8 @@ symbolKind: file
 reason: |-
   Dashboard M-code panel. Lists LinuxCNC's custom-M-code files in
   the canonical ``M100..M199`` range and the REMAPs' ``.ngc`` files from
-  ``<repo>/machine_config/m_codes/``. Each row carries name + size
-  + Edit / Delete; there's no "Run" button because the
+  ``<repo>/machine_config/m_codes/`` (the list is ``McodeList.vue``);
+  there's no "Run" button because the
   interpreter dispatches M-codes itself on ``M<num>`` MDI calls.
 
   Editing pushes ``/editor?source=m_codes&name=<token>`` via the

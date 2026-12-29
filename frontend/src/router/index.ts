@@ -1,4 +1,5 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
+import type { RouteRecordRaw } from 'vue-router';
 
 import DashboardView from '../views/DashboardView.vue'
 import FilesView from '../views/FilesView.vue'
@@ -20,7 +21,7 @@ const DebugView = () => import('../views/DebugView.vue')
 // @intent:INT-0500 index
 const CalibrationView = () => import('../views/CalibrationView.vue')
 
-const BUILTIN_ROUTES = [
+const BUILTIN_ROUTES: RouteRecordRaw[] = [
   {path: '/', name: 'dashboard', component: DashboardView, meta: { label: 'Dashboard' },},
   {path: '/programs', name: 'programs', component: FilesView, meta: { label: 'Files' },},
   {path: '/jogging', name: 'jogging', component: JoggingView, meta: { label: 'Jogging' },},

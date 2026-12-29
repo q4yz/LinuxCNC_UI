@@ -197,7 +197,8 @@ PrusaSlicer and Cura have no such sync.
 ## Step by step: M-codes and macros
 
 `M640 P<n>` (and the slicer's `T<n>`) runs the whole change: lift, cut, park, the hand-over,
-push to the nozzle, purge, back. To build your own change, the backend half is also available
+push to the nozzle, purge, back. To change what a load, an unload or the whole change does, make your own version of its file
+({ref}`own-m-codes`). To build your own change, the backend half is also available
 as single steps. None of them moves the axes; a failed step pauses with a message, and Resume
 tries the same step again (as for M640). An unknown loaded slot (a change
 was aborted while filament moved) refuses `M640`, `M641` and `M642` until you set the slot on the AMS card.

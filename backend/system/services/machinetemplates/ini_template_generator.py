@@ -371,10 +371,11 @@ def render_ini_template(
         "[RS274NGC]",
         "PARAMETER_FILE = linuxcnc.var",
         f"RS274NGC_STARTUP_CODE = {PATH_MODE}",
-        f"USER_M_PATH = {_posix(paths.M_CODES_DIR)}",
+        # First match wins: the operator's own files, then the defaults.
+        f"USER_M_PATH = {_posix(paths.USER_M_CODES_DIR)}:{_posix(paths.M_CODES_DIR)}",
         # ``o<name> call`` (macros / probing cycles) looks subroutines up
         # here; m_codes/ holds g28.ngc (and the Marlin user M-codes).
-        f"SUBROUTINE_PATH = {_posix(paths.MACROS_DIR)}:{_posix(paths.M_CODES_DIR)}"
+        f"SUBROUTINE_PATH = {_posix(paths.USER_M_CODES_DIR)}:{_posix(paths.MACROS_DIR)}:{_posix(paths.M_CODES_DIR)}"
         + (f":{SUBROUTINES_DIR}" if mdi_commands else ""),
         # after every abort (m_codes/on_abort.ngc): the velocity extrusion
         # ratio back to 0 (core.velocity_extrusion)

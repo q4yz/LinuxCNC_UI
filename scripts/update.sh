@@ -82,12 +82,8 @@ phase() {
     status running "$1"
 }
 
-# The operator's edits in machine_config/m_codes survive the update.
-. "$PROJECT_DIR/scripts/keep_m_code_edits.sh"
-
 on_exit() {
     local code=$?
-    restore_m_code_edits
     [ -n "$WORK_DIR" ] && rm -rf "$WORK_DIR"
     if [ "$DONE" -ne 1 ]; then
         echo "Update FAILED during '$PHASE' (exit code $code)" >&2
@@ -122,6 +118,8 @@ if [ -n "$ROOT_OWNED" ]; then
 fi
 
 phase "pull"
+# An edited default M-code would stop git: it moves to m_codes/user first.
+bash "$PROJECT_DIR/scripts/move_m_code_edits.sh"
 if [ "$MODE" != "commit" ]; then
     # Download first: a missing release / asset / network must fail
     # before the code changes, never leave new code with an old UI.
@@ -152,9 +150,7 @@ if [ "$MODE" != "commit" ]; then
     if ! git cat-file -e "$REF^{commit}" 2>/dev/null; then
         git fetch origin "$REF"
     fi
-    set_aside_m_code_edits "$REF" "$WORK_DIR"
     git checkout --detach "$REF"
-    apply_m_code_edits
 
     # The dist must belong to exactly this code: the typed API client
     # inside it was generated from this tag's backend.
@@ -166,22 +162,14 @@ if [ "$MODE" != "commit" ]; then
 else
     # A previous release update left a detached tag checkout — go back
     # to the branch it came from before pulling.
-    WORK_DIR="$(mktemp -d)"
     if ! git symbolic-ref -q HEAD > /dev/null; then
         BRANCH="$(cat "$BRANCH_FILE" 2>/dev/null || echo main)"
         echo "Detached HEAD (release install) — switching back to branch $BRANCH"
-        set_aside_m_code_edits "$BRANCH" "$WORK_DIR"
         git checkout "$BRANCH"
-        apply_m_code_edits
     fi
     git fetch
-    # (with commits of one's own there is more to merge: left to git)
-    if git merge-base --is-ancestor HEAD "@{upstream}"; then
-        set_aside_m_code_edits "@{upstream}" "$WORK_DIR"
-    fi
     # Just 'git pull' so it updates whichever branch is currently checked out (e.g., dev or main)
     git pull
-    apply_m_code_edits
 fi
 
 phase "dependencies"

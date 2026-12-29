@@ -82,9 +82,12 @@ So every file is shared by every machine and lives in
 `machine_config/m_codes/`, nothing is generated per machine:
 
 ```ini
-USER_M_PATH = <repo>/machine_config/m_codes
-SUBROUTINE_PATH = <repo>/macros:<repo>/machine_config/m_codes
+USER_M_PATH = <repo>/machine_config/m_codes/user:<repo>/machine_config/m_codes
+SUBROUTINE_PATH = <repo>/machine_config/m_codes/user:<repo>/macros:<repo>/machine_config/m_codes
 ```
+
+The first match wins: `m_codes/user/` holds the operator's own versions (git ignores it), the files
+beside it are defaults and read only in the UI (`MCodeFileService`).
 
 `M104`, `M106`, `M107`, `M109`, `M140`, `M190` and the helpers
 `M180`–`M183` are copies of one executable script (keep your own

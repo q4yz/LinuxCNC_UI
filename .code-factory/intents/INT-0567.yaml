@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: INT-0567
+title: M-code list
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: McodeList
+symbolKind: file
+reason: |-
+  The dashboard card and the Machine Config panel had the same list twice;
+  the default / personal state would have been a third thing to keep the same.
+
+  A default opens read only. Customize saves its text as the operator's own
+  file, which replaces it; deleting that one brings the default back.
+
+  Related: INT-0129 (Manages LinuxCNC custom M-codes in machine_config/m_codes/)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-29T10:24:13.360Z
+updatedAt: 2026-12-29T10:28:16.809Z
+anchorHashes:
+  frontend/src/components/macros/McodeList.vue#method:INT-0567:open: sha256:83ef55d00d033a4e
+  frontend/src/components/macros/McodeList.vue#method:INT-0567:customize: sha256:668bb23ccf5380e5
+  frontend/src/components/macros/McodeList.vue#method:INT-0567:remove: sha256:085b9a216fa09702

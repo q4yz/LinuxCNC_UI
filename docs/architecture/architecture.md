@@ -45,7 +45,7 @@ Remora board gets its module list as `config_<mcu>.txt`, uploaded at every Linux
 ## Marlin M-codes
 
 LinuxCNC reserves M100–M199 for user M-code programs (it cannot REMAP them): `M104`, `M109`,
-`M140`, `M190`, `M106`, `M107` are executables in `machine_config/m_codes/` (`USER_M_PATH`) —
+`M140`, `M190`, `M106`, `M107` are executables in `machine_config/m_codes/` (`USER_M_PATH`, the operator's own in `user/` first) —
 one script that acts by the name it runs as, through the machine backend's REST API. User
 M-codes only receive `P` and `Q`, so uploads, macros and MDI convert Marlin's `S` / `T`.
 

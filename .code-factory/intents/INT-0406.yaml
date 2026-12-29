@@ -9,8 +9,8 @@ symbolName: McodeManagerPanel
 symbolKind: file
 reason: |-
   Machine Config → M-codes sub-panel. Mirror of ``MacroManagerPanel``
-  for the ``machine_config/m_codes/`` root (the REMAPs' ``.ngc`` files
-  are listed and editable, not deletable). New names follow the
+  for the ``machine_config/m_codes/`` root (the list itself is
+  ``McodeList.vue``). New names follow the
   strict LinuxCNC range ``M100..M199`` (regex ``^M1\d{2}$``) so the
   create-dialog form is a single name field with no kind picker —
   there is only one kind.

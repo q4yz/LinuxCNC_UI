@@ -22,7 +22,7 @@ import {
   reportCommandFailure,
 } from "../core/error-format";
 import { CommandResult } from "../entities/common/CommandResult";
-import { validateMacroKindName } from "../parsers/macrosParser";
+import { MCODE_NAME_REGEX, validateMacroKindName } from "../parsers/macrosParser";
 import type { MacroContents, MacroEntry, MacroKind, MacroRunCounters } from "./macrosTypes";
 
 // Canonical kind constants. Must agree with the backend's
@@ -91,7 +91,7 @@ function normalizeListEntries(response: MacroListResponse | null | undefined, ki
   const entries: MacroEntry[] = [];
   for (const row of rows) {
     const file = toFileEntry(row);
-    if (file && row.macro_name) entries.push({ name: row.macro_name, kind, file });
+    if (file && row.macro_name) entries.push({ name: row.macro_name, kind, file, hasDefault: Boolean(row.has_default) });
   }
   return entries;
 }
@@ -110,6 +110,12 @@ function counterPayload(dispatched: number, skipped: number): string {
     pythonSkipped: skipped,
   };
   return JSON.stringify(counters);
+}
+
+// @intent:INT-0535 Macros module Pinia store
+function noteRestartNeeded(kind: MacroKind, name: string): void {
+  if (kind !== MACRO_KIND.MCODE || !MCODE_NAME_REGEX.test(name)) return;
+  useConsoleStore().warning(`Restart LinuxCNC: it looks for the file of ${name} only when it starts.`);
 }
 
 // @intent:INT-0535 Macros module Pinia store
@@ -288,11 +294,14 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
       );
       const target = listRefFor(kind);
       const idx = target.value.findIndex((entry) => entry.name === name);
-      const previous = idx === -1 ? null : target.value[idx].file;
+      const replaced = idx === -1 ? null : target.value[idx];
+      const previous = replaced?.file ?? null;
+      if (!previous || previous.readOnly) noteRestartNeeded(kind, name);
       const fileName = kind === MACRO_KIND.MCODE ? name : `${name}.${kind}`;
       const row: MacroEntry = {
         name,
         kind,
+        hasDefault: replaced?.hasDefault ?? false,
         file: new FileEntry({
           name: previous?.name ?? fileName,
           path: previous?.path ?? fileName,
@@ -326,7 +335,9 @@ export const useMacrosStore = defineStore(STORE_ID, () => {
       delete contents[cacheKey(kind, name)];
       useConsoleStore().success(`Deleted macro '${name}' (${kind}).`);
       const target = listRefFor(kind);
-      target.value = target.value.filter((entry) => entry.name !== name);
+      noteRestartNeeded(kind, name);
+      if (target.value.some((entry) => entry.name === name && entry.hasDefault)) await loadList(kind);
+      else target.value = target.value.filter((entry) => entry.name !== name);
     }
     isBusy.value = false;
     return result;

@@ -31,7 +31,7 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.521Z
-updatedAt: 2026-12-28T23:01:18.155Z
+updatedAt: 2026-12-29T10:28:06.244Z
 anchorHashes:
   backend/system/services/machinetemplates/ini_template_generator.py#method:INT-0355:_traj_max_velocity: sha256:22c8c4416311616b
   backend/system/services/machinetemplates/ini_template_generator.py#method:INT-0355:_corexy_path_cap: sha256:945c1c8cf918144a
@@ -44,4 +44,4 @@ anchorHashes:
   backend/system/services/machinetemplates/ini_template_generator.py#method:INT-0355:_render_heater_section: sha256:242feb0f6f916687
   backend/system/services/machinetemplates/ini_template_generator.py#method:INT-0355:_ui_home: sha256:5eddd3f295a1694b
   backend/system/services/machinetemplates/ini_template_generator.py#method:INT-0355:_ams_section: sha256:1599e57422a87358
-  backend/system/services/machinetemplates/ini_template_generator.py#method:INT-0355:render_ini_template: sha256:e1421bdad8be3daa
+  backend/system/services/machinetemplates/ini_template_generator.py#method:INT-0355:render_ini_template: sha256:63485101b4f3ae41

@@ -45,7 +45,7 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.491Z
-updatedAt: 2026-12-28T23:01:18.121Z
+updatedAt: 2026-12-29T10:28:04.408Z
 anchorHashes:
   backend/system/routers/FilesRouter.py#method:INT-0271:list_files: sha256:f7bb19bd8048af82
   backend/system/routers/FilesRouter.py#method:INT-0271:upload_file: sha256:cd6508011162e648
@@ -56,4 +56,4 @@ anchorHashes:
   backend/system/routers/FilesRouter.py#method:INT-0271:delete_file: sha256:3b84ca67c105e00b
   backend/system/routers/FilesRouter.py#method:INT-0271:get_file_thumbnail: sha256:b5f15e2085689b5e
   backend/system/routers/FilesRouter.py#method:INT-0271:read_file: sha256:616803aacc73454d
-  backend/system/routers/FilesRouter.py#method:INT-0271:write_file: sha256:7350f9411b9e7e73
+  backend/system/routers/FilesRouter.py#method:INT-0271:write_file: sha256:534b3c5adc96bc15

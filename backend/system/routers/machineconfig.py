@@ -719,19 +719,14 @@ def delete_machine_entry(path: str, recursive: bool = False) -> StatusMessage:
 
 
 # @intent:INT-0279 HTTP router for the machineconfig module
-def _validate_mcode_name(name: str, *, program_only: bool = False) -> str:
-    """Return ``name`` if it is ``M100``-``M199`` or, unless
-    ``program_only`` (delete), a REMAP's ``<name>.ngc``.
+def _validate_mcode_name(name: str) -> str:
+    """Return ``name`` if it is ``M100``-``M199`` or a REMAP's ``<name>.ngc``.
 
     Raises:
         HTTPException: ``400`` for anything that doesn't match.
     """
-    allowed = MCodeFileService.MCODE_NAME if program_only else MCodeFileService.FILE_NAME
-    if not allowed.match(name):
-        raise BadRequestError(
-            f"invalid M-code name: {name!r} "
-            + ("(only M100-M199 can be deleted)" if program_only else "(M100-M199 or <name>.ngc)")
-        )
+    if not MCodeFileService.FILE_NAME.match(name):
+        raise BadRequestError(f"invalid M-code name: {name!r} (M100-M199 or <name>.ngc)")
     return name
 
 
@@ -739,8 +734,9 @@ def _validate_mcode_name(name: str, *, program_only: bool = False) -> str:
     "/m-codes/list",
     summary="List M-codes",
     description=(
-        "Return every ``M<num>`` program and ``.ngc`` subroutine under "
-        "``machine_config/m_codes/`` (LinuxCNC's ``USER_M_PATH``). Sorted by name."
+        "Return every ``M<num>`` program and ``.ngc`` subroutine LinuxCNC runs: "
+        "the operator's in ``machine_config/m_codes/user/`` and the defaults "
+        "(``read_only``) they do not replace. Sorted by name."
     ),
     response_model=MCodeListResponse,
     operation_id="listMCodes",
@@ -749,11 +745,7 @@ def _validate_mcode_name(name: str, *, program_only: bool = False) -> str:
 def list_mcodes() -> MCodeListResponse:
     """List M-codes via :class:`MCodeFileService`."""
     service: MCodeFileService = get_mcode_service()
-    entries = sorted(
-        (entry for entry in service.list_files() if entry.kind == "file"),
-        key=lambda entry: entry.name,
-    )
-    return MCodeListResponse(mcodes=FileEntryMapper.to_responses(entries))
+    return MCodeListResponse(mcodes=FileEntryMapper.to_responses(service.list_files()))
 
 
 @router.get(
@@ -783,20 +775,19 @@ def read_mcode(
     _validate_mcode_name(path)
     service: MCodeFileService = get_mcode_service()
     try:
-        target = service.safe_join(path)
+        return MCodeContentResponse(path=path, content=service.read_file(path))
+    except FileNotFoundError as exc:
+        raise NotFoundError(f"M-code not found: {path}") from exc
     except ValueError as exc:
         raise BadRequestError(str(exc)) from exc
-    if not target.exists():
-        raise NotFoundError(f"M-code not found: {path}")
-    return MCodeContentResponse(path=path, content=target.read_text(encoding="utf-8"))
 
 
 @router.put(
     "/m-codes/content",
     summary="Write M-code content",
     description=(
-        "Persist ``payload.content`` atomically as the requested "
-        "``M<num>`` file. The body is the raw text content (UTF-8). "
+        "Persist ``payload.content`` as the operator's own file "
+        "(``m_codes/user/``); a default is never changed. The body is the raw text content (UTF-8). "
         "Returns ``400`` for an out-of-range name and ``422`` for "
         "a zero-byte payload — the latter mirrors the macros "
         "router's FastAPI behaviour and is normalised by the "
@@ -840,9 +831,9 @@ def write_mcode(
     "/m-codes/{name}",
     summary="Delete M-code",
     description=(
-        "Remove the named ``M<num>`` file from disk. Returns "
-        "``204`` on success, ``404`` for missing, and ``400`` for "
-        "out-of-range names."
+        "Remove the operator's own file; a default it replaced is used "
+        "again. Returns ``204`` on success, ``404`` for missing, and "
+        "``400`` for a default or an out-of-range name."
     ),
     status_code=204,
     operation_id="deleteMCode",
@@ -857,19 +848,18 @@ def write_mcode(
 def delete_mcode(
     name: str = Path(
         ...,
-        description="Bare M-code name, e.g. ``M101``. Must match ``^M1\\d{2}$``.",
+        description="``M100``-``M199`` or ``<name>.ngc``.",
     ),
 ) -> Response:
     """Delete the named M-code from disk."""
-    _validate_mcode_name(name, program_only=True)
+    _validate_mcode_name(name)
     service: MCodeFileService = get_mcode_service()
     try:
-        target = service.safe_join(name)
+        service.delete(name)
+    except FileNotFoundError as exc:
+        raise NotFoundError(f"M-code not found: {name}") from exc
     except ValueError as exc:
         raise BadRequestError(str(exc)) from exc
-    if not target.exists():
-        raise NotFoundError(f"M-code not found: {name}")
-    target.unlink()
     return Response(status_code=204)
 
 

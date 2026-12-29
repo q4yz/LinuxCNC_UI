@@ -8,7 +8,10 @@ layer: service
 symbolName: ProgramFileService
 symbolKind: file
 reason: |-
-  Nothing recorded yet.
+  LinuxCNC searches ``PROGRAM_PREFIX`` (``nc_files/``) for a subroutine
+  before ``SUBROUTINE_PATH``: an uploaded ``ams_load.ngc`` would run instead
+  of the M-code. Such names are refused at the top level; in a folder they
+  are harmless, LinuxCNC does not search subfolders.
 
   Related: INT-0044 (Every file root goes through one FileService with per-root policy)
 whyThisWorkedBest: ""
@@ -18,13 +21,16 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.433Z
-updatedAt: 2026-12-28T23:01:18.060Z
+updatedAt: 2026-12-29T10:28:03.151Z
 anchorHashes:
   backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:gcode_filter: sha256:95567c47e813131b
   backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:read_head: sha256:53972e8c4e842d9f
-  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:save_upload_stream: sha256:91918aeeeb82de87
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:_refuse_m_code_name: sha256:90004fd524a32f27
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:save_upload_stream: sha256:33ec2483d0f9e907
   backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:save_upload: sha256:362b7df7899df769
-  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:write_file: sha256:4c2b717ec710c75a
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:write_file: sha256:e832bde75e2d610b
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:rename: sha256:7c4e7e7b8d1b6c93
+  backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:copy: sha256:22649a5fa69d0cd8
   backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:_convert_in_background: sha256:ebe69475e73ed847
   backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:_convert_and_store: sha256:2b0613339cbe9bdb
   backend/common/domain_file_services/ProgramFileService.py#method:INT-0132:_convert_in_worker: sha256:f174a5f7a37f1cd2

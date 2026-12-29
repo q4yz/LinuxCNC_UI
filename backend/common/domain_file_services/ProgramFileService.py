@@ -15,6 +15,7 @@ from models.machineconfig.HardwareRecords import HardwareRecords
 
 from .FileService import FileService, FileMetadata
 from . import paths
+from .MCodeFileService import MCodeFileService
 
 logger = logging.getLogger("backend.domain_file_services.programs")
 
@@ -67,10 +68,20 @@ class ProgramFileService(FileService):
             return fp.read(max_bytes)
 
     # @intent:INT-0132 Manages G-code files in nc_files/
+    def _refuse_m_code_name(self, path: str) -> None:
+        """LinuxCNC looks for a subroutine in ``nc_files/`` first: a program
+        named like an M-code's file would run instead of it."""
+        name = ngc_name(path)
+        if any(entry.name == name for entry in MCodeFileService().list_files()):
+            raise ValueError(f"{name} is the name of an M-code: LinuxCNC would run this program instead of it. "
+                             "Use another name or put it in a folder.")
+
+    # @intent:INT-0132 Manages G-code files in nc_files/
     def save_upload_stream(self, filename: str, stream: BinaryIO, macro_names: Optional[Iterable[str]] = None,
                            background: bool = False) -> tuple[str, int]:
         """Stream an uploaded file straight to disk without buffering the whole
         program in memory. Returns ``(stored path, uploaded byte count)``."""
+        self._refuse_m_code_name(filename)
         if not needs_conversion(filename):
             target = self.safe_join(filename)
             if target.exists() and self._is_path_read_only(target):
@@ -150,6 +161,7 @@ class ProgramFileService(FileService):
         ``.ngc`` (``BED_MESH_CALIBRATE``, ``Z_TILT_ADJUST``, ``LINE_PURGE``)
         are made runnable first (``core.ngc_klipper``) — LinuxCNC refuses
         them raw ("Bad character 'b' used")."""
+        self._refuse_m_code_name(filepath)
         if filepath.lower().endswith(".ngc"):
             from core.ngc_klipper import fix_klipper_lines
 
@@ -159,6 +171,16 @@ class ProgramFileService(FileService):
             for note in notes:
                 logger.info("%s: %s", filepath, note)
         super().write_file(filepath, content, overwrite)
+
+    # @intent:INT-0132 Manages G-code files in nc_files/
+    def rename(self, source: str, destination: str) -> None:
+        self._refuse_m_code_name(destination)
+        super().rename(source, destination)
+
+    # @intent:INT-0132 Manages G-code files in nc_files/
+    def copy(self, source: str, destination: str) -> None:
+        self._refuse_m_code_name(destination)
+        super().copy(source, destination)
 
     # @intent:INT-0132 Manages G-code files in nc_files/
     def _convert_in_background(self, filename: str, src_path: Path, macro_names: Optional[Iterable[str]]) -> None:

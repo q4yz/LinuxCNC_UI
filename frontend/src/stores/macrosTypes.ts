@@ -16,7 +16,10 @@ export type MacroKind = "ngc" | "mcode" | "py";
 export interface MacroEntry {
   name: string;
   kind: MacroKind;
+  /** ``file.readOnly``: an M-code's default; else the operator's own file. */
   file: FileEntry;
+  /** An M-code of this name is shipped: deleting one's own brings it back. */
+  hasDefault: boolean;
 }
 
 /**

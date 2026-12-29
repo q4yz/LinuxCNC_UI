@@ -88,13 +88,31 @@ other. It runs on after the program's end. Abort, E-stop and a lost link stop ev
 
 ### Example: wind the spool up while the AMS retracts
 
-In `machine_config/m_codes/ams_unload.ngc`, directly before the line that retracts the filament
-(`o<io_move> call …` with `UNLOAD_LENGTH`):
+Press **Customize** on `ams_unload.ngc` ({ref}`own-m-codes`) and add, directly
+before the line that retracts the filament (`o<io_move> call …` with `UNLOAD_LENGTH`):
 
 ```text
 o<io_move_start> call [#<_ini[IO_STEPPER]REWIND>] [#<_ini[AMS]UNLOAD_LENGTH>] [#<_ini[AMS]RETRACT_SPEED>] [0]
 ```
 
-An update keeps such a change in `machine_config/m_codes`, also when it brings a new version of the
-file. Only if both changed the same lines does the update stop, before it changes anything, and
-name the file.
+(own-m-codes)=
+## Your own version of an M-code
+
+The shipped M-codes and their `.ngc` files are **defaults**: you can read them, not change them.
+If one does not fit your machine, press **Customize** in Config → Macros & NGC → M-Codes. That
+copies it to `machine_config/m_codes/user/` and opens it. Updates never touch that folder.
+
+LinuxCNC takes the first file it finds:
+
+1. `machine_config/m_codes/user/` — yours
+2. `macros/` (`.ngc` only)
+3. `machine_config/m_codes/` — the defaults
+
+- **Back to default** deletes your file; the default is used again.
+- A mistake in your file stops the M-code with an error. LinuxCNC does not fall back to the default.
+- `.ngc` files are used from the next call. For `M100`–`M199`, restart LinuxCNC after you add or
+  delete a file; later edits work at once.
+- A load or unload of your own must keep the `M187` lines, they tell the UI which slot is loaded.
+- LinuxCNC looks in `nc_files/` before all of these, so a program cannot be named like an M-code
+  file there (in a folder it can).
+- The heater buttons and `m.heater()` set the heater directly, not through `M104`.

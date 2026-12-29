@@ -20,7 +20,8 @@ reason: |-
 
       #!/usr/bin/env python3
       import os, sys
-      sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+      _here = os.path.dirname(os.path.realpath(__file__))
+      sys.path[:0] = [_here, os.path.dirname(_here)]
       import ui_backend
       sys.exit(ui_backend.forward_user_mcode(sys.argv))
 
@@ -33,7 +34,7 @@ reason: |-
   Calls carry LinuxCNC's machine token (``LINUXCNC_UI_MACHINE_TOKEN``, set
   by the backend when it starts LinuxCNC, else ``backend/data/machine.token``);
   a refused call raises :class:`BackendError` with the backend's reason.
-whyThisWorkedBest: One standard-library module beside the programs (machine_config/m_codes/ui_backend.py) holds the token lookup, the JSON call with the machine token, the backend's error detail and the user M-code forwarder; each M-code is a four-line stub that imports it by its own directory, so it works under LinuxCNC's Python and in isolated mode without installing anything.
+whyThisWorkedBest: One standard-library module beside the programs (machine_config/m_codes/ui_backend.py) holds the token lookup, the JSON call with the machine token, the backend's error detail and the user M-code forwarder; each M-code is a four-line stub that imports it from its own directory or the one above (a copy in m_codes/user/), so it works under LinuxCNC's Python and in isolated mode without installing anything.
 alternativesRejected:
   - "A package installed into LinuxCNC's Python: one more install step on the board, and the stubs would break on an update until it ran."
   - "Keep the copies: every change (timeouts, headers) had to be made thirteen times and the test only compared them byte for byte."
@@ -41,7 +42,7 @@ alternativesRejected:
 lessonsLearned: []
 invariants:
   - A user M-code is the stub; its name is the code, P and Q are argv[1..2], omitted P is p_given false.
-  - "[object Object]"
+  - "ui_backend.py stays in m_codes/: it finds the token file relative to itself, and a copied stub looks one folder up for it."
   - M109, M181 and M190 wait up to 1860 s, every other call 10 s by default.
   - The module uses the standard library only.
 tags:

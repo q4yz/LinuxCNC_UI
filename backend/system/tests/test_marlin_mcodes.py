@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -30,6 +31,14 @@ def test_marlin_codes_are_executable_user_mcodes():
     for gone in ("m104.ngc", "m106.ngc", "m107.ngc", "m109.ngc", "m140.ngc", "m190.ngc", "M150"):
         assert not (M_CODES / gone).exists(), gone
     assert "#<_ini[UI_HOME]X>" in (M_CODES / "g28.ngc").read_text()
+
+
+def test_a_copy_in_the_operators_folder_finds_ui_backend(tmp_path):
+    (tmp_path / "user").mkdir()
+    shutil.copy(M_CODES / "ui_backend.py", tmp_path)
+    own = shutil.copy(M_CODES / "M104", tmp_path / "user")
+    result, err = _run_helper(tmp_path, own, "200.000000", "-1.000000")
+    assert result["code"] == 0 and result["calls"][0][2]["code"] == "M104", err
 
 
 def test_no_ini_remap_in_the_user_mcode_range():

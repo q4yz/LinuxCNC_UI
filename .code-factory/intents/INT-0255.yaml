@@ -26,12 +26,12 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.481Z
-updatedAt: 2026-12-28T23:01:18.113Z
+updatedAt: 2026-12-29T10:28:03.777Z
 anchorHashes:
   backend/machine/services/program/MacroExecutionService.py#method:INT-0255:is_running: sha256:1f4b2eefd91c0c6b
   backend/machine/services/program/MacroExecutionService.py#method:INT-0255:join: sha256:38b3c5ab8e81c45e
   backend/machine/services/program/MacroExecutionService.py#method:INT-0255:_validate_kind: sha256:895b398f28c05ebe
-  backend/machine/services/program/MacroExecutionService.py#method:INT-0255:_read_macro_body: sha256:46baae518ea1faa8
+  backend/machine/services/program/MacroExecutionService.py#method:INT-0255:_read_macro_body: sha256:49884af74ebb8c0e
   backend/machine/services/program/MacroExecutionService.py#method:INT-0255:_format_args: sha256:a02757a8e3c9c066
   backend/machine/services/program/MacroExecutionService.py#method:INT-0255:start_macro: sha256:3158ada5f43ebee9
   backend/machine/services/program/MacroExecutionService.py#method:INT-0255:_python: sha256:c45db991de4d00ff

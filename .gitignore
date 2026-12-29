@@ -107,9 +107,6 @@ img/
 /backend/data/bed_check/
 /machine_config/example/goal/machine.cfg
 /machine_config/example/goal/machine.hal
-/machine_config/m_codes/M101
-/machine_config/m_codes/M105
-/machine_config/m_codes/M120
 /machine_config/machines/example/configs/custom.hal
 /machine_config/machines/example/configs/hardware.json
 /machine_config/machines/example/configs/machine.cfg

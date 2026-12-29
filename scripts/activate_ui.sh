@@ -30,6 +30,8 @@ else
     echo "Warning: Root CA not found at $CA_ROOT. The download button may not work."
 fi
 
+bash "$PROJECT_DIR/scripts/move_m_code_edits.sh"
+
 echo "Restarting the backend system service..."
 sudo /bin/systemctl restart "$BACKEND_SYSTEM_SERVICE"
 

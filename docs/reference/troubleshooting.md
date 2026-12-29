@@ -30,7 +30,8 @@ beside them, which must be there too. A program of your own can use it the same 
 ```python
 #!/usr/bin/env python3
 import os, sys
-sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+_here = os.path.dirname(os.path.realpath(__file__))
+sys.path[:0] = [_here, os.path.dirname(_here)]     # ui_backend.py is here or one folder up
 import ui_backend
 
 api = ui_backend.Backend()

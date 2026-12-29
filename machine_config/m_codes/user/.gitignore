@@ -1,0 +1,3 @@
+# The operator's own M-codes: git and updates leave them alone.
+*
+!.gitignore

@@ -17,6 +17,8 @@ PROFILES_DIR = MACHINE_CONFIG_DIR / "profiles"
 MACHINES_DIR = MACHINE_CONFIG_DIR / "machines"
 NC_FILES_DIR = _PROJECT_ROOT / "nc_files"
 M_CODES_DIR = MACHINE_CONFIG_DIR / "m_codes"
+#: The operator's own M-codes: LinuxCNC looks here before ``M_CODES_DIR``.
+USER_M_CODES_DIR = M_CODES_DIR / "user"
 MACROS_DIR = _PROJECT_ROOT / "macros"
 
 #: Bed meshes (``x y z`` per line, gridprobe format), one file per mesh,

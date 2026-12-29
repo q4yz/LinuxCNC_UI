@@ -71,10 +71,9 @@ class MacroExecutionService:
         )
         filename = name if kind == MacroKind.MCODE else f"{name}.{kind}"
         try:
-            target = service.safe_join(filename)
-            if not target.exists():
-                raise NotFoundError(f"{kind} not found: {name}")
-            return target.read_text(encoding="utf-8")
+            return service.read_file(filename)
+        except FileNotFoundError as exc:
+            raise NotFoundError(f"{kind} not found: {name}") from exc
         except ValueError as exc:
             raise BadRequestError(str(exc))
 

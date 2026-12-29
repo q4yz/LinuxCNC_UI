@@ -28,7 +28,8 @@ reason: |-
     surface for hand-editing the generated templates. Backed by
     :mod:`services.machinetemplates`.
   * **M-codes** — ``GET/PUT/DELETE /m-codes/...`` exposes the bare
-    ``M<num>`` files under ``machine_config/m_codes/`` so the
+    ``M<num>`` files under ``machine_config/m_codes/`` (writes go to its
+    ``user/``, see INT-0129) so the
     universal editor can edit them the same way it edits
     ``.cfg`` / ``.ini`` profiles. Backed by
     :class:`MCodeFileService` (same instance the macros module's
@@ -64,7 +65,7 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.492Z
-updatedAt: 2026-12-28T23:01:18.124Z
+updatedAt: 2026-12-29T10:28:04.984Z
 anchorHashes:
   backend/system/routers/machineconfig.py#method:INT-0279:register_exception_handlers: sha256:898e141bea9b59ec
   backend/system/routers/machineconfig.py#method:INT-0279:_config_validation_exception_handler: sha256:b5c16c5eec22fb8a
@@ -90,8 +91,8 @@ anchorHashes:
   backend/system/routers/machineconfig.py#method:INT-0279:copy_machines_entry: sha256:4b57085d83430a38
   backend/system/routers/machineconfig.py#method:INT-0279:rename_machine_entry: sha256:ecbdd9a6a6c7c64c
   backend/system/routers/machineconfig.py#method:INT-0279:delete_machine_entry: sha256:e930cf294db5d844
-  backend/system/routers/machineconfig.py#method:INT-0279:_validate_mcode_name: sha256:ea87d16bfc1a8934
-  backend/system/routers/machineconfig.py#method:INT-0279:list_mcodes: sha256:59f3b7e3485c474d
-  backend/system/routers/machineconfig.py#method:INT-0279:read_mcode: sha256:49d680f7fda40991
+  backend/system/routers/machineconfig.py#method:INT-0279:_validate_mcode_name: sha256:dbe37523d6ff1c54
+  backend/system/routers/machineconfig.py#method:INT-0279:list_mcodes: sha256:71a11f5a59447ee6
+  backend/system/routers/machineconfig.py#method:INT-0279:read_mcode: sha256:0bd7879ccd1fd11a
   backend/system/routers/machineconfig.py#method:INT-0279:write_mcode: sha256:2456b534046e07aa
-  backend/system/routers/machineconfig.py#method:INT-0279:delete_mcode: sha256:0ef60ade7f1f20ac
+  backend/system/routers/machineconfig.py#method:INT-0279:delete_mcode: sha256:ab545b36eace20a3

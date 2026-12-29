@@ -8,17 +8,32 @@ layer: service
 symbolName: MCodeFileService
 symbolKind: file
 reason: |-
-  Nothing recorded yet.
+  AMS load and unload do not fit every machine. An operator edited the
+  shipped files, and every update had to merge that edit
+  (``scripts/keep_m_code_edits.sh``, removed). Own files are in
+  ``m_codes/user/`` now, which git ignores and LinuxCNC searches first.
+
+  LinuxCNC 2.9.8 (read in its source): ``SUBROUTINE_PATH`` (10 folders) and
+  ``USER_M_PATH`` (5) take the first match and do not search subfolders. A
+  ``.ngc`` is looked up at the call, ``M1xx`` only at LinuxCNC's start.
 
   Related: INT-0044 (Every file root goes through one FileService with per-root policy)
-whyThisWorkedBest: ""
-alternativesRejected: []
+whyThisWorkedBest: The service's root is user/, so no call can write a default. LinuxCNC does the search itself.
+alternativesRejected:
+  - "Moving the defaults to m_codes/default/: every machine.ini made before points at m_codes/."
+  - "Locked files (on_abort.ngc), a fallback when an own file is broken, a warning when a default changed: the operator decided against them. Everything can be changed and a broken file must stop."
 lessonsLearned: []
-invariants: []
+invariants:
+  - "Defaults are never written through this service: a write always goes to user/."
+  - "The order here is the order in machine.ini: user/ before the defaults."
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.432Z
-updatedAt: 2026-12-28T23:01:18.059Z
+updatedAt: 2026-12-29T10:28:16.202Z
 anchorHashes:
   backend/common/domain_file_services/MCodeFileService.py#method:INT-0129:mcode_filter: sha256:8a8059b26b57213d
+  backend/common/domain_file_services/MCodeFileService.py#method:INT-0129:has_default: sha256:1709af3ecf415766
+  backend/common/domain_file_services/MCodeFileService.py#method:INT-0129:list_files: sha256:73ec3da7615f3fe2
+  backend/common/domain_file_services/MCodeFileService.py#method:INT-0129:read_file: sha256:89f20f14b7b42879
   backend/common/domain_file_services/MCodeFileService.py#method:INT-0129:write_file: sha256:45acd9a3741fc20e
+  backend/common/domain_file_services/MCodeFileService.py#method:INT-0129:delete: sha256:ab7a63d50f36b152
