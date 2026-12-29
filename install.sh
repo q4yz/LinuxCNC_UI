@@ -55,7 +55,8 @@ apt-get update
 # fonts-noto-color-emoji: the browser on the machine's own screen has no
 # emoji font otherwise — user-typed emojis (e.g. macro button icons)
 # would show as blank boxes. The UI's own icons are SVG and need none.
-apt-get install -y curl wget git nginx python3-venv mkcert libnss3-tools ustreamer fonts-noto-color-emoji
+# ffmpeg: makes the video of a timelapse.
+apt-get install -y curl wget git nginx python3-venv mkcert libnss3-tools ustreamer fonts-noto-color-emoji ffmpeg
 
 # 1b. Release install: check out the release tag and fetch its
 # prebuilt frontend now, so the venv below gets that tag's requirements.

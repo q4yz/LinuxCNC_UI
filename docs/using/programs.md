@@ -144,8 +144,8 @@ frame is taken:
   is not moved, the frame shows the print as it is;
 - else (a file with neither) **every 30 s**;
 
-and one last frame of the finished part. When the print ends, **ffmpeg** (`sudo apt install
-ffmpeg`) renders an MP4 at 30 frames/s; without it the page plays the frames themselves.
+and one last frame of the finished part. When the print ends, **ffmpeg** (installed by
+`install.sh`; on an older install run `sudo apt install ffmpeg` once) renders an MP4 at 30 frames/s; without it the page plays the frames themselves.
 
 The tab shows the **last three prints** on top, newest first: a new print drops the oldest of
 them. **Save** (the disk icon) keeps one: it moves to the **Saved** list below and stays until
