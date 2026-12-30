@@ -8,7 +8,12 @@ layer: component
 symbolName: AppSidebar
 symbolKind: file
 reason: |-
-  Nothing recorded yet.
+  The header shows the product name and logo. The logo is the browser-tab icon
+  (frontend/public/favicon.svg), so there is one drawing to change. That file
+  switches to a simpler boat at 24 px and below, because the overlapping front
+  sails and the waves blur in a 16 px browser tab.
+  The app icons (icon-192x192.png, icon-512x512.png) are the same sails, smaller
+  on a full square, because phones cut the shape themselves.
 
   Related: INT-0101 (The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views)
 whyThisWorkedBest: ""

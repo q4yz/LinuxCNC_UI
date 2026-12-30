@@ -39,8 +39,8 @@ tags:
   - system-backend
 linkedIssueId: null
 createdAt: 2026-12-07T20:25:07.000Z
-updatedAt: 2026-12-28T23:01:18.026Z
+updatedAt: 2026-12-29T23:58:50.891Z
 anchorHashes:
   backend/system/main.py#method:INT-0073:lifespan: sha256:6034e37e56452a69
   backend/system/main.py#method:INT-0073:register_machineconfig_exception_handlers: sha256:f1f45258f4313d12
-  backend/system/main.py#method:INT-0073:read_root: sha256:c650619ec945f0e3
+  backend/system/main.py#method:INT-0073:read_root: sha256:19a4eab8c1c2b270

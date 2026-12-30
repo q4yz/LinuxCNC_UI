@@ -56,7 +56,7 @@ DEFAULT_BACKENDS = {
 }
 
 INSTRUCTIONS = (
-    "Tools for a LinuxCNC machine (a CNC mill or a 3D printer) run through LinuxCNC UI. "
+    "Tools for a LinuxCNC machine (a CNC mill or a 3D printer) run through Kutter. "
     "machine_* tools talk to the running machine (state, positions, temperatures, I/O, "
     "calibrations); system_* tools to the always-on system service (programs, profiles, "
     "macros, settings, versions). You act with the 'agent' role: you may read everything and "
@@ -219,7 +219,7 @@ def build_server(catalog: ToolCatalog) -> Server[Any]:
     return Server(
         "linuxcnc-ui",
         version="1.0.0",
-        title="LinuxCNC UI",
+        title="Kutter",
         instructions=INSTRUCTIONS,
         on_list_tools=list_tools,
         on_call_tool=call_tool,

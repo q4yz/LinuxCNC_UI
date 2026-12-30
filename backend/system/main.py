@@ -114,7 +114,7 @@ def register_machineconfig_exception_handlers(app: FastAPI) -> None:
 
 # Initialise FastAPI app
 app = FastAPI(
-    title="LinuxCNC System Service",
+    title="Kutter System Service",
     description=(
         "Always-running system REST API: machine configuration "
         "(profiles, compile, deploy), program uploads, macro CRUD, "
@@ -177,7 +177,7 @@ for _router in _MODULE_ROUTERS:
 @app.get("/", openapi_extra={"x-mcp": False})  # duplicate of the health check
 def read_root():
     """Root health check endpoint."""
-    return {"status": "ok", "service": "LinuxCNC UI System Service"}
+    return {"status": "ok", "service": "Kutter System Service"}
 
 
 # MCP for the assistant (not an API route: no permission of its own —

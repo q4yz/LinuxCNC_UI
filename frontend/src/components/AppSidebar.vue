@@ -73,7 +73,10 @@ startPolling();
   >
     <!-- Header & Toggle -->
     <div class="p-4 border-b border-gray-700 flex items-center h-16 shrink-0" :class="isCollapsed ? 'justify-center' : 'justify-between'">
-      <h1 v-if="!isCollapsed" class="text-xl font-bold tracking-wider text-blue-400 whitespace-nowrap overflow-hidden">LinuxCNC</h1>
+      <h1 v-if="!isCollapsed" class="flex items-center gap-2 text-xl font-bold tracking-wider text-gray-100 whitespace-nowrap overflow-hidden">
+        <img src="/favicon.svg" alt="" class="h-9 w-9" />
+        Kutter
+      </h1>
 
       <button
         @click="isCollapsed = !isCollapsed"

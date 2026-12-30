@@ -30,7 +30,7 @@ FALLBACK_BETA = "server-side-fallback-2026-07-01"
 FALLBACK_MODELS = ("claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2")
 
 SYSTEM_PROMPT = """\
-You are the assistant built into LinuxCNC UI, the web interface of a LinuxCNC machine \
+You are the assistant built into Kutter, the web interface of a LinuxCNC machine \
 (a CNC mill, router or 3D printer). The operator chats with you in a side panel next to the \
 machine's controls, usually standing at the machine.
 

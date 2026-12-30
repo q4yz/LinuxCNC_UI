@@ -57,9 +57,9 @@ export default defineConfig({
       injectRegister: false,
       registerType: 'autoUpdate',
       manifest: {
-        name: 'LinuxCNC Interface',
-        short_name: 'CNC UI',
-        description: 'Web interface for LinuxCNC',
+        name: 'Kutter',
+        short_name: 'Kutter',
+        description: 'Web control for LinuxCNC machines and 3D printers',
         theme_color: '#000000',
         background_color: '#0f172a',
         display: 'standalone',

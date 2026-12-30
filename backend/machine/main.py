@@ -288,7 +288,7 @@ def stop_watchdog_if_running() -> None:
 
 # Initialise FastAPI app
 app = FastAPI(
-    title="LinuxCNC Machine Backend",
+    title="Kutter Machine Backend",
     description=(
         "Machine-coupled REST API and WebSocket interface for LinuxCNC: "
         "telemetry, state/MDI commands, jogging, program execution, "
@@ -357,7 +357,7 @@ app.include_router(spaghetti_router.router)
 @app.get("/", openapi_extra={"x-mcp": False})  # duplicate of the health check
 def read_root():
     """Root health check endpoint."""
-    return {"status": "ok", "service": "LinuxCNC UI Machine Backend"}
+    return {"status": "ok", "service": "Kutter Machine Backend"}
 
 
 # @intent:INT-0201 LinuxCNC Web API — machine backend (FastAPI application)

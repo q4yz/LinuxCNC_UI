@@ -41,7 +41,7 @@ tags:
   - mcp
 linkedIssueId: null
 createdAt: 2026-12-07T20:25:07.000Z
-updatedAt: 2026-12-28T23:01:18.032Z
+updatedAt: 2026-12-29T23:58:51.472Z
 anchorHashes:
   backend/system/services/AgentMcpService.py#method:INT-0082:actions_allowed: sha256:794ccb800a701bf6
   backend/system/services/AgentMcpService.py#method:INT-0082:offer_confirm: sha256:4283efa5e0f4c692
@@ -51,7 +51,7 @@ anchorHashes:
   backend/system/services/AgentMcpService.py#method:INT-0082:_error: sha256:19462fb1110788f6
   backend/system/services/AgentMcpService.py#method:INT-0082:_result: sha256:714712e75b2f351a
   backend/system/services/AgentMcpService.py#method:INT-0082:_mcp_tool: sha256:7a9c7f034f20b6a4
-  backend/system/services/AgentMcpService.py#method:INT-0082:build_server: sha256:9df4ae122e1bf46c
+  backend/system/services/AgentMcpService.py#method:INT-0082:build_server: sha256:69d1a6b088bdd6a4
   backend/system/services/AgentMcpService.py#method:INT-0082:list_tools: sha256:f3573f6635841417
   backend/system/services/AgentMcpService.py#method:INT-0082:call_tool: sha256:a99b97b13c6355e7
   backend/system/services/AgentMcpService.py#method:INT-0082:run: sha256:b0ce0be2f71e9911

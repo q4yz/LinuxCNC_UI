@@ -45,12 +45,12 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.452Z
-updatedAt: 2026-12-28T23:01:18.089Z
+updatedAt: 2026-12-29T23:58:50.307Z
 anchorHashes:
   backend/machine/main.py#method:INT-0201:setup_hal_pins: sha256:9db70232c7c80c27
   backend/machine/main.py#method:INT-0201:lifespan: sha256:ebb3ae0fa1da1c99
   backend/machine/main.py#method:INT-0201:start_watchdog_if_available: sha256:7e80781b2632055b
   backend/machine/main.py#method:INT-0201:stop_watchdog_if_running: sha256:1fe7b73b6d0dfd7f
-  backend/machine/main.py#method:INT-0201:read_root: sha256:f647f8da9fd473d6
+  backend/machine/main.py#method:INT-0201:read_root: sha256:db80e1ef34432899
   backend/machine/main.py#method:INT-0201:machine_health: sha256:49aeb992ed75fe66
   backend/machine/main.py#method:INT-0201:_linuxcnc_reachable: sha256:94fac39547836aec

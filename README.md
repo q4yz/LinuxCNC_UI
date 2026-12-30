@@ -1,6 +1,8 @@
-# LinuxCNC Web UI
+# Kutter
 
-A web-based operator interface for LinuxCNC. The backend wraps the LinuxCNC Python API and HAL for the machine connection and streams everything to a browser frontend — allowing online monitoring and providing all necessary features of a CNC controller: DRO, jogging, homing, program execution, macros and more.
+<img src="frontend/public/kutter-mascot.webp" alt="Kutter: a penguin with safety goggles and an end mill on a sailing boat" width="260">
+
+Kutter is a web-based operator interface for LinuxCNC machines and 3D printers. The backend wraps the LinuxCNC Python API and HAL for the machine connection and streams everything to a browser frontend — allowing online monitoring and providing all necessary features of a CNC controller: DRO, jogging, homing, program execution, macros and more.
 
 ![Dashboard](images/dashboard.png)
 

@@ -1,4 +1,4 @@
-# Sphinx configuration for the LinuxCNC Web UI documentation.
+# Sphinx configuration for the Kutter documentation.
 #
 # Built like the Remora docs (remora-docs.readthedocs.io): Sphinx + the
 # Read the Docs theme, hosted by Read the Docs (.readthedocs.yaml at the
@@ -9,7 +9,7 @@
 #   pip install -r docs/requirements.txt
 #   sphinx-build -b html docs docs/_build/html
 
-project = "LinuxCNC Web UI"
+project = "Kutter"
 author = "q4yz"
 copyright = "2026, q4yz"
 
@@ -28,7 +28,9 @@ autosectionlabel_prefix_document = True
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "requirements.txt"]
 
 html_theme = "sphinx_rtd_theme"
-html_title = "LinuxCNC Web UI"
+html_logo = "../frontend/public/kutter-mascot.webp"
+html_favicon = "../frontend/public/favicon.svg"
+html_title = "Kutter"
 html_theme_options = {
     "navigation_depth": 3,
     "collapse_navigation": False,
