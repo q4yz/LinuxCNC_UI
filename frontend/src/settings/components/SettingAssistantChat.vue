@@ -91,7 +91,7 @@ onMounted(load);
           <button
             type="submit"
             data-testid="assistant-key-save"
-            class="shrink-0 rounded bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-40"
+            class="shrink-0 rounded bg-blue-600 px-3 py-1 text-xs font-semibold text-on-primary hover:bg-blue-500 disabled:opacity-40"
             :disabled="saving || !keyInput.trim()"
           >
             Save key
@@ -100,7 +100,7 @@ onMounted(load);
             v-if="config.keySource === 'stored'"
             type="button"
             data-testid="assistant-key-remove"
-            class="shrink-0 rounded bg-gray-700 px-3 py-1 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-40"
+            class="shrink-0 rounded bg-gray-700 px-3 py-1 text-xs font-semibold text-strong hover:bg-red-600 hover:text-white disabled:opacity-40"
             :disabled="saving"
             @click="save({ apiKey: '' }, 'API key removed.')"
           >

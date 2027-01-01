@@ -9,6 +9,7 @@ import { machineModelsFacade } from "../../facades/machineModelsFacade";
 import { MachineBody, bodyLights, type ModelInfo } from "../../helpers/machineBody";
 import { AXES, type Axis, type MachinePart } from "../../helpers/machineParts";
 import { useBaseThreadStore } from "../../stores/baseThread";
+import { sceneColors } from "../../theme/theme";
 
 const props = defineProps<{ parts: MachinePart[] }>();
 /** Part id → its model's state and size, whenever one arrived or changed. */
@@ -92,7 +93,7 @@ function report(): void {
 
 onMounted(() => {
   if (!container.value) return;
-  scene.background = new THREE.Color("#1f2937");
+  scene.background = new THREE.Color(sceneColors.value.background);
   const machine = new THREE.Group(); // Z up
   machine.rotation.x = -Math.PI / 2;
   const grid = new THREE.GridHelper(300, 30, 0x64748b, 0x334155).rotateX(Math.PI / 2).translateX(150).translateZ(-150);
@@ -127,6 +128,10 @@ watch(() => props.parts, (parts) => {
   report();
 }, { deep: true });
 watch(position, move);
+watch(sceneColors, (colors) => {
+  scene.background = new THREE.Color(colors.background);
+  draw();
+});
 
 onBeforeUnmount(() => {
   cancelAnimationFrame(frame);
@@ -157,7 +162,7 @@ onBeforeUnmount(() => {
         >
         <span class="w-10 text-right font-mono">{{ position[axis.axis] }}</span>
       </label>
-      <button type="button" class="ml-auto underline hover:text-white" @click="fit">Show all</button>
+      <button type="button" class="ml-auto underline hover:text-strong" @click="fit">Show all</button>
     </div>
   </div>
 </template>

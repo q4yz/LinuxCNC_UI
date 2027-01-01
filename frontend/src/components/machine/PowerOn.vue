@@ -21,7 +21,7 @@ const { hasResettableMcu } = storeToRefs(useBaseThreadStore())
     <div class="flex items-center justify-between p-2">
 
       <div class="flex items-center space-x-4">
-        <div class="text-2xl font-bold uppercase tracking-widest text-white">
+        <div class="text-2xl font-bold uppercase tracking-widest text-strong">
           STATE: {{ machineStateText }}
         </div>
       </div>

@@ -49,7 +49,7 @@ const failedStep = computed(
         <!-- running -->
         <template v-if="mode === 'running'">
           <div class="mb-6 h-16 w-16 animate-spin rounded-full border-4 border-yellow-500 border-t-transparent"></div>
-          <h2 class="mb-2 text-2xl font-bold tracking-wide text-white">UPDATING SYSTEM</h2>
+          <h2 class="mb-2 text-2xl font-bold tracking-wide text-strong">UPDATING SYSTEM</h2>
           <p class="mb-5 text-sm text-gray-400">
             The page reloads by itself once the system is ready again.
           </p>

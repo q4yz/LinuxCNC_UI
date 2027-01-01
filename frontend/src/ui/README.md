@@ -21,7 +21,7 @@ All four are imported from a single barrel — `import { Button, Icon, Drawer, C
 
 | Old pattern | New pattern |
 |---|---|
-| `<button class="rounded bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 py-2">Save</button>` | `<Button variant="primary">Save</Button>` |
+| `<button class="rounded bg-blue-600 hover:bg-blue-500 text-on-primary font-semibold px-4 py-2">Save</button>` | `<Button variant="primary">Save</Button>` |
 | `<button class="rounded bg-red-600 hover:bg-red-500 text-white font-semibold px-3 py-1.5 text-sm">Delete</button>` | `<Button variant="danger" size="sm">Delete</Button>` |
 
 ### Props

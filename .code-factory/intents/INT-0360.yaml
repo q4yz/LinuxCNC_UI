@@ -18,7 +18,7 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.526Z
-updatedAt: 2026-12-28T23:01:18.158Z
+updatedAt: 2027-01-01T18:19:53.505Z
 anchorHashes:
   frontend/src/components/ConsolePanel.vue#method:INT-0360:onScroll: sha256:752956c8da678cb2
   frontend/src/components/ConsolePanel.vue#method:INT-0360:scrollToBottom: sha256:83b2741b336c2696
@@ -33,4 +33,4 @@ anchorHashes:
   frontend/src/components/ConsolePanel.vue#method:INT-0360:historyUp: sha256:d21010dc1d911b0a
   frontend/src/components/ConsolePanel.vue#method:INT-0360:historyDown: sha256:640377aa821cc8d8
   frontend/src/components/ConsolePanel.vue#method:INT-0360:handleDocumentMouseDown: sha256:2b637c59be557412
-  frontend/src/components/ConsolePanel.vue#method:INT-0360:getMessageClass: sha256:6a79f35045a25a50
+  frontend/src/components/ConsolePanel.vue#method:INT-0360:getMessageClass: sha256:241152362e688fc2

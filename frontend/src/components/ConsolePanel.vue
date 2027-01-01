@@ -48,9 +48,9 @@ const filterLevel = computed({
 // Tailwind classes for each level — centralised here so the
 // chip row and the message row stay in sync.
 const levelChipStyles = {
-  all: 'bg-gray-600 text-white',
-  debug: 'bg-gray-500 text-white',
-  info: 'bg-blue-600/80 text-white',
+  all: 'bg-gray-600 text-strong',
+  debug: 'bg-gray-500 text-strong',
+  info: 'bg-blue-600/80 text-on-primary',
   warning: 'bg-yellow-600/80 text-black',
   error: 'bg-red-600/80 text-white',
 
@@ -292,7 +292,7 @@ onBeforeUnmount(() => {
 const getMessageClass = (type: string) => {
   switch(type) {
     case 'error': return 'text-red-400 font-semibold'
-    case 'warning': return 'text-yellow-400'
+    case 'warning': return 'text-yellow-300'
     case 'success': return 'text-green-400'
     case 'command': return 'text-blue-300 font-bold'
     case 'debug': return 'text-gray-500 italic'
@@ -366,7 +366,7 @@ const getMessageClass = (type: string) => {
             @mouseenter="suggestionIndex = idx"
             :class="[
               'px-3 py-1.5 cursor-pointer font-mono text-sm flex justify-between items-center',
-              suggestionIndex === idx ? 'bg-blue-600/40 text-white' : 'text-gray-200 hover:bg-gray-700'
+              suggestionIndex === idx ? 'bg-blue-600/40 text-strong' : 'text-gray-200 hover:bg-gray-700'
             ]"
             :data-test="`console-suggestion-${entry.label}`"
           >
@@ -376,7 +376,7 @@ const getMessageClass = (type: string) => {
         </div>
 
         <div ref="inputWrapper" class="flex items-center space-x-2">
-          <span class="text-blue-500 font-bold font-mono">></span>
+          <span class="text-blue-400 font-bold font-mono">></span>
           <input
             v-model="commandInput"
             @input="onInput"

@@ -22,7 +22,7 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.531Z
-updatedAt: 2026-12-28T23:01:18.165Z
+updatedAt: 2027-01-01T18:19:54.796Z
 anchorHashes:
   frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0378:toPx: sha256:a857f97a056c7090
   frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0378:toBed: sha256:9f6f0575294fa422
@@ -33,5 +33,5 @@ anchorHashes:
   frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0378:fmt: sha256:5fe89ca7d794339c
   frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0378:onInput: sha256:09068697a9dd1b48
   frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0378:buildImage: sha256:0edcdb971be9eb8f
-  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0378:draw: sha256:f4aa9c0bc0e2b882
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0378:draw: sha256:700671929c66de5c
   frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0378:redraw: sha256:5d6270d1847392cf

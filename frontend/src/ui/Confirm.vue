@@ -113,7 +113,7 @@ watch(
         @click="onBackdropClick"
       >
         <section
-          class="w-full max-w-md rounded-lg border border-gray-700 bg-gray-900 p-6 text-white"
+          class="w-full max-w-md rounded-lg border border-gray-700 bg-gray-900 p-6 text-strong"
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirm-title"
@@ -129,7 +129,7 @@ watch(
             <base-button
               v-if="showDismissCrossButton"
               type="button"
-              class="text-xl leading-none text-gray-400 hover:text-white"
+              class="text-xl leading-none text-gray-400 hover:text-strong"
               aria-label="Close"
               data-test="confirm-dismiss"
               @click="close"

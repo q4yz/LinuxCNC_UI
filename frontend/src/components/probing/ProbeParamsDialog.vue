@@ -74,7 +74,7 @@ function run() {
         @keydown.esc="close"
     >
       <form
-          class="w-full max-w-sm rounded-lg border border-gray-700 bg-gray-900 p-6 text-white"
+          class="w-full max-w-sm rounded-lg border border-gray-700 bg-gray-900 p-6 text-strong"
           role="dialog"
           aria-modal="true"
           aria-labelledby="probe-dialog-title"
@@ -86,7 +86,7 @@ function run() {
           <h2 id="probe-dialog-title" class="text-lg font-semibold text-gray-100">{{ title }}</h2>
           <BaseButton
               type="button"
-              class="text-xl leading-none text-gray-400 hover:text-white"
+              class="text-xl leading-none text-gray-400 hover:text-strong"
               aria-label="Close"
               @click="close"
           >

@@ -442,7 +442,7 @@ const statusLabel = computed(() => {
           role="radio"
           :aria-checked="trigger.edge === edge"
           class="px-2 py-0.5"
-          :class="trigger.edge === edge ? 'bg-blue-600 text-white' : 'bg-gray-950 text-gray-400 hover:text-gray-200'"
+          :class="trigger.edge === edge ? 'bg-blue-600 text-on-primary' : 'bg-gray-950 text-gray-400 hover:text-gray-200'"
           :data-test="`scope-edge-${edge}`"
           @click="trigger.edge = edge"
         >
@@ -503,7 +503,7 @@ const statusLabel = computed(() => {
         <span class="flex items-center gap-0.5 text-gray-400">
           <BaseButton variant="ghost" size="sm" :aria-label="`Shift ${pin} up`" :data-test="`scope-up-${pin}`" @click="shift(pin, 0.5)">▲</BaseButton>
           <BaseButton variant="ghost" size="sm" :aria-label="`Shift ${pin} down`" :data-test="`scope-down-${pin}`" @click="shift(pin, -0.5)">▼</BaseButton>
-          <button type="button" class="w-14 font-mono text-gray-300 hover:text-white" title="Shift in divisions — click to reset" @click="settings[pin].offset = 0">
+          <button type="button" class="w-14 font-mono text-gray-300 hover:text-strong" title="Shift in divisions — click to reset" @click="settings[pin].offset = 0">
             {{ settings[pin].offset >= 0 ? "+" : "" }}{{ settings[pin].offset.toFixed(2) }}
           </button>
         </span>

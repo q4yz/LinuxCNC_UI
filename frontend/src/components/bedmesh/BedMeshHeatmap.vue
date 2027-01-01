@@ -3,6 +3,7 @@
 // corner bottom-left), drawn on a canvas in the bed's proportions.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { BedMeshGrid } from "../../facades/bedMeshFacade";
+import { sceneColors } from "../../theme/theme";
 import { GRADIENT_CSS, gradientColor, interpolate, maxDeviation, nearestPoint } from "./bedMeshMath";
 
 const props = defineProps<{ grid: BedMeshGrid; editable?: boolean }>();
@@ -195,7 +196,7 @@ function draw() {
   ctx.strokeStyle = "rgba(156, 163, 175, 0.6)";
   ctx.lineWidth = 1;
   ctx.strokeRect(PAD.left - 0.5, PAD.top - 0.5, pw + 1, ph + 1);
-  ctx.fillStyle = "#9ca3af";
+  ctx.fillStyle = sceneColors.value.mutedText;
   ctx.font = "11px ui-monospace, monospace";
   const stepX = Math.max(1, Math.ceil(36 / (pw / Math.max(1, props.grid.xs.length - 1))));
   ctx.textAlign = "center";
@@ -266,6 +267,7 @@ watch(
   { deep: true },
 );
 watch(picked, redraw);
+watch(sceneColors, redraw);
 
 // another mesh: forget the spot
 watch(

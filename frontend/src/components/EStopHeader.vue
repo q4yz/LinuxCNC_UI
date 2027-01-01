@@ -96,8 +96,8 @@ const stateBadgeClass = computed(() => {
         'text-white font-extrabold uppercase tracking-widest text-xl',
         'border-4 rounded-md transition-all focus:outline-none',
         isEstop
-          ? 'bg-red-900 border-black scale-95 translate-y-1' // Darker, pushed-in look
-          : 'bg-red-600 hover:bg-red-500 active:bg-red-800 border-red-900' // Bright, popped-out look
+          ? 'bg-estop-pressed border-black scale-95 translate-y-1' // Darker, pushed-in look
+          : 'bg-red-600 hover:bg-red-500 active:bg-estop-active border-estop-pressed' // Bright, popped-out look
       ]"
       :aria-pressed="isEstop"
       aria-label="Emergency Stop"

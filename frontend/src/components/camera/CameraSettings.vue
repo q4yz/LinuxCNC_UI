@@ -159,7 +159,7 @@ onMounted(() => {
                 :class="[
                   'rounded px-2 py-0.5 text-xs font-semibold transition-colors',
                   preferenceFor(device.id).rotate === angle
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-blue-600 text-on-primary'
                     : 'text-gray-300 hover:bg-gray-700',
                 ]"
                 @click="updateRotatePreference(device.id, angle)"

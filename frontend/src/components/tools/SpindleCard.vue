@@ -292,13 +292,13 @@ onBeforeUnmount(() => {
                   :indeterminate.prop="masterOverride === null"
                   class="w-5 h-5 accent-blue-500 rounded bg-gray-900 border-gray-600 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
-              <label for="master-override" class="text-sm font-semibold text-white select-none whitespace-nowrap"
+              <label for="master-override" class="text-sm font-semibold text-strong select-none whitespace-nowrap"
                      :class="{ 'cursor-pointer': !isMasterCheckboxDisabled, 'cursor-not-allowed text-gray-500': isMasterCheckboxDisabled }">
                 Master Override Mode
               </label>
             </template>
             <template v-else>
-              <span class="text-sm font-semibold text-white select-none whitespace-nowrap">
+              <span class="text-sm font-semibold text-strong select-none whitespace-nowrap">
                 Manual Control
               </span>
             </template>
@@ -401,7 +401,7 @@ onBeforeUnmount(() => {
         ></div>
       </div>
 
-      <div class="text-sm font-mono text-white font-bold bg-gray-900 w-full text-center py-1 rounded">
+      <div class="text-sm font-mono text-strong font-bold bg-gray-900 w-full text-center py-1 rounded">
         <template v-if="actualRpm === null">
           <span class="text-gray-600 italic">{{ PLACEHOLDER }}</span>
         </template>
@@ -421,7 +421,7 @@ input[type="range"]:not(.slider-vertical)::-webkit-slider-thumb {
   height: 18px;
   width: 18px;
   border-radius: 50%;
-  background: #3b82f6;
+  background: var(--color-blue-500);
   cursor: pointer;
   margin-top: -4px;
 }
@@ -430,7 +430,7 @@ input[type="range"]:not(.slider-vertical)::-moz-range-thumb {
   height: 18px;
   width: 18px;
   border-radius: 50%;
-  background: #3b82f6;
+  background: var(--color-blue-500);
   cursor: pointer;
   border: none;
 }

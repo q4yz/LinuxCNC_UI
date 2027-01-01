@@ -14,8 +14,8 @@ const excludedCount = computed(() => state.value?.objects?.filter((o) => o.exclu
   <button
       v-if="state?.objects?.length"
       type="button"
-      class="flex shrink-0 items-center gap-1 rounded border border-gray-600 px-2 py-1 text-xs text-gray-300 hover:border-gray-500 hover:text-white"
-      :class="open ? 'border-blue-500 text-white' : ''"
+      class="flex shrink-0 items-center gap-1 rounded border border-gray-600 px-2 py-1 text-xs text-gray-300 hover:border-gray-500 hover:text-strong"
+      :class="open ? 'border-blue-500 text-strong' : ''"
       :aria-expanded="open"
       data-testid="print-tuning-objects-toggle"
       @click="open = !open"

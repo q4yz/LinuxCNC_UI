@@ -91,7 +91,7 @@ function stopSpindle() {
     <div class="flex flex-col gap-2 pt-2">
       <div class="flex justify-between items-end">
         <label class="block text-sm text-gray-300 font-medium">
-          Speed: <span class="text-white font-mono text-base ml-1">{{ setSpeed }}</span> RPM
+          Speed: <span class="text-strong font-mono text-base ml-1">{{ setSpeed }}</span> RPM
         </label>
       </div>
 
@@ -137,7 +137,7 @@ input[type=range]::-webkit-slider-thumb {
   height: 20px;
   width: 20px;
   border-radius: 50%;
-  background: #3b82f6; /* blue-500 */
+  background: var(--color-blue-500);
   cursor: pointer;
   margin-top: -1px;
 }
@@ -145,7 +145,7 @@ input[type=range]::-moz-range-thumb {
   height: 20px;
   width: 20px;
   border-radius: 50%;
-  background: #3b82f6;
+  background: var(--color-blue-500);
   cursor: pointer;
   border: none;
 }

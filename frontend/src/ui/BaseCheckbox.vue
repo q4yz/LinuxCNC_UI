@@ -64,7 +64,7 @@ const toggle = (event: Event) => {
 
     <svg
       v-if="isChecked"
-      class="absolute w-4 h-4 text-white pointer-events-none left-1"
+      class="absolute w-4 h-4 text-on-primary pointer-events-none left-1"
       :class="{ 'opacity-50': isPending }"
       fill="none"
       viewBox="0 0 24 24"

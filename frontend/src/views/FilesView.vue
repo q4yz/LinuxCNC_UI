@@ -50,7 +50,7 @@ function select(id: TabId) {
           :aria-selected="tab === t.id"
           :data-test="`files-tab-${t.id}`"
           class="flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
-          :class="tab === t.id ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-700 hover:text-white'"
+          :class="tab === t.id ? 'bg-blue-600 text-on-primary' : 'text-gray-300 hover:bg-gray-700 hover:text-strong'"
           @click="select(t.id)"
       >
         <Icon :name="t.icon" />

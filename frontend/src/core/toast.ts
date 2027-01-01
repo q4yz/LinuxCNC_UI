@@ -28,8 +28,8 @@ export const TOAST_TYPE_STYLES = {
   },
   info: {
     icon: "ℹ",
-    borderClass: "border-l-4 border-blue-500",
-    iconClass: "text-blue-400",
+    borderClass: "border-l-4 border-sky-500",
+    iconClass: "text-sky-400",
   },
   warn: {
     icon: "⚠",

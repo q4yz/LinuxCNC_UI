@@ -1,0 +1,20 @@
+schemaVersion: 1
+id: INT-0575
+title: Editor for a ColorSetting
+status: ACTIVE
+language: typescript
+framework: vue
+layer: settings
+symbolName: SettingColor
+symbolKind: file
+reason: "Saves on change, not on input: dragging in the browser's colour field fires input for every step, and each would be a write to the backend."
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2027-01-01T18:14:53.543Z
+updatedAt: 2027-01-01T18:19:57.204Z
+anchorHashes:
+  frontend/src/settings/components/SettingColor.vue#method:INT-0575:onPick: sha256:ba71f32e7c6d4fbc

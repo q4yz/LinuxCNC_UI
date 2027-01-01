@@ -80,7 +80,7 @@ startPolling();
 
       <button
         @click="isCollapsed = !isCollapsed"
-        class="text-gray-400 hover:text-white transition-colors focus:outline-none"
+        class="text-gray-400 hover:text-strong transition-colors focus:outline-none"
       >
         <!-- Hamburger Icon -->
         <svg v-if="isCollapsed" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
@@ -103,7 +103,7 @@ startPolling();
           isDisabled(item)
             ? 'text-gray-600 cursor-not-allowed opacity-40 bg-gray-800 border-transparent'
             : activeId === item.id
-              ? 'bg-blue-600 text-white border-blue-400'
+              ? 'bg-blue-600 text-on-primary border-blue-400'
               : 'text-gray-400 hover:bg-gray-700 hover:text-gray-200 border-transparent',
           isCollapsed ? 'justify-center' : 'justify-start'
         ]"

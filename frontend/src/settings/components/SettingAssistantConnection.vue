@@ -129,7 +129,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="flex items-center gap-2">
         <code class="min-w-0 flex-1 break-all rounded bg-gray-950/80 px-2 py-1 font-mono text-xs text-gray-100" data-testid="assistant-mcp-url">{{ url }}</code>
-        <button type="button" class="shrink-0 rounded bg-gray-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-gray-600" @click="copy('url', url)">
+        <button type="button" class="shrink-0 rounded bg-gray-700 px-2.5 py-1 text-xs font-semibold text-strong hover:bg-gray-600" @click="copy('url', url)">
           {{ copied === "url" ? "Copied" : "Copy" }}
         </button>
       </div>
@@ -143,7 +143,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="flex items-start gap-2">
         <pre class="min-w-0 flex-1 overflow-x-auto rounded bg-gray-950/80 px-2 py-1.5 font-mono text-xs text-gray-100" data-testid="assistant-claude-code">{{ claudeCode }}</pre>
-        <button type="button" class="shrink-0 rounded bg-gray-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-gray-600" @click="copy('code', claudeCode)">
+        <button type="button" class="shrink-0 rounded bg-gray-700 px-2.5 py-1 text-xs font-semibold text-strong hover:bg-gray-600" @click="copy('code', claudeCode)">
           {{ copied === "code" ? "Copied" : "Copy" }}
         </button>
       </div>
@@ -157,7 +157,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="flex items-start gap-2">
         <pre class="min-w-0 flex-1 overflow-x-auto rounded bg-gray-950/80 px-2 py-1.5 font-mono text-xs text-gray-100" data-testid="assistant-claude-desktop">{{ claudeDesktop }}</pre>
-        <button type="button" class="shrink-0 rounded bg-gray-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-gray-600" @click="copy('desktop', claudeDesktop)">
+        <button type="button" class="shrink-0 rounded bg-gray-700 px-2.5 py-1 text-xs font-semibold text-strong hover:bg-gray-600" @click="copy('desktop', claudeDesktop)">
           {{ copied === "desktop" ? "Copied" : "Copy" }}
         </button>
       </div>

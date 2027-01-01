@@ -62,7 +62,7 @@ const props = defineProps({
 });
 
 const VARIANT_CLASSES = {
-  primary: "bg-blue-600 hover:bg-blue-500 text-white border-blue-600",
+  primary: "bg-blue-600 hover:bg-blue-500 text-on-primary border-blue-600",
   success: "bg-green-600 hover:bg-green-500 text-white border-green-600",
   danger: "bg-red-600 hover:bg-red-500 text-white border-red-600",
   secondary:
