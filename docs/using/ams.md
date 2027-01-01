@@ -1,8 +1,8 @@
 # AMS (multi-colour on a Remora board)
 
 An **AMS** here is a filament changer you build yourself: one feed motor per filament (up to
-four), a filament sensor per slot, driven by a **Remora AMS node**, a spare printer board
-running the Remora AMS firmware. The machine backend talks to the board over a serial line,
+four), a filament sensor per slot, driven by a **Remora IO board**, a spare printer board
+running the Remora IO board firmware. The machine backend talks to the board over a serial line,
 outside LinuxCNC's realtime loop; the board makes the step pulses itself.
 
 The board has no configuration of its own: the motors and sensors are in `[ams]` /
@@ -17,11 +17,16 @@ The AMS hangs on a serial IO board (`[io_board]`) with the Remora node firmware 
 
 | Board | Firmware | Link |
 |---|---|---|
-| **Creality V4.3.1** (Ender-3 V2 Neo / Ender-3 Neo, STM32F103RE or GD32F303RE) | `FirmwareBin/STM32F103/CREALITY_V431_AMS/firmware.bin` | its USB port (CH340): `/dev/ttyUSB0` |
-| BTT Manta M8P V2.0 | `FirmwareBin/STM32H723/BTT_MANTA_M8P_V2_AMS/firmware.bin` | the console UART PE8 / PE7, a USB-serial adapter |
+| **Creality V4.3.1** (Ender-3 V2 Neo / Ender-3 Neo, STM32F103RE or GD32F303RE) | `FirmwareBin/STM32F103/CREALITY_V431_IO_BOARD/firmware.bin` | its USB port (CH340): `/dev/ttyUSB0` |
+| BTT Manta M8P V2.0 | `FirmwareBin/STM32H723/BTT_MANTA_M8P_V2_IO_BOARD/firmware.bin` | PE8 (TX) / PE7 (RX), a 3.3 V USB-serial adapter |
+| BTT Manta M8P V1.0 / V1.1 | `FirmwareBin/STM32G0B1/BTT_MANTA_M8P_IO_BOARD/firmware.bin` | PE8 (TX) / PE9 (RX), a 3.3 V USB-serial adapter |
+| BTT Octopus / Octopus Pro, STM32F446 | `FirmwareBin/STM32F446/BTT_OCTOPUS_446_IO_BOARD/firmware.bin` | TFT header PA9 (TX) / PA10 (RX), a 3.3 V USB-serial adapter |
+| BTT Octopus / Octopus Pro, STM32F429 | `FirmwareBin/STM32F429/BTT_OCTOPUS_429_IO_BOARD/firmware.bin` | TFT header PA9 (TX) / PA10 (RX), a 3.3 V USB-serial adapter |
+
+The Manta V1 and Octopus builds have not been run on a board yet.
 
 **Flashing the Creality V4.3.1:** copy `firmware.bin` to an SD card under a name the board has
-never flashed before (`ams-001.bin`, then `ams-002.bin`, …), put it in, power on, wait 20 s.
+never flashed before (`io-001.bin`, then `io-002.bin`, …), put it in, power on, wait 20 s.
 
 Board firmware and the `io-board` HAL component belong together: update both. Firmware from before
 2026-12-22 talks at another speed and does not connect any more.
