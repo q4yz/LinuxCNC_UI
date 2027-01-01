@@ -16,7 +16,7 @@ CALIBRATED_INI_NAME = "machine.calibrated.ini"
 VALUES = "CALIBRATION"
 STATE = "CALIBRATION_STATE"
 _HEADER = (
-    "# Calibration results (LinuxCNC_UI, Calibration tab). They override the profile /\n"
+    "# Calibration results (Kutter, Calibration tab). They override the profile /\n"
     "# machine.ini at every machine start. Delete a line (or Clear on the card) to go back to the\n"
     "# profile's value. [CALIBRATION] / [CALIBRATION_STATE] are for the UI only.\n\n"
 )

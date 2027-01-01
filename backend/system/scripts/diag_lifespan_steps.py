@@ -88,7 +88,7 @@ PROBES: list[tuple[str, Callable[[], None]]] = [
 
 # @intent:INT-0283 Read-only SIGILL diagnostic for the machineconfig boot path
 def main() -> int:
-    print("LinuxCNC_UI lifespan SIGILL diagnostic", flush=True)
+    print("Kutter lifespan SIGILL diagnostic", flush=True)
     print(f"Python: {sys.executable} ({sys.version.split()[0]})", flush=True)
     print(f"Platform: {sys.platform}", flush=True)
 

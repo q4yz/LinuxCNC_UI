@@ -169,7 +169,7 @@ class _Writer:
     def start(self, title: str) -> None:
         s = self.s
         self.lines += [
-            f"; LinuxCNC_UI calibration print: {title}",
+            f"; Kutter calibration print: {title}",
             f"; nozzle {s.nozzle:g} mm, filament {s.filament:g} mm, layer {s.layer:g} mm, width {s.width:g} mm",
             f"M140 S{s.bed:g}",
             f"M104 S{s.hotend:g}",
@@ -308,7 +308,7 @@ def extrude_test(s: PrintSettings, length: float = 100.0, speed: float = 1.0) ->
     slowly (no slipping); mark the filament 120 mm above the extruder first."""
     lift = max(5.0, min(50.0, s.z_max - 10.0))
     return "\n".join([
-        f"; LinuxCNC_UI calibration: extrude {length:g} mm at {speed:g} mm/s",
+        f"; Kutter calibration: extrude {length:g} mm at {speed:g} mm/s",
         "G28",
         "G90",
         f"G1 Z{lift:g} F600",

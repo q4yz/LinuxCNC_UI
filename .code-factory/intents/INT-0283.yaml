@@ -61,7 +61,7 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.493Z
-updatedAt: 2026-12-28T23:01:18.126Z
+updatedAt: 2027-01-01T18:04:50.900Z
 anchorHashes:
   backend/system/scripts/diag_lifespan_steps.py#method:INT-0283:_banner: sha256:f67f3260e0bcbda3
   backend/system/scripts/diag_lifespan_steps.py#method:INT-0283:_run: sha256:e9563da5e3b2ce0d
@@ -69,4 +69,4 @@ anchorHashes:
   backend/system/scripts/diag_lifespan_steps.py#method:INT-0283:_probe_model_rebuild: sha256:e1a02a24e0571810
   backend/system/scripts/diag_lifespan_steps.py#method:INT-0283:_probe_machineconfig_router: sha256:527502047f8ccd02
   backend/system/scripts/diag_lifespan_steps.py#method:INT-0283:_probe_openapi_schema: sha256:9ad9933c30678898
-  backend/system/scripts/diag_lifespan_steps.py#method:INT-0283:main: sha256:d9f4a8abe793205a
+  backend/system/scripts/diag_lifespan_steps.py#method:INT-0283:main: sha256:e8557e242b713717

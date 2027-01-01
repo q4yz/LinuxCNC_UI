@@ -1,5 +1,5 @@
 #!/bin/bash
-# Write the LinuxCNC UI nginx site and (re)load nginx. Run as root.
+# Write the Kutter nginx site and (re)load nginx. Run as root.
 #
 #   sudo bash scripts/configure_nginx.sh            # from the repo root
 #
