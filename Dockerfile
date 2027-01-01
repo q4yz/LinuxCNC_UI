@@ -1,4 +1,4 @@
-# LinuxCNC UI — demo image.
+# Kutter — demo image.
 #
 # Runs the full split backend (machine :8000 + system :8001, see
 # .agent/HANDOFF.md / backend/*/main.py) plus the built frontend

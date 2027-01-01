@@ -37,7 +37,7 @@ tags:
   - gcode
 linkedIssueId: null
 createdAt: 2026-12-07T20:16:02.000Z
-updatedAt: 2026-12-28T23:01:17.407Z
+updatedAt: 2027-01-01T18:04:50.330Z
 anchorHashes:
   backend/common/core/calibration_prints.py#method:INT-0035:layer: sha256:99b782aeb99e997c
   backend/common/core/calibration_prints.py#method:INT-0035:width: sha256:fd1db35649abe10c
@@ -51,14 +51,14 @@ anchorHashes:
   backend/common/core/calibration_prints.py#method:INT-0035:extrude: sha256:447e24828d64d5f7
   backend/common/core/calibration_prints.py#method:INT-0035:rectangle: sha256:ec2b1128d657ab11
   backend/common/core/calibration_prints.py#method:INT-0035:fill: sha256:2a09f1962629bb6c
-  backend/common/core/calibration_prints.py#method:INT-0035:start: sha256:fab97430c9165606
+  backend/common/core/calibration_prints.py#method:INT-0035:start: sha256:31f84fd5610c8678
   backend/common/core/calibration_prints.py#method:INT-0035:end: sha256:3d5ccc7a43ea7a02
   backend/common/core/calibration_prints.py#method:INT-0035:skew_square: sha256:af8482ba50328d62
   backend/common/core/calibration_prints.py#method:INT-0035:skew_result: sha256:9f79a941f6919475
   backend/common/core/calibration_prints.py#method:INT-0035:pa_value: sha256:2c5766c6b9c423bf
   backend/common/core/calibration_prints.py#method:INT-0035:pa_tower: sha256:df629b74847bc5b7
   backend/common/core/calibration_prints.py#method:INT-0035:pa_result: sha256:3bcd7b56aa176db1
-  backend/common/core/calibration_prints.py#method:INT-0035:extrude_test: sha256:2ffb19572c4c4401
+  backend/common/core/calibration_prints.py#method:INT-0035:extrude_test: sha256:6d936387f6b00cf3
   backend/common/core/calibration_prints.py#method:INT-0035:steps_result: sha256:155daf4ca3f89b0b
   backend/common/core/calibration_prints.py#method:INT-0035:flow_cube: sha256:457419f34cf03da2
   backend/common/core/calibration_prints.py#method:INT-0035:flow_result: sha256:a013faae6bad1956

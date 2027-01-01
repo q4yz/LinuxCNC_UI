@@ -13,7 +13,7 @@ class MoonServerInfo(BaseModel):
     klippy_connected: bool
     klippy_state: str = Field(..., description="'ready' while LinuxCNC runs, else 'disconnected'.")
     hostname: str
-    moonraker_version: str = "v0.9.3-linuxcnc-ui"
+    moonraker_version: str = "v0.9.3-kutter"
     api_version: list[int] = Field(default_factory=lambda: [1, 5, 0])
     api_version_string: str = "1.5.0"
 

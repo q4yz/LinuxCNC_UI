@@ -1,6 +1,6 @@
 ---
 name: code-factory-intent
-description: Use before adding new modules, endpoints, services, mappers, or helpers, before refactoring or editing anchored code, or when investigating why existing code in LinuxCNC_UI works a certain way. Uses the Code-Factory Intent DB (MCP or CLI) as a search engine to locate owners, avoid duplicates, check invariants, and satisfy strict CI intent checks.
+description: Use before adding new modules, endpoints, services, mappers, or helpers, before refactoring or editing anchored code, or when investigating why existing code in Kutter works a certain way. Uses the Code-Factory Intent DB (MCP or CLI) as a search engine to locate owners, avoid duplicates, check invariants, and satisfy strict CI intent checks.
 ---
 
 # Code-Factory Intent Workflow

@@ -12,7 +12,7 @@ reason: |-
 
   Persistent console history logger.
 
-  The LinuxCNC UI exposes an in-browser terminal that shows every
+  Kutter exposes an in-browser terminal that shows every
   command the user issues and every response / telemetry message the
   backend produces. Issue #40 asks for an on-disk mirror of that
   stream so developers can replay a session after the fact.

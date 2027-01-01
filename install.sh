@@ -34,7 +34,7 @@ CERT_DIR="$PROJECT_DIR/frontend/.cert"
 UI_DIST_DIR="$PROJECT_DIR/frontend/dist"
 
 echo "=========================================="
-echo " Starting LinuxCNC UI Installation"
+echo " Starting Kutter Installation"
 echo " User: $REAL_USER"
 echo " Project Dir: $PROJECT_DIR"
 echo "=========================================="
@@ -203,7 +203,7 @@ echo -e "\n---> Configuring backend services (system :8001 unit; machine :8000 i
 SYSTEM_SERVICE="/etc/systemd/system/linuxcnc-ui-system.service"
 cat << EOF > "$SYSTEM_SERVICE"
 [Unit]
-Description=LinuxCNC UI System Service (machine config, programs, macros, lifecycle — port 8001)
+Description=Kutter System Service (machine config, programs, macros, lifecycle — port 8001)
 After=network.target
 
 [Service]
@@ -247,7 +247,7 @@ echo -e "\n---> Configuring boot-time certificate renewal (linuxcnc-ui-cert)..."
 CERT_SERVICE="/etc/systemd/system/linuxcnc-ui-cert.service"
 cat << EOF > "$CERT_SERVICE"
 [Unit]
-Description=LinuxCNC UI - re-mint TLS certificate for current IPs (start_network.sh)
+Description=Kutter - re-mint TLS certificate for current IPs (start_network.sh)
 After=network-online.target
 Wants=network-online.target
 
@@ -336,7 +336,7 @@ echo -e "\n---> Configuring boot-time certificate renewal (linuxcnc-ui-cert)..."
 CERT_SERVICE="/etc/systemd/system/linuxcnc-ui-cert.service"
 cat << EOF > "$CERT_SERVICE"
 [Unit]
-Description=LinuxCNC UI - re-mint TLS certificate for current IPs (start_network.sh)
+Description=Kutter - re-mint TLS certificate for current IPs (start_network.sh)
 After=network-online.target time-sync.target
 Wants=network-online.target time-sync.target
 
