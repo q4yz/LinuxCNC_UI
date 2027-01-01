@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: INT-0127
+title: Read one shared UI setting by key from any process — uncached
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: ui_settings_reader
+symbolKind: file
+reason: |-
+  Read one shared UI setting by key from any process — uncached.
+
+  All UI settings (shared/admin and per-user) live in SQLite ``users.db``
+  (``core.users_db``). Other processes (e.g. the machine backend's camera
+  supervisor) read shared keys through :func:`read_ui_setting`, which queries
+  SQLite WAL directly so a value just saved in the UI is visible immediately.
+
+  Related: INT-0021 (UI settings are namespaced JSON values in users.db; the frontend owns their types and defaults)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.425Z
+updatedAt: 2026-12-28T23:01:18.058Z
+anchorHashes:
+  backend/common/core/ui_settings_reader.py#method:INT-0127:read_ui_setting: sha256:5337f092c570300a

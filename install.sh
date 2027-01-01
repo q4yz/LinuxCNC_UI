@@ -34,7 +34,7 @@ CERT_DIR="$PROJECT_DIR/frontend/.cert"
 UI_DIST_DIR="$PROJECT_DIR/frontend/dist"
 
 echo "=========================================="
-echo " Starting LinuxCNC UI Installation"
+echo " Starting Kutter Installation"
 echo " User: $REAL_USER"
 echo " Project Dir: $PROJECT_DIR"
 echo "=========================================="
@@ -55,7 +55,8 @@ apt-get update
 # fonts-noto-color-emoji: the browser on the machine's own screen has no
 # emoji font otherwise — user-typed emojis (e.g. macro button icons)
 # would show as blank boxes. The UI's own icons are SVG and need none.
-apt-get install -y curl wget git nginx python3-venv mkcert libnss3-tools ustreamer fonts-noto-color-emoji
+# ffmpeg: makes the video of a timelapse.
+apt-get install -y curl wget git nginx python3-venv mkcert libnss3-tools ustreamer fonts-noto-color-emoji ffmpeg
 
 # 1b. Release install: check out the release tag and fetch its
 # prebuilt frontend now, so the venv below gets that tag's requirements.
@@ -202,7 +203,7 @@ echo -e "\n---> Configuring backend services (system :8001 unit; machine :8000 i
 SYSTEM_SERVICE="/etc/systemd/system/linuxcnc-ui-system.service"
 cat << EOF > "$SYSTEM_SERVICE"
 [Unit]
-Description=LinuxCNC UI System Service (machine config, programs, macros, lifecycle — port 8001)
+Description=Kutter System Service (machine config, programs, macros, lifecycle — port 8001)
 After=network.target
 
 [Service]
@@ -217,6 +218,12 @@ LimitMEMLOCK=infinity
 # display; it already defaults to :0 if DISPLAY is unset, but a
 # systemd unit has no environment of its own, so make it explicit.
 Environment=DISPLAY=:0
+# Keep glibc from creating a separate 64 MB arena per threadpool thread on 1 GB boards.
+Environment=MALLOC_ARENA_MAX=2
+# A restart or crash of this service must never take a running print
+# with it: only uvicorn is killed, LinuxCNC (same cgroup) keeps running
+# and holds its own stdin pipe. Under memory pressure the service raises
+# its own OOM score so the kernel kills it, not LinuxCNC.
 KillMode=process
 
 [Install]
@@ -240,7 +247,7 @@ echo -e "\n---> Configuring boot-time certificate renewal (linuxcnc-ui-cert)..."
 CERT_SERVICE="/etc/systemd/system/linuxcnc-ui-cert.service"
 cat << EOF > "$CERT_SERVICE"
 [Unit]
-Description=LinuxCNC UI - re-mint TLS certificate for current IPs (start_network.sh)
+Description=Kutter - re-mint TLS certificate for current IPs (start_network.sh)
 After=network-online.target
 Wants=network-online.target
 
@@ -272,11 +279,31 @@ sudo -u "$REAL_USER" chmod -R 755 "$UI_DIST_DIR"
 echo -e "\n---> Configuring Nginx..."
 bash "$PROJECT_DIR/scripts/configure_nginx.sh"
 
+# 9b. Rotate the LinuxCNC console log during long sessions. The system
+# service rotates it at every session start (over 10 MB); a session that
+# runs for weeks is covered here. LinuxCNC appends (O_APPEND), so
+# copytruncate is safe while it writes.
+echo -e "\n---> Configuring log rotation..."
+cat << EOF > /etc/logrotate.d/linuxcnc-ui
+$PROJECT_DIR/logs/linuxcnc_console.log $REAL_HOME/linuxcnc_print.txt $REAL_HOME/linuxcnc_debug.txt {
+    su $REAL_USER $REAL_USER
+    size 20M
+    rotate 2
+    compress
+    missingok
+    notifempty
+    copytruncate
+}
+EOF
+
 # 10. Configure sudoers for passwordless service management
 #
 # scripts/update.sh runs as $REAL_USER (not root) and needs to
 # restart the system unit after pulling new code; start_network.sh
-# (boot-time cert renewal) needs the nginx reload.
+# (boot-time cert renewal) needs the nginx reload. The HAL components
+# rule lets update.sh rebuild them when the Remora-m8p fork has new
+# commits: only the root-owned copy section 1c installed, and only
+# without arguments ("") — never a script in the user-writable tree.
 echo -e "\n---> Configuring passwordless service management for $REAL_USER..."
 SUDOERS_FILE="/etc/sudoers.d/linuxcnc-ui"
 # Superseded by the consolidated rule below (re-running install.sh
@@ -289,10 +316,17 @@ $REAL_USER ALL=(ALL) NOPASSWD: /bin/systemctl restart linuxcnc-ui-system*
 $REAL_USER ALL=(ALL) NOPASSWD: /bin/systemctl stop linuxcnc-ui-system*
 $REAL_USER ALL=(ALL) NOPASSWD: /bin/systemctl start linuxcnc-ui-system*
 $REAL_USER ALL=(ALL) NOPASSWD: /bin/systemctl daemon-reload
+$REAL_USER ALL=(root) NOPASSWD: /usr/local/sbin/linuxcnc-ui-hal-components ""
 EOF
 
 # Sudoers files must have strict permissions or the system will ignore them
 chmod 0440 "$SUDOERS_FILE"
+# A broken file in sudoers.d breaks sudo altogether — never leave one.
+if ! visudo -cf "$SUDOERS_FILE" >/dev/null; then
+    echo "ERROR: $SUDOERS_FILE is invalid, removed it" >&2
+    rm -f "$SUDOERS_FILE"
+    exit 1
+fi
 
 # Grab just the first IP address for a clean display output
 DISPLAY_IP=$(echo $ALL_IPS | awk '{print $1}')
@@ -302,7 +336,7 @@ echo -e "\n---> Configuring boot-time certificate renewal (linuxcnc-ui-cert)..."
 CERT_SERVICE="/etc/systemd/system/linuxcnc-ui-cert.service"
 cat << EOF > "$CERT_SERVICE"
 [Unit]
-Description=LinuxCNC UI - re-mint TLS certificate for current IPs (start_network.sh)
+Description=Kutter - re-mint TLS certificate for current IPs (start_network.sh)
 After=network-online.target time-sync.target
 Wants=network-online.target time-sync.target
 

@@ -1,0 +1,47 @@
+schemaVersion: 1
+id: INT-0248
+title: Homing routine
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: HomingRoutineService
+symbolKind: file
+reason: |-
+  Homing routine — runs a machine's ``[homing_override]``
+  (`.agent/component/homing_override.md`).
+
+  LinuxCNC cannot home from G-code: homing needs MANUAL mode and a
+  program runs in AUTO. So the routine (``hardware.json``'s
+  ``homing_override.gcode``) runs here, one line at a time, on a worker
+  thread like a macro (:class:`MacroExecutionService`):
+
+  * ``G28 X`` — MANUAL mode, ``home(<joint of X>)``, wait until every
+    joint of X is homed (a gantry's twin joints home together through
+    their shared negative ``HOME_SEQUENCE``);
+  * ``G28`` — ``home(-1)``: every joint by ``HOME_SEQUENCE``;
+  * anything else — MDI, waiting until the interpreter is idle again.
+
+  The routine stops at the first failure (E-stop, machine off, a line
+  LinuxCNC rejects, a joint that stops homing without being homed, a
+  timeout) and says why in the console log. The generator sets
+  ``[TRAJ] NO_FORCE_HOMING = 1`` for such a machine so the routine's
+  moves run before every joint is homed; :meth:`require_homed` keeps a
+  program from starting on a machine that is not.
+
+  With the empty-bed check on (``services.vision.BedCheckService``) a homing
+  that includes Z homes X and Y first, then looks at the bed, then homes Z.
+
+  Related: INT-0110 (Z homes only over an empty bed: X and Y home first, then one camera picture decides)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.476Z
+updatedAt: 2026-12-28T23:01:18.110Z
+anchorHashes:
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0248:_bed_guard: sha256:e000b5c6c7799c1b
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0248:_home_guarded: sha256:7f9c3ff0c488c884
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0248:start_xy: sha256:cd236e3bea22c24c

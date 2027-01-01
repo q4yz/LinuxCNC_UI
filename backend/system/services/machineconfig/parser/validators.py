@@ -41,6 +41,7 @@ _PID_REQUIRED_KEYS = ("pid_Kp", "pid_Ki", "pid_Kd")
 class ValidatorsMixin:
     """Mixin implementing section keyword checks and post-parse graph validators."""
 
+    # @intent:INT-0352 Cross-section validators and virtual endstop resolution
     @staticmethod
     def _validate_stepper_pins(graph: MachineConfigGraph) -> None:
         """Reject steppers that share any **motion** pin.
@@ -103,6 +104,7 @@ class ValidatorsMixin:
                     )
                 owners[key] = (stepper.axis, section_name)
 
+    # @intent:INT-0352 Cross-section validators and virtual endstop resolution
     @staticmethod
     def _validate_keywords(
         section_name: str,
@@ -115,6 +117,7 @@ class ValidatorsMixin:
             if key not in allowed_keys:
                 raise UndefinedKeywordError(section_name, key)
 
+    # @intent:INT-0352 Cross-section validators and virtual endstop resolution
     @staticmethod
     def _validate_heater_fields(
         section_name: str,
@@ -127,6 +130,7 @@ class ValidatorsMixin:
         if missing:
             raise MissingRequiredKeywordError(section_name, missing)
 
+    # @intent:INT-0352 Cross-section validators and virtual endstop resolution
     @staticmethod
     def _validate_pid_keys_if_pid(
         section_name: str,
@@ -142,6 +146,7 @@ class ValidatorsMixin:
         if missing:
             raise MissingRequiredKeywordError(section_name, missing)
 
+    # @intent:INT-0352 Cross-section validators and virtual endstop resolution
     @staticmethod
     def _validate_heater_uniqueness(
         graph: MachineConfigGraph,
@@ -172,6 +177,7 @@ class ValidatorsMixin:
                 raise DuplicateHeaterError(seen[canonical], section_name, canonical)
             seen[canonical] = section_name
 
+    # @intent:INT-0352 Cross-section validators and virtual endstop resolution
     @staticmethod
     def _validate_fan_uniqueness(
         graph: MachineConfigGraph,
@@ -192,6 +198,7 @@ class ValidatorsMixin:
                 )
             seen[canonical] = section_name
 
+    # @intent:INT-0352 Cross-section validators and virtual endstop resolution
     @staticmethod
     def _resolve_tmc_virtual_endstops(graph: MachineConfigGraph) -> None:
         """Sensorless homing: ``endstop_pin: tmc2209_stepper_x:virtual_endstop``
@@ -215,6 +222,7 @@ class ValidatorsMixin:
                                         "a StallGuard threshold 1 … 255 (sensorless homing)")
             stepper.endstop_pin = tmc.diag_pin
 
+    # @intent:INT-0352 Cross-section validators and virtual endstop resolution
     @staticmethod
     def _resolve_virtual_endstop(graph: MachineConfigGraph) -> None:
         """Z homed on the probe (`.agent/component/probe.md`): Klipper's
@@ -253,6 +261,7 @@ class ValidatorsMixin:
                     )
                 stepper.position_endstop = z_offset
 
+    # @intent:INT-0352 Cross-section validators and virtual endstop resolution
     @staticmethod
     def _validate_temperature_sensor_uniqueness(graph: MachineConfigGraph) -> None:
         """A ``[temperature_sensor NAME]`` must not take the id a heater's
@@ -264,6 +273,7 @@ class ValidatorsMixin:
                     heater_sensors[name], f"temperature_sensor {name}", name
                 )
 
+    # @intent:INT-0352 Cross-section validators and virtual endstop resolution
     @staticmethod
     def _validate_spindle_uniqueness(spindle_section_order: list[str]) -> None:
         """Reject two digital-spindle sections that resolve to the same id.
@@ -283,6 +293,7 @@ class ValidatorsMixin:
                 )
             seen[canonical] = section_name
 
+    # @intent:INT-0352 Cross-section validators and virtual endstop resolution
     @staticmethod
     def _validate_adxl345(graph: MachineConfigGraph) -> None:
         """``cs_pin``: the accelerometer of a CAN node (Remora-m8p's node
@@ -302,19 +313,47 @@ class ValidatorsMixin:
             if pin and split_pin(pin)[0] not in (None, mcu_name):
                 raise InvalidValueError("adxl345", key, pin, f"a pin of {mcu_name}, as cs_pin")
 
+    # @intent:INT-0352 Cross-section validators and virtual endstop resolution
     @staticmethod
-    def _validate_ace(graph: Any) -> None:
-        """The [ace] sensors must be [input_pin] sections (they are read as
+    def _validate_ams(graph: Any) -> None:
+        """The [ams] sensors must be [input_pin] sections (they are read as
         ``webgui.<name>``)."""
-        ace = graph.ace
-        if ace is None:
+        ams = graph.ams
+        if ams is None:
             return
-        section = "ams" if ace.ams is not None else "ace"
         for key in ("toolhead_sensor", "hub_sensor"):
-            name = getattr(ace, key)
+            name = getattr(ams, key)
             if name and name not in graph.input_pins:
-                raise InvalidValueError(section, key, name, "the name of an [input_pin] section (the filament switch)")
+                raise InvalidValueError("ams", key, name, "the name of an [input_pin] section (the filament switch)")
+        if ams.buffer and ams.buffer not in graph.analog_inputs and ams.buffer not in graph.input_pins:
+            raise InvalidValueError(
+                "ams", "buffer", ams.buffer,
+                "the name of an [analog_input] or [input_pin] section",
+            )
 
+    # @intent:INT-0352 Cross-section validators and virtual endstop resolution
+    @staticmethod
+    def _validate_io_steppers(graph: Any) -> None:
+        """An [io_stepper] has all its pins on one [io_board]; its
+        ``stop_sensor`` is an [input_pin], on any board."""
+        for name, motor in graph.io_steppers.items():
+            section = f"io_stepper {name}"
+            board: str | None = None
+            for key in ("step_pin", "dir_pin", "enable_pin"):
+                pin = getattr(motor, key)
+                if not pin:
+                    continue
+                mcu_name, _ = split_pin(pin)
+                mcu = graph.mcus.get(mcu_name or "mcu")
+                if mcu is None or mcu.connection != "io_board":
+                    raise InvalidValueError(section, key, pin, "a pin of an [io_board] (<board>:PB6)")
+                board = board or mcu_name
+                if mcu_name != board:
+                    raise InvalidValueError(section, key, pin, f"a pin of {board}, as step_pin")
+            if motor.stop_sensor and motor.stop_sensor not in graph.input_pins:
+                raise InvalidValueError(section, "stop_sensor", motor.stop_sensor, "the name of an [input_pin] section")
+
+    # @intent:INT-0352 Cross-section validators and virtual endstop resolution
     @staticmethod
     def _validate_pin_mcu(
         section_name: str,
@@ -340,6 +379,7 @@ class ValidatorsMixin:
                 section_name, key, mcu_name, declared_mcus
             )
 
+    # @intent:INT-0352 Cross-section validators and virtual endstop resolution
     @staticmethod
     def _validate_all_pin_mcu_references(graph: MachineConfigGraph) -> None:
         """Walk every pin-emitting section once to enforce MCU qualifiers.
@@ -407,7 +447,7 @@ class ValidatorsMixin:
             ValidatorsMixin._validate_pin_mcu(
                 "probe", "pin", graph.probe.pin, declared
             )
-        for name, io_pin in [*graph.output_pins.items(), *graph.input_pins.items()]:
+        for name, io_pin in [*graph.output_pins.items(), *graph.input_pins.items(), *graph.analog_inputs.items()]:
             ValidatorsMixin._validate_pin_mcu(name, "pin", io_pin.pin, declared)
         for name, led in graph.neopixels.items():
             ValidatorsMixin._validate_pin_mcu(f"neopixel {name}", "pin", led.pin, declared)
@@ -420,3 +460,17 @@ class ValidatorsMixin:
             ValidatorsMixin._validate_pin_mcu(
                 "tool_length_sensor", "pin", graph.tool_length_sensor.pin, declared
             )
+        for name, motor in graph.io_steppers.items():
+            for attr in ("step_pin", "dir_pin", "enable_pin"):
+                ValidatorsMixin._validate_pin_mcu(f"io_stepper {name}", attr, getattr(motor, attr), declared)
+        if graph.ams is not None:
+            for attr in ("enable_pin", "enable_output"):
+                ValidatorsMixin._validate_pin_mcu(
+                    "ams", attr, getattr(graph.ams, attr, None), declared
+                )
+            for slot in graph.ams.slots:
+                section = f"ams_slot {slot.index}"
+                for attr in ("step_pin", "dir_pin", "enable_pin", "sensor_pin"):
+                    ValidatorsMixin._validate_pin_mcu(
+                        section, attr, getattr(slot, attr, None), declared
+                    )

@@ -1,0 +1,68 @@
+schemaVersion: 1
+id: INT-0230
+title: MJPEG proxy for IP camera URLs
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: MjpegProxy
+symbolKind: file
+reason: |-
+  MJPEG proxy for IP camera URLs.
+
+  The camera module previously redirected the browser to the upstream
+  IP camera URL via a 302. That worked in the abstract but every
+  mainstream browser (Chrome 86+, Firefox, Safari) strips embedded
+  credentials (``http://user:pass@host/path``) from cross-origin
+  ``<img>`` redirects — a credential-leak hardening that turned our
+  redirect into a silent 401. The operator's upstream camera returned
+  ``200 + multipart/x-mixed-replace`` to the original URL but ``401``
+  to the credential-stripped redirect, and the dashboard rendered a
+  broken-image glyph.
+
+  The first iteration of the proxy fix returned a ``StreamingResponse``
+  with a hard-coded ``media_type="multipart/x-mixed-replace"`` — which
+  broke the second time around because the upstream's ``Content-Type``
+  includes a ``;boundary=ipcamera`` parameter that the browser needs
+  to parse the multipart stream into frames. Without the boundary the
+  browser silently fails to render; with it the live MJPEG stream
+  displays correctly.
+
+  So this module is structured around :class:`MjpegProxy`, a class
+  that opens the upstream connection in ``__aenter__``, captures the
+  exact ``Content-Type`` synchronously, then exposes ``iter_bytes()``
+  for the FastAPI ``StreamingResponse`` to consume. ``StreamingResponse``
+  locks ``media_type`` at construction time, which is why the
+  content-type capture has to happen before the response object is
+  built — a generator-based shape (the previous design) couldn't
+  satisfy that ordering constraint.
+
+  Why a dedicated module (vs. inlining in router.py)?
+      The router owns the endpoint surface (``/stream``, ``/devices``,
+      ``/status``); the proxy owns the wire-level async streaming.
+      Splitting them keeps the router's hot path (``spawn_or_reuse``,
+      status diagnostics) free of httpx plumbing, and lets the proxy
+      be unit-tested in isolation with a synthetic httpx client.
+
+  RTSP is intentionally rejected by the supervisor's diagnostic layer
+  (``rtsp://`` → 503). ``httpx`` cannot consume RTSP; converting RTSP
+  to MJPEG requires ffmpeg / gst-launch which is out of scope.
+
+  Related: INT-0006 (One upstream camera connection, fanned out to every viewer)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.463Z
+updatedAt: 2026-12-28T23:01:18.102Z
+anchorHashes:
+  backend/machine/services/camera/MjpegProxy.py#method:INT-0230:credentials_for: sha256:e69055414b8591b3
+  backend/machine/services/camera/MjpegProxy.py#method:INT-0230:redact_url: sha256:ec1779f257e65976
+  backend/machine/services/camera/MjpegProxy.py#method:INT-0230:send_with_auth_challenge: sha256:816728a3d89a166b
+  backend/machine/services/camera/MjpegProxy.py#method:INT-0230:ensure_streamable_content_type: sha256:b42193f6cd956bc6
+  backend/machine/services/camera/MjpegProxy.py#method:INT-0230:split_url: sha256:ddeb3ba58ae8c8a3
+  backend/machine/services/camera/MjpegProxy.py#method:INT-0230:error_message_for_status: sha256:ee8c2fff13633e3f
+  backend/machine/services/camera/MjpegProxy.py#method:INT-0230:_close: sha256:f38faeef2c4deed9
+  backend/machine/services/camera/MjpegProxy.py#method:INT-0230:iter_bytes: sha256:f1d25efd7edb82fe

@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0513
+title: Logging for the settings core
+status: ACTIVE
+language: typescript
+framework: vue
+layer: settings
+symbolName: settingsLog
+symbolKind: file
+reason: |-
+  Logging for the settings core. Settings are created at import time —
+  possibly before Pinia exists — so the console store is resolved per
+  call (never at module scope, see LESSONS_LEARNED § cross-store imports)
+  and falls back to the browser console when no Pinia is active yet.
+
+  Related: INT-0096 (UI settings are typed setting objects in one registry, stored by the backend)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.553Z
+updatedAt: 2026-12-28T23:01:18.222Z
+anchorHashes:
+  frontend/src/settings/core/settingsLog.ts#method:INT-0513:settingsLog: sha256:5d9b0f499e366cb3

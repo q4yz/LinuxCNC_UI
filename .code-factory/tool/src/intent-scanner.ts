@@ -20,7 +20,7 @@ import type {
 
 const SCANNABLE_EXTENSIONS = new Set([
   '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs',
-  '.py', '.java', '.cs', '.go', '.rs', '.kt', '.html', '.css', '.scss',
+  '.py', '.java', '.cs', '.go', '.rs', '.kt', '.vue', '.html', '.css', '.scss',
 ]);
 
 const LEGACY_REGION = /^\s*(?:\/\/|#|\/\*)\s*#region\s+@intent:([A-Za-z0-9_,-]+)/;

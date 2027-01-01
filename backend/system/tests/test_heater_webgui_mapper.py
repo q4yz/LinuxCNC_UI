@@ -13,21 +13,22 @@ from __future__ import annotations
 
 from services.halcompiler.components.HeaterWebguiMapper import HeaterWebguiMapper
 from models.machineconfig.HardwareJsonModels import Tool
+from tests.hal_wires import connected, wires
 
 
 def _heater_lines(heater):
-    return HeaterWebguiMapper.to_lines(Tool.model_validate({"type": "extruder", **heater}))
+    return connected(HeaterWebguiMapper.connect, Tool.model_validate({"type": "extruder", **heater}))
 
 
 
 def test_setpoint_is_always_bound_as_a_write_into_the_sp_signal():
     lines = _heater_lines({"id": "heater_bed"})
-    assert "net heater_bed-SP <= webgui.target-temperature_bed" in lines
+    assert "net heater_bed-SP <= webgui.target-temperature_bed" in wires(lines)
 
 
 def test_sensor_reading_is_bound_by_the_sensors_own_id():
     lines = _heater_lines({"id": "heater_bed", "sensor": "bed"})
-    assert "net bed-PV => webgui.bed" in lines
+    assert "net bed-PV => webgui.bed" in wires(lines)
 
 
 def test_no_sensor_means_no_reading_binding():
@@ -46,13 +47,13 @@ def test_a_fan_reference_gets_no_binding_here():
 
 def test_extruder_suffix_derives_from_its_own_id():
     lines = _heater_lines({"id": "heater_extruder", "sensor": "extruder"})
-    assert "net heater_extruder-SP <= webgui.target-temperature_extruder" in lines
-    assert "net extruder-PV => webgui.extruder" in lines
+    assert "net heater_extruder-SP <= webgui.target-temperature_extruder" in wires(lines)
+    assert "net extruder-PV => webgui.extruder" in wires(lines)
 
 
 def test_a_second_extruder_gets_its_own_distinct_pins():
     lines = _heater_lines(
         {"id": "heater_extruder_test", "sensor": "extruder_test", "fan": "fan_heater_extruder_test"}
     )
-    assert "net heater_extruder_test-SP <= webgui.target-temperature_extruder_test" in lines
-    assert "net extruder_test-PV => webgui.extruder_test" in lines
+    assert "net heater_extruder_test-SP <= webgui.target-temperature_extruder_test" in wires(lines)
+    assert "net extruder_test-PV => webgui.extruder_test" in wires(lines)

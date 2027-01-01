@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: INT-0267
+title: Runs one print-failure detector in a process of its own
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: detector_worker
+symbolKind: file
+reason: |-
+  Runs one print-failure detector in a process of its own.
+
+  ``python -m services.vision.detector_worker <detector id> <folder>``, started
+  by ``SpaghettiService`` for a print and ended after it: the model's memory is
+  used only then, LinuxCNC and the UI come first (``nice``), and a crash (an
+  instruction the CPU does not know, out of memory) ends only this process.
+
+  stdin: per picture its length (4 bytes, little endian) and the JPEG.
+  stdout: one JSON object per line, ``{"ready": true}`` once loaded, then
+  ``{"score": 0.12}`` per picture; ``{"error": "..."}`` instead of either.
+  ``--install`` as a third argument: fetch what the detector needs, then exit.
+
+  Related: INT-0111 (Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.490Z
+updatedAt: 2026-12-28T23:01:18.119Z
+anchorHashes:
+  backend/machine/services/vision/detector_worker.py#method:INT-0267:_background: sha256:afb4f7f414e2a60f
+  backend/machine/services/vision/detector_worker.py#method:INT-0267:too_dark: sha256:4aa178fe2bf687e1
+  backend/machine/services/vision/detector_worker.py#method:INT-0267:serve: sha256:e7377acf04254891
+  backend/machine/services/vision/detector_worker.py#method:INT-0267:main: sha256:75e28c93c9b108c5
+  backend/machine/services/vision/detector_worker.py#method:INT-0267:say: sha256:9daf8b160230ebd1

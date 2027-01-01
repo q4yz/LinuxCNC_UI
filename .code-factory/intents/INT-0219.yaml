@@ -1,0 +1,63 @@
+schemaVersion: 1
+id: INT-0219
+title: Program lifecycle HTTP router
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: program
+symbolKind: file
+reason: |-
+  Program lifecycle HTTP router.
+
+  Hosts the program endpoints that used to live in
+  ``routers/machine.py`` (run / stop / pause / resume / parse / load).
+  The router is mounted by the registry under
+  ``/api/v1/modules/program``.
+
+  The lifecycle mirrors LinuxCNC's canonical two-step flow:
+
+  1. ``POST /load {filename}`` calls ``command.program_open(path)``
+     which sets ``stat.file`` while leaving ``interp_state`` at
+     ``INTERP_IDLE``. The "loaded" state is implicit (file is set,
+     interpreter is idle) — see :func:`hardware.linuxcnc_mock.is_program_loaded`
+     for the predicate and ``hardware.connection.get_machine_stat``
+     for the canonical read surface.
+
+     On real LinuxCNC ``program_open`` is asynchronous: the call
+     returns immediately but the interpreter needs a few NML ticks
+     to actually populate ``stat.file``. We therefore pass a non-zero
+     ``cmd_timeout`` to :func:`hardware.connection.execute_sync_cmd`
+     (so ``wait_complete`` blocks until the command is processed) and
+     additionally poll ``stat.file`` until it matches the requested
+     path — the same pattern the upstream LinuxCNC Python example
+     documents. If the file does not appear within the budget we
+     raise ``504 Gateway Timeout`` so the operator knows the load
+     never landed.
+  2. ``POST /run`` calls ``auto(AUTO_RUN, line)`` which flips
+     ``interp_state`` to ``INTERP_READING``. The endpoint refuses
+     with ``409 Conflict`` when no file has been loaded so the
+     frontend cannot accidentally start the interpreter on an empty
+     program.
+
+  The dedicated UI for this module lands in Phase 3 per the roadmap;
+  this router is the contract that backs the dashboard widget's
+  "Loaded" branch.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.454Z
+updatedAt: 2026-12-28T23:01:18.097Z
+anchorHashes:
+  backend/machine/routers/program.py#method:INT-0219:load_program: sha256:cebf01328077d4f3
+  backend/machine/routers/program.py#method:INT-0219:run_program: sha256:85132d915c7720d4
+  backend/machine/routers/program.py#method:INT-0219:run_program_powered: sha256:73ca53ee95aa8e32
+  backend/machine/routers/program.py#method:INT-0219:stop_program: sha256:c5d78b834bb76849
+  backend/machine/routers/program.py#method:INT-0219:unload_program: sha256:f3e1ec2b753cc639
+  backend/machine/routers/program.py#method:INT-0219:pause_program: sha256:a9a5c6fa6597edcf
+  backend/machine/routers/program.py#method:INT-0219:pause_inspect: sha256:41d6a5b9ac911982
+  backend/machine/routers/program.py#method:INT-0219:resume_program: sha256:162843e48a7e9c28
+  backend/machine/routers/program.py#method:INT-0219:trigger_parser: sha256:c4a562524842d0cf

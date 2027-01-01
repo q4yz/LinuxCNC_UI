@@ -1,22 +1,4 @@
-"""LinuxCNC Web API — system service (FastAPI application).
-
-The always-running half of the two-service backend split. It owns
-every domain that must stay reachable while the machine (or the
-machine backend) is down:
-
-* machineconfig — profile CRUD, compile, deploy, machine templates
-* programs — NGC file uploads for ``nc_files/``
-* macros — macro/m-code file CRUD (the ``/start`` execution endpoint
-  lives in the machine backend)
-* system — version / update
-* machine lifecycle — start/stop the ``linuxcnc`` process and switch
-  the active machine (compile → deploy → restart)
-
-The machine-coupled domains (telemetry WebSocket, NML state/MDI
-commands, jogging, program execution, tools, temperature, cameras)
-live in the machine backend (``backend/machine/main.py``) on port
-8000; nginx routes this service's path prefixes to port 8001.
-"""
+"""LinuxCNC Web API — system service (FastAPI application)."""
 import logging
 import sys
 from contextlib import asynccontextmanager
@@ -43,8 +25,10 @@ from routers import (
     bed_mesh as bed_mesh_router,
     SystemRouter,
     machine_lifecycle as machine_lifecycle_router,
+    machine_models as machine_models_router,
     machineconfig as machineconfig_router,
     macros as macros_router,
+    moonraker as moonraker_router,
     octoprint as octoprint_router,
     ui_settings as ui_settings_router,
     agent_confirmations as agent_confirmations_router,
@@ -71,6 +55,7 @@ _MODULE_ROUTERS = [
 ]
 
 
+# @intent:INT-0073 The system backend stays up while the machine is down and owns config, files and the lifecycle
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Probe OpenAPI generation at startup.
@@ -90,6 +75,9 @@ async def lifespan(app: FastAPI):
             len(schema.get("paths", {})),
             len(schema.get("components", {}).get("schemas", {})),
         )
+        # Drop the cached dict so idle RAM stays small; FastAPI regenerates
+        # it on demand if /openapi.json or MCP is actually requested.
+        app.openapi_schema = None
     except Exception:  # noqa: BLE001 - we WANT every error here
         logger.exception("OpenAPI schema generation failed at startup")
 
@@ -98,7 +86,10 @@ async def lifespan(app: FastAPI):
     if "pytest" not in sys.modules:
         from core.machine_token import machine_token
         from services.MachineAutostart import start_in_background
+        from services.linuxcnc_process import deprioritise_ui_for_oom
 
+        # Under memory pressure the kernel kills the UI, not LinuxCNC.
+        deprioritise_ui_for_oom()
         machine_token()  # the file the M-code programs fall back to exists
 
         start_in_background()
@@ -110,6 +101,7 @@ async def lifespan(app: FastAPI):
     logger.info("Shutting down system service...")
 
 
+# @intent:INT-0073 The system backend stays up while the machine is down and owns config, files and the lifecycle
 def register_machineconfig_exception_handlers(app: FastAPI) -> None:
     """Attach the structured ``ConfigValidationError`` handler.
 
@@ -122,7 +114,7 @@ def register_machineconfig_exception_handlers(app: FastAPI) -> None:
 
 # Initialise FastAPI app
 app = FastAPI(
-    title="LinuxCNC System Service",
+    title="Kutter System Service",
     description=(
         "Always-running system REST API: machine configuration "
         "(profiles, compile, deploy), program uploads, macro CRUD, "
@@ -166,21 +158,26 @@ app.include_router(agent_confirmations_router.router)
 # The in-app assistant (chat + its API key / model).
 app.include_router(agent_chat_router.router)
 app.include_router(machine_lifecycle_router.router)
+# The 3D models of the machine's parts (3D viewer).
+app.include_router(machine_models_router.router)
 
 # Program file uploads (nc_files/), and the OctoPrint-compatible API
 # slicers (Orca, PrusaSlicer, Cura) send G-code through.
 app.include_router(FilesRouter.router)
 app.include_router(octoprint_router.router)
+# OrcaSlicer reads the AMS filament (Moonraker subset).
+app.include_router(moonraker_router.router)
 
 # Per-domain routers.
 for _router in _MODULE_ROUTERS:
     app.include_router(_router)
 
 
+# @intent:INT-0073 The system backend stays up while the machine is down and owns config, files and the lifecycle
 @app.get("/", openapi_extra={"x-mcp": False})  # duplicate of the health check
 def read_root():
     """Root health check endpoint."""
-    return {"status": "ok", "service": "LinuxCNC UI System Service"}
+    return {"status": "ok", "service": "Kutter System Service"}
 
 
 # MCP for the assistant (not an API route: no permission of its own —

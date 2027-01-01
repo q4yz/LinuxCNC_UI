@@ -9,6 +9,7 @@ import pytest
 from MachineConfigParser import InvalidValueError, MachineConfigParser
 from services.halcompiler import compile_machine_hal, validate_machine
 from services.machineconfig.hardware_json_generator import build_hardware_json
+from tests.hal_wires import wires
 
 CFG = """
 [mcu]
@@ -76,10 +77,10 @@ def test_z_homes_on_the_probe(z_endstop):
     # LinuxCNC's own homing: the probe is the Z home switch (ungated), and
     # motion.probe-input only sees it during probing moves (else LinuxCNC
     # aborts the homing move: "probe tripped during non-probe move").
-    assert "net probe-in => joint.2.home-sw-in" in lines
-    assert "net probe-allowed probe-probing.out => probe-gate.in1" in lines
-    assert "net probe-gated probe-gate.out => motion.probe-input" in lines
-    assert "net probe-in => motion.probe-input" not in lines
+    assert "net probe-in => joint.2.home-sw-in" in wires(lines)
+    assert "net probe-allowed probe-probing.out => probe-gate.in1" in wires(lines)
+    assert "net probe-gated probe-gate.out => motion.probe-input" in wires(lines)
+    assert "net probe-in => motion.probe-input" not in wires(lines)
     assert "sb2209:PB6" not in payload["duplicate_pin_overrides"]
 
 

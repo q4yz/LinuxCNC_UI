@@ -30,7 +30,7 @@
 >   all — everything here is a `webgui_connections.hal`-only binding.
 >   `webgui_connections.hal` is regenerated from scratch on every
 >   `generate_machine_templates` call (`services/machinetemplates/
->   generator.py`'s own module docstring — no longer preserved across
+>   generator.py`'s intent (INT-0079) — no longer preserved across
 >   a regenerate), so a fix here reaches every existing machine the
 >   next time it's (re)generated, not just new ones.
 >
@@ -84,8 +84,8 @@ silently does nothing — manually verified against a real machine, and
 `0.2` (20% of Z's own envelope reserved for the lift) is the verified
 value that actually moves it.
 
-`PauseInspectWebguiMapper.to_lines()` takes no arguments — see the
-mapper's own module docstring for the full reasoning behind each
+`PauseInspectWebguiMapper.connect()` takes no arguments — see the
+mapper's intent (INT-0324) for the full reasoning behind each
 fix:
 
 * **Spindle inhibit is per-spindle, not global.** There is no
@@ -133,7 +133,7 @@ setp axis.z.eoffset-scale 1.0
 # Safety: clear the offset while E-stop is actually active.
 # halui.estop.is-activated (TRUE only during E-stop) — NOT
 # iocontrol.0.user-enable-out / estop-out (TRUE while healthy, the
-# opposite polarity — see module docstring for the bug this replaced).
+# opposite polarity — see INT-0324 for the bug this replaced).
 net estop-is-active halui.estop.is-activated => axis.z.eoffset-clear
 
 # webgui.inspect-z-lift (bit) -> axis.z.eoffset-counts (s32).

@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0562
+title: Config page shell
+status: ACTIVE
+language: typescript
+framework: vue
+layer: view
+symbolName: ConfigView
+symbolKind: file
+reason: |-
+  Config page shell.
+
+  Hosts the ``HttpsBanner`` that nudges operators off plain HTTP onto
+  the nginx-served HTTPS origin (port 443), plus a small install guide
+  that walks through trusting the mkcert root CA on a client device.
+  The banner self-hides on HTTPS so the page is informative but quiet
+  when the operator is already on the secure origin.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.559Z
+updatedAt: 2026-12-28T23:01:18.242Z
+anchorHashes:
+  frontend/src/views/ConfigView.vue#method:INT-0562:openEditor: sha256:e07db313bb3c7ad3

@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0334
+title: "Parallel-port MCU: base emission + pin routing"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: ParportRouterMapper
+symbolKind: file
+reason: |-
+  Parallel-port MCU: base emission + pin routing.
+
+  `.agent/component/mcu_parallelport.md` § 3 (base `loadrt`/`addf`) and
+  § 4 (the pin router — class A, step/dir realtime). Single-port only:
+  ``port_index`` is always ``0``, matching the spec's
+  ``computed.port_index = 0``.
+
+  Related: INT-0076 (Pin requests are routed in a second pass by the MCU's own router)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.512Z
+updatedAt: 2026-12-28T23:01:18.146Z
+anchorHashes:
+  backend/system/services/halcompiler/mcus/ParportRouterMapper.py#method:INT-0334:base_fragment: sha256:1af58127d319cb3b
+  backend/system/services/halcompiler/mcus/ParportRouterMapper.py#method:INT-0334:route: sha256:df48a1c0019b569c
+  backend/system/services/halcompiler/mcus/ParportRouterMapper.py#method:INT-0334:_normalize_pin_id: sha256:cce27caa997a5983

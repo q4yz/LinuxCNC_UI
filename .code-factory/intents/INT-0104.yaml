@@ -1,0 +1,66 @@
+schemaVersion: 1
+id: INT-0104
+title: The 3D viewers render a parsed toolpath; the passive one has no stores or network
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: ToolpathViewer
+symbolKind: module
+reason: |-
+  The dashboard shows the machine's live position over the loaded program, and file dialogs need a preview of any file.
+
+  Jog-free 3D toolpath renderer — the rendering core extracted from
+  `NgcCoordinateSystemViewer.vue` (same segment → Float32Array mesh
+  build, same pending/cut color palette) so file previews can reuse
+  the coordinate viewer's 3D view without dragging machine-store,
+  telemetry or the viewer's window-level jog key bindings into a
+  passive dialog. Camera frames the part top-down (Z+ → Z−, slight
+  tilt); no base grid.
+
+  Deliberately dependency-free: no Pinia stores, no key listeners,
+  no network. Props in, pixels out.
+
+  The Float32Array build + bounding-box pass runs in `toolpathWorker.ts`,
+  not here. A large real-world G-code file can be tens of thousands
+  of segments — building `positions`/`colors` and walking every
+  point for the bounding box synchronously on `watch(segments)` would
+  freeze the tab for the whole preview-open, the same main-thread
+  stall class the live NGC viewer already had to be fixed for
+  (fill-rate / main-thread saturation). The worker hands the
+  finished buffers back as transferable objects
+  (`postMessage(..., [positions.buffer, colors.buffer])`), a
+  zero-copy handoff rather than a structured-clone of the whole
+  array. `currentJobId` guards against a stale response landing after
+  the operator has already clicked a different file to preview.
+
+  `props.segments` is a Vue reactive Proxy (it flows down from a
+  `ref<ParsedSegment[]>` in `FileManager.vue`) — `postMessage`'s own
+  structured-clone step cannot clone a Proxy (`DataCloneError:
+  [object Object] could not be cloned`, confirmed live). `toRaw()`
+  strips that wrapper before the array ever reaches `postMessage`;
+  nested segment objects were never independently proxied (Vue wraps
+  nested access lazily through the outer proxy, it doesn't mutate the
+  stored data), so this one unwrap is enough.
+whyThisWorkedBest: The coordinate viewer adds machine state, limits and jog keys around a shared rendering core; ToolpathViewer is that core alone (props in, pixels out), so a preview never pulls in machine stores, telemetry or key bindings.
+alternativesRejected:
+  - "One viewer with flags for preview mode: previews dragged in stores and global key listeners."
+lessonsLearned: []
+invariants:
+  - ToolpathViewer imports no Pinia store and opens no network connection.
+tags:
+  - vue
+  - 3d
+  - gcode
+linkedIssueId: null
+createdAt: 2026-12-07T20:37:36.000Z
+updatedAt: 2026-12-28T23:01:18.043Z
+anchorHashes:
+  frontend/src/components/ToolpathViewer.vue#method:INT-0104:requestRender: sha256:60ec6d307e295484
+  frontend/src/components/ToolpathViewer.vue#method:INT-0104:initScene: sha256:933c60af8f365334
+  frontend/src/components/ToolpathViewer.vue#method:INT-0104:renderLoop: sha256:9a8384f34d933d71
+  frontend/src/components/ToolpathViewer.vue#method:INT-0104:clearToolpath: sha256:f7d0690ed7d48f5b
+  frontend/src/components/ToolpathViewer.vue#method:INT-0104:fitToBounds: sha256:ab86e96e4fd483df
+  frontend/src/components/ToolpathViewer.vue#method:INT-0104:frameOrigin: sha256:e49c456cebbdba03
+  frontend/src/components/ToolpathViewer.vue#method:INT-0104:requestWorkerRender: sha256:7dd3475912984123
+  frontend/src/components/ToolpathViewer.vue#method:INT-0104:handleWorkerMessage: sha256:17ceecff4230c4d2

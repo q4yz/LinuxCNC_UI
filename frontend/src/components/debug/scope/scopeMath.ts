@@ -1,5 +1,4 @@
 // Pure oscilloscope math: trigger search, window placement, scaling.
-// No DOM, no Vue — unit-tested in tests/test-hal-scope.ts.
 
 import { lowerBound } from "./ScopeBuffer";
 
@@ -15,6 +14,7 @@ export const Y_DIVS = 8;
  * at or before `notAfter`. `null` gaps break a crossing. Searches back
  * only to `notBefore`.
  */
+// @intent:INT-0388 Pure oscilloscope math: trigger search, window placement, scaling
 export function findTrigger(
   times: readonly number[],
   values: readonly (number | null)[],
@@ -58,6 +58,7 @@ export interface WindowState {
  *   bench scope's auto mode); `normal` keeps the previous triggered
  *   window (`null` until the first trigger).
  */
+// @intent:INT-0388 Pure oscilloscope math: trigger search, window placement, scaling
 export function placeWindow(
   times: readonly number[],
   source: readonly (number | null)[] | null,
@@ -82,6 +83,7 @@ export function placeWindow(
 }
 
 /** 1-2-5 sequence step >= `raw` (scale per division). */
+// @intent:INT-0388 Pure oscilloscope math: trigger search, window placement, scaling
 export function niceStep(raw: number): number {
   if (!Number.isFinite(raw) || raw <= 0) return 1;
   const exp = Math.floor(Math.log10(raw));
@@ -95,6 +97,7 @@ export function niceStep(raw: number): number {
 const SEQUENCE = [1, 2, 5];
 
 /** Next / previous value in the 1-2-5 sequence (scale knobs). */
+// @intent:INT-0388 Pure oscilloscope math: trigger search, window placement, scaling
 export function stepScale(value: number, direction: 1 | -1): number {
   const current = niceStep(value);
   let exp = Math.floor(Math.log10(current) + 1e-9);
@@ -113,6 +116,7 @@ export function stepScale(value: number, direction: 1 | -1): number {
 }
 
 /** Scale + offset (in divisions) that fit `[min, max]` into ~6 of the 8 divisions. */
+// @intent:INT-0388 Pure oscilloscope math: trigger search, window placement, scaling
 export function autoScale(values: readonly (number | null)[]): { scale: number; offset: number } | null {
   let min = Infinity;
   let max = -Infinity;
@@ -130,6 +134,7 @@ export function autoScale(values: readonly (number | null)[]): { scale: number; 
 }
 
 /** Human time per division, e.g. 0.002 → "2 ms". */
+// @intent:INT-0388 Pure oscilloscope math: trigger search, window placement, scaling
 export function formatTime(seconds: number): string {
   const abs = Math.abs(seconds);
   if (abs >= 1) return `${+seconds.toFixed(3)} s`;
@@ -137,6 +142,7 @@ export function formatTime(seconds: number): string {
   return `${+(seconds * 1e6).toFixed(1)} µs`;
 }
 
+// @intent:INT-0388 Pure oscilloscope math: trigger search, window placement, scaling
 export function formatValue(value: number | null | undefined): string {
   if (value === null || value === undefined) return "—";
   if (Number.isInteger(value)) return String(value);

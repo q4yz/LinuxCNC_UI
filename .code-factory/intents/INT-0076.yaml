@@ -1,0 +1,44 @@
+schemaVersion: 1
+id: INT-0076
+title: Pin requests are routed in a second pass by the MCU's own router
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: RemoraRouterMapper
+symbolKind: class
+reason: |-
+  The same component can sit on a parallel port, a Remora SPI board or a CAN node behind it; each needs different HAL and firmware config.
+
+  Remora SPI MCU: base emission + pin routing.
+
+  `.agent/component/mcu_spi_remora.md` § 3 (base `loadrt`/E-stop chain/
+  `addf`) and § 4 (the pin router — endstops, plus `remora.SP.N`/
+  `remora.PV.N` for heater/fan/spindle analog channels).
+
+  The SPI link doubles as the watchdog (§ 3): `SPI-enable`/`SPI-reset`/
+  `SPI-status` are wired unconditionally in ``base_fragment``, the same
+  way :class:`ParportRouterMapper` always wires its own reset-time setup
+  — MCU-intrinsic, not something any request triggers.
+whyThisWorkedBest: Routers receive the pin requests whose mcu_id is theirs and emit the board's base HAL and the net lines or config.txt modules; components stay board-agnostic and a new board type is one router.
+alternativesRejected:
+  - "Components knowing every board type: N components x M boards of special cases."
+lessonsLearned: []
+invariants:
+  - A router only handles pins whose mcu_id names its MCU; an unroutable pin is an error naming who asked.
+tags:
+  - halcompiler
+  - mcu
+  - remora
+linkedIssueId: null
+createdAt: 2026-12-07T20:25:07.000Z
+updatedAt: 2026-12-28T23:01:18.026Z
+anchorHashes:
+  backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:thermistor_curve: sha256:e71d603e8035b9f6
+  backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:base_fragment: sha256:9c527aaf380a7c6a
+  backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:_driver_params: sha256:32c07975746ac3d6
+  backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:config_sync_line: sha256:3cb7cda5c1e3b6f3
+  backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:sync_script_name: sha256:19050569066554b6
+  backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:config_sync_script: sha256:9db028b310ec6179
+  backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:link_args: sha256:568892aec96941f2
+  backend/system/services/halcompiler/mcus/RemoraRouterMapper.py#method:INT-0076:route: sha256:b3b16d6dd5750258

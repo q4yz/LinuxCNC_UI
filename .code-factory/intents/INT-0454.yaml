@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0454
+title: Axis-position value object
+status: ACTIVE
+language: typescript
+framework: vue
+layer: entity
+symbolName: AxisPosition
+symbolKind: file
+reason: |-
+  Axis-position value object. Wraps the x/y/z triplet coming off
+  the servo-thread WebSocket so consumers don't have to remember
+  which axis is which.
+
+  Units are millimetres; the backend always reports mm regardless
+  of operator preference.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.542Z
+updatedAt: 2026-12-28T23:01:18.198Z
+anchorHashes:
+  frontend/src/entities/machine/AxisPosition.ts#method:INT-0454:toArray: sha256:c9c7b0723ada6bbc

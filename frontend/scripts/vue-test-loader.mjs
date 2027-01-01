@@ -1,20 +1,6 @@
-// Minimal loader hook. Resolves relative dynamic imports so the
-// project's TypeScript source loads under the experimental
-// strip-types loader (see --experimental-strip-types in the test
-// script). Two transforms are applied to RELATIVE specifiers only:
-//
-//   * ``./foo.ts`` → resolve as ``./foo`` (TS5097 hot-fix; the
-//     TypeScript compiler disallows importing a literal ``.ts``
-//     without ``allowImportingTsExtensions``).
-//   * ``./foo``    → fall back to ``./foo.ts`` if no other
-//     extension resolves (this codebase writes most source as
-//     ``.ts``; the ESM resolver, by design, will not guess the
-//     extension).
-//
-// Absolute URLs / bare specifiers / non-relative paths pass
-// through unchanged — the strip-types loader handles ``.ts`` files
-// directly when the URL points at one.
+// Minimal loader hook.
 
+// @intent:INT-0086 Node tests load the frontend's TypeScript source directly with strip-types
 export async function resolve(specifier, context, nextResolve) {
   const isRelative = specifier.startsWith('./') || specifier.startsWith('../');
   const hasExt = /\.[a-z0-9]+$/i.test(specifier);

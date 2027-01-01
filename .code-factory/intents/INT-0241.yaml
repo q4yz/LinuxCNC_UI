@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0241
+title: Owns every hardware.json MCU's runtime surface
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: McuService
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0063 (State, mode, MDI and M-code commands go through service facades over the NML channels)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.474Z
+updatedAt: 2026-12-28T23:26:21.791Z
+anchorHashes:
+  backend/machine/services/machine/McuService.py#method:INT-0241:preload_hal_pins: sha256:461e8f73225e8708
+  backend/machine/services/machine/McuService.py#method:INT-0241:get_halpins: sha256:2b698d0bc43a3430
+  backend/machine/services/machine/McuService.py#method:INT-0241:resettable_mcus: sha256:00e6d66c080352f0
+  backend/machine/services/machine/McuService.py#method:INT-0241:reset_mcus: sha256:173f4a3b75237f3b
+  backend/machine/services/machine/McuService.py#method:INT-0241:get_mcu_service: sha256:dd031d2861de3758

@@ -47,6 +47,7 @@ export class MacroButtonsSetting extends BaseSetting<MacroButtonDescriptor[]> {
     return map;
   }
 
+  // @intent:INT-0520 MacroButtonsSetting
   validate(raw: unknown): MacroButtonDescriptor[] | undefined {
     return Array.isArray(raw) ? normaliseMacroButtons(raw) : undefined;
   }

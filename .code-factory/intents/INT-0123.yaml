@@ -1,0 +1,36 @@
+schemaVersion: 1
+id: INT-0123
+title: Fixed LinuxCNC motion I/O channel map (num_dio=16 num_aio=16)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: motion_io
+symbolKind: file
+reason: |-
+  Fixed LinuxCNC motion I/O channel map (``num_dio=16 num_aio=16``).
+
+  Every machine gets the same 16 digital and 16 analog motion I/O channels;
+  the HAL compiler never allocates indices. Exported into ``machine.ini`` as
+  ``[MOTION_IO]`` so NGC subroutines reference ``#<_ini[MOTION_IO]MOVE_START>``
+  rather than literal numbers.
+
+  * ``analog-out-00``: ``VE_RATIO`` — velocity extrusion ratio (fixed at 00;
+    converted ``.ngc`` files emit ``M67 E0`` literally).
+  * ``digital-out-00..07``, ``digital-in-00..07``, ``analog-out-01..07``,
+    ``analog-in-00..07``: reserved for user M62–M68 commands.
+  * ``digital-out-08..09``, ``digital-in-08..11``, ``analog-out-09..12``,
+    ``analog-in-08..09``: generic IO-board motor command channel & toolhead
+    filament sensor.
+
+  Related: INT-0029 (The ACE tool change is an M640 NGC contract over HAL pins with the backend)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.419Z
+updatedAt: 2026-12-28T23:01:18.056Z
+anchorHashes:
+  backend/common/core/motion_io.py#method:INT-0123:ini_lines: sha256:d6f2ac099eff3c32

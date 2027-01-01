@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: INT-0236
+title: WS2812 / SK6812 LED chains (.agent/component/neopixel.md § 4)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: LedService
+symbolKind: file
+reason: |-
+  WS2812 / SK6812 LED chains (`.agent/component/neopixel.md` § 4).
+
+  One ``webgui.led-<id>-<k>`` float per colour segment (0xRRGGBB), wired to
+  a Remora set point by the generated HAL. Set from the UI
+  (``/api/v1/leds``), Klipper's ``SET_LED`` (MDI, a ``.py`` macro's ``m.mdi``) and the
+  ``M183`` helper (uploaded prints: ``SET_LED`` / Marlin ``M150``). A
+  Klipper ``INDEX`` sets the segment that LED belongs to.
+
+  Related: INT-0059 (Fans, output and input pins and LED chains are one IO surface from the profile)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.469Z
+updatedAt: 2026-12-28T23:01:18.105Z
+anchorHashes:
+  backend/machine/services/io/LedService.py#method:INT-0236:preload_hal_pins: sha256:7a99e16628cdc78b
+  backend/machine/services/io/LedService.py#method:INT-0236:apply_initial: sha256:998634dac06a4ce6
+  backend/machine/services/io/LedService.py#method:INT-0236:_led: sha256:e13db738935a7ded
+  backend/machine/services/io/LedService.py#method:INT-0236:state: sha256:ac825c913e14aadf
+  backend/machine/services/io/LedService.py#method:INT-0236:set: sha256:1aa99826383edcf0
+  backend/machine/services/io/LedService.py#method:INT-0236:run_command: sha256:2bd5c8216676d3ab
+  backend/machine/services/io/LedService.py#method:INT-0236:get_led_service: sha256:e6c5260fb7364d99

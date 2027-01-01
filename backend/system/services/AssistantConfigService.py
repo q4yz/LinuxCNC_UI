@@ -1,11 +1,4 @@
-"""The in-app assistant's settings: the Anthropic API key and the model.
-
-Kept in ``backend/data/assistant.json`` (owner-only), **not** in the UI
-settings: those are readable through the agent's own tools, and the key
-must never reach the agent or a browser. The API only ever reports
-whether a key is set and its last four characters.
-``ANTHROPIC_API_KEY`` in the environment is used when no key is stored.
-"""
+"""The in-app assistant's settings: the Anthropic API key and the model."""
 from __future__ import annotations
 
 import json
@@ -40,10 +33,12 @@ class AssistantConfig:
     #: Where the key comes from: "stored", "environment" or "" (none).
     key_source: str
 
+    # @intent:INT-0285 The in-app assistant's settings: the Anthropic API key and the model
     @property
     def configured(self) -> bool:
         return bool(self.api_key)
 
+    # @intent:INT-0285 The in-app assistant's settings: the Anthropic API key and the model
     @property
     def key_hint(self) -> str:
         return f"…{self.api_key[-4:]}" if len(self.api_key) >= 8 else ""
@@ -54,6 +49,7 @@ class AssistantConfigService:
         self._path = path
         self._lock = Lock()
 
+    # @intent:INT-0285 The in-app assistant's settings: the Anthropic API key and the model
     def _read(self) -> dict[str, str]:
         try:
             data = json.loads(self._path.read_text(encoding="utf-8"))
@@ -61,6 +57,7 @@ class AssistantConfigService:
         except (OSError, ValueError):
             return {}
 
+    # @intent:INT-0285 The in-app assistant's settings: the Anthropic API key and the model
     def _write(self, data: dict[str, str]) -> None:
         self._path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self._path.with_suffix(".tmp")
@@ -69,6 +66,7 @@ class AssistantConfigService:
             json.dump(data, f)
         os.replace(tmp, self._path)
 
+    # @intent:INT-0285 The in-app assistant's settings: the Anthropic API key and the model
     def get(self) -> AssistantConfig:
         data = self._read()
         stored = data.get("api_key", "").strip()
@@ -82,6 +80,7 @@ class AssistantConfigService:
             key_source="stored" if stored else "environment" if env else "",
         )
 
+    # @intent:INT-0285 The in-app assistant's settings: the Anthropic API key and the model
     def update(self, *, api_key: str | None = None, model: str | None = None, effort: str | None = None) -> AssistantConfig:
         """``api_key=""`` removes the stored key. ``ValueError`` on an unknown model / effort."""
         if model is not None and model not in dict(MODELS):
@@ -107,6 +106,7 @@ class AssistantConfigService:
 _service = AssistantConfigService()
 
 
+# @intent:INT-0285 The in-app assistant's settings: the Anthropic API key and the model
 def get_assistant_config_service() -> AssistantConfigService:
     return _service
 

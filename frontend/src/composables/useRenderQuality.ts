@@ -1,14 +1,4 @@
 // Shared, per-browser setting controlling 3D-viewer render quality.
-//
-// Defaults to "high" (antialias + full devicePixelRatio) so nothing
-// changes visually until someone opts out. On a GPU-less Raspberry
-// Pi 4, antialiasing and a >1 device pixel ratio both multiply the
-// per-pixel work of every WebGL render pass; "low" trades that
-// polish for a lighter render. Persisted in localStorage (not a
-// backend settings module — there's no ``viewer`` module on the
-// backend, and this is a purely client-side rendering knob) so the
-// choice survives reloads. State is module-scope so every viewer
-// instance and the toggle control share one value.
 
 import { ref } from "vue";
 
@@ -16,6 +6,7 @@ const STORAGE_KEY = "linuxcnc.viewerRenderQuality";
 
 export type RenderQuality = "high" | "low";
 
+// @intent:INT-0434 Shared, per-browser setting controlling 3D-viewer render quality
 function readStored(): RenderQuality {
   try {
     return localStorage.getItem(STORAGE_KEY) === "low" ? "low" : "high";
@@ -26,6 +17,7 @@ function readStored(): RenderQuality {
 
 const quality = ref<RenderQuality>(readStored());
 
+// @intent:INT-0434 Shared, per-browser setting controlling 3D-viewer render quality
 function setQuality(next: RenderQuality): void {
   quality.value = next;
   try {
@@ -36,6 +28,7 @@ function setQuality(next: RenderQuality): void {
   }
 }
 
+// @intent:INT-0434 Shared, per-browser setting controlling 3D-viewer render quality
 export function useRenderQuality() {
   return {
     quality,

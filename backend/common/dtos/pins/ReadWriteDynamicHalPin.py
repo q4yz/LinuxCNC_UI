@@ -18,26 +18,31 @@ class ReadWriteDynamicHalPin(HalPin[T]):
         self.check_and_register(self.pin, self.hal_type, hal.HAL_OUT)
 
 
+    # @intent:INT-0139 A dynamic HAL signal name to be connected
     def get_value(self) -> Optional[T]:
         return read_hal_pin(f"{HalPin._component_name}.{self.pin}")
 
+    # @intent:INT-0139 A dynamic HAL signal name to be connected
     def set_value(self, value: T) -> None:
         full_pin_name = f"{HalPin._component_name}.{self.pin}"
 
         try:
             HalComponentConnection.write(self.pin, value)
-            logger.info("HAL write native -> %s = %s", full_pin_name, value)
+            logger.debug("HAL write native -> %s = %s", full_pin_name, value)
         except RuntimeError:
             logger.error("Cannot set %s: HAL component not initialized. Did you call HalPin.initialize_component()?",
                          full_pin_name)
         except Exception as e:
             logger.error("Failed to write native HAL pin '%s': %s", full_pin_name, e)
 
+    # @intent:INT-0139 A dynamic HAL signal name to be connected
     def get_doc_string(self) -> str:
         return f"{self.hal_type.value}-IN : {self.description}"
 
+    # @intent:INT-0139 A dynamic HAL signal name to be connected
     def get_direction(self) -> HalDirection:
         return HalDirection.IN
 
+    # @intent:INT-0139 A dynamic HAL signal name to be connected
     def get_pin_name(self) -> str:
         return self.pin

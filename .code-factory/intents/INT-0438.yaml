@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0438
+title: The Calibration tab's cards
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: calibrations
+symbolKind: file
+reason: |-
+  The Calibration tab's cards: per calibration kind (the backend's
+  ``CalibrationItem.kind``) its title, what it is good for and how to run
+  it. The backend says which the machine has, their results and reminders.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.539Z
+updatedAt: 2026-12-28T23:01:18.190Z
+anchorHashes:
+  frontend/src/config/calibrations.ts#method:INT-0438:addDays: sha256:0c28fcc28b94389d
+  frontend/src/config/calibrations.ts#method:INT-0438:relativeDate: sha256:47b05139ea8c4ca8
+  frontend/src/config/calibrations.ts#method:INT-0438:day: sha256:bdfae6b460944da4

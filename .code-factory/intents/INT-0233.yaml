@@ -1,0 +1,49 @@
+schemaVersion: 1
+id: INT-0233
+title: HAL pin / signal reader (the Debug page's pin tree)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: HalPinSignalService
+symbolKind: file
+reason: |-
+  HAL pin / signal reader (the Debug page's pin tree).
+
+  The hardware pin set is static while LinuxCNC is running —
+  components are created at startup and never change — so reading
+  them through ``hal`` on every request is wasted work. This service
+  therefore caches the mapped :class:`HalLayoutResponse` after the
+  first read and returns the cached object forever after
+  (:meth:`HalPinSignalService.get_layout`).
+
+  :meth:`_read_pins_from_linuxcnc` and :meth:`_read_signals_from_linuxcnc`
+  shell out to ``halcmd show pin`` / ``halcmd show sig`` on a real
+  LinuxCNC install. When ``halcmd`` isn't on ``PATH`` (dev machines,
+  tests — no real HAL) both fall back to a hardcoded mock
+  representation (boolean and float pins) mirroring what real
+  introspection would produce, matching how the rest of the app
+  degrades to its mock hardware layer.
+
+  Related: INT-0058 (The Debug tab reads HAL once for the layout and samples chosen pins on demand)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.467Z
+updatedAt: 2026-12-28T23:01:18.103Z
+anchorHashes:
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0233:_mock_pin: sha256:cd4b213797b42e9c
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0233:_mock_pins: sha256:0f32d8456a5eb91b
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0233:_mock_signals: sha256:a928c647c60b6421
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0233:halcmd_show: sha256:80fea80a09f7beea
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0233:get_layout: sha256:f9b30f990526d9b5
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0233:read_pin_states: sha256:fbbca4d60174b16b
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0233:reset_cache: sha256:8c4f469961c75aad
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0233:_build_layout: sha256:cdbabf3da5891a50
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0233:_read_pins_from_linuxcnc: sha256:2f7e1d1e2ddd8688
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0233:_read_signals_from_linuxcnc: sha256:e144ed5854256204
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0233:_flush: sha256:2ef45a77140e95f0
+  backend/machine/services/hal/HalPinSignalService.py#method:INT-0233:get_hal_pin_signal_service: sha256:62b848550dd41398

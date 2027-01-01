@@ -1,18 +1,4 @@
 // Base-thread snapshot store.
-//
-// Mirrors the LinuxCNC runtime split: the 10 Hz `/ws/telemetry`
-// stream is the "servo thread" (time-critical position / state /
-// errors), and this store is the "base thread" — a single 1 Hz
-// REST round-trip that bundles every slow stream the dashboard
-// cares about.
-//
-// Lifecycle is owned by the app shell: ``App.vue`` starts/stops
-// the poll (and the telemetry WebSocket) based on the global
-// machine-online heartbeat in ``composables/useMachineOnline.ts``.
-// When the machine backend is down there is deliberately NO poll
-// running — no 1 Hz 502 spam, no hanging fetches, no local
-// watchdog needed. The old pending-snapshot watchdog / "connection
-// stuck" modal was removed in favour of that global gate.
 
 import { defineStore } from "pinia";
 import { ref, shallowRef, computed } from "vue";
@@ -23,7 +9,7 @@ import { useMachineOnline } from "../composables/useMachineOnline";
 
 // Entity imports for state typing and re-exporting
 import { ReadingSet } from "../entities/temperature/ReadingSet";
-import type { AceStateResponse, IoState, Led, PrintTuningState } from "../../generated/api";
+import type { AmsStateResponse, BedCheckHold, IoState, Led, PrintTuningState, SpaghettiHold } from "../../generated/api";
 import { EMPTY_IO } from "../entities/baseThread/Snapshot";
 import { ToolList } from "../entities/tools/ToolList";
 import { ProgramProgress } from "../entities/progress/ProgramProgress";
@@ -57,9 +43,13 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
   // The I/O card (fans, pins, LEDs): part of the 1 Hz snapshot (no polls of their own).
   const io = shallowRef<IoState>(EMPTY_IO);
   const leds = shallowRef<Led[]>([]);
-  // Print tuning and the ACE Pro: part of the 1 Hz snapshot as well.
+  // Print tuning and the AMS: part of the 1 Hz snapshot as well.
   const printTuning = shallowRef<PrintTuningState | null>(null);
-  const ace = shallowRef<AceStateResponse | null>(null);
+  const ams = shallowRef<AmsStateResponse | null>(null);
+  // The empty-bed check refused to home Z (BedCheckNotice).
+  const bedCheck = shallowRef<BedCheckHold | null>(null);
+  // The running print looks failed (SpaghettiNotice).
+  const spaghetti = shallowRef<SpaghettiHold | null>(null);
 
   // Legacy wire shape (kept for migration window)
   const sensors = ref<Record<string, any>>({});
@@ -73,6 +63,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
   // Non-reactive internals. This fixes the old gotcha: since it's a local
   // variable and not in a `state: () => ({})` block, Vue won't wrap it in a proxy.
   let pollHandle: ReturnType<typeof setInterval> | null = null;
+  let snapshotInFlight = false;
 
   // `axes` is entirely static — every field the backend's own
   // AxisMapper exposes (id, jointNumbers, minLimit, maxLimit) is
@@ -126,23 +117,32 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
    */
   /** A set's own response (``PUT /io``, ``PUT /leds``): shown at once,
    * without waiting for the next snapshot. */
+  // @intent:INT-0528 Base-thread snapshot store
   function applyIo(state: IoState): void {
     io.value = state;
   }
 
+  // @intent:INT-0528 Base-thread snapshot store
   function applyLeds(list: Led[]): void {
     leds.value = list;
   }
 
+  // @intent:INT-0528 Base-thread snapshot store
   function applyPrintTuning(state: PrintTuningState): void {
     printTuning.value = state;
   }
 
-  function applyAce(state: AceStateResponse): void {
-    ace.value = state.configured ? state : null;
+  // @intent:INT-0528 Base-thread snapshot store
+  function applyAms(state: AmsStateResponse): void {
+    ams.value = state.configured ? state : null;
   }
 
+  // @intent:INT-0528 Base-thread snapshot store
   async function refresh(): Promise<void> {
+    // A hidden tab asks nothing, and a slow answer (a busy board) is
+    // never stacked with the next tick: one snapshot in flight at most.
+    if (snapshotInFlight || (typeof document !== "undefined" && document.hidden)) return;
+    snapshotInFlight = true;
     try {
       // The baseThreadFacade handles all data extraction and mappers now
       const snapshot = await baseThreadFacade.fetchSnapshot();
@@ -158,7 +158,9 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
       io.value = snapshot.io;
       leds.value = snapshot.leds;
       printTuning.value = snapshot.printTuning;
-      ace.value = snapshot.ace;
+      ams.value = snapshot.ams;
+      bedCheck.value = snapshot.bedCheck;
+      spaghetti.value = snapshot.spaghetti;
 
       timestamp.value = snapshot.timestamp;
       connectionStatus.value = "connected";
@@ -169,6 +171,8 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
       // Don't wait for the next 3 s heartbeat tick: probe now, so a
       // backend that just died gates the UI (and stops this poll) fast.
       void useMachineOnline().checkMachineOnline();
+    } finally {
+      snapshotInFlight = false;
     }
   }
 
@@ -179,6 +183,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
    * `stores/machine.ts`'s `refreshSettings()`) so re-entering while
    * a fetch is already running never fires a second request.
    */
+  // @intent:INT-0528 Base-thread snapshot store
   async function fetchStaticAxes(): Promise<void> {
     if (staticAxesLoaded) return;
     if (staticAxesLoadPromise) return staticAxesLoadPromise;
@@ -209,6 +214,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
    * sees populated data on the first frame after the machine comes
    * online, then settles into the 1 Hz cadence.
    */
+  // @intent:INT-0528 Base-thread snapshot store
   function armPoll(): void {
     if (pollHandle) return;
     connectionStatus.value = "connecting";
@@ -226,6 +232,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
    * running is a no-op, so hot-reloads and double-mounts do not
    * stack intervals.
    */
+  // @intent:INT-0528 Base-thread snapshot store
   function start(): void {
     armPoll();
   }
@@ -236,6 +243,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
    * the machine-online heartbeat reports the backend down so the
    * dashboard stops generating failing requests.
    */
+  // @intent:INT-0528 Base-thread snapshot store
   function stop(): void {
     if (pollHandle) {
       clearInterval(pollHandle);
@@ -263,7 +271,9 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
     io,
     leds,
     printTuning,
-    ace,
+    ams,
+    bedCheck,
+    spaghetti,
     sensors,
     tools,
     timestamp,
@@ -277,7 +287,7 @@ export const useBaseThreadStore = defineStore("baseThread", () => {
     applyIo,
     applyLeds,
     applyPrintTuning,
-    applyAce,
+    applyAms,
     start,
     stop,
   };

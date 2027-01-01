@@ -1,12 +1,4 @@
-"""What the mock simulates, read from the machine's ``hardware.json``.
-
-The mock used to hard-code a three-axis XYZ machine. It now takes its
-axes (letters, joints, travel, speed, home position) and its heater
-limits from the same payload the services read, so a 4-axis CNC, a
-printer with an extruder joint or a machine with no Z all behave like
-the configured machine. An empty payload (no machine yet) keeps the
-old XYZ default so the dashboard still has something to move.
-"""
+"""What the mock simulates, read from the machine's ``hardware.json``."""
 from __future__ import annotations
 
 import math
@@ -29,6 +21,7 @@ class MockAxisConfig:
     max_velocity: float = DEFAULT_AXIS_VELOCITY
     home: float = 0.0
 
+    # @intent:INT-0151 What the mock simulates, read from the machine's hardware.json
     @property
     def index(self) -> int:
         return AXIS_LETTERS.index(self.letter)
@@ -46,22 +39,27 @@ class MockMachineConfig:
     max_velocity: float = DEFAULT_AXIS_VELOCITY
     heaters: Mapping[str, MockHeaterConfig] = field(default_factory=dict)
 
+    # @intent:INT-0151 What the mock simulates, read from the machine's hardware.json
     def axis(self, letter_index: int) -> MockAxisConfig | None:
         return next((a for a in self.axes if a.index == letter_index), None)
 
+    # @intent:INT-0151 What the mock simulates, read from the machine's hardware.json
     def axis_of_joint(self, joint: int) -> MockAxisConfig | None:
         return next((a for a in self.axes if joint in a.joints), None)
 
+    # @intent:INT-0151 What the mock simulates, read from the machine's hardware.json
     @property
     def axis_mask(self) -> int:
         """``stat.axis_mask``: bit ``i`` set for every configured letter."""
         return sum(1 << a.index for a in self.axes)
 
+    # @intent:INT-0151 What the mock simulates, read from the machine's hardware.json
     @classmethod
     def default(cls) -> "MockMachineConfig":
         """A plain XYZ machine with unlimited travel (no hardware.json)."""
         return cls(axes=tuple(MockAxisConfig(letter, (i,)) for i, letter in enumerate("xyz")), joint_count=3)
 
+    # @intent:INT-0151 What the mock simulates, read from the machine's hardware.json
     @classmethod
     def from_payload(cls, payload: Mapping[str, Any] | None) -> "MockMachineConfig":
         payload = payload or {}
@@ -88,12 +86,14 @@ class MockMachineConfig:
         )
 
 
+# @intent:INT-0151 What the mock simulates, read from the machine's hardware.json
 def _number(value: Any) -> float | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
     return float(value)
 
 
+# @intent:INT-0151 What the mock simulates, read from the machine's hardware.json
 def _axis(record: Mapping[str, Any]) -> MockAxisConfig | None:
     letter = str(record.get("id") or "").strip().lower()
     if len(letter) != 1 or letter not in AXIS_LETTERS:

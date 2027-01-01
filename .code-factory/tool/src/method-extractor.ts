@@ -16,6 +16,7 @@ const EXTENSION_TO_LANGUAGE: Record<string, string> = {
   '.go': 'go',
   '.rs': 'rust',
   '.kt': 'kotlin',
+  '.vue': 'vue',
 };
 
 const CONTROL_FLOW_KEYWORDS = new Set([
@@ -192,9 +193,35 @@ export function findPythonBlockEnd(lines: string[], startIndex: number): number 
 }
 
 /**
+ * A Vue single-file component's lines with everything outside its `<script>` blocks
+ * blanked, so line numbers stay those of the file and template / style text is never
+ * read as code.
+ */
+export function vueScriptLines(lines: string[]): string[] {
+  let inScript = false;
+  return lines.map((line) => {
+    if (!inScript) {
+      if (/^\s*<script\b[^>]*>\s*$/i.test(line)) {
+        inScript = true;
+      }
+      return '';
+    }
+    if (/^\s*<\/script>/i.test(line)) {
+      inScript = false;
+      return '';
+    }
+    return line;
+  });
+}
+
+/**
  * Extracts all methods and functions with their full [startLine, endLine] block spans.
+ * A `.vue` file (language `vue`) is read as TypeScript inside its `<script>` blocks only.
  */
 export function extractMethodsFromLines(language: string, lines: string[]): MethodSpan[] {
+  if (language === 'vue') {
+    return extractMethodsFromLines('typescript', vueScriptLines(lines));
+  }
   const found: MethodSpan[] = [];
 
   for (let i = 0; i < lines.length; i++) {

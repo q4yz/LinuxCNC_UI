@@ -1,0 +1,42 @@
+schemaVersion: 1
+id: INT-0095
+title: The assistant panel talks to the system service's assistant and shows its approvals
+status: ACTIVE
+language: typescript
+framework: vue
+layer: agent
+symbolName: agentChat
+symbolKind: module
+reason: |-
+  The in-app assistant runs on the system service; the panel must show its streamed reply and the actions waiting for the operator.
+
+  The assistant chat: messages, the agent transport, history storage.
+
+  Framework-free so it is unit-testable; ``stores/agentStore.ts`` wraps
+  it for the UI. The agent itself does not exist yet: the chat talks to
+  an ``AgentTransport``, and until one is installed
+  (``setAgentTransport``) the offline transport answers that no agent
+  is connected. A later agent (an LLM behind the backend, using the
+  machine through MCP tools) only has to implement ``AgentTransport``.
+whyThisWorkedBest: An AgentTransport interface hides where the agent runs; the backend transport polls the conversation, and confirmation cards answer the pending approvals. The API key is write-only.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - Config reads never return the API key; the panel only sends it.
+tags:
+  - agent
+  - assistant
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-28T23:01:18.038Z
+anchorHashes:
+  frontend/src/agent/agentChat.ts#method:INT-0095:send: sha256:e0539bdb438c37d7
+  frontend/src/agent/agentChat.ts#method:INT-0095:setAgentTransport: sha256:bedf077c2c690b1b
+  frontend/src/agent/agentChat.ts#method:INT-0095:onAgentTransport: sha256:b8ccae5449b7356d
+  frontend/src/agent/agentChat.ts#method:INT-0095:agentTransport: sha256:90b0f7dbb8f2b5c6
+  frontend/src/agent/agentChat.ts#method:INT-0095:newMessage: sha256:f5c16c98edc9c74c
+  frontend/src/agent/agentChat.ts#method:INT-0095:contextFor: sha256:6a53c07405c342d5
+  frontend/src/agent/agentChat.ts#method:INT-0095:browserStore: sha256:7fe68eace87b0508
+  frontend/src/agent/agentChat.ts#method:INT-0095:isMessage: sha256:5fe507a995467ddb
+  frontend/src/agent/agentChat.ts#method:INT-0095:loadHistory: sha256:856eba10b641a71f
+  frontend/src/agent/agentChat.ts#method:INT-0095:saveHistory: sha256:cf242be1c4c7b09f

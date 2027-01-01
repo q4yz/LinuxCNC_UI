@@ -1,0 +1,70 @@
+schemaVersion: 1
+id: INT-0068
+title: Macros run off the event loop; Python macros run isolated in their own process
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: PythonMacroService
+symbolKind: class
+reason: |-
+  Macros run MDI sequences and user Python; a macro can be stopped at any time (Stop, E-stop) and must not crash or block the backend.
+
+  Python macros (``macros/<name>.py``): the backend half.
+
+  A macro runs in its own process (``macro/py_runner.py``) so Stop and the
+  E-stop can end it at once, even in an endless loop, and so a crash
+  cannot take the backend down. Its ``m.…`` calls come back here as JSON
+  lines and are carried out by the backend:
+
+  * ``mdi`` — one MDI line (through ``StateService.run_mdi``, so the UI's
+    own commands work too) and the wait until it finished; needs the
+    machine ON. Everything else works without homing or even power.
+  * ``hal_get`` / ``hal_set`` — any pin or signal; setting only what nothing
+    else drives (the UI's ``webgui.*`` pins, an unconnected input, a signal
+    without a writer).
+  * ``heater``, ``state``, ``console``.
+  * ``ams_op`` / ``ams_move`` / ``ams_state`` — the filament unit, through
+    ``AmsService`` (HAL pins, gated by ``io-<board>.enable``); ``sensor``
+    an ``[input_pin]``; ``pause`` the running print.
+
+  One macro at a time (shared with ``.ngc``). Editing macros
+  is ``macros.write`` (admins), running them ``macros.run``.
+whyThisWorkedBest: NGC macros run line by line on a worker. Python macros run as python -I with only the standard library and talk JSON lines to the backend, which does the work, so killing the process is always safe.
+alternativesRejected:
+  - "exec() of Python macros in the backend: a macro could block or crash it and cannot be killed."
+lessonsLearned: []
+invariants:
+  - A Python macro never imports the backend; every action goes through the JSON line protocol.
+tags:
+  - macros
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:32.000Z
+updatedAt: 2026-12-28T23:01:18.024Z
+anchorHashes:
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:_loaded: sha256:471b33697b61b681
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:is_running: sha256:3e24c818942b7bb4
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:aborting: sha256:abc2a98f3bdb86f1
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:join: sha256:7f8ed00d6a4ebfe6
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:start: sha256:7123b1cab606afe3
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:stop: sha256:2b1f52c440df579a
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:_serve: sha256:bb0e660c80f3822d
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:_answer: sha256:c19e75280f1ca630
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:_finish: sha256:cee00a9cf90b5aa7
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:_console: sha256:624dee6821e1ff35
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:_hal_value: sha256:29e7acfc0d39398d
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:default_handlers: sha256:6c89eb61a0b0998a
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:console: sha256:4122419a023d9b01
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:mdi: sha256:ee7c713e6354cd9b
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:check: sha256:96d26aaf64e42f37
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:hal_get: sha256:65860a4d50486ef6
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:hal_set: sha256:6f8057953abf554e
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:heater: sha256:c925f30c64a76ded
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:state: sha256:b5d51d740e545876
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:abort_motion: sha256:c625167f996f8655
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:ams_op: sha256:2eb17857bef6c287
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:ams_move: sha256:c0af16c8dd611a49
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:ams_state: sha256:8dbcad92f7724da4
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:sensor: sha256:a1ff4c04bea54144
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:pause: sha256:a0a6a1e643a19db8
+  backend/machine/services/program/PythonMacroService.py#method:INT-0068:get_python_macro_service: sha256:a2dbc725e858d324

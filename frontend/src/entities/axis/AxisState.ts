@@ -1,18 +1,5 @@
 // Axis entity. Mirrors the ``AxisStateResponse`` Pydantic shape
 // emitted by the base-thread snapshot endpoint.
-//
-// Identified by a string ``id`` carrying the canonical LinuxCNC
-// letter (``x``, ``y``, ``z``, ``a``, ...). The numeric ``minLimit``
-// and ``maxLimit`` travel with every axis so the dashboard can
-// paint a wireframe limits box from the same payload that drives
-// the jog / homing controls — no second fetch of ``hardware.json``
-// is needed in the frontend.
-//
-// ``maxVelocity`` (mm/s) / ``maxAcceleration`` (mm/s²) are the
-// machine's own axis limits — the values ``machine.ini``'s
-// ``[AXIS_*] MAX_VELOCITY``/``MAX_ACCELERATION`` carry. ``null`` when
-// the machine config doesn't provide them; never defaulted, since
-// speed sliders are sized from them.
 
 export interface AxisStateParams {
   id?: string;
@@ -24,6 +11,7 @@ export interface AxisStateParams {
 }
 
 /** A limit is only real when it is a positive, finite number. */
+// @intent:INT-0448 Axis entity. Mirrors the AxisStateResponse Pydantic shape emitted by
 const positiveOrNull = (value: unknown): number | null =>
   typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
 

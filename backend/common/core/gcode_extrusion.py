@@ -1,9 +1,5 @@
 """Extrusion, velocity-extrusion ratio, path-length, and firmware-retraction
-translation helpers for ``gcode_converter``.
-
-Layer 1 of the ``gcode_converter`` module DAG (depends only on
-``core.gcode_headers`` and ``core.velocity_extrusion``).
-"""
+translation helpers for ``gcode_converter``."""
 from __future__ import annotations
 
 import math
@@ -26,10 +22,15 @@ RATIO_HYSTERESIS = 0.02
 RATIO_DRIFT_MM = 0.005
 
 
-def _ve_line(q: float, why: str) -> str:
-    return f"M67 E{VE_AOUT} Q{_fmt(q)}  ; [velocity extrusion: {why}]"
+# @intent:INT-0120 Extrusion, velocity-extrusion ratio, path-length, and
+def _ve_line(q: float, why: str | None) -> str:
+    """An ``M67`` ratio line; ``why`` ``None``: no comment (the one before
+    every printing move — the comment was 9 MB of a 30 MB Benchy)."""
+    line = f"M67 E{VE_AOUT} Q{_fmt(q)}"
+    return f"{line}  ; [velocity extrusion: {why}]" if why else line
 
 
+# @intent:INT-0120 Extrusion, velocity-extrusion ratio, path-length, and
 def _ve_zero(state: _State) -> str:
     """``M67 E0 Q0`` and a newline when the ratio is not 0 yet (velocity
     extrusion), else ``""`` — before every move that must not extrude:
@@ -38,9 +39,10 @@ def _ve_zero(state: _State) -> str:
     if not state.ve or state.ve_q == 0.0:
         return ""
     state.ve_q = 0.0
-    return _ve_line(0.0, "no extrusion") + "\n"
+    return _ve_line(0.0, None) + "\n"  # before every travel: no comment
 
 
+# @intent:INT-0120 Extrusion, velocity-extrusion ratio, path-length, and
 def _retraction(stripped: str, state: _State, comment: str, unretract: bool) -> tuple[str, str | None]:
     """A bare ``G10`` / ``G11``: the ``[firmware_retraction]`` move on A."""
     config = state.retraction
@@ -66,6 +68,7 @@ def _retraction(stripped: str, state: _State, comment: str, unretract: bool) -> 
     return line, None
 
 
+# @intent:INT-0120 Extrusion, velocity-extrusion ratio, path-length, and
 def _path_length(words: list[tuple[str, str]], state: _State, motion: int) -> float | None:
     """The move's length along its path (mm, 3D — motion.current-vel is the
     XYZ speed): a line's, or an arc's (radius × angle, helix with Z).
@@ -108,6 +111,7 @@ def _path_length(words: list[tuple[str, str]], state: _State, motion: int) -> fl
     return math.hypot(r * sweep, dz)
 
 
+# @intent:INT-0120 Extrusion, velocity-extrusion ratio, path-length, and
 def _extrude(code: str, words: list[tuple[str, str]], state: _State, comment: str) -> str:
     values = dict(words)
     e = float(values["E"])
@@ -134,6 +138,7 @@ def _extrude(code: str, words: list[tuple[str, str]], state: _State, comment: st
     return prefix + converted.rstrip() + (f"  {comment}" if comment else "")
 
 
+# @intent:INT-0120 Extrusion, velocity-extrusion ratio, path-length, and
 def _ve_extrude(code: str, words: list[tuple[str, str]], state: _State, comment: str, delta: float) -> str | None:
     """A move with X / Y / Z and E, velocity extrusion: the ratio (``M67``)
     when it changes, then the move without ``E``; ``None`` for an
@@ -181,7 +186,7 @@ def _ve_extrude(code: str, words: list[tuple[str, str]], state: _State, comment:
                     state.ve_drift += (adjusted - ratio) * length
                     ratio = adjusted
             state.ve_q = ratio
-            prefix = _ve_line(ratio, "mm filament per mm") + "\n"
+            prefix = _ve_line(ratio, None) + "\n"
     move = re.sub(r"\s{2,}", " ", _E_WORD.sub("", code, count=1)).strip()
     if motion == 0:  # Marlin's G0 extrudes like G1; LinuxCNC's rapid never would
         move = re.sub(r"(?i)\bG0*0(?![0-9.])", "G1", move, count=1)

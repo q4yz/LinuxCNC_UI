@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0226
+title: Every service that owns webgui.* HAL pins, in startup order
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: HalPinServices
+symbolKind: file
+reason: |-
+  Every service that owns ``webgui.*`` HAL pins, in startup order.
+
+  One list, so a new service cannot be forgotten at startup (the pins it
+  never queued would simply not exist); ``tests/test_hal_pin_setup.py``
+  checks that every :class:`~services.HalPinService.HalPinService` is here.
+
+  Related: INT-0050 (The machine backend creates every webgui HAL pin before ready(), then writes start values)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.456Z
+updatedAt: 2026-12-28T23:01:18.099Z
+anchorHashes:
+  backend/machine/services/HalPinServices.py#method:INT-0226:hal_pin_services: sha256:ae7fa32ae160d9dc

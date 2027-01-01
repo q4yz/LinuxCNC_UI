@@ -1,0 +1,57 @@
+schemaVersion: 1
+id: INT-0085
+title: The frontend client is generated from both backends' OpenAPI documents
+status: ACTIVE
+language: typescript
+framework: node
+layer: build
+symbolName: generate-api
+symbolKind: module
+reason: |-
+  The frontend talks to two backends whose routes change often; a hand-written client drifted from the API.
+
+  Fetch the FastAPI OpenAPI schemas from BOTH running backends (the
+  machine backend on :8000 and the system service on :8001 — see
+  backend/machine/main.py / backend/system/main.py) and regenerate a
+  single strongly-typed client under `generated/api/` (gitignored —
+  never committed) from their merged spec.
+
+  Why a wrapper instead of pointing openapi-typescript-codegen directly at the
+  URL: the generator's underlying json-schema-ref-parser chokes when handed a
+  remote URL because it tries to interpret the URL itself as a $ref pointer.
+  Downloading the spec to a local file first sidesteps that limitation while
+  still respecting the workflow described in issue #19.
+
+  Why `generated/api/` (outside `src/`): a single, recognisable home for every
+  auto-generated artifact in the project — nothing hand-written lives there.
+  It is matched by `frontend/generated/` in the root `.gitignore`, so a
+  successful regen never produces a noisy diff.
+
+  Usage:
+    npm run generate-api                       # uses :8000 (machine) + :8001 (system)
+    OPENAPI_URL=http://host:8000 OPENAPI_URL_SYSTEM=http://host:8001 npm run generate-api
+    OPENAPI_FILE=machine.json OPENAPI_FILE_SYSTEM=system.json npm run generate-api
+
+  The file form needs no running backend: `backend/dump_openapi.py`
+  writes each app's schema without binding a port. The update
+  (`rebuild_ui.sh`) uses it so nothing answers on :8000/:8001 while
+  the real services are down.
+whyThisWorkedBest: Both apps' schemas are dumped without starting a server (no ports, no HAL, so the update never sees a fake "back up"), merged into one document and generated into frontend/generated; the routes' operation_ids name the client methods.
+alternativesRejected:
+  - "Booting temporary backends on the real ports to fetch /openapi.json: the UI thought the system was back up mid-update."
+  - "A hand-written API client: drifted from the routes."
+lessonsLearned: []
+invariants:
+  - One app per process when dumping (both have top-level main/routers/services modules).
+tags:
+  - openapi
+  - build
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-28T23:01:18.035Z
+anchorHashes:
+  frontend/scripts/generate-api.mjs#method:INT-0085:fetchSpec: sha256:54248db34d9e7d06
+  frontend/scripts/generate-api.mjs#method:INT-0085:readSpec: sha256:2ee0c9239eb7f4a0
+  frontend/scripts/generate-api.mjs#method:INT-0085:downloadSpec: sha256:df5143473af56a42
+  frontend/scripts/generate-api.mjs#method:INT-0085:runGenerator: sha256:4f9c1f4a86ce83ee
+  frontend/scripts/generate-api.mjs#method:INT-0085:main: sha256:27488821ace83cf4

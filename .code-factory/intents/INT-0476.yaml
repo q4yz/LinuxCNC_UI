@@ -1,0 +1,22 @@
+schemaVersion: 1
+id: INT-0476
+title: "Temperature facade: setting a heater's target"
+status: ACTIVE
+language: typescript
+framework: vue
+layer: facade
+symbolName: temperatureFacade
+symbolKind: file
+reason: |-
+  Temperature facade: setting a heater's target. The readings come with
+  the base-thread snapshot (``stores/baseThread`` ``sensors``).
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.545Z
+updatedAt: 2026-12-28T23:01:18.206Z
+anchorHashes:
+  frontend/src/facades/temperatureFacade.ts#method:INT-0476:setTarget: sha256:e3ad23a49889c9f8

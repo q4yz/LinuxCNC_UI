@@ -1,5 +1,4 @@
-// Temperature facade: setting a heater's target. The readings come with
-// the base-thread snapshot (``stores/baseThread`` ``sensors``).
+// Temperature facade: setting a heater's target.
 
 import { ModulesToolsService } from "../../generated/api/services/ModulesToolsService";
 import { CommandResult } from "../entities/common/CommandResult";
@@ -12,6 +11,7 @@ import { toHeaterCommand } from "../mappers/toolsMapper";
  * ``POST /tools/{tool_id}/target`` (the old
  * ``/temperature/sensors/{name}/target`` answers ``410 Gone``).
  */
+// @intent:INT-0476 Temperature facade: setting a heater's target
 async function setTarget(request: HeaterControlRequest): Promise<CommandResult> {
   try {
     const response = await ModulesToolsService.setToolTarget(request.toolId, toHeaterCommand(request));

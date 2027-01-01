@@ -1,0 +1,41 @@
+schemaVersion: 1
+id: INT-0078
+title: hardware.json is generated from the parsed graph as the backends' one hardware overview
+status: ACTIVE
+language: python
+framework: fastapi
+layer: generator
+symbolName: hardware_json_generator
+symbolKind: module
+reason: |-
+  Both backends, the compiler and the UI need one machine description with stable ids, independent of the printer.cfg spelling.
+
+  Generate ``hardware.json`` — the backend's high-level hardware overview.
+
+  ``hardware.json`` is the canonical record of every pin, stepper,
+  driver, tool, sensor, endstop, and fan the backend knows about.
+  It is derived from the parsed Klipper graph at compile time and
+  consumed by everything that needs to query the hardware
+  (deployment tools, the console, future Remora firmware flasher)
+  without parsing the raw config again.
+
+  The payload conforms to the ``hardware.json`` v2 model in
+  :mod:`backend.models.machineconfig.HardwareJsonModels`. Domain assembly
+  is decomposed across ``hwjson_ids``, ``hwjson_motion``, ``hwjson_tools``,
+  ``hwjson_mcus``, and ``hwjson_features``; this module orchestrates those
+  stages, validates the assembled payload, and writes it to disk.
+whyThisWorkedBest: Assemblers per area (motion, tools, MCUs, features) build hardware.json v2 from the graph with derived ids; AxisBuilder maps several steppers on one axis to joints by policy.
+alternativesRejected:
+  - "Every consumer reading printer.cfg: parsing and id rules duplicated."
+lessonsLearned: []
+invariants:
+  - Ids are derived deterministically from section names.
+tags:
+  - config
+  - hardware-json
+linkedIssueId: null
+createdAt: 2026-12-07T20:25:07.000Z
+updatedAt: 2026-12-28T23:01:18.029Z
+anchorHashes:
+  backend/system/services/machineconfig/hardware_json_generator.py#method:INT-0078:build_hardware_json: sha256:a588609f6033c687
+  backend/system/services/machineconfig/hardware_json_generator.py#method:INT-0078:write_hardware_json: sha256:dc871225d07bf79d

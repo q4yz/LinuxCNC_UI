@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0381
+title: Camera display preferences (per detected device)
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: CameraSettings
+symbolKind: file
+reason: |-
+  Camera display preferences (per detected device): custom name,
+  rotation, mirror, hide-from-cycle, remove IP camera. Rendered as the
+  editor of the ``camera.preferences`` UI setting; the IP camera URL
+  has its own setting editor (``SettingIpCameraUrl``).
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.532Z
+updatedAt: 2026-12-28T23:01:18.167Z
+anchorHashes:
+  frontend/src/components/camera/CameraSettings.vue#method:INT-0381:preferenceFor: sha256:11884989159d679b
+  frontend/src/components/camera/CameraSettings.vue#method:INT-0381:updateBooleanPreference: sha256:9884604287c91d08
+  frontend/src/components/camera/CameraSettings.vue#method:INT-0381:updateRotatePreference: sha256:9744306287f2305d
+  frontend/src/components/camera/CameraSettings.vue#method:INT-0381:confirmRemove: sha256:7d98fc9dd0279f8d

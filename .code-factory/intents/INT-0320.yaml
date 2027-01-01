@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0320
+title: The machine-wide motion loop
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: MotionSystemHalMapper
+symbolKind: file
+reason: |-
+  The machine-wide motion loop: kinematics, `motmod`, and (class A)
+  software `stepgen` sized to the joint count.
+
+  Not owned by any one component or MCU — `loadrt stepgen
+  step_type=0,0,...` needs the total joint count, and
+  `motion-command-handler` / `motion-controller` exist regardless of
+  which MCU carries which joint. README § 4 calls this kind of thing a
+  "global concern" for the assembler; kept here as its own small mapper
+  instead, so it stays independently testable rather than folded into
+  assembler logic.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.509Z
+updatedAt: 2026-12-28T23:01:18.141Z
+anchorHashes:
+  backend/system/services/halcompiler/components/MotionSystemHalMapper.py#method:INT-0320:to_fragment: sha256:9fe863cc6d23d197

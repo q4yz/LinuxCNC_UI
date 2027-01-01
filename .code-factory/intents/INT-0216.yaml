@@ -1,0 +1,20 @@
+schemaVersion: 1
+id: INT-0216
+title: /api/v1/mcode — execute LinuxCNC user M-codes (M104–M190, M180–M187)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: mcode
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.454Z
+updatedAt: 2026-12-28T23:01:18.095Z
+anchorHashes:
+  backend/machine/routers/mcode.py#method:INT-0216:execute_mcode: sha256:f164a138ad327514

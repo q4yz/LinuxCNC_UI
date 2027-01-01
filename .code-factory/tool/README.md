@@ -62,9 +62,9 @@ Add this entry to your MCP configuration (`mcp.json` / `claude_desktop_config.js
 
 | Tool | Description |
 | --- | --- |
-| `intent_list` | List all Intent DB records in `.code-factory/intents/*.yaml` |
-| `intent_get` | Fetch an intent record by ID along with its current code anchors |
-| `intent_for_file` | Look up all intents linked to a specific file before editing it |
+| `intent_list` | ID and title of every intent |
+| `intent_get` | Why the code marked with this ID is the way it is, as short text (`details: true`: JSON with metadata, hashes and anchors) |
+| `intent_for_file` | The same for every intent of a file and the ones they name as `Related: INT-0001 (title)` |
 | `intent_scan` | Scan for `@intent` anchors, broken refs, unclosed `#region` blocks, orphans, and drift |
 | `intent_test` | Run intent invariant tests (including `requireMethodIntent` for every method) |
 | `intent_create` | Create a new Intent DB YAML record (with `language`, `framework`, `layer`, `symbolName`, `symbolKind`) |
@@ -72,7 +72,7 @@ Add this entry to your MCP configuration (`mcp.json` / `claude_desktop_config.js
 | `intent_delete` | Delete an Intent DB YAML record |
 | `intent_acknowledge_drift` | Refresh recorded SHA-256 `anchorHashes` after reviewing code changes |
 | `intent_index` | Build or sync the embedding search index (Local vector store or Elasticsearch 8+) |
-| `intent_search` | Semantic embedding search with strict `language`, `framework`, `layer`, `status` filters |
+| `intent_search` | ID, title and files of the best matches; semantic embedding search plus word matches, with strict `language`, `framework`, `layer`, `status` filters |
 | `intent_find_similar` | Find similar methods **within the same language** to merge into a shared component |
 
 ## How to Run the Tests (Check If Intent Tests Fail)
@@ -213,7 +213,10 @@ By default, search runs zero-infra with a local vector index (`.code-factory/int
 
 ## Code Anchor Syntax
 
-Supported across `.ts`, `.tsx`, `.js`, `.jsx`, `.py`, `.java`, `.cs`, `.go`, `.rs`, `.kt`, `.html`, `.css`, `.scss`:
+Supported across `.ts`, `.tsx`, `.js`, `.jsx`, `.py`, `.java`, `.cs`, `.go`, `.rs`, `.kt`, `.vue`, `.html`, `.css`, `.scss`.
+A `.vue` single-file component is read as TypeScript inside its `<script>` / `<script setup>`
+blocks only (the `<script>` tag on a line of its own); template and style lines are never
+methods, and the anchor is a `//` comment inside the script block:
 
 - **Method-level intent (`@intent:ID`)** — works like an annotation placed directly above **one single method or function**. Its SHA-256 drift hash and line span cover **only that method's code block**, never the whole file.
 - **File-level intent (`@intent-file:ID`)** — explicit opt-in marker when an intent intentionally applies to an entire file.
@@ -231,8 +234,30 @@ export class CheckoutService {
 }
 ```
 
+### Exempting paths from method coverage (`.code-factory/intentignore`)
+
+With `--require-method-intent` (or `INTENT_REQUIRE_METHODS=true` for the exported test) every
+method and function needs an `@intent` annotation. Paths listed in
+`.code-factory/intentignore` are exempt from that check — tests, generated code — while the
+anchors in them are still validated. One gitignore-like glob per line:
+
+```
+# tests and generated code need no method intents
+tests/
+frontend/generated/
+*.spec.ts
+src/gen/*.py
+```
+
+A trailing `/` means the whole directory; a pattern without a `/` (`tests/`, `*.spec.ts`)
+matches at any depth, one with a `/` inside (`frontend/generated/`, `src/gen/*.py`) from the
+repository root. `#` starts a comment line (not after a pattern), `**` matches any depth.
+
+Both `cf-intent test` and the exported standalone test read it.
+
 ## Module Layout
 
+- [src/intent-ignore.ts](src/intent-ignore.ts) — `.code-factory/intentignore`: paths exempt from method coverage
 - [src/cli.ts](src/cli.ts) — Command-line interface (`mcp`, `test`, `index`, `search`, `find-similar`, `scan`, `list`, `get`, `for-file`, `create`, `ack-drift`, `export-test`)
 - [src/mcp-server.ts](src/mcp-server.ts) — MCP `stdio` server exposing Intent DB & semantic search tools
 - [src/method-extractor.ts](src/method-extractor.ts) — Multi-language method/function block extractor & method-level intent coverage checker

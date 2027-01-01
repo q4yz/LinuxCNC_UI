@@ -1,9 +1,5 @@
 // Live print tuning: the Z offset (babystepping), flow (M221), pressure
-// advance, excluded objects and the slicer's progress (M73). The state is
-// part of the 1 Hz base-thread snapshot (``print_tuning``), one shared
-// state for every component that shows a part of it (the Tuning card's
-// controls, the Programs card's objects / slicer time); the actions go to
-// ``/api/v1/print-tuning`` and their answer is shown at once.
+// advance, excluded objects and the slicer's progress (M73).
 import { computed, ref } from "vue";
 
 import { describeErrorOr } from "../core/error-format";
@@ -13,10 +9,12 @@ import { useConsoleStore } from "../stores/console";
 
 const busy = ref(false);
 
+// @intent:INT-0433 Live print tuning
 export function usePrintTuning() {
   const store = useBaseThreadStore();
   const state = computed<PrintTuningState | null>(() => store.printTuning);
 
+  // @intent:INT-0433 Live print tuning
   async function run(what: string, action: () => Promise<PrintTuningState>): Promise<void> {
     busy.value = true;
     try {

@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: INT-0151
+title: What the mock simulates, read from the machine's hardware.json
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: config
+symbolKind: file
+reason: |-
+  What the mock simulates, read from the machine's ``hardware.json``.
+
+  The mock used to hard-code a three-axis XYZ machine. It now takes its
+  axes (letters, joints, travel, speed, home position) and its heater
+  limits from the same payload the services read, so a 4-axis CNC, a
+  printer with an extruder joint or a machine with no Z all behave like
+  the configured machine. An empty payload (no machine yet) keeps the
+  old XYZ default so the dashboard still has something to move.
+
+  Related: INT-0039 (The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.441Z
+updatedAt: 2026-12-28T23:01:18.068Z
+anchorHashes:
+  backend/common/hardware/mock/config.py#method:INT-0151:index: sha256:508b0fb0858b84b3
+  backend/common/hardware/mock/config.py#method:INT-0151:axis: sha256:cbd13fccfb6c3e19
+  backend/common/hardware/mock/config.py#method:INT-0151:axis_of_joint: sha256:57e27392fe9828e4
+  backend/common/hardware/mock/config.py#method:INT-0151:axis_mask: sha256:7a2aa156b1c3d899
+  backend/common/hardware/mock/config.py#method:INT-0151:default: sha256:b59ccd98e3250e49
+  backend/common/hardware/mock/config.py#method:INT-0151:from_payload: sha256:656411b9360ce4c3
+  backend/common/hardware/mock/config.py#method:INT-0151:_number: sha256:82a817f393e48510
+  backend/common/hardware/mock/config.py#method:INT-0151:_axis: sha256:32934f3a808e7c0d

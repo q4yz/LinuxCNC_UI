@@ -1,6 +1,5 @@
 """What an ``[input_pin NAME]`` edge does: a halui MDI command
-(``<edge>_ngc``) or setting an output (``<edge>_halpin_set``). Built by
-:class:`InputPinHalMapper`, read by the HAL mappers and the INI renderer."""
+(``<edge>_ngc``) or setting an output (``<edge>_halpin_set``)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -16,14 +15,17 @@ class MdiCommand:
     subroutine: str
     gcode: str
 
+    # @intent:INT-0194 What an [input_pin NAME] edge does
     @property
     def ini_line(self) -> str:
         return f"MDI_COMMAND = o<{self.subroutine}> call"
 
+    # @intent:INT-0194 What an [input_pin NAME] edge does
     @property
     def file_name(self) -> str:
         return f"{self.subroutine}.ngc"
 
+    # @intent:INT-0194 What an [input_pin NAME] edge does
     @property
     def file_content(self) -> str:
         return (
@@ -40,6 +42,7 @@ class HalpinSetAction:
     output_id: str
     value: float
 
+    # @intent:INT-0194 What an [input_pin NAME] edge does
     @property
     def pulse(self) -> str:
         """The one-period signal of this input edge (`InputPinHalMapper`)."""

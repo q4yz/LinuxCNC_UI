@@ -1,0 +1,43 @@
+schemaVersion: 1
+id: INT-0074
+title: The HAL compiler turns hardware.json into machine.hal in two passes
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: compile_machine_hal
+symbolKind: function
+reason: |-
+  Every machine needs a working machine.hal from its profile; hand-written HAL did not scale to the supported components and boards.
+
+  HAL compiler: hardware.json -> a functional ``machine.hal``.
+
+  :class:`.MachineValidator` answers "can this machine be compiled, and if
+  not, why not" (Phase 0 — no emission); :class:`.HalPinValidator` checks
+  ``type: hal`` sensor pins against the generated HAL. :func:`.compile_machine_hal` is the
+  emitter: it assembles every component/MCU mapper's contribution and
+  renders the result. **Callers must validate first** — the assembler
+  trusts a zero-error payload and does not re-check referential or
+  motion-class rules.
+
+  Phase 1 covers class A (step/dir realtime, parallel port); Phase 2
+  adds class B (position-command, Remora SPI). A
+  :class:`.HalAssembler.UnsupportedMcuError` on any other MCU connection
+  type — including ``remora-eth``, still unrouted — is the honest "not
+  implemented yet" rather than silently wrong output. Component specs
+  live in ``.agent/component/``.
+whyThisWorkedBest: Pass 1 lets every component mapper return a HalFragment with pin requests; pass 2 lets each MCU's router bind them to physical pins; the assembler orders and renders. Checks that need the HAL text run after assembly.
+alternativesRejected:
+  - "Templates with placeholders: cannot express per-board pin routing or addf order."
+lessonsLearned: []
+invariants:
+  - Compilation is pure; it reads hardware.json and returns text.
+tags:
+  - halcompiler
+linkedIssueId: null
+createdAt: 2026-12-07T20:25:07.000Z
+updatedAt: 2026-12-28T23:01:17.504Z
+anchorHashes:
+  backend/system/services/halcompiler/__init__.py#method:INT-0074:compile_machine_hal: sha256:ca4b49c9ba25ff08
+  backend/system/services/halcompiler/__init__.py#method:INT-0074:render_webgui_connections: sha256:508d7c84bf64cac8
+  backend/system/services/halcompiler/__init__.py#method:INT-0074:_fan_pin_is_shared: sha256:0d7bf81f9349b845

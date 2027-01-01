@@ -25,16 +25,15 @@ a row); three columns starts off.
 | Machine (power) | machine state, E-STOP, POWER, RESET MCU |
 | DRO | positions, homed state, Home all, macro buttons per axis |
 | Jog controls | jog buttons and speed — {doc}`jogging` |
-| Probing | probing cycles: edges, corners, bore / boss and pocket / block centres into a work offset; the probe's tip diameter and search feed are **Settings → Probing** |
+| Probing | probing cycles: edges, corners, bore / boss and pocket / block centres into the active work offset (the dropdown is the same as the DRO's); the probe's tip diameter and search feed are **Settings → Probing** |
 | Tools | extruder, spindle and heater controls |
 | Temperatures | readings, targets, chart |
-| I/O | fans, output and input pins |
-| LEDs | `[neopixel]` colours |
+| I/O | fans, output and input pins, analog inputs (the live reading), `[neopixel]` colours |
 | Job status | the loaded program, start / pause / stop, progress |
 | Axis speed | speed multiplier (feed override), max speed |
 | Console | log and MDI — {doc}`console-commands` |
 | Camera | the camera stream |
-| Macros & NGC, M-Codes | run macros / user M-codes |
+| Macros & NGC, M-Codes | run macros; view the M-codes or make your own version ({doc}`macros`): M100–M199 and the `.ngc` files behind `M600` and `M640`–`M644` |
 
 The jog speed and the max speed are shown in **mm/s** or **mm/min**, as chosen under **Settings →
 Machine → Speed unit** (mm/s by default; each account its own). Display only: a G-code `F` word
@@ -42,10 +41,14 @@ stays mm/min.
 
 **The 3D toolpath viewer:**
 - **Lines:** the program's lines are shaded by height (lower layers darker) and fade with
-  distance from the camera, so near and far lines and the layers stand apart. Printed lines are
+  distance from the camera, so near and far lines and the layers stand apart. Processed lines are
   pink, pending ones blue.
-- **Printed only:** the checkbox under the view buttons (Default / Top / Front / …) shows only
-  the part that already ran; off, the whole program.
+- **The eyes** under the view buttons (Default / Top / Front / …) show or hide a part of the view:
+  an open eye is shown, a crossed-out one hidden. Each browser remembers its choice.
+  - **Unprocessed path:** hidden, only the part of the program that already ran is drawn.
+  - **Working area:** the outline of the axis limits (the bed) and its grid. To hide only the grid,
+    use Settings → Interface → 3D Viewer.
+  - **Machine:** your own machine around the print, once its parts are set up (next section).
 - **Jog buttons:** in the flat views, the viewer's jog buttons and keys are locked while a
   program runs or is paused, or the machine is busy (MDI, homing, a macro).
 
@@ -54,6 +57,30 @@ console always shows — it explains why the machine is offline.
 
 Both pages stay loaded in the background: a panel placed on both — or twice on one page — runs
 that many times (for the camera, that many streams).
+
+## Your machine in the 3D viewer
+
+**Settings → Interface → 3D machine model** (admins): upload a model for each part of the machine
+that moves on its own, and choose what moves it.
+
+1. **Upload model** (or drop files): STL, OBJ or 3MF, up to 50 MB. STEP is not supported; export
+   an STL from the CAD program. Few triangles keep a tablet or an old phone fast.
+2. **Moved by:** any of **+X −X +Y −Y +Z −Z**, also several axes. None = *Static*. At X0 Y0 Z0 no
+   part is moved; at Z100 a **+Z** part is 100 mm higher and a **−Z** part 100 mm lower.
+3. **The print lies on this part:** tick it for the bed. The toolpath, the grid and the origins
+   then move with it, so the nozzle stays on the print. Only one part can have it.
+4. **Position, rotation, scale:** where the model sits when the machine is at X0 Y0 Z0. A CAD
+   export in metres needs scale 1000, one in inches 25.4.
+5. Move the sliders under the preview to try it. They do not move the machine.
+
+| Part | CoreXY, bed goes down | Bed slinger |
+|---|---|---|
+| Frame | static | static |
+| Beam | +Y | +Z |
+| Print head | +X +Y | +X +Z |
+| Bed (carries the print) | −Z | −Y |
+
+The parts are stored on the machine and are the same for every browser and machine profile.
 
 ## Custom buttons
 
@@ -77,6 +104,15 @@ emoji) and a kind:
   current choice.
 
 Leave the macro / component / output empty to hide the button.
+
+## Dark or light, and the primary colour
+
+**Settings → Appearance** has the theme (dark or light) and the primary colour: buttons, selected
+tabs, sliders and highlights. Pick one of the six colours, or any other with the colour field next to
+them. Changes show at once. The admin's choice is what everybody sees; a user can set their own.
+
+Status colours (red, green, amber) and the STOP button stay as they are. The oscilloscope and the
+file previews are dark in both themes.
 
 ## The E-stop
 

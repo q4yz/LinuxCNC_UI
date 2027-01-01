@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0457
+title: ReadingSet
+status: ACTIVE
+language: typescript
+framework: vue
+layer: entity
+symbolName: ReadingSet
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.542Z
+updatedAt: 2026-12-28T23:01:18.199Z
+anchorHashes:
+  frontend/src/entities/temperature/ReadingSet.ts#method:INT-0457:has: sha256:20c80a2caa0b2ab8
+  frontend/src/entities/temperature/ReadingSet.ts#method:INT-0457:all: sha256:2baef4bd848efe4e
+  frontend/src/entities/temperature/ReadingSet.ts#method:INT-0457:sensors: sha256:402bbfc23d7fae4d
+  frontend/src/entities/temperature/ReadingSet.ts#method:INT-0457:heaters: sha256:6daa3ca14b7366dd
+  frontend/src/entities/temperature/ReadingSet.ts#method:INT-0457:ids: sha256:1fb2397bea746a0b

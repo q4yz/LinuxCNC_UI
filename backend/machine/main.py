@@ -1,32 +1,4 @@
-"""LinuxCNC Web API — machine backend (FastAPI application).
-
-Owns everything that needs a live LinuxCNC session: the 10 Hz
-WebSocket telemetry, NML state/mode/MDI commands, jogging, homing,
-program execution, tools/temperature HAL interactions, the HAL layout
-editor feed and the USB cameras. The config-file domains
-(machineconfig profiles/compile/deploy, program uploads, macro CRUD,
-system version/update and the machine lifecycle) live in the system
-service (``backend/system/main.py``), which stays reachable even when
-this backend or the machine itself is down.
-
-Boot order
-----------
-
-1. ``backend/common`` is pushed onto ``sys.path`` so the shared
-   library (domain file services, exceptions, …)
-   resolves no matter which working directory uvicorn was started
-   from.
-2. ``FastAPI(...)`` is constructed.
-3. CORS middleware is added.
-4. The legacy flat routers (``BaseThreadRouter`` /
-   ``ServoThreadRouter``) and the HAL layout router are mounted.
-5. The machine-owned per-domain routers are mounted under
-   ``/api/v1/modules/<id>``, plus the macros ``/start`` execution
-   router. (UI settings live in the system service.)
-6. The lifespan handler boots hardware preloads, starts the
-   telemetry loop, and (when the ``jog_watchdog`` package was
-   preserved) starts the watchdog.
-"""
+"""LinuxCNC Web API — machine backend (FastAPI application)."""
 import asyncio
 import logging
 import os
@@ -52,6 +24,7 @@ from domain_file_services.paths import UI_MACHINE_LOG_FILE
 from dtos.pins.HalPin import HalPin
 from exceptions import register_command_error_handler
 from hardware import HAS_HAL, get_stat_channel
+from hardware.Connection import connect_command_channels
 from hardware.mock.LinuxCNCMock import mock_system
 from hardware.mock.seed import reseed_from_hardware_json
 from routers import (
@@ -67,9 +40,11 @@ from routers import (
     z_tilt as z_tilt_router,
     leds as leds_router,
     print_tuning as print_tuning_router,
-    ace as ace_router,
+    ams as ams_router,
     calibration as calibration_router,
     jobs as jobs_router,
+    bed_check as bed_check_router,
+    spaghetti as spaghetti_router,
     timelapse as timelapse_router,
     mcode as mcode_router,
     mcu as mcu_router,
@@ -136,6 +111,7 @@ program_service = get_program_lifecycle_service()
 _shutting_down = False
 
 
+# @intent:INT-0201 LinuxCNC Web API — machine backend (FastAPI application)
 def setup_hal_pins() -> None:
     """Every HAL-pin service queues its pins, the ``webgui`` component is
     locked, then each writes its start values (``services.HalPinService``)."""
@@ -147,6 +123,7 @@ def setup_hal_pins() -> None:
         service.apply_initial()
 
 
+# @intent:INT-0201 LinuxCNC Web API — machine backend (FastAPI application)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """FastAPI Lifespan Context Manager.
@@ -173,6 +150,9 @@ async def lifespan(app: FastAPI):
         get_servo_thread_service().telemetry_loop()
     )
 
+    # The processes that send to LinuxCNC (one only for stops).
+    connect_command_channels()
+
     # Per-domain lifecycle hooks.
     start_watchdog_if_available()
     # The active bed mesh into the realtime bedmesh component (only with [bed_mesh]).
@@ -185,13 +165,13 @@ async def lifespan(app: FastAPI):
 
     get_shaper_service().start_alignment()
 
-    # The ACE Pro link and its tool change hand-over (only with an [ace]).
-    from services.filament.AceService import get_ace_service
+    # The AMS link and its tool change hand-over (only with an [ams]).
+    from services.filament.AmsService import get_ams_service
 
     try:
-        await get_ace_service().start()
+        await get_ams_service().start()
     except Exception as exc:  # noqa: BLE001 - the machine must come up without its filament unit
-        logger.error("ACE start failed: %s", exc)
+        logger.error("AMS start failed: %s", exc)
 
     # The print statistics (a row per job) and the timelapse recorder.
     from services.camera.TimelapseService import get_timelapse_service
@@ -199,6 +179,16 @@ async def lifespan(app: FastAPI):
 
     get_job_history()
     get_timelapse_service().start()
+
+    # The empty-bed check before Z homes (off unless switched on).
+    from services.vision.BedCheckService import get_bed_check_service
+
+    get_bed_check_service().start()
+
+    # Spaghetti detection while printing (off unless switched on).
+    from services.vision.SpaghettiService import get_spaghetti_service
+
+    get_spaghetti_service().start()
 
     # Probe OpenAPI schema generation now that every router is
     # mounted. A regression that triggers a silent partial
@@ -211,6 +201,7 @@ async def lifespan(app: FastAPI):
             len(schema.get("paths", {})),
             len(schema.get("components", {}).get("schemas", {})),
         )
+        app.openapi_schema = None
     except Exception:  # noqa: BLE001 - we WANT every error here
         logger.exception("OpenAPI schema generation failed at startup")
 
@@ -238,9 +229,13 @@ async def lifespan(app: FastAPI):
     except Exception as exc:  # noqa: BLE001 - defensive
         logger.warning("timelapse stop failed: %s", exc)
     try:
-        await asyncio.wait_for(get_ace_service().stop(), timeout=3.0)
+        await asyncio.wait_for(get_spaghetti_service().stop(), timeout=2.0)
     except Exception as exc:  # noqa: BLE001 - defensive
-        logger.warning("ACE shutdown failed: %s", exc)
+        logger.warning("spaghetti detection stop failed: %s", exc)
+    try:
+        await asyncio.wait_for(get_ams_service().stop(), timeout=3.0)
+    except Exception as exc:  # noqa: BLE001 - defensive
+        logger.warning("AMS shutdown failed: %s", exc)
     task_telemetry.cancel()
     try:
         await asyncio.wait_for(task_telemetry, timeout=2.0)
@@ -268,6 +263,7 @@ async def lifespan(app: FastAPI):
     logger.info("Machine backend shut down.")
 
 
+# @intent:INT-0201 LinuxCNC Web API — machine backend (FastAPI application)
 def start_watchdog_if_available() -> None:
     """Start the jog safety watchdog (fixed timeout, not a setting)."""
     try:
@@ -277,6 +273,7 @@ def start_watchdog_if_available() -> None:
     start_watchdog()
 
 
+# @intent:INT-0201 LinuxCNC Web API — machine backend (FastAPI application)
 def stop_watchdog_if_running() -> None:
     """Tear the jog safety watchdog down if it is running."""
     try:
@@ -291,7 +288,7 @@ def stop_watchdog_if_running() -> None:
 
 # Initialise FastAPI app
 app = FastAPI(
-    title="LinuxCNC Machine Backend",
+    title="Kutter Machine Backend",
     description=(
         "Machine-coupled REST API and WebSocket interface for LinuxCNC: "
         "telemetry, state/MDI commands, jogging, program execution, "
@@ -337,7 +334,7 @@ for _router in _MODULE_ROUTERS:
 # Macros execution (the CRUD half lives in the system service).
 app.include_router(macro_start_router.router)
 
-# User M-codes (M104-M190, M180-M186).
+# User M-codes (M104-M190, M180-M187).
 app.include_router(mcode_router.router)
 # MCU actions (reset). The MCU list rides on the base-thread snapshot.
 app.include_router(mcu_router.router)
@@ -346,20 +343,24 @@ app.include_router(io_router.router)
 app.include_router(z_tilt_router.router)
 app.include_router(leds_router.router)
 app.include_router(print_tuning_router.router)
-# The ACE Pro filament unit ([ace]).
-app.include_router(ace_router.router)
+# The AMS filament unit ([ams]).
+app.include_router(ams_router.router)
 app.include_router(calibration_router.router)
 # The print statistics and the timelapses (the Files page).
 app.include_router(jobs_router.router)
 app.include_router(timelapse_router.router)
+app.include_router(bed_check_router.router)
+app.include_router(spaghetti_router.router)
 
 
+# @intent:INT-0201 LinuxCNC Web API — machine backend (FastAPI application)
 @app.get("/", openapi_extra={"x-mcp": False})  # duplicate of the health check
 def read_root():
     """Root health check endpoint."""
-    return {"status": "ok", "service": "LinuxCNC UI Machine Backend"}
+    return {"status": "ok", "service": "Kutter Machine Backend"}
 
 
+# @intent:INT-0201 LinuxCNC Web API — machine backend (FastAPI application)
 @app.get("/api/v1/health")
 async def machine_health():
     """Liveness probe for the frontend's machine-online heartbeat.
@@ -386,6 +387,7 @@ async def machine_health():
     }
 
 
+# @intent:INT-0201 LinuxCNC Web API — machine backend (FastAPI application)
 def _linuxcnc_reachable() -> bool:
     """Poll this thread's ``stat`` channel (a shared-memory read).
 
@@ -415,7 +417,7 @@ if __name__ == "__main__":
 
     _reload = os.getenv("UVICORN_RELOAD", "").lower() in ("1", "true", "yes", "on")
     uvicorn.run(
-        "main:app",  # import-string form is required when reload=True
+        "main:app" if _reload else app,  # import-string form is only needed when reload=True
         host="0.0.0.0",
         port=8000,
         reload=_reload,

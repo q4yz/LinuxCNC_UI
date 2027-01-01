@@ -1,0 +1,59 @@
+schemaVersion: 1
+id: INT-0315
+title: Input shaping
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: JointShapeHalMapper
+symbolKind: file
+reason: |-
+  Input shaping, skew correction and the resonance test signal on the X / Y
+  joints -> the Remora ``jointshape`` component (Remora-m8p
+  ``LinuxCNC/Components/JointShape``, installed by
+  ``scripts/install_hal_components.sh``).
+
+  Emitted on a Cartesian Remora machine with ``[input_shaper]``,
+  ``[skew_correction]`` or ``[adxl345]``: one instance per X / Y joint, between
+  the joint and its step generator (`RemoraStepperHalMapper` leaves those nets
+  out)::
+
+      loadrt jointshape names=shape-j0,shape-j1
+      addf shape-j0 servo-thread
+      setp shape-j0.shaper-type [INPUT_SHAPER]TYPE_X   # zv 1, mzv 2, zvd 3, ei 4
+      setp shape-j0.damping 0.1
+      net j0pos-cmd joint.0.motor-pos-cmd => shape-j0.pos-cmd-in
+      net j0pos-cmd-shaped shape-j0.pos-cmd-out => remora.joint.0.pos-cmd
+      net j0pos-fb remora.joint.0.pos-fb => shape-j0.pos-fb-in
+      net j0pos-fb-shaped shape-j0.pos-fb-out => joint.0.motor-pos-fb
+      net j1pos-cmd => shape-j0.skew-ref     # X gets x - factor * y
+      net shaper-enable motion.motion-enabled => shape-j0.enable shape-j1.enable
+
+  The live values come from the UI (``webgui_connections.hal``): the shaper
+  frequencies (``webgui.shaper-freq-x`` / ``-y``), the skew factor
+  (``webgui.skew-xy``) and the resonance test (``webgui.resonance-amp-x`` /
+  ``-y``, ``webgui.resonance-freq``) — ``ShaperService`` starts them at the
+  profile's values.
+
+  On CoreXY the shapers act on the Cartesian X / Y *before* the CoreXY mixing
+  (`CoreXyHalMapper` with ``shaped``): ``pos-cmd-out`` feeds the mixing
+  instead of a step generator, ``pos-fb-in`` takes the recovered X / Y::
+
+      net j0pos-cmd-shaped shape-j0.pos-cmd-out     (=> corexy-a / -b inputs)
+      net j0pos-fb => shape-j0.pos-fb-in             (<= corexy-x.out)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.508Z
+updatedAt: 2026-12-28T23:01:18.139Z
+anchorHashes:
+  backend/system/services/halcompiler/components/JointShapeHalMapper.py#method:INT-0315:component: sha256:5b69436c3c608e29
+  backend/system/services/halcompiler/components/JointShapeHalMapper.py#method:INT-0315:align_component: sha256:5cc97212dc0daed2
+  backend/system/services/halcompiler/components/JointShapeHalMapper.py#method:INT-0315:aligned_joints: sha256:46962206e9eff9b4
+  backend/system/services/halcompiler/components/JointShapeHalMapper.py#method:INT-0315:align_fragment: sha256:9b588b4b517613d9
+  backend/system/services/halcompiler/components/JointShapeHalMapper.py#method:INT-0315:shaped_joints: sha256:e5704a8fa9662e72
+  backend/system/services/halcompiler/components/JointShapeHalMapper.py#method:INT-0315:ini_shaper_types: sha256:bc6507b8d4f785ad
+  backend/system/services/halcompiler/components/JointShapeHalMapper.py#method:INT-0315:to_fragment: sha256:37cb4637fe308eda

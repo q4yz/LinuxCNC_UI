@@ -1,0 +1,52 @@
+schemaVersion: 1
+id: INT-0059
+title: Fans, output and input pins and LED chains are one IO surface from the profile
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: IoService
+symbolKind: class
+reason: |-
+  The UI lists fans, [output_pin] outputs, [input_pin] inputs and LED chains together and sets them over webgui pins.
+
+  Fans, ``[output_pin]`` outputs and ``[input_pin]`` inputs for the UI
+  (`.agent/component/io_pins.md`).
+
+  Every one is a ``webgui.<id>`` pin netted in ``webgui_connections.hal``:
+
+  * a part fan: float, 0 ... 100 % into ``remora.SP.N`` (``FansService``
+    owns the pin — a heater-derived fan is left to its heater);
+  * a switched output: bit; a PWM output: float in its ``scale`` units
+    (HAL scales it to %);
+  * an input: bit, read only.
+
+  An output an ``[input_pin]`` sets (``*_halpin_set``) is latched in HAL
+  (``OutputLatchHalMapper``): the UI is one event of it — write the value
+  to ``webgui.<id>`` (float), then toggle ``webgui.<id>-set`` — and the
+  latched result comes back on ``webgui.<id>-state``.
+
+  Outputs start at their profile ``value`` once the component is up
+  (``apply_initial``).
+whyThisWorkedBest: Each service registers its webgui pins from hardware.json through the HalPinService lifecycle and reports through the IO mapper, so a new pin kind is one more record, not a new page.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - Pins come from the active hardware.json only.
+tags:
+  - io
+  - fans
+  - leds
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:22.000Z
+updatedAt: 2026-12-28T23:01:18.016Z
+anchorHashes:
+  backend/machine/services/io/IoService.py#method:INT-0059:preload_hal_pins: sha256:eafe6824102bdf08
+  backend/machine/services/io/IoService.py#method:INT-0059:apply_initial: sha256:5abe45ec7ac7758d
+  backend/machine/services/io/IoService.py#method:INT-0059:input_value: sha256:b259917e3b4a0a8e
+  backend/machine/services/io/IoService.py#method:INT-0059:analog_input_value: sha256:ea6e4bb751c9987f
+  backend/machine/services/io/IoService.py#method:INT-0059:state: sha256:1c94e14f85122395
+  backend/machine/services/io/IoService.py#method:INT-0059:set_value: sha256:1c47298fd373e980
+  backend/machine/services/io/IoService.py#method:INT-0059:_write: sha256:69451625bb11b2a4
+  backend/machine/services/io/IoService.py#method:INT-0059:_hal_value: sha256:afe8328f178d4311
+  backend/machine/services/io/IoService.py#method:INT-0059:get_io_service: sha256:8d1b788628df1302

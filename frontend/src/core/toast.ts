@@ -1,26 +1,6 @@
 // Frontend toast notification store. Surfaces operator-facing
 // popups on top of the existing console panel so messages are
 // visible without searching the log.
-//
-// Design notes (issue #99):
-//
-// * **Pinia store, not a composable factory.** A single instance is
-//   the only sensible target — every call site must agree on the
-//   active toast list. Using Pinia keeps the toast subscription
-//   reactive so the ``<ToastContainer>`` re-renders automatically
-//   when new popups arrive.
-//
-// * **Lifetime is configurable per call.** The public parameter is
-//   ``opts.lifetime`` measured in **seconds**. ``undefined`` falls
-//   back to ``DEFAULT_LIFETIME_SECONDS`` (5 s); ``null`` opts the
-//   toast out of auto-dismiss entirely so it persists until the
-//   operator closes it. ``success(msg, { lifetime: 1 })`` overrides
-//   the default for callers that know their popup is short-lived.
-//
-// * **No Vue / DOM imports in this module.** ``ToastContainer.vue``
-//   owns the rendering; this file is purely state. Tests can drive
-//   the store through ``node --test`` by reading the source — see
-//   ``frontend/tests/test-console-features.mjs``.
 
 import { defineStore } from "pinia";
 
@@ -48,8 +28,8 @@ export const TOAST_TYPE_STYLES = {
   },
   info: {
     icon: "ℹ",
-    borderClass: "border-l-4 border-blue-500",
-    iconClass: "text-blue-400",
+    borderClass: "border-l-4 border-sky-500",
+    iconClass: "text-sky-400",
   },
   warn: {
     icon: "⚠",
@@ -86,6 +66,7 @@ export type ToastOpts = {
 // Anything else (negative, zero, ``NaN``, string, …) is rejected
 // with a ``console.warn`` and treated as ``null`` so a typo never
 // produces a flash-and-gone popup.
+// @intent:INT-0093 Operator messages go through one toast store, confirm dialog and error translation
 function _resolveLifetime(lifetime: number | null | undefined): number | null {
   if (lifetime === undefined) return DEFAULT_LIFETIME_SECONDS;
   if (lifetime === null) return null;
@@ -128,6 +109,7 @@ export const useToastStore = defineStore("toast", {
      * a reference. The container also returns the id; both paths
      * are valid.
      */
+    // @intent:INT-0093 Operator messages go through one toast store, confirm dialog and error translation
     _add(type: string, title: string, body: string, opts: ToastOpts = {}) {
       if (!TOAST_TYPES.includes(type)) {
         // Defensive: callers should not hit this branch, but a typo
@@ -156,6 +138,7 @@ export const useToastStore = defineStore("toast", {
       return id;
     },
 
+    // @intent:INT-0093 Operator messages go through one toast store, confirm dialog and error translation
     success(body: string, opts: ToastOpts = {}) {
       // Title defaults to the body when none is supplied so a bare
       // ``toast.success('Saved.')`` still reads as a confirmation.
@@ -166,6 +149,7 @@ export const useToastStore = defineStore("toast", {
       });
     },
 
+    // @intent:INT-0093 Operator messages go through one toast store, confirm dialog and error translation
     info(body: string, opts: ToastOpts = {}) {
       const title = opts.title || "Info";
       return this._add("info", title, body, {
@@ -174,6 +158,7 @@ export const useToastStore = defineStore("toast", {
       });
     },
 
+    // @intent:INT-0093 Operator messages go through one toast store, confirm dialog and error translation
     warn(body: string, opts: ToastOpts = {}) {
       const title = opts.title || "Warning";
       return this._add("warn", title, body, {
@@ -182,6 +167,7 @@ export const useToastStore = defineStore("toast", {
       });
     },
 
+    // @intent:INT-0093 Operator messages go through one toast store, confirm dialog and error translation
     error(body: string, opts: ToastOpts = {}) {
       // ``title`` defaults to ``"Error"`` so a bare
       // ``toast.error('Compile failed')`` reads as a fault, not as
@@ -197,6 +183,7 @@ export const useToastStore = defineStore("toast", {
      * Remove a single toast by id. Called from the container's
      * dismiss button and from the auto-dismiss timer.
      */
+    // @intent:INT-0093 Operator messages go through one toast store, confirm dialog and error translation
     dismiss(id: string) {
       this.toasts = this.toasts.filter((toast) => toast.id !== id);
     },
@@ -205,6 +192,7 @@ export const useToastStore = defineStore("toast", {
      * Drop every visible toast. Called from the container's "Clear
      * all" affordance and from tests that need a clean slate.
      */
+    // @intent:INT-0093 Operator messages go through one toast store, confirm dialog and error translation
     clear() {
       this.toasts = [];
     },
@@ -219,6 +207,7 @@ export const useToastStore = defineStore("toast", {
  * Returns the same store instance ``useToastStore()`` returns; the
  * indirection is purely cosmetic.
  */
+// @intent:INT-0093 Operator messages go through one toast store, confirm dialog and error translation
 export const useToast = () => useToastStore();
 
 export default useToast;

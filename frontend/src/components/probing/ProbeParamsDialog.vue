@@ -2,11 +2,6 @@
 // Asks for the cycle-specific values a probing macro needs (search
 // distance, boss diameter, ...) before it runs. Same visual language
 // as ``ui/Confirm.vue`` — gray-900 panel on a black/70 backdrop.
-//
-// The field list comes from ``config/probing.ts``; the host passes the
-// last-used values in ``values`` so a repeated cycle is one click.
-// ``run`` fires only with every field a finite number at or above its
-// ``min`` — the Run button stays disabled otherwise.
 
 import {computed, reactive, watch} from "vue";
 
@@ -43,6 +38,7 @@ watch(
     {immediate: true},
 );
 
+// @intent:INT-0409 Asks for the cycle-specific values a probing macro needs
 function parsed(field: ProbeField): number | null {
   const raw = draft[field.key];
   const value = typeof raw === "number" ? raw : Number.parseFloat(String(raw));
@@ -53,10 +49,12 @@ function parsed(field: ProbeField): number | null {
 
 const isValid = computed(() => props.fields.every((f) => parsed(f) !== null));
 
+// @intent:INT-0409 Asks for the cycle-specific values a probing macro needs
 function close() {
   emit("update:open", false);
 }
 
+// @intent:INT-0409 Asks for the cycle-specific values a probing macro needs
 function run() {
   if (!isValid.value) return;
   const values: Record<string, number> = {};
@@ -76,7 +74,7 @@ function run() {
         @keydown.esc="close"
     >
       <form
-          class="w-full max-w-sm rounded-lg border border-gray-700 bg-gray-900 p-6 text-white"
+          class="w-full max-w-sm rounded-lg border border-gray-700 bg-gray-900 p-6 text-strong"
           role="dialog"
           aria-modal="true"
           aria-labelledby="probe-dialog-title"
@@ -88,7 +86,7 @@ function run() {
           <h2 id="probe-dialog-title" class="text-lg font-semibold text-gray-100">{{ title }}</h2>
           <BaseButton
               type="button"
-              class="text-xl leading-none text-gray-400 hover:text-white"
+              class="text-xl leading-none text-gray-400 hover:text-strong"
               aria-label="Close"
               @click="close"
           >

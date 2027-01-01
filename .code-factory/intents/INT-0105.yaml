@@ -1,0 +1,64 @@
+schemaVersion: 1
+id: INT-0105
+title: File explorers and the editor share listing, drag and drop and the universal editor
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: FileManager
+symbolKind: module
+reason: |-
+  Programs, profiles, machines, macros and M-codes are browsed and edited the same way.
+
+  File manager — G-code programs under nc_files/, with project folders.
+  File calls go through ``filesFacade``, Load through ``progressFacade``;
+  rows are the shared ``FileEntry`` entity, addressed by their path
+  relative to nc_files/ (``project/part.ngc``). The open folder lives in
+  the URL (``?programsDir=``) so returning from the editor keeps it.
+  Upload / drop go into the open folder (shared ``FileDropZone``); the
+  blue ⊕ in the corner creates a folder. Routes the user to
+  ``EditorView`` on Edit so the page chrome stays visible while editing.
+whyThisWorkedBest: Explorers use the shared drag & drop, directory-in-URL and file-format helpers and open files through the one editor store, so each root only adds its own actions.
+alternativesRejected:
+  - "A separate file UI per root: different behaviours for the same gestures."
+lessonsLearned: []
+invariants: []
+tags:
+  - vue
+  - files
+  - editor
+linkedIssueId: null
+createdAt: 2026-12-07T20:37:36.000Z
+updatedAt: 2026-12-29T22:34:57.008Z
+anchorHashes:
+  frontend/src/components/FileManager.vue#method:INT-0105:inCurrent: sha256:25b130e10ddbc25d
+  frontend/src/components/FileManager.vue#method:INT-0105:sortBy: sha256:0c8966f8c7022980
+  frontend/src/components/FileManager.vue#method:INT-0105:sortMark: sha256:b9756f6132a50575
+  frontend/src/components/FileManager.vue#method:INT-0105:childCount: sha256:0f07ff9a92b335ba
+  frontend/src/components/FileManager.vue#method:INT-0105:openFolder: sha256:8022533415aef98d
+  frontend/src/components/FileManager.vue#method:INT-0105:goUp: sha256:6fd03e627f9c8a03
+  frontend/src/components/FileManager.vue#method:INT-0105:goToCrumb: sha256:01518137c15e4e8e
+  frontend/src/components/FileManager.vue#method:INT-0105:joinPath: sha256:080e6d954b7d6e0c
+  frontend/src/components/FileManager.vue#method:INT-0105:openPreview: sha256:5ae270d56814c1c1
+  frontend/src/components/FileManager.vue#method:INT-0105:closePreview: sha256:4c3eac99c6fad766
+  frontend/src/components/FileManager.vue#method:INT-0105:describeError: sha256:383219a318ae1245
+  frontend/src/components/FileManager.vue#method:INT-0105:fetchFiles: sha256:8abeeb213e4191d4
+  frontend/src/components/FileManager.vue#method:INT-0105:readFileContent: sha256:fb0673387f4e90fc
+  frontend/src/components/FileManager.vue#method:INT-0105:withThumbnail: sha256:34b5cf9ce5bdb535
+  frontend/src/components/FileManager.vue#method:INT-0105:uploadFiles: sha256:8254d29655d3ca69
+  frontend/src/components/FileManager.vue#method:INT-0105:rejectFiles: sha256:284ed9d0866bf4f8
+  frontend/src/components/FileManager.vue#method:INT-0105:afterChange: sha256:a51cbfcb05cc93df
+  frontend/src/components/FileManager.vue#method:INT-0105:deleteEntry: sha256:f09de27a9c6f4de7
+  frontend/src/components/FileManager.vue#method:INT-0105:copyEntry: sha256:8779a93cfa564dcc
+  frontend/src/components/FileManager.vue#method:INT-0105:moveEntry: sha256:10a47b2bba3ee6c7
+  frontend/src/components/FileManager.vue#method:INT-0105:openFolderDialog: sha256:cd57cd93fd51f36f
+  frontend/src/components/FileManager.vue#method:INT-0105:createFolder: sha256:9d2f3ec6b8eac6df
+  frontend/src/components/FileManager.vue#method:INT-0105:isLoaded: sha256:1916171868b50deb
+  frontend/src/components/FileManager.vue#method:INT-0105:containsLoaded: sha256:44895243cce08d68
+  frontend/src/components/FileManager.vue#method:INT-0105:loadFile: sha256:e977d524db00c1b2
+  frontend/src/components/FileManager.vue#method:INT-0105:unloadFile: sha256:bf6745f194874913
+  frontend/src/components/FileManager.vue#method:INT-0105:runLoaded: sha256:1f791d08cded09ca
+  frontend/src/components/FileManager.vue#method:INT-0105:onRowMenu: sha256:b9e034c4814c1f6b
+  frontend/src/components/FileManager.vue#method:INT-0105:onFolderMenu: sha256:efc1304e3da3bc52
+  frontend/src/components/FileManager.vue#method:INT-0105:downloadFile: sha256:31b414e782c2236a
+  frontend/src/components/FileManager.vue#method:INT-0105:editFile: sha256:baae89ff5c82901e

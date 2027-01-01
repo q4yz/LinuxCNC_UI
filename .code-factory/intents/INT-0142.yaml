@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0142
+title: Thread-local LinuxCNC error-channel management + history retrieval
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: channel_error
+symbolKind: file
+reason: |-
+  Thread-local LinuxCNC error-channel management + history retrieval.
+
+  Same per-thread rationale as ``channel_stat.py`` — ``error_channel``
+  is the other read-only NML status buffer, and shares the exact same
+  concurrent-reader-safety story.
+
+  Related: INT-0038 (Status and error NML channels are lazy and thread-local; HAL reads go through one choke point)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.438Z
+updatedAt: 2026-12-28T23:01:37.592Z
+anchorHashes:
+  backend/common/hardware/Connection/channel_error.py#method:INT-0142:_thread_error_channel: sha256:7030886753d8ddfa
+  backend/common/hardware/Connection/channel_error.py#method:INT-0142:get_error_channel: sha256:236da9d0d04c6186
+  backend/common/hardware/Connection/channel_error.py#method:INT-0142:is_error_connected: sha256:25fc3a72adf96352
+  backend/common/hardware/Connection/channel_error.py#method:INT-0142:read_error_history: sha256:3c4516f7f3810850
+  backend/common/hardware/Connection/channel_error.py#method:INT-0142:message_severity: sha256:418d15fb88e45c5e

@@ -1,0 +1,58 @@
+schemaVersion: 1
+id: INT-0234
+title: Map symbolic hardware.json ids to their Remora positional indices
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: remora_signal_map
+symbolKind: file
+reason: |-
+  Map symbolic hardware.json ids to their Remora positional indices.
+
+  The compiler emits one Remora firmware module per PWM output
+  (heater / fan) and one per temperature sensor, in canonical name
+  order. The hardware.json record carries the unique id
+  (``heater_bed``, ``extruder``, ``fan_part_cooling``, ``bed``,
+  ``extruder_test``); the Remora firmware only knows the integer
+  indices (``SP.0``, ``PV.0``). The runtime Python controllers need a
+  way to resolve a symbolic id to its positional channel without
+  re-reading the raw ``config.txt``.
+
+  This helper reads the canonical ``hardware.json`` once and exposes
+  two read-only lookup tables:
+
+  * :func:`get_sp_index(entity_id)` — maps a heater or fan id to its
+    ``remora.SP.<n>`` index (the order the compiler emitted).
+  * :func:`get_pv_index(entity_id)` — maps a temperature-sensor id to
+    its ``remora.PV.<n>`` index.
+
+  Cache invalidation mirrors the existing :func:`hardware_loader`:
+  ``invalidate_cache()`` drops the parsed payload so the next lookup
+  re-reads from disk. The temperature module's ``reseed_from_hardware_json``
+  hooks already call the sibling ``load_active_heaters``; the new
+  ``invalidate_cache`` here is exposed for callers that swap
+  ``hardware.json`` without going through that path.
+
+  Failure modes (missing file, malformed JSON, missing top-level
+  keys) return ``None`` from the lookup helpers so callers can
+  distinguish "unknown id" from "offline service". The runtime is
+  expected to treat ``None`` as "do not control this channel" rather
+  than crashing — the value is just not addressable today.
+
+  Related: INT-0058 (The Debug tab reads HAL once for the layout and samples chosen pins on demand)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.468Z
+updatedAt: 2026-12-28T23:01:18.104Z
+anchorHashes:
+  backend/machine/services/hal/remora_signal_map.py#method:INT-0234:_resolve_active_dir: sha256:df170748bd48487c
+  backend/machine/services/hal/remora_signal_map.py#method:INT-0234:_load_payload: sha256:33845ad8f06df337
+  backend/machine/services/hal/remora_signal_map.py#method:INT-0234:_build_indices: sha256:f87c836944cb8e97
+  backend/machine/services/hal/remora_signal_map.py#method:INT-0234:get_sp_index: sha256:5dd30998d3036c16
+  backend/machine/services/hal/remora_signal_map.py#method:INT-0234:get_pv_index: sha256:0d653107d148faf1
+  backend/machine/services/hal/remora_signal_map.py#method:INT-0234:invalidate_cache: sha256:17b640ebccd1e471

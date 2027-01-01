@@ -1,0 +1,56 @@
+schemaVersion: 1
+id: INT-0201
+title: LinuxCNC Web API — machine backend (FastAPI application)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: main
+symbolKind: file
+reason: |-
+  LinuxCNC Web API — machine backend (FastAPI application).
+
+  Owns everything that needs a live LinuxCNC session: the 10 Hz
+  WebSocket telemetry, NML state/mode/MDI commands, jogging, homing,
+  program execution, tools/temperature HAL interactions, the HAL layout
+  editor feed and the USB cameras. The config-file domains
+  (machineconfig profiles/compile/deploy, program uploads, macro CRUD,
+  system version/update and the machine lifecycle) live in the system
+  service (``backend/system/main.py``), which stays reachable even when
+  this backend or the machine itself is down.
+
+  Boot order
+  ----------
+
+  1. ``backend/common`` is pushed onto ``sys.path`` so the shared
+     library (domain file services, exceptions, …)
+     resolves no matter which working directory uvicorn was started
+     from.
+  2. ``FastAPI(...)`` is constructed.
+  3. CORS middleware is added.
+  4. The legacy flat routers (``BaseThreadRouter`` /
+     ``ServoThreadRouter``) and the HAL layout router are mounted.
+  5. The machine-owned per-domain routers are mounted under
+     ``/api/v1/modules/<id>``, plus the macros ``/start`` execution
+     router. (UI settings live in the system service.)
+  6. The lifespan handler boots hardware preloads, starts the
+     telemetry loop, and (when the ``jog_watchdog`` package was
+     preserved) starts the watchdog.
+
+  Related: INT-0050 (The machine backend creates every webgui HAL pin before ready(), then writes start values)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.452Z
+updatedAt: 2026-12-29T23:58:50.307Z
+anchorHashes:
+  backend/machine/main.py#method:INT-0201:setup_hal_pins: sha256:9db70232c7c80c27
+  backend/machine/main.py#method:INT-0201:lifespan: sha256:ebb3ae0fa1da1c99
+  backend/machine/main.py#method:INT-0201:start_watchdog_if_available: sha256:7e80781b2632055b
+  backend/machine/main.py#method:INT-0201:stop_watchdog_if_running: sha256:1fe7b73b6d0dfd7f
+  backend/machine/main.py#method:INT-0201:read_root: sha256:db80e1ef34432899
+  backend/machine/main.py#method:INT-0201:machine_health: sha256:49aeb992ed75fe66
+  backend/machine/main.py#method:INT-0201:_linuxcnc_reachable: sha256:94fac39547836aec

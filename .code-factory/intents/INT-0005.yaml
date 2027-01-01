@@ -6,7 +6,38 @@ language: python
 layer: core
 symbolName: EventBus.publish
 symbolKind: method
-reason: Modules (temperature, VFD, spindle) talk through the bus without importing each other; a subscriber that mutates a payload must not change what the others see, and high-rate publishers must not flood subscribers.
+reason: |-
+  Modules (temperature, VFD, spindle) talk through the bus without importing each other; a subscriber that mutates a payload must not change what the others see, and high-rate publishers must not flood subscribers.
+
+  Asynchronous publish/subscribe EventBus for inter-module communication.
+
+  This module provides a lightweight event bus that lets backend modules
+  (e.g. Temperature, VFD, SpindleDigital) communicate without importing each
+  other directly. Modules publish events to topics and subscribe to topics
+  of interest. Subscribers are async callables invoked concurrently.
+
+  Two guarantees are enforced:
+
+  1.  **Payload immutability.** Every :meth:`EventBus.publish` call
+      re-instantiates a fresh Pydantic model from
+      ``payload.model_dump()`` before fanning out, so a buggy subscriber
+      mutating the payload cannot affect other subscribers. This is the
+      rule from ``MODULE_SYSTEM_ROADMAP.md`` § 12 Gotcha #3.
+
+  2.  **State-topic rate-limiting.** Topics prefixed with ``"state."``
+      are deduplicated: if the incoming payload equals the last value
+      cached for that topic, the publish call becomes a no-op. This keeps
+      high-frequency publishers (encoder, temperature sampler) from
+      flooding downstream subscribers.
+
+  The two rules are deliberately orthogonal: this bus is **by-value**
+  — payloads are frozen Pydantic models — so module-to-module commands
+  across independent codebases stay safe. A separate by-reference
+  pub/sub channel had been prototyped under ``backend.core.telemetry.bus``
+  (removed as orphan code; the high-frequency telemetry stream has no
+  in-process consumer yet) — when the high-frequency telemetry stream
+  needs to be pub/sub, it should be re-introduced as a fresh module
+  rather than ``HTTPException``-throwing through this one.
 whyThisWorkedBest: Re-creating the Pydantic model from model_dump() per publish gives each fan-out a fresh copy, and caching the last payload of a state.* topic turns an unchanged value into a no-op. The two rules are independent.
 alternativesRejected:
   - "A by-reference pub/sub channel (prototyped as backend.core.telemetry.bus): removed as orphan code; a high-frequency telemetry stream should be a new module, not this bus."
@@ -18,7 +49,12 @@ invariants:
 tags:
   - events
 linkedIssueId: null
-createdAt: 2026-12-06T23:09:57.346Z
-updatedAt: 2026-12-07T19:08:53.481Z
+createdAt: 2026-12-06T23:09:57.000Z
+updatedAt: 2026-12-28T23:01:17.387Z
 anchorHashes:
+  backend/common/core/EventBus.py#method:INT-0005:subscribe: sha256:c1f71d41532bdc9c
+  backend/common/core/EventBus.py#method:INT-0005:unsubscribe: sha256:f9952c0801fdb067
   backend/common/core/EventBus.py#method:INT-0005:publish: sha256:5899d5fc2bce806f
+  backend/common/core/EventBus.py#method:INT-0005:_copy_payload: sha256:bbbeddf4ac94beb0
+  backend/common/core/EventBus.py#method:INT-0005:_safe_invoke: sha256:899deed3f593966d
+  backend/common/core/EventBus.py#method:INT-0005:clear_cache: sha256:732e921c8fd4072f

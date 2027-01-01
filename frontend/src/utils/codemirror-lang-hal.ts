@@ -1,48 +1,34 @@
 // HAL (LinuxCNC Hardware Abstraction Layer) language pack for
-// CodeMirror 6. Built on top of the shared ``clike`` StreamLanguage
-// from ``@codemirror/legacy-modes`` so C-style line (``//``) and
-// block (``/* ... */``) comments, strings and numbers are handled
-// for free. Only the keyword set is HAL-specific.
-//
-// HAL syntax reference (LinuxCNC docs):
-//   - ``loadusr`` / ``loadrt`` / ``unloadusr`` / ``unloadrt`` — load components
-//   - ``addf`` / ``delf``                     — add/remove a function from a thread
-//   - ``setp`` / ``sets``                     — set pin / signal value
-//   - ``newsig`` / ``delsig``                 — create / delete a signal
-//   - ``linkps`` / ``links`` / ``unlinkp``     — connect / disconnect pins & signals
-//   - ``net``                                 — shorthand for ``newsig`` + ``links``
-//   - ``show`` / ``comp``                     — introspection blocks
-//
-// Atoms are the boolean-ish literals that appear in HAL replies.
+// CodeMirror 6.
 
 import { StreamLanguage } from '@codemirror/language'
-import { clike } from '@codemirror/legacy-modes/mode/clike'
+import { simpleMode } from '@codemirror/legacy-modes/mode/simple-mode'
 
-const halKeywords =
-  'loadusr loadrt unloadusr unloadrt ' +
-  'addf delf ' +
-  'setp sets ' +
-  'newsig delsig ' +
-  'linkps links unlinkp ' +
-  'net ' +
-  'show comp'
+// The halcmd commands; they only count at the start of a line.
+const COMMAND =
+  /\s*(?:loadrt|loadusr|unloadrt|unloadusr|unload|waitusr|addf|delf|start|stop|setp|sets|getp|gets|ptype|stype|newsig|delsig|net|linkpp|linkps|linksp|unlinkp|alias|unalias|lock|unlock|source|show|list|save|status|print|echo|unecho|quit|exit)(?=\s|$)/
 
-const halAtoms = 'true false yes no'
-
+// @intent:INT-0558 HAL (LinuxCNC Hardware Abstraction Layer) language pack for CodeMirror
 export const hal = () =>
   StreamLanguage.define(
-    clike({
-      name: 'hal',
-      keywords: keyWords(halKeywords),
-      atoms: keyWords(halAtoms),
-      dontAlignCalls: true,
+    simpleMode({
+      start: [
+        { regex: COMMAND, sol: true, token: 'keyword' },
+        { regex: /#.*/, token: 'comment' },
+        { regex: /\s+/, token: null },
+        { regex: /"[^"]*"?|'[^']*'?/, token: 'string' },
+        // A value from the ini file: [SECTION]KEY
+        { regex: /\[\w+\]\(?\w+\)?/, token: 'typeName' },
+        { regex: /<?=>?|<=/, token: 'operator' },
+        { regex: /(?:true|false)(?![\w.-])/i, token: 'atom' },
+        { regex: /[-+]?(?:0x[\da-f]+|(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(?![\w.-])/i, token: 'number' },
+        // Pins, signals, components
+        { regex: /[\w.:-]+/, token: 'propertyName' },
+        { regex: /./, token: null },
+      ],
+      languageData: {
+        commentTokens: { line: '#' },
+        name: 'hal',
+      },
     })
   )
-
-function keyWords(str: string): Record<string, boolean> {
-  const obj: Record<string, boolean> = {}
-  for (const w of str.split(/\s+/)) {
-    if (w) obj[w] = true
-  }
-  return obj
-}

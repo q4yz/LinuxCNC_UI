@@ -1,0 +1,48 @@
+schemaVersion: 1
+id: INT-0224
+title: HTTP router for the tools module
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: tools
+symbolKind: file
+reason: |-
+  HTTP router for the tools module.
+
+  The router is mounted by the registry under
+  ``/api/v1/modules/tools``. It exposes the three endpoints that
+  drive the machine and operator commands:
+
+  * ``POST /tools/{id}/target`` — set the target temperature for a
+    heating tool (extruder / heated_bed).
+  * ``POST /spindle`` — start / reverse / stop a spindle using the
+    canonical ``M3 S{speed}`` / ``M4 S{speed}`` / ``M5`` codes.
+  * ``POST /extruder`` — extrude or retract material on a 3D-printer
+    extruder axis (A) using relative (``G91``) ``G1 A{dist} F{speed}``
+    moves, restoring absolute (``G90``) mode afterwards.
+
+  The router acts as a strict anti-corruption layer. It validates
+  incoming HTTP payloads using Pydantic models, translates them into
+  internal Domain DTOs via dedicated mappers, and delegates execution
+  to the specialized service layer (:class:`SpindleDigitalService`,
+  :class:`ExtruderService`, and :class:`HeaterService`).
+
+  The router itself does not import ``hardware.*`` so the rule "no
+  router is allowed to import any hardware file" stays strictly enforced.
+
+  The router intentionally has no ``prefix`` argument — the registry
+  prefixes it when mounting.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.455Z
+updatedAt: 2026-12-28T23:01:18.099Z
+anchorHashes:
+  backend/machine/routers/tools.py#method:INT-0224:control_spindle: sha256:1545519b9362d931
+  backend/machine/routers/tools.py#method:INT-0224:control_extruder: sha256:73759b8fe8fb5449
+  backend/machine/routers/tools.py#method:INT-0224:set_tool_target: sha256:cdd1e8618bdf9989
+  backend/machine/routers/tools.py#method:INT-0224:get_spindle_state: sha256:297c995389ec2809

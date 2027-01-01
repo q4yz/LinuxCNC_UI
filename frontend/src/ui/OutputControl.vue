@@ -3,8 +3,6 @@
 // output takes — a toggle (switched [output_pin]), a slider (PWM pin, fan)
 // or a colour picker ([neopixel] chain) — set straight away (a slider on
 // release, a colour when the picker closes), like the I/O card.
-// The value shown is the machine's (base-thread snapshot), so a change
-// from G-code or another client shows up.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import Icon from "./Icon.vue";
@@ -42,6 +40,7 @@ const dragging = ref<number | null>(null);
 const picking = ref<string | null>(null);
 const busy = ref(false);
 
+// @intent:INT-0552 A macro button of kind "output"
 async function setValue(value: number) {
   const [, id] = parts.value;
   busy.value = true;
@@ -55,6 +54,7 @@ async function setValue(value: number) {
   }
 }
 
+// @intent:INT-0552 A macro button of kind "output"
 async function setColor(hex: string) {
   const [, id] = parts.value;
   try {
@@ -83,6 +83,7 @@ const widths = new WeakMap<Element, number>();
 /** The row the control sits in: the side-by-side (flex row) boxes around
  * it, up to the first box that stacks its children — a neighbouring row's
  * overflow (further up) is not this one's. */
+// @intent:INT-0552 A macro button of kind "output"
 function ancestors(): HTMLElement[] {
   const out: HTMLElement[] = [];
   let el = root.value?.parentElement ?? null;
@@ -96,8 +97,10 @@ function ancestors(): HTMLElement[] {
   return out;
 }
 
+// @intent:INT-0552 A macro button of kind "output"
 const overflowing = () => ancestors().some((el) => el.scrollWidth - el.clientWidth > 1);
 
+// @intent:INT-0552 A macro button of kind "output"
 async function fit() {
   if (!root.value) return;
   if (fitting) {
@@ -118,6 +121,7 @@ async function fit() {
     }
   }
 }
+// @intent:INT-0552 A macro button of kind "output"
 const refit = () => void fit();
 
 onMounted(() => {

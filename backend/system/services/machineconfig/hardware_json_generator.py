@@ -1,18 +1,4 @@
-"""Generate ``hardware.json`` — the backend's high-level hardware overview.
-
-``hardware.json`` is the canonical record of every pin, stepper,
-driver, tool, sensor, endstop, and fan the backend knows about.
-It is derived from the parsed Klipper graph at compile time and
-consumed by everything that needs to query the hardware
-(deployment tools, the console, future Remora firmware flasher)
-without parsing the raw config again.
-
-The payload conforms to the ``hardware.json`` v2 model in
-:mod:`backend.models.machineconfig.HardwareJsonModels`. Domain assembly
-is decomposed across ``hwjson_ids``, ``hwjson_motion``, ``hwjson_tools``,
-``hwjson_mcus``, and ``hwjson_features``; this module orchestrates those
-stages, validates the assembled payload, and writes it to disk.
-"""
+"""Generate ``hardware.json`` — the backend's high-level hardware overview."""
 
 from __future__ import annotations
 
@@ -37,6 +23,7 @@ from .parser.errors import MissingEstopSectionError
 logger = logging.getLogger("backend.services.machineconfig.hardware_json_generator")
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def build_hardware_json(
     graph: MachineConfigGraph,
     machine_name: str,
@@ -118,6 +105,7 @@ def build_hardware_json(
     return serialised
 
 
+# @intent:INT-0078 hardware.json is generated from the parsed graph as the backends' one hardware overview
 def write_hardware_json(
     path: Path,
     graph: MachineConfigGraph,

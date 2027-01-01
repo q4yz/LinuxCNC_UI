@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: INT-0153
+title: Mimics the linuxcnc.command() object
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: CommandMock
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0039 (The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.441Z
+updatedAt: 2026-12-28T23:01:18.069Z
+anchorHashes:
+  backend/common/hardware/mock/facade/CommandMock.py#method:INT-0153:state: sha256:ad4d1ba09ea0506a
+  backend/common/hardware/mock/facade/CommandMock.py#method:INT-0153:abort: sha256:774ce10c4608a24d
+  backend/common/hardware/mock/facade/CommandMock.py#method:INT-0153:auto: sha256:b90f71d5b0417395
+  backend/common/hardware/mock/facade/CommandMock.py#method:INT-0153:home: sha256:86af88705d3ced84
+  backend/common/hardware/mock/facade/CommandMock.py#method:INT-0153:unhome: sha256:66dc9d8edc65b78c
+  backend/common/hardware/mock/facade/CommandMock.py#method:INT-0153:teleop_enable: sha256:90b21285c54d9b3c
+  backend/common/hardware/mock/facade/CommandMock.py#method:INT-0153:jog: sha256:490fb4cb7761278f
+  backend/common/hardware/mock/facade/CommandMock.py#method:INT-0153:mode: sha256:bd529658015d5d5b
+  backend/common/hardware/mock/facade/CommandMock.py#method:INT-0153:wait_complete: sha256:1fa75b696bf26a5f
+  backend/common/hardware/mock/facade/CommandMock.py#method:INT-0153:setp: sha256:2c734233eb2bd2fb
+  backend/common/hardware/mock/facade/CommandMock.py#method:INT-0153:mdi: sha256:3cfd597da941ee63
+  backend/common/hardware/mock/facade/CommandMock.py#method:INT-0153:program_open: sha256:6c2e546dbf2f0edc
+  backend/common/hardware/mock/facade/CommandMock.py#method:INT-0153:feedrate: sha256:7d934177c8823a36
+  backend/common/hardware/mock/facade/CommandMock.py#method:INT-0153:maxvel: sha256:05217122193d6998
+  backend/common/hardware/mock/facade/CommandMock.py#method:INT-0153:_line_count: sha256:89b0029944677a84

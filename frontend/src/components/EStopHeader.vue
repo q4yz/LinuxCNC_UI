@@ -2,15 +2,6 @@
 // Global Emergency Stop header. Pinned to the top-right of the
 // shell so the operator can press it regardless of the active
 // route. ``App.vue`` mounts it once outside the scrolling ``<main>``.
-//
-// The header now carries a small machine-state readout directly
-// under the button. The state string comes from the canonical
-// State Facade (``stores/stateFacade.js::systemState``) which
-// always tracks the current LinuxCNC facet — high-resolution
-// vocabulary (Estop / PowerOff / Idle / Running / Paused /
-// Loaded / Offline / Updating / Failure). State changes are not
-// written to the console: a probing or homing sequence flips
-// Loaded / Busy on every move and flooded it.
 
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
@@ -56,6 +47,7 @@ onBeforeUnmount(() => {
   if (busyTimer) clearTimeout(busyTimer)
 })
 
+// @intent:INT-0362 Global Emergency Stop header
 async function pressEStop() {
   // Critical path: always engage. No state check, no toggle — the
   // header button is the safety-critical control surface and must
@@ -104,8 +96,8 @@ const stateBadgeClass = computed(() => {
         'text-white font-extrabold uppercase tracking-widest text-xl',
         'border-4 rounded-md transition-all focus:outline-none',
         isEstop
-          ? 'bg-red-900 border-black scale-95 translate-y-1' // Darker, pushed-in look
-          : 'bg-red-600 hover:bg-red-500 active:bg-red-800 border-red-900' // Bright, popped-out look
+          ? 'bg-estop-pressed border-black scale-95 translate-y-1' // Darker, pushed-in look
+          : 'bg-red-600 hover:bg-red-500 active:bg-estop-active border-estop-pressed' // Bright, popped-out look
       ]"
       :aria-pressed="isEstop"
       aria-label="Emergency Stop"

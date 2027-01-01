@@ -1,0 +1,43 @@
+schemaVersion: 1
+id: INT-0245
+title: Loads the active bed mesh into the realtime bedmesh component
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: BedMeshLoader
+symbolKind: file
+reason: |-
+  Loads the active bed mesh into the realtime ``bedmesh`` component
+  (Remora-m8p ``LinuxCNC/Components/BedMesh``, ``BedMeshHalMapper``).
+
+  ``machine_config/bed_mesh_active.txt`` (``x y z`` per point, row by row,
+  X fastest; the system service activates a mesh by writing it, a probed
+  mesh is written there too) is the truth. A worker checks it every
+  :data:`POLL_S`: when it changed, or when the component has no mesh (it
+  was just loaded with LinuxCNC), the points go in one per servo period
+  (``load-index`` / ``load-value``, toggle ``load-strobe``, wait for
+  ``load-ack``), then the grid and a ``commit``: the component takes the
+  whole mesh over at once and ramps to it, so loading never jumps Z.
+
+  Nothing happens on a machine without the component (no ``[bed_mesh]``).
+
+  Related: INT-0065 (Probing, Z tilt, bed mesh and leveling share one MDI probing routine)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.476Z
+updatedAt: 2026-12-28T23:01:18.109Z
+anchorHashes:
+  backend/machine/services/motion/BedMeshLoader.py#method:INT-0245:parse_mesh: sha256:e2d0595068a90cdc
+  backend/machine/services/motion/BedMeshLoader.py#method:INT-0245:_bed_mesh_pins: sha256:ad56228783d4ca6b
+  backend/machine/services/motion/BedMeshLoader.py#method:INT-0245:_wait: sha256:66d2475986807b6b
+  backend/machine/services/motion/BedMeshLoader.py#method:INT-0245:load: sha256:ff4d54efd30b0d02
+  backend/machine/services/motion/BedMeshLoader.py#method:INT-0245:check_once: sha256:5dbb329fb16a68f1
+  backend/machine/services/motion/BedMeshLoader.py#method:INT-0245:start: sha256:4f2357f2253257a5
+  backend/machine/services/motion/BedMeshLoader.py#method:INT-0245:stop: sha256:88f43e1d8ae537c6
+  backend/machine/services/motion/BedMeshLoader.py#method:INT-0245:_run: sha256:802ce8560e39df88
+  backend/machine/services/motion/BedMeshLoader.py#method:INT-0245:get_bed_mesh_loader: sha256:c6040239ae745c3b

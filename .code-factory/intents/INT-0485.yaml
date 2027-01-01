@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0485
+title: Reads an STL, OBJ or 3MF file into plain geometries (mm, as drawn)
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: modelLoader
+symbolKind: file
+reason: |-
+  Reads an STL, OBJ or 3MF file into plain geometries (mm, as drawn). The
+  loaders are only fetched when a model is read.
+
+  Related: INT-0112 (The machine body: uploaded models that move by the axis directions the operator picks)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.547Z
+updatedAt: 2026-12-28T23:01:18.211Z
+anchorHashes:
+  frontend/src/helpers/modelLoader.ts#method:INT-0485:parseModel: sha256:930b1d543ed00bab
+  frontend/src/helpers/modelLoader.ts#method:INT-0485:surfaces: sha256:a9c4edcc05cbe8f2

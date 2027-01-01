@@ -1,12 +1,11 @@
-// The Calibration tab's badge: reminders due. The view sets it whenever it
-// lists the calibrations; the sidebar also polls it (slowly) so the badge
-// shows without opening the tab.
+// The Calibration tab's badge: reminders due.
 import { ref } from "vue";
 import { calibrationFacade } from "../facades/calibrationFacade";
 
 const due = ref(0);
 let polling: ReturnType<typeof setInterval> | null = null;
 
+// @intent:INT-0426 The Calibration tab's badge: reminders due
 async function poll() {
   try {
     due.value = (await calibrationFacade.list()).due ?? 0;
@@ -15,6 +14,7 @@ async function poll() {
   }
 }
 
+// @intent:INT-0426 The Calibration tab's badge: reminders due
 export function useCalibrationDue() {
   return {
     due,

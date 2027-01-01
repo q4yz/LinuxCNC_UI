@@ -1,22 +1,6 @@
 // Result of a write-side command dispatched to a facade. Wraps the
 // generated client's response in a small typed shape so callers
 // never branch on snake_case / discriminated-union details.
-//
-// ``ok`` is the single source of truth for "did the command land".
-// ``failed`` is a derived convenience getter — UI code should prefer
-// ``if (result.failed) { … }`` over negating ``ok`` so the typo class
-// of bug ("``!result.success``" returning ``undefined`` instead of a
-// boolean) becomes structurally impossible.
-//
-// ``message`` is the optional wire-echo for success responses (the
-// MDI string returned by the backend, a G-code diagnostic, etc.) and
-// may be empty. It is *not* settable through ``failure()``; the
-// failure path carries its operator-facing text in ``failureReason``.
-//
-// ``statusCode`` carries the HTTP status from the API error when
-// the dispatch failed. ``null`` when the request never produced a
-// response (network drop, abort). 2xx is never set explicitly because
-// the success path always observes a parsed body.
 
 export type CommandResultParams = {
   ok: boolean;
@@ -102,6 +86,7 @@ export class CommandResult {
     return this._statusCode;
   }
 
+  // @intent:INT-0450 Result of a write-side command dispatched to a facade
   static success(params: CommandResultSuccessParams = {}): CommandResult {
     return new CommandResult({
       ok: true,

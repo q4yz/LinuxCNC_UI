@@ -1,8 +1,6 @@
 <script setup lang="ts">
 // Camera display preferences (per detected device): custom name,
-// rotation, mirror, hide-from-cycle, remove IP camera. Rendered as the
-// editor of the ``camera.preferences`` UI setting; the IP camera URL
-// has its own setting editor (``SettingIpCameraUrl``).
+// rotation, mirror, hide-from-cycle, remove IP camera.
 import { onMounted } from "vue";
 import { storeToRefs } from "pinia";
 
@@ -22,6 +20,7 @@ const {
   streamMessage,
 } = storeToRefs(store);
 
+// @intent:INT-0381 Camera display preferences (per detected device)
 function preferenceFor(id: string) {
   return cameraPreferences.value[id] ?? defaultPreferenceForActive();
 }
@@ -34,6 +33,7 @@ function preferenceFor(id: string) {
 // schema stay in sync.
 const ROTATE_OPTIONS: readonly number[] = [0, 90, 180, 270];
 
+// @intent:INT-0381 Camera display preferences (per detected device)
 function updateBooleanPreference(
   id: string,
   key: EditablePreferenceKey,
@@ -43,6 +43,7 @@ function updateBooleanPreference(
   store.updatePreference(id, key, target.checked);
 }
 
+// @intent:INT-0381 Camera display preferences (per detected device)
 function updateRotatePreference(id: string, value: number): void {
   store.updatePreference(id, "rotate", value);
 }
@@ -53,6 +54,7 @@ function updateRotatePreference(id: string, value: number): void {
  * round-trip, so the persisted settings never orphan the removed
  * camera's custom name.
  */
+// @intent:INT-0381 Camera display preferences (per detected device)
 async function confirmRemove(device: CameraDevice | null | undefined): Promise<void> {
   if (!device || device.source !== "ip") return;
   const shouldRemove = await useConfirm({
@@ -157,7 +159,7 @@ onMounted(() => {
                 :class="[
                   'rounded px-2 py-0.5 text-xs font-semibold transition-colors',
                   preferenceFor(device.id).rotate === angle
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-blue-600 text-on-primary'
                     : 'text-gray-300 hover:bg-gray-700',
                 ]"
                 @click="updateRotatePreference(device.id, angle)"

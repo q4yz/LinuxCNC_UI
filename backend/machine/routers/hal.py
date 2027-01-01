@@ -1,14 +1,4 @@
-"""HTTP router for the machine's HAL pins (the Debug page's pin tree).
-
-``/layout``: every IN and OUT pin, from live ``halcmd`` introspection (or
-its mock fallback) via :class:`HalPinSignalService`, cached;
-``/pins``: every pin with its value, fresh; the pin values router reads
-the ones on screen. (The Visual HAL editor and its ``.hal`` file
-reading / saving were removed.)
-
-This stays a machine-backend-only concern: the system backend never
-imports anything from this module.
-"""
+"""HTTP router for the machine's HAL pins (the Debug page's pin tree)."""
 from __future__ import annotations
 
 import logging
@@ -30,6 +20,7 @@ router = APIRouter(prefix="/api/v1/hal", tags=["hal"])
     summary="Get every HAL pin",
     description="Every available IN pin and OUT pin (live HAL introspection, cached); `signals` is empty.",
 )
+# @intent:INT-0210 HTTP router for the machine's HAL pins (the Debug page's pin tree)
 def get_layout() -> HalLayoutResponse:
     base = get_hal_pin_signal_service().get_layout()
     return HalLayoutResponse(in_pins=base.in_pins, out_pins=base.out_pins, signals=[])
@@ -45,6 +36,7 @@ def get_layout() -> HalLayoutResponse:
     ),
     operation_id="getHalPinStates",
 )
+# @intent:INT-0210 HTTP router for the machine's HAL pins (the Debug page's pin tree)
 def get_pin_states() -> HalPinStatesResponse:
     read_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     return HalPinStatesResponse(pins=get_hal_pin_signal_service().read_pin_states(), read_at=read_at)

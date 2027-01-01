@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: INT-0486
+title: Single point every UI surface uses to open the universal editor
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: openInEditor
+symbolKind: file
+reason: |-
+  Single point every UI surface uses to open the universal editor
+  (issue #132).
+
+  Contract
+  --------
+      openInEditor({ source, name, readOnly = false })
+
+      source   →  one of EDITOR_SOURCES:
+                    'profiles' | 'machines'
+                  | 'm_codes' | 'programs' | 'macros' | 'machine_log'
+      name     →  filename (or path under ``profiles``)
+      readOnly →  optional; the log sources are always read-only
+
+  The helper validates ``source`` against the enum so a typo does
+  not silently navigate to a route the editor cannot serve.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.547Z
+updatedAt: 2026-12-28T23:01:18.211Z
+anchorHashes:
+  frontend/src/helpers/openInEditor.ts#method:INT-0486:openInEditor: sha256:a88f6e00717c1c54

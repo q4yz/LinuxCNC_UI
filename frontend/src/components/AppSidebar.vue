@@ -21,9 +21,11 @@ const { isMachineOnline, isStarting, wakeMachine } = useMachineOnline();
 
 // 2. FIXED: Added .value because isMachineOnline is a reactive ref in the script block.
 // If it is null (loading) or false (offline), !isMachineOnline.value will be true, disabling the item.
+// @intent:INT-0359 AppSidebar
 const isDisabled = (item: any) => item.activeMachineOnly && !isMachineOnline.value;
 
 
+// @intent:INT-0359 AppSidebar
 function navigate(view: string) {
   router.push({ name: view })
 }
@@ -43,6 +45,7 @@ const builtinItems = [
 // a tab whose route needs a permission (Config, Debug: admins) is hidden
 // from everyone else (router/guards/permissionGuard.ts)
 const auth = useAuthStore();
+// @intent:INT-0359 AppSidebar
 const permissionOf = (id: string) => router.getRoutes().find((r) => r.name === id)?.meta?.permission as string | undefined;
 const navItems = computed(() => {
   void auth.me; // re-evaluate when the login changes
@@ -70,11 +73,14 @@ startPolling();
   >
     <!-- Header & Toggle -->
     <div class="p-4 border-b border-gray-700 flex items-center h-16 shrink-0" :class="isCollapsed ? 'justify-center' : 'justify-between'">
-      <h1 v-if="!isCollapsed" class="text-xl font-bold tracking-wider text-blue-400 whitespace-nowrap overflow-hidden">LinuxCNC</h1>
+      <h1 v-if="!isCollapsed" class="flex items-center gap-2 text-xl font-bold tracking-wider text-gray-100 whitespace-nowrap overflow-hidden">
+        <img src="/favicon.svg" alt="" class="h-9 w-9" />
+        Kutter
+      </h1>
 
       <button
         @click="isCollapsed = !isCollapsed"
-        class="text-gray-400 hover:text-white transition-colors focus:outline-none"
+        class="text-gray-400 hover:text-strong transition-colors focus:outline-none"
       >
         <!-- Hamburger Icon -->
         <svg v-if="isCollapsed" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
@@ -97,7 +103,7 @@ startPolling();
           isDisabled(item)
             ? 'text-gray-600 cursor-not-allowed opacity-40 bg-gray-800 border-transparent'
             : activeId === item.id
-              ? 'bg-blue-600 text-white border-blue-400'
+              ? 'bg-blue-600 text-on-primary border-blue-400'
               : 'text-gray-400 hover:bg-gray-700 hover:text-gray-200 border-transparent',
           isCollapsed ? 'justify-center' : 'justify-start'
         ]"

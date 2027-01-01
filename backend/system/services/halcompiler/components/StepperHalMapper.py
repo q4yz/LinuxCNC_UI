@@ -1,35 +1,4 @@
-"""Joint + axis -> :class:`HalFragment` (`.agent/component/stepper.md`).
-
-Class A only (software `stepgen`) for this pass — see
-`.agent/component/README.md` § 2. A class B/C machine needs a
-different per-joint body (position-command, or a hard reject); that
-mapper lands when Phase 2/3 needs it, not here.
-
-Home-switch wiring is resolved per **joint**, not once per axis: a
-dual-motor (gantry) axis's second stepper can declare its own,
-distinct switch (`hardware_json_generator.py`'s per-joint `endstop`
-field) — sharing one switch across every joint on the axis would
-leave that second switch permanently unwired, which is exactly what
-used to happen (a real HAL bug: LinuxCNC homes a gantry expecting
-independent switches per joint so it can square the gantry; blinding
-one motor to the other's switch causes an immediate position error
-during the latch phase). A joint with no switch of its own falls back
-to its axis's `endstop` — the common case (a single-joint axis, or a
-gantry whose second motor genuinely shares one physical switch)
-behaves exactly as before.
-
-Two axes can also share one physical endstop (PrintNC-WEBGUI's X and
-Z both home off "home-xz") — `stepper.md` documents `net
-<axis>-home-sw => joint.N.home-sw-in` once per (axis, joint) pair.
-The signal name is derived from the **endstop's own id**
-(`<endstop_id>-sw`), not the axis id — two axes (or two joints)
-referencing the same endstop id then naturally produce the same
-signal name, so they collapse onto one writer with two-or-more
-readers instead of two writers fighting over one physical pin. The
-assembler is what actually de-duplicates the resulting
-:class:`PinRequest` (same signal requested twice) down to a single
-route.
-"""
+"""Joint + axis -> :class:`HalFragment` (`.agent/component/stepper.md`)."""
 
 from __future__ import annotations
 
@@ -38,6 +7,7 @@ from typing import Mapping
 from mappers.machineconfig import PinStringMapper
 from models.machineconfig.HardwareJsonModels import Axis, Endstop, Stepper
 from models.machineconfig.HalFragmentModels import HalFragment, PinRequest, PinRole
+from ..netlist import get_signal
 
 #: LinuxCNC `stepgen` defaults PrintNC-WEBGUI's Machine.hal uses for
 #: every joint — see stepper.md § 3. Not user-configurable yet; every
@@ -72,9 +42,7 @@ class StepperHalMapper:
             if endstop is None:
                 continue
             endstop_signal = f"{endstop.id}-sw"
-            fragment.nets.append(
-                f"net {endstop_signal} => joint.{joint.joint_number}.home-sw-in"
-            )
+            get_signal(endstop_signal).read(f"joint.{joint.joint_number}.home-sw-in")
             if endstop.id in requested_endstop_ids:
                 continue
             requested_endstop_ids.add(endstop.id)
@@ -89,6 +57,7 @@ class StepperHalMapper:
 
         return fragment
 
+    # @intent:INT-0010 Home switches are wired per joint; the signal is named after the endstop
     @staticmethod
     def _joint(fragment: HalFragment, axis_id: str, joint: Stepper, index: int) -> None:
         n = joint.joint_number
@@ -103,22 +72,18 @@ class StepperHalMapper:
         # exactly this `y`/`y2` split for their dual-Y gantry.
         pos_prefix = axis_id if index == 1 else f"{axis_id}{index}"
 
-        fragment.setp.extend(
-            [
-                f"setp stepgen.{n}.position-scale [JOINT_{n}]SCALE",
-                f"setp stepgen.{n}.steplen {_STEPLEN_NS}",
-                f"setp stepgen.{n}.stepspace {_STEPSPACE_NS}",
-                f"setp stepgen.{n}.dirhold {_DIRHOLD_NS}",
-                f"setp stepgen.{n}.dirsetup {_DIRSETUP_NS}",
-                f"setp stepgen.{n}.maxaccel [JOINT_{n}]STEPGEN_MAXACCEL",
-            ]
+        stepgen = f"stepgen.{n}"
+        fragment.set(
+            stepgen,
+            position_scale=f"[JOINT_{n}]SCALE",
+            steplen=_STEPLEN_NS,
+            stepspace=_STEPSPACE_NS,
+            dirhold=_DIRHOLD_NS,
+            dirsetup=_DIRSETUP_NS,
+            maxaccel=f"[JOINT_{n}]STEPGEN_MAXACCEL",
         )
-        fragment.nets.extend(
-            [
-                f"net {pos_prefix}pos-cmd joint.{n}.motor-pos-cmd => stepgen.{n}.position-cmd",
-                f"net {pos_prefix}pos-fb stepgen.{n}.position-fb => joint.{n}.motor-pos-fb",
-            ]
-        )
+        get_signal(f"{pos_prefix}pos-cmd").write(f"joint.{n}.motor-pos-cmd").read(f"{stepgen}.position-cmd")
+        get_signal(f"{pos_prefix}pos-fb").write(f"{stepgen}.position-fb").read(f"joint.{n}.motor-pos-fb")
 
         StepperHalMapper._pin_export(fragment, joint.step_pin, PinRole.STEP, joint_id, n)
         StepperHalMapper._pin_export(fragment, joint.dir_pin, PinRole.DIR, joint_id, n)
@@ -135,9 +100,7 @@ class StepperHalMapper:
         # none) still needs LinuxCNC's own amp-enable-out driving the
         # stepgen internally — that requirement doesn't depend on
         # whether a hardware pin is also being routed for it.
-        fragment.nets.append(
-            f"net {joint_id}-enable joint.{n}.amp-enable-out => stepgen.{n}.enable"
-        )
+        get_signal(f"{joint_id}-enable").write(f"joint.{n}.amp-enable-out").read(f"{stepgen}.enable")
 
         enable_pin = joint.enable_pin
         if enable_pin:
@@ -150,6 +113,7 @@ class StepperHalMapper:
                 )
             )
 
+    # @intent:INT-0010 Home switches are wired per joint; the signal is named after the endstop
     @staticmethod
     def _pin_export(
         fragment: HalFragment,
@@ -162,7 +126,7 @@ class StepperHalMapper:
             return
         stepgen_pin = "step" if role is PinRole.STEP else "dir"
         signal = f"{joint_id}-{role.value}"
-        fragment.nets.append(f"net {signal} <= stepgen.{joint_number}.{stepgen_pin}")
+        get_signal(signal).write(f"stepgen.{joint_number}.{stepgen_pin}")
         fragment.requests.append(
             PinRequest(signal=signal, role=role, pin=PinStringMapper.from_string(raw), owner=joint_id)
         )

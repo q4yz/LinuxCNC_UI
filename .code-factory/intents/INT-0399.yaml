@@ -1,0 +1,38 @@
+schemaVersion: 1
+id: INT-0399
+title: JogControls
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: JogControls
+symbolKind: file
+reason: |-
+  The position is kept as log10(mm/s) whatever the slider's scale is
+  (setting ``jog.speed_scale``): + and - then change the speed by the same
+  factor, slow or fast. Only the slider itself is converted.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.535Z
+updatedAt: 2026-12-29T14:39:13.858Z
+anchorHashes:
+  frontend/src/components/machine/JogControls.vue#method:INT-0399:clampSlider: sha256:326c57b86c9b28c3
+  frontend/src/components/machine/JogControls.vue#method:INT-0399:setSliderPos: sha256:2650fe30f68abbd1
+  frontend/src/components/machine/JogControls.vue#method:INT-0399:nudgeSlider: sha256:98fc3bcfb8ad70be
+  frontend/src/components/machine/JogControls.vue#method:INT-0399:focusEl: sha256:86ca9085c2adb4a9
+  frontend/src/components/machine/JogControls.vue#method:INT-0399:isTypingInField: sha256:ee0ba63808935f10
+  frontend/src/components/machine/JogControls.vue#method:INT-0399:activate: sha256:7990d03169aac294
+  frontend/src/components/machine/JogControls.vue#method:INT-0399:focusAndActivate: sha256:87fdd40488ed1720
+  frontend/src/components/machine/JogControls.vue#method:INT-0399:deactivate: sha256:1a28382f180941f5
+  frontend/src/components/machine/JogControls.vue#method:INT-0399:handleFocusOut: sha256:a2343f0b6eb22193
+  frontend/src/components/machine/JogControls.vue#method:INT-0399:startJog: sha256:f78e0fe8751fb146
+  frontend/src/components/machine/JogControls.vue#method:INT-0399:pressJog: sha256:4fc42b1deb2251fc
+  frontend/src/components/machine/JogControls.vue#method:INT-0399:stopJog: sha256:0f77354604b899b6
+  frontend/src/components/machine/JogControls.vue#method:INT-0399:stopAllJogging: sha256:db46892a3733af06
+  frontend/src/components/machine/JogControls.vue#method:INT-0399:handleKeyDown: sha256:6ed017ec82e03d44
+  frontend/src/components/machine/JogControls.vue#method:INT-0399:handleKeyUp: sha256:bc5bdd39ff10d40d
+  frontend/src/components/machine/JogControls.vue#method:INT-0399:handleWindowBlur: sha256:f334ee0ed9bc4f94

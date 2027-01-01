@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0462
+title: Accounts and logins (#131)
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: authFacade
+symbolKind: file
+reason: |-
+  Accounts and logins (#131): ``/api/v1/auth`` and ``/api/v1/users`` on
+  the system backend. Reads and commands throw an ``Error`` whose
+  message is the backend's reason (shown to the operator as is).
+
+  Related: INT-0094 (The client keeps the session token and hides what the role may not open)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.543Z
+updatedAt: 2026-12-28T23:01:18.201Z
+anchorHashes:
+  frontend/src/facades/authFacade.ts#method:INT-0462:call: sha256:02f66408b9452ddf

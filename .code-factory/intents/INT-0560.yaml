@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: INT-0560
+title: Bed mesh page
+status: ACTIVE
+language: typescript
+framework: vue
+layer: view
+symbolName: BedMeshView
+symbolKind: file
+reason: |-
+  Bed mesh page: saved meshes (system service) as a list, the selected
+  one as a heatmap you can edit, and the compensation switch (machine
+  backend — only while a LinuxCNC session runs). See bedMeshFacade.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.559Z
+updatedAt: 2026-12-28T23:01:18.241Z
+anchorHashes:
+  frontend/src/views/BedMeshView.vue#method:INT-0560:run: sha256:94ccf3a9148eb4b6
+  frontend/src/views/BedMeshView.vue#method:INT-0560:refresh: sha256:b51a103ea85cde58
+  frontend/src/views/BedMeshView.vue#method:INT-0560:select: sha256:e7542a9052a06c9c
+  frontend/src/views/BedMeshView.vue#method:INT-0560:activate: sha256:f1a5f09024e4846c
+  frontend/src/views/BedMeshView.vue#method:INT-0560:remove: sha256:5f92886e9b586848
+  frontend/src/views/BedMeshView.vue#method:INT-0560:startEdit: sha256:8c87750087ae9f24
+  frontend/src/views/BedMeshView.vue#method:INT-0560:setCell: sha256:1938ad4024144898
+  frontend/src/views/BedMeshView.vue#method:INT-0560:saveEdit: sha256:8040a237ea86b188
+  frontend/src/views/BedMeshView.vue#method:INT-0560:openCreate: sha256:04df4de42189dd48
+  frontend/src/views/BedMeshView.vue#method:INT-0560:create: sha256:2c34ca32bf2d7a44
+  frontend/src/views/BedMeshView.vue#method:INT-0560:loadCompensation: sha256:4ff94265074845fb
+  frontend/src/views/BedMeshView.vue#method:INT-0560:toggleCompensation: sha256:d27b41a9167484bc
+  frontend/src/views/BedMeshView.vue#method:INT-0560:probe: sha256:21205f9849200982

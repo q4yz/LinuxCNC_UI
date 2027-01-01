@@ -1,30 +1,4 @@
-"""HTTP router for the axis module.
-
-The axis module owns two kinds of endpoints:
-
-* ``POST /home`` — dispatch a home command via the
-  :class:`AxisService` facade. The endpoint always switches to
-  ``MODE_MANUAL`` first so a stale ``MODE_AUTO`` does not silently
-  swallow the home command. The handler is a thin wrapper around
-  :func:`get_axis_service` from :mod:`services.motion.AxisService`; the
-  axis module does not own the business logic, only the HTTP edge.
-
-* (Historically) jog REST endpoints — ``/jog``, ``/jog/keepalive``,
-  ``/jog/stop`` were deprecated in favour of the ``/ws/telemetry``
-  WebSocket channel and are no longer registered here.
-
-The state / mode / MDI endpoints moved to
-:mod:`state.router` when the HTTP surface was split
-along semantic lines (axis-motion actions vs. machine-task
-actions). The two routers each call into their own dedicated
-service singleton (``StateService`` / ``AxisService``).
-
-The router is mounted under ``/api/v1/modules/axis`` by the
-registry, so the home endpoint is reachable at
-``POST /api/v1/modules/axis/home``. The tag stays
-``modules:axis`` so the regenerated OpenAPI client keeps
-``homeAxis`` under ``ModulesAxisService`` on the frontend.
-"""
+"""HTTP router for the axis module."""
 from __future__ import annotations
 
 from fastapi import APIRouter
@@ -51,6 +25,7 @@ router = APIRouter(
     operation_id="homeAxis",
     response_model=AxisStatusResponse,
 )
+# @intent:INT-0205 HTTP router for the axis module
 def _home_axis_endpoint(cmd: HomeAxisCommand) -> AxisStatusResponse:
     """Dispatch a home command via the facade.
 
@@ -70,6 +45,7 @@ def _home_axis_endpoint(cmd: HomeAxisCommand) -> AxisStatusResponse:
     operation_id="axisSettings",
     response_model=AxisStatusResponse,
 )
+# @intent:INT-0205 HTTP router for the axis module
 def _axis_settings_endpoint(cmd: AxisSettingsCommand) -> AxisStatusResponse:
     """Apply axis speed settings to the running LinuxCNC session."""
     get_axis_service().update_settings(cmd.multiplier, cmd.absolute_speed_limit)

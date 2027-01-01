@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: INT-0282
+title: /api/v1/settings — the central UI settings store
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: ui_settings
+symbolKind: file
+reason: |-
+  ``/api/v1/settings`` — the central UI settings store.
+
+  Served by the system service so settings stay available while the
+  machine backend is offline. See ``services/UiSettingsService.py`` and
+  ``core/UiSettingsStore.py``.
+
+  Per caller: an admin reads and writes the shared set; a user reads it with
+  their own changes on top and writes their own; viewers and the agent read
+  the shared set (``UiSettingsService.*_for``).
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.493Z
+updatedAt: 2026-12-28T23:01:18.125Z
+anchorHashes:
+  backend/system/routers/ui_settings.py#method:INT-0282:list_settings: sha256:15c47242af818290
+  backend/system/routers/ui_settings.py#method:INT-0282:read_setting: sha256:e085132448ae75b6
+  backend/system/routers/ui_settings.py#method:INT-0282:write_setting: sha256:cbe4a5c72341fc88
+  backend/system/routers/ui_settings.py#method:INT-0282:reset_setting: sha256:fb302d608fa2c281

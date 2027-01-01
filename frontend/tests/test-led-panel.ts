@@ -1,4 +1,4 @@
-// Structural guard for the I/O card's LED section (`.agent/component/neopixel.md`):
+// Structural guard for the I/O card's LED rows (`.agent/component/neopixel.md`):
 // a colour picker per segment of each [neopixel] chain, "off" per chain.
 //
 // Run with: ``node --test frontend/tests/test-led-panel.ts``
@@ -33,16 +33,14 @@ test("a colour picker per segment, sent with its first LED; off per chain", () =
   const panel = read("components/io/LedControls.vue");
   assert.match(panel, /v-for="seg in led\.segments"[\s\S]*?type="color"[\s\S]*?@change="pick\(led\.id, seg\.first, \$event\)"/);
   assert.match(panel, /@click="off\(led\.id\)"/);
-  assert.match(panel, /<div v-if="leds\.length" class="space-y-4" data-testid="led-panel">/, "hidden on a machine without LEDs");
 });
 
-test("one card: the LEDs are a section of the I/O card", () => {
+test("one card: the LEDs are rows of the I/O card", () => {
   const io = read("components/io/IoPanel.vue");
   assert.match(io, /import LedControls from "\.\/LedControls\.vue"/);
-  assert.match(io, /<div v-if="leds\.length"[\s\S]*?<LedControls \/>/);
-  assert.match(io, /:title="leds\.length \? 'I\/O & LEDs' : 'I\/O'"/);
+  assert.match(io, /<BaseCard title="I\/O"/);
   assert.doesNotMatch(read("layout/panelComponents.ts"), /leds:/);
-  assert.match(read("layout/pagePanels.ts"), /\{ id: "io", label: "I\/O & LEDs", gate: "I\/O" \}/);
+  assert.match(read("layout/pagePanels.ts"), /\{ id: "io", label: "I\/O", gate: "I\/O" \}/);
   assert.doesNotMatch(read("layout/pagePanels.ts"), /\{ id: "leds"/);
 });
 

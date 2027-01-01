@@ -1,0 +1,47 @@
+schemaVersion: 1
+id: INT-0530
+title: Camera module Pinia store
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: cameraStore
+symbolKind: file
+reason: |-
+  Camera module Pinia store. Owns the device list, the per-camera
+  preferences working copy, the active-camera pointer, and the
+  diagnostic stream message.
+
+  Persistence goes through the central UI settings
+  (``settings/definitions/camera``):
+    * ``camera.preferences`` — the per-device map. The store keeps a
+      camelCase working copy (``cameraPreferences``) so typing a custom
+      name never fights a save echo; writes are **serialised** through
+      one promise chain so rapid keystrokes reach the server in order.
+    * ``camera.ip_camera_url`` — critical (the machine backend reads it),
+      so ``deleteIpCamera`` reads it fresh before deciding to clear it.
+    * On unmount the in-flight write is awaited via
+      ``awaitInFlightPreferenceWrite`` so the last keystroke survives
+      page navigation.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.556Z
+updatedAt: 2026-12-28T23:01:18.229Z
+anchorHashes:
+  frontend/src/stores/cameraStore.ts#method:INT-0530:defaultPreferenceForActive: sha256:2ccd2a302d429573
+  frontend/src/stores/cameraStore.ts#method:INT-0530:writePreferences: sha256:d6a757ba46d4c377
+  frontend/src/stores/cameraStore.ts#method:INT-0530:awaitInFlightPreferenceWrite: sha256:bd0c36aac2928f48
+  frontend/src/stores/cameraStore.ts#method:INT-0530:fetchDevices: sha256:9596003430af1640
+  frontend/src/stores/cameraStore.ts#method:INT-0530:hydratePreferences: sha256:1e2c2f05e5c0a0d7
+  frontend/src/stores/cameraStore.ts#method:INT-0530:refreshStreamMessage: sha256:ae5c93d28084e24a
+  frontend/src/stores/cameraStore.ts#method:INT-0530:probeStreamFailure: sha256:27d8d6df569287c8
+  frontend/src/stores/cameraStore.ts#method:INT-0530:mergeStoredCamerasIntoDevices: sha256:d4d4ffdcd5bcc44c
+  frontend/src/stores/cameraStore.ts#method:INT-0530:visibleDevices: sha256:de204420a9277f49
+  frontend/src/stores/cameraStore.ts#method:INT-0530:cycleCamera: sha256:75b8a6e9db010d07
+  frontend/src/stores/cameraStore.ts#method:INT-0530:ensurePreference: sha256:1a6e1da6e9a05f4b
+  frontend/src/stores/cameraStore.ts#method:INT-0530:updatePreference: sha256:62de5969ad0fd1cb
+  frontend/src/stores/cameraStore.ts#method:INT-0530:deleteIpCamera: sha256:19317721828cbb9a

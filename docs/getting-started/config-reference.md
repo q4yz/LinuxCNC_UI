@@ -16,7 +16,8 @@ The board (a Remora board on SPI, Ethernet, a CAN node, a VFD). One `[mcu]`; mor
 [mcu]
 #connection: remora-spi
 #   How the host reaches the board: remora-spi, remora-eth, remora-can (a CAN node behind a
-#   remora-spi hub), parallelport, vfd_rs485, ethercat, usb_arduino, dummy.
+#   remora-spi hub), parallelport, vfd_rs485, io_board (a slow USB IO board, see
+#   [io_board]), ethercat, usb_arduino, dummy.
 #board:
 #   The board's name (e.g. BIGTREETECH OCTOPUS). On remora-spi it also picks the
 #   firmware family: an LPC1768 / LPC1769 board (SKR v1.1 - v1.4, MKS SBASE / SGEN L,
@@ -24,7 +25,9 @@ The board (a Remora board on SPI, Ethernet, a CAN node, a VFD). One `[mcu]`; mor
 #   sync; any other name (or none) is an STM32 board.
 #interface:
 #   The transport's device: the spidev path for remora-spi, socket:// for remora-eth, a
-#   serial port for vfd_rs485.
+#   serial port for vfd_rs485 and io_board.
+#baud_rate:
+#   The serial line speed (vfd_rs485: 9600, io_board: leave it out, see [io_board]).
 #board_reset_pin:
 #   A pin on the Remora board that resets it (remora-spi / remora-eth).
 ```
@@ -77,6 +80,29 @@ canbus_uuid:
 #   The hub's MCU name; default the machine's only remora-spi MCU.
 #mandatory: True
 #   Losing the node means E-stop.
+```
+
+### [io_board]
+
+A slow IO board on USB (Remora node firmware): digital inputs, outputs and
+move-based motors, through one userspace HAL component `io-<name>`. The same as
+`[mcu <name>]` with `connection: io_board` (and `interface` for `serial`). Its pins
+are prefixed `<name>:`, e.g. `pin: ams:PB4`; `!` inverts, `^` / `~` pull up / down.
+No joints or PWM pins. When the link drops, every input reads low.
+
+`io-<name>.connected` is TRUE only while the board reports that it runs the configuration and hears
+the commands. `io-<name>.rx-errors` counts the frames that reached the board damaged: it must stand
+still. `io-<name>.firmware` is the git commit of the board's firmware (hexadecimal).
+
+```ini
+[io_board ams]
+serial:
+#   The USB serial device, best /dev/serial/by-id/usb-...
+#baud_rate: 250000
+#   Leave it out. The speed is fixed in the board's firmware, 250000; another value here
+#   only breaks the link.
+#board:
+#   The board's name, free-form.
 ```
 
 ### [estop]
@@ -621,6 +647,36 @@ pin:
 #falling_halpin_set:
 #   <output_pin>, <value> lines — in HAL, also while a program runs.
 ```
+
+### [io_stepper]
+
+A motor on an `[io_board]` that macros move, also while another motor of the board runs (an AMS
+slot). It has no purpose of its own: it is no joint and no AMS slot. The calls are in
+{doc}`../using/macros`. A board has at most 8 motors, the AMS slots included.
+
+```ini
+[io_stepper rewind]
+#   The name: a small letter, then small letters, digits and _ (at most 16).
+step_pin:
+dir_pin:
+#enable_pin:
+#   All on the same [io_board], e.g. ams:PB6; ! inverts. Motors may share the enable pin (the
+#   Creality boards have one for all drivers: they are energised together). List it in
+#   [duplicate_pin_override] then, and write it the same way, with or without !, everywhere.
+rotation_distance:
+#   Travel per motor turn. Its unit is the unit of every length, speed and accel of this
+#   motor: mm, or 360 for degrees.
+#microsteps: 16
+#full_steps_per_rotation: 200
+#accel: 500
+#   0: no ramp.
+#stop_sensor:
+#   The name of an [input_pin], on any board, that can end a move. Without it a move ends
+#   only at its distance.
+```
+
+The position is unknown after a power cycle; something like a door needs a switch at one end
+at least.
 
 ### [duplicate_pin_override]
 

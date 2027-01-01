@@ -1,10 +1,5 @@
 <script setup lang="ts">
-// Editor for the per-sensor colour map. One swatch row per sensor the
-// dashboard currently reports. Saves on ``change`` (picker closed), not
-// on every ``input`` tick, so dragging through the palette is one save.
-// The colour being picked is a local draft until it is saved: the sensor
-// list re-renders with every 1 Hz snapshot, and binding the stored colour
-// alone set the open picker back to it each second.
+// Editor for the per-sensor colour map.
 import { computed, reactive } from "vue";
 import { storeToRefs } from "pinia";
 import { useTemperatureStore } from "../../stores/temperatureStore";
@@ -20,13 +15,16 @@ const sensorNames = computed(() => Object.keys(sensors.value || {}).filter((n) =
 
 const drafts = reactive<Record<string, string>>({});
 
+// @intent:INT-0511 Editor for the per-sensor colour map
 const colorOf = (name: string) => drafts[name] ?? temperatureStore.colorFor(name);
 
+// @intent:INT-0511 Editor for the per-sensor colour map
 function onInput(name: string, event: Event) {
   const hex = (event.target as HTMLInputElement | null)?.value;
   if (hex) drafts[name] = hex;
 }
 
+// @intent:INT-0511 Editor for the per-sensor colour map
 async function onChange(name: string, event: Event) {
   const hex = (event.target as HTMLInputElement | null)?.value;
   if (!hex) return;

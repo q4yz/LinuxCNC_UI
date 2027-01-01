@@ -1,4 +1,5 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
+import type { RouteRecordRaw } from 'vue-router';
 
 import DashboardView from '../views/DashboardView.vue'
 import FilesView from '../views/FilesView.vue'
@@ -9,13 +10,18 @@ import { installPermissionGuard } from "./guards/permissionGuard";
 
 // Rarely-opened / heavy views load on demand: keeps the main bundle
 // under the PWA's 2 MiB precache limit per file.
+// @intent:INT-0500 index
 const EditorView = () => import('../views/EditorView.vue')
+// @intent:INT-0500 index
 const SettingsView = () => import('../views/SettingsView.vue')
+// @intent:INT-0500 index
 const ConfigView = () => import('../views/ConfigView.vue')
+// @intent:INT-0500 index
 const DebugView = () => import('../views/DebugView.vue')
+// @intent:INT-0500 index
 const CalibrationView = () => import('../views/CalibrationView.vue')
 
-const BUILTIN_ROUTES = [
+const BUILTIN_ROUTES: RouteRecordRaw[] = [
   {path: '/', name: 'dashboard', component: DashboardView, meta: { label: 'Dashboard' },},
   {path: '/programs', name: 'programs', component: FilesView, meta: { label: 'Files' },},
   {path: '/jogging', name: 'jogging', component: JoggingView, meta: { label: 'Jogging' },},

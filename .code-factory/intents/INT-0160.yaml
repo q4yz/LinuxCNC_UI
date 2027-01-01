@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0160
+title: Base class for the mock's simulated hardware
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: MockComponent
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0039 (The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.442Z
+updatedAt: 2026-12-28T23:01:18.072Z
+anchorHashes:
+  backend/common/hardware/mock/tools/MockComponent.py#method:INT-0160:read_pin: sha256:4a39207cf1113795
+  backend/common/hardware/mock/tools/MockComponent.py#method:INT-0160:set_pin: sha256:4395f868d9c1e3ba
+  backend/common/hardware/mock/tools/MockComponent.py#method:INT-0160:execute_mdi: sha256:704c6344f0e5db38
+  backend/common/hardware/mock/tools/MockComponent.py#method:INT-0160:update: sha256:962840195e01d584

@@ -1,0 +1,38 @@
+schemaVersion: 1
+id: INT-0472
+title: Progress / program facade
+status: ACTIVE
+language: typescript
+framework: vue
+layer: facade
+symbolName: progressFacade
+symbolKind: file
+reason: |-
+  Progress / program facade. Single UI-facing API for
+  program-progress reads + lifecycle writes (load / run / pause /
+  resume / stop / unload).
+
+  Reads come from the shared base-thread snapshot
+  (baseThread.progress: ProgramProgress). Writes go to the
+  generated OpenAPI client (ModulesProgramService).
+
+  All write actions return a CommandResult so callers never
+  have to try/catch — failures are routed through
+  ``reportCommandFailure`` at the store layer.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.545Z
+updatedAt: 2026-12-28T23:01:18.205Z
+anchorHashes:
+  frontend/src/facades/progressFacade.ts#method:INT-0472:listProgramFiles: sha256:cd6c02933dd0e3a0
+  frontend/src/facades/progressFacade.ts#method:INT-0472:loadProgram: sha256:436aeee739bfdbce
+  frontend/src/facades/progressFacade.ts#method:INT-0472:runProgram: sha256:7bd96b29a5a66025
+  frontend/src/facades/progressFacade.ts#method:INT-0472:pauseProgram: sha256:6e2f8f38c1fdecc9
+  frontend/src/facades/progressFacade.ts#method:INT-0472:resumeProgram: sha256:4417db52974bbf16
+  frontend/src/facades/progressFacade.ts#method:INT-0472:pauseInspect: sha256:e7512280ee81649b
+  frontend/src/facades/progressFacade.ts#method:INT-0472:stopProgram: sha256:c0da989c49e71e91
+  frontend/src/facades/progressFacade.ts#method:INT-0472:unloadProgram: sha256:aa6af2be47c6d140

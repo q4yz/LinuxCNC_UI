@@ -7,6 +7,7 @@ import type { MacroButtonsSetting } from "../types/MacroButtonsSetting";
 
 const props = defineProps<{ setting: MacroButtonsSetting }>();
 
+// @intent:INT-0507 Editor for a MacroButtonsSetting
 const onUpdate = (next: MacroButtonDescriptor[]) => void props.setting.save(next);
 </script>
 

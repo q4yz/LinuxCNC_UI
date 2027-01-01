@@ -1,38 +1,21 @@
-"""The MCP server for the assistant (``/mcp`` on the system backend).
-
-Its tools are the backends' OpenAPI operations
-(:mod:`core.openapi_tools`), read from each backend's live
-``/openapi.json`` — no tool is defined here. A backend that is down
-(the machine backend while LinuxCNC is stopped) simply contributes no
-tools until it is back.
-
-Every call goes to the REST API with the agent token
-(:mod:`core.agent_token`), so the backend treats it as the ``agent``
-role and its permission check decides — whoever connects to ``/mcp``
-gets the agent's rights, never more.
-
-Operations the agent may only use after the operator confirms
-(``x-agent: confirm``) wait in :mod:`services.AgentConfirmationService`
-until the operator approves or denies them in the assistant panel; an
-approved one is sent with a signed approval of exactly that request
-(:mod:`core.agent_approval`), which the backend checks.
-
-Transport: MCP Streamable HTTP, stateless, JSON responses.
-"""
+"""The MCP server for the assistant (``/mcp`` on the system backend)."""
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import json
 import logging
 import os
 import time
-from typing import Any, AsyncIterator, Mapping
+from typing import TYPE_CHECKING, Any, AsyncIterator, Mapping
 
 import httpx
-from mcp import types
-from mcp.server.lowlevel import Server
-from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 from starlette.types import Receive, Scope, Send
+
+if TYPE_CHECKING:
+    from mcp import types
+    from mcp.server.lowlevel import Server
+    from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 
 from core.agent_approval import HEADER as APPROVAL_HEADER, sign
 from core.agent_token import agent_token
@@ -46,6 +29,7 @@ logger = logging.getLogger("backend.system.mcp")
 ALLOW_ACTIONS_KEY = "assistant.allow_actions"
 
 
+# @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
 def actions_allowed() -> bool:
     """The operator lets the assistant ask to run actions (``assistant.allow_actions``)."""
     from exceptions import NotFoundError
@@ -72,7 +56,7 @@ DEFAULT_BACKENDS = {
 }
 
 INSTRUCTIONS = (
-    "Tools for a LinuxCNC machine (a CNC mill or a 3D printer) run through LinuxCNC UI. "
+    "Tools for a LinuxCNC machine (a CNC mill or a 3D printer) run through Kutter. "
     "machine_* tools talk to the running machine (state, positions, temperatures, I/O, "
     "calibrations); system_* tools to the always-on system service (programs, profiles, "
     "macros, settings, versions). You act with the 'agent' role: you may read everything and "
@@ -100,9 +84,11 @@ class ToolCatalog:
         self._offer_confirm = offer_confirm
         self._cache: dict[tuple[str, bool], tuple[float, list[AgentTool]]] = {}
 
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     def offer_confirm(self) -> bool:
         return self._offer_confirm if self._offer_confirm is not None else actions_allowed()
 
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     async def _backend_tools(self, backend: str) -> list[AgentTool]:
         offer = self.offer_confirm()
         cached = self._cache.get((backend, offer))
@@ -118,6 +104,7 @@ class ToolCatalog:
         self._cache[(backend, offer)] = (time.monotonic(), tools)
         return tools
 
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     async def tools(self) -> dict[str, AgentTool]:
         out: dict[str, AgentTool] = {}
         for backend in self._clients:
@@ -125,6 +112,7 @@ class ToolCatalog:
                 out[tool.name] = tool
         return out
 
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     async def call(self, name: str, arguments: Mapping[str, Any] | None) -> types.CallToolResult:
         tool = (await self.tools()).get(name)
         if tool is None:
@@ -167,11 +155,17 @@ class ToolCatalog:
         return _result(response)
 
 
+# @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
 def _error(text: str) -> types.CallToolResult:
+    from mcp import types
+
     return types.CallToolResult(content=[types.TextContent(type="text", text=text)], is_error=True)
 
 
+# @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
 def _result(response: httpx.Response) -> types.CallToolResult:
+    from mcp import types
+
     text = response.text
     structured: dict[str, Any] | None = None
     try:
@@ -192,7 +186,10 @@ def _result(response: httpx.Response) -> types.CallToolResult:
     )
 
 
+# @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
 def _mcp_tool(tool: AgentTool) -> types.Tool:
+    from mcp import types
+
     return types.Tool(
         name=tool.name,
         description=tool.description,
@@ -206,17 +203,23 @@ def _mcp_tool(tool: AgentTool) -> types.Tool:
     )
 
 
+# @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
 def build_server(catalog: ToolCatalog) -> Server[Any]:
+    from mcp import types
+    from mcp.server.lowlevel import Server
+
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     async def list_tools(ctx: Any, params: Any) -> types.ListToolsResult:
         return types.ListToolsResult(tools=[_mcp_tool(t) for t in (await catalog.tools()).values()])
 
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     async def call_tool(ctx: Any, params: types.CallToolRequestParams) -> types.CallToolResult:
         return await catalog.call(params.name, params.arguments)
 
     return Server(
         "linuxcnc-ui",
         version="1.0.0",
-        title="LinuxCNC UI",
+        title="Kutter",
         instructions=INSTRUCTIONS,
         on_list_tools=list_tools,
         on_call_tool=call_tool,
@@ -225,38 +228,57 @@ def build_server(catalog: ToolCatalog) -> Server[Any]:
 
 class McpEndpoint:
     """The ASGI app behind ``/mcp``; :meth:`run` (in the app's lifespan)
-    starts a fresh session manager, so the app can start more than once
-    (tests)."""
+    starts the tool catalog and tears down the session manager on exit.
+    The ``mcp`` SDK and session manager are initialized lazily on the first
+    ``/mcp`` request so a 1 GB board that never uses MCP never imports it."""
 
     def __init__(self, backends: Mapping[str, str] | None = None, clients: Mapping[str, httpx.AsyncClient] | None = None):
         self._backends = dict(backends or DEFAULT_BACKENDS)
         self._clients = clients
         self._manager: StreamableHTTPSessionManager | None = None
+        self._stack: contextlib.AsyncExitStack | None = None
+        self._manager_lock: asyncio.Lock | None = None
         #: The running server's catalog (for ``/api/v1/agent/status``).
         self.catalog: ToolCatalog | None = None
 
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
     @contextlib.asynccontextmanager
     async def run(self) -> AsyncIterator[None]:
         async with contextlib.AsyncExitStack() as stack:
             clients = self._clients or {
                 name: await stack.enter_async_context(httpx.AsyncClient(base_url=url)) for name, url in self._backends.items()
             }
-            catalog = ToolCatalog(clients)
-            manager = StreamableHTTPSessionManager(app=build_server(catalog), stateless=True, json_response=True)
-            await stack.enter_async_context(manager.run())
-            self._manager, self.catalog = manager, catalog
+            self._stack = stack
+            self._manager_lock = asyncio.Lock()
+            self.catalog = ToolCatalog(clients)
             try:
                 yield
             finally:
-                self._manager, self.catalog = None, None
+                self._manager, self.catalog, self._stack, self._manager_lock = None, None, None, None
+
+    # @intent:INT-0082 The assistant reaches the machine only through the MCP server's agent-role tools
+    async def _ensure_manager(self) -> StreamableHTTPSessionManager | None:
+        if self._manager is not None:
+            return self._manager
+        if self.catalog is None or self._stack is None or self._manager_lock is None:
+            return None
+        async with self._manager_lock:
+            if self._manager is None and self.catalog is not None and self._stack is not None:
+                from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
+
+                manager = StreamableHTTPSessionManager(app=build_server(self.catalog), stateless=True, json_response=True)
+                await self._stack.enter_async_context(manager.run())
+                self._manager = manager
+        return self._manager
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if self._manager is None:
+        manager = await self._ensure_manager()
+        if manager is None:
             body = b'{"detail":"MCP server not running"}'
             await send({"type": "http.response.start", "status": 503, "headers": [(b"content-type", b"application/json")]})
             await send({"type": "http.response.body", "body": body})
             return
-        await self._manager.handle_request(scope, receive, send)
+        await manager.handle_request(scope, receive, send)
 
 
 mcp_endpoint = McpEndpoint()

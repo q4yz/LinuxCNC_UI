@@ -1,20 +1,4 @@
-"""LinuxCNC-side data model.
-
-The LinuxCNC vocabulary is deliberately richer than Klipper's:
-
-* A profile's ``[machine]`` block maps to a single LinuxCNC ``[TRAJ]``
-  section plus per-axis ``[AXIS_*]`` blocks.
-* A Klipper ``[stepper_x]`` block maps to a single
-  :class:`Joint`. Multiple Klipper steppers on one axis (e.g.
-  ``[stepper_y]`` + ``[stepper_y1]``) map to **multiple joints**
-  inside **one** :class:`Axis` — the axis owns the list, not the
-  other way around.
-
-This file is the only place the one-to-many axis→joint relationship
-is modelled. Everything else (INI renderer, future HAL renderer,
-validators) consumes :class:`Axis` / :class:`Joint` instances and
-never sees the raw Klipper ``stepper_*`` sections directly.
-"""
+"""LinuxCNC-side data model."""
 
 from __future__ import annotations
 
@@ -78,6 +62,7 @@ class Joint:
     dir_pin: str | None = None
     enable_pin: str | None = None
 
+    # @intent:INT-0196 LinuxCNC-side data model
     @property
     def section_name(self) -> str:
         """The INI section name for this joint (``JOINT_0`` etc.)."""
@@ -108,12 +93,14 @@ class Axis:
     # Z-specific offset/AV ratio, None on X/Y.
     offset_av_ratio: float | None = None
 
+    # @intent:INT-0196 LinuxCNC-side data model
     @property
     def section_name(self) -> str:
         """The INI section name for this axis (``AXIS_X`` etc.)."""
 
         return f"AXIS_{self.letter}"
 
+    # @intent:INT-0196 LinuxCNC-side data model
     @property
     def primary_joint(self) -> Joint | None:
         """The first joint, used for the JOINT block paired with AXIS.

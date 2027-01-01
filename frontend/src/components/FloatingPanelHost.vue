@@ -1,10 +1,5 @@
 <script setup lang="ts">
-// The floating panel windows (``useFloatingPanels``). A window has no frame
-// or header of its own: it hands its × and its drag to the panel's own card
-// header (``windowChrome``: BaseCard takes it). Only while nothing inside
-// takes it (a panel without a card header, the offline placeholder) does
-// the window show a slim header itself. A click anywhere brings a window to
-// the front.
+// The floating panel windows (``useFloatingPanels``).
 import { onBeforeUnmount, provide, reactive } from "vue";
 import MachineGate from "./machine/MachineGate.vue";
 import ConsolePanel from "./ConsolePanel.vue";
@@ -20,6 +15,7 @@ const { windows, close, focus, moveTo, WIDTH } = useFloatingPanels();
 // -- dragging ------------------------------------------------------------- //
 let dragging: { id: string; pointerId: number; dx: number; dy: number } | null = null;
 
+// @intent:INT-0364 The floating panel windows (useFloatingPanels)
 function startDrag(win: FloatingPanel, event: PointerEvent) {
   if (event.button !== 0 || (event.target as HTMLElement).closest(NO_DRAG)) return;
   focus(win.id);
@@ -30,6 +26,7 @@ function startDrag(win: FloatingPanel, event: PointerEvent) {
   event.preventDefault();
 }
 
+// @intent:INT-0364 The floating panel windows (useFloatingPanels)
 function onMove(event: PointerEvent) {
   if (!dragging || event.pointerId !== dragging.pointerId) return;
   moveTo(dragging.id, event.clientX - dragging.dx, event.clientY - dragging.dy);
@@ -37,6 +34,7 @@ function onMove(event: PointerEvent) {
   scheduleEstopCheck();
 }
 
+// @intent:INT-0364 The floating panel windows (useFloatingPanels)
 function stop() {
   dragging = null;
   window.removeEventListener("pointermove", onMove);
@@ -49,6 +47,7 @@ onBeforeUnmount(stop);
 const claims = reactive<Record<string, number>>({});
 const chromes = new Map<string, WindowChrome>();
 
+// @intent:INT-0364 The floating panel windows (useFloatingPanels)
 function chromeFor(win: FloatingPanel): WindowChrome {
   let chrome = chromes.get(win.id);
   if (!chrome) {
@@ -71,6 +70,7 @@ function chromeFor(win: FloatingPanel): WindowChrome {
 /** Provides one window's hook to the panel inside it. */
 const ChromeScope = {
   props: { chrome: { type: Object, required: true } },
+  // @intent:INT-0364 The floating panel windows (useFloatingPanels)
   setup(props: { chrome: WindowChrome }, { slots }: { slots: { default?: () => unknown } }) {
     provide(WINDOW_CHROME, props.chrome);
     return () => slots.default?.();

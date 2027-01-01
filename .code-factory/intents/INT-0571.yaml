@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0571
+title: "Eye button: shown or hidden"
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: EyeToggle
+symbolKind: file
+reason: |-
+  One rule for every row in the 3D view: an open eye means it is shown. So
+  "Processed only" became "Unprocessed path": shut would have read as
+  "the processed part is hidden".
+
+  ``tabindex="-1"``: the arrow keys jog in this view, a focused button must not
+  take them.
+
+  Related: INT-0368 (NgcCoordinateSystemViewer)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-29T22:51:47.143Z
+updatedAt: 2026-12-29T22:52:11.545Z
+anchorHashes: {}

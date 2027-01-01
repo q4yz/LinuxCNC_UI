@@ -1,6 +1,6 @@
 # What it does
 
-LinuxCNC Web UI turns a small computer next to your machine into its control panel — one you
+Kutter turns a small computer next to your machine into its control panel — one you
 open in a browser, on a tablet, a laptop or a phone.
 
 - **Run your machine** — power, emergency stop, homing, jogging, positions at a glance.

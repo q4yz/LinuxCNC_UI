@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0373
+title: "Slicer API keys (OctoPrint upload): one per slicer / computer"
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: ApiKeysDialog
+symbolKind: file
+reason: |-
+  Slicer API keys (OctoPrint upload): one per slicer / computer. A key
+  acts as this account, survives a password change and "log out on every
+  device", and is shown only when it is made (stored as a hash). Revoke
+  it here.
+
+  Related: INT-0094 (The client keeps the session token and hides what the role may not open)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.531Z
+updatedAt: 2026-12-28T23:01:18.163Z
+anchorHashes:
+  frontend/src/components/account/ApiKeysDialog.vue#method:INT-0373:load: sha256:57f30e01b6d6c841
+  frontend/src/components/account/ApiKeysDialog.vue#method:INT-0373:create: sha256:370636a3d3f76d7f
+  frontend/src/components/account/ApiKeysDialog.vue#method:INT-0373:copy: sha256:24019b4fb367a247
+  frontend/src/components/account/ApiKeysDialog.vue#method:INT-0373:revoke: sha256:1bbadb98b96d4400
+  frontend/src/components/account/ApiKeysDialog.vue#method:INT-0373:when: sha256:73ac79dac6e46d17

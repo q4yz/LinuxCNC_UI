@@ -1,0 +1,41 @@
+schemaVersion: 1
+id: INT-0289
+title: Macro file CRUD — system-service half of the macros domain
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: MacroService
+symbolKind: file
+reason: |-
+  Macro file CRUD — system-service half of the macros domain.
+
+  The two-service split divided the former monolithic ``MacrosService``
+  along its only hardware seam: list/read/write/delete/content stay in
+  the system service (pure filesystem, always available), while
+  ``POST /{name}/start`` — which dispatches MDI commands over the NML
+  channel — lives in the machine backend's
+  :class:`services.program.MacroExecutionService` (machine).
+
+  Related: INT-0044 (Every file root goes through one FileService with per-root policy)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.498Z
+updatedAt: 2026-12-29T10:28:05.639Z
+anchorHashes:
+  backend/system/services/MacroService.py#method:INT-0289:_validate_kind: sha256:47dd2a482e321648
+  backend/system/services/MacroService.py#method:INT-0289:_validate_mcode_name: sha256:3c6410d405a9becc
+  backend/system/services/MacroService.py#method:INT-0289:_get_service: sha256:d55111ca913f216c
+  backend/system/services/MacroService.py#method:INT-0289:_resolve_filename: sha256:70c789ac597d1c11
+  backend/system/services/MacroService.py#method:INT-0289:_list_item: sha256:342f3498c6dbeded
+  backend/system/services/MacroService.py#method:INT-0289:list_macros: sha256:3f1618be88dbf50c
+  backend/system/services/MacroService.py#method:INT-0289:read_macro: sha256:c3c31c4bb0a687a0
+  backend/system/services/MacroService.py#method:INT-0289:write_macro: sha256:2437b31aa2718019
+  backend/system/services/MacroService.py#method:INT-0289:delete_macro: sha256:21e10878906d8723
+  backend/system/services/MacroService.py#method:INT-0289:read_macro_content: sha256:d18bc863d83c79d6
+  backend/system/services/MacroService.py#method:INT-0289:write_macro_content: sha256:191e4f4017f6c201
+  backend/system/services/MacroService.py#method:INT-0289:get_macros_service: sha256:4de0985e34c407ae

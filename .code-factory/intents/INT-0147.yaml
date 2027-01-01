@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: INT-0147
+title: One axis of the mock trajectory planner
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: MockAxis
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0039 (The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.440Z
+updatedAt: 2026-12-28T23:01:18.067Z
+anchorHashes:
+  backend/common/hardware/mock/MockAxis.py#method:INT-0147:moving: sha256:cf98c59321732028
+  backend/common/hardware/mock/MockAxis.py#method:INT-0147:_clamp: sha256:ddfd6bca74db19ec
+  backend/common/hardware/mock/MockAxis.py#method:INT-0147:_speed: sha256:6959a1097b501944
+  backend/common/hardware/mock/MockAxis.py#method:INT-0147:jog: sha256:ab846c253134173c
+  backend/common/hardware/mock/MockAxis.py#method:INT-0147:move_to: sha256:a6d582d6ee8b6536
+  backend/common/hardware/mock/MockAxis.py#method:INT-0147:set_position: sha256:3b65f0bfb539129c
+  backend/common/hardware/mock/MockAxis.py#method:INT-0147:update: sha256:d1ee7f0894e56fb9

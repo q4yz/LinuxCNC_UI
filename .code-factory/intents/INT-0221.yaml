@@ -1,0 +1,50 @@
+schemaVersion: 1
+id: INT-0221
+title: HTTP router for the machine-state module
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: state
+symbolKind: file
+reason: |-
+  HTTP router for the machine-state module.
+
+  Exposes the four endpoints that operate on the machine's overall
+  state rather than on a specific axis::
+
+      GET  /state   — read the clean ``MachineState`` snapshot.
+      POST /state   — set machine E-Stop / Power state.
+      POST /mode    — change the task mode (manual / auto / mdi).
+      POST /mdi     — dispatch a single MDI (G-Code) command.
+
+  The ``/home`` endpoint lives in :mod:`axis.router`
+  because homing is an axis-motion action; this module owns everything
+  else that used to live on the historical
+  ``backend.services.machine_service::machine_control_router``.
+
+  Each handler is a thin wrapper around :class:`StateService`
+  in :mod:`backend.services.machine.StateService`. The router imports only
+  the singleton accessor (``get_state_service``) — never the
+  facade class — so the layer-2 split can evolve independently of the
+  HTTP surface.
+
+  Tag is ``modules:machine_state`` so the regenerated OpenAPI client
+  groups these operations under ``ModulesMachineStateService``. The
+  ``/home`` operation keeps the ``modules:axis`` tag and therefore
+  stays inside ``ModulesAxisService`` on the frontend side.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.454Z
+updatedAt: 2026-12-28T23:01:18.097Z
+anchorHashes:
+  backend/machine/routers/state.py#method:INT-0221:_get_state_endpoint: sha256:99fb62bf3bb1fbbc
+  backend/machine/routers/state.py#method:INT-0221:_set_state_endpoint: sha256:3edcd5f396c6c58b
+  backend/machine/routers/state.py#method:INT-0221:_set_mode_endpoint: sha256:8f55c118ac67715d
+  backend/machine/routers/state.py#method:INT-0221:_run_mdi_endpoint: sha256:0c41e6f78d5832a2
+  backend/machine/routers/state.py#method:INT-0221:_activate_estop_endpoint: sha256:a01426e004aef70b
+  backend/machine/routers/state.py#method:INT-0221:_report_mcode_error_endpoint: sha256:55cd9e2044ce3247

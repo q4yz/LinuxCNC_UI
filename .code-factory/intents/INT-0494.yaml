@@ -1,0 +1,21 @@
+schemaVersion: 1
+id: INT-0494
+title: System version mapper
+status: ACTIVE
+language: typescript
+framework: vue
+layer: entity
+symbolName: systemMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.549Z
+updatedAt: 2026-12-28T23:01:18.214Z
+anchorHashes:
+  frontend/src/mappers/systemMapper.ts#method:INT-0494:toSystemVersion: sha256:10b7833f5199a54d
+  frontend/src/mappers/systemMapper.ts#method:INT-0494:toUpdateStatus: sha256:cfbf98219d20b7f1

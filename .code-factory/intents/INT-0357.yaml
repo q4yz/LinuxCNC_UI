@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: INT-0357
+title: The in-app assistant as an AgentTransport
+status: ACTIVE
+language: typescript
+framework: vue
+layer: agent
+symbolName: backendTransport
+symbolKind: file
+reason: |-
+  The in-app assistant as an ``AgentTransport``: Claude, run by the system
+  service with the machine's MCP tools (``facades/assistantFacade.ts``).
+
+  The conversation lives on the server; this keeps its id (per browser)
+  and polls it while a reply streams in. Tool calls show as "-> ..." lines
+  in the reply; actions that need approval appear as cards meanwhile.
+
+  Related: INT-0095 (The assistant panel talks to the system service's assistant and shows its approvals)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.525Z
+updatedAt: 2026-12-28T23:01:18.156Z
+anchorHashes:
+  frontend/src/agent/backendTransport.ts#method:INT-0357:loadId: sha256:07027ef6a584250f
+  frontend/src/agent/backendTransport.ts#method:INT-0357:saveId: sha256:9beb7757f9f93dfd
+  frontend/src/agent/backendTransport.ts#method:INT-0357:renderRun: sha256:20025405f161778f
+  frontend/src/agent/backendTransport.ts#method:INT-0357:runEntries: sha256:0886b2ecb850cc34
+  frontend/src/agent/backendTransport.ts#method:INT-0357:sleep: sha256:6e36b44fbc7e74bb
+  frontend/src/agent/backendTransport.ts#method:INT-0357:createBackendTransport: sha256:9b7671e72d84fad2
+  frontend/src/agent/backendTransport.ts#method:INT-0357:start: sha256:2271d880d2e93a4a
+  frontend/src/agent/backendTransport.ts#method:INT-0357:send: sha256:902639763045ac3a
+  frontend/src/agent/backendTransport.ts#method:INT-0357:show: sha256:48f8d1badab46e5e
+  frontend/src/agent/backendTransport.ts#method:INT-0357:reset: sha256:75389814f982c5af

@@ -4,6 +4,7 @@ import type { NumberSetting } from "../types/NumberSetting";
 
 defineProps<{ setting: NumberSetting }>();
 
+// @intent:INT-0508 SettingNumber
 const parseNumber = (raw: string) => (raw.trim() === "" ? undefined : Number(raw));
 </script>
 

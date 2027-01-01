@@ -1,14 +1,5 @@
 """The machine-wide motion loop: kinematics, `motmod`, and (class A)
-software `stepgen` sized to the joint count.
-
-Not owned by any one component or MCU — `loadrt stepgen
-step_type=0,0,...` needs the total joint count, and
-`motion-command-handler` / `motion-controller` exist regardless of
-which MCU carries which joint. README § 4 calls this kind of thing a
-"global concern" for the assembler; kept here as its own small mapper
-instead, so it stays independently testable rather than folded into
-assembler logic.
-"""
+software `stepgen` sized to the joint count."""
 
 from __future__ import annotations
 
@@ -20,6 +11,10 @@ from models.machineconfig.HalFragmentModels import (
 )
 from models.machineconfig.PinModels import CapabilityClass
 
+#: In machine.hal only when the machine has a base thread; the INI's
+#: BASE_PERIOD follows it.
+BASE_PERIOD_REF = "[EMCMOT]BASE_PERIOD"
+
 #: `stepgen` step_type 0 = step/dir (the only type this compiler emits).
 _STEP_DIR_TYPE = "0"
 
@@ -27,13 +22,19 @@ _STEP_DIR_TYPE = "0"
 class MotionSystemHalMapper:
     """`[KINS]`/`[EMCMOT]` loadrt plus, on class A, the `stepgen` bank."""
 
+    # @intent:INT-0320 The machine-wide motion loop
     @staticmethod
-    def to_fragment(joint_count: int, capability_class: CapabilityClass) -> HalFragment:
+    def to_fragment(joint_count: int, capability_class: CapabilityClass,
+                    base_thread: bool = True) -> HalFragment:
+        from core import motion_io
+
         fragment = HalFragment(
             loadrt=[
                 "loadrt [KINS]KINEMATICS",
-                "loadrt [EMCMOT]EMCMOT base_period_nsec=[EMCMOT]BASE_PERIOD "
-                "servo_period_nsec=[EMCMOT]SERVO_PERIOD num_joints=[KINS]JOINTS",
+                "loadrt [EMCMOT]EMCMOT "
+                + (f"base_period_nsec={BASE_PERIOD_REF} " if base_thread else "")
+                + f"servo_period_nsec=[EMCMOT]SERVO_PERIOD num_joints=[KINS]JOINTS "
+                f"num_dio={motion_io.NUM_DIO} num_aio={motion_io.NUM_AIO}",
             ],
             addf=[
                 Addf("motion-command-handler", SERVO_THREAD, order=1),
@@ -59,4 +60,4 @@ class MotionSystemHalMapper:
         return fragment
 
 
-__all__ = ["MotionSystemHalMapper"]
+__all__ = ["BASE_PERIOD_REF", "MotionSystemHalMapper"]

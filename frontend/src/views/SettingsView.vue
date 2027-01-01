@@ -38,8 +38,10 @@ interface TabGroup {
 // category not listed here still appears automatically as its own tab.
 const TAB_GROUPS: TabGroup[] = [
   { id: "Machine", categories: ["Machine", "Temperature", "Probing", "Slicer"] },
-  { id: INTERFACE_TAB, categories: ["Page layout", "Macro Buttons"], includeViewer: true },
+  { id: INTERFACE_TAB, categories: ["3D machine model", "Page layout", "Macro Buttons"], includeViewer: true },
+  { id: "Appearance", categories: ["Appearance"] },
   { id: "Camera", categories: ["Camera"] },
+  { id: "Smart detection", categories: ["Smart detection"] },
   { id: "Assistant", categories: ["Assistant"] },
 ];
 
@@ -81,7 +83,7 @@ const showSectionHeadings = computed(
   () => activeSections.value.length + (showViewerSection.value ? 1 : 0) > 1,
 );
 
-const activeClasses = "bg-blue-600 text-white border-b-2 border-blue-400";
+const activeClasses = "bg-blue-600 text-on-primary border-b-2 border-blue-400";
 const inactiveClasses = "text-gray-400 hover:bg-gray-700/70 hover:text-gray-200 border-b-2 border-transparent";
 </script>
 

@@ -1,0 +1,73 @@
+schemaVersion: 1
+id: INT-0532
+title: Universal editor store
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: editor
+symbolKind: file
+reason: |-
+  Universal editor store. Owns every file-I/O concern the editor
+  touches so ``EditorView`` (and any other consumer) never has to
+  branch on file kind.
+
+  Architecture (issue #132 — ``source``-driven dispatch)
+  -----------------------------------------------------
+
+  The store used to route reads and writes by **filename extension**
+  (``modeForFilename(path)`` falling back to a profile path-prefix
+  lookup). That was fragile: a ``.cfg.txt`` profile would route to
+  the programs endpoint and 404, and a ``.json`` profile would land
+  on the same broken branch because the route-by-extension
+  fallback only consulted a small whitelist of "profile" modes.
+
+  The new model is **source-driven**. Every file the editor opens
+  carries an explicit ``source`` from this enum:
+
+      'profiles'   →  GET/PUT /api/v1/modules/machineconfig/profiles/content
+      'm_codes'    →  GET/PUT /api/v1/modules/machineconfig/m-codes/content
+      'programs'   →  GET/PUT /api/v1/programs/content/{filename}
+      'macros'     →  GET/PUT /api/v1/modules/macros/{name}/content
+      'machine_log' → GET    /api/v1/system/machine/log (read-only, LinuxCNC + UI,
+                                                        filtered in EditorView)
+
+  ``source`` is decided by the caller (typically ``openInEditor``)
+  based on **where the file lives**, never by its filename extension.
+  The extension is consulted **only** to derive the CodeMirror
+  ``syntaxMode`` — a visual overlay, never a routing input.
+
+  ``readOnly`` is a boolean (kept for backward-compatible prop
+  semantics on ``<Editor :read-only=...>``). ``saveFile`` is a
+  no-op when ``readOnly`` is true.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.556Z
+updatedAt: 2026-12-29T22:28:19.774Z
+anchorHashes:
+  frontend/src/stores/editor.ts#method:INT-0532:sourceLabel: sha256:b8b2024cd425cdd3
+  frontend/src/stores/editor.ts#method:INT-0532:modeForFilename: sha256:8554814ec9552f6e
+  frontend/src/stores/editor.ts#method:INT-0532:modeForShebang: sha256:2458aafd79fb72fa
+  frontend/src/stores/editor.ts#method:INT-0532:orThrow: sha256:f1c5969ee39a3789
+  frontend/src/stores/editor.ts#method:INT-0532:readProfileContent: sha256:fc62a3935fb90163
+  frontend/src/stores/editor.ts#method:INT-0532:writeProfileContent: sha256:74b76a7fc33c8acc
+  frontend/src/stores/editor.ts#method:INT-0532:readMachineContent: sha256:c99e5d5bf2313767
+  frontend/src/stores/editor.ts#method:INT-0532:writeMachineContent: sha256:aa54d74c4a3cddc0
+  frontend/src/stores/editor.ts#method:INT-0532:readMCodeContent: sha256:afab018054f646b3
+  frontend/src/stores/editor.ts#method:INT-0532:writeMCodeContent: sha256:1bfbca756fdc2197
+  frontend/src/stores/editor.ts#method:INT-0532:readProgramContent: sha256:a8c6b0d6e13f6f59
+  frontend/src/stores/editor.ts#method:INT-0532:writeProgramContent: sha256:a806f1a44408ccfc
+  frontend/src/stores/editor.ts#method:INT-0532:readMacroContent: sha256:acec5acbe416933a
+  frontend/src/stores/editor.ts#method:INT-0532:writeMacroContent: sha256:c79cf015dadded77
+  frontend/src/stores/editor.ts#method:INT-0532:_macroSplitName: sha256:784959d02a4b36b1
+  frontend/src/stores/editor.ts#method:INT-0532:readMachineLogContent: sha256:ce39aba403b4c87a
+  frontend/src/stores/editor.ts#method:INT-0532:dispatchRead: sha256:a1437da012944b46
+  frontend/src/stores/editor.ts#method:INT-0532:dispatchWrite: sha256:10505af300c5f7e3
+  frontend/src/stores/editor.ts#method:INT-0532:describeError: sha256:b525246543be4c25
+  frontend/src/stores/editor.ts#method:INT-0532:loadFile: sha256:ea3d6afb87265960
+  frontend/src/stores/editor.ts#method:INT-0532:saveFile: sha256:be279f9e59b84cc9
+  frontend/src/stores/editor.ts#method:INT-0532:close: sha256:d01eec3a8854583c

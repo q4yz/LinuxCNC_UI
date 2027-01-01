@@ -1,38 +1,4 @@
-"""Introspection of the preloaded HAL pin containers.
-
-The machine.hal template must list *every* pin the ``webgui`` userspace
-component exposes, together with a description of where it should be
-connected. The containers already exist — the services preload them at
-startup from the active ``hardware.json`` (see ``main.py``:
-
-    tool_service.preload_hal_pins()
-    sensor_service.preload_hal_pins()
-    state_service.preload_hal_pins()
-    HalPin.initialize_component()
-
-) and by contract no pins are ever added at runtime. This module walks
-those frozen dataclass containers (``SpindleDigitalPins``,
-``SpindleAnalogPins``, ``HeaterPins``, ``ExtruderPins``,
-``TemperaturePin``, ``EStopPin``) via :func:`dataclasses.fields` and
-derives a flat, human-readable catalog:
-
-* the concrete ``HalPin`` subclass determines direction —
-  ``ReadOnlyDynamicHalPin`` registers ``HAL_IN`` (something must *drive*
-  the pin: ``net <sig> => webgui.<pin>``), ``ReadWriteDynamicHalPin``
-  registers ``HAL_OUT`` (the pin *drives* something:
-  ``net <sig> <= webgui.<pin>``),
-* ``StaticHalPin`` values are configuration constants (min/max RPM,
-  temperature limits) — documented, never wired,
-* ``UnconnectedHalPin`` slots are placeholders the runtime mappers
-  deliberately left blank — listed for completeness.
-
-The DTO dataclasses stay dumb; all introspection lives here.
-Connection suggestions are a pure data table
-(:data:`CONNECT_HINTS`) — documentation only, no runtime effect —
-and name generic LinuxCNC HAL components (``stepgen.N.*``,
-``pid.N.*``, ...), not the Remora-specific firmware pin space the
-now-retired compiler pipeline used.
-"""
+"""Introspection of the preloaded HAL pin containers."""
 
 from __future__ import annotations
 
@@ -123,6 +89,7 @@ class PinDescriptor:
     description: str
     connect_hint: str
 
+    # @intent:INT-0353 Introspection of the preloaded HAL pin containers
     @property
     def short_pin(self) -> str:
         """Pin name without the ``webgui.`` component prefix."""
@@ -148,9 +115,11 @@ class PinCatalog:
 
     containers: List[PinContainerDescriptor] = field(default_factory=list)
 
+    # @intent:INT-0353 Introspection of the preloaded HAL pin containers
     def total_pins(self) -> int:
         return sum(len(container.pins) for container in self.containers)
 
+    # @intent:INT-0353 Introspection of the preloaded HAL pin containers
     def groups(self) -> List[str]:
         seen: List[str] = []
         for container in self.containers:
@@ -158,18 +127,22 @@ class PinCatalog:
                 seen.append(container.group)
         return seen
 
+    # @intent:INT-0353 Introspection of the preloaded HAL pin containers
     def for_group(self, group: str) -> List[PinContainerDescriptor]:
         return [c for c in self.containers if c.group == group]
 
 
+# @intent:INT-0353 Introspection of the preloaded HAL pin containers
 def _type_label(hal_type: Optional[HalDataType]) -> str:
     return hal_type.value if hal_type is not None else ""
 
 
+# @intent:INT-0353 Introspection of the preloaded HAL pin containers
 def _hint_for(container: str, field_name: str) -> str:
     return CONNECT_HINTS.get(container, {}).get(field_name, _DEFAULT_HINT)
 
 
+# @intent:INT-0353 Introspection of the preloaded HAL pin containers
 def _describe_leaf(
     group: str,
     container: str,
@@ -250,12 +223,14 @@ def _describe_leaf(
     )
 
 
+# @intent:INT-0353 Introspection of the preloaded HAL pin containers
 def _is_pin_container(value: Any) -> bool:
     return dataclasses.is_dataclass(value) and not isinstance(value, HalPin) and not isinstance(
         value, type
     )
 
 
+# @intent:INT-0353 Introspection of the preloaded HAL pin containers
 def _describe_container(
     group: str,
     container_obj: Any,
@@ -294,6 +269,7 @@ def _describe_container(
     )
 
 
+# @intent:INT-0353 Introspection of the preloaded HAL pin containers
 def build_catalog_from_containers(
     tools: List[Any],
     sensors: List[Any],
@@ -313,6 +289,7 @@ def build_catalog_from_containers(
     return PinCatalog(containers=containers)
 
 
+# @intent:INT-0353 Introspection of the preloaded HAL pin containers
 def _build_default_containers() -> tuple[List[Any], List[Any], List[Any]]:
     """Build the pin containers straight from the default machine's
     ``hardware.json``.
@@ -321,8 +298,7 @@ def _build_default_containers() -> tuple[List[Any], List[Any], List[Any]]:
     from the machine services (``ToolsService`` / ``TemperatureService``
     / ``StateService``); those now live in the machine backend and are
     not importable from the system service. ``HardwareConfigService``
-    and the ``tools_config`` / ``temperature_config``
-    modules moved to the machine backend too (2026-09), so this reads
+    and the ``tools_config`` module moved to the machine backend too (2026-09), so this reads
     the default machine's ``hardware.json`` directly — the same
     payload, filtered with the same rules the mappers used — and maps
     it with the same shared mappers as before.
@@ -353,6 +329,7 @@ def _build_default_containers() -> tuple[List[Any], List[Any], List[Any]]:
     if not isinstance(payload, dict):
         payload = {}
 
+    # @intent:INT-0353 Introspection of the preloaded HAL pin containers
     def _valid_dicts(key: str) -> List[Dict[str, Any]]:
         entries = payload.get(key)
         if not isinstance(entries, list):
@@ -409,6 +386,7 @@ def _build_default_containers() -> tuple[List[Any], List[Any], List[Any]]:
     return tools, sensors, state
 
 
+# @intent:INT-0353 Introspection of the preloaded HAL pin containers
 def build_pin_catalog(
     tool_containers: Optional[List[Any]] = None,
     sensor_containers: Optional[List[Any]] = None,

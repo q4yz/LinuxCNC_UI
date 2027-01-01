@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: INT-0191
+title: One problem found while checking a machine for compilability
+status: ACTIVE
+language: python
+framework: fastapi
+layer: model
+symbolName: DiagnosticModels
+symbolKind: file
+reason: |-
+  One problem found while checking a machine for compilability.
+
+  Diagnostics are *collected*, not raised. A config with six problems
+  should report six — the operator fixes them in one pass instead of
+  recompiling to discover the next one. That mirrors how the parser's
+  ``ConfigValidationError`` hierarchy already carries a ``kind``
+  discriminator for the HTTP layer, except a validator run returns a
+  list rather than stopping at the first fault.
+
+  Codes are the ``E_*`` / ``W_*`` identifiers defined in
+  ``.agent/component/README.md`` § 3 and in each component template's
+  routing section.
+
+  Related: INT-0043 (Machine configuration is typed models; hardware.json stays a dict validated per record)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.448Z
+updatedAt: 2026-12-28T23:01:18.085Z
+anchorHashes:
+  backend/common/models/machineconfig/DiagnosticModels.py#method:INT-0191:is_error: sha256:ea7a22c6814e69c1

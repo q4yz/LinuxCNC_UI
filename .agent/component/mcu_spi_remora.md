@@ -99,10 +99,8 @@ machine.ini
 ```ini
 [EMCMOT]
 EMCMOT = motmod
-# Class B: the servo thread is the only thread. BASE_PERIOD must still
-# be DECLARED (the standard loadrt line below references it) but set to
-# 0 — that is what tells motmod not to create a base thread.
-BASE_PERIOD = 0
+# Class B: the servo thread is the only thread. No BASE_PERIOD, here and
+# in the loadrt line below: motmod then creates no base thread.
 SERVO_PERIOD = <parameters.servo_period>
 
 [KINS]
@@ -116,7 +114,7 @@ machine.hal
 loadusr -w remora-upload --sync [-d <interface>] [--spi-cs-pin <spi_cs_pin>] [--spi-cs-chip <spi_cs_chip>] [-s <SPI_freq>] config_<id>.txt
 
 loadrt [KINS]KINEMATICS
-loadrt [EMCMOT]EMCMOT base_period_nsec=[EMCMOT]BASE_PERIOD servo_period_nsec=[EMCMOT]SERVO_PERIOD num_joints=[KINS]JOINTS
+loadrt [EMCMOT]EMCMOT servo_period_nsec=[EMCMOT]SERVO_PERIOD num_joints=[KINS]JOINTS
 
 # Component: <id> — only the declared host keys appear
 loadrt <computed.component> [PRU_base_freq=<PRU_base_freq>] (SPI_freq=<SPI_freq> | SPI_clk_div=<SPI_clk_div, 64>) [spi_dev=<interface>] [spi_cs_pin=<spi_cs_pin>] [spi_cs_chip=<spi_cs_chip>] [reset_pin=<reset_pin>] [reset_chip=<reset_chip>]

@@ -1,22 +1,12 @@
 """Resonance measurement for input shaping (Klipper's ``TEST_RESONANCES`` /
 ``SHAPER_CALIBRATE``): an ADXL345 on the host's SPI (``[adxl345]``,
 ``Adxl345``), the test signal from the Remora ``jointshape`` component
-(``ShaperService``).
-
-``SHAPER_CALIBRATE [AXIS=X|Y]`` (``TEST_RESONANCES AXIS=...`` the same, one
-axis): at the current position the axis vibrates with a sine swept from
-``min_freq`` to ``max_freq`` (``hz_per_sec``), ``accel_per_hz`` × f of
-acceleration (amplitude a / (2πf)²), while the accelerometer is read. Then
-the spectrum (Welch) of the axis' acceleration is scored for every shaper
-— Klipper's residual vibration, at damping 0.075 / 0.1 / 0.15 — and the
-best frequency per shaper and an overall recommendation go to the console,
-as profile lines (``[input_shaper] shaper_type_x: … shaper_freq_x: …``).
-``ACCELEROMETER_QUERY`` reads the chip once.
-"""
+(``ShaperService``)."""
 from __future__ import annotations
 
 import logging
 import math
+import os
 import threading
 import time
 from dataclasses import dataclass
@@ -36,6 +26,18 @@ SHAPER_DAMPING = 0.1
 FREQ_STEP = 0.2
 
 
+# @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
+def _numpy() -> Any:
+    """Lazy-import numpy with single-threaded BLAS so OpenBLAS does not
+    allocate per-core thread buffers on a 1 GB board."""
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    import numpy as np
+
+    return np
+
+
+# @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
 def shaper_impulses(kind: str, freq: float, damping: float = SHAPER_DAMPING) -> Tuple[List[float], List[float]]:
     """Amplitudes and times of ``kind`` at ``freq`` (the jointshape
     component's shapers)."""
@@ -55,10 +57,11 @@ def shaper_impulses(kind: str, freq: float, damping: float = SHAPER_DAMPING) -> 
     return [a1, (math.sqrt(2.0) - 1.0) * k2, a1 * k2 * k2], [0.0, 0.375 * td, 0.75 * td]
 
 
+# @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
 def residual_vibration(amps: Sequence[float], times: Sequence[float], freqs: Any, damping: float) -> Any:
     """Klipper's estimate: the share of a vibration at ``freqs`` the shaper
     leaves (1 = none removed)."""
-    import numpy as np
+    np = _numpy()
 
     a, t = np.array(amps), np.array(times)
     omega = 2.0 * math.pi * np.asarray(freqs)
@@ -69,9 +72,10 @@ def residual_vibration(amps: Sequence[float], times: Sequence[float], freqs: Any
     return np.sqrt(s * s + c * c) / a.sum()
 
 
+# @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
 def power_spectrum(values: Sequence[float], rate: float) -> Tuple[Any, Any]:
     """Welch PSD (Hann, 50 % overlap, ~1 s windows): (freqs, psd)."""
-    import numpy as np
+    np = _numpy()
 
     x = np.asarray(values, dtype=float)
     x = x - x.mean()
@@ -95,11 +99,12 @@ class ShaperFit:
     score: float
 
 
+# @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
 def fit_shapers(freqs: Any, psd: Any, min_freq: float, max_freq: float) -> Tuple[List[ShaperFit], ShaperFit]:
     """Per shaper the best frequency, and the recommendation (lowest score =
     duration × (v^1.5 + 0.2 v + 0.01), Klipper's balance of vibration and
     smoothing)."""
-    import numpy as np
+    np = _numpy()
 
     band = (freqs >= min_freq) & (freqs <= max_freq)
     f, p = freqs[band], psd[band]
@@ -129,6 +134,7 @@ class ResonanceService(HalPinService):
         self.last: dict[str, Any] = {}
         self._pins = ResonancePins()
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     def preload_hal_pins(self) -> None:
         """``webgui.accel-record`` (a CAN node's accelerometer: the HAL
         sampler records while it is on)."""
@@ -140,24 +146,29 @@ class ResonanceService(HalPinService):
         node = adxl is not None and is_node(adxl)
         self._pins = ResonanceMapper.create_ResonancePins(NodeAdxl345.RECORD_PIN if node else None)
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     def apply_initial(self) -> None:
         """Start with the node not recording (after ``initialize_component``)."""
         self._record(False)
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     def _record(self, on: bool) -> None:
         if self._pins.record is not None:
             self._pins.record.set_value(bool(on))
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     def accelerometer(self, config: Adxl345Settings) -> Any:
         """The node's (``cs_pin``) or the host's ADXL345."""
         from services.calibration.Adxl345 import Adxl345, NodeAdxl345, is_node
 
         return NodeAdxl345(config, self._record) if is_node(config) else Adxl345(config)
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     def is_running(self) -> bool:
         worker = self._worker
         return worker is not None and worker.is_alive()
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     @staticmethod
     def _config() -> Adxl345Settings:
         from services.machine.HardwareConfigService import HardwareConfigService
@@ -167,6 +178,7 @@ class ResonanceService(HalPinService):
             raise BadRequestError("No [adxl345] in the profile (an ADXL345 on the host's SPI).")
         return adxl
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     def run_command(self, line: str, busy: bool = False) -> bool:
         text = line.split(";", 1)[0].strip()
         head = text.split(None, 1)[0].upper() if text else ""
@@ -194,6 +206,7 @@ class ResonanceService(HalPinService):
             self._worker.start()
         return True
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     @staticmethod
     def _check_machine() -> None:
         from hardware import get_stat_channel
@@ -214,6 +227,7 @@ class ResonanceService(HalPinService):
         if getattr(stat, "interp_state", 1) != 1:
             raise ConflictError("A program or MDI command is running.")
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     def _query(self, config: Adxl345Settings) -> None:
         from services.calibration.Adxl345 import Adxl345Error, is_node
         from services.machine.ConsoleLogger import LogLevel, get_console_logger
@@ -240,6 +254,7 @@ class ResonanceService(HalPinService):
             text = f"Accelerometer: x {x:.0f}, y {y:.0f}, z {z:.0f} mm/s²"
         get_console_logger().log_event(text, level=LogLevel.INFO, source="CMD")
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     def _run_worker(self, config: Adxl345Settings, axes: List[str]) -> None:
         from services.machine.ConsoleLogger import LogLevel, get_console_logger
 
@@ -255,6 +270,7 @@ class ResonanceService(HalPinService):
             console.log_event(f"Resonance test aborted: {getattr(exc, 'detail', None) or exc}", level=LogLevel.ERROR,
                               source="CMD")
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     def measure(self, config: Adxl345Settings, axis: str, log: Callable[..., None],
                 source: Optional[Callable[[], Any]] = None) -> ShaperFit:
         """Sweep ``axis``, record, fit; ``source`` (tests) replaces the
@@ -308,6 +324,7 @@ class ResonanceService(HalPinService):
         return best
 
 
+    # @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
     @staticmethod
     def _warn_overruns(log: Callable[..., None]) -> None:
         """The HAL sampler's FIFO ran over (samples lost): a node only."""
@@ -326,6 +343,7 @@ class ResonanceService(HalPinService):
 _SERVICE: Optional[ResonanceService] = None
 
 
+# @intent:INT-0054 Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
 def get_resonance_service() -> ResonanceService:
     global _SERVICE
     if _SERVICE is None:

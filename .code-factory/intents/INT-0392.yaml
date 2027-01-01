@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0392
+title: The Files page's Statistics tab
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: PrintStatistics
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0105 (File explorers and the editor share listing, drag and drop and the universal editor)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.534Z
+updatedAt: 2026-12-28T23:01:18.171Z
+anchorHashes:
+  frontend/src/components/files/PrintStatistics.vue#method:INT-0392:load: sha256:d208f3327987a766
+  frontend/src/components/files/PrintStatistics.vue#method:INT-0392:remove: sha256:188d1391100c7cf2
+  frontend/src/components/files/PrintStatistics.vue#method:INT-0392:clearAll: sha256:a1ba444616ed2fec

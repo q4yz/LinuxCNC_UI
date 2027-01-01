@@ -1,17 +1,5 @@
 <script setup lang="ts">
-// Extruder card — heat + motion in one surface. The top half is
-// the shared ``HeaterControls`` block (Actual / Target / Set Temp);
-// the bottom half is the motion block (Speed input + Retract /
-// Extrude + logarithmic distance slider). The motion block owns
-// ``EXTRUDER_DISTANCE_OPTIONS`` and the ``distanceFor`` clamp that
-// used to live in the panel itself — they were extracted here when
-// the per-type markup was split into focused cards.
-//
-// Local ``setSpeed`` / ``distanceIndex`` ref pattern — see
-// SpindleCard.vue for the rationale (the base-thread snapshot
-// replaces ``props.tool`` every 1 s, so binding ``v-model`` to
-// ``props.tool.set_speed`` would wipe the typed value within a
-// second).
+// Extruder card — heat + motion in one surface.
 
 import { ref, watch } from "vue";
 
@@ -37,6 +25,7 @@ const EXTRUDER_DISTANCE_OPTIONS = Object.freeze([0.1, 1, 10, 50, 100]);
 const setSpeed = ref(0);
 const distanceIndex = ref(2);
 
+// @intent:INT-0414 Extruder card — heat + motion in one surface
 function seedFromTool() {
   setSpeed.value = 300;
   distanceIndex.value = 2;
@@ -54,10 +43,12 @@ const { publish: publishDistance } = useSharedValue(() => `extruder.${props.tool
     ? (v as number) : undefined),
 });
 
+// @intent:INT-0414 Extruder card — heat + motion in one surface
 function distanceFor() {
   return EXTRUDER_DISTANCE_OPTIONS[distanceIndex.value];
 }
 
+// @intent:INT-0414 Extruder card — heat + motion in one surface
 function handleExtruder(action: "extrude" | "retract") {
   toolStore.sendExtruderCommand(
     props.tool.id,

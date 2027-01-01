@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: INT-0529
+title: Pure conversion between the persisted camera-preference map
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: cameraPreferenceCodec
+symbolKind: file
+reason: |-
+  Pure conversion between the persisted camera-preference map (wire
+  shape, snake_case — the ``camera.preferences`` UI setting) and the
+  camelCase ``CameraPreference`` rows the camera store and components
+  use. No store/settings imports, so both the store and the setting
+  type can use it without an import cycle.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.556Z
+updatedAt: 2026-12-28T23:01:18.228Z
+anchorHashes:
+  frontend/src/stores/cameraPreferenceCodec.ts#method:INT-0529:defaultPreference: sha256:6fcac6e18f532de5
+  frontend/src/stores/cameraPreferenceCodec.ts#method:INT-0529:coerceRotate: sha256:d92ada4b1fb5e9b7
+  frontend/src/stores/cameraPreferenceCodec.ts#method:INT-0529:coercePreference: sha256:e250dc8a548d15db
+  frontend/src/stores/cameraPreferenceCodec.ts#method:INT-0529:serializePreferences: sha256:57447e5e3ad380f7
+  frontend/src/stores/cameraPreferenceCodec.ts#method:INT-0529:deserializePreferences: sha256:8f3a47bb39c598f9

@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: INT-0483
+title: Source filter of the machine log
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: logFilter
+symbolKind: file
+reason: |-
+  Source filter of the machine log.
+
+  The backend serves ONE log (GET /api/v1/system/machine/log) with
+  every line tagged by its source — "LinuxCNC: " or "UI: " (the
+  machine backend runs inside LinuxCNC, so its output cannot be kept
+  out of LinuxCNC's log files). Section headers ("--- <file> ---") stay
+  in front of the lines they own; a section left empty by the filter
+  is dropped.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.546Z
+updatedAt: 2026-12-28T23:01:18.210Z
+anchorHashes:
+  frontend/src/helpers/logFilter.ts#method:INT-0483:filterLog: sha256:5f96651287d3121f

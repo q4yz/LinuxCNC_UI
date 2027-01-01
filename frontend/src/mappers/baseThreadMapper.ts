@@ -1,4 +1,4 @@
-import type { AceStateResponse, IoState, Led, PrintTuningState } from "../../generated/api";
+import type { AmsStateResponse, BedCheckHold, IoState, Led, PrintTuningState, SpaghettiHold } from "../../generated/api";
 import { EMPTY_IO } from "../entities/baseThread/Snapshot";
 import { Snapshot } from "../entities/baseThread/Snapshot";
 import { toProgramProgress } from "./progressMapper";
@@ -10,6 +10,7 @@ import { McuState } from "../entities/mcu/McuState";
 import { SpeedOverride } from "../entities/axis/SpeedOverride";
 
 
+// @intent:INT-0490 baseThreadMapper
 export function toAxisState(wire: unknown): AxisState {
   if (!wire || typeof wire !== "object") return new AxisState()
   const w = wire as Record<string, unknown>
@@ -25,6 +26,7 @@ export function toAxisState(wire: unknown): AxisState {
   })
 }
 
+// @intent:INT-0490 baseThreadMapper
 export function toAxesMap(wire: unknown): Record<string, AxisState> {
   if (!wire || typeof wire !== "object") return {}
   const out: Record<string, AxisState> = {}
@@ -38,6 +40,7 @@ export function toAxesMap(wire: unknown): Record<string, AxisState> {
 }
 
 
+// @intent:INT-0490 baseThreadMapper
 export function toMcuState(wire: unknown): McuState {
   if (!wire || typeof wire !== "object") return new McuState()
   const w = wire as Record<string, unknown>
@@ -48,6 +51,7 @@ export function toMcuState(wire: unknown): McuState {
   })
 }
 
+// @intent:INT-0490 baseThreadMapper
 export function toMcuMap(wire: unknown): Record<string, McuState> {
   if (!wire || typeof wire !== "object") return {}
   const out: Record<string, McuState> = {}
@@ -60,6 +64,7 @@ export function toMcuMap(wire: unknown): Record<string, McuState> {
 }
 
 
+// @intent:INT-0490 baseThreadMapper
 export function toSpeedOverride(wire: unknown): SpeedOverride {
   if (!wire || typeof wire !== "object") return new SpeedOverride()
   const w = wire as Record<string, unknown>
@@ -71,6 +76,7 @@ export function toSpeedOverride(wire: unknown): SpeedOverride {
 
 
 /** The snapshot's ``io`` block; missing lists become empty ones. */
+// @intent:INT-0490 baseThreadMapper
 export function toIoState(wire: unknown): IoState {
   if (!wire || typeof wire !== "object") return EMPTY_IO;
   const w = wire as Partial<IoState>;
@@ -78,9 +84,11 @@ export function toIoState(wire: unknown): IoState {
     fans: Array.isArray(w.fans) ? w.fans : [],
     outputs: Array.isArray(w.outputs) ? w.outputs : [],
     inputs: Array.isArray(w.inputs) ? w.inputs : [],
+    analog_inputs: Array.isArray(w.analog_inputs) ? w.analog_inputs : [],
   } as IoState;
 }
 
+// @intent:INT-0490 baseThreadMapper
 export function toSnapshot(wire: unknown): Snapshot {
   if (!wire || typeof wire !== "object") {
     return new Snapshot();
@@ -97,7 +105,9 @@ export function toSnapshot(wire: unknown): Snapshot {
     io: toIoState(w.io),
     leds: Array.isArray(w.leds) ? (w.leds as Led[]) : [],
     printTuning: w.print_tuning && typeof w.print_tuning === "object" ? (w.print_tuning as PrintTuningState) : null,
-    ace: w.ace && typeof w.ace === "object" ? (w.ace as AceStateResponse) : null,
+    ams: w.ams && typeof w.ams === "object" ? (w.ams as AmsStateResponse) : null,
+    bedCheck: w.bed_check && typeof w.bed_check === "object" ? (w.bed_check as BedCheckHold) : null,
+    spaghetti: w.spaghetti && typeof w.spaghetti === "object" ? (w.spaghetti as SpaghettiHold) : null,
     timestamp: typeof w.timestamp === "string" ? w.timestamp : null,
   });
 }

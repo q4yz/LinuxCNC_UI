@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0402
+title: Pure helpers for dragging explorer entries (no imports
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: entryDrag
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.535Z
+updatedAt: 2026-12-28T23:01:18.176Z
+anchorHashes:
+  frontend/src/components/machineconfig/entryDrag.ts#method:INT-0402:baseName: sha256:7576245b22329328
+  frontend/src/components/machineconfig/entryDrag.ts#method:INT-0402:parentOf: sha256:6c547cb3b3f9f5b9
+  frontend/src/components/machineconfig/entryDrag.ts#method:INT-0402:dropDestination: sha256:7e1ee64f2f16d389
+  frontend/src/components/machineconfig/entryDrag.ts#method:INT-0402:sortEntries: sha256:44aa4a8c6fcb224b
+  frontend/src/components/machineconfig/entryDrag.ts#method:INT-0402:value: sha256:968aff53e15c4557

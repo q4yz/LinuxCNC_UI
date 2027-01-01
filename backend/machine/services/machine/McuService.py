@@ -5,7 +5,7 @@ from typing import List, Optional
 from exceptions import ConflictError
 from dtos.mcu.McuDto import McuPins
 from mappers.mcu.McuMapper import McuMapper
-from services.machine.mcu_config import get_mcus
+from services.machine.HardwareConfigService import HardwareConfigService
 from services.HalPinService import HalPinService
 
 logger = logging.getLogger("backend.services.mcu")
@@ -27,26 +27,30 @@ class McuService(HalPinService):
     def __init__(self) -> None:
         self._halpins_cache: Optional[List[McuPins]] = None
 
+    # @intent:INT-0241 Owns every hardware.json MCU's runtime surface
     def preload_hal_pins(self) -> None:
         """Queue every resettable MCU's pin. Call before ``HalPin.initialize_component()``."""
         if self._halpins_cache is not None:
             return
-        self._halpins_cache = [McuMapper.from_dict_to_McuPins(mcu) for mcu in get_mcus()]
+        self._halpins_cache = [McuMapper.from_dict_to_McuPins(mcu) for mcu in HardwareConfigService().get_mcus()]
         logger.info(
             "Preloaded %d MCU(s), %d resettable.",
             len(self._halpins_cache),
             len(self.resettable_mcus()),
         )
 
+    # @intent:INT-0241 Owns every hardware.json MCU's runtime surface
     def get_halpins(self) -> List[McuPins]:
         if self._halpins_cache is None:
             logger.warning("get_halpins() called before preload! Forcing late initialization.")
             self.preload_hal_pins()
         return self._halpins_cache or []
 
+    # @intent:INT-0241 Owns every hardware.json MCU's runtime surface
     def resettable_mcus(self) -> List[McuPins]:
         return [mcu for mcu in (self._halpins_cache or []) if mcu.resettable]
 
+    # @intent:INT-0241 Owns every hardware.json MCU's runtime surface
     async def reset_mcus(self) -> List[str]:
         """Pulse ``webgui.<id>-reset`` on every resettable MCU at once.
 
@@ -73,6 +77,7 @@ class McuService(HalPinService):
 _mcu_service: Optional[McuService] = None
 
 
+# @intent:INT-0241 Owns every hardware.json MCU's runtime surface
 def get_mcu_service() -> McuService:
     """Lazy module-level singleton, matching ``get_fans_service``."""
     global _mcu_service

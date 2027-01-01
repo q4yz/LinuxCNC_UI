@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0423
+title: "The running print looks failed: the picture and what to do"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: SpaghettiNotice
+symbolKind: file
+reason: |-
+  The running print looks failed: the picture and what to do. Mounted once
+  in App.vue; the 1 Hz snapshot says when. Stop and Resume stay where they
+  always are.
+
+  Related: INT-0111 (Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.537Z
+updatedAt: 2026-12-28T23:01:18.184Z
+anchorHashes:
+  frontend/src/components/vision/SpaghettiNotice.vue#method:INT-0423:answer: sha256:953fa8e9c162bc93

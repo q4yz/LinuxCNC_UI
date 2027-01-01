@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0418
+title: Pure helpers for the heater controls (no Vue)
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: heaterView
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.537Z
+updatedAt: 2026-12-28T23:01:18.182Z
+anchorHashes:
+  frontend/src/components/tools/heaterView.ts#method:INT-0418:heaterStatus: sha256:b1789b4152fbe6e0
+  frontend/src/components/tools/heaterView.ts#method:INT-0418:formatCelsius: sha256:ce948488a919be0b
+  frontend/src/components/tools/heaterView.ts#method:INT-0418:fillFraction: sha256:15eecfcab252ff84
+  frontend/src/components/tools/heaterView.ts#method:INT-0418:targetFraction: sha256:87f215c2a3399738
+  frontend/src/components/tools/heaterView.ts#method:INT-0418:clampTarget: sha256:fb3c0b170a5066e8

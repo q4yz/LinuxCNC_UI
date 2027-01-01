@@ -1,0 +1,22 @@
+schemaVersion: 1
+id: INT-0385
+title: Every HAL pin for the Debug page's pin tree
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: loadHalPins
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.532Z
+updatedAt: 2026-12-28T23:01:18.168Z
+anchorHashes:
+  frontend/src/components/debug/hal-pins/loadHalPins.ts#method:INT-0385:pinType: sha256:98c0c52ee71151b5
+  frontend/src/components/debug/hal-pins/loadHalPins.ts#method:INT-0385:halPinFromResource: sha256:97fd25a69316929a
+  frontend/src/components/debug/hal-pins/loadHalPins.ts#method:INT-0385:loadHalPins: sha256:3156d3a01fe86d2c

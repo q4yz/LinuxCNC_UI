@@ -10,6 +10,7 @@ import pytest
 from MachineConfigParser import InvalidValueError, MachineConfigParser
 from services.halcompiler import compile_machine_hal
 from services.machineconfig.hardware_json_generator import build_hardware_json
+from tests.hal_wires import wires
 
 CFG = """
 [mcu]
@@ -118,7 +119,7 @@ def test_estop_out_pin_on_a_remora_board_becomes_a_safe_output(tmp_path):
 
     from services.halcompiler.HalAssembler import HalAssembler
     fragment = HalAssembler(payload).assemble()
-    assert "net user-enable-out => remora.output.00" in fragment.nets
+    assert "net user-enable-out => remora.output.00" in wires(fragment)
     config = json.loads(fragment.files["config_mcu.txt"])
     out = next(m for m in config["Modules"] if m.get("Mode") == "Output")
     assert (out["Pin"], out["Safe State"], out["Invert"]) == ("PB_7", "Low", "True")

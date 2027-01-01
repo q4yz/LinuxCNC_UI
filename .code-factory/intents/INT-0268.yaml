@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: INT-0268
+title: What a print-failure detector is
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: base
+symbolKind: file
+reason: |-
+  What a print-failure detector is. To exchange or add one, read
+  ``.agent/component/failure_detector.md``.
+
+  A detector looks at one camera picture and says how sure it is that the
+  print has failed (spaghetti). Everything else — when to look, how many bad
+  pictures in a row, warning or pausing — is ``SpaghettiService`` and the
+  same for every detector.
+
+  It runs in a process of its own (``detector_worker``): what it loads,
+  crashes with or leaks never reaches the machine backend.
+
+  Related: INT-0111 (Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.490Z
+updatedAt: 2026-12-28T23:01:18.119Z
+anchorHashes:
+  backend/machine/services/vision/detectors/base.py#method:INT-0268:installed: sha256:9dc1db9b88db5e56
+  backend/machine/services/vision/detectors/base.py#method:INT-0268:install: sha256:da00e8fee38fcf3a
+  backend/machine/services/vision/detectors/base.py#method:INT-0268:load: sha256:5de1a44b0b8ca270
+  backend/machine/services/vision/detectors/base.py#method:INT-0268:score: sha256:4f9b949db6a9222c

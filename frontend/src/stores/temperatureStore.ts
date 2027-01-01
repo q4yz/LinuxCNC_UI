@@ -1,6 +1,4 @@
-// Temperature Pinia store. Owns the sensor / heater set, the
-// rolling 30 s chart history, the unit toggle, and the per-entry
-// visibility / colour maps.
+// Temperature Pinia store.
 
 import { defineStore, storeToRefs } from "pinia";
 import { computed, onScopeDispose, ref, watch, type Ref } from "vue";
@@ -28,6 +26,7 @@ const STORE_ID = TEMPERATURE_ID;
 
 // Singleton settings client
 
+// @intent:INT-0540 Temperature Pinia store
 function clone<T>(value: T): T {
     if (typeof structuredClone === "function") {
         try {
@@ -39,6 +38,7 @@ function clone<T>(value: T): T {
     return JSON.parse(JSON.stringify(value));
 }
 
+// @intent:INT-0540 Temperature Pinia store
 function roundTo(value: number, decimals: number): number {
     if (!Number.isFinite(value)) return 0;
     const factor = Math.pow(10, decimals);
@@ -56,6 +56,7 @@ interface HistoryPoint {
     sensors: Record<string, ChartSensorShape>;
 }
 
+// @intent:INT-0540 Temperature Pinia store
 function readingsToChartShape(readings: ReadingSet): Record<string, ChartSensorShape> {
     const out: Record<string, ChartSensorShape> = {};
     readings.forEach((r) => {
@@ -86,6 +87,7 @@ export const useTemperatureStore = defineStore(
 
         // --- helpers -------------------------------------------------- //
 
+        // @intent:INT-0540 Temperature Pinia store
         function seedVisibility(readings: ReadingSet) {
             const next: Record<string, boolean> = {};
             readings.forEach((r) => {
@@ -98,6 +100,7 @@ export const useTemperatureStore = defineStore(
             visibleSensors.value = next;
         }
 
+        // @intent:INT-0540 Temperature Pinia store
         function displayTemp(celsius: number | null | undefined): number {
             if (!Number.isFinite(celsius)) return 0;
             const val = celsius as number;
@@ -105,10 +108,12 @@ export const useTemperatureStore = defineStore(
         }
 
         /** Persist the display unit (the setting reports failures itself). */
+        // @intent:INT-0540 Temperature Pinia store
         async function setUnit(nextUnit: TemperatureUnit): Promise<boolean> {
             return (await temperatureUnit.save(nextUnit)).ok;
         }
 
+        // @intent:INT-0540 Temperature Pinia store
         function toggleSensorVisibility(name: string) {
             const current = visibleSensors.value[name];
             visibleSensors.value = {
@@ -117,17 +122,21 @@ export const useTemperatureStore = defineStore(
             };
         }
 
+        // @intent:INT-0540 Temperature Pinia store
         async function setSensorColor(name: string, hex: string) {
             await sensorColorsSetting.setColor(name, hex);
         }
 
+        // @intent:INT-0540 Temperature Pinia store
         function colorFor(name: string): string {
             return sensorColors.value[name] || FALLBACK_COLOR;
         }
 
+        // @intent:INT-0540 Temperature Pinia store
         function snapshot() {
             const now = Date.now();
             const date = new Date(now);
+            // @intent:INT-0540 Temperature Pinia store
             const pad = (n: number) => n.toString().padStart(2, "0");
             const cents = Math.floor(date.getMilliseconds() / 10);
             const label = `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(
@@ -143,6 +152,7 @@ export const useTemperatureStore = defineStore(
             history.value = history.value.filter((p) => p.timestamp >= cutoff);
         }
 
+        // @intent:INT-0540 Temperature Pinia store
         function ingest(readings: ReadingSet) {
             if (!readings || typeof readings.forEach !== "function") return;
             sensors.value = readingsToChartShape(readings);
@@ -152,10 +162,12 @@ export const useTemperatureStore = defineStore(
         /**
          * Set the target temperature for a heater using the HeaterControlRequest DTO.
          */
+        // @intent:INT-0540 Temperature Pinia store
         async function setTarget(request: HeaterControlRequest): Promise<CommandResult> {
             return await temperatureFacade.setTarget(request);
         }
 
+        // @intent:INT-0540 Temperature Pinia store
         async function refreshSensors() {
             await useBaseThreadStore().refresh();
         }
@@ -203,6 +215,7 @@ export const useTemperatureStore = defineStore(
     },
 );
 
+// @intent:INT-0540 Temperature Pinia store
 export function useTemperatureRefs() {
     const store = useTemperatureStore();
     return { store, ...storeToRefs(store) };

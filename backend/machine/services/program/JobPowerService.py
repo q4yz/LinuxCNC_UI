@@ -1,22 +1,6 @@
 """A job that switches the machine on for itself and off when it ends
 (``POST /api/v1/modules/program/run_powered``; the slicer's "Upload and
-print" with Settings -> Slicer -> *Power on for the job*).
-
-``run_powered``:
-
-1. releases the E-stop (``StateService.reset_estop``, with its retries
-   for the MCU link) and switches the machine on, when it is not on;
-2. starts the loaded program like the Start button
-   (``ProgramService.start_program``: a converted print's G28 / G29 run
-   first);
-3. watches the job on a worker: once it ran and the machine has been
-   idle for :attr:`END_SETTLE_S` (finished, stopped or failed), the
-   machine is switched off again.
-
-A job that does not start switches the machine off again at once, when
-this call switched it on. An E-stop during the job leaves the machine in
-E-stop: nothing to switch off. Only the latest job is watched.
-"""
+print" with Settings -> Slicer -> *Power on for the job*)."""
 from __future__ import annotations
 
 import logging
@@ -30,10 +14,12 @@ from services.machine.ConsoleLogger import LogLevel, get_console_logger
 logger = logging.getLogger("backend.services.program.JobPowerService")
 
 
+# @intent:INT-0254 A job that switches the machine on for itself and off when it ends
 def _const(name: str, default: int) -> int:
     return int(getattr(linuxcnc, name, default))
 
 
+# @intent:INT-0254 A job that switches the machine on for itself and off when it ends
 def _poll():
     stat = get_stat_channel()
     if stat is not None and callable(getattr(stat, "poll", None)):
@@ -41,12 +27,14 @@ def _poll():
     return stat
 
 
+# @intent:INT-0254 A job that switches the machine on for itself and off when it ends
 def _task_state() -> Optional[int]:
     stat = _poll()
     value = getattr(stat, "task_state", None) if stat is not None else None
     return int(value) if value is not None else None
 
 
+# @intent:INT-0254 A job that switches the machine on for itself and off when it ends
 def _busy() -> bool:
     """A program, or a print's G28 / G29 before it, is running (or paused)."""
     from services.program.PrintStartService import get_print_start_service
@@ -60,6 +48,7 @@ def _busy() -> bool:
     return int(getattr(stat, "interp_state", idle) or idle) != idle
 
 
+# @intent:INT-0254 A job that switches the machine on for itself and off when it ends
 def _console(text: str, level: LogLevel = LogLevel.INFO) -> None:
     try:
         get_console_logger().log_event(text, level=level, source="CMD")
@@ -85,6 +74,7 @@ class JobPowerService:
 
     # -- power -------------------------------------------------------------
 
+    # @intent:INT-0254 A job that switches the machine on for itself and off when it ends
     def _power_on(self) -> bool:
         """Leave E-stop and switch on; ``True`` when this changed anything."""
         on = _const("STATE_ON", 4)
@@ -106,6 +96,7 @@ class JobPowerService:
         _console("Job: E-stop released, machine on")
         return True
 
+    # @intent:INT-0254 A job that switches the machine on for itself and off when it ends
     def _power_off(self, why: str) -> None:
         if self._task_state() != _const("STATE_ON", 4):
             return  # already off or in E-stop
@@ -117,6 +108,7 @@ class JobPowerService:
 
     # -- the job -----------------------------------------------------------
 
+    # @intent:INT-0254 A job that switches the machine on for itself and off when it ends
     def run_powered(self, line_number: int = 0) -> None:
         from services.program.ProgramService import get_program_lifecycle_service
 
@@ -129,6 +121,7 @@ class JobPowerService:
             raise
         self._watch()
 
+    # @intent:INT-0254 A job that switches the machine on for itself and off when it ends
     def _watch(self) -> None:
         with self._lock:
             self._generation += 1
@@ -136,14 +129,17 @@ class JobPowerService:
             self._watcher = threading.Thread(target=self._run, args=(generation,), name="job-power", daemon=True)
             self._watcher.start()
 
+    # @intent:INT-0254 A job that switches the machine on for itself and off when it ends
     def join(self, timeout: Optional[float] = None) -> None:
         watcher = self._watcher
         if watcher is not None:
             watcher.join(timeout)
 
+    # @intent:INT-0254 A job that switches the machine on for itself and off when it ends
     def _current(self, generation: int) -> bool:
         return generation == self._generation
 
+    # @intent:INT-0254 A job that switches the machine on for itself and off when it ends
     def _run(self, generation: int) -> None:
         # 1. the job shows up
         deadline = time.monotonic() + self.START_SEEN_TIMEOUT_S
@@ -169,6 +165,7 @@ class JobPowerService:
 _service: Optional[JobPowerService] = None
 
 
+# @intent:INT-0254 A job that switches the machine on for itself and off when it ends
 def get_job_power_service() -> JobPowerService:
     global _service
     if _service is None:

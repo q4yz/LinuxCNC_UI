@@ -1,0 +1,76 @@
+schemaVersion: 1
+id: INT-0062
+title: Services read the active machine's hardware.json through shared read-only helpers
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: HardwareConfigService
+symbolKind: class
+reason: |-
+  Many machine-backend services need parts of the current hardware.json; each used to locate and parse it itself.
+
+  Shared helper for reading the current machine's ``hardware.json``.
+
+  Centralises the path-resolution and JSON-parse logic that every
+  backend feature used to duplicate. The class wraps the previous
+  ``load_active_tools`` / ``load_active_heaters`` helpers behind one
+  ``active_path`` parameter so a test can point at a ``tmp_path``
+  without monkey-patching module-level globals.
+
+  Resolution order (first match wins):
+
+  1. ``active_path`` passed explicitly to ``__init__``.
+  2. ``repo_root`` / the persisted default machine's
+     ``machine_config/machines/<name>/config/hardware.json`` (falling
+     back to ``configs/hardware.json``) when the caller passes a repo
+     root (typical for tests).
+  3. The real repository root's default-machine ``hardware.json`` when
+     neither of the above is set.
+
+  There is no more ``machine_config/active/`` — a machine's config
+  lives directly under ``machine_config/machines/<name>/`` (see
+  ``domain_file_services.paths.default_machine_hardware_json``, which
+  this class delegates to for the actual name+path resolution: it
+  reads the persisted ``machine_config/default_machine.json`` pointer,
+  a plain filesystem read with no cross-app import, so this stays
+  usable from the machine backend without depending on the system
+  service's process being up).
+
+  The class intentionally swallows ``OSError`` /
+  ``json.JSONDecodeError`` so a missing / corrupt payload surfaces as
+  an empty dict (the dashboard's empty-state UI handles that), not a
+  5xx that blanks the panel.
+
+  tools, temperature_sensors, fans and mcus skip entries without an
+  ``id``: the id is the HAL pin name. Until 2026-12-28 four
+  ``*_config.py`` helpers (fans, mcu, temperature, tools) each had
+  their own copy of that filter.
+
+  Temperature sensors come from ``temperature_sensors[]``, not from the
+  heaters: a sensor without a heater is shown too.
+whyThisWorkedBest: One read-only facade over the default machine's hardware.json with one getter per section keeps the path and parsing in one place.
+alternativesRejected:
+  - "One *_config.py helper per section: four copies of the same loop, and no reason was recorded for keeping them apart."
+lessonsLearned: []
+invariants:
+  - The machine backend never writes hardware.json.
+  - A new section with ids uses _entries_with_id, not a helper module of its own.
+tags:
+  - config
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:22.000Z
+updatedAt: 2026-12-28T23:26:20.410Z
+anchorHashes:
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:_mock_mode: sha256:2287d71cf53be96e
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:_resolve_hardware_json_path: sha256:e2a4e242e9e1e287
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:load_payload: sha256:50c24ff7d8acb6bf
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:_overlay_calibration: sha256:b48384ee815d24bf
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:_load_file_payload: sha256:8df4823195df02c7
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:_entries_with_id: sha256:69219f7a4c46d0f3
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:get_tools: sha256:260f9535c4f98c0f
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:get_axes: sha256:d26cb91f43a118cd
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:get_joints: sha256:9fdfa5c1d315f3d4
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:get_temperature_sensors: sha256:f7993f229cf1915e
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:get_fans: sha256:fb6a0b4e05f6ea7c
+  backend/machine/services/machine/HardwareConfigService.py#method:INT-0062:get_mcus: sha256:bee837551f66d855

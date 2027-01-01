@@ -1,7 +1,6 @@
 """The HAL pins of the calibration services: input shaper / skew /
 resonance test (``ShaperService``), the PID relay (``PidCalibrateService``)
-and a CAN node accelerometer's recording (``ResonanceService``). Their
-state reaches the UI through the calibration catalog."""
+and a CAN node accelerometer's recording (``ResonanceService``)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -22,9 +21,11 @@ class ShaperPins:
     #: time alignment (s): every jointshape runs this far behind the planner
     align_delay: HalPin[float]
 
+    # @intent:INT-0136 The HAL pins of the calibration services
     def shaper_freq(self, axis: str) -> HalPin[float]:
         return self.shaper_freq_x if axis == "x" else self.shaper_freq_y
 
+    # @intent:INT-0136 The HAL pins of the calibration services
     def resonance_amp(self, axis: str) -> HalPin[float]:
         return self.resonance_amp_x if axis == "x" else self.resonance_amp_y
 
@@ -41,6 +42,7 @@ class PidTunePins:
 class PidCalibratePins:
     heaters: tuple[PidTunePins, ...] = ()
 
+    # @intent:INT-0136 The HAL pins of the calibration services
     def of(self, heater_id: str) -> Optional[PidTunePins]:
         return next((h for h in self.heaters if h.heater_id == heater_id), None)
 

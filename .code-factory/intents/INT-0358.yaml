@@ -1,0 +1,48 @@
+schemaVersion: 1
+id: INT-0358
+title: ActivePrintWidget
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: ActivePrintWidget
+symbolKind: file
+reason: |-
+  ActivePrintWidget — dashboard widget driven by the State Facade
+  (`stores/stateFacade.js`). Three visual states:
+
+    * Standby — Idle / PowerOff / Estop / Offline / Updating /
+      Failure. Shows the five newest G-code files. Clicking
+      Print calls `loadProgram` (the "load" step).
+    * Loaded — A program is open in the interpreter but the run has
+      not started. Renders the loaded filename and a dedicated
+      Start button that calls `runProgram`.
+    * Active — Running / Paused. Shows the loaded filename, the
+      progress bar, and Pause/Resume/Stop buttons.
+
+  All write actions route directly through ``progressFacade`` — the
+  state facade ``useMachineStore`` exposes the high-resolution
+  ``systemState`` getter (Offline / Updating / Estop / PowerOff /
+  Idle / Loaded / Running / Paused / Failure) but no lifecycle
+  actions, so calling its methods would throw ``is not a function``.
+  Failures are routed through ``reportCommandFailure`` so the
+  console row + toast are uniform across every manual trigger.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.526Z
+updatedAt: 2026-12-28T23:01:18.157Z
+anchorHashes:
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0358:fetchFiles: sha256:413a7395e47b5983
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0358:isLoadedFile: sha256:edc20f02d5a41e23
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0358:formatRemaining: sha256:ae0957674598426d
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0358:loadFile: sha256:03afe6818f6cef4b
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0358:startLoadedProgram: sha256:3118e5279ac7145c
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0358:unloadProgram: sha256:7a52de498a8a47e1
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0358:pausePrint: sha256:0c3ec0310509852c
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0358:resumePrint: sha256:35825b060cfcb494
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0358:pauseInspectAction: sha256:d9581b662e623cbf
+  frontend/src/components/ActivePrintWidget.vue#method:INT-0358:stopPrint: sha256:fee7f4ae8de4ee96

@@ -1,0 +1,45 @@
+schemaVersion: 1
+id: INT-0101
+title: The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: App
+symbolKind: module
+reason: |-
+  Some controls must be on screen whatever page is open (E-stop, console, toasts, update progress, floating panels), and the sidebar shows only what the role may open.
+
+  App shell. Vue Router owns the active view; the sidebar uses
+  ``router.push`` for navigation and ``useRoute().name`` for
+  highlighting the active entry.
+
+  Machine traffic gating: the machine backend (:8000) can be down
+  while the system backend (:8001) keeps running (split-backend
+  deployment). The ``useMachineOnline`` heartbeat probes
+  ``/api/v1/health`` and this shell starts/stops ALL machine-side
+  traffic on its verdict:
+
+    * offline → stop the 1 Hz snapshot poll and close the telemetry
+      WebSocket immediately (teardown is never debounced — every
+      second of extra traffic against a dead port is 502 spam).
+    * online  → wait CONNECT_SETTLE_MS before (re)connecting so the
+      freshly booted backend has fully bound its routes; probing
+      health can succeed a fraction of a second before the WS
+      endpoint accepts connections, and an instant ``connect()``
+      would kick off the reconnect backoff loop for nothing.
+whyThisWorkedBest: App.vue and a few shell components render them once around the router view; they read shared stores, so every page sees the same state without mounting them again.
+alternativesRejected:
+  - "Each view embedding its own E-stop and console: duplicated state and missing controls on some pages."
+lessonsLearned: []
+invariants:
+  - The E-stop control is on every page.
+tags:
+  - vue
+  - layout
+linkedIssueId: null
+createdAt: 2026-12-07T20:37:36.000Z
+updatedAt: 2026-12-28T23:01:18.042Z
+anchorHashes:
+  frontend/src/App.vue#method:INT-0101:startMachineTraffic: sha256:d1bf6af876e2cf1e
+  frontend/src/App.vue#method:INT-0101:stopMachineTraffic: sha256:416be95f67b7d921

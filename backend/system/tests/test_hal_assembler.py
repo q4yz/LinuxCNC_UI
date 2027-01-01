@@ -13,6 +13,7 @@ import pytest
 from typing import Any
 
 from services.halcompiler.HalAssembler import HalAssembler, UnsupportedMcuError
+from tests.hal_wires import wires
 
 
 def _machine(**overrides: Any) -> dict[str, Any]:
@@ -32,11 +33,12 @@ def _machine(**overrides: Any) -> dict[str, Any]:
 
 def test_a_shared_endstop_produces_exactly_one_physical_route():
     fragment = HalAssembler(_machine()).assemble()
-    writer_lines = [n for n in fragment.nets if "pin-13-in-not" in n]
-    assert writer_lines == ["net endstop_xz-sw <= parport.0.pin-13-in-not"]
+    writer_lines = [n for n in wires(fragment) if "pin-13-in-not" in n]
+    assert len(writer_lines) == 1
+    assert "net endstop_xz-sw <= parport.0.pin-13-in-not" in wires(fragment)
     # Both joints still get wired to the one shared signal.
-    assert "net endstop_xz-sw => joint.0.home-sw-in" in fragment.nets
-    assert "net endstop_xz-sw => joint.3.home-sw-in" in fragment.nets
+    assert "net endstop_xz-sw => joint.0.home-sw-in" in wires(fragment)
+    assert "net endstop_xz-sw => joint.3.home-sw-in" in wires(fragment)
 
 
 def test_capability_class_ignores_an_unrelated_io_only_mcu():
@@ -66,16 +68,15 @@ def test_a_request_targeting_an_undeclared_mcu_does_not_crash():
     machine = _machine()
     machine["joints"][0]["step_pin"] = "ghost:08"
     fragment = HalAssembler(machine).assemble()
-    assert not any("ghost" in n for n in fragment.nets)
+    assert not any("ghost" in n for n in wires(fragment))
 
 
-def test_component_nets_precede_router_nets():
-    """README § 4: router output is always last, since it consumes what
-    every other component exported."""
-    fragment = HalAssembler(_machine()).assemble()
-    component_idx = fragment.nets.index("net xpos-cmd joint.0.motor-pos-cmd => stepgen.0.position-cmd")
-    router_idx = fragment.nets.index("net stepper_x-step => parport.0.pin-08-out")
-    assert component_idx < router_idx
+def test_component_and_router_pins_are_on_one_line_per_signal():
+    """The router's pin joins the line of the signal a component exported."""
+    lines = wires(HalAssembler(_machine()).assemble())
+    assert "net stepper_x-step stepgen.0.step => parport.0.pin-08-out" in list(lines)
+    names = [line.split()[1] for line in lines]
+    assert len(names) == len(set(names))
 
 
 def test_router_base_setp_and_stepgen_setp_both_present():
@@ -100,7 +101,7 @@ def test_a_bare_class_b_machine_still_loads_its_own_mcu():
     }
     fragment = HalAssembler(machine).assemble()
     assert any(line.startswith("loadrt remora-spi") for line in fragment.loadrt)
-    assert any("remora.SPI-enable" in n for n in fragment.nets)
+    assert any("remora.SPI-enable" in n for n in wires(fragment))
     assert any(a.func == "remora.read" for a in fragment.addf)
 
 

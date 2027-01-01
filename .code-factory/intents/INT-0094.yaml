@@ -1,0 +1,38 @@
+schemaVersion: 1
+id: INT-0094
+title: The client keeps the session token and hides what the role may not open
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: authStore
+symbolKind: module
+reason: |-
+  Logins (#131) last per device, and tabs some roles may not use (Config, Debug) should not be offered.
+
+  Who is using this client (#131): the logged-in account, or a viewer.
+
+  ``refresh()`` asks the backend (``/auth/me``): the role and what it may
+  do (``can``). A stored token the backend no longer accepts (password
+  changed elsewhere, account deleted) is dropped — the client is a
+  viewer again. Like SSH there is always a login: the default admin
+  ``remora`` / ``remora``; ``defaultPassword`` asks to change it.
+whyThisWorkedBest: The token is stored on the device and sent on every call; the route's meta.permission mirrors core/permissions.py so the guard and the sidebar hide what the backend would refuse anyway. The unsaved-changes guard is the single source of that prompt.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - The backend's permission check is authoritative; the guard only hides.
+tags:
+  - auth
+  - router
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-28T23:01:18.037Z
+anchorHashes:
+  frontend/src/stores/authStore.ts#method:INT-0094:can: sha256:ae719de5da00e9a8
+  frontend/src/stores/authStore.ts#method:INT-0094:refresh: sha256:e4e71bd9e7eeffa0
+  frontend/src/stores/authStore.ts#method:INT-0094:apply: sha256:c1a89be1764d5d6d
+  frontend/src/stores/authStore.ts#method:INT-0094:login: sha256:542f32110cd0ac06
+  frontend/src/stores/authStore.ts#method:INT-0094:changePassword: sha256:909e5bbde121fa5e
+  frontend/src/stores/authStore.ts#method:INT-0094:logout: sha256:bc282b4e6ffba785
+  frontend/src/stores/authStore.ts#method:INT-0094:logoutEverywhere: sha256:f7b629adbedb8620

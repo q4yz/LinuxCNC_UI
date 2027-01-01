@@ -1,0 +1,20 @@
+schemaVersion: 1
+id: INT-0179
+title: State DTO -> response model for the temperature module
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: TemperatureResponseMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.447Z
+updatedAt: 2026-12-28T23:01:18.080Z
+anchorHashes:
+  backend/common/mappers/temperature/TemperatureResponseMapper.py#method:INT-0179:to_response: sha256:c6ab5f9176f4facd

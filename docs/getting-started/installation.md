@@ -22,7 +22,7 @@ The quickest way: a ready-made SD card image with LinuxCNC, the UI and everythin
 3. Put the card into the host board (the CB1 on the M8P, or the Raspberry Pi).
 
 What is on the image: Armbian (Debian 13) with a PREEMPT_RT kernel (6.18.64), LinuxCNC 2.9.4,
-LinuxCNC UI (prebuilt) and the Remora HAL components (`remora-spi` and the others).
+Kutter (prebuilt) and the Remora HAL components (`remora-spi` and the others).
 
 :::{admonition} Not yet tested on hardware
 :class: warning
@@ -43,7 +43,7 @@ contain the kernel version), so link the release page otherwise.
   [SHA-256](https://github.com/q4yz/LinuxCNC_UI-images/releases/download/v1.0.0/Armbian-unofficial_26.11.0-trunk_Rpi4b_trixie_current_6.18.64_xfce_desktop.img.xz.sha)
 
 Release page: [v1.0.0](https://github.com/q4yz/LinuxCNC_UI-images/releases/tag/v1.0.0). It
-contains LinuxCNC UI at commit `ec1ee6f`; update it from the UI after the first start (step 5).
+contains Kutter at commit `ec1ee6f`; update it from the UI after the first start (step 5).
 :::
 
 ## 2. Put the firmware on the Remora board

@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: INT-0306
+title: The E-stop's UI trigger -> webgui_connections.hal
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: EstopWebguiMapper
+symbolKind: file
+reason: |-
+  The E-stop's UI trigger -> `webgui_connections.hal`.
+
+  `StateService.activate_estop()` (`backend/machine/services/
+  StateService.py`) now generates the pulse itself — assert
+  ``webgui.estop`` True, hold briefly, reset to False — rather than
+  relying on a HAL-side `oneshot` to turn a held level into an edge
+  (that turned out not to be as simple as it sounds). `webgui.estop` is
+  therefore already a clean 0 -> 1 -> 0 edge by the time HAL sees it, so
+  the binding is a plain passthrough net, exactly like a spindle's
+  `TargetRpm` or a heater's `target-temperature` — see
+  `SpindleWebguiMapper`/`HeaterWebguiMapper` for why this lives in
+  `webgui_connections.hal` rather than `machine.hal`.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.506Z
+updatedAt: 2026-12-28T23:01:18.135Z
+anchorHashes:
+  backend/system/services/halcompiler/components/EstopWebguiMapper.py#method:INT-0306:connect: sha256:7049e20029ea5332

@@ -1,16 +1,4 @@
-"""Application logging for the UI backends.
-
-Each backend logs to stderr (journal / LinuxCNC console, as before)
-*and* to its own file under ``logs/`` (``domain_file_services.paths``),
-so the operator can read the UI's log apart from LinuxCNC's — see
-``GET /api/v1/system/machine/log/ui``.
-
-The machine backend runs inside LinuxCNC (``loadusr`` in ``custom.hal``),
-so its stdout/stderr end up in LinuxCNC's own log and cannot be kept
-out of it. :func:`tag_std_streams` starts each of those lines with
-``UI_PREFIX``; the LinuxCNC log tags every other line with
-``LINUXCNC_PREFIX`` when read, so it can be sorted / filtered by source.
-"""
+"""Application logging for the UI backends."""
 from __future__ import annotations
 
 import logging
@@ -24,6 +12,20 @@ from typing import Any, Optional, TextIO
 _MAX_BYTES = 1024 * 1024
 _BACKUP_COUNT = 2
 _FORMAT = "%(asctime)s %(levelname)s %(name)s: %(message)s"
+
+#: GET routes the browser polls every few seconds (dashboard snapshot,
+#: health probe, status badges). A successful answer is not logged: one
+#: line per tab per second filled the journal and the SD card. Errors
+#: (status >= 400) still are.
+POLLED_PATHS = frozenset({
+    "/api/v1/health",
+    "/api/v1/base-thread/snapshot",
+    "/api/v1/system/machine",
+    "/api/v1/system/update/status",
+    "/api/v1/agent/status",
+    "/api/v1/agent/confirmations",
+    "/api/v1/modules/camera/status",
+})
 
 UI_PREFIX = "UI: "
 LINUXCNC_PREFIX = "LinuxCNC: "
@@ -43,6 +45,7 @@ class PrefixedStream:
         self._prefix = prefix
         self._at_line_start = True
 
+    # @intent:INT-0023 Each UI backend logs to its own file and tags its lines inside LinuxCNC's log
     def write(self, text: str) -> int:
         out = []
         for part in _LINE.findall(text):
@@ -57,6 +60,7 @@ class PrefixedStream:
         return getattr(self._stream, name)
 
 
+# @intent:INT-0023 Each UI backend logs to its own file and tags its lines inside LinuxCNC's log
 def tag_std_streams(prefix: str = UI_PREFIX) -> None:
     """Prefix every line this process writes to stdout / stderr (logging,
     uvicorn, ``print``, tracebacks). Call it before :func:`setup_ui_logging`
@@ -67,6 +71,32 @@ def tag_std_streams(prefix: str = UI_PREFIX) -> None:
             setattr(sys, name, PrefixedStream(stream, prefix))
 
 
+class QuietPollingFilter(logging.Filter):
+    """Drops uvicorn access lines of successful polls (:data:`POLLED_PATHS`)."""
+
+    # @intent:INT-0023 Each UI backend logs to its own file and tags its lines inside LinuxCNC's log
+    def filter(self, record: logging.LogRecord) -> bool:
+        args = record.args
+        # uvicorn.access: (client, method, path with query, http version, status)
+        if not isinstance(args, tuple) or len(args) != 5:
+            return True
+        _client, method, path, _version, status = args
+        try:
+            ok = int(str(status)) < 400
+        except (TypeError, ValueError):
+            return True
+        return not (ok and method == "GET" and str(path).split("?", 1)[0] in POLLED_PATHS)
+
+
+# @intent:INT-0023 Each UI backend logs to its own file and tags its lines inside LinuxCNC's log
+def quiet_polling_access_log() -> None:
+    """Install :class:`QuietPollingFilter` on ``uvicorn.access`` (idempotent)."""
+    access = logging.getLogger("uvicorn.access")
+    if not any(isinstance(f, QuietPollingFilter) for f in access.filters):
+        access.addFilter(QuietPollingFilter())
+
+
+# @intent:INT-0023 Each UI backend logs to its own file and tags its lines inside LinuxCNC's log
 def setup_ui_logging(log_file: Optional[Path], level: int = logging.INFO) -> None:
     """Log to stderr and ``log_file`` (stderr only when ``None``).
 
@@ -76,6 +106,7 @@ def setup_ui_logging(log_file: Optional[Path], level: int = logging.INFO) -> Non
     that cannot be opened only costs the file — the service still runs.
     """
     logging.basicConfig(level=level)
+    quiet_polling_access_log()
     if log_file is None:
         return
     try:
@@ -101,4 +132,4 @@ def setup_ui_logging(log_file: Optional[Path], level: int = logging.INFO) -> Non
         handler.close()
 
 
-__all__ = ["LINUXCNC_PREFIX", "PrefixedStream", "UI_PREFIX", "setup_ui_logging", "tag_std_streams"]
+__all__ = ["LINUXCNC_PREFIX", "POLLED_PATHS", "PrefixedStream", "QuietPollingFilter", "quiet_polling_access_log", "UI_PREFIX", "setup_ui_logging", "tag_std_streams"]

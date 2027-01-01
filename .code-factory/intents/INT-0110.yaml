@@ -1,0 +1,70 @@
+schemaVersion: 1
+id: INT-0110
+title: "Z homes only over an empty bed: X and Y home first, then one camera picture decides"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: BedCheckService
+symbolKind: class
+reason: |-
+  A print left on the bed makes homing Z a crash. The operator wants a camera check before Z homes that works with the bed at any height and the head in the picture, and that can be switched off.
+
+  Empty-bed check before Z homes (UI setting ``smart.bed_check``, off by default).
+
+  Homing Z drives the nozzle and the bed together; with a print still on the
+  bed that is a crash. With the check on, ``HomingRoutineService`` homes X and
+  Y first — the head is then out of the way, always at the same place — and
+  asks :meth:`BedCheckService.refuse_z_homing` before anything goes towards
+  the bed. Z's height is unknown then; ``bed_compare`` finds the bed in the
+  picture by itself.
+
+  It fails safe: no camera, too dark, no picture of the empty bed or an
+  unclear one also refuses. The operator looks and lets the next homing pass
+  (:meth:`skip_next`).
+
+  Files (``data/bed_check/``): ``references.json`` and ``reference_<id>.jpg``
+  (the empty bed), ``picture.jpg`` (the last one taken).
+whyThisWorkedBest: With X and Y homed the head always stands at the same place, away from the bed, so the check runs there inside the homing. Z is unknown then, so the bed's outline is searched along the exact projection between pictures of the empty bed low and high, and the straightened bed is compared with the empty one. Plain numpy on one picture, no model and nothing running between checks.
+alternativesRejected:
+  - "Checking before anything moves: the head may hide the bed or stand in front of it anywhere."
+  - "Only one assumed bed colour: a logo, screws or a scratch would count as objects."
+  - "A neural detector: needs training pictures and memory a 1 GB board does not have to spare."
+lessonsLearned:
+  - The bed's outline has to be placed by soft measures (edge contrast, likeness all over); counting spots over a threshold fails for a grey bed in front of a grey frame.
+invariants:
+  - Off unless switched on (smart.bed_check).
+  - "It fails safe: no camera, a dark or unclear picture or no reference refuses to home Z."
+  - The check comes after X and Y are homed and before any later line of the homing routine.
+  - Home anyway counts for one homing and expires after 10 minutes.
+tags:
+  - vision
+  - homing
+  - safety
+linkedIssueId: null
+createdAt: 2026-12-22T00:00:00.000Z
+updatedAt: 2026-12-28T23:01:18.049Z
+anchorHashes:
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:start: sha256:2d29d6bec2aca293
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:enabled: sha256:ad0b0ffdc08fe35b
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:hold: sha256:274251b51b7aafbf
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:state: sha256:0722eaa72ae3216f
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:_skips: sha256:1cb665ef51d473fb
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:skip_next: sha256:3121ff58aabbdabf
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:dismiss: sha256:cd035df80707b36d
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:_references: sha256:f2fb070dbba4f664
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:_store: sha256:7d7dcc8924fd1ebb
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:add_reference: sha256:75e0a05c6247d360
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:delete_reference: sha256:eb5076fd6d1c9a7d
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:reference_path: sha256:0d97f81f098ca7a7
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:picture_path: sha256:0969cdd31d851191
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:_write: sha256:302d26084b62962c
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:_grab: sha256:a015c22cfb66b6c9
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:_decode: sha256:e50a6d85e25bed00
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:take_picture: sha256:e3fa57c1db815feb
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:check: sha256:89f24abe9ec2de62
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:_look: sha256:53edd0e75beecf45
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:_points: sha256:98c30053d6b63642
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:_load: sha256:20d72f69dd63d625
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:refuse_z_homing: sha256:21bd1882b448281c
+  backend/machine/services/vision/BedCheckService.py#method:INT-0110:get_bed_check_service: sha256:3489f1ef47ce877d

@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: INT-0194
+title: What an [input_pin NAME] edge does
+status: ACTIVE
+language: python
+framework: fastapi
+layer: model
+symbolName: InputPinActionModels
+symbolKind: file
+reason: |-
+  What an ``[input_pin NAME]`` edge does: a halui MDI command
+  (``<edge>_ngc``) or setting an output (``<edge>_halpin_set``). Built by
+  :class:`InputPinHalMapper`, read by the HAL mappers and the INI renderer.
+
+  Related: INT-0043 (Machine configuration is typed models; hardware.json stays a dict validated per record)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.451Z
+updatedAt: 2026-12-28T23:01:18.086Z
+anchorHashes:
+  backend/common/models/machineconfig/InputPinActionModels.py#method:INT-0194:ini_line: sha256:a6d2a29b583c6ee0
+  backend/common/models/machineconfig/InputPinActionModels.py#method:INT-0194:file_name: sha256:4f6ea10a78a0b632
+  backend/common/models/machineconfig/InputPinActionModels.py#method:INT-0194:file_content: sha256:73b916ea524e9ba1
+  backend/common/models/machineconfig/InputPinActionModels.py#method:INT-0194:pulse: sha256:90849183cc4b2175

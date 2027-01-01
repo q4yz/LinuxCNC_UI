@@ -1,0 +1,45 @@
+schemaVersion: 1
+id: INT-0340
+title: Feature, calibration, homing, probe, LED, and IO payload builders for
+status: ACTIVE
+language: python
+framework: fastapi
+layer: generator
+symbolName: hwjson_features
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0078 (hardware.json is generated from the parsed graph as the backends' one hardware overview)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.518Z
+updatedAt: 2026-12-28T23:01:18.149Z
+anchorHashes:
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:_estop_payload: sha256:8d802fa6293645d1
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:_output_pin_payload: sha256:52a05484decee547
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:_input_pin_payload: sha256:c3a2e2b6e356c8cd
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:_homing_override_payload: sha256:22eee985b45c2939
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:_z_tilt_payload: sha256:b4fec1b26814cf11
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:_safe_z_home_payload: sha256:e6d76464b7d9a8ef
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:centre: sha256:dbc088a3fb6e34fa
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:_z_virtual_endstop_payload: sha256:c77e8ef742ca0fdf
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:_has_extruder: sha256:2d81008fd0413673
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:_input_shaper_payload: sha256:f8a493089966f95c
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:_adxl345_payload: sha256:54488783267545f5
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:_firmware_retraction_payload: sha256:56650390fede9ca8
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:_adaptive_purge_payload: sha256:8c8574cf211cba54
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:_filament_change_payload: sha256:053df06970b4f08e
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:low: sha256:7163bafe650d52f8
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:_ams_payload: sha256:af291296a0ed6bf7
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:low:290: sha256:7163bafe650d52f8
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:_bed_mesh_payload: sha256:46e8909131a79b12
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:travel: sha256:7d241d74a34e8270
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:_probe_payload: sha256:75b7eb6d4d0c2044
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:_tool_length_sensor_payload: sha256:590027f67feb8c49
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:_leds_payload: sha256:6ea7b84ba6f175fa
+  backend/system/services/machineconfig/hwjson_features.py#method:INT-0340:build_feature_fields: sha256:c192dfed2ff4b7dd

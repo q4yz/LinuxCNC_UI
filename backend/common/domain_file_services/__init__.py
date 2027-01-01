@@ -17,12 +17,14 @@ name.
 from .FileService import FileMetadata, FileService
 from .ConfigFileService import ConfigFileService
 from .MachineFileService import MachineFileService
+from .MachineModelFileService import MachineModelFileService
 from .MCodeFileService import MCodeFileService
 from .MacroFileService import MacroFileService
 from .ProgramFileService import ProgramFileService
 
 from .service_factory import (
     get_config_service,
+    get_machine_model_service,
     get_machine_service,
     get_mcode_service,
     get_macro_service,
@@ -36,9 +38,11 @@ __all__ = [
     "FileService",
     "MCodeFileService",
     "MachineFileService",
+    "MachineModelFileService",
     "MacroFileService",
     "ProgramFileService",
     "get_config_service",
+    "get_machine_model_service",
     "get_machine_service",
     "get_mcode_service",
     "get_macro_service",

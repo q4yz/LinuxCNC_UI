@@ -1,8 +1,4 @@
-"""Klipper pin string -> :class:`ParsedPin`.
-
-Pure translation, no I/O — the mapper layer's contract
-(``.agent/context/BACKEND_LAYERS.md`` § 1.4).
-"""
+"""Klipper pin string -> :class:`ParsedPin`."""
 
 from __future__ import annotations
 
@@ -15,6 +11,7 @@ _MODIFIERS = {"!": "invert", "^": "pullup", "~": "pulldown"}
 class PinStringMapper:
     """Splits ``[modifiers][<mcu_id>:]<pin_id>`` into its parts."""
 
+    # @intent:INT-0042 Klipper pin strings are parsed once and spelled per target by small mappers
     @classmethod
     def from_string(cls, raw: str) -> ParsedPin:
         """Parse ``raw``.
@@ -52,6 +49,7 @@ class PinStringMapper:
 
         return ParsedPin(raw=str(raw), mcu_id=mcu_id, pin_id=pin_id, **flags)
 
+    # @intent:INT-0042 Klipper pin strings are parsed once and spelled per target by small mappers
     @staticmethod
     def _take_modifiers(text: str, flags: dict[str, bool]) -> str:
         """Strip leading modifier characters, recording each in ``flags``."""

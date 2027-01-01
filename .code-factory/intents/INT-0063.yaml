@@ -1,0 +1,65 @@
+schemaVersion: 1
+id: INT-0063
+title: State, mode, MDI and M-code commands go through service facades over the NML channels
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: StateService
+symbolKind: class
+reason: |-
+  E-stop, power, mode changes, MDI and user M-codes are used by routers, macros, jobs and the agent; the business rules (retries for the MCU link, mode switching) must live once.
+
+  State module service — :class:`StateService`.
+
+  This is the canonical home for the machine-state / mode / MDI facade
+  that used to live on ``backend.services.machine_service.MachineControlService``.
+  The HTTP edge (``backend/modules/state/router.py``) is a thin wrapper
+  around :func:`get_state_service`; this module owns all business
+  logic. The operator-facing :class:`MachineState` enum lives in
+  ``dtos.state.MachineStateDto`` (pure Python, per the DTO-layer
+  convention) and is re-exported here since ``SpindleDigitalService``
+  and this module's own tests already import it from this path.
+
+  The HTTP router imports only :func:`get_state_service` — never the
+  class directly — so the singleton lifecycle mirrors the historical
+  ``get_machine_control_service`` pattern and a refactor of the
+  facade does not touch the router.
+whyThisWorkedBest: Facades own the rules and use the shared command channel; routers import only the getter. McodeService runs user M-codes directly against the services so M104-M190 work over HTTP like in a program.
+alternativesRejected:
+  - "Commands issued from routers: rules duplicated between HTTP, macros and jobs."
+lessonsLearned: []
+invariants:
+  - Commands go through the shared command channel (one dispatch lock); what stops the machine goes through execute_stop_cmd.
+tags:
+  - state
+  - mdi
+  - linuxcnc
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:22.000Z
+updatedAt: 2026-12-28T23:01:18.019Z
+anchorHashes:
+  backend/machine/services/machine/StateService.py#method:INT-0063:preload_hal_pins: sha256:764227a9b72e5bbb
+  backend/machine/services/machine/StateService.py#method:INT-0063:get_halpins: sha256:64b6a51e69e8d178
+  backend/machine/services/machine/StateService.py#method:INT-0063:_resolve: sha256:f3976664dff3f683
+  backend/machine/services/machine/StateService.py#method:INT-0063:reset_estop: sha256:ae1fa5f29ced3387
+  backend/machine/services/machine/StateService.py#method:INT-0063:set_state: sha256:b96ee404a9d5deb1
+  backend/machine/services/machine/StateService.py#method:INT-0063:set_mode: sha256:7c3c535c169266cb
+  backend/machine/services/machine/StateService.py#method:INT-0063:run_mdi: sha256:a5699b1c7d7b82db
+  backend/machine/services/machine/StateService.py#method:INT-0063:_ui_command: sha256:09d2ec856d9b7b42
+  backend/machine/services/machine/StateService.py#method:INT-0063:turn_machine_on: sha256:7a378bddd119c1ef
+  backend/machine/services/machine/StateService.py#method:INT-0063:_estop_pin_held: sha256:1089677a073bcfdf
+  backend/machine/services/machine/StateService.py#method:INT-0063:trigger_estop: sha256:833ee45faf5976c4
+  backend/machine/services/machine/StateService.py#method:INT-0063:activate_estop: sha256:88aba51f4ced90fe
+  backend/machine/services/machine/StateService.py#method:INT-0063:get_state: sha256:710860ef3329de1d
+  backend/machine/services/machine/StateService.py#method:INT-0063:get_state_snapshot: sha256:bf6271b6b14dbb47
+  backend/machine/services/machine/StateService.py#method:INT-0063:get_machine_stat: sha256:58cfdc3770b77cff
+  backend/machine/services/machine/StateService.py#method:INT-0063:get_machine_cmd: sha256:b90f9df6f8050b3d
+  backend/machine/services/machine/StateService.py#method:INT-0063:get_machine_error: sha256:c5af523345cae7f5
+  backend/machine/services/machine/StateService.py#method:INT-0063:is_linuxcnc_connected: sha256:1f131aabe586ac65
+  backend/machine/services/machine/StateService.py#method:INT-0063:get_polled_stat: sha256:2dab3da50981570c
+  backend/machine/services/machine/StateService.py#method:INT-0063:drain_new_errors: sha256:59f279c393dd2e8d
+  backend/machine/services/machine/StateService.py#method:INT-0063:record_error_to_mock: sha256:11d383ee156fc3d2
+  backend/machine/services/machine/StateService.py#method:INT-0063:get_error_history: sha256:a8fe19fbb3941b92
+  backend/machine/services/machine/StateService.py#method:INT-0063:_loaded_file: sha256:4154761b26ca1577
+  backend/machine/services/machine/StateService.py#method:INT-0063:get_state_service: sha256:9eb16d9b8eaf98bf

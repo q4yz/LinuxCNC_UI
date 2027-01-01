@@ -1,0 +1,38 @@
+schemaVersion: 1
+id: INT-0401
+title: ProfilesExplorer
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: ProfilesExplorer
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0105 (File explorers and the editor share listing, drag and drop and the universal editor)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.535Z
+updatedAt: 2026-12-28T23:01:18.175Z
+anchorHashes:
+  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0401:joinPath: sha256:37547ea21540c311
+  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0401:navigate: sha256:d6d383b5ebe88eda
+  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0401:goBack: sha256:08245735d5a60078
+  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0401:goToCrumb: sha256:5e243bf4b2808cff
+  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0401:editFile: sha256:545a3daf4ce3ec7d
+  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0401:onGenerate: sha256:5380487264eaae7a
+  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0401:problemsOf: sha256:5c3eaf0884674906
+  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0401:onCreate: sha256:bfb0cb04baf99b84
+  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0401:isProfileCfg: sha256:0e8da5679feb26eb
+  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0401:menuItems: sha256:e88c77d06075a0e7
+  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0401:onMenu: sha256:d96a1c75cb0b630a
+  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0401:copyEntry: sha256:b5c1b47804460ee7
+  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0401:moveEntry: sha256:364d3b66c7fdd427
+  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0401:deleteEntry: sha256:e62722affe9c3816
+  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0401:uploadFiles: sha256:7dbfe52cd3996109
+  frontend/src/components/machineconfig/ProfilesExplorer.vue#method:INT-0401:downloadProfile: sha256:5c96bb9b1d7c0bf1

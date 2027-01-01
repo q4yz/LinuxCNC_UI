@@ -1,0 +1,49 @@
+schemaVersion: 1
+id: INT-0482
+title: Slicer-style thumbnail generation for G-code uploads
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: gcodeThumbnail
+symbolKind: file
+reason: |-
+  Slicer-style thumbnail generation for G-code uploads.
+
+  Cura / PrusaSlicer / Orca embed a preview PNG at the top of the
+  exported program as a base64 comment block. Files sliced without
+  one (or hand-written) get the same treatment here at upload time:
+  the existing toolpath parser (`parsers/gcodeParser.ts` — the same
+  one the coordinate viewer uses) produces the segments, a 2D canvas
+  renders them top-down (X/Y, Z up = looking from Z+ towards Z−),
+  and the standard block is prepended to the text before upload.
+
+  The block is written INTO the file, so the thumbnail renders
+  everywhere — this app's file list, OctoPrint, any slicer-aware
+  tool. Files that already carry a thumbnail are never modified.
+
+  Every payload line is chunked to `THUMBNAIL_CHUNK_WIDTH` characters
+  and `;`-prefixed, matching PrusaSlicer's own convention — NOT one
+  giant unbroken line. LinuxCNC's interpreter reads the whole file it
+  runs (unlike this app's own upload-time preview, which never
+  touches the saved file at all); a single line carrying several KB
+  of base64 is exactly the kind of block a real G-code interpreter's
+  line-length limit chokes on. Chunking costs nothing here — each
+  chunk line still parses as a single semicolon-comment, identical in
+  effect to one giant line, just safe for every consumer.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.546Z
+updatedAt: 2026-12-28T23:01:18.209Z
+anchorHashes:
+  frontend/src/helpers/gcodeThumbnail.ts#method:INT-0482:chunkBase64: sha256:36069e2370428d85
+  frontend/src/helpers/gcodeThumbnail.ts#method:INT-0482:hasEmbeddedThumbnail: sha256:2eabbb0f548ca456
+  frontend/src/helpers/gcodeThumbnail.ts#method:INT-0482:buildThumbnailBlock: sha256:054fd4e157a33555
+  frontend/src/helpers/gcodeThumbnail.ts#method:INT-0482:toCanvasX: sha256:bc3e92283ce9c93e
+  frontend/src/helpers/gcodeThumbnail.ts#method:INT-0482:toCanvasY: sha256:254afb5165b6965e
+  frontend/src/helpers/gcodeThumbnail.ts#method:INT-0482:insertThumbnailBlock: sha256:73fb9daa9e2127cc
+  frontend/src/helpers/gcodeThumbnail.ts#method:INT-0482:ensureEmbeddedThumbnail: sha256:4acfe4f6ac61f49c

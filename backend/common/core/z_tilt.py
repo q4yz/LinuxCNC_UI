@@ -1,18 +1,5 @@
 """Z tilt math (`.agent/component/z_tilt.md`), shared by the system
-backend (the ``.cfg`` checks) and the machine backend (the adjustment).
-
-Probed heights ``z`` at points ``(x, y)`` are fit by a plane
-``z = a*x + b*y + c`` (least squares). Each Z motor's correction is the
-plane's height at its pivot minus the mean of those heights: the motor
-under a high corner moves up by as much as the bed is high there, and
-the mean Z stays where it was.
-
-Sign: the corrections are added to each motor's joint position (the
-HAL ``offset`` component in front of it). A probe that triggers *higher*
-at a corner means the gap is smaller there; raising that motor's joint
-position (machine Z+ is "away from the bed" whichever part moves)
-opens the gap by the same amount. So ``+(height - mean)`` is the move.
-"""
+backend (the ``.cfg`` checks) and the machine backend (the adjustment)."""
 from __future__ import annotations
 
 from typing import Sequence
@@ -23,10 +10,12 @@ Point = tuple[float, float]
 _COLLINEAR_EPS = 1e-6
 
 
+# @intent:INT-0031 Z tilt is a least-squares plane; each motor moves by its pivot height minus the mean
 def _area2(a: Point, b: Point, c: Point) -> float:
     return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
 
 
+# @intent:INT-0031 Z tilt is a least-squares plane; each motor moves by its pivot height minus the mean
 def collinear(points: Sequence[Point]) -> bool:
     """All points on one line (two points always are)."""
     if len(points) < 3:
@@ -37,6 +26,7 @@ def collinear(points: Sequence[Point]) -> bool:
     return all(abs(_area2(first, far, p)) / scale < _COLLINEAR_EPS for p in points)
 
 
+# @intent:INT-0031 Z tilt is a least-squares plane; each motor moves by its pivot height minus the mean
 def _solve3(m: list[list[float]], v: list[float]) -> list[float] | None:
     """Gaussian elimination with partial pivoting; ``None`` if singular."""
     a = [row[:] + [v[i]] for i, row in enumerate(m)]
@@ -53,6 +43,7 @@ def _solve3(m: list[list[float]], v: list[float]) -> list[float] | None:
     return [a[i][3] / a[i][i] for i in range(3)]
 
 
+# @intent:INT-0031 Z tilt is a least-squares plane; each motor moves by its pivot height minus the mean
 def fit_heights(points: Sequence[Point], heights: Sequence[float], at: Sequence[Point]) -> list[float]:
     """The fitted surface's height at each point of ``at``.
 
@@ -92,6 +83,7 @@ def fit_heights(points: Sequence[Point], heights: Sequence[float], at: Sequence[
     return [mz + k * (((x - first[0]) * ux + (y - first[1]) * uy) - mt) for x, y in at]
 
 
+# @intent:INT-0031 Z tilt is a least-squares plane; each motor moves by its pivot height minus the mean
 def motor_adjustments(
     points: Sequence[Point], heights: Sequence[float], z_positions: Sequence[Point]
 ) -> list[float]:

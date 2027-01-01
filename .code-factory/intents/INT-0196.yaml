@@ -1,0 +1,40 @@
+schemaVersion: 1
+id: INT-0196
+title: LinuxCNC-side data model
+status: ACTIVE
+language: python
+framework: fastapi
+layer: model
+symbolName: LinuxCNCModels
+symbolKind: file
+reason: |-
+  LinuxCNC-side data model.
+
+  The LinuxCNC vocabulary is deliberately richer than Klipper's:
+
+  * A profile's ``[machine]`` block maps to a single LinuxCNC ``[TRAJ]``
+    section plus per-axis ``[AXIS_*]`` blocks.
+  * A Klipper ``[stepper_x]`` block maps to a single
+    :class:`Joint`. Multiple Klipper steppers on one axis (e.g.
+    ``[stepper_y]`` + ``[stepper_y1]``) map to **multiple joints**
+    inside **one** :class:`Axis` — the axis owns the list, not the
+    other way around.
+
+  This file is the only place the one-to-many axis→joint relationship
+  is modelled. Everything else (INI renderer, future HAL renderer,
+  validators) consumes :class:`Axis` / :class:`Joint` instances and
+  never sees the raw Klipper ``stepper_*`` sections directly.
+
+  Related: INT-0043 (Machine configuration is typed models; hardware.json stays a dict validated per record)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.451Z
+updatedAt: 2026-12-28T23:01:18.087Z
+anchorHashes:
+  backend/common/models/machineconfig/LinuxCNCModels.py#method:INT-0196:section_name: sha256:512af7345bcc9ec6
+  backend/common/models/machineconfig/LinuxCNCModels.py#method:INT-0196:section_name:98: sha256:cbb39eaa77bf165c
+  backend/common/models/machineconfig/LinuxCNCModels.py#method:INT-0196:primary_joint: sha256:b9388905f0f5c8ec

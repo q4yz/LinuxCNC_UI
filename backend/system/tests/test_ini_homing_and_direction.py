@@ -104,7 +104,9 @@ def test_ini_carries_signed_values_and_the_subroutine_path():
 
     graph, _ = _joints()
     ini = render_ini_template("t", AxisBuilder(graph, policy=_POLICY).build())
-    assert f"SUBROUTINE_PATH = {paths.MACROS_DIR.as_posix()}" in ini
-    assert f"USER_M_PATH = {paths.M_CODES_DIR.as_posix()}" in ini
+    # LinuxCNC takes the first match: the operator's own files win
+    user = paths.USER_M_CODES_DIR.as_posix()
+    assert f"SUBROUTINE_PATH = {user}:{paths.MACROS_DIR.as_posix()}:{paths.M_CODES_DIR.as_posix()}" in ini
+    assert f"USER_M_PATH = {user}:{paths.M_CODES_DIR.as_posix()}" in ini
     assert "HOME_SEARCH_VEL = -50.0" in ini
     assert "SCALE = -80.0" in ini  # 16 * 200 / 40, inverted

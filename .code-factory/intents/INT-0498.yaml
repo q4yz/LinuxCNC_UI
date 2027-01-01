@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: INT-0498
+title: Tabs only some roles may open (#131)
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: permissionGuard
+symbolKind: file
+reason: |-
+  Tabs only some roles may open (#131): a route's ``meta.permission``
+  (``core/permissions.py``; Config and Debug are admin-only). The sidebar
+  hides such a tab; this guard turns a typed URL (``#/config``) back to
+  the Dashboard, and so does a logout while on one.
+
+  Related: INT-0094 (The client keeps the session token and hides what the role may not open)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.550Z
+updatedAt: 2026-12-28T23:01:18.216Z
+anchorHashes:
+  frontend/src/router/guards/permissionGuard.ts#method:INT-0498:routePermission: sha256:bc8c12beb9877699
+  frontend/src/router/guards/permissionGuard.ts#method:INT-0498:mayOpen: sha256:869f18f7237c8ce9
+  frontend/src/router/guards/permissionGuard.ts#method:INT-0498:installPermissionGuard: sha256:c4cfa646192a425d

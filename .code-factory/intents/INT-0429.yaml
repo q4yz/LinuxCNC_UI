@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0429
+title: Reactive per-filename thumbnail cache for the G-code file list
+status: ACTIVE
+language: typescript
+framework: vue
+layer: composable
+symbolName: useFileThumbnails
+symbolKind: file
+reason: |-
+  Reactive per-filename thumbnail cache for the G-code file list.
+
+  `ensure(filename)` fire-and-forgets the fetch (cached in
+  helpers/fileThumbnails.ts) and records the result in a reactive
+  map the template can bind to. Files without an embedded thumbnail
+  resolve to `dataUrl: null` — the list shows a generic icon.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.538Z
+updatedAt: 2026-12-28T23:01:18.187Z
+anchorHashes:
+  frontend/src/composables/useFileThumbnails.ts#method:INT-0429:useFileThumbnails: sha256:2c151070caa6f9e7
+  frontend/src/composables/useFileThumbnails.ts#method:INT-0429:ensure: sha256:5cd28d361db1310d

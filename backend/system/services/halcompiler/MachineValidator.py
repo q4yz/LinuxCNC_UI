@@ -1,17 +1,4 @@
-"""Can this machine be compiled, and if not, why not?
-
-Runs the rules from ``.agent/component/README.md`` § 3 (plus the
-per-component ones) over a ``hardware.json`` payload and returns every
-finding at once. Nothing is raised: a config with six problems reports
-six, so the operator fixes them in one pass.
-
-Reads a plain ``dict`` rather than the Pydantic model on purpose — a
-hand-edited ``hardware.json`` is exactly the case worth checking, and
-it may not survive strict model validation.
-
-No emission happens here. This is the gate the compiler runs before it
-writes anything.
-"""
+"""Can this machine be compiled, and if not, why not?"""
 
 from __future__ import annotations
 
@@ -47,6 +34,7 @@ _PIN_FIELDS: tuple[tuple[str, str, bool], ...] = (
     ("fans", "pin", False),
     ("output_pins", "pin", False),
     ("input_pins", "pin", False),
+    ("analog_inputs", "pin", False),
     ("leds", "pin", False),
 )
 
@@ -89,6 +77,7 @@ class MachineValidator:
         self._pins = self._parsed_pins()
         self._check_mcus()
         self._check_pins()
+        self._check_io_steppers()
         self._check_can()
         self._check_references()
         self._check_io_ids()
@@ -102,29 +91,36 @@ class MachineValidator:
         self._check_spindles()
         return sorted(self._found, key=lambda d: 0 if d.is_error else 1)
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     @staticmethod
     def has_errors(diagnostics: Iterable[Diagnostic]) -> bool:
         return any(d.is_error for d in diagnostics)
 
     # -- helpers ------------------------------------------------------- #
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _records(self, key: str) -> list[dict[str, Any]]:
         value = self._payload.get(key) or []
         return [r for r in value if isinstance(r, dict)]
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _mcu_connections(self) -> dict[str, str | None]:
         """MCU id -> ``connection`` (``RemoraCanMapper.hub_id``)."""
         return {str(m["id"]): m.get("connection") for m in self._records("mcus") if m.get("id")}
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _ids(self, key: str) -> set[str]:
         return {str(r["id"]) for r in self._records(key) if r.get("id")}
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _error(self, code: str, message: str, where: str | None = None) -> None:
         self._found.append(Diagnostic(code, Severity.ERROR, message, where))
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _warn(self, code: str, message: str, where: str | None = None) -> None:
         self._found.append(Diagnostic(code, Severity.WARNING, message, where))
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _mcu_classes(self) -> dict[str, CapabilityClass | None]:
         """Each MCU's class — a CAN node's is its hub's: its joints reach
         LinuxCNC as ``remora.joint.N`` through the hub."""
@@ -137,6 +133,7 @@ class MachineValidator:
             classes[mcu_id] = CapabilityClass.for_connection(mcu.get("connection"))
         return classes
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _parsed_pins(self) -> list[tuple[ParsedPin, str, str, bool]]:
         """Every parseable pin as ``(pin, owner_id, field, drives_joint)``."""
         out: list[tuple[ParsedPin, str, str, bool]] = []
@@ -185,6 +182,7 @@ class MachineValidator:
 
     # -- rules --------------------------------------------------------- #
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_mcus(self) -> None:
         mcus = self._records("mcus")
         if not mcus:
@@ -199,6 +197,7 @@ class MachineValidator:
                     str(mcu.get("id", "?")),
                 )
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_pins(self) -> None:
         classes = self._mcu_classes()
         claimed: dict[str, tuple[str, str]] = {}
@@ -235,6 +234,7 @@ class MachineValidator:
                 "must use a single motion interface.",
             )
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_pin_conflict(
         self,
         pin: ParsedPin,
@@ -278,6 +278,52 @@ class MachineValidator:
             owner,
         )
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
+    def _io_motor_pins(self, prefix: str, records: list[dict[str, Any]], key: str) -> list[tuple[ParsedPin, str, str]]:
+        """``(pin, owner, field)`` of an IO board's motor records."""
+        out: list[tuple[ParsedPin, str, str]] = []
+        for record in records:
+            owner = f"{prefix} {record.get(key)}"
+            for field in ("step_pin", "dir_pin", "enable_pin", "sensor_pin"):
+                raw = record.get(field)
+                try:
+                    if raw:
+                        out.append((PinStringMapper.from_string(raw), owner, field))
+                except ValueError as exc:
+                    self._error("E_MALFORMED_PIN", str(exc), owner)
+        return out
+
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
+    def _check_io_steppers(self) -> None:
+        """An ``[io_stepper]``'s pins against every other pin. The board
+        shares only an enable pin, between motors, when
+        ``[duplicate_pin_override]`` lists it (``E_PIN_CONFLICT`` otherwise)
+        and with one polarity (``E_SHARED_ENABLE_POLARITY``)."""
+        steppers = self._io_motor_pins("io_stepper", self._records("io_steppers"), "id")
+        if not steppers:
+            return
+        ams = self._payload.get("ams")
+        slots = [s for s in ams.get("slots") or [] if isinstance(s, dict)] if isinstance(ams, dict) else []
+        motors = [*self._io_motor_pins("ams_slot", slots, "index"), *steppers]
+        others = [(pin, owner, field) for pin, owner, field, _ in self._pins]
+        for index, (pin, owner, field) in enumerate(steppers):
+            earlier = motors[: len(motors) - len(steppers) + index]
+            for other, other_owner, other_field in [*others, *earlier]:
+                if other.qualified != pin.qualified:
+                    continue
+                both = f"{other_owner}.{other_field} and {owner}.{field}"
+                is_motor = other_owner.startswith(("ams_slot ", "io_stepper "))
+                if not (is_motor and field == other_field == "enable_pin" and owner != other_owner):
+                    self._error("E_PIN_CONFLICT", f"{pin.qualified} is claimed by both {both}; an IO board "
+                                                  "shares only the enable pin of its motors.", owner)
+                elif pin.qualified not in self._duplicate_pin_overrides:
+                    self._error("E_PIN_CONFLICT", f"{pin.qualified} is claimed by both {both}. If the motors share "
+                                                  "it, list it in [duplicate_pin_override] pins.", owner)
+                elif pin.invert != other.invert:
+                    self._error("E_SHARED_ENABLE_POLARITY", f"{both} share {pin.qualified}, one with '!' and one "
+                                                            "without: write it the same way in both.", owner)
+
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_can(self) -> None:
         """CAN nodes (``remora-can``) behind a Remora hub.
 
@@ -369,6 +415,7 @@ class MachineValidator:
         self._check_can_sensors(node_ids)
         self._check_can_pwm(node_ids)
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_can_pwm(self, node_ids: set[str]) -> None:
         """A node makes at most :data:`MAX_CAN_NODE_PWM` PWM outputs —
         heaters and fans. A heater's generated placeholder fan shares its
@@ -390,6 +437,7 @@ class MachineValidator:
                     node_id,
                 )
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_can_sensors(self, node_ids: set[str]) -> None:
         """A node reads at most :data:`MAX_CAN_NODE_SENSORS` NTC
         thermistors, each of a type with a known beta curve — a node
@@ -423,6 +471,7 @@ class MachineValidator:
                     node_id,
                 )
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_can_joints(self, node_ids: set[str]) -> None:
         """A node joint has every pin on that node, and a node runs at
         most :data:`MAX_CAN_NODE_JOINTS` of them."""
@@ -458,6 +507,7 @@ class MachineValidator:
                     node_id,
                 )
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_can_drivers(self, node_ids: set[str]) -> None:
         """A node configures at most :data:`MAX_CAN_NODE_DRIVERS` TMC2209
         drivers over its UART (firmware limit)."""
@@ -481,6 +531,7 @@ class MachineValidator:
                     node_id,
                 )
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_standalone_sensors(self) -> None:
         """``temperature_mcu`` reads a ``remora-spi`` board, which has one
         MCU temperature; ``temperature_host`` loads one ``rpi-monitor``;
@@ -514,6 +565,7 @@ class MachineValidator:
                     str(sensor.get("id", "?")),
                 )
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_leds(self) -> None:
         """A WS2812 chain needs a Remora board or CAN node (the firmware's
         "RGB" module): a hub drives up to 4 chains of up to 6 segments, a
@@ -554,6 +606,7 @@ class MachineValidator:
                     node,
                 )
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_io_ids(self) -> None:
         """An ``[output_pin]`` / ``[input_pin]`` name is its HAL signal
         and ``webgui.<name>`` pin, so it must not repeat any other
@@ -570,6 +623,7 @@ class MachineValidator:
                 )
             taken.add(pin_id)
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_halpin_sets(self) -> None:
         """``*_halpin_set`` targets one of the profile's own outputs (the
         only signals the compiler owns, so no second HAL writer) with a
@@ -598,6 +652,7 @@ class MachineValidator:
                             owner,
                         )
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_references(self) -> None:
         sensors = self._ids("temperature_sensors")
         fans = self._ids("fans")
@@ -662,6 +717,7 @@ class MachineValidator:
                     str(axis.get("id", "?")),
                 )
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_corexy(self) -> None:
         """``kinematics: corexy`` — the belt math sits between LinuxCNC's
         X / Y joints and a Remora board's step generators, so it needs
@@ -688,6 +744,7 @@ class MachineValidator:
                         owner,
                     )
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_joints_and_axes(self) -> None:
         joints = self._records("joints")
         numbers = sorted(j["joint_number"] for j in joints if j.get("joint_number") is not None)
@@ -706,6 +763,7 @@ class MachineValidator:
                     str(axis.get("id", "?")),
                 )
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_ranges(self) -> None:
         for axis in self._records("axes"):
             owner = str(axis.get("id", "?"))
@@ -729,6 +787,7 @@ class MachineValidator:
             self._check_pair(tool, "min_rpm", "max_rpm", "E_RPM_RANGE", owner)
             self._check_pair(tool, "min_temp", "max_temp", "E_TEMP_RANGE", owner)
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_pair(
         self, record: dict[str, Any], low_key: str, high_key: str, code: str, owner: str
     ) -> None:
@@ -736,6 +795,7 @@ class MachineValidator:
         if low is not None and high is not None and low >= high:
             self._error(code, f"{low_key} ({low}) >= {high_key} ({high}).", owner)
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_heaters(self) -> None:
         seen_sensors: dict[str, str] = {}
         for tool in self._records("tools"):
@@ -767,6 +827,7 @@ class MachineValidator:
             else:
                 seen_sensors[str(sensor)] = owner
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     def _check_spindles(self) -> None:
         """`.agent/component/digital_spindle.md` § 4's business rules.
 
@@ -835,6 +896,7 @@ class MachineValidator:
             else:
                 seen_numbers[number] = owner
 
+    # @intent:INT-0012 Validation reports every finding at once, from the raw dict
     @staticmethod
     def _spindle_mcu_id(spindle: dict[str, Any]) -> str | None:
         """The MCU a spindle's pins target, read off whichever is declared first."""
@@ -849,6 +911,7 @@ class MachineValidator:
         return None
 
 
+# @intent:INT-0012 Validation reports every finding at once, from the raw dict
 def validate_machine(payload: dict[str, Any]) -> list[Diagnostic]:
     """Convenience wrapper — one call, every finding."""
     return MachineValidator(payload).validate()

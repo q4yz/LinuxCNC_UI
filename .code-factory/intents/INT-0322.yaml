@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0322
+title: "[output_pin NAME] -> machine.hal (.agent/component/io_pins.md"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: OutputPinHalMapper
+symbolKind: file
+reason: |-
+  ``[output_pin NAME]`` -> machine.hal (`.agent/component/io_pins.md`;
+  the webgui half is `OutputPinWebguiMapper`).
+
+  * Switched output: a digital output fed by ``<id>-out`` (``webgui.<id>``, a bit).
+  * PWM output: an analog output (``remora.SP.N``, 0 ... 100 %) fed by a
+    ``scale`` from ``webgui.<id>`` in the profile's ``scale`` units.
+  * Set by input edges too: latched (`OutputLatchHalMapper`).
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.509Z
+updatedAt: 2026-12-28T23:01:18.142Z
+anchorHashes:
+  backend/system/services/halcompiler/components/OutputPinHalMapper.py#method:INT-0322:to_fragment: sha256:1d20a918c66b03b8

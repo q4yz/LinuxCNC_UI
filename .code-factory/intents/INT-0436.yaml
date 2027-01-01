@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0436
+title: Shared, per-browser setting controlling whether the 3D viewer's
+status: ACTIVE
+language: typescript
+framework: vue
+layer: composable
+symbolName: useViewerGridSetting
+symbolKind: file
+reason: |-
+  Shared, per-browser setting controlling whether the 3D viewer's
+  machine-limits grid is drawn. Purely a display preference (like
+  useRenderQuality.ts) — no backend module owns this, so it's kept
+  in localStorage rather than round-tripping through a settings API.
+  Defaults to shown, so nothing changes visually until someone opts
+  out (e.g. to shave a little more render cost on weak hardware, or
+  simply because they don't want the clutter). State is module-scope
+  so every viewer instance and the settings control share one value.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.539Z
+updatedAt: 2026-12-28T23:01:18.190Z
+anchorHashes:
+  frontend/src/composables/useViewerGridSetting.ts#method:INT-0436:readStored: sha256:12ab630ca079b6dc
+  frontend/src/composables/useViewerGridSetting.ts#method:INT-0436:setShowGrid: sha256:b0d0b2895146826b
+  frontend/src/composables/useViewerGridSetting.ts#method:INT-0436:useViewerGridSetting: sha256:c4fb9b935b72e7ea

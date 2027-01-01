@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0417
+title: Tools panel
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: ToolPanel
+symbolKind: file
+reason: |-
+  Tools panel. One tab per tool from the base-thread snapshot
+  (``toolsStore.toolList``), each with its live reading (°C, RPM);
+  the body is the selected tool's card, dispatched on the entity class.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.537Z
+updatedAt: 2026-12-28T23:01:18.182Z
+anchorHashes:
+  frontend/src/components/tools/ToolPanel.vue#method:INT-0417:heaterOf: sha256:932f438c50bcaebe
+  frontend/src/components/tools/ToolPanel.vue#method:INT-0417:reading: sha256:eff11c4d896a9505
+  frontend/src/components/tools/ToolPanel.vue#method:INT-0417:dotClass: sha256:b83526385be2e413

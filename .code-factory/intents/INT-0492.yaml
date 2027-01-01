@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0492
+title: Machine state mapper
+status: ACTIVE
+language: typescript
+framework: vue
+layer: entity
+symbolName: machineMapper
+symbolKind: file
+reason: |-
+  Machine state mapper. ``stores/stateFacade.js`` already wraps the
+  runtime state in a MachineState-like object; this mapper is for
+  consumers that build synthetic states (tests, dev tooling) from
+  the raw servo-thread payload.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.549Z
+updatedAt: 2026-12-28T23:01:18.213Z
+anchorHashes:
+  frontend/src/mappers/machineMapper.ts#method:INT-0492:toMachineState: sha256:2c71c8727d7768a7

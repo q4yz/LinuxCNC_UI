@@ -1,4 +1,4 @@
-"""``/api/v1/mcode`` — execute LinuxCNC user M-codes (M104–M190, M180–M186)."""
+"""``/api/v1/mcode`` — execute LinuxCNC user M-codes (M104–M190, M180–M187)."""
 from __future__ import annotations
 
 from typing import Optional
@@ -36,6 +36,7 @@ class McodeResponse(BaseModel):
     summary="Execute a user M-code (heaters, fans, LEDs, print tuning)",
     responses={400: {"description": "Invalid M-code, missing argument, unknown device, or heating timeout."}},
 )
+# @intent:INT-0216 /api/v1/mcode — execute LinuxCNC user M-codes (M104–M190, M180–M187)
 async def execute_mcode(payload: McodeRequest, request: Request) -> McodeResponse:
     result = await get_mcode_service().execute(
         payload.code,

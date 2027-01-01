@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0184
+title: OptionalMappers
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: OptionalMappers
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.448Z
+updatedAt: 2026-12-28T23:01:18.082Z
+anchorHashes:
+  backend/common/mappers/tools/OptionalMappers.py#method:INT-0184:as_float: sha256:2d6b308b7566673d
+  backend/common/mappers/tools/OptionalMappers.py#method:INT-0184:as_int: sha256:c9c4a67abd9b5e08
+  backend/common/mappers/tools/OptionalMappers.py#method:INT-0184:as_bool: sha256:ea2a3ded7918b2bc
+  backend/common/mappers/tools/OptionalMappers.py#method:INT-0184:as_str: sha256:6006feed7f9e4736
+  backend/common/mappers/tools/OptionalMappers.py#method:INT-0184:as_optional_float: sha256:389215521140be46
+  backend/common/mappers/tools/OptionalMappers.py#method:INT-0184:as_optional_int: sha256:d7d6cf1d36d4afcc
+  backend/common/mappers/tools/OptionalMappers.py#method:INT-0184:as_optional_number: sha256:bda124df980f083a

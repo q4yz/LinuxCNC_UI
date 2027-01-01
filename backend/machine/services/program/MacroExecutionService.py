@@ -1,13 +1,4 @@
-"""Macro execution — machine-backend half of the macros domain.
-
-``POST /api/v1/modules/macros/{name}/start`` dispatches MDI commands
-over the NML channel, so it must live in the machine backend next to
-the other hardware-coupled services. The file-CRUD half of the macros
-domain (list/read/write/delete/content) lives in the system service.
-
-Macros are ``.ngc`` (an ``o<name> call`` on a worker, one macro at a
-time) and ``.py`` (``PythonMacroService``); the ``.macro`` format was removed.
-"""
+"""Macro execution — machine-backend half of the macros domain."""
 import logging
 import math
 import threading
@@ -18,7 +9,7 @@ from exceptions import BadRequestError, ConflictError, NotFoundError
 
 from domain_file_services import get_macro_service, get_mcode_service
 from hardware import dispatch_mdi, get_stat_channel, linuxcnc
-from hardware.Connection import MachineMode, MachineState, RcsStatus
+from hardware.Connection import MachineMode, MachineState, RcsStatus, sequence_stopped, stoppable_sequence
 from storage.MacroStorage import VALID_KINDS, MacroKind
 from services.machine.ConsoleLogger import get_console_logger, LogLevel
 
@@ -45,16 +36,19 @@ class MacroExecutionService:
         self._worker: Optional[threading.Thread] = None
         self._worker_lock = threading.Lock()
 
+    # @intent:INT-0255 Macro execution — machine-backend half of the macros domain
     def is_running(self) -> bool:
         worker = self._worker
         return worker is not None and worker.is_alive()
 
+    # @intent:INT-0255 Macro execution — machine-backend half of the macros domain
     def join(self, timeout: Optional[float] = None) -> None:
         """Wait for the running macro (if any) to finish."""
         worker = self._worker
         if worker is not None:
             worker.join(timeout)
 
+    # @intent:INT-0255 Macro execution — machine-backend half of the macros domain
     def _validate_kind(self, kind: str) -> str:
         if kind not in VALID_KINDS:
             raise BadRequestError(
@@ -62,6 +56,7 @@ class MacroExecutionService:
             )
         return kind
 
+    # @intent:INT-0255 Macro execution — machine-backend half of the macros domain
     def _read_macro_body(self, name: str, kind: str) -> str:
         """Read the macro payload with presence + path validation.
 
@@ -76,13 +71,13 @@ class MacroExecutionService:
         )
         filename = name if kind == MacroKind.MCODE else f"{name}.{kind}"
         try:
-            target = service.safe_join(filename)
-            if not target.exists():
-                raise NotFoundError(f"{kind} not found: {name}")
-            return target.read_text(encoding="utf-8")
+            return service.read_file(filename)
+        except FileNotFoundError as exc:
+            raise NotFoundError(f"{kind} not found: {name}") from exc
         except ValueError as exc:
             raise BadRequestError(str(exc))
 
+    # @intent:INT-0255 Macro execution — machine-backend half of the macros domain
     @staticmethod
     def _format_args(args: Sequence[float]) -> str:
         """``[1.5, 10]`` -> ``" [1.5] [10]"`` — the positional ``#1``,
@@ -99,6 +94,7 @@ class MacroExecutionService:
             parts.append(f" [{'0' if text in ('', '-0') else text}]")
         return "".join(parts)
 
+    # @intent:INT-0255 Macro execution — machine-backend half of the macros domain
     def start_macro(self, name: str, kind: str, args: Optional[Sequence[float]] = None) -> None:
         """Verify the macro exists and start executing it via the MDI channel.
 
@@ -157,12 +153,14 @@ class MacroExecutionService:
             )
             self._worker.start()
 
+    # @intent:INT-0255 Macro execution — machine-backend half of the macros domain
     @staticmethod
     def _python() -> Any:
         from services.program.PythonMacroService import get_python_macro_service
 
         return get_python_macro_service()
 
+    # @intent:INT-0255 Macro execution — machine-backend half of the macros domain
     def _start_python(self, name: str, args: List[float]) -> None:
         """A ``.py`` macro: its own process; no machine-state preflight (it
         may heat, switch pins or wait before the machine is on — only its
@@ -178,10 +176,13 @@ class MacroExecutionService:
             raise BadRequestError(str(exc))
         self._python().start(name, path, args)
 
+    # @intent:INT-0255 Macro execution — machine-backend half of the macros domain
     def stop_macro(self) -> bool:
         """Stop the running Python macro (and the move it started)."""
         return bool(self._python().stop("stopped by the operator"))
 
+    # @intent:INT-0255 Macro execution — machine-backend half of the macros domain
+    @stoppable_sequence()
     def _run_worker(self, name: str, lines: List[str]) -> None:
         """Thread entry point — never lets an exception escape silently."""
         try:
@@ -194,6 +195,7 @@ class MacroExecutionService:
                 source="CMD",
             )
 
+    # @intent:INT-0255 Macro execution — machine-backend half of the macros domain
     def _run_lines(self, name: str, lines: List[str]) -> None:
         """Dispatch the lines in order, one finished move at a time."""
         console = get_console_logger()
@@ -223,6 +225,7 @@ class MacroExecutionService:
                 return
         console.log_event(f"Macro '{name}' finished.", level=LogLevel.INFO, source="CMD")
 
+    # @intent:INT-0255 Macro execution — machine-backend half of the macros domain
     @staticmethod
     def _wait_until_idle(stat: Any, serial: Optional[int]) -> Optional[str]:
         """Block this worker thread until the dispatched line has finished.
@@ -236,6 +239,8 @@ class MacroExecutionService:
         """
         while True:
             stat.poll()
+            if sequence_stopped():
+                return "stopped by the operator."
             if stat.estop:
                 return "machine entered E-Stop during dispatch."
             if stat.task_state != MachineState.ON.value:
@@ -266,6 +271,7 @@ class MacroExecutionService:
 _SERVICE_INSTANCE: MacroExecutionService | None = None
 
 
+# @intent:INT-0255 Macro execution — machine-backend half of the macros domain
 def get_macro_execution_service() -> MacroExecutionService:
     global _SERVICE_INSTANCE
     if _SERVICE_INSTANCE is None:

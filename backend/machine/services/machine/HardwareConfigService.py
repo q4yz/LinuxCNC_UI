@@ -1,35 +1,4 @@
-"""Shared helper for reading the current machine's ``hardware.json``.
-
-Centralises the path-resolution and JSON-parse logic that every
-backend feature used to duplicate. The class wraps the previous
-``load_active_tools`` / ``load_active_heaters`` helpers behind one
-``active_path`` parameter so a test can point at a ``tmp_path``
-without monkey-patching module-level globals.
-
-Resolution order (first match wins):
-
-1. ``active_path`` passed explicitly to ``__init__``.
-2. ``repo_root`` / the persisted default machine's
-   ``machine_config/machines/<name>/config/hardware.json`` (falling
-   back to ``configs/hardware.json``) when the caller passes a repo
-   root (typical for tests).
-3. The real repository root's default-machine ``hardware.json`` when
-   neither of the above is set.
-
-There is no more ``machine_config/active/`` — a machine's config
-lives directly under ``machine_config/machines/<name>/`` (see
-``domain_file_services.paths.default_machine_hardware_json``, which
-this class delegates to for the actual name+path resolution: it
-reads the persisted ``machine_config/default_machine.json`` pointer,
-a plain filesystem read with no cross-app import, so this stays
-usable from the machine backend without depending on the system
-service's process being up).
-
-The class intentionally swallows ``OSError`` /
-``json.JSONDecodeError`` so a missing / corrupt payload surfaces as
-an empty dict (the dashboard's empty-state UI handles that), not a
-5xx that blanks the panel.
-"""
+"""Shared helper for reading the current machine's ``hardware.json``."""
 
 from __future__ import annotations
 
@@ -43,6 +12,7 @@ from domain_file_services.paths import default_machine_hardware_json  # noqa: E4
 logger = logging.getLogger(__name__)
 
 
+# @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
 def _mock_mode() -> bool:
     """No real HAL: the simulated hardware layer is running."""
     try:
@@ -74,11 +44,13 @@ class HardwareConfigService:
         self.active_path = active_path
         self.repo_root = repo_root
 
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def _resolve_hardware_json_path(self) -> Path:
         if self.active_path is not None:
             return Path(self.active_path)
         return default_machine_hardware_json(self.repo_root)
 
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def load_payload(self) -> Dict[str, Any]:
         """The default machine's ``hardware.json`` — in mock mode with a
         demo extruder and bed when it has no heater
@@ -90,6 +62,7 @@ class HardwareConfigService:
             return with_demo_tools(payload)
         return payload
 
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def _overlay_calibration(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         """``calibration.ini`` [CALIBRATION] (next to ``hardware.json``)
         over the profile's values: the probe's Z offset, pressure advance,
@@ -101,6 +74,7 @@ class HardwareConfigService:
         values = CalibrationFile(calibration_path(self._resolve_hardware_json_path().parent)).values()
         return overlay_payload(payload, values)
 
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def _load_file_payload(self) -> Dict[str, Any]:
         """Load and parse the default machine's ``hardware.json`` safely."""
         path = self._resolve_hardware_json_path()
@@ -123,14 +97,19 @@ class HardwareConfigService:
             )
             return {}
 
-    def get_tools(self) -> List[Dict[str, Any]]:
-        """Return the raw ``tools[]`` array from the payload."""
-        payload = self.load_payload()
-        raw_tools = payload.get("tools")
-        if isinstance(raw_tools, list):
-            return raw_tools
-        return []
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
+    def _entries_with_id(self, section: str) -> List[Dict[str, Any]]:
+        """The entries of ``section[]`` that have an ``id``; the others are skipped."""
+        entries = self.load_payload().get(section)
+        if not isinstance(entries, list):
+            return []
+        return [e for e in entries if isinstance(e, dict) and isinstance(e.get("id"), str) and e["id"]]
 
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
+    def get_tools(self) -> List[Dict[str, Any]]:
+        return self._entries_with_id("tools")
+
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def get_axes(self) -> List[Dict[str, Any]]:
         """Return the raw ``axes[]`` array from the payload."""
         payload = self.load_payload()
@@ -139,6 +118,7 @@ class HardwareConfigService:
             return raw_axes
         return []
 
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def get_joints(self) -> List[Dict[str, Any]]:
         payload = self.load_payload()
         raw_axes = payload.get("joints")
@@ -146,29 +126,17 @@ class HardwareConfigService:
             return raw_axes
         return []
 
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def get_temperature_sensors(self) -> List[Dict[str, Any]]:
-        """Return the raw ``temperature_sensors[]`` array from the payload."""
-        payload = self.load_payload()
-        raw_sensors = payload.get("temperature_sensors")
-        if isinstance(raw_sensors, list):
-            return raw_sensors
-        return []
+        return self._entries_with_id("temperature_sensors")
 
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def get_fans(self) -> List[Dict[str, Any]]:
-        """Return the raw ``fans[]`` array from the payload."""
-        payload = self.load_payload()
-        raw_fans = payload.get("fans")
-        if isinstance(raw_fans, list):
-            return raw_fans
-        return []
+        return self._entries_with_id("fans")
 
+    # @intent:INT-0062 Services read the active machine's hardware.json through shared read-only helpers
     def get_mcus(self) -> List[Dict[str, Any]]:
-        """Return the raw ``mcus[]`` array from the payload."""
-        payload = self.load_payload()
-        raw_mcus = payload.get("mcus")
-        if isinstance(raw_mcus, list):
-            return raw_mcus
-        return []
+        return self._entries_with_id("mcus")
 
 
 __all__ = ["HardwareConfigService"]

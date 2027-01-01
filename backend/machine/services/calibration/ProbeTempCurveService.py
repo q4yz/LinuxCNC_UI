@@ -1,22 +1,4 @@
-"""The probe temperature curve, guided from the Calibration tab:
-
-    start -> probe -> heat -> probe -> heat -> probe -> finished
-
-* **start** (bed cold, Z homed): the saved curve points are removed (a new
-  curve), the bed is switched off and the first paper test starts at the
-  position the nozzle is at (``PROBE_CALIBRATE``).
-* **probe**: the paper test (``TESTZ`` / ``ACCEPT`` from the card).
-  ``ACCEPT`` saves the point ``(bed °C, z_offset)`` as always
-  (:func:`record_probe_z_offset`); the nozzle then lifts
-  :data:`LIFT_MM`.
-* **heat**: the bed to the next temperature, held there ``soak`` minutes
-  so the probe warms up as it will in a print (*Skip* ends the wait).
-  Then *Probe*: back to the start X / Y, the next paper test.
-* **finished**: the bed off, the curve's description as the result.
-
-*Abort* (or E-stop / machine off / a lost bed sensor) ends it with the bed
-off; the points taken so far stay.
-"""
+"""The probe temperature curve, guided from the Calibration tab."""
 from __future__ import annotations
 
 import logging
@@ -26,6 +8,7 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 from exceptions import BadRequestError, ConflictError
+from hardware.Connection import stoppable_sequence
 
 logger = logging.getLogger("backend.services.calibration.ProbeTempCurveService")
 
@@ -74,6 +57,7 @@ class ProbeTempCurveService:
         self._reset()
         self.result: str | None = None
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def _reset(self) -> None:
         self.step = 0
         self.temps: list[float] = []
@@ -87,6 +71,7 @@ class ProbeTempCurveService:
 
     # -- state --------------------------------------------------------- #
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     @property
     def calibrate(self) -> Any:
         if self._calibrate is None:
@@ -97,9 +82,11 @@ class ProbeTempCurveService:
             self._calibrate = get_probe_calibrate_service()
         return self._calibrate
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def is_active(self) -> bool:
         return 0 < self.step < FINISHED
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def snapshot(self) -> dict[str, Any]:
         """For the card: the step, the bed, the soak time left, the points
         and the curve, and — in a probe step — the paper test's values."""
@@ -121,11 +108,13 @@ class ProbeTempCurveService:
             out["probing"] = self.pending_probe
         return out
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def _soak_left(self) -> float | None:
         if self.step not in HEAT_STEPS or self.soak_since is None:
             return None
         return round(max(0.0, self.soak_s - (self._clock() - self.soak_since)), 0)
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def _safe_bed_temp(self) -> float | None:
         try:
             return self._bed_temp()
@@ -135,6 +124,7 @@ class ProbeTempCurveService:
 
     # -- the operator's actions ---------------------------------------- #
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def start(self, temp1: float, temp2: float, soak_min: float) -> str:
         with self._lock:
             if self.is_active():
@@ -171,6 +161,7 @@ class ProbeTempCurveService:
         self._spawn()
         return "Probe temperature curve started: the paper test at the cold bed."
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def action(self, values: Mapping[str, float]) -> str:
         """The card's buttons: ``probe`` (the next paper test), ``skip``
         (end the soak), ``abort``."""
@@ -194,6 +185,7 @@ class ProbeTempCurveService:
             self.tick()
         return "Probing…"
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def abort(self, why: str = "aborted") -> str:
         with self._lock:
             was = self.step
@@ -209,6 +201,7 @@ class ProbeTempCurveService:
 
     # -- the steps ------------------------------------------------------ #
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def tick(self) -> None:
         """One look at the machine (every :data:`TICK_S` on the thread)."""
         with self._lock:
@@ -225,6 +218,7 @@ class ProbeTempCurveService:
             else:
                 self._tick_heat()
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def _tick_probe(self, stat: Any) -> None:
         calibrate = self.calibrate
         if calibrate.accepted > self.accepted_at_step:
@@ -255,6 +249,7 @@ class ProbeTempCurveService:
                 detail = getattr(exc, "detail", None) or exc
                 self._console(f"Probe temperature curve: the paper test did not start: {detail}", error=True)
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def _tick_heat(self) -> None:
         temp = self._safe_bed_temp()
         if temp is None:
@@ -276,6 +271,7 @@ class ProbeTempCurveService:
             self._console(f"Probe temperature curve: point {point} of 3 at {temp:.0f} °C — press Probe on the card "
                           "for the paper test.")
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def _finish(self) -> None:
         from core.calibration_file import PROBE_Z_OFFSET_TEMPS
         from core.probe_temperature import OffsetCurve, parse_points
@@ -290,38 +286,46 @@ class ProbeTempCurveService:
         self._record(self.result)
         self._console(f"Probe temperature curve finished: {self.result}. The bed is off.")
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def _fail(self, why: str) -> None:
         self.abort(why)
 
     # -- helpers ------------------------------------------------------- #
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def run_probe_command(self) -> None:
         self._run_mdi("PROBE_CALIBRATE")
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def _bed_off(self) -> None:
         try:
             self._set_bed(0.0)
         except Exception as exc:  # noqa: BLE001
             logger.warning("probe temperature curve: bed off failed: %s", exc)
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     @staticmethod
     def _record(result: str) -> None:
         from services.calibration.CalibrationService import record
 
         record(CALIBRATION_ID, result)
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     @staticmethod
     def _console(text: str, error: bool = False) -> None:
         from services.machine.ConsoleLogger import LogLevel, get_console_logger
 
         get_console_logger().log_event(text, level=LogLevel.ERROR if error else LogLevel.INFO, source="CMD")
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
     def _spawn(self) -> None:
         if not self._threaded or (self._thread is not None and self._thread.is_alive()):
             return
         self._thread = threading.Thread(target=self._loop, name="probe-temp-curve", daemon=True)
         self._thread.start()
 
+    # @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
+    @stoppable_sequence()
     def _loop(self) -> None:
         while self.is_active():
             try:
@@ -332,22 +336,26 @@ class ProbeTempCurveService:
             time.sleep(TICK_S)
 
 
+# @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
 def _round(value: float | None) -> float | None:
     return round(value, 1) if value is not None else None
 
 
+# @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
 def _machine_on(stat: Any) -> bool:
     from hardware.Connection import MachineState
 
     return stat.task_state == MachineState.ON.value
 
 
+# @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
 def _load_payload() -> Mapping[str, Any]:
     from services.machine.HardwareConfigService import HardwareConfigService
 
     return HardwareConfigService().load_payload()
 
 
+# @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
 def bed_heater(payload: Mapping[str, Any]) -> dict[str, Any] | None:
     """The profile's heated bed (with a sensor), or ``None``."""
     for tool in payload.get("tools") or []:
@@ -356,12 +364,14 @@ def bed_heater(payload: Mapping[str, Any]) -> dict[str, Any] | None:
     return None
 
 
+# @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
 def _bed_temperature(payload: Mapping[str, Any]) -> float | None:
     from services.motion.Probing import bed_temperature
 
     return bed_temperature(payload)
 
 
+# @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
 def _set_bed(payload: Mapping[str, Any], target: float) -> None:
     from dtos.tools.HeaterDto import HeaterSettingsDTO
     from services.temperature.HeaterService import get_heater_service
@@ -373,18 +383,21 @@ def _set_bed(payload: Mapping[str, Any], target: float) -> None:
                                                       enable=target > 0))
 
 
+# @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
 def _stat() -> Any:
     from hardware import get_stat_channel
 
     return get_stat_channel()
 
 
+# @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
 def _move(stat: Any, line: str) -> None:
     from services.motion.Probing import mdi
 
     mdi(stat, line)
 
 
+# @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
 def _run_mdi(line: str) -> None:
     from services.machine.StateService import get_state_service
 
@@ -394,6 +407,7 @@ def _run_mdi(line: str) -> None:
 _SERVICE: ProbeTempCurveService | None = None
 
 
+# @intent:INT-0053 The probe's z_offset is found by a paper test and kept per bed temperature
 def get_probe_temp_curve_service() -> ProbeTempCurveService:
     global _SERVICE
     if _SERVICE is None:

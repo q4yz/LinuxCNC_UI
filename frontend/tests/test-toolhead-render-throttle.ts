@@ -38,7 +38,7 @@ test("updateToolheadPosition unconditionally sets position and requests a render
   const text = read();
   const fnBody = text.match(/const updateToolheadPosition = \(\) => \{[\s\S]*?\n\}/)?.[0] ?? "";
   assert.ok(fnBody, "expected to find updateToolheadPosition()");
-  assert.match(fnBody, /toolheadGroup\.position\.set\(x, y, z\)/, "must set the toolhead's transform every call");
+  assert.match(fnBody, /toolheadGroup\.position\.set\(x \+ dx, y \+ dy, z \+ dz\)/, "must set the toolhead's transform every call");
   assert.match(
     fnBody,
     /console\.count\(['"]\[NgcViewer] updateToolheadPosition/,

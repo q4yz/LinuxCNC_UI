@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: INT-0394
+title: "I/O card: a slider per [fan] (0 "
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: IoPanel
+symbolKind: file
+reason: |-
+  I/O card: a slider per [fan] (0 ... 100 %) and per PWM [output_pin]
+  (0 ... its scale), a toggle per switched [output_pin], a lamp per
+  [input_pin], a reading per [analog_input], and the
+  [neopixel] LEDs as rows among them (LedControls). The state comes with the base-thread snapshot
+  (``stores/baseThread`` ``io``), so inputs and values set elsewhere
+  (G-code, another client) show up; a slider is only sent on release.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.534Z
+updatedAt: 2026-12-28T23:01:18.172Z
+anchorHashes:
+  frontend/src/components/io/IoPanel.vue#method:INT-0394:shown: sha256:cbed928582de4c1f
+  frontend/src/components/io/IoPanel.vue#method:INT-0394:onDrag: sha256:aeac487d8ef4f881
+  frontend/src/components/io/IoPanel.vue#method:INT-0394:send: sha256:17d58de25972c703
+  frontend/src/components/io/IoPanel.vue#method:INT-0394:label: sha256:8628a5e9261a1d56

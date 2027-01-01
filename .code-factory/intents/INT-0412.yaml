@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: INT-0412
+title: Temperature panel
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: TemperaturePanel
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.536Z
+updatedAt: 2026-12-28T23:01:18.180Z
+anchorHashes:
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0412:startTick: sha256:bd504a01b875e3b8
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0412:stopTick: sha256:862c81855ab38796
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0412:postTarget: sha256:eb23b15d9f43d68c
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0412:setTemp: sha256:282c9b67a01b062e
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0412:turnOff: sha256:3bc2453587cf1598
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0412:turnOffAll: sha256:90d8b255b43610fb
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0412:smoothstep: sha256:04351779d8ef1afa
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0412:roundTo: sha256:0e27e486581589a4
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0412:unitLabelFor: sha256:8ffd701555cdaa19
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0412:yAxisLabelFormatter: sha256:7284bfb3836f74ad
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0412:tooltipValueFormatter: sha256:b8d6783f4a2e3548
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0412:xAxisLabelFormatter: sha256:4de7051c01c97039
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0412:pad: sha256:c507ef82ff6ef03e
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0412:round: sha256:1ddc9a36648ca99d
+  frontend/src/components/temperature/TemperaturePanel.vue#method:INT-0412:fmtTemp: sha256:2692c344d3b74476

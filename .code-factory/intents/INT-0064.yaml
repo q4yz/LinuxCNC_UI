@@ -1,0 +1,48 @@
+schemaVersion: 1
+id: INT-0064
+title: Homing runs the [homing_override] routine line by line in MANUAL mode
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: HomingRoutineService
+symbolKind: class
+reason: LinuxCNC cannot home from G-code (homing needs MANUAL, programs run in AUTO), and Klipper users bring a homing routine.
+whyThisWorkedBest: A worker thread runs the parsed routine like a macro, switching modes per step and waiting for joints to home or the interpreter to idle; one routine at a time.
+alternativesRejected:
+  - "Plain home(-1) only: no Z_TILT or probe-based Z homing from the routine."
+lessonsLearned: []
+invariants:
+  - Only one homing routine runs at a time.
+tags:
+  - homing
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:32.000Z
+updatedAt: 2026-12-28T23:01:18.020Z
+anchorHashes:
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:override: sha256:d585b5ef482dc4e7
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:handles: sha256:678b3b434e6483d3
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:applies_to: sha256:06d77e8fc2618c83
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:_axis_joints: sha256:2ce935a13641e798
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:_all_joints: sha256:c8db463a393b7424
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:is_running: sha256:e3cda70a2928eab8
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:join: sha256:815a3866a0b7bbe8
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:routine: sha256:a6335f384de19718
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:run_blocking: sha256:bb9827c3ff7937f8
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:start: sha256:7d1c6dfc999eeb3e
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:_run_worker: sha256:a3d18478bf0fd07b
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:_run: sha256:92655ec566df530a
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:xy_homed: sha256:6054a520feb50f98
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:_unhome_outside_limits: sha256:7f476156c6781140
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:_z_tilt: sha256:8cd194cdfb488926
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:_bed_mesh: sha256:45b89e5506885064
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:_mdi: sha256:229d999aa8287b6f
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:virtual_z: sha256:8e2f768f60565845
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:safe_z_home: sha256:8a1815c830d09b3b
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:_axis_homed: sha256:9dd540c575307b89
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:_to_z_home_position: sha256:154a8e1c9fd1f70c
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:_home: sha256:d1bc8c56f60cf02f
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:_home_axes: sha256:44658a5548df1c74
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:_wait_homed: sha256:9532cd9540720737
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:require_homed: sha256:d4b1e566976c152e
+  backend/machine/services/motion/HomingRoutineService.py#method:INT-0064:get_homing_routine_service: sha256:dfa3e4b1721c33e5

@@ -1,10 +1,6 @@
 // Central UI settings facade. Wraps the generated ``SettingsService``
 // (system service, ``/api/v1/settings``) — available while the machine
 // backend is offline.
-//
-// Reads return plain data (the registry decides what to do with a
-// failure); writes return a ``CommandResult`` like every other command,
-// plus the backend's echoed value, which is the save confirmation.
 
 import { SettingsService } from "../../generated/api/services/SettingsService";
 import { CommandResult } from "../entities/common/CommandResult";
@@ -31,6 +27,7 @@ export interface SettingsListing {
 }
 
 /** Every stored setting for this login, in one request. Throws on transport failure. */
+// @intent:INT-0474 Central UI settings facade
 async function listDetailed(): Promise<SettingsListing> {
   const response = await SettingsService.listSettings();
   const values = response?.values;
@@ -42,11 +39,13 @@ async function listDetailed(): Promise<SettingsListing> {
 }
 
 /** Every stored setting, in one request. Throws on transport failure. */
+// @intent:INT-0474 Central UI settings facade
 async function listAll(): Promise<Record<string, unknown>> {
   return (await listDetailed()).values;
 }
 
 /** Fresh read of one key (critical settings). Throws on anything but 404. */
+// @intent:INT-0474 Central UI settings facade
 async function read(key: string): Promise<SettingRead> {
   try {
     const response = await SettingsService.readSetting(key);
@@ -57,6 +56,7 @@ async function read(key: string): Promise<SettingRead> {
   }
 }
 
+// @intent:INT-0474 Central UI settings facade
 async function write(key: string, value: unknown): Promise<SettingWrite> {
   const commandId = `setting:write:${key}`;
   try {
@@ -69,6 +69,7 @@ async function write(key: string, value: unknown): Promise<SettingWrite> {
   }
 }
 
+// @intent:INT-0474 Central UI settings facade
 async function reset(key: string): Promise<CommandResult> {
   const commandId = `setting:reset:${key}`;
   try {

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from core import motion_io
 from core.homing_routine import homed_axes, parse_homing_routine
 from core.z_tilt import collinear
 from models.machineconfig import AdaptivePurge, Extruder, FilamentChange, MachineConfigGraph
@@ -12,6 +13,7 @@ from .parser.errors import InvalidValueError
 from .parser.naming import derive_axis_letter
 
 
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _estop_payload(estop) -> dict[str, Any]:
     """Build the top-level ``estop`` object.
 
@@ -26,6 +28,7 @@ def _estop_payload(estop) -> dict[str, Any]:
     }
 
 
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _output_pin_payload(output_pin) -> dict[str, Any]:
     return {
         "id": output_pin.name,
@@ -38,6 +41,7 @@ def _output_pin_payload(output_pin) -> dict[str, Any]:
     }
 
 
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _input_pin_payload(input_pin) -> dict[str, Any]:
     return {
         "id": input_pin.name,
@@ -49,6 +53,7 @@ def _input_pin_payload(input_pin) -> dict[str, Any]:
     }
 
 
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _homing_override_payload(
     override, axis_ids: list[str], stepper_axes: list[str]
 ) -> dict[str, Any] | None:
@@ -87,6 +92,7 @@ def _homing_override_payload(
     return {"gcode": override.gcode, "axes": axes, "home_in_place": in_place}
 
 
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _z_tilt_payload(graph: MachineConfigGraph, axes_records: list[dict[str, Any]]) -> dict[str, Any] | None:
     """The top-level ``z_tilt`` object, or ``None`` without ``[z_tilt]``.
 
@@ -133,6 +139,7 @@ def _z_tilt_payload(graph: MachineConfigGraph, axes_records: list[dict[str, Any]
     }
 
 
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _safe_z_home_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     """Where X / Y go before Z homes, or ``None`` (Z homes where it stands).
 
@@ -149,6 +156,7 @@ def _safe_z_home_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     if not graph.z_virtual_endstop:
         return None
 
+    # @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
     def centre(letter: str) -> float:
         stepper = graph.steppers.get(letter)
         low = float(getattr(stepper, "position_min", None) or 0.0)
@@ -163,6 +171,7 @@ def _safe_z_home_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     }
 
 
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _z_virtual_endstop_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     """How Z homes on the probe (``probe:z_virtual_endstop``), or ``None``:
     a probe move down over ``distance`` at ``speed`` (``[stepper_z]
@@ -183,10 +192,12 @@ def _z_virtual_endstop_payload(graph: MachineConfigGraph) -> dict[str, Any] | No
     }
 
 
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _has_extruder(graph: MachineConfigGraph) -> bool:
     return any(isinstance(h, Extruder) for h in graph.heaters.values())
 
 
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _input_shaper_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     shaper = graph.input_shaper
     if shaper is None:
@@ -198,6 +209,7 @@ def _input_shaper_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     }
 
 
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _adxl345_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     adxl = graph.adxl345
     if adxl is None:
@@ -211,6 +223,7 @@ def _adxl345_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     }
 
 
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _firmware_retraction_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     """``[firmware_retraction]`` for the G-code converter (bare G10 / G11)."""
     retraction = graph.firmware_retraction
@@ -224,6 +237,7 @@ def _firmware_retraction_payload(graph: MachineConfigGraph) -> dict[str, Any] | 
     }
 
 
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _adaptive_purge_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     """What a file's ``LINE_PURGE`` becomes (the G-code converter): every
     machine with an extruder, ``[adaptive_purge]`` or the defaults."""
@@ -236,6 +250,7 @@ def _adaptive_purge_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     }
 
 
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _filament_change_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
     """What ``M600`` does (``m600.ngc`` reads it from the INI): every
     machine with an extruder, ``[filament_change]`` or the defaults; the
@@ -245,6 +260,7 @@ def _filament_change_payload(graph: MachineConfigGraph) -> dict[str, Any] | None
 
     change = graph.filament_change or FilamentChange()
 
+    # @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
     def low(letter: str) -> float:
         return float(getattr(graph.steppers.get(letter), "position_min", None) or 0.0)
 
@@ -261,61 +277,68 @@ def _filament_change_payload(graph: MachineConfigGraph) -> dict[str, Any] | None
     }
 
 
-def _ace_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
-    """The ACE Pro (``[ace]``): the backend's values and the tool change's
-    (``ace_change.ngc`` via the INI). The park spot defaults to the X / Y
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
+def _ams_payload(graph: MachineConfigGraph) -> dict[str, Any] | None:
+    """The AMS (``[ams]``): the backend's values and the tool change's
+    (``ams_change.ngc`` via the INI). The park spot defaults to the X / Y
     minimum, ``unload_length`` to ``bowden_length`` + 50."""
-    ace = graph.ace
-    if ace is None:
+    ams = graph.ams
+    if ams is None:
         return None
 
+    # @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
     def low(letter: str) -> float:
         return float(getattr(graph.steppers.get(letter), "position_min", None) or 0.0)
 
-    cutter = ace.cutter_start_x is not None
+    cutter = ams.cutter_start_x is not None
     return {
-        "serial": ace.serial,
-        "toolhead_sensor": ace.toolhead_sensor,
-        "hub_sensor": ace.hub_sensor,
-        "bowden_length": ace.bowden_length,
-        "feed_speed": ace.feed_speed,
-        "retract_speed": ace.retract_speed,
-        "approach_length": ace.approach_length,
-        "approach_speed": ace.approach_speed,
-        "unload_length": ace.unload_length if ace.unload_length is not None else ace.bowden_length + 50.0,
-        "timeout": ace.timeout,
-        "park_x": ace.park_x if ace.park_x is not None else low("x"),
-        "park_y": ace.park_y if ace.park_y is not None else low("y"),
-        "z_lift": ace.z_lift,
+        "toolhead_sensor": ams.toolhead_sensor,
+        "hub_sensor": ams.hub_sensor,
+        "bowden_length": ams.bowden_length,
+        "feed_speed": ams.feed_speed,
+        "retract_speed": ams.retract_speed,
+        "approach_length": ams.approach_length,
+        "approach_speed": ams.approach_speed,
+        "unload_length": ams.unload_length if ams.unload_length is not None else ams.bowden_length + 50.0,
+        "timeout": ams.timeout,
+        "park_x": ams.park_x if ams.park_x is not None else low("x"),
+        "park_y": ams.park_y if ams.park_y is not None else low("y"),
+        "z_lift": ams.z_lift,
         "cutter": cutter,
-        "cutter_start_x": ace.cutter_start_x or 0.0,
-        "cutter_start_y": ace.cutter_start_y or 0.0,
-        "cutter_end_x": ace.cutter_end_x or 0.0,
-        "cutter_end_y": ace.cutter_end_y or 0.0,
-        "cutter_speed": ace.cutter_speed,
-        "cut_retract": ace.cut_retract,
-        "sensor_to_nozzle": ace.sensor_to_nozzle,
-        "load_speed": ace.load_speed,
-        "purge_length": ace.purge_length,
-        "purge_speed": ace.purge_speed,
-        "ams": None if ace.ams is None else {
-            "baud": ace.ams.baud,
-            "accel": ace.ams.accel,
-            "slots": [
-                {
-                    "index": slot.index,
-                    "step_pin": slot.step_pin,
-                    "dir_pin": slot.dir_pin,
-                    "enable_pin": slot.enable_pin,
-                    "sensor_pin": slot.sensor_pin,
-                    "steps_per_mm": round(slot.steps_per_mm, 6),
-                }
-                for slot in ace.ams.slots
-            ],
-        },
+        "cutter_start_x": ams.cutter_start_x or 0.0,
+        "cutter_start_y": ams.cutter_start_y or 0.0,
+        "cutter_end_x": ams.cutter_end_x or 0.0,
+        "cutter_end_y": ams.cutter_end_y or 0.0,
+        "cutter_speed": ams.cutter_speed,
+        "cut_retract": ams.cut_retract,
+        "sensor_to_nozzle": ams.sensor_to_nozzle,
+        "load_speed": ams.load_speed,
+        "purge_length": ams.purge_length,
+        "purge_speed": ams.purge_speed,
+        "accel": ams.accel,
+        "enable_output": ams.enable_output,
+        "buffer": ams.buffer,
+        "buffer_neutral": ams.buffer_neutral,
+        "buffer_tension": ams.buffer_tension,
+        "buffer_speed": ams.buffer_speed,
+        "buffer_limit": ams.buffer_limit,
+        "feed_source": ams.feed_source,
+        "feed_ratio": ams.feed_ratio,
+        "slots": [
+            {
+                "index": slot.index,
+                "step_pin": slot.step_pin,
+                "dir_pin": slot.dir_pin,
+                "enable_pin": slot.enable_pin,
+                "sensor_pin": slot.sensor_pin,
+                "steps_per_mm": round(slot.steps_per_mm, 6),
+            }
+            for slot in ams.slots
+        ],
     }
 
 
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _bed_mesh_payload(bed_mesh, graph: MachineConfigGraph | None = None) -> dict[str, Any] | None:
     """The top-level ``bed_mesh`` object, or ``None`` without ``[bed_mesh]``.
     ``mesh_min`` / ``mesh_max`` default to the X / Y travel;
@@ -324,6 +347,7 @@ def _bed_mesh_payload(bed_mesh, graph: MachineConfigGraph | None = None) -> dict
         return None
     steppers = graph.steppers if graph is not None else {}
 
+    # @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
     def travel(letter: str) -> tuple[float, float]:
         stepper = steppers.get(letter)
         low = float(getattr(stepper, "position_min", None) or 0.0)
@@ -347,6 +371,7 @@ def _bed_mesh_payload(bed_mesh, graph: MachineConfigGraph | None = None) -> dict
     }
 
 
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _probe_payload(probe) -> dict[str, Any] | None:
     """Build the top-level ``probe`` object, or ``None`` when the
     machine declared no ``[probe]`` section at all — unlike
@@ -366,6 +391,7 @@ def _probe_payload(probe) -> dict[str, Any] | None:
     }
 
 
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _tool_length_sensor_payload(sensor) -> dict[str, Any] | None:
     """The top-level ``tool_length_sensor`` object, or ``None`` when the
     machine declared no ``[tool_length_sensor]`` section."""
@@ -374,6 +400,7 @@ def _tool_length_sensor_payload(sensor) -> dict[str, Any] | None:
     return {"pin": sensor.pin}
 
 
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def _leds_payload(graph: MachineConfigGraph) -> list[dict[str, Any]]:
     return [
         {
@@ -385,6 +412,7 @@ def _leds_payload(graph: MachineConfigGraph) -> list[dict[str, Any]]:
     ]
 
 
+# @intent:INT-0340 Feature, calibration, homing, probe, LED, and IO payload builders for
 def build_feature_fields(
     graph: MachineConfigGraph,
     axes_records: list[dict[str, Any]],
@@ -400,7 +428,7 @@ def build_feature_fields(
         "adxl345": _adxl345_payload(graph),
         "filament_change": _filament_change_payload(graph),
         "adaptive_purge": _adaptive_purge_payload(graph),
-        "ace": _ace_payload(graph),
+        "ams": _ams_payload(graph),
         "z_tilt": _z_tilt_payload(graph, axes_records),
         "z_virtual_endstop": _z_virtual_endstop_payload(graph),
         "safe_z_home": _safe_z_home_payload(graph),
@@ -412,5 +440,28 @@ def build_feature_fields(
         ),
         "output_pins": [_output_pin_payload(p) for p in graph.output_pins.values()],
         "input_pins": [_input_pin_payload(p) for p in graph.input_pins.values()],
+        "io_steppers": [
+            {
+                "id": m.name,
+                "motor_id": motion_io.IO_STEPPER_FIRST_MOTOR + index,
+                "step_pin": m.step_pin,
+                "dir_pin": m.dir_pin,
+                "enable_pin": m.enable_pin,
+                "steps_per_unit": m.steps_per_unit,
+                "accel": m.accel,
+                "stop_sensor": m.stop_sensor,
+            }
+            for index, m in enumerate(graph.io_steppers.values())
+        ],
+        "analog_inputs": [
+            {
+                "id": p.name,
+                "pin": p.pin,
+                "scale": p.scale,
+                "offset": p.offset,
+                "update_hz": p.update_hz,
+            }
+            for p in graph.analog_inputs.values()
+        ],
         "tool_length_sensor": _tool_length_sensor_payload(graph.tool_length_sensor),
     }

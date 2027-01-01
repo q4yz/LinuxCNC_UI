@@ -1,0 +1,36 @@
+schemaVersion: 1
+id: INT-0199
+title: Write one backend app's OpenAPI schema to a file — no server, no port
+status: ACTIVE
+language: typescript
+framework: node
+layer: build
+symbolName: dump_openapi
+symbolKind: file
+reason: |-
+  Write one backend app's OpenAPI schema to a file — no server, no port.
+
+      python backend/dump_openapi.py machine <out.json>
+      python backend/dump_openapi.py system  <out.json>
+
+  Imports ``backend/<app>/main.py`` and calls ``app.openapi()``. The
+  lifespan never runs, so nothing is bound to :8000/:8001 and no HAL
+  pins, camera supervisor or machine process are started. The update
+  (``rebuild_ui.sh``) uses this instead of booting temporary backends on
+  the real ports, which made the UI believe the system was back up.
+
+  One app per process: both apps have their own top-level ``main``,
+  ``routers`` and ``services`` modules, which would collide in one
+  interpreter.
+
+  Related: INT-0085 (The frontend client is generated from both backends' OpenAPI documents)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.452Z
+updatedAt: 2026-12-28T23:01:18.088Z
+anchorHashes:
+  backend/dump_openapi.py#method:INT-0199:main: sha256:a417fc5a36c72305

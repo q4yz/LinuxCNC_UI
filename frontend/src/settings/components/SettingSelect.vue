@@ -1,7 +1,6 @@
 <script setup lang="ts" generic="V extends string | number">
 // Editor for a SelectSetting (BaseSelect keeps the requested option on
-// screen until the backend echo confirms it). Generic so a narrowed
-// setting (e.g. ``SelectSetting<TemperatureUnit>``) type-checks.
+// screen until the backend echo confirms it).
 import BaseSelect from "../../ui/BaseSelect.vue";
 import type { SelectSetting } from "../types/SelectSetting";
 
@@ -9,6 +8,7 @@ const props = defineProps<{ setting: SelectSetting<V> }>();
 
 // BaseSelect emits ``string | number``; only the setting's own choices
 // can be selected, and ``save`` validates against them anyway.
+// @intent:INT-0510 Editor for a SelectSetting
 const onUpdate = (value: string | number) => void props.setting.save(value as V);
 </script>
 

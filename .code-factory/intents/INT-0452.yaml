@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0452
+title: Temperature value object
+status: ACTIVE
+language: typescript
+framework: vue
+layer: entity
+symbolName: Temperature
+symbolKind: file
+reason: |-
+  Temperature value object. ES6 class with a getter for formatted
+  display + a ``clampTo`` helper that respects hardware bounds.
+
+  Construction is intentionally cheap (no defensive cloning) — the
+  mapper layer owns validation. Treat the instance as immutable:
+  the class is not frozen to keep the getter ergonomic, but never
+  mutate ``_celsius`` from outside.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.542Z
+updatedAt: 2026-12-28T23:01:18.197Z
+anchorHashes:
+  frontend/src/entities/common/Temperature.ts#method:INT-0452:formatIn: sha256:81890bfaeab26a71
+  frontend/src/entities/common/Temperature.ts#method:INT-0452:toUnit: sha256:c5fb8f50142bd08f
+  frontend/src/entities/common/Temperature.ts#method:INT-0452:isFinite: sha256:f702aa9226be157d
+  frontend/src/entities/common/Temperature.ts#method:INT-0452:clampTo: sha256:66c7f393d78ad326

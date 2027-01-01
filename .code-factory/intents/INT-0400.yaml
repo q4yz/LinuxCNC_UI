@@ -1,0 +1,48 @@
+schemaVersion: 1
+id: INT-0400
+title: MachinesExplorer
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: MachinesExplorer
+symbolKind: file
+reason: |-
+  MachinesExplorer — browse the generated machine template sets under
+  ``machine_config/machines/`` (``<machine>/configs/...``). Mirrors
+  ProfilesExplorer (folders at every depth, drag-drop upload, every
+  row action in the "⋮" menu: edit, download, copy, move, delete).
+  Differences: files are templates and therefore editable, generation
+  is started from the Profiles explorer, and root-level folders (the
+  machines) can be started / set as the default machine.
+
+  Related: INT-0105 (File explorers and the editor share listing, drag and drop and the universal editor)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.535Z
+updatedAt: 2026-12-28T23:01:18.175Z
+anchorHashes:
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:isMachineFolder: sha256:3e61eb1d38cde2a5
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:isBoardFile: sha256:d34b15be09d93730
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:uploadToBoard: sha256:c48c97c7d6526405
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:refreshLifecycleStatus: sha256:bcf14822d6d8a4b9
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:lifecycleError: sha256:35108148f1feb115
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:startMachine: sha256:82eecbdf6a37d493
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:selectAsMain: sha256:57c2847b22bfb1cb
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:joinPath: sha256:cac6847f6939acc2
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:navigate: sha256:1a63b331170a7bb9
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:goBack: sha256:14748dfd479c39fc
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:goToCrumb: sha256:c8cff72f5ec5ef48
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:editFile: sha256:7dd0f286ed12f802
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:onCreate: sha256:b561919e6453cd03
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:menuItems: sha256:8141e82014493e08
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:onMenu: sha256:0ee3e167e9657ee5
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:copyEntry: sha256:68dc4b9405f11e42
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:moveEntry: sha256:76def2ed1ccbdb8f
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:deleteEntry: sha256:16c150775686d74e
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:uploadFiles: sha256:57a0784f27963788
+  frontend/src/components/machineconfig/MachinesExplorer.vue#method:INT-0400:downloadMachineFile: sha256:ac02028f641fff4b

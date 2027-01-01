@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: INT-0378
+title: A bed mesh as a heatmap image
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: BedMeshHeatmap
+symbolKind: file
+reason: |-
+  A bed mesh as a heatmap image: the bed seen from above (Y up, front-left
+  corner bottom-left), drawn on a canvas in the bed's proportions. Every pixel
+  is the Z offset interpolated bilinearly between the probe points, coloured
+  on a gradient from blue (bed lower) over grey (0) to red (bed higher),
+  scaled to the mesh's largest deviation. The dots are the probe points.
+  Click a spot to read its offset; with ``editable`` the nearest probe point
+  of the clicked spot can be changed.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.531Z
+updatedAt: 2027-01-01T18:19:54.796Z
+anchorHashes:
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0378:toPx: sha256:a857f97a056c7090
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0378:toBed: sha256:9f6f0575294fa422
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0378:spotInfo: sha256:31b13f4f44d51b96
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0378:eventSpot: sha256:28141f95ae46fc55
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0378:onClick: sha256:fe13a412abcbfa84
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0378:onMove: sha256:0604ec796fd221f4
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0378:fmt: sha256:5fe89ca7d794339c
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0378:onInput: sha256:09068697a9dd1b48
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0378:buildImage: sha256:0edcdb971be9eb8f
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0378:draw: sha256:700671929c66de5c
+  frontend/src/components/bedmesh/BedMeshHeatmap.vue#method:INT-0378:redraw: sha256:5d6270d1847392cf

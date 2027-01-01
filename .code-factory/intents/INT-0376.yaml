@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0376
+title: One action the assistant wants to run
+status: ACTIVE
+language: typescript
+framework: vue
+layer: agent
+symbolName: AgentConfirmationCard
+symbolKind: file
+reason: |-
+  One action the assistant wants to run: what it is in one sentence
+  ("Home all axes"), the exact request folded under "Details", and
+  Approve / Deny. Decided ones (kept ~30 s by the backend) show their
+  outcome instead of the buttons.
+
+  Related: INT-0095 (The assistant panel talks to the system service's assistant and shows its approvals)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.531Z
+updatedAt: 2026-12-28T23:01:18.164Z
+anchorHashes:
+  frontend/src/components/agent/AgentConfirmationCard.vue#method:INT-0376:deny: sha256:3725c9da22593500

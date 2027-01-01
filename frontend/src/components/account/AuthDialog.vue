@@ -34,6 +34,7 @@ const title = computed(() => (props.mode === "password" ? "Change password" : "L
 
 const needsRepeat = computed(() => props.mode === "password");
 
+// @intent:INT-0374 Log in or change your password (#131)
 async function submit(): Promise<void> {
   if (busy.value || !props.mode) return;
   error.value = "";
@@ -67,6 +68,7 @@ async function submit(): Promise<void> {
       class="w-full max-w-sm space-y-3 rounded-xl border border-gray-700 bg-gray-900 p-5"
       @submit.prevent="submit"
     >
+      <img v-if="mode === 'login'" src="/kutter-mascot.webp" alt="Kutter" class="mx-auto h-40 w-40" />
       <h2 class="text-lg font-bold text-gray-100">{{ title }}</h2>
       <p v-if="mode === 'password' && auth.defaultPassword" class="text-xs text-amber-300">
         This account still has the default password: anyone on the network could log in as admin.

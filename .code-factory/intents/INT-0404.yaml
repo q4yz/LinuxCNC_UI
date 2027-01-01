@@ -1,0 +1,48 @@
+schemaVersion: 1
+id: INT-0404
+title: Machine Config → Macros management panel
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: MacroManagerPanel
+symbolKind: file
+reason: |-
+  Machine Config → Macros management panel. Lives inside
+  ``ConfigView`` next to ``ProfilesExplorer`` / ``MachinesExplorer``.
+
+  Surface:
+    * List of ``macro`` + ``ngc`` files (kind-tagged) with body
+      size + per-row "Edit" / "Delete" actions. "Delete" uses
+      ``useConfirm({ ModalButtonStyle.DANGER })`` from
+      ``core/confirm.js`` (same pattern as ``ProfilesExplorer.vue``).
+    * "+ New macro" button opens an inline form: name input +
+      kind picker (Macro / NGC subroutine) + Save / Cancel.
+      Validation runs through ``validateMacroKindName(kind, name)``
+      so a typo surfaces before the round-trip.
+
+  M-codes have their own ``McodeManagerPanel`` because they live
+  in a different on-disk root (``machine_config/m_codes/``) and
+  follow a stricter name regex (``^M1\d{2}$``).
+
+  The text editor itself lives in ``EditorView`` — this panel
+  never embeds ``Editor.vue``. The "+ New macro" flow creates the
+  file via the store (so collisions are caught up-front) then
+  pushes ``/editor?source=macros&name=<filename>`` so the operator
+  lands in the universal editor. The unsaved-changes guard lives
+  in ``EditorView`` itself (see ``router/guards/unsavedChangesGuard.js``).
+
+  Related: INT-0105 (File explorers and the editor share listing, drag and drop and the universal editor)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.535Z
+updatedAt: 2026-12-28T23:01:18.177Z
+anchorHashes:
+  frontend/src/components/macros/MacroManagerPanel.vue#method:INT-0404:openInEditorView: sha256:84c18fc4917bc3e9
+  frontend/src/components/macros/MacroManagerPanel.vue#method:INT-0404:deleteMacro: sha256:30819b5d1d1bd6df
+  frontend/src/components/macros/MacroManagerPanel.vue#method:INT-0404:startCreate: sha256:457fbbf026065e66
+  frontend/src/components/macros/MacroManagerPanel.vue#method:INT-0404:commitCreate: sha256:1b85af5438c0c4e3

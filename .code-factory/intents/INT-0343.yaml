@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0343
+title: Steppers, drivers, endstops, joint numbering, synthetic extruder
+status: ACTIVE
+language: python
+framework: fastapi
+layer: generator
+symbolName: hwjson_motion
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0078 (hardware.json is generated from the parsed graph as the backends' one hardware overview)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.519Z
+updatedAt: 2026-12-28T23:01:18.150Z
+anchorHashes:
+  backend/system/services/machineconfig/hwjson_motion.py#method:INT-0343:_endstop_record: sha256:14dc8a50130cddcc
+  backend/system/services/machineconfig/hwjson_motion.py#method:INT-0343:_stepper_payload: sha256:838c4ec288ebd6e0
+  backend/system/services/machineconfig/hwjson_motion.py#method:INT-0343:_driver_payload: sha256:7ebe4eff7351971d
+  backend/system/services/machineconfig/hwjson_motion.py#method:INT-0343:_axis_payload: sha256:496fa61109289d2f
+  backend/system/services/machineconfig/hwjson_motion.py#method:INT-0343:_resolve_endstops: sha256:c7c93c3497c73ba0
+  backend/system/services/machineconfig/hwjson_motion.py#method:INT-0343:_assign_joint_numbers: sha256:ee3a58a9b7255709
+  backend/system/services/machineconfig/hwjson_motion.py#method:INT-0343:build_stepper_motion: sha256:36bc89d22b9658a0
+  backend/system/services/machineconfig/hwjson_motion.py#method:INT-0343:append_extruder_motion: sha256:42970546e55e69dd

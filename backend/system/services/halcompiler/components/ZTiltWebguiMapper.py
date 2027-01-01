@@ -5,17 +5,18 @@ from __future__ import annotations
 from models.machineconfig.HardwareJsonModels import ZTilt
 
 from .ZTiltHalMapper import ZTiltHalMapper
+from ..netlist import get_signal, section
 
 
 class ZTiltWebguiMapper:
     """The machine backend's target pin per motor onto its ramp."""
 
+    # @intent:INT-0333 [z_tilt] -> webgui_connections.hal
     @staticmethod
-    def to_lines(z_tilt: ZTilt) -> list[str]:
-        lines = ["# Z tilt: per-motor offset targets"]
+    def connect(z_tilt: ZTilt) -> None:
+        section("# Z tilt: per-motor offset targets")
         for k in range(len(z_tilt.joints)):
-            lines.append(f"net ztilt-{k}-target webgui.{ZTiltHalMapper.target_pin(k)} => {ZTiltHalMapper.ramp_name(k)}.in")
-        return lines + [""]
+            get_signal(f"ztilt-{k}-target").write(f"webgui.{ZTiltHalMapper.target_pin(k)}").read(f"{ZTiltHalMapper.ramp_name(k)}.in")
 
 
 __all__ = ["ZTiltWebguiMapper"]

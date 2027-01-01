@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: INT-0120
+title: Extrusion, velocity-extrusion ratio, path-length, and
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: gcode_extrusion
+symbolKind: file
+reason: |-
+  Extrusion, velocity-extrusion ratio, path-length, and firmware-retraction
+  translation helpers for ``gcode_converter``.
+
+  Layer 1 of the ``gcode_converter`` module DAG (depends only on
+  ``core.gcode_headers`` and ``core.velocity_extrusion``).
+
+  Related: INT-0025 (Uploaded slicer G-code is converted line by line into LinuxCNC NGC)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.415Z
+updatedAt: 2026-12-28T23:01:18.055Z
+anchorHashes:
+  backend/common/core/gcode_extrusion.py#method:INT-0120:_ve_line: sha256:a9cff65d6416cf9c
+  backend/common/core/gcode_extrusion.py#method:INT-0120:_ve_zero: sha256:a6d0ee039f0de797
+  backend/common/core/gcode_extrusion.py#method:INT-0120:_retraction: sha256:0805939b1949d19b
+  backend/common/core/gcode_extrusion.py#method:INT-0120:_path_length: sha256:9054061a6f964258
+  backend/common/core/gcode_extrusion.py#method:INT-0120:_extrude: sha256:96887f40bcc2d72f
+  backend/common/core/gcode_extrusion.py#method:INT-0120:_ve_extrude: sha256:9da24c032cb2dc07

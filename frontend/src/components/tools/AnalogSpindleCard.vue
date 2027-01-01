@@ -2,15 +2,7 @@
 // Analog spindle card — the spindle has no RPM feedback (typical
 // of a VFD driven by a 0–10 V analogue signal), so the actual /
 // target RPM tiles and the digital-spindle direction buttons are
-// hidden. Only the commanded speed and an Enable / Disable pair
-// remain. Reuses ``sendSpindleCommand`` with the existing actions
-// (``forward`` ⇒ enable with ``set_speed``, ``stop`` ⇒ disable at 0)
-// so no new store action is needed.
-//
-// Local ``setSpeed`` ref pattern — see SpindleCard.vue for the
-// rationale (the base-thread snapshot replaces ``props.tool``
-// every 1 s, so binding ``v-model`` to ``props.tool.set_speed``
-// would wipe the typed value within a second).
+// hidden.
 
 import { computed, ref, watch } from "vue";
 
@@ -28,6 +20,7 @@ const toolStore = useToolStore();
 // slider in a sensible position when no setpoint has been set.
 const setSpeed = ref(0);
 
+// @intent:INT-0413 Analog spindle card
 function seedFromTool() {
   const t = props.tool || {};
   setSpeed.value =
@@ -56,6 +49,7 @@ const maxRpm = computed(() => props.tool?.max_rpm ?? 24000);
 const isRunning = computed(() => setSpeed.value > 0);
 
 // Send the command when the user releases the slider knob.
+// @intent:INT-0413 Analog spindle card
 function onSliderChange() {
   dragging.value = false;
   if (setSpeed.value > 0) {
@@ -70,6 +64,7 @@ function onSliderChange() {
 }
 
 // Force speed to 0 and send the stop command.
+// @intent:INT-0413 Analog spindle card
 function stopSpindle() {
   setSpeed.value = 0;
   toolStore.sendSpindleCommand(props.tool.id, "stop", 0);
@@ -96,7 +91,7 @@ function stopSpindle() {
     <div class="flex flex-col gap-2 pt-2">
       <div class="flex justify-between items-end">
         <label class="block text-sm text-gray-300 font-medium">
-          Speed: <span class="text-white font-mono text-base ml-1">{{ setSpeed }}</span> RPM
+          Speed: <span class="text-strong font-mono text-base ml-1">{{ setSpeed }}</span> RPM
         </label>
       </div>
 
@@ -142,7 +137,7 @@ input[type=range]::-webkit-slider-thumb {
   height: 20px;
   width: 20px;
   border-radius: 50%;
-  background: #3b82f6; /* blue-500 */
+  background: var(--color-blue-500);
   cursor: pointer;
   margin-top: -1px;
 }
@@ -150,7 +145,7 @@ input[type=range]::-moz-range-thumb {
   height: 20px;
   width: 20px;
   border-radius: 50%;
-  background: #3b82f6;
+  background: var(--color-blue-500);
   cursor: pointer;
   border: none;
 }

@@ -1,0 +1,47 @@
+schemaVersion: 1
+id: INT-0066
+title: The program lifecycle and its progress are owned by ProgramService
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: ProgramService
+symbolKind: class
+reason: |-
+  Open, start, pause, resume and stop are used by the UI, the slicer upload and jobs; LinuxCNC has no total line count for progress.
+
+  Program module service — :class:`ProgramService`.
+
+  This is the canonical home for the program-lifecycle facade that
+  used to live on ``backend.services.machine_service.MachineControlService`.
+  The HTTP edge (``backend/modules/program/router.py``) is a thin
+  wrapper around :func:`get_program_lifecycle_service`; this module
+  owns the G-code program lifecycle (load / unload / start / stop /
+  pause / resume / progress).
+
+  Its :class:`ProgramProgressResponse` lives in
+  ``models/program/ProgramModels.py``.
+whyThisWorkedBest: One facade owns the lifecycle; the file is counted once at open and cached so progress polls never reread it.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - Only the loaded program's line count is meaningful.
+tags:
+  - program
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:32.000Z
+updatedAt: 2026-12-28T23:01:18.022Z
+anchorHashes:
+  backend/machine/services/program/ProgramService.py#method:INT-0066:preload_hal_pins: sha256:1254d63f4c71048d
+  backend/machine/services/program/ProgramService.py#method:INT-0066:_pause_inspect_pins: sha256:43464fcbabb92700
+  backend/machine/services/program/ProgramService.py#method:INT-0066:_is_program_loaded: sha256:798e086cfd440501
+  backend/machine/services/program/ProgramService.py#method:INT-0066:_await_load: sha256:de64d9734618890c
+  backend/machine/services/program/ProgramService.py#method:INT-0066:load_program: sha256:06dac1bcc08257ef
+  backend/machine/services/program/ProgramService.py#method:INT-0066:start_program: sha256:19eb2694672e79bd
+  backend/machine/services/program/ProgramService.py#method:INT-0066:_require_velocity_extrusion: sha256:99b4134144f9eda6
+  backend/machine/services/program/ProgramService.py#method:INT-0066:stop_program: sha256:a4e2cdb930ed63c1
+  backend/machine/services/program/ProgramService.py#method:INT-0066:pause_program: sha256:11675fe836f58541
+  backend/machine/services/program/ProgramService.py#method:INT-0066:pause_inspect: sha256:874ab97a955b7e45
+  backend/machine/services/program/ProgramService.py#method:INT-0066:resume_program: sha256:8edeb2fddf718141
+  backend/machine/services/program/ProgramService.py#method:INT-0066:progress_program: sha256:751d4ff29c19db1d
+  backend/machine/services/program/ProgramService.py#method:INT-0066:get_program_lifecycle_service: sha256:02ae7e59a5683c0f

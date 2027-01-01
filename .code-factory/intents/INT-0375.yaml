@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: INT-0375
+title: "Accounts (#131, admins): add, change role, set a new password, delete"
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: UsersPanel
+symbolKind: file
+reason: |-
+  Accounts (#131, admins): add, change role, set a new password, delete.
+  The backend keeps the last admin.
+
+  Related: INT-0094 (The client keeps the session token and hides what the role may not open)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.531Z
+updatedAt: 2026-12-28T23:01:18.164Z
+anchorHashes:
+  frontend/src/components/account/UsersPanel.vue#method:INT-0375:load: sha256:31d00bdb23eaebbf
+  frontend/src/components/account/UsersPanel.vue#method:INT-0375:run: sha256:5a2c24679b12d863
+  frontend/src/components/account/UsersPanel.vue#method:INT-0375:add: sha256:0e1e2f4acc7677f8
+  frontend/src/components/account/UsersPanel.vue#method:INT-0375:setRole: sha256:08a13c280f01f8c6
+  frontend/src/components/account/UsersPanel.vue#method:INT-0375:resetPassword: sha256:d342a74924bf8c92
+  frontend/src/components/account/UsersPanel.vue#method:INT-0375:remove: sha256:0d9b8ac162214f1e

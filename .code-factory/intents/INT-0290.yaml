@@ -1,0 +1,64 @@
+schemaVersion: 1
+id: INT-0290
+title: G-code sent by a slicer over the network (routers/octoprint.py)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: SlicerUploadService
+symbolKind: file
+reason: |-
+  G-code sent by a slicer over the network (``routers/octoprint.py``).
+
+  Stores the file under ``nc_files/`` like the UI's own upload and, when
+  the slicer asks for it (OctoPrint's ``select`` / ``print``), loads it
+  into LinuxCNC through the machine backend.
+
+  ``print`` (the slicer's "Upload and print") also **starts** it — only
+  when the operator switched that on (UI setting ``slicer.allow_start``,
+  Settings -> Slicer; off by default: a network upload then never sets the
+  machine in motion). The start is the Start button's: the machine
+  backend's ``program/run``, so the file's G28 / G29 run first and an
+  unhomed, switched-off or busy machine refuses.
+
+  With ``slicer.power_cycle`` on as well (Settings -> Slicer) the start is
+  ``program/run_powered``: the E-stop is released and the machine switched
+  on for the job, and switched off once the job ended.
+
+  The calls to the machine backend carry the slicer's API key (a login's
+  token): the machine backend checks the caller like any other.
+
+  A slicer's ``.gcode`` is converted to ``.ngc`` in the background
+  (``ProgramFileService.save_upload(background=True)``, as the UI's own
+  upload): a long print takes minutes on a small host, longer than nginx
+  (and the slicer) wait for an answer. The upload answers at once; the
+  load / start the slicer asked for runs on a thread once the file is
+  converted (:meth:`SlicerUploadService.after_upload`), and not at all when
+  the conversion fails.
+
+  Related: INT-0049 (Slicers upload through an OctoPrint-compatible subset served by the system backend)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.500Z
+updatedAt: 2026-12-28T23:01:18.129Z
+anchorHashes:
+  backend/system/services/SlicerUploadService.py#method:INT-0290:machine_running: sha256:b0ed622edcae6e85
+  backend/system/services/SlicerUploadService.py#method:INT-0290:save_stream: sha256:566eb50cecc310ef
+  backend/system/services/SlicerUploadService.py#method:INT-0290:save: sha256:d9cd56e22aca3ca2
+  backend/system/services/SlicerUploadService.py#method:INT-0290:converting: sha256:9a7ae8eae8b6309f
+  backend/system/services/SlicerUploadService.py#method:INT-0290:wait_converted: sha256:77aafbb98e048866
+  backend/system/services/SlicerUploadService.py#method:INT-0290:finish: sha256:82079b7a5c8dcde8
+  backend/system/services/SlicerUploadService.py#method:INT-0290:after_upload: sha256:cbf38e504d54353d
+  backend/system/services/SlicerUploadService.py#method:INT-0290:follow_up: sha256:92defbe273731db8
+  backend/system/services/SlicerUploadService.py#method:INT-0290:join_pending: sha256:cd248ffb6fe87829
+  backend/system/services/SlicerUploadService.py#method:INT-0290:load: sha256:2e0dfb05c91eb06f
+  backend/system/services/SlicerUploadService.py#method:INT-0290:_setting_on: sha256:3a0326d795f3db23
+  backend/system/services/SlicerUploadService.py#method:INT-0290:start_allowed: sha256:573bb2316c941f03
+  backend/system/services/SlicerUploadService.py#method:INT-0290:power_cycle: sha256:2bebfcd411fd7a9f
+  backend/system/services/SlicerUploadService.py#method:INT-0290:start: sha256:955186866d05e9b8
+  backend/system/services/SlicerUploadService.py#method:INT-0290:_post: sha256:e56957dc74670350
+  backend/system/services/SlicerUploadService.py#method:INT-0290:get_slicer_upload_service: sha256:2bd46b4529d6962f

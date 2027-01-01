@@ -5,15 +5,16 @@ from __future__ import annotations
 from models.machineconfig.HardwareJsonModels import Led
 
 from .LedHalMapper import LedHalMapper
+from ..netlist import get_signal, section
 
 
 class LedWebguiMapper:
+    # @intent:INT-0318 [neopixel NAME] -> webgui_connections.hal
     @staticmethod
-    def to_lines(led: Led) -> list[str]:
-        lines = [f"# LED: {led.id}"]
+    def connect(led: Led) -> None:
+        section(f"# LED: {led.id}")
         for k in range(len(LedHalMapper.segments(led))):
-            lines.append(f"net {LedHalMapper.segment_signal(led.id, k)} <= webgui.{LedHalMapper.segment_pin(led.id, k)}")
-        return lines + [""]
+            get_signal(LedHalMapper.segment_signal(led.id, k)).write(f"webgui.{LedHalMapper.segment_pin(led.id, k)}")
 
 
 __all__ = ["LedWebguiMapper"]

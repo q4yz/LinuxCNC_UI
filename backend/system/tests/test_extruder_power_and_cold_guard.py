@@ -8,6 +8,7 @@ import pytest
 from MachineConfigParser import InvalidValueError, MachineConfigParser
 from services.halcompiler import compile_machine_hal, render_webgui_connections
 from services.machineconfig.hardware_json_generator import build_hardware_json
+from tests.hal_wires import wires
 
 PRINTER = open("tests/fixtures/profiles/full_klipper.cfg").read()
 
@@ -65,12 +66,12 @@ def test_cold_extrusion_guard_in_machine_hal_and_webgui():
     assert "loadrt extruder names=extruder-heater_extruder" in hal
     assert "addf extruder-heater_extruder servo-thread" in hal
     assert "setp extruder-heater_extruder.min-extrude-temp 190" in hal
-    assert "net extruder-PV => extruder-heater_extruder.current-temp" in hal
-    assert f"net heater_extruder-vel-cmd joint.{joint}.vel-cmd => extruder-heater_extruder.vel-cmd" in hal
+    assert "net extruder-PV => extruder-heater_extruder.current-temp" in wires(hal)
+    assert f"net heater_extruder-vel-cmd joint.{joint}.vel-cmd => extruder-heater_extruder.vel-cmd" in wires(hal)
     # homing sets the extruder position in place (a vel-cmd spike): ignored
-    assert f"net heater_extruder-homing joint.{joint}.homing => extruder-heater_extruder.homing" in hal
+    assert f"net heater_extruder-homing joint.{joint}.homing => extruder-heater_extruder.homing" in wires(hal)
     webgui = render_webgui_connections(payload).splitlines()
-    assert "net heater_extruder-cold-extrude extruder-heater_extruder.cold-extrude => halui.abort" in webgui
+    assert "net heater_extruder-cold-extrude extruder-heater_extruder.cold-extrude => halui.abort" in wires(webgui)
     # the guard runs after motion in the servo thread
     lines = [l for l in hal if l.startswith("addf ")]
     assert lines.index("addf extruder-heater_extruder servo-thread") > lines.index("addf motion-controller servo-thread")
@@ -90,15 +91,15 @@ def test_flow_stage_routes_the_extruder_joint_on_remora():
     payload = _payload(PRINTER)
     joint = next(j["joint_number"] for j in payload["joints"] if j["id"] == "heater_extruder")
     hal = compile_machine_hal(payload).splitlines()
-    assert f"net j{joint}pos-cmd joint.{joint}.motor-pos-cmd => extruder-heater_extruder.pos-cmd-in" in hal
-    assert f"net j{joint}pos-cmd-flow extruder-heater_extruder.pos-cmd-out => remora.joint.{joint}.pos-cmd" in hal
-    assert f"net j{joint}pos-fb remora.joint.{joint}.pos-fb => extruder-heater_extruder.pos-fb-in" in hal
-    assert f"net j{joint}pos-fb-flow extruder-heater_extruder.pos-fb-out => joint.{joint}.motor-pos-fb" in hal
-    assert f"net j{joint}pos-cmd joint.{joint}.motor-pos-cmd => remora.joint.{joint}.pos-cmd" not in hal
+    assert f"net j{joint}pos-cmd joint.{joint}.motor-pos-cmd => extruder-heater_extruder.pos-cmd-in" in wires(hal)
+    assert f"net j{joint}pos-cmd-flow extruder-heater_extruder.pos-cmd-out => remora.joint.{joint}.pos-cmd" in wires(hal)
+    assert f"net j{joint}pos-fb remora.joint.{joint}.pos-fb => extruder-heater_extruder.pos-fb-in" in wires(hal)
+    assert f"net j{joint}pos-fb-flow extruder-heater_extruder.pos-fb-out => joint.{joint}.motor-pos-fb" in wires(hal)
+    assert f"net j{joint}pos-cmd joint.{joint}.motor-pos-cmd => remora.joint.{joint}.pos-cmd" not in wires(hal)
     # the other joints stay direct
-    assert "net j0pos-cmd joint.0.motor-pos-cmd => remora.joint.0.pos-cmd" in hal
+    assert "net j0pos-cmd joint.0.motor-pos-cmd => remora.joint.0.pos-cmd" in wires(hal)
     webgui = render_webgui_connections(payload).splitlines()
-    assert "net heater_extruder-flow webgui.flow => extruder-heater_extruder.flow-percent" in webgui
+    assert "net heater_extruder-flow webgui.flow => extruder-heater_extruder.flow-percent" in wires(webgui)
 
 
 def test_live_z_offset_with_a_bed_mesh():
@@ -106,9 +107,9 @@ def test_live_z_offset_with_a_bed_mesh():
     mesh is not in that sum any more (realtime, in the Z joints)."""
     payload = _payload(PRINTER + "\n[probe]\npin: PG15\n\n[bed_mesh]\nmesh_min: 10, 10\nmesh_max: 190, 190\n")
     webgui = render_webgui_connections(payload).splitlines()
-    assert "net z-offset-mm webgui.z-offset => z-babystep-sum.in1" in webgui
+    assert "net z-offset-mm webgui.z-offset => z-babystep-sum.in1" in wires(webgui)
     hal = compile_machine_hal(payload).splitlines()
-    assert "net z-eoffset-counts z-eoffset-counts.out => axis.z.eoffset-counts" in hal
+    assert "net z-eoffset-counts z-eoffset-counts.out => axis.z.eoffset-counts" in wires(hal)
     assert "loadrt bedmesh names=bed-mesh" in hal
 
 

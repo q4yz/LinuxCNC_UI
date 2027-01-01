@@ -87,7 +87,7 @@ const EXT_TO_LANG = {
   '.ts': 'typescript', '.tsx': 'typescript',
   '.js': 'javascript', '.jsx': 'javascript', '.mjs': 'javascript', '.cjs': 'javascript',
   '.py': 'python', '.java': 'java', '.cs': 'csharp',
-  '.go': 'go', '.rs': 'rust', '.kt': 'kotlin',
+  '.go': 'go', '.rs': 'rust', '.kt': 'kotlin', '.vue': 'vue',
 };
 
 const SCANNABLE_EXTS = new Set([...Object.keys(EXT_TO_LANG), '.html', '.css', '.scss']);
@@ -146,6 +146,43 @@ function loadIntentRecords(repoRoot) {
     map.set(id, { id, status, anchorHashes });
   }
   return map;
+}
+
+// .code-factory/intentignore (gitignore-like globs): paths exempt from method
+// coverage, e.g. tests and generated code. Their anchors are still checked.
+function compileGlob(glob) {
+  let re = '^';
+  for (let i = 0; i < glob.length; i++) {
+    const ch = glob[i];
+    if (ch === '*') {
+      if (glob[i + 1] === '*') {
+        if (glob[i + 2] === '/') { re += '(?:.*/)?'; i += 2; } else { re += '.*'; i += 1; }
+      } else re += '[^/]*';
+    } else if (ch === '?') re += '[^/]';
+    else if ('\\\\.^$|()[]{}+'.includes(ch)) re += '\\\\' + ch;
+    else re += ch;
+  }
+  return new RegExp(re + '$');
+}
+
+function loadIntentIgnore(repoRoot) {
+  const file = path.join(repoRoot, '.code-factory', 'intentignore');
+  if (!fs.existsSync(file)) return [];
+  const out = [];
+  for (const raw of fs.readFileSync(file, 'utf8').split(/\\r?\\n/)) {
+    let line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    if (line.endsWith('/')) line += '**';
+    if (!line.replace(/\\/\\*\\*$/, '').includes('/')) line = '**/' + line;
+    out.push(compileGlob(normalize(line)));
+  }
+  return out;
+}
+
+const INTENT_IGNORE = loadIntentIgnore(REPO_ROOT);
+
+function isIntentIgnored(rel) {
+  return INTENT_IGNORE.some((re) => re.test(rel));
 }
 
 function walkFiles(repoRoot) {
@@ -224,7 +261,21 @@ function findPythonBlockEnd(lines, startIndex) {
   return lastBodyLine + 1;
 }
 
+// A .vue file: only its <script> blocks are code (other lines blanked, numbers kept).
+function vueScriptLines(lines) {
+  let inScript = false;
+  return lines.map((line) => {
+    if (!inScript) {
+      if (/^\\s*<script\\b[^>]*>\\s*$/i.test(line)) inScript = true;
+      return '';
+    }
+    if (/^\\s*<\\/script>/i.test(line)) { inScript = false; return ''; }
+    return line;
+  });
+}
+
 function extractMethods(lang, lines) {
+  if (lang === 'vue') return extractMethods('typescript', vueScriptLines(lines));
   const found = [];
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -335,7 +386,7 @@ function scanRepo() {
       }
     }
 
-    if (REQUIRE_METHOD_INTENT && lang) {
+    if (REQUIRE_METHOD_INTENT && lang && !isIntentIgnored(rel)) {
       for (const m of methods) {
         if (!coveredMethodLines.has(m.line)) {
           uncoveredMethods.push(\`\${rel}:\${m.line} method '\${m.name}' (\${lang}) is missing @intent:ID above it\`);

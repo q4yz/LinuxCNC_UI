@@ -2,7 +2,7 @@
 
 The **Files** page has three tabs, switched at its top:
 
-- **G-code / NGC** lists `nc_files/`: upload, preview (slicer thumbnail, toolpath), load, rename,
+- **Programs** lists `nc_files/`: upload, preview (slicer thumbnail, toolpath), load, run (once loaded), rename,
   move (drag an entry onto a folder), delete. The toolpath preview draws the **working moves
   only**: in a print every move that extrudes, in a CNC program every move but `G0`. Arcs
   (`G2` / `G3`) are drawn round to within 0.01 mm.
@@ -18,6 +18,12 @@ The machine answers the OctoPrint API slicers support:
 - **Cura** — the **OctoPrint Connection** plugin, the machine's IP, port 80, a slicer API key.
 
 *Upload* stores the file; *Upload and print* also loads it into LinuxCNC (while it runs).
+The slicer gets its answer at once, also for a long print: the file is converted in the
+background (below), and the load or start follows when it is converted. A file whose
+conversion failed is not loaded; sending the same file again while it still converts is refused.
+
+With an AMS, OrcaSlicer can also read which filament is in which slot:
+[Filament in the slots](ams.md#filament-in-the-slots-and-the-slicer).
 
 **Starting from the slicer** — switch on **Settings → Slicer → Start prints sent from the
 slicer**, and *Upload and print* starts the print like the Start button: the file's `G28` /
@@ -42,6 +48,8 @@ The conversion runs in the background: the upload returns at once and the file l
 file as *converting…* until it is stored (a large print takes some seconds, more on a small host
 such as the BTT CB1); then the console reports it ready and it can be loaded. A file whose
 conversion failed is listed as *conversion failed* — the tooltip says why — for ten minutes.
+Conversions run one at a time, each in a low-priority process of its own, so a big upload
+never slows the machine or the rest of the UI; further uploads wait as *converting…*.
 
 A `.gcode` upload is converted for LinuxCNC and stored as `.ngc`:
 
@@ -136,8 +144,8 @@ frame is taken:
   is not moved, the frame shows the print as it is;
 - else (a file with neither) **every 30 s**;
 
-and one last frame of the finished part. When the print ends, **ffmpeg** (`sudo apt install
-ffmpeg`) renders an MP4 at 30 frames/s; without it the page plays the frames themselves.
+and one last frame of the finished part. When the print ends, **ffmpeg** (installed by
+`install.sh`; on an older install run `sudo apt install ffmpeg` once) renders an MP4 at 30 frames/s; without it the page plays the frames themselves.
 
 The tab shows the **last three prints** on top, newest first: a new print drops the oldest of
 them. **Save** (the disk icon) keeps one: it moves to the **Saved** list below and stays until

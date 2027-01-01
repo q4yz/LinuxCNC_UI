@@ -13,9 +13,15 @@
 # fixes). Override with REMORA_REPO=<git url> / REMORA_REF=<branch|tag>.
 # The source is cloned to a temp dir — nothing is written to this repo.
 #
-# install.sh runs this once. Updates run as the normal user and cannot
-# write the module directory; scripts/update.sh says when the fork has
-# new commits and this needs a re-run.
+# install.sh runs this once. Each run also installs a root-owned copy of
+# this script as /usr/local/sbin/linuxcnc-ui-hal-components, which the
+# sudoers rule from install.sh lets the normal user run without a
+# password (no arguments). scripts/update.sh runs that copy when the fork
+# has new commits, so updates rebuild the HAL components by themselves.
+# The rule names the root-owned copy, never this file: the project tree
+# belongs to the user, and a rule on a file the user can edit would be
+# root for anything. When this script changes in the repo, update.sh says
+# to run it once by hand, which refreshes the copy.
 #
 # Without it LinuxCNC stops at the first loadrt:
 #   remora-spi: dlopen: /usr/lib/linuxcnc/modules/remora-spi.so: cannot open shared object file
@@ -24,6 +30,13 @@ set -e
 if [ "$EUID" -ne 0 ]; then
     echo "Error: run as root (sudo bash $0)" >&2
     exit 1
+fi
+
+# The copy the passwordless sudoers rule runs (install.sh section 10).
+SUDO_COPY="/usr/local/sbin/linuxcnc-ui-hal-components"
+SELF="$(realpath "${BASH_SOURCE[0]}")"
+if [ "$SELF" != "$SUDO_COPY" ]; then
+    install -o root -g root -m 0755 "$SELF" "$SUDO_COPY"
 fi
 
 REMORA_REPO="${REMORA_REPO:-https://github.com/q4yz/Remora-m8p.git}"
@@ -62,13 +75,20 @@ declare -A SOURCES=(
     # loads it for a machine with [bed_mesh]:
     #   loadrt bedmesh names=bed-mesh
     [bedmesh]="BedMesh/bedmesh.comp"
+    # AMS feed-assist in realtime (high-water feed-forward, buffer trim,
+    # ratio adaptation, jam pause):
+    #   loadrt ams_feed names=ams-feed
+    [ams_feed]="AmsFeed/ams_feed.comp"
+    # Generic USB serial IO board userspace HAL component (REMORA_SERIAL_NODE):
+    #   loadusr -Wn io-<name> io-board --name=<name> --serial=...
+    [io-board]="IoBoard/io-board.c"
     # Not a HAL module: the tool that puts config.txt on a Remora SPI
     # board's SD card. Generated machine.hal files run it at every
     # LinuxCNC start, before `loadrt remora-spi`:
     #   loadusr -w remora-upload --sync [--spi-cs-pin PC10 -s 1000000] config_mcu.txt
     [remora-upload]="../Tools/remora-upload/remora-upload.c"
 )
-ALL=(remora-spi remora-eth-3.0 remora_lpc PIDcontroller extruder heater jointshape bedmesh nvmpg PRUencoder rpi-monitor remora-upload)
+ALL=(remora-spi remora-eth-3.0 remora_lpc PIDcontroller extruder heater jointshape bedmesh ams_feed io-board nvmpg PRUencoder rpi-monitor remora-upload)
 # LinuxCNC runs as the normal user, so `loadusr remora-upload` does too:
 # it needs the spidev node and — for a GPIO chip select (BTT CB1) — the
 # gpiochip nodes. Raspberry Pi OS already has both groups; reuse them.
@@ -138,6 +158,16 @@ EOF
             fi
             ls /dev/spidev* >/dev/null 2>&1 \
                 || echo "NOTE: no /dev/spidev* — enable SPI (dtparam=spi=on on a Pi, the spidev overlay on a CB1) and reboot"
+        else
+            FAILED+=("$name")
+        fi
+    elif [ "$name" = "io-board" ]; then
+        if gcc -std=gnu99 -DULAPI -O2 -Wall -I/usr/include/linuxcnc \
+                -I../../Firmware/FirmwareSource/Remora-OS6/drivers/can \
+                -o "$WORK_DIR/io-board" IoBoard/io-board.c IoBoard/io_board_core.c IoBoard/io_board_sim.c \
+                -llinuxcnchal -lm \
+                && install -m 0755 "$WORK_DIR/io-board" "$USER_BIN_DIR/io-board"; then
+            INSTALLED+=("$name")
         else
             FAILED+=("$name")
         fi

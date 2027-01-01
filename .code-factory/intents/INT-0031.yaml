@@ -1,0 +1,44 @@
+schemaVersion: 1
+id: INT-0031
+title: Z tilt is a least-squares plane; each motor moves by its pivot height minus the mean
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: z_tilt
+symbolKind: module
+reason: |-
+  Multi-motor Z gantries must be levelled from probed points ([z_tilt]), and the config check and the adjustment must use the same math.
+
+  Z tilt math (`.agent/component/z_tilt.md`), shared by the system
+  backend (the ``.cfg`` checks) and the machine backend (the adjustment).
+
+  Probed heights ``z`` at points ``(x, y)`` are fit by a plane
+  ``z = a*x + b*y + c`` (least squares). Each Z motor's correction is the
+  plane's height at its pivot minus the mean of those heights: the motor
+  under a high corner moves up by as much as the bed is high there, and
+  the mean Z stays where it was.
+
+  Sign: the corrections are added to each motor's joint position (the
+  HAL ``offset`` component in front of it). A probe that triggers *higher*
+  at a corner means the gap is smaller there; raising that motor's joint
+  position (machine Z+ is "away from the bed" whichever part moves)
+  opens the gap by the same amount. So ``+(height - mean)`` is the move.
+whyThisWorkedBest: A plane fit tolerates noisy and extra points; subtracting the mean keeps the average Z where it was. The sign follows from machine Z+ meaning away from the bed.
+alternativesRejected:
+  - "Moving each motor by its nearest probe point: amplifies single-point noise."
+lessonsLearned: []
+invariants:
+  - The corrections sum to zero.
+tags:
+  - leveling
+  - math
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-28T23:01:17.428Z
+anchorHashes:
+  backend/common/core/z_tilt.py#method:INT-0031:_area2: sha256:d567f9e2c24b90e8
+  backend/common/core/z_tilt.py#method:INT-0031:collinear: sha256:722c7b108d939643
+  backend/common/core/z_tilt.py#method:INT-0031:_solve3: sha256:b5fe982b6d5251a8
+  backend/common/core/z_tilt.py#method:INT-0031:fit_heights: sha256:6a7d72885b81bf9a
+  backend/common/core/z_tilt.py#method:INT-0031:motor_adjustments: sha256:aa1f2863b24a1cc5

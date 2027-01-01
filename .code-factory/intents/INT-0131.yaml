@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0131
+title: "Manages the macros: .ngc subroutines and .py macros"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: MacroFileService
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0044 (Every file root goes through one FileService with per-root policy)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.433Z
+updatedAt: 2026-12-28T23:01:18.059Z
+anchorHashes:
+  backend/common/domain_file_services/MacroFileService.py#method:INT-0131:macro_filter: sha256:05e6712dd8efb697

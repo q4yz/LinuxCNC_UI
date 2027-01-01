@@ -8,6 +8,7 @@ import pytest
 from MachineConfigParser import InvalidValueError, MachineConfigParser, MissingRequiredKeywordError
 from services.halcompiler import compile_machine_hal, render_webgui_connections
 from services.machineconfig.hardware_json_generator import build_hardware_json
+from tests.hal_wires import wires
 
 CFG = """
 [mcu]
@@ -84,21 +85,21 @@ def test_offsets_spliced_into_the_z_joints():
     payload = _payload()
     hal = compile_machine_hal(payload)
     for k, joint in enumerate((2, 3)):
-        assert f"net j{joint}pos-cmd joint.{joint}.motor-pos-cmd => ztilt-{k}.in" in hal
-        assert f"net j{joint}pos-cmd-tilt ztilt-{k}.out => remora.joint.{joint}.pos-cmd" in hal
-        assert f"net j{joint}pos-fb-raw remora.joint.{joint}.pos-fb => ztilt-{k}.fb-in" in hal
-        assert f"net j{joint}pos-fb ztilt-{k}.fb-out => joint.{joint}.motor-pos-fb" in hal
-        assert f"net ztilt-{k}-offset ztilt-ramp-{k}.out => ztilt-{k}.offset" in hal
+        assert f"net j{joint}pos-cmd joint.{joint}.motor-pos-cmd => ztilt-{k}.in" in wires(hal)
+        assert f"net j{joint}pos-cmd-tilt ztilt-{k}.out => remora.joint.{joint}.pos-cmd" in wires(hal)
+        assert f"net j{joint}pos-fb-raw remora.joint.{joint}.pos-fb => ztilt-{k}.fb-in" in wires(hal)
+        assert f"net j{joint}pos-fb ztilt-{k}.fb-out => joint.{joint}.motor-pos-fb" in wires(hal)
+        assert f"net ztilt-{k}-offset ztilt-ramp-{k}.out => ztilt-{k}.offset" in wires(hal)
         assert f"setp ztilt-ramp-{k}.max 5" in hal
     # X and Y untouched.
-    assert "net j0pos-cmd joint.0.motor-pos-cmd => remora.joint.0.pos-cmd" in hal
+    assert "net j0pos-cmd joint.0.motor-pos-cmd => remora.joint.0.pos-cmd" in wires(hal)
     addf = [line.split()[1] for line in hal.splitlines() if line.startswith("addf")]
     assert addf.index("remora.read") < addf.index("ztilt-0.update-feedback") < addf.index("motion-controller")
     assert addf.index("motion-controller") < addf.index("ztilt-0.update-output") < addf.index("remora.write")
     assert addf.index("ztilt-ramp-0") < addf.index("ztilt-0.update-output")
     lines = render_webgui_connections(payload).splitlines()
-    assert "net ztilt-0-target webgui.ztilt-0 => ztilt-ramp-0.in" in lines
-    assert "net ztilt-1-target webgui.ztilt-1 => ztilt-ramp-1.in" in lines
+    assert "net ztilt-0-target webgui.ztilt-0 => ztilt-ramp-0.in" in wires(lines)
+    assert "net ztilt-1-target webgui.ztilt-1 => ztilt-ramp-1.in" in wires(lines)
 
 
 def test_three_motors():

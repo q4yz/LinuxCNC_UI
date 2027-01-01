@@ -1,0 +1,44 @@
+schemaVersion: 1
+id: INT-0336
+title: :class:HalFragment -> the actual machine.hal text
+status: ACTIVE
+language: python
+layer: service
+symbolName: renderer
+symbolKind: file
+reason: |-
+  :class:`HalFragment` -> the actual `machine.hal` text.
+
+  Pure formatting, nothing decided here. Section order is fixed
+  (loadrt, loadusr, addf, setp, net) per
+  `.agent/component/README.md` § 4; `addf` is further sorted by
+  `(thread, order)` since thread scheduling is a cross-component
+  invariant, not a per-fragment one — see `HalFragmentModels.Addf`.
+
+  `loadrt` lines that use `names=` are similarly merged per component,
+  one line per component rather than one per mapper. LinuxCNC's
+  realtime loader can only `loadrt` a given component module once per
+  session — a second `loadrt <comp>` for an already-loaded component
+  fails at boot ("<comp>: already exists", `insmod ... failed`), taking
+  the whole machine down with it. Two heaters both wanting
+  `PIDcontroller`, or a heater-gated fan and a watermark heater both
+  wanting `conv_bit_float`, is completely ordinary — the real reference
+  HAL (`machine_config/example/ender3/3Dprinter.hal`) loads its two
+  heaters' PID controllers as one `loadrt PIDcontroller
+  names=PID-bed,PID-ext0`, never two separate lines. No single mapper
+  can know about another mapper's use of the same component, so this
+  has to be a render-time, cross-fragment merge — the same reasoning
+  that puts the `addf` thread sort here instead of in a mapper.
+
+  Related: INT-0009 (Mappers return HalFragment DTOs; only the assembler joins and orders them)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.515Z
+updatedAt: 2026-12-28T23:01:18.147Z
+anchorHashes:
+  backend/system/services/halcompiler/renderer.py#method:INT-0336:_merge_loadrt: sha256:91cc76c7e992e6dd
+  backend/system/services/halcompiler/renderer.py#method:INT-0336:render_hal: sha256:56d476365f0638eb

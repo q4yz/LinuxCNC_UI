@@ -1,23 +1,5 @@
 <script setup lang="ts">
-// Dashboard macro panel. Lists every persisted macro with a "Run"
-// button; "Run" parses the macro into blocks (via the JS port of
-// ``backend/modules/macros/parser.py``) and dispatches each
-// ``static`` block as one MDI command per non-blank line. ``python``
-// blocks are surfaced to the console as warnings; the backend
-// interpreter is not implemented yet.
-//
-// Three ``kind`` values share this panel; each row carries a kind
-// tag so operators can tell the surface apart:
-//
-//   * ``ngc`` (LinuxCNC subroutines) and ``py`` (Python macros) — Run button.
-//   * ``ngc`` (LinuxCNC native subroutine) — body size + Edit only.
-//   * ``mcode`` (LinuxCNC custom M-code M100..M199) — listed in
-//     the sibling ``McodePanel``; this panel filters them out so
-//     they don't double-render across the dashboard.
-//
-// ``runMacro`` is sourced from the Pinia store so the E-Stop check
-// and the per-block dispatch live in one place. Buttons stay
-// disabled while the store is busy or the machine is in E-Stop.
+// Dashboard macro panel.
 
 import { computed, onMounted, ref } from "vue";
 import type { Ref } from "vue";
@@ -66,6 +48,7 @@ onMounted(async () => {
   ]);
 });
 
+// @intent:INT-0405 Dashboard macro panel
 async function onRun(name: string, kind: MacroKind = MACRO_KIND.NGC): Promise<void> {
   runningName.value = name;
   try {
@@ -84,6 +67,7 @@ async function onRun(name: string, kind: MacroKind = MACRO_KIND.NGC): Promise<vo
   }
 }
 
+// @intent:INT-0405 Dashboard macro panel
 function parseCounterPayload(raw: string | null | undefined): MacroRunCounters {
   if (!raw) return { staticDispatched: 0, pythonSkipped: 0 };
   try {
@@ -97,6 +81,7 @@ function parseCounterPayload(raw: string | null | undefined): MacroRunCounters {
   }
 }
 
+// @intent:INT-0405 Dashboard macro panel
 function onRefresh(): Promise<unknown> {
   return Promise.all([
     store.loadList(MACRO_KIND.NGC),
@@ -104,6 +89,7 @@ function onRefresh(): Promise<unknown> {
   ]);
 }
 
+// @intent:INT-0405 Dashboard macro panel
 function formatResult(entry: MacroLastRunResult | null): string {
   if (!entry) return "";
   const pythonNote = entry.pythonSkipped

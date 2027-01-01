@@ -1,9 +1,12 @@
-; on_abort.ngc - [RS274NGC] ON_ABORT_COMMAND: runs after every abort
-; (Stop, an error, E-stop). Velocity extrusion (core.velocity_extrusion):
-; the extrusion ratio a print left on motion.analog-out-00 goes back to 0,
-; so nothing extrudes on the next move. (The extruder component also only
-; extrudes during feed / arc moves of a running program.)
+; on_abort.ngc - [RS274NGC] ON_ABORT_COMMAND: runs after every abort.
+; 1. Zero velocity extrusion ratio (M68 E0 Q0).
+; 2. Pulse motion ABORT (digital-out-09) so every io-<name> stops all motors
+;    with decel and cancels any active move, then clear ABORT so manual moves
+;    are not blocked after an abort.
 o<on_abort> sub
 M68 E0 Q0
+M64 P#<_ini[MOTION_IO]ABORT>
+G4 P0.05
+M65 P#<_ini[MOTION_IO]ABORT>
 o<on_abort> endsub
 M2

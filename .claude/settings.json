@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.code-factory/show-intent.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

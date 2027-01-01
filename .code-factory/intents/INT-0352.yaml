@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: INT-0352
+title: Cross-section validators and virtual endstop resolution
+status: ACTIVE
+language: python
+framework: fastapi
+layer: parser
+symbolName: validators
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0077 (printer.cfg is parsed into a strict dataclass graph with actionable errors)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.520Z
+updatedAt: 2026-12-28T23:01:18.154Z
+anchorHashes:
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0352:_validate_stepper_pins: sha256:a63ce091f24a2a66
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0352:_validate_keywords: sha256:68c1dd7b9f8bb9d1
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0352:_validate_heater_fields: sha256:5a9f2d443b298f70
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0352:_validate_pid_keys_if_pid: sha256:cf14c981cada6678
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0352:_validate_heater_uniqueness: sha256:b40bd4f1fcab8d43
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0352:_validate_fan_uniqueness: sha256:34b5aae8861b3517
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0352:_resolve_tmc_virtual_endstops: sha256:f60266b3a0ae4041
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0352:_resolve_virtual_endstop: sha256:0b8f9327a805cca9
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0352:_validate_temperature_sensor_uniqueness: sha256:d426b16ba15c12af
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0352:_validate_spindle_uniqueness: sha256:9a536d5b65cfc372
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0352:_validate_adxl345: sha256:58ec70805ea10f12
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0352:_validate_ams: sha256:4287ea680c98d113
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0352:_validate_io_steppers: sha256:01d63b35c2427b11
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0352:_validate_pin_mcu: sha256:c8053fbfb2e9e6ff
+  backend/system/services/machineconfig/parser/validators.py#method:INT-0352:_validate_all_pin_mcu_references: sha256:2360792fa389cc0a

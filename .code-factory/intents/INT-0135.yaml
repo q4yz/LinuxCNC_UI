@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0135
+title: Single entry in the LinuxCNC error channel history
+status: ACTIVE
+language: python
+framework: fastapi
+layer: dto
+symbolName: LinuxCNCError
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0040 (HAL pins are typed DTOs; every write goes through one component connection)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.433Z
+updatedAt: 2026-12-28T23:01:18.061Z
+anchorHashes:
+  backend/common/dtos/LinuxCNCError.py#method:INT-0135:now_iso: sha256:7d62d43051f2002e

@@ -1,0 +1,58 @@
+schemaVersion: 1
+id: INT-0054
+title: Resonances are measured with an ADXL345 against jointshape's test signal and fit to Klipper's shapers
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: ResonanceService
+symbolKind: class
+reason: |-
+  Input shaping needs the machine's resonances; operators have an ADXL345 on the host SPI or on a CAN node and expect Klipper's SHAPER_CALIBRATE results.
+
+  Resonance measurement for input shaping (Klipper's ``TEST_RESONANCES`` /
+  ``SHAPER_CALIBRATE``): an ADXL345 on the host's SPI (``[adxl345]``,
+  ``Adxl345``), the test signal from the Remora ``jointshape`` component
+  (``ShaperService``).
+
+  ``SHAPER_CALIBRATE [AXIS=X|Y]`` (``TEST_RESONANCES AXIS=...`` the same, one
+  axis): at the current position the axis vibrates with a sine swept from
+  ``min_freq`` to ``max_freq`` (``hz_per_sec``), ``accel_per_hz`` × f of
+  acceleration (amplitude a / (2πf)²), while the accelerometer is read. Then
+  the spectrum (Welch) of the axis' acceleration is scored for every shaper
+  — Klipper's residual vibration, at damping 0.075 / 0.1 / 0.15 — and the
+  best frequency per shaper and an overall recommendation go to the console,
+  as profile lines (``[input_shaper] shaper_type_x: … shaper_freq_x: …``).
+  ``ACCELEROMETER_QUERY`` reads the chip once.
+whyThisWorkedBest: The Remora jointshape component already sits on X/Y for shaping, so it also makes the test vibration; the chip is read from its FIFO on the host or recorded in HAL on a CAN node, and the fit uses Klipper's shaper definitions so results transfer. ShaperService owns the runtime shaper and skew pins.
+alternativesRejected:
+  - "Generating the test signal as G-code moves: LinuxCNC's planner cannot produce clean sine sweeps."
+lessonsLearned: []
+invariants:
+  - Shaper and skew values reach jointshape only through ShaperService's pins.
+tags:
+  - calibration
+  - input-shaper
+  - adxl345
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:22.000Z
+updatedAt: 2026-12-28T23:01:18.013Z
+anchorHashes:
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:_numpy: sha256:e38e191231619573
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:shaper_impulses: sha256:4eb88fd400d783ee
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:residual_vibration: sha256:3b4883bdb292b8e8
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:power_spectrum: sha256:0a4ef22659e793be
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:fit_shapers: sha256:75df1d46a202285d
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:preload_hal_pins: sha256:e7b4b7c9687aacfd
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:apply_initial: sha256:ff8c0c511cd6f69a
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:_record: sha256:f049ff57d073f2cd
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:accelerometer: sha256:3126777297308433
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:is_running: sha256:5c2c3dd04491ce44
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:_config: sha256:c0d2a57fcf6dbdfb
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:run_command: sha256:1c583de7b371b538
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:_check_machine: sha256:f0844c74cb18b1cc
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:_query: sha256:89c85b54cf2c1b49
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:_run_worker: sha256:2c629e5c13760875
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:measure: sha256:011335a6f59c59c2
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:_warn_overruns: sha256:c6b4b35186f0b764
+  backend/machine/services/calibration/ResonanceService.py#method:INT-0054:get_resonance_service: sha256:cd5645015c5bd3f6

@@ -1,0 +1,21 @@
+schemaVersion: 1
+id: INT-0425
+title: The AMS's state for every card that shows it
+status: ACTIVE
+language: typescript
+framework: vue
+layer: composable
+symbolName: useAms
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.537Z
+updatedAt: 2026-12-28T23:01:18.185Z
+anchorHashes:
+  frontend/src/composables/useAms.ts#method:INT-0425:useAms: sha256:0c000e29bfdbd1e1
+  frontend/src/composables/useAms.ts#method:INT-0425:run: sha256:266fabd320db848b

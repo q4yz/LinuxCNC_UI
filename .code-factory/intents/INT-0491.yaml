@@ -1,0 +1,21 @@
+schemaVersion: 1
+id: INT-0491
+title: filesMapper
+status: ACTIVE
+language: typescript
+framework: vue
+layer: entity
+symbolName: filesMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.548Z
+updatedAt: 2026-12-28T23:01:18.213Z
+anchorHashes:
+  frontend/src/mappers/filesMapper.ts#method:INT-0491:toFileEntry: sha256:081a743845ce0841
+  frontend/src/mappers/filesMapper.ts#method:INT-0491:toFileListing: sha256:33544594ddc99ff0

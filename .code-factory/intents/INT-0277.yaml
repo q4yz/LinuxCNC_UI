@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0277
+title: /api/v1/system/machine — LinuxCNC process lifecycle endpoints
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: machine_lifecycle
+symbolKind: file
+reason: |-
+  ``/api/v1/system/machine`` — LinuxCNC process lifecycle endpoints.
+
+  Thin HTTP wrapper around :class:`MachineLifecycleService`. These
+  endpoints live in the always-running system service so the machine
+  can be started, stopped and switched even while the machine backend
+  (or the machine itself) is down.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.492Z
+updatedAt: 2026-12-28T23:01:18.123Z
+anchorHashes:
+  backend/system/routers/machine_lifecycle.py#method:INT-0277:get_machine_status: sha256:cd36769b38c817d1
+  backend/system/routers/machine_lifecycle.py#method:INT-0277:get_machine_log: sha256:70ef15c06fc4acf4
+  backend/system/routers/machine_lifecycle.py#method:INT-0277:start_machine: sha256:0a2e6dedb14065f1
+  backend/system/routers/machine_lifecycle.py#method:INT-0277:set_default_machine: sha256:35a4d6d19e24e6f6
+  backend/system/routers/machine_lifecycle.py#method:INT-0277:stop_machine: sha256:0645b161e8199183
+  backend/system/routers/machine_lifecycle.py#method:INT-0277:switch_machine: sha256:f84402c53e956ad8

@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: INT-0118
+title: "What is in each AMS slot: data/ams_materials.json"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: filament_materials
+symbolKind: file
+reason: |-
+  What is in each AMS slot: ``data/ams_materials.json``.
+
+  The operator sets it on the AMS card (machine backend); the system
+  service reads it for the slicer's filament sync, so the slicer also gets
+  it while the machine is off.
+
+  Related: INT-0109 (The AMS slots' materials reach slicers through Moonraker's lane_data)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.412Z
+updatedAt: 2026-12-28T23:01:18.054Z
+anchorHashes:
+  backend/common/core/filament_materials.py#method:INT-0118:materials_file: sha256:0dd9e97134f741c5
+  backend/common/core/filament_materials.py#method:INT-0118:load_materials: sha256:046638ae72d6a699
+  backend/common/core/filament_materials.py#method:INT-0118:save_material: sha256:7fd9708d6dd945dc

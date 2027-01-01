@@ -1,0 +1,54 @@
+schemaVersion: 1
+id: INT-0228
+title: PROBE_CALIBRATE — Klipper's paper test for [probe] z_offset
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: ProbeCalibrateService
+symbolKind: file
+reason: |-
+  ``PROBE_CALIBRATE`` — Klipper's paper test for ``[probe] z_offset``.
+
+  1. ``PROBE_CALIBRATE [SPEED=5]`` (MDI): probe the bed at the current X, Y,
+     lift 5 mm, move the nozzle over the spot the probe touched (``x_offset``,
+     ``y_offset``) and lower it back to the probe's trigger height.
+  2. Lower the nozzle until a sheet of paper just drags: the Z jog buttons
+     or ``TESTZ Z=-0.1`` (relative, mm; ``TESTZ Z=0.05`` back up). Each
+     ``TESTZ`` logs the ``z_offset`` the nozzle's height would give.
+  3. ``ACCEPT``: ``z_offset = trigger Z - nozzle Z``, logged under INFO, to
+     put into the machine's ``.cfg`` (``[probe] z_offset``). ``ABORT`` ends
+     the test without a value.
+
+  Bed mesh compensation is switched off for the test (its Z offset would
+  move the nozzle with X, Y). Z must be homed.
+
+  Related: INT-0053 (The probe's z_offset is found by a paper test and kept per bed temperature)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.459Z
+updatedAt: 2026-12-28T23:01:18.100Z
+anchorHashes:
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0228:z_offset: sha256:9f6b78f7c25ddcf2
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0228:_words: sha256:05fff2325aefa96c
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0228:_number: sha256:4d5cb6b941b25e6b
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0228:is_running: sha256:40f831c374781b8b
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0228:join: sha256:45a64b9dbf7c95a6
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0228:run_command: sha256:555c4bd78128d601
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0228:_spawn: sha256:b50c82ba1bc39d3a
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0228:_run_worker: sha256:6317d79834fa5784
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0228:start: sha256:11935dbabc30ce3d
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0228:testz: sha256:7d5b95d606d10c69
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0228:accept: sha256:e195e3061ca32663
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0228:snapshot: sha256:fba9ab9c2923c602
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0228:abort: sha256:931fee2f17a12611
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0228:_require_session: sha256:871a43a81ab21210
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0228:_clear_work_z_offset: sha256:83b353f216cb6402
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0228:_reset_live_z_offset: sha256:93b7de8489cabd9d
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0228:_compensation_off: sha256:04f31a6010ba39fa
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0228:_compensation_on: sha256:c9216c9cfdb1abb0
+  backend/machine/services/calibration/ProbeCalibrateService.py#method:INT-0228:get_probe_calibrate_service: sha256:7626b546994362c1

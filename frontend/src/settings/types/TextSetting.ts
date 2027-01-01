@@ -34,6 +34,7 @@ export class TextSetting extends BaseSetting<string> {
     return this.config as TextConstraints;
   }
 
+  // @intent:INT-0526 TextSetting
   validate(raw: unknown): string | undefined {
     if (typeof raw !== "string") return undefined;
     const { maxLength } = this.constraints;

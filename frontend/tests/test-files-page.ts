@@ -1,4 +1,4 @@
-// The Files page: the G-code / NGC, Timelapse and Statistics switch, the
+// The Files page: the Programs, Timelapse and Statistics switch, the
 // renamed tab, and the statistics' formatting.
 import { test } from "node:test";
 import assert from "node:assert/strict";

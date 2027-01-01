@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0504
+title: Text/number editor on the same sync contract as BaseCheckbox/Range/
+status: ACTIVE
+language: typescript
+framework: vue
+layer: settings
+symbolName: SettingInput
+symbolKind: file
+reason: |-
+  Text/number editor on the same sync contract as BaseCheckbox/Range/
+  Select (``useBackendSync``): typing edits a local draft, ``change``
+  (Enter / blur) requests the value, the backend echo confirms it, a
+  failed save reverts after the sync timeout. ``BaseInput`` is left
+  alone — it is a plain local ``v-model`` input across the app.
+
+  Related: INT-0096 (UI settings are typed setting objects in one registry, stored by the backend)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.551Z
+updatedAt: 2026-12-28T23:01:18.218Z
+anchorHashes:
+  frontend/src/settings/components/SettingInput.vue#method:INT-0504:onChange: sha256:0f042fda5bf24e2f

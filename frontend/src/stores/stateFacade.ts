@@ -1,18 +1,4 @@
 // State Facade store.
-//
-// Exposes raw LinuxCNC integers (``task_state``, ``interp_state``,
-// ``estop``) plus a clean string-based ``systemState`` getter so
-// the frontend never does integer math against the wire
-// protocol. ``updateStatus`` is the single sanctioned entry point
-// for telemetry — called by the servo-thread store on every
-// ``full_state`` / ``delta`` update. See ``.agent/STATE.md`` § 6.
-//
-// The runtime split: the high-frequency 10 Hz WebSocket telemetry
-// lives in ``stores/servoThread.js`` (the "servo thread"); the 1 Hz
-// REST snapshot lives in ``stores/baseThread.js`` (the "base
-// thread"). This facade is the consumer surface for both — any
-// widget that just needs "what's the machine doing?" reads from
-// here and never touches the transport details.
 
 import { defineStore } from "pinia";
 
@@ -149,6 +135,7 @@ export const useMachineStore = defineStore("machineStore", {
      * Offline → Updating → Estop → PowerOff → Paused → Running
      * → Idle → Failure.
      */
+    // @intent:INT-0538 State Facade store
     systemState(state) {
       if (state.connectionStatus !== "connected") return SystemState.OFFLINE;
       if (state.isUpdating) return SystemState.UPDATING;
@@ -204,6 +191,7 @@ export const useMachineStore = defineStore("machineStore", {
      * is negative (a stale frame). The value is clamped at 100 so a
      * "near end" run cannot display >100%.
      */
+    // @intent:INT-0538 State Facade store
     printProgress(state) {
       const total = Number(state.status.total_lines);
       const current = Number(state.status.current_line);
@@ -217,6 +205,7 @@ export const useMachineStore = defineStore("machineStore", {
      * separate getter so a guard clause can short-circuit without
      * a string compare against ``SystemState.ESTOP``.
      */
+    // @intent:INT-0538 State Facade store
     isEstopActive(state) {
       return (
         state.status.estop === 1 ||

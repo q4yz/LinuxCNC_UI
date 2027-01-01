@@ -1,13 +1,16 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import { normalizePath } from './glob.js';
+import { fileIntentsText, intentText, isEmptyIntent } from './intent-text.js';
 import { IntentRepository } from './intent-repository.js';
 import { IntentScanner } from './intent-scanner.js';
 import { runIntentTests } from './intent-tester.js';
 import { exportStandaloneIntentTest } from './export-test.js';
 import { IntentSearchService } from './search-index.js';
+import type { IntentSearchHit } from './types.js';
 
 function jsonResult(data: unknown, isError = false) {
   return {
@@ -15,6 +18,15 @@ function jsonResult(data: unknown, isError = false) {
     ...(isError ? { isError: true } : {}),
   };
 }
+
+function textResult(text: string) {
+  return { content: [{ type: 'text' as const, text }] };
+}
+
+// Sent to every client on connect.
+const INSTRUCTIONS = `Why the code is the way it is: old requirements, failures, rejected solutions and rules that must hold.
+Ask intent_for_file before you edit or explain a file, and intent_get for an ID you meet in the code (@intent:INT-0001).
+Use intent_search to find where something lives. Do not open the files in .code-factory/intents/ yourself.`;
 
 /**
  * Creates a configured MCP server exposing Code-Factory Intent DB tools.
@@ -27,38 +39,42 @@ export function createIntentMcpServer(defaultRepoRoot: string = process.cwd()): 
 
   const server = new McpServer({
     name: 'code-factory-intent',
-    version: '0.2.0',
-  });
+    version: '0.3.0',
+  }, { instructions: INSTRUCTIONS });
 
   const resolveRepo = (repoPath?: string): string =>
     repoPath && repoPath.trim() ? path.resolve(repoPath) : resolvedDefault;
 
   server.tool(
     'intent_list',
-    'List all git-tracked Intent DB records (.code-factory/intents/*.yaml) in a repository.',
+    'List the ID and title of every intent in a repository.',
     {
+      details: z.boolean().optional().describe('Also return metadata, hashes and anchors, as JSON.'),
       repoPath: z.string().optional().describe('Path to the target repository (defaults to server workspace root).'),
     },
-    async ({ repoPath }) => {
+    async ({ repoPath, details }) => {
       const root = resolveRepo(repoPath);
       const intents = repository.findAll(root);
+      if (!details) return textResult(intents.map((entry) => `${entry.id} ${entry.title}${isEmptyIntent(entry) ? ' (empty)' : ''}`).join('\n'));
       return jsonResult({ repoRoot: root, count: intents.length, intents });
     }
   );
 
   server.tool(
     'intent_get',
-    'Get a single Intent DB record by ID along with all code anchors currently referencing it.',
+    'Why the code marked @intent:<ID> is the way it is: reason, rejected alternatives, rules.',
     {
       intentId: z.string().describe('Intent ID, e.g. INT-0001'),
+      details: z.boolean().optional().describe('Also return metadata, hashes and anchors, as JSON.'),
       repoPath: z.string().optional().describe('Path to the target repository.'),
     },
-    async ({ intentId, repoPath }) => {
+    async ({ intentId, repoPath, details }) => {
       const root = resolveRepo(repoPath);
       const intent = repository.findById(root, intentId);
       if (!intent) {
         return jsonResult({ error: `Intent not found: ${intentId}` }, true);
       }
+      if (!details) return textResult(intentText(intent));
       const report = scanner.scanRepo(root, repository);
       const anchors = report.anchors.filter((a) => a.intentId === intentId);
       return jsonResult({ intent, anchors });
@@ -67,18 +83,22 @@ export function createIntentMcpServer(defaultRepoRoot: string = process.cwd()): 
 
   server.tool(
     'intent_for_file',
-    'Look up all Intent DB records and anchors linked to a specific file path before editing it.',
+    'Why a file is the way it is: the reason, rejected alternatives and rules of its intents and the related ones. Call it before you edit or explain the file.',
     {
-      filePath: z.string().describe('Relative file path inside the repository, e.g. ts/shared/money.ts'),
+      filePath: z.string().describe('File path, relative to the repository or absolute, e.g. ts/shared/money.ts'),
+      details: z.boolean().optional().describe('Also return metadata, hashes and anchors, as JSON.'),
       repoPath: z.string().optional().describe('Path to the target repository.'),
     },
-    async ({ filePath, repoPath }) => {
+    async ({ filePath, repoPath, details }) => {
       const root = resolveRepo(repoPath);
-      const normFile = normalizePath(filePath);
+      const absolute = path.resolve(root, filePath);
+      if (!fs.existsSync(absolute)) return jsonResult({ error: `File not found: ${filePath}` }, true);
+      const normFile = normalizePath(path.relative(root, absolute));
       const report = scanner.scanRepo(root, repository);
       const anchors = report.anchors.filter((a) => a.filePath === normFile);
       const intentIds = new Set(anchors.map((a) => a.intentId));
       const intents = report.intents.filter((i) => intentIds.has(i.id));
+      if (!details) return textResult(fileIntentsText(normFile, intents, report.intents));
       return jsonResult({ filePath: normFile, intents, anchors });
     }
   );
@@ -224,7 +244,7 @@ export function createIntentMcpServer(defaultRepoRoot: string = process.cwd()): 
         id,
       };
       const saved = repository.save(root, merged);
-      return jsonResult(saved);
+      return textResult(intentText(saved));
     }
   );
 
@@ -256,7 +276,7 @@ export function createIntentMcpServer(defaultRepoRoot: string = process.cwd()): 
       const root = resolveRepo(repoPath);
       try {
         const updated = scanner.acknowledgeDrift(root, intentId, repository);
-        return jsonResult(updated);
+        return textResult(`${updated.id}: ${Object.keys(updated.anchorHashes).length} anchor hash(es) recorded.`);
       } catch (err) {
         return jsonResult({ error: err instanceof Error ? err.message : String(err) }, true);
       }
@@ -278,7 +298,7 @@ export function createIntentMcpServer(defaultRepoRoot: string = process.cwd()): 
 
   server.tool(
     'intent_search',
-    'Semantically search Intent DB records using embeddings, with strict metadata filters (language, framework, layer, status, symbolKind).',
+    'Find where a behavior lives: ID, title and files of the best matching intents. Several descriptive words work better than one.',
     {
       query: z.string().describe('Natural-language query describing the behavior or method you are looking for.'),
       repoPath: z.string().optional().describe('Path to the target repository.'),
@@ -289,8 +309,9 @@ export function createIntentMcpServer(defaultRepoRoot: string = process.cwd()): 
       symbolKind: z.string().optional().describe('Filter by symbol kind (method, function, class, file).'),
       topK: z.number().int().positive().optional().describe('Maximum number of hits (default 10).'),
       minScore: z.number().min(0).max(1).optional().describe('Minimum similarity score (default 0.05).'),
+      details: z.boolean().optional().describe('Also return metadata, hashes and anchors, as JSON.'),
     },
-    async ({ query, repoPath, language, framework, layer, status, symbolKind, topK, minScore }) => {
+    async ({ query, details, repoPath, language, framework, layer, status, symbolKind, topK, minScore }) => {
       const root = resolveRepo(repoPath);
       const hits = await searchService.search(root, query, {
         language,
@@ -301,6 +322,10 @@ export function createIntentMcpServer(defaultRepoRoot: string = process.cwd()): 
         topK,
         minScore,
       });
+      if (!details) {
+        const lines = hits.map((hit) => `${hit.intentId} ${hit.title}${isEmptyIntent(hit) ? ' (empty)' : ''}\n  ${hit.files.join(', ')}`);
+        return textResult(lines.join('\n') || `Nothing found for: ${query}`);
+      }
       return jsonResult({ query, count: hits.length, hits });
     }
   );
@@ -314,8 +339,9 @@ export function createIntentMcpServer(defaultRepoRoot: string = process.cwd()): 
       requireSameFramework: z.boolean().optional().describe('Also require both intents to share the same framework.'),
       minSimilarity: z.number().min(0).max(1).optional().describe('Minimum cosine similarity threshold (default 0.55).'),
       topK: z.number().int().positive().optional().describe('Maximum number of merge-candidate pairs to return (default 20).'),
+      details: z.boolean().optional().describe('Also return metadata, hashes and anchors, as JSON.'),
     },
-    async ({ repoPath, language, requireSameFramework, minSimilarity, topK }) => {
+    async ({ repoPath, language, requireSameFramework, minSimilarity, topK, details }) => {
       const root = resolveRepo(repoPath);
       const pairs = await searchService.findSimilar(root, {
         language,
@@ -323,6 +349,10 @@ export function createIntentMcpServer(defaultRepoRoot: string = process.cwd()): 
         minSimilarity,
         topK,
       });
+      if (!details) {
+        const side = (hit: IntentSearchHit) => `  ${hit.intentId} ${hit.title}${isEmptyIntent(hit) ? ' (empty)' : ''}: ${hit.files.join(', ')}`;
+        return textResult(pairs.map((pair) => `${pair.similarity}\n${side(pair.left)}\n${side(pair.right)}`).join('\n') || 'No similar intents.');
+      }
       return jsonResult({ count: pairs.length, pairs });
     }
   );

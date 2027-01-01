@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0146
+title: "The 'Muscle' of the simulation: every HAL pin's value"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: HalMock
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0039 (The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.440Z
+updatedAt: 2026-12-28T23:01:18.066Z
+anchorHashes:
+  backend/common/hardware/mock/HalMock.py#method:INT-0146:register_component: sha256:cb4a14392853a59d
+  backend/common/hardware/mock/HalMock.py#method:INT-0146:remove_components: sha256:f45630c00299399b
+  backend/common/hardware/mock/HalMock.py#method:INT-0146:components: sha256:afc67ecb4e4363d5
+  backend/common/hardware/mock/HalMock.py#method:INT-0146:set_pin: sha256:37deffe1374ce99b
+  backend/common/hardware/mock/HalMock.py#method:INT-0146:get_pin: sha256:ca29dce68590cb28
+  backend/common/hardware/mock/HalMock.py#method:INT-0146:pins: sha256:842121c41c588e60
+  backend/common/hardware/mock/HalMock.py#method:INT-0146:clear_pins: sha256:ebfd5913d0643641
+  backend/common/hardware/mock/HalMock.py#method:INT-0146:update: sha256:aee5b31fc24cead9
+  backend/common/hardware/mock/HalMock.py#method:INT-0146:execute_mdi: sha256:483bc6f871d43baa

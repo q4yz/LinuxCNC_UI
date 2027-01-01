@@ -39,3 +39,12 @@ def tmp_data_root(tmp_path: Path) -> Path:
 def clean_env(monkeypatch):
     """Strip ``MODULES_ENABLED`` so tests get the default behaviour."""
     monkeypatch.delenv("MODULES_ENABLED", raising=False)
+
+
+@pytest.fixture(autouse=True)
+def hal_netlist():
+    """A netlist for tests that call one HAL mapper (``hal_wires.wires``)."""
+    from services.halcompiler.netlist import new_netlist
+
+    with new_netlist() as netlist:
+        yield netlist

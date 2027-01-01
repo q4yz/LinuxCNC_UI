@@ -1,0 +1,36 @@
+schemaVersion: 1
+id: INT-0121
+title: Header markers
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: gcode_headers
+symbolKind: file
+reason: |-
+  Header markers, metadata readers, object markers, and tokenization helpers
+  for converted LinuxCNC NGC programs.
+
+  Layer 0 of the ``gcode_converter`` module DAG (stdlib only at runtime).
+
+  Related: INT-0025 (Uploaded slicer G-code is converted line by line into LinuxCNC NGC)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.415Z
+updatedAt: 2026-12-28T23:01:18.055Z
+anchorHashes:
+  backend/common/core/gcode_headers.py#method:INT-0121:_fmt: sha256:c0ce5c5e9a923d5c
+  backend/common/core/gcode_headers.py#method:INT-0121:_split_comment: sha256:d365dc4a55a9fdb6
+  backend/common/core/gcode_headers.py#method:INT-0121:_commented: sha256:9f722dcccf7d0da1
+  backend/common/core/gcode_headers.py#method:INT-0121:_words: sha256:fe936db67eccd625
+  backend/common/core/gcode_headers.py#method:INT-0121:read_objects: sha256:f39d9fddfb69d707
+  backend/common/core/gcode_headers.py#method:INT-0121:_object_marker: sha256:335f8bd65281ae6b
+  backend/common/core/gcode_headers.py#method:INT-0121:read_filament: sha256:2d4ac3f2d174d5f8
+  backend/common/core/gcode_headers.py#method:INT-0121:read_bounds: sha256:e21581c17752803b
+  backend/common/core/gcode_headers.py#method:INT-0121:_grow_bounds: sha256:971d5fedaf1e2774
+  backend/common/core/gcode_headers.py#method:INT-0121:read_prestart: sha256:9ad732ca2b1089d7
+  backend/common/core/gcode_headers.py#method:INT-0121:prestart_bed: sha256:dfb30d1f05b7a639

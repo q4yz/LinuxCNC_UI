@@ -30,6 +30,10 @@ class CommandTimeoutError(CommandError):
     status_code = 408
 
 
+class CommandStillRunningError(CommandTimeoutError):
+    """LinuxCNC took the command and is still at it."""
+
+
 class LinuxCNCUnavailableError(CommandError):
     """The command channel is not connected (LinuxCNC not running)."""
 
@@ -39,6 +43,7 @@ class LinuxCNCUnavailableError(CommandError):
 __all__ = [
     "CommandError",
     "CommandRejectedError",
+    "CommandStillRunningError",
     "CommandTimeoutError",
     "LinuxCNCUnavailableError",
 ]

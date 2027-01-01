@@ -1,6 +1,6 @@
-# LinuxCNC Web UI
+# Kutter
 
-The manual for the LinuxCNC Web UI: control a 3D printer or CNC machine from the browser, with
+The manual for Kutter, the web UI for LinuxCNC: control a 3D printer or CNC machine from the browser, with
 a LinuxCNC host (BTT CB1, Raspberry Pi) and [Remora](https://github.com/q4yz/Remora-m8p)
 boards (BTT Manta M8P, Octopus, …), configured like Klipper.
 
@@ -40,8 +40,8 @@ using/programs
 using/hal-tools
 using/macros
 using/accounts
-using/ace
 using/ams
+using/smart-detection
 ```
 
 ```{toctree}

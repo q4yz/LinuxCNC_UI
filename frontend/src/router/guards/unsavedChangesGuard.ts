@@ -13,9 +13,11 @@ export const UNSAVED_PROMPT = {
   rejectText: "Cancel",
 };
 
+// @intent:INT-0499 unsavedChangesGuard
 export function useUnsavedChangesGuard(
   hasUnsavedChanges: () => boolean,
 ) {
+  // @intent:INT-0499 unsavedChangesGuard
   const guard: NavigationGuard = async () => {
     if (!hasUnsavedChanges()) return true;
     return useConfirm({

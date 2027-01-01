@@ -2,7 +2,9 @@ from typing import Union, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
-from models.AceModels import AceStateResponse
+from models.AmsModels import AmsStateResponse
+from models.BedCheckModels import BedCheckHold
+from models.SpaghettiModels import SpaghettiHold
 from models.AxisModels import AxisStateResponse, SpeedOverrideResponse
 from models.IoModels import IoState
 from models.LedModels import Led
@@ -85,10 +87,24 @@ class BaseThreadSnapshotResponse(BaseModel):
             "progress. Only in the base/all tiers (the actions: /api/v1/print-tuning)."
         ),
     )
-    ace: Optional[AceStateResponse] = Field(
+    ams: Optional[AmsStateResponse] = Field(
         default=None,
         description=(
-            "The ACE Pro filament unit; omitted when the machine has none. Only in the base/all "
-            "tiers (the actions: /api/v1/ace)."
+            "The AMS filament unit; omitted when the machine has none. Only in the base/all "
+            "tiers (the actions: /api/v1/ams)."
+        ),
+    )
+    bed_check: Optional[BedCheckHold] = Field(
+        default=None,
+        description=(
+            "The empty-bed check refused to home Z; omitted otherwise. Only in the base/all "
+            "tiers (the actions: /api/v1/bed-check)."
+        ),
+    )
+    spaghetti: Optional[SpaghettiHold] = Field(
+        default=None,
+        description=(
+            "The running print looks failed and nobody answered yet; omitted otherwise. Only in the "
+            "base/all tiers (the actions: /api/v1/spaghetti)."
         ),
     )

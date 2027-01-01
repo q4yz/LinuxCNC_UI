@@ -1,0 +1,47 @@
+schemaVersion: 1
+id: INT-0291
+title: Central UI settings
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: UiSettingsService
+symbolKind: file
+reason: |-
+  Central UI settings — service between ``routers/ui_settings.py`` and
+  :class:`core.UiSettingsStore.UiSettingsStore` (backed by ``users.db``).
+
+  Translates store errors into HTTP errors (bad key / oversized value →
+  400, unset key → 404) so the router stays a thin edge.
+
+  **Whose settings** (``*_for``): all settings live in the ``user_settings``
+  table of ``users.db`` (``core.users_db``). Admin writes go into the shared
+  scope (``""``, also what the backends read). A user (role ``user``) sees
+  the shared set with their own rows on top; resetting one brings back the
+  admin's. Viewers and the agent see the shared set only. :data:`MACHINE_KEYS`
+  are machine-wide (a backend reads them): only an admin changes them.
+
+  Related: INT-0021 (UI settings are namespaced JSON values in users.db; the frontend owns their types and defaults)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.500Z
+updatedAt: 2026-12-28T23:01:18.129Z
+anchorHashes:
+  backend/system/services/UiSettingsService.py#method:INT-0291:is_machine_key: sha256:428a27210605ad7a
+  backend/system/services/UiSettingsService.py#method:INT-0291:_owner: sha256:f9a8505a147b1820
+  backend/system/services/UiSettingsService.py#method:INT-0291:read_all: sha256:f2ddf1abd298ccd1
+  backend/system/services/UiSettingsService.py#method:INT-0291:read: sha256:43ac7539b2667d2d
+  backend/system/services/UiSettingsService.py#method:INT-0291:write: sha256:7905861f5289ca22
+  backend/system/services/UiSettingsService.py#method:INT-0291:reset: sha256:539fe6041141e1db
+  backend/system/services/UiSettingsService.py#method:INT-0291:_own: sha256:8a06ff0b8e236770
+  backend/system/services/UiSettingsService.py#method:INT-0291:read_all_for: sha256:cbab5e75c1427478
+  backend/system/services/UiSettingsService.py#method:INT-0291:personal_keys: sha256:0016940e3c633953
+  backend/system/services/UiSettingsService.py#method:INT-0291:read_for: sha256:28e375fbda5ff09e
+  backend/system/services/UiSettingsService.py#method:INT-0291:write_for: sha256:6cc21e97dc2ba39f
+  backend/system/services/UiSettingsService.py#method:INT-0291:reset_for: sha256:10ed1d4ca333f368
+  backend/system/services/UiSettingsService.py#method:INT-0291:get_ui_settings_service: sha256:69cc43479c9a5e62
+  backend/system/services/UiSettingsService.py#method:INT-0291:set_ui_settings_service: sha256:ba1bb912bb554e09

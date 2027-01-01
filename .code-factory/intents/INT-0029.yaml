@@ -1,0 +1,39 @@
+schemaVersion: 1
+id: INT-0029
+title: The ACE tool change is an M640 NGC contract over HAL pins with the backend
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: ace_contract
+symbolKind: module
+reason: |-
+  A filament change must park and cut inside the program but load filament from the backend, without LinuxCNC aborting or racing the feeder.
+
+  The AMS M-codes and webgui pin names (no backend handshake — moves go
+  directly from NGC to ``io-<board>`` over ``core.motion_io``).
+
+  * ``M640 P<slot>`` (``ams_change.ngc``) — park, cut, unload, load, push, purge.
+  * ``M641`` (``ams_unload.ngc``) — unload the loaded slot.
+  * ``M642 P<slot>`` (``ams_load.ngc``) — feed slot to toolhead sensor, mark loaded, assist on.
+  * ``M643 P<slot>`` (``ams_feed.ngc``) — feed slot to toolhead sensor only.
+  * ``M644 P<0|1>`` (``ams_assist.ngc``) — feed assist for loaded slot on / off.
+
+  The NGC records the loaded slot with the user M-code ``M187 P<slot>``. A REMAP's
+  ``P`` is ``#<p>`` in the remapped sub only: subs it calls get their arguments
+  as ``#1``, ``#2`` (``test_ams_ngc_calls.py`` checks every call).
+whyThisWorkedBest: Fixed motion analog/digital I/O numbers netted to webgui pins give a request/done handshake the NGC waits on with M66, so the program blocks exactly as long as the backend needs; one module holds the numbers for the NGC, the HAL and the backend.
+alternativesRejected:
+  - "Backend-driven pause/resume of the program: loses the program's position and modal state."
+lessonsLearned: []
+invariants:
+  - The slot, request and done pin numbers are defined only here.
+tags:
+  - filament
+  - ace
+  - hal
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-28T23:01:17.997Z
+anchorHashes:
+  backend/common/core/filament_contract.py#file:INT-0029: sha256:f13178888ebfca41

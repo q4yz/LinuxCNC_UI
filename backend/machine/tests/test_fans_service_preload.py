@@ -37,7 +37,7 @@ def test_standalone_part_fan_gets_its_own_webgui_pin(monkeypatch):
     tools = tools_service_mod.ToolsService()
     tools.preload_hal_pins()
     monkeypatch.setattr(fans_service_mod, "get_tools_service", lambda: tools)
-    monkeypatch.setattr(fans_service_mod, "get_fans", lambda: [_STANDALONE_FAN])
+    monkeypatch.setattr(fans_service_mod.HardwareConfigService, "get_fans", lambda self: [_STANDALONE_FAN])
 
     fans = fans_service_mod.FansService()
     fans.preload_hal_pins()
@@ -56,7 +56,7 @@ def test_fan_already_claimed_by_a_heaters_own_fan_field_is_not_re_registered(mon
     tools = tools_service_mod.ToolsService()
     tools.preload_hal_pins()
     monkeypatch.setattr(fans_service_mod, "get_tools_service", lambda: tools)
-    monkeypatch.setattr(fans_service_mod, "get_fans", lambda: [_HEATER_FAN])
+    monkeypatch.setattr(fans_service_mod.HardwareConfigService, "get_fans", lambda self: [_HEATER_FAN])
 
     fans = fans_service_mod.FansService()
     fans.preload_hal_pins()
@@ -69,7 +69,7 @@ def test_heater_kind_fan_gets_no_pin_at_all(monkeypatch):
     tools = tools_service_mod.ToolsService()
     tools.preload_hal_pins()
     monkeypatch.setattr(fans_service_mod, "get_tools_service", lambda: tools)
-    monkeypatch.setattr(fans_service_mod, "get_fans", lambda: [_HEATER_ONLY_FAN])
+    monkeypatch.setattr(fans_service_mod.HardwareConfigService, "get_fans", lambda self: [_HEATER_ONLY_FAN])
 
     fans = fans_service_mod.FansService()
     fans.preload_hal_pins()
@@ -85,11 +85,11 @@ def test_preload_is_idempotent(monkeypatch):
 
     calls = {"n": 0}
 
-    def _get_fans():
+    def _get_fans(self):
         calls["n"] += 1
         return [{"id": "fans_test_idempotent", "kind": "part"}]
 
-    monkeypatch.setattr(fans_service_mod, "get_fans", _get_fans)
+    monkeypatch.setattr(fans_service_mod.HardwareConfigService, "get_fans", _get_fans)
 
     fans = fans_service_mod.FansService()
     fans.preload_hal_pins()

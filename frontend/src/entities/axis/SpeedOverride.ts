@@ -1,20 +1,13 @@
 // Speed override entity. Mirrors ``SpeedOverrideResponse`` from the
 // base-thread snapshot (1 Hz): what LinuxCNC actually applies, read back
 // from its status channel — not what the UI last requested.
-//
-//   * ``feedOverride`` — ``stat.feedrate`` as a fraction (1.0 = 100 %).
-//   * ``maxVelocity``  — ``stat.max_velocity``, the absolute speed cap
-//                        in mm/s.
-//
-// ``null`` = not reported (LinuxCNC offline / not polled yet) — never a
-// guessed 100 % or speed. The ``...Percent`` / ``...MmPerMin`` getters
-// are the units the speed sliders work in.
 
 export interface SpeedOverrideParams {
   feedOverride?: number | null;
   maxVelocity?: number | null;
 }
 
+// @intent:INT-0449 Speed override entity
 const finiteOrNull = (value: unknown, { positive }: { positive: boolean }): number | null => {
   if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return null;
   if (positive && value === 0) return null;

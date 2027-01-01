@@ -1,9 +1,4 @@
-"""``/api/v1/modules/mcu`` — MCU actions.
-
-The MCU list itself is static machine configuration and travels with
-the base-thread snapshot (``?mode=static`` → ``mcus``); this router
-only holds the actions.
-"""
+"""``/api/v1/modules/mcu`` — MCU actions."""
 from __future__ import annotations
 
 from fastapi import APIRouter
@@ -26,6 +21,7 @@ router = APIRouter(prefix="/api/v1/modules/mcu", tags=["modules:mcu"])
     response_model=McuResetResponse,
     responses={409: {"description": "No resettable MCU on this machine."}},
 )
+# @intent:INT-0217 /api/v1/modules/mcu — MCU actions
 async def reset_mcus() -> McuResetResponse:
     """``reset_mcus`` holds the pins high for the pulse width itself, so
     this handler awaits it rather than firing and forgetting."""

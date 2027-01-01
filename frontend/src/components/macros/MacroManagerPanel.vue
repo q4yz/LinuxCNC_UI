@@ -1,27 +1,6 @@
 <script setup lang="ts">
 // Machine Config → Macros management panel. Lives inside
 // ``ConfigView`` next to ``ProfilesExplorer`` / ``MachinesExplorer``.
-//
-// Surface:
-//   * List of ``macro`` + ``ngc`` files (kind-tagged) with body
-//     size + per-row "Edit" / "Delete" actions. "Delete" uses
-//     ``useConfirm({ ModalButtonStyle.DANGER })`` from
-//     ``core/confirm.js`` (same pattern as ``ProfilesExplorer.vue``).
-//   * "+ New macro" button opens an inline form: name input +
-//     kind picker (Macro / NGC subroutine) + Save / Cancel.
-//     Validation runs through ``validateMacroKindName(kind, name)``
-//     so a typo surfaces before the round-trip.
-//
-// M-codes have their own ``McodeManagerPanel`` because they live
-// in a different on-disk root (``machine_config/m_codes/``) and
-// follow a stricter name regex (``^M1\d{2}$``).
-//
-// The text editor itself lives in ``EditorView`` — this panel
-// never embeds ``Editor.vue``. The "+ New macro" flow creates the
-// file via the store (so collisions are caught up-front) then
-// pushes ``/editor?source=macros&name=<filename>`` so the operator
-// lands in the universal editor. The unsaved-changes guard lives
-// in ``EditorView`` itself (see ``router/guards/unsavedChangesGuard.js``).
 
 import { computed, onMounted, ref, watch } from "vue";
 import type { Ref } from "vue";
@@ -81,6 +60,7 @@ const macroCards = computed<MacroCard[]>(() =>
 // modal. Issue #132 moves the editor to ``EditorView`` only; we
 // push ``/editor?source=macros&name=<displayedFilename>`` here and
 // let the universal editor handle the read/write surface.
+// @intent:INT-0404 Machine Config → Macros management panel
 function openInEditorView(kind: MacroKind, name: string): void {
   const displayedName = `${name}.${kind}`;
   openInEditor({
@@ -90,6 +70,7 @@ function openInEditorView(kind: MacroKind, name: string): void {
   });
 }
 
+// @intent:INT-0404 Machine Config → Macros management panel
 async function deleteMacro(kind: MacroKind, name: string): Promise<void> {
   const display =
     `${name}.${kind}`;
@@ -108,6 +89,7 @@ async function deleteMacro(kind: MacroKind, name: string): Promise<void> {
   }
 }
 
+// @intent:INT-0404 Machine Config → Macros management panel
 function startCreate(): void {
   createName.value = "";
   createKind.value = MACRO_KIND.NGC;
@@ -115,6 +97,7 @@ function startCreate(): void {
   createOpen.value = true;
 }
 
+// @intent:INT-0404 Machine Config → Macros management panel
 async function commitCreate(): Promise<void> {
   createError.value = "";
   const name = createName.value.trim();

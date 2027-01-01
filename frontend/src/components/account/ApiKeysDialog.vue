@@ -1,8 +1,5 @@
 <script setup lang="ts">
-// Slicer API keys (OctoPrint upload): one per slicer / computer. A key
-// acts as this account, survives a password change and "log out on every
-// device", and is shown only when it is made (stored as a hash). Revoke
-// it here.
+// Slicer API keys (OctoPrint upload): one per slicer / computer.
 import { onMounted, ref } from "vue";
 
 import BaseButton from "../../ui/BaseButton.vue";
@@ -21,6 +18,7 @@ const created = ref<string | null>(null);
 const busy = ref(false);
 const error = ref("");
 
+// @intent:INT-0373 Slicer API keys (OctoPrint upload): one per slicer / computer
 async function load(): Promise<void> {
   try {
     keys.value = (await authFacade.listApiKeys()).keys as KeyRow[];
@@ -30,6 +28,7 @@ async function load(): Promise<void> {
   }
 }
 
+// @intent:INT-0373 Slicer API keys (OctoPrint upload): one per slicer / computer
 async function create(): Promise<void> {
   busy.value = true;
   try {
@@ -44,6 +43,7 @@ async function create(): Promise<void> {
   }
 }
 
+// @intent:INT-0373 Slicer API keys (OctoPrint upload): one per slicer / computer
 async function copy(): Promise<void> {
   if (!created.value) return;
   try {
@@ -54,6 +54,7 @@ async function copy(): Promise<void> {
   }
 }
 
+// @intent:INT-0373 Slicer API keys (OctoPrint upload): one per slicer / computer
 async function revoke(row: KeyRow): Promise<void> {
   if (!window.confirm(`Revoke the API key "${row.label}" (${row.prefix}…)? A slicer using it can no longer upload.`)) return;
   try {
@@ -64,6 +65,7 @@ async function revoke(row: KeyRow): Promise<void> {
   }
 }
 
+// @intent:INT-0373 Slicer API keys (OctoPrint upload): one per slicer / computer
 const when = (t?: number | null) => (t ? new Date(t * 1000).toLocaleString() : "never");
 
 onMounted(load);

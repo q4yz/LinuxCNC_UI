@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0162
+title: A heater with its sensor
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: MockHeater
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0039 (The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.442Z
+updatedAt: 2026-12-28T23:01:18.073Z
+anchorHashes:
+  backend/common/hardware/mock/tools/MockHeater.py#method:INT-0162:effective_target: sha256:9a0c401b5831f33a
+  backend/common/hardware/mock/tools/MockHeater.py#method:INT-0162:update: sha256:89f68c9b8cceb9bd

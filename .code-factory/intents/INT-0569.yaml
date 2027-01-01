@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0569
+title: Active work coordinate system dropdown
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: WcsSelect
+symbolKind: file
+reason: |-
+  The DRO and the Probing panel each had their own WCS choice. Probing kept a
+  separate target: once picked it no longer followed the DRO, and the panel
+  switched the machine only when a cycle started. There is one active WCS, so
+  both show and switch that one.
+
+  Related: INT-0398 (DroPanel), INT-0410 (Probing panel)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-29T14:41:40.898Z
+updatedAt: 2026-12-29T14:42:04.894Z
+anchorHashes:
+  frontend/src/components/machine/WcsSelect.vue#method:INT-0569:select: sha256:913f054502617fb3

@@ -1,13 +1,5 @@
 """Core connection primitives: mock fallbacks, enums, the lazy NML
-channel wrapper, and the HAL pin read choke point.
-
-Split out of the historical monolithic ``hardware/Connection.py`` so
-mock routing, thread-local channel management, and command-dispatch
-locking each live in their own file with a strictly unidirectional
-dependency graph — this file has no dependency on any sibling in the
-package; ``channel_stat``/``channel_error``/``channel_cmd`` all
-depend on it, never the other way around.
-"""
+channel wrapper, and the HAL pin read choke point."""
 from __future__ import annotations
 
 import threading
@@ -78,21 +70,23 @@ class _LazyChannel:
     INITIAL_BACKOFF_S = 1.0
     MAX_BACKOFF_S = 30.0
 
-    def __init__(self, ctor_name: str) -> None:
+    def __init__(self, ctor_name: str, ctor: Optional[Callable[[], Any]] = None) -> None:
         self._ctor_name = ctor_name
-        self._ctor: Callable[[], Any] = getattr(linuxcnc, ctor_name)
+        self._ctor: Callable[[], Any] = ctor or getattr(linuxcnc, ctor_name)
         self._cached: Optional[Any] = None
         self._lock = threading.Lock()
         self._last_error_at: Optional[float] = None
         self._backoff_s: float = self.INITIAL_BACKOFF_S
         self._attempt_count: int = 0
 
+    # @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
     def _record_failure(self, exc: BaseException) -> None:
         """Note a failed attempt and adjust the backoff window."""
         self._last_error_at = time.monotonic()
         self._backoff_s = min(self._backoff_s * 2, self.MAX_BACKOFF_S)
         logger.warning("linuxcnc.%s() unavailable (%s) — backend will keep running " "and retry in %.1fs.",self._ctor_name,exc,self._backoff_s)
 
+    # @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
     def _record_success(self) -> None:
         """Reset backoff on a successful connect."""
         if self._backoff_s != self.INITIAL_BACKOFF_S:
@@ -100,6 +94,7 @@ class _LazyChannel:
         self._backoff_s = self.INITIAL_BACKOFF_S
         self._last_error_at = None
 
+    # @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
     def get(self) -> Optional[Any]:
         """Return the cached channel, connecting on first call."""
         if self._cached is not None:
@@ -125,6 +120,7 @@ class _LazyChannel:
             logger.info("linuxcnc.%s() connected.", self._ctor_name)
             return self._cached
 
+    # @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
     def is_connected(self) -> bool:
         """Return ``True`` iff the channel has connected at least once."""
         return self._cached is not None
@@ -136,7 +132,7 @@ MAX_BACKOFF_S = _LazyChannel.MAX_BACKOFF_S
 
 # ---------------------------------------------------------------------------
 # HAL pin read — single choke point, mirrors _LazyChannel's role for
-# NML channels. See channel_cmd.py's module docstring for the fuller
+# NML channels. See INT-0014 (channel_cmd.py) for the fuller
 # reliability-audit reasoning this was born from.
 # ---------------------------------------------------------------------------
 class _HalReadConnection:
@@ -163,6 +159,7 @@ class _HalReadConnection:
     never ``subprocess.PIPE``.
     """
 
+    # @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
     def read(self, pin_name: str) -> Optional[Any]:
         if hal is None:
             return None
@@ -176,6 +173,7 @@ class _HalReadConnection:
 _hal_read_ch = _HalReadConnection()
 
 
+# @intent:INT-0038 Status and error NML channels are lazy and thread-local; HAL reads go through one choke point
 def read_hal_pin(pin_name: str) -> Optional[Any]:
     """
     Read the current value of a specific HAL pin.

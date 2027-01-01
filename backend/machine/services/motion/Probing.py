@@ -1,31 +1,5 @@
 """Probing a list of X, Y points over MDI — Z tilt (``ZTiltService``) and
-the bed mesh (``BedMeshProbeService``).
-
-The points are where the *probe* touches the bed: the nozzle goes to
-``X - x_offset, Y - y_offset`` (``[probe]``, Klipper's meaning) and a
-height is the nozzle's Z at the trigger minus ``z_offset`` — the bed
-under the probe in nozzle Z.
-
-Per point: ``G53 G1 X Y`` at the travel speed, :func:`probe_down`, ``G53 G0
-Z<safe>`` back up.
-
-:func:`probe_down` — every probing move (Z tilt, bed mesh, ``PROBE_ACCURACY``,
-``PROBE_CALIBRATE``):
-
-* **Two passes** (``[probe] second_speed`` / ``second_retract``, defaults
-  :data:`DEFAULT_SECOND_SPEED` / :data:`DEFAULT_SECOND_RETRACT`): fast down to
-  find the bed, back up ``second_retract`` (until the probe reports released),
-  then slowly. LinuxCNC sees the probe once per servo period (1 ms): at 5 mm/s
-  that is a 0.005 mm grid plus a few ms of jitter, at 1 mm/s a fifth of it.
-* **The board's latch** (Remora "Probe Latch", the HAL signal ``probe-latch``):
-  Z's step count at the trigger edge, exact to 25 us; used instead of
-  ``stat.probed_position`` when it captured during the move and agrees within
-  :data:`LATCH_SANITY_MM`. Without one, LinuxCNC's own latched position. LinuxCNC takes ``G53`` with
-``G0``/``G1`` only ("Must use g0 or g1 with g53"), so the probe move is
-relative — ``G91 G38.2 Z-<safe - bottom>`` from machine ``Z<safe>`` —
-and independent of the work offsets. Each line waits until it is
-finished (``MacroExecutionService._wait_until_idle``).
-"""
+the bed mesh (``BedMeshProbeService``)."""
 from __future__ import annotations
 
 from contextlib import contextmanager
@@ -67,6 +41,7 @@ LATCH_SIGNAL = "probe-latch"
 LATCH_SANITY_MM = 0.5
 
 
+# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
 def probe_triggered() -> Optional[bool]:
     """The probe's own signal now, or ``None`` when it cannot be read."""
     from hardware.Connection import read_hal_pin
@@ -75,6 +50,7 @@ def probe_triggered() -> Optional[bool]:
     return None if value is None else bool(value)
 
 
+# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
 def wait_released(timeout: Optional[float] = None) -> Optional[bool]:
     """``True`` once the probe reports released, ``False`` if it is still
     triggered after ``timeout``, ``None`` when its signal cannot be read.
@@ -100,6 +76,7 @@ def wait_released(timeout: Optional[float] = None) -> Optional[bool]:
         time.sleep(0.02)
 
 
+# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
 def probe_distance(from_z: float, bottom: float) -> float:
     """The relative ``G38.2`` distance from machine ``from_z`` down to
     :data:`LIMIT_MARGIN_MM` above ``bottom``, rounded down (never past it)."""
@@ -114,11 +91,13 @@ class ProbeOffsets:
     y: float = 0.0
     z: float = 0.0
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     @classmethod
     def from_payload(cls, payload: Mapping[str, Any]) -> "ProbeOffsets":
         probe: Dict[str, Any] = payload.get("probe") if isinstance(payload.get("probe"), dict) else {}
         return cls(*(float(probe.get(k) or 0.0) for k in ("x_offset", "y_offset", "z_offset")))
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     @classmethod
     def at_bed_temperature(cls, payload: Mapping[str, Any], bed_temp: Optional[float] = None,
                            log: Optional[Callable[[str, bool], None]] = None) -> "ProbeOffsets":
@@ -163,6 +142,7 @@ class ProbeError(RuntimeError):
     """Why probing stopped."""
 
 
+# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
 def bed_temperature(payload: Mapping[str, Any]) -> Optional[float]:
     """The heated bed's temperature now (°C, its sensor's ``<id>-PV``
     signal), or ``None`` (no heated bed, no sensor, HAL not readable)."""
@@ -185,6 +165,7 @@ class ProbeSettings:
     second_speed: float = DEFAULT_SECOND_SPEED
     second_retract: float = DEFAULT_SECOND_RETRACT
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     @classmethod
     def from_payload(cls, payload: Mapping[str, Any]) -> "ProbeSettings":
         probe: Dict[str, Any] = payload.get("probe") if isinstance(payload.get("probe"), dict) else {}
@@ -196,6 +177,7 @@ class ProbeSettings:
         )
 
 
+# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
 def decode_latch(value: Optional[float]) -> Optional[tuple[int, int]]:
     """The latch's process variable -> ``(step count, captures 0..3)``."""
     if value is None:
@@ -224,6 +206,7 @@ class ProbeLatch:
         #: Whether the last :meth:`trigger_z` used the latch (for reports).
         self.last_used = False
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     @classmethod
     def from_payload(cls, payload: Mapping[str, Any]) -> "ProbeLatch":
         joint = None
@@ -237,6 +220,7 @@ class ProbeLatch:
             scale = ini_value(f"JOINT_{joint}", "SCALE")
         return cls(joint, scale)
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def _value(self) -> Any:
         if self._read is not None:
             return self._read(LATCH_SIGNAL)
@@ -244,6 +228,7 @@ class ProbeLatch:
 
         return read_hal_pin(LATCH_SIGNAL)
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def captures(self) -> Optional[int]:
         """The capture counter now (``None``: no latch)."""
         if self.joint is None or not self.scale:
@@ -251,6 +236,7 @@ class ProbeLatch:
         decoded = decode_latch(self._value())
         return decoded[1] if decoded else None
 
+    # @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
     def trigger_z(self, stat: Any, captures_before: Optional[int], fallback_z: float) -> float:
         """The latched trigger height when the latch captured since
         ``captures_before`` and agrees with LinuxCNC's ``fallback_z``."""
@@ -288,6 +274,7 @@ class ProbeReading:
     passes: int
 
 
+# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
 def _probe_once(stat: Any, from_z: float, bottom: float, speed: float, latch: Optional[ProbeLatch],
                 where: str) -> float:
     before = latch.captures() if latch is not None else None
@@ -303,6 +290,7 @@ def _probe_once(stat: Any, from_z: float, bottom: float, speed: float, latch: Op
     return latch.trigger_z(stat, before, fallback) if latch is not None else fallback
 
 
+# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
 def probe_down(stat: Any, from_z: float, bottom: float, speed: float, *,
                settings: ProbeSettings = ProbeSettings(), latch: Optional[ProbeLatch] = None,
                where: str = "") -> ProbeReading:
@@ -334,6 +322,7 @@ def probe_down(stat: Any, from_z: float, bottom: float, speed: float, *,
     return ProbeReading(second, first, bool(latch and latch.last_used), 2)
 
 
+# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
 def mdi(stat: Any, line: str) -> None:
     try:
         serial = dispatch_mdi(line)
@@ -344,6 +333,7 @@ def mdi(stat: Any, line: str) -> None:
         raise ProbeError(f"{line!r}: {reason}")
 
 
+# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
 def probe_points(
     stat: Any,
     points: Sequence[tuple[float, float]],
@@ -384,6 +374,7 @@ EOFFSET_PIN = "axis.z.eoffset"
 EOFFSET_SETTLE_S = 10.0
 
 
+# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
 def wait_eoffset(target: float = 0.0, timeout: float = EOFFSET_SETTLE_S) -> None:
     """Wait until LinuxCNC's applied Z external offset (``axis.z.eoffset``)
     has ramped to ``target`` (returns at once when the HAL pin cannot be read)."""
@@ -399,6 +390,7 @@ def wait_eoffset(target: float = 0.0, timeout: float = EOFFSET_SETTLE_S) -> None
         time.sleep(0.05)
 
 
+# @intent:INT-0065 Probing, Z tilt, bed mesh and leveling share one MDI probing routine
 @contextmanager
 def suspend_live_z_offset() -> Iterator[float]:
     """Temporarily set the live Z offset (``webgui.z-offset``) to 0 while

@@ -1,0 +1,13 @@
+; ams_follow.ngc - the feed assist follows a slot's motor:
+;   o<ams_follow> call [slot]   slot < 0: off
+; Always off first: a commanded move ends the board's following, and only a
+; new rising edge (longer than the board's poll) starts it again.
+o<ams_follow> sub
+M65 P#<_ini[MOTION_IO]FOLLOW_ENABLE>
+o<on> if [#1 GE 0]
+  G4 P0.1
+  M68 E#<_ini[MOTION_IO]FOLLOW_MOTOR> Q#1
+  M64 P#<_ini[MOTION_IO]FOLLOW_ENABLE>
+o<on> endif
+o<ams_follow> endsub
+M2

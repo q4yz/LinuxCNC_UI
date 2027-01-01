@@ -1,11 +1,11 @@
-# Component: I/O pins (`[output_pin NAME]`, `[input_pin NAME]`) and fan control
+# Component: I/O pins (`[output_pin NAME]`, `[input_pin NAME]`, `[analog_input NAME]`) and fan control
 
 > **Implemented status:** Klipper's syntax. Code: `OutputPinHalMapper` /
-> `OutputLatchHalMapper` / `InputPinHalMapper`, `OutputPinWebguiMapper` /
-> `InputPinWebguiMapper` (HAL), `IoService` + `/api/v1/modules/io` (machine
-> backend), the dashboard's I/O card (`IoPanel.vue`). Fans reuse
-> `FansService`'s `webgui.<id>` pin. Tests: `test_io_pins.py`,
-> `test_io_service.py`, `test-io-panel.ts`.
+> `OutputLatchHalMapper` / `InputPinHalMapper` / `AnalogInputHalMapper`,
+> `OutputPinWebguiMapper` / `InputPinWebguiMapper` / `AnalogInputWebguiMapper`
+> (HAL), `IoService` + `/api/v1/modules/io` (machine backend), the dashboard's
+> I/O card (`IoPanel.vue`). Fans reuse `FansService`'s `webgui.<id>` pin.
+> Tests: `test_io_pins.py`, `test_io_service.py`, `test_ams_config.py`, `test-io-panel.ts`.
 
 ## 1. INGESTION (Hand-Written CFG)
 
@@ -120,8 +120,13 @@ On a CAN node a switched output is a Digital Pin, a PWM output a node
 ## 4. RUNTIME / UI
 
 `GET /api/v1/modules/io` -> fans (%), outputs (pwm, scale, value),
-inputs (on / off); `PUT /api/v1/modules/io/{id}` `{value}` sets a fan
-(0 ... 100 %, clamped), a PWM output (0 ... scale) or a switched output
-(0 / 1). Outputs start at their `value` once the webgui component is up.
+inputs (on / off), analog_inputs (float value); `PUT /api/v1/modules/io/{id}`
+`{value}` sets a fan (0 ... 100 %, clamped), a PWM output (0 ... scale) or a
+switched output (0 / 1) — writes to inputs and analog_inputs return `400`.
+Outputs start at their `value` once the webgui component is up.
+`[analog_input NAME]` compiles to `<id>-in` (from `remora.PV.N` or
+`io-<board>.analog.<pin>`) and `net <id>-in => webgui.<id>` in
+`webgui_connections.hal`.
 The dashboard's I/O card: a slider per fan and PWM output, a toggle per
-switched output, a lamp per input.
+switched output, a lamp per digital input, and a live numeric readout per
+analog input.

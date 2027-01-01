@@ -32,6 +32,7 @@ class ConfigValidationError(ValueError):
     #: when the error spans the whole section.
     key: str | None = None
 
+    # @intent:INT-0345 Structured validation errors raised by the machine-configuration
     def to_dict(self) -> dict[str, Any]:
         """Return the structured representation the HTTP layer ships.
 
@@ -347,7 +348,7 @@ class MissingEstopSectionError(ConfigValidationError):
 
     Raised by :func:`services.machineconfig.hardware_json_generator.
     build_hardware_json`, not by :class:`MachineConfigParser` itself —
-    see that module's docstring for why the enforcement boundary sits
+    see INT-0078 for why the enforcement boundary sits
     at "assemble the complete, deployable machine" rather than
     "parsed this one section", the same layer :class:`MachineValidator`
     already uses for the machine-wide ``E_NO_MCU`` rule.
@@ -388,6 +389,7 @@ class MalformedConfigError(ConfigValidationError):
         super().__init__(message)
 
 
+# @intent:INT-0345 Structured validation errors raised by the machine-configuration
 def _wrap_configparser_error(exc: configparser.Error) -> MalformedConfigError:
     """Map a raw :class:`configparser.Error` onto the toast envelope.
 

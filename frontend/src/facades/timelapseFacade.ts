@@ -1,7 +1,5 @@
 // Timelapse facade (machine backend ``/api/v1/timelapse``): the recorded
-// prints, their frames and videos. Recording itself is the machine-wide
-// setting ``timelapse.enabled`` (settingsFacade). Frames and videos are
-// plain same-origin URLs for <img> / <video> (like the camera stream).
+// prints, their frames and videos.
 
 import { TimelapseService } from "../../generated/api/index";
 import type { Timelapse, TimelapseList } from "../../generated/api/index";
@@ -11,6 +9,7 @@ export type { Timelapse, TimelapseList };
 
 export const TIMELAPSE_ENABLED_KEY = "timelapse.enabled";
 
+// @intent:INT-0477 Timelapse facade (machine backend /api/v1/timelapse)
 const base = (id: string): string => `/api/v1/timelapse/${encodeURIComponent(id)}`;
 
 export const timelapseFacade = {

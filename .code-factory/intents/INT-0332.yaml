@@ -1,0 +1,38 @@
+schemaVersion: 1
+id: INT-0332
+title: "[z_tilt] -> a per-motor offset in each Z joint's position loop"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: ZTiltHalMapper
+symbolKind: file
+reason: |-
+  ``[z_tilt]`` -> a per-motor offset in each Z joint's position loop
+  (`.agent/component/z_tilt.md` § 3).
+
+  LinuxCNC drives every joint of one axis together; Z tilt needs to move
+  one Z motor alone. So each Z joint's position command and feedback go
+  through LinuxCNC's ``offset`` component: the motor gets
+  ``motor-pos-cmd + offset``, motion gets ``motor-pos-fb - offset`` back,
+  so the planner never sees the correction. The offset ramps to the
+  target the machine backend writes (``webgui.ztilt-<k>``) through a
+  ``limit2`` at :data:`RAMP_MM_PER_S`, clamped to ``±max_adjust``.
+
+  Runs after the stepper mappers: it goes into their two position signals
+  per Z joint (whichever driver they feed — ``remora.joint.N`` or
+  ``stepgen.N``) rather than every stepper mapper knowing about it.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.511Z
+updatedAt: 2026-12-28T23:01:18.145Z
+anchorHashes:
+  backend/system/services/halcompiler/components/ZTiltHalMapper.py#method:INT-0332:offset_name: sha256:e3345e97b35285cc
+  backend/system/services/halcompiler/components/ZTiltHalMapper.py#method:INT-0332:ramp_name: sha256:dc0caa669eb97a25
+  backend/system/services/halcompiler/components/ZTiltHalMapper.py#method:INT-0332:target_pin: sha256:534d6f75c1c42cd7
+  backend/system/services/halcompiler/components/ZTiltHalMapper.py#method:INT-0332:to_fragment: sha256:af94a3e849a8f8d4
+  backend/system/services/halcompiler/components/ZTiltHalMapper.py#method:INT-0332:insert_offset: sha256:dee5205355d88a80

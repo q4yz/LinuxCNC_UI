@@ -7,22 +7,48 @@ framework: fastapi
 layer: service
 symbolName: _loop
 symbolKind: function
-reason: A continuous jog only ends on an explicit stop; a lost WebSocket, a closed tab or a frozen browser would otherwise leave an axis moving.
+reason: |-
+  A continuous jog only ends on an explicit stop; a lost WebSocket, a closed tab or a frozen browser would otherwise leave an axis moving.
+
+  Background watchdog for continuous jog safety.
+
+  Pure logic — no hardware imports. Reads active-jog state from
+  :mod:`hal_service.JogService` and force-stops expired
+  axes by calling :func:`hal_service.JogService.stop_axis`.
+
+  Mirrors the historical 500 ms keep-alive window from the legacy
+  ``backend/routers/jog.py``. The watchdog is started by
+  :meth:`axis.module.AxisModule.on_load` and
+  stopped by :meth:`axis.module.AxisModule.on_unload`.
+  Because the registry may invoke ``on_unload`` more than once
+  under ``uvicorn --reload``, :func:`start_watchdog` and
+  :func:`stop_watchdog` are idempotent.
+
+  Configuration
+  -------------
+
+  ``WATCHDOG_TIMEOUT_MS`` is a fixed safety constant — not an operator
+  setting. The frontend's jog keep-alive (250 ms) must stay well below it.
 whyThisWorkedBest: "The frontend pings every 250 ms and the watchdog checks every 100 ms, so one missed ping is tolerated and a dead client stops the axis within about 0.6 s. It has no hardware imports: it reads the active-jog map and calls JogService.stop_axis, so it is tested without LinuxCNC."
 alternativesRejected:
   - "A lifetime cap on the watchdog task (once 10 minutes, to bound tests): it silently turned jog protection off on a real machine."
   - "Making the timeout an operator setting: it is a fixed safety constant."
 lessonsLearned:
   - "A safety loop must never end on an error: every iteration is guarded, and only cancellation at shutdown stops it."
+  - The watchdog dropped an axis before stopping it, so a failed stop was never repeated; and a stop on the same socket waited behind a jog command still being sent.
 invariants:
   - WATCHDOG_TIMEOUT_MS stays 500 and the frontend keep-alive (250 ms) stays well below it.
   - Only continuous jogs (distance 0) are registered; step jogs are one-shot.
   - start_watchdog and stop_watchdog are idempotent; stop_watchdog clears the active jogs so a reload never resumes a stale jog.
+  - A press is claimed before its jog is sent; a jog whose press is over is not sent, or stopped again right after.
+  - An axis whose stop LinuxCNC did not confirm is halted in HAL and stopped again by the watchdog until it is confirmed.
 tags:
   - safety
   - jog
 linkedIssueId: null
-createdAt: 2026-12-06T23:09:57.026Z
-updatedAt: 2026-12-07T19:08:53.029Z
+createdAt: 2026-12-06T23:09:57.000Z
+updatedAt: 2026-12-28T23:01:17.984Z
 anchorHashes:
-  backend/machine/services/motion/jog_watchdog.py#method:INT-0004:_loop: sha256:73171c20ef892589
+  backend/machine/services/motion/jog_watchdog.py#method:INT-0004:_loop: sha256:3d0c5a530f2322ca
+  backend/machine/services/motion/jog_watchdog.py#method:INT-0004:start_watchdog: sha256:26ac6de7e5c8063b
+  backend/machine/services/motion/jog_watchdog.py#method:INT-0004:stop_watchdog: sha256:c812bd986a4d953c

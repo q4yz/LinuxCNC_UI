@@ -1,0 +1,38 @@
+schemaVersion: 1
+id: INT-0081
+title: Configs and firmware go to a Remora board with remora-upload under the lifecycle lock
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: RemoraBoardUploader
+symbolKind: class
+reason: |-
+  Operators upload config.txt or firmware.bin to the SPI board from the Machines explorer.
+
+  Manual upload of a machine's ``config_<mcu>.txt`` or ``firmware.bin``
+  to its Remora SPI board — the Machines explorer's "Upload to board".
+
+  Runs ``remora-upload`` (Remora-m8p ``LinuxCNC/Tools``, installed by
+  ``scripts/install_hal_components.sh``) with the same spidev / GPIO chip
+  select / clock as the machine's ``loadrt remora-spi`` line
+  (:meth:`RemoraRouterMapper.link_args`), read from the machine's own
+  ``hardware.json``. The tool only works while LinuxCNC does not own the
+  SPI link; :meth:`MachineLifecycleService.upload_to_board` holds the
+  lifecycle lock so a start cannot race it.
+whyThisWorkedBest: remora-upload uses the same spidev, chip select and clock as the machine's loadrt line; holding the lifecycle lock keeps LinuxCNC from taking the SPI link during the upload.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - An upload never runs while LinuxCNC owns the SPI link.
+tags:
+  - remora
+  - firmware
+linkedIssueId: null
+createdAt: 2026-12-07T20:25:07.000Z
+updatedAt: 2026-12-28T23:01:17.499Z
+anchorHashes:
+  backend/system/services/RemoraBoardUploader.py#method:INT-0081:compact_output: sha256:09af0775e5e2a946
+  backend/system/services/RemoraBoardUploader.py#method:INT-0081:is_board_file: sha256:3a2af2b459c0e46a
+  backend/system/services/RemoraBoardUploader.py#method:INT-0081:upload: sha256:ab5fa3549afb1f62
+  backend/system/services/RemoraBoardUploader.py#method:INT-0081:_board: sha256:440a6ab22a10e89b

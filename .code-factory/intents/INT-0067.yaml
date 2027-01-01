@@ -1,0 +1,54 @@
+schemaVersion: 1
+id: INT-0067
+title: A print is one job from Start to the program's end, kept in the job history
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: JobTracker
+symbolKind: class
+reason: |-
+  Statistics, timelapses and "power on for the job" need a clear start and end of a print.
+
+  One print = one job, from Start until the program has ended.
+
+  A print's start runs homing and levelling first (``PrintStartService``:
+  MANUAL / MDI moves, short idle gaps between them), then ``AUTO_RUN``. From
+  LinuxCNC's raw state alone the UI saw Busy -> Idle -> Busy -> Running and the
+  loaded file flickered. The telemetry reports the job instead
+  (``ServoThreadService``): ``job_active`` from Start until the machine has
+  been idle for :attr:`SETTLE_S` (finished, stopped, failed), and ``file`` =
+  the job's file all along — the UI shows Running and the job's program.
+
+  How a job ended (the print statistics, ``JobHistory``; the timelapse):
+
+  * ``completed`` — the program ran to its end (motion reached the last
+    lines of the file);
+  * ``cancelled`` — Stop;
+  * ``aborted`` — E-stop or the machine switched off before the end;
+  * ``failed`` — it went idle before the end otherwise (an error).
+
+  Listeners (:meth:`JobTracker.add_listener`) hear the start and the end.
+whyThisWorkedBest: The tracker turns state changes into one job with a result; history stores one row per job. A powered job switches the machine on, starts the program and switches it off after it has been idle for a settle time.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - A powered job switches the machine off once it has been idle END_SETTLE_S after running; an E-stop during the job leaves it in E-stop; only the latest job is watched.
+tags:
+  - program
+  - jobs
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:32.000Z
+updatedAt: 2026-12-28T23:01:18.023Z
+anchorHashes:
+  backend/machine/services/program/JobTracker.py#method:INT-0067:progress: sha256:cc7578904a289901
+  backend/machine/services/program/JobTracker.py#method:INT-0067:reached_end: sha256:14eb43615a88e9e9
+  backend/machine/services/program/JobTracker.py#method:INT-0067:_count_lines: sha256:d1b47a68092e1d00
+  backend/machine/services/program/JobTracker.py#method:INT-0067:_file: sha256:abe082746e93ebf4
+  backend/machine/services/program/JobTracker.py#method:INT-0067:add_listener: sha256:e292d3474663ddaa
+  backend/machine/services/program/JobTracker.py#method:INT-0067:_notify: sha256:646abad2b126c06e
+  backend/machine/services/program/JobTracker.py#method:INT-0067:current: sha256:29ca005db67444c9
+  backend/machine/services/program/JobTracker.py#method:INT-0067:start: sha256:e6392dc2d3b6fdec
+  backend/machine/services/program/JobTracker.py#method:INT-0067:stop: sha256:94f27409f5e7b140
+  backend/machine/services/program/JobTracker.py#method:INT-0067:view: sha256:44a71db9b5c09dcf
+  backend/machine/services/program/JobTracker.py#method:INT-0067:get_job_tracker: sha256:f8e2cc391ca3e006

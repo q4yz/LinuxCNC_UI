@@ -1,0 +1,83 @@
+"""Runs one print-failure detector in a process of its own."""
+from __future__ import annotations
+
+import json
+import os
+import struct
+import sys
+from pathlib import Path
+from typing import IO, Any
+
+_NICENESS = 15
+#: Darker than this (mean, 0 ... 255) shows nothing to judge.
+_DARK = 14
+
+
+# @intent:INT-0267 Runs one print-failure detector in a process of its own
+def _background() -> None:
+    try:
+        os.nice(_NICENESS)
+    except OSError:
+        pass
+    try:
+        Path("/proc/self/oom_score_adj").write_text("800", encoding="ascii")
+    except OSError:
+        pass
+
+
+# @intent:INT-0267 Runs one print-failure detector in a process of its own
+def too_dark(jpeg: bytes) -> bool:
+    import io
+
+    from PIL import Image, ImageStat
+
+    with Image.open(io.BytesIO(jpeg)) as image:
+        image.draft("L", (64, 64))
+        return ImageStat.Stat(image.convert("L")).mean[0] < _DARK
+
+
+# @intent:INT-0267 Runs one print-failure detector in a process of its own
+def serve(detector: Any, source: IO[bytes], say: Any) -> None:
+    """Answer every picture until stdin closes."""
+    while len(head := source.read(4)) == 4:
+        jpeg = source.read(struct.unpack("<I", head)[0])
+        try:
+            if too_dark(jpeg):
+                say({"error": "the picture is too dark"})
+            else:
+                say({"score": round(min(1.0, max(0.0, detector.score(jpeg))), 4)})
+        except Exception as exc:  # noqa: BLE001 - the next picture may be fine
+            say({"error": str(exc) or type(exc).__name__})
+
+
+# @intent:INT-0267 Runs one print-failure detector in a process of its own
+def main(argv: list[str]) -> int:
+    from services.vision.detectors import DETECTORS
+
+    _background()
+    # stdout carries the answers; whatever a library prints goes to stderr
+    out = os.fdopen(os.dup(1), "w", encoding="utf-8")
+    os.dup2(2, 1)
+
+    # @intent:INT-0267 Runs one print-failure detector in a process of its own
+    def say(answer: dict[str, Any]) -> None:
+        out.write(json.dumps(answer) + "\n")
+        out.flush()
+
+    try:
+        detector = DETECTORS[argv[0]](Path(argv[1]))
+        if "--install" in argv[2:]:
+            detector.install()
+            say({"ready": True})
+            return 0
+        detector.load()
+    except Exception as exc:  # noqa: BLE001 - told to the operator
+        say({"error": str(exc) or type(exc).__name__})
+        return 1
+    say({"ready": True})
+    serve(detector, sys.stdin.buffer, say)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

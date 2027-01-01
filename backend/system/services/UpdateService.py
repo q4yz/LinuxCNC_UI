@@ -1,11 +1,4 @@
-"""System update — launch ``scripts/update.sh`` and report its progress.
-
-The script stops and restarts this very service, so the service cannot
-know when the update is finished. The script records every step in
-``UPDATE_STATUS_FILE`` (through ``scripts/update_status.py``) and the
-UI polls :meth:`UpdateService.status`; ``done`` is written only after
-the restarted services answered.
-"""
+"""System update — launch ``scripts/update.sh`` and report its progress."""
 from __future__ import annotations
 
 import json
@@ -57,6 +50,7 @@ class UpdateService:
 
     # -- status ---------------------------------------------------------- #
 
+    # @intent:INT-0084 Updates run as a detached script that reports progress through a status file
     def status(self) -> UpdateStatusResponse:
         """The last run's progress; ``idle`` when no update ever ran."""
         raw = self._read()
@@ -76,6 +70,7 @@ class UpdateService:
 
     # -- start ----------------------------------------------------------- #
 
+    # @intent:INT-0084 Updates run as a detached script that reports progress through a status file
     def start(self, mode: UpdateMode = "commit", tag: Optional[str] = None) -> str:
         """Launch the update detached; returns its run id.
 
@@ -85,6 +80,7 @@ class UpdateService:
         with self._start_lock:
             return self._start(mode, tag if mode == "release" else None)
 
+    # @intent:INT-0084 Updates run as a detached script that reports progress through a status file
     def _start(self, mode: UpdateMode, tag: Optional[str] = None) -> str:
         current = self.status()
         if current.state == "running":
@@ -111,6 +107,7 @@ class UpdateService:
                     run_id, mode, f" {tag}" if tag else "", self._log_file)
         return run_id
 
+    # @intent:INT-0084 Updates run as a detached script that reports progress through a status file
     def _launch(self, env: dict[str, str], mode: UpdateMode, tag: Optional[str] = None) -> None:
         """Detach ``update.sh`` from this Uvicorn process.
 
@@ -135,6 +132,7 @@ class UpdateService:
                 **popen_kwargs,
             )
 
+    # @intent:INT-0084 Updates run as a detached script that reports progress through a status file
     def _write_status(self, env: dict[str, str], state: str, phase: str, message: str = "") -> None:
         """Same writer the script uses, so there is one status format."""
         try:
@@ -147,6 +145,7 @@ class UpdateService:
 
     # -- helpers --------------------------------------------------------- #
 
+    # @intent:INT-0084 Updates run as a detached script that reports progress through a status file
     def _read(self) -> Optional[dict[str, Any]]:
         try:
             data = json.loads(self._status_file.read_text(encoding="utf-8"))
@@ -157,6 +156,7 @@ class UpdateService:
             return None
         return data if isinstance(data, dict) else None
 
+    # @intent:INT-0084 Updates run as a detached script that reports progress through a status file
     @staticmethod
     def _is_stale(status: UpdateStatusResponse) -> bool:
         if not status.updated_at:
@@ -173,6 +173,7 @@ class UpdateService:
 _SERVICE_INSTANCE: Optional[UpdateService] = None
 
 
+# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
 def get_update_service() -> UpdateService:
     global _SERVICE_INSTANCE
     if _SERVICE_INSTANCE is None:
@@ -180,6 +181,7 @@ def get_update_service() -> UpdateService:
     return _SERVICE_INSTANCE
 
 
+# @intent:INT-0084 Updates run as a detached script that reports progress through a status file
 def set_update_service(service: Optional[UpdateService]) -> None:
     global _SERVICE_INSTANCE
     _SERVICE_INSTANCE = service

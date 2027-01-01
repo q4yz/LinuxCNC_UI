@@ -1,5 +1,5 @@
 // The 3D viewer: height shading + depth fog on the toolpath lines, the
-// "Printed only" checkbox, and its jog pad locked while the machine runs
+// eyes that show / hide things, and its jog pad locked while the machine runs
 // or is busy.
 
 import { test } from "node:test";
@@ -27,15 +27,17 @@ test("only the toolpath fades with distance", () => {
   const viewer = read("components/NgcCoordinateSystemViewer.vue");
   assert.match(viewer, /scene\.fog = new THREE\.Fog/);
   assert.match(viewer, /vertexColors: true, fog: true/);
-  assert.match(viewer, /color: 0x334155, depthWrite: false, fog: false/); // grid
+  assert.match(viewer, /color: sceneColors\.value\.grid, depthWrite: false, fog: false/); // grid
   assert.match(viewer, /color: 0xef4444, fog: false/);                    // machine limits
   assert.match(viewer, /updateFog\(\)/);
 });
 
-test("Printed only sits under the view buttons and filters the lines", () => {
+test("the eyes under the view buttons hide the unprocessed path, the working area and the machine", () => {
   const viewer = read("components/NgcCoordinateSystemViewer.vue");
-  assert.match(viewer, /data-test="viewer-printed-only"/);
-  assert.match(viewer, /v-model="printedOnly" type="checkbox"/);
+  for (const flag of ["showUnprocessed", "showWorkArea", "showMachine"]) {
+    assert.match(viewer, new RegExp(`<EyeToggle [^>]*v-model="${flag}"`));
+  }
+  assert.match(viewer, /limitsGroup\.visible = on/);
   assert.match(viewer, /if \(printedOnly\.value && !isCut\) continue/);
 });
 

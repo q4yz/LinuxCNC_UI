@@ -15,6 +15,7 @@ let intervalId: ReturnType<typeof setInterval> | null = null
 
 // Pretty JSON, but an array of plain values (numbers, strings, ...) on one
 // line: "homed": [0, 0, 0] instead of one line per entry.
+// @intent:INT-0361 DebugPanel
 function formatState(value: unknown): string {
   // An array holding no object / array: join its lines (JSON strings never
   // contain a raw newline, so this only removes the layout whitespace).
@@ -24,6 +25,7 @@ function formatState(value: unknown): string {
   )
 }
 
+// @intent:INT-0361 DebugPanel
 function snapshot() {
   const s = servo.status
   throttledState.value = {
@@ -65,7 +67,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <BaseCard title="Raw Machine State (3s Snapshot)" class="overflow-hidden">
+  <BaseCard title="Raw Machine State" class="overflow-hidden">
     <div class="p-4 bg-gray-900 overflow-x-auto">
       <pre class="text-xs text-green-400 font-mono"><code>{{ formatState(throttledState) }}</code></pre>
     </div>

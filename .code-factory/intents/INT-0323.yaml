@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0323
+title: "[output_pin NAME] -> webgui_connections.hal"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: OutputPinWebguiMapper
+symbolKind: file
+reason: |-
+  ``[output_pin NAME]`` -> `webgui_connections.hal`: the UI side
+  (`.agent/component/io_pins.md`; the realtime half is `OutputPinHalMapper`).
+  ``IoService`` (machine backend) owns the ``webgui.<id>`` pins.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.509Z
+updatedAt: 2026-12-28T23:01:18.142Z
+anchorHashes:
+  backend/system/services/halcompiler/components/OutputPinWebguiMapper.py#method:INT-0323:connect: sha256:e2ddc5dbab9873fe

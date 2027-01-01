@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0202
+title: Base-thread snapshot endpoint
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: BaseThreadRouter
+symbolKind: file
+reason: |-
+  Base-thread snapshot endpoint.
+
+  LinuxCNC's runtime uses two parallel threads:
+  * a fast **servo thread** that handles time-critical work.
+  * a slower **base thread** that handles bookkeeping (UI updates, status reporting).
+
+  The web UI mirrors that split via `/ws/telemetry` and this endpoint.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.452Z
+updatedAt: 2026-12-28T23:01:18.090Z
+anchorHashes:
+  backend/machine/routers/BaseThreadRouter.py#method:INT-0202:get_base_thread_snapshot: sha256:474c2ff6731e894f

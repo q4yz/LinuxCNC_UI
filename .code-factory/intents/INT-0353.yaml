@@ -1,0 +1,69 @@
+schemaVersion: 1
+id: INT-0353
+title: Introspection of the preloaded HAL pin containers
+status: ACTIVE
+language: python
+framework: fastapi
+layer: generator
+symbolName: PinCatalog
+symbolKind: file
+reason: |-
+  Introspection of the preloaded HAL pin containers.
+
+  The machine.hal template must list *every* pin the ``webgui`` userspace
+  component exposes, together with a description of where it should be
+  connected. The containers already exist — the services preload them at
+  startup from the active ``hardware.json`` (see ``main.py``:
+
+      tool_service.preload_hal_pins()
+      sensor_service.preload_hal_pins()
+      state_service.preload_hal_pins()
+      HalPin.initialize_component()
+
+  ) and by contract no pins are ever added at runtime. This module walks
+  those frozen dataclass containers (``SpindleDigitalPins``,
+  ``SpindleAnalogPins``, ``HeaterPins``, ``ExtruderPins``,
+  ``TemperaturePin``, ``EStopPin``) via :func:`dataclasses.fields` and
+  derives a flat, human-readable catalog:
+
+  * the concrete ``HalPin`` subclass determines direction —
+    ``ReadOnlyDynamicHalPin`` registers ``HAL_IN`` (something must *drive*
+    the pin: ``net <sig> => webgui.<pin>``), ``ReadWriteDynamicHalPin``
+    registers ``HAL_OUT`` (the pin *drives* something:
+    ``net <sig> <= webgui.<pin>``),
+  * ``StaticHalPin`` values are configuration constants (min/max RPM,
+    temperature limits) — documented, never wired,
+  * ``UnconnectedHalPin`` slots are placeholders the runtime mappers
+    deliberately left blank — listed for completeness.
+
+  The DTO dataclasses stay dumb; all introspection lives here.
+  Connection suggestions are a pure data table
+  (:data:`CONNECT_HINTS`) — documentation only, no runtime effect —
+  and name generic LinuxCNC HAL components (``stepgen.N.*``,
+  ``pid.N.*``, ...), not the Remora-specific firmware pin space the
+  now-retired compiler pipeline used.
+
+  Related: INT-0079 (Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - "_valid_dicts stays separate from HardwareConfigService._entries_with_id (same id filter): that service lives in the machine backend, which the system backend cannot import. Change both together."
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.520Z
+updatedAt: 2026-12-28T23:26:22.736Z
+anchorHashes:
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:short_pin: sha256:56f61ff3c74b3fbe
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:total_pins: sha256:6b5f4e4f87359f31
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:groups: sha256:ebb0dc7cf6235bc1
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:for_group: sha256:4f2d9a55d529d4b3
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:_type_label: sha256:ae372cda62c1650c
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:_hint_for: sha256:21027e849c2191d7
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:_describe_leaf: sha256:6a96771d4f4b5f85
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:_is_pin_container: sha256:103687f4091380e1
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:_describe_container: sha256:957efd34f7c177df
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:build_catalog_from_containers: sha256:f0c70276a477f9da
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:_build_default_containers: sha256:402e9b9608a8b785
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:_valid_dicts: sha256:8e74160a6d796642
+  backend/system/services/machinetemplates/PinCatalog.py#method:INT-0353:build_pin_catalog: sha256:e33dde5cbb3cf0de

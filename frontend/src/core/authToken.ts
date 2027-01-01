@@ -1,8 +1,6 @@
 // The session token of the logged-in account (#131), kept on this
 // device so a login lasts (the token does not expire; the backend ends
-// it on a password change or "log out everywhere"). Read by every
-// request: the generated client (``services/apiClient``) and the
-// WebSockets (``withToken``). No token = a viewer.
+// it on a password change or "log out everywhere").
 
 const KEY = "linuxcnc-ui.session-token";
 type Listener = (token: string | null) => void;
@@ -10,6 +8,7 @@ const listeners = new Set<Listener>();
 
 let memory: string | null = null;
 
+// @intent:INT-0441 The session token of the logged-in account
 function storage(): Storage | null {
   try {
     return typeof window !== "undefined" ? window.localStorage : null;
@@ -18,6 +17,7 @@ function storage(): Storage | null {
   }
 }
 
+// @intent:INT-0441 The session token of the logged-in account
 export function getToken(): string | null {
   try {
     return storage()?.getItem(KEY) ?? memory;
@@ -26,6 +26,7 @@ export function getToken(): string | null {
   }
 }
 
+// @intent:INT-0441 The session token of the logged-in account
 export function setToken(token: string | null): void {
   memory = token;
   try {
@@ -38,12 +39,14 @@ export function setToken(token: string | null): void {
 }
 
 /** Called when the token changes (login, logout): sockets reconnect with it. */
+// @intent:INT-0441 The session token of the logged-in account
 export function onTokenChange(listener: Listener): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
 /** A WebSocket URL with the token (browsers cannot send headers there). */
+// @intent:INT-0441 The session token of the logged-in account
 export function withToken(url: string): string {
   const token = getToken();
   if (!token) return url;

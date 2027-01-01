@@ -1,29 +1,15 @@
-"""``machine.ini`` renderer.
-
-Unlike the earlier, fully-commented skeleton, this renders a
-**live** INI: every section LinuxCNC needs to actually load a
-configuration is populated with either a known-good default (lifted
-from a real, working PrintNC machine — see
-``machine_config/example/PrintNC-WEBGUI``) or a value derived from
-the source profile's ``.cfg`` limits via :class:`AxisBuilder`. The
-goal is "it compiles and LinuxCNC can start it" — not "it's a fully
-tuned, ready-to-cut machine". Kinematics are assumed ``trivkins``
-(see :mod:`.generator`); an axis can still drive more than one joint
-(e.g. a dual-motor gantry axis), which is why ``coordinates=`` can
-repeat a letter (``XYYZ``) and ``[KINS] JOINTS`` counts joints, not
-axis letters.
-"""
+"""``machine.ini`` renderer."""
 
 from __future__ import annotations
 
 import math
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Sequence
 
 from domain_file_services import paths
 from mappers.machineconfig import heater_ini_section
 
-from models.machineconfig.HardwareJsonModels import Ace, FilamentChange
+from models.machineconfig.HardwareJsonModels import Ams, FilamentChange, IoStepperJson
 from models.machineconfig.LinuxCNCModels import Axis
 
 #: Documented defaults for PID fields no schema carries yet — see
@@ -118,6 +104,7 @@ ARC_BLEND = {
 LINEAR_AXES = frozenset("XYZUVW")
 
 
+# @intent:INT-0355 machine.ini renderer
 def _traj_max_velocity(axes: List[Axis], corexy: bool = False) -> float:
     """``[TRAJ] MAX_LINEAR_VELOCITY``: the fastest linear axis (rotary
     A/B/C, e.g. an extruder, never sets the path speed), on CoreXY at
@@ -132,6 +119,7 @@ def _traj_max_velocity(axes: List[Axis], corexy: bool = False) -> float:
     return min(cap, corexy_cap) if corexy_cap is not None else cap
 
 
+# @intent:INT-0355 machine.ini renderer
 def _corexy_path_cap(axes: List[Axis]) -> float | None:
     """The fastest path a CoreXY's belt motors can follow (mm/s).
 
@@ -151,6 +139,7 @@ def _corexy_path_cap(axes: List[Axis]) -> float | None:
     return min(caps) / math.sqrt(2) if caps else None
 
 
+# @intent:INT-0355 machine.ini renderer
 def _fmt(value: float) -> str:
     """Format a float without noisy trailing precision (``100.0``, not
     ``100.00000001`` or a bare ``100``)."""
@@ -158,20 +147,24 @@ def _fmt(value: float) -> str:
     return text if "." in text else f"{text}.0"
 
 
+# @intent:INT-0355 machine.ini renderer
 def _posix(path) -> str:
     return str(path).replace("\\", "/")
 
 
+# @intent:INT-0355 machine.ini renderer
 def _coordinates(axes: List[Axis]) -> str:
     """``trivkins coordinates=`` string — one letter per joint, so a
     dual-motor axis repeats its letter (e.g. ``XYYZ``)."""
     return "".join(axis.letter * max(len(axis.joints), 1) for axis in axes)
 
 
+# @intent:INT-0355 machine.ini renderer
 def _joint_count(axes: List[Axis]) -> int:
     return sum(max(len(axis.joints), 1) for axis in axes)
 
 
+# @intent:INT-0355 machine.ini renderer
 def _render_axis_section(axis: Axis, accel_scale: float = 1.0) -> List[str]:
     """``accel_scale``: CoreXY X / Y (0.5) — a belt motor sees up to
     ``a_X + a_Y``, so halving the Cartesian axis acceleration keeps each
@@ -192,6 +185,7 @@ def _render_axis_section(axis: Axis, accel_scale: float = 1.0) -> List[str]:
     return lines
 
 
+# @intent:INT-0355 machine.ini renderer
 def _render_joint_section(joint, accel_scale: float = 1.0, motor_accel_factor: float = 1.0) -> List[str]:
     """``accel_scale``: CoreXY X / Y (0.5) so ``a_X + a_Y <= max_accel``.
     ``motor_accel_factor``: CoreXY X / Y (2.0) — ``STEPGEN_MAXACCEL`` is the
@@ -218,6 +212,7 @@ def _render_joint_section(joint, accel_scale: float = 1.0, motor_accel_factor: f
     ]
 
 
+# @intent:INT-0355 machine.ini renderer
 def _render_heater_section(tool: Dict[str, Any]) -> List[str]:
     """A `[<SECTION>]PID_*` block for one PID-controlled heater.
 
@@ -252,6 +247,7 @@ def _render_heater_section(tool: Dict[str, Any]) -> List[str]:
     ]
 
 
+# @intent:INT-0355 machine.ini renderer
 def _ui_home(axes: List[Axis]) -> List[str]:
     """``X = <HOME>`` ... for X, Y, Z: the first joint's ``HOME`` (0 for
     an axis the machine does not have) — read by ``g28.ngc``."""
@@ -264,31 +260,29 @@ def _ui_home(axes: List[Axis]) -> List[str]:
     return lines
 
 
-#: [ace] values the tool change's NGC reads (the rest is the backend's).
-_ACE_NGC_KEYS = (
+#: [ams] values the tool change's NGC reads.
+_AMS_NGC_KEYS = (
+    "bowden_length", "feed_speed", "retract_speed", "approach_length", "approach_speed", "unload_length",
     "park_x", "park_y", "z_lift", "cutter_start_x", "cutter_start_y", "cutter_end_x", "cutter_end_y",
     "cutter_speed", "cut_retract", "sensor_to_nozzle", "load_speed", "purge_length", "purge_speed", "timeout",
 )
 
 
-def _ace_section(ace: Ace) -> List[str]:
-    """``[ACE]`` for ``ace_change.ngc``: positions and lengths, the cutter
-    flag, and the motion I/O channels of the backend handshake."""
-    from core import ace_contract
-
-    values = ace.model_dump()
+# @intent:INT-0355 machine.ini renderer
+def _ams_section(ams: Ams) -> List[str]:
+    """``[AMS]`` for ``ams_change.ngc`` / ``ams_load.ngc`` / ``ams_unload.ngc``:
+    positions, lengths, speeds, slot count and cutter flag."""
+    values = ams.model_dump()
     return [
-        "[ACE]",
-        *(f"{k.upper()} = {_fmt(values[k])}" for k in _ACE_NGC_KEYS),
-        f"CUTTER = {1 if ace.cutter else 0}",
-        f"REQUEST_OUTPUT = {ace_contract.REQUEST_DOUT}",
-        f"SLOT_OUTPUT = {ace_contract.SLOT_AOUT}",
-        f"DONE_INPUT = {ace_contract.DONE_DIN}",
-        f"ERROR_INPUT = {ace_contract.ERROR_DIN}",
+        "[AMS]",
+        *(f"{k.upper()} = {_fmt(values[k])}" for k in _AMS_NGC_KEYS),
+        f"CUTTER = {1 if ams.cutter else 0}",
+        f"SLOTS = {ams.slot_count}",
         "",
     ]
 
 
+# @intent:INT-0355 machine.ini renderer
 def render_ini_template(
     machine_name: str,
     axes: List[Axis],
@@ -298,8 +292,10 @@ def render_ini_template(
     homing_override: bool = False,
     remaps: List[str] | None = None,
     filament_change: FilamentChange | None = None,
-    ace: Ace | None = None,
+    ams: Ams | None = None,
+    io_steppers: Sequence[IoStepperJson] = (),
     shaper_types: Dict[str, int] | None = None,
+    base_thread: bool = False,
 ) -> str:
     """Render a live, loadable ``machine.ini``.
 
@@ -350,7 +346,7 @@ def render_ini_template(
     traj_default_velocity = min(traj_max_velocity, max(traj_max_velocity * 0.1, 1.0))
 
     lines: List[str] = [
-        "# machine.ini - generated by the LinuxCNC_UI machine templates",
+        "# machine.ini - generated by the Kutter machine templates",
         f"# Machine: {machine_name}",
         "#",
         "# This INI is meant to load and run in LinuxCNC (trivkins), not to",
@@ -375,10 +371,11 @@ def render_ini_template(
         "[RS274NGC]",
         "PARAMETER_FILE = linuxcnc.var",
         f"RS274NGC_STARTUP_CODE = {PATH_MODE}",
-        f"USER_M_PATH = {_posix(paths.M_CODES_DIR)}",
+        # First match wins: the operator's own files, then the defaults.
+        f"USER_M_PATH = {_posix(paths.USER_M_CODES_DIR)}:{_posix(paths.M_CODES_DIR)}",
         # ``o<name> call`` (macros / probing cycles) looks subroutines up
         # here; m_codes/ holds g28.ngc (and the Marlin user M-codes).
-        f"SUBROUTINE_PATH = {_posix(paths.MACROS_DIR)}:{_posix(paths.M_CODES_DIR)}"
+        f"SUBROUTINE_PATH = {_posix(paths.USER_M_CODES_DIR)}:{_posix(paths.MACROS_DIR)}:{_posix(paths.M_CODES_DIR)}"
         + (f":{SUBROUTINES_DIR}" if mdi_commands else ""),
         # after every abort (m_codes/on_abort.ngc): the velocity extrusion
         # ratio back to 0 (core.velocity_extrusion)
@@ -390,15 +387,19 @@ def render_ini_template(
         "[UI_HOME]",
         *_ui_home(axes),
         "",
+        # Fixed motion I/O channel map (num_dio=16 num_aio=16).
+        *__import__("core.motion_io", fromlist=["ini_lines"]).ini_lines(),
         # M600 (m_codes/m600.ngc reads these; REMAP=M600 above).
         *(["[FILAMENT_CHANGE]", *(f"{k.upper()} = {_fmt(v)}" for k, v in filament_change.model_dump().items()), ""]
           if filament_change else []),
-        # M640 P<slot> (m_codes/ace_change.ngc reads these; the backend the rest).
-        *(_ace_section(ace) if ace else []),
+        # M640 P<slot> (m_codes/ams_change.ngc reads these).
+        *(_ams_section(ams) if ams else []),
+        # The motor numbers for o<io_move*>: #<_ini[IO_STEPPER]REWIND>.
+        *(["[IO_STEPPER]", *(f"{m.id.upper()} = {m.motor_id}" for m in io_steppers), ""] if io_steppers else []),
         "[EMCMOT]",
         "EMCMOT = motmod",
         "COMM_TIMEOUT = 30.0",
-        "BASE_PERIOD = 100000",
+        *(["BASE_PERIOD = 100000"] if base_thread else []),
         "SERVO_PERIOD = 1000000",
         "",
         "[HAL]",

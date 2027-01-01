@@ -1,8 +1,5 @@
 """Log line tagging, bounded tail reading, and merged multi-source console
-log formatting for ``MachineLifecycleService``.
-
-Extracted from ``MachineLifecycleService.py`` with zero circular imports.
-"""
+log formatting for ``MachineLifecycleService``."""
 from __future__ import annotations
 
 import logging
@@ -18,6 +15,11 @@ logger = logging.getLogger("backend.system.machine_lifecycle")
 #: Console log for started LinuxCNC sessions (repository root).
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_CONSOLE_LOG = REPO_ROOT / "logs" / "linuxcnc_console.log"
+
+#: The console log is rotated at a session start once it is this big;
+#: two old files are kept (``.1``, ``.2``). It grew to 185 MB on a CB1.
+CONSOLE_LOG_MAX_BYTES = 10 * 1024 * 1024
+CONSOLE_LOG_BACKUPS = 2
 
 #: LinuxCNC's own launcher redirects its stdout/stderr to these two
 #: files under the user's home directory the moment it decides it's
@@ -42,6 +44,7 @@ CRASH_LOG_LINES = 30
 LogSource: TypeAlias = tuple[str, Path, Callable[[str], str]]
 
 
+# @intent:INT-0337 Log line tagging
 def tag_linuxcnc_line(line: str) -> str:
     """``LinuxCNC: `` in front of a LinuxCNC log line the UI did not
     tag itself (``UI: ``, ``core.ui_log``); blank lines stay blank."""
@@ -50,11 +53,13 @@ def tag_linuxcnc_line(line: str) -> str:
     return LINUXCNC_PREFIX + line
 
 
+# @intent:INT-0337 Log line tagging
 def tag_ui_line(line: str) -> str:
     """``UI: `` in front of a line of the UI's own log file."""
     return f"{UI_PREFIX}{line}" if line.strip() else line
 
 
+# @intent:INT-0337 Log line tagging
 def linuxcnc_sources(
     console_log: Path = DEFAULT_CONSOLE_LOG,
     home_print_log: Path = DEFAULT_HOME_PRINT_LOG,
@@ -69,6 +74,7 @@ def linuxcnc_sources(
     ]
 
 
+# @intent:INT-0337 Log line tagging
 def read_log_tail(path: Path, max_bytes: int = LOG_TAIL_MAX_BYTES) -> Optional[str]:
     """Last ``max_bytes`` bytes of ``path`` (seeking from the end so a
     log grown across many sessions is never loaded into memory in full),
@@ -87,6 +93,7 @@ def read_log_tail(path: Path, max_bytes: int = LOG_TAIL_MAX_BYTES) -> Optional[s
         return None
 
 
+# @intent:INT-0337 Log line tagging
 def merged_tail(
     sources: List[LogSource],
     lines: int,
@@ -130,3 +137,25 @@ __all__ = [
     "tag_linuxcnc_line",
     "tag_ui_line",
 ]
+
+
+# @intent:INT-0337 Log line tagging
+def rotate_if_large(
+    path: Path, max_bytes: int = CONSOLE_LOG_MAX_BYTES, backups: int = CONSOLE_LOG_BACKUPS
+) -> bool:
+    """Move ``path`` to ``path.1`` (``.1`` to ``.2`` ...) once it is
+    ``max_bytes`` or more; ``True`` when it was rotated. Called before a
+    session opens the log, so no writer holds the old file. A rotation
+    that fails only costs the rotation."""
+    try:
+        if path.stat().st_size < max_bytes:
+            return False
+        for index in range(backups - 1, 0, -1):
+            older = path.with_name(f"{path.name}.{index}")
+            if older.exists():
+                os.replace(older, path.with_name(f"{path.name}.{index + 1}"))
+        os.replace(path, path.with_name(f"{path.name}.1"))
+    except OSError:
+        return False
+    logger.info("Rotated %s (over %d bytes).", path, max_bytes)
+    return True

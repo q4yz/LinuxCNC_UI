@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0319
+title: The UI's MCU reset -> webgui_connections.hal
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: McuResetWebguiMapper
+symbolKind: file
+reason: |-
+  The UI's MCU reset -> `webgui_connections.hal`.
+
+  `McuService.reset_mcus()` (machine backend) pulses
+  ``webgui.<mcu_id>-reset`` True -> False for every resettable MCU (a
+  Remora board that declared a ``board_reset_pin``). This binds that pin to
+  the Remora driver's ``PRU-reset`` input — a plain passthrough net, the
+  same shape as the E-stop binding (`EstopWebguiMapper`).
+
+  Which MCUs qualify and the pin's name come from the runtime's own
+  `McuMapper`, so the compiler can never net a ``webgui.*`` pin the
+  runtime does not register (a HAL load error).
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.509Z
+updatedAt: 2026-12-28T23:01:18.140Z
+anchorHashes:
+  backend/system/services/halcompiler/components/McuResetWebguiMapper.py#method:INT-0319:connect: sha256:eac6f0c07f9a83d1

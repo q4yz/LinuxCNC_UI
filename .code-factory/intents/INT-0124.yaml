@@ -1,0 +1,38 @@
+schemaVersion: 1
+id: INT-0124
+title: Klipper lines typed into an already converted .ngc (the editor)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: ngc_klipper
+symbolKind: file
+reason: |-
+  Klipper lines typed into an already converted ``.ngc`` (the editor).
+
+  The G-code converter runs on an upload; a ``.ngc`` saved from the editor
+  is written as it is. LinuxCNC refuses a raw ``BED_MESH_CALIBRATE
+  ADAPTIVE=1`` ("Bad character 'b' used") or ``LINE_PURGE`` in a program,
+  so saving a program passes it through :func:`fix_klipper_lines` first:
+
+  * ``Z_TILT_ADJUST`` / ``BED_MESH_CALIBRATE [ADAPTIVE=1]`` — commented out
+    and added to the ``; LINUXCNC_UI_PRESTART:`` header line (run before
+    the program, as on an upload);
+  * ``LINE_PURGE`` / ``ADAPTIVE_PURGE`` — the purge line
+    (``core.gcode_purge``) from the file's ``; LINUXCNC_UI_BOUNDS:``.
+
+  Everything else is left as it is. A file with none of these comes back
+  unchanged (the same string).
+
+  Related: INT-0025 (Uploaded slicer G-code is converted line by line into LinuxCNC NGC)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.419Z
+updatedAt: 2026-12-28T23:01:18.056Z
+anchorHashes:
+  backend/common/core/ngc_klipper.py#method:INT-0124:fix_klipper_lines: sha256:f1ba57ceb3d01ffb
+  backend/common/core/ngc_klipper.py#method:INT-0124:_with_prestart: sha256:584354625549d343

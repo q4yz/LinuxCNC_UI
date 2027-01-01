@@ -18,6 +18,7 @@ from MachineConfigParser import (
 from services.halcompiler import compile_machine_hal, render_webgui_connections, validate_machine
 from services.halcompiler.HalAssembler import HalAssembler
 from services.halcompiler.HalPinValidator import HalPinValidator
+from tests.hal_wires import wires
 
 CFG = """
 [mcu]
@@ -93,7 +94,7 @@ def test_host_loads_rpi_monitor_once_with_its_zone(tmp_path):
     hal = compile_machine_hal(_payload(tmp_path))
     assert hal.count("loadusr -Wn rpi-monitor") == 1
     assert HOST_LOAD in hal
-    assert "net host-PV <= rpi-monitor.cpu-temp" in hal
+    assert "net host-PV <= rpi-monitor.cpu-temp" in wires(hal)
 
 
 def test_host_without_zone_uses_the_component_default(tmp_path):
@@ -106,9 +107,9 @@ def test_mcu_takes_the_next_free_pv_with_its_module(tmp_path):
     payload = _payload(tmp_path)
     hal = compile_machine_hal(payload)
     # bed PV.0, chamber PV.1, then the MCU's own temperature.
-    assert "net bed-PV <= remora.PV.0" in hal
-    assert "net chamber-PV <= remora.PV.1" in hal
-    assert "net mcu-PV <= remora.PV.2" in hal
+    assert "net bed-PV <= remora.PV.0" in wires(hal)
+    assert "net chamber-PV <= remora.PV.1" in wires(hal)
+    assert "net mcu-PV <= remora.PV.2" in wires(hal)
     modules = json.loads(HalAssembler(payload).assemble().files["config_mcu.txt"])["Modules"]
     assert {"Name": "mcu_temp", "Thread": "Servo", "Type": "MCU Temperature", "Comment": "mcu",
             "PV[i]": 2} in modules
@@ -140,7 +141,7 @@ def test_hal_pin_of_a_user_hal_component(tmp_path):
     # Wired after user.hal (which loads the component), not in machine.hal.
     assert "mysensor" not in compile_machine_hal(payload, USER_HAL)
     lines = render_webgui_connections(payload).splitlines()
-    assert lines.index("net probe-PV <= mysensor.temp") < lines.index("net probe-PV => webgui.probe")
+    assert "net probe-PV mysensor.temp => webgui.probe" in lines
 
 
 def test_hal_pin_nothing_loads(tmp_path):

@@ -1,16 +1,4 @@
 // Probing cycle -> macro mapping for ``ProbingPanel.vue``.
-//
-// Each cycle the panel offers maps onto one ``.ngc`` subroutine in
-// ``macros/`` and the positional arguments its ``(Call: ...)`` header
-// documents. The panel's own settings (probe diameter, feedrate)
-// fill the arguments every cycle shares; anything cycle-specific
-// (search distance, boss diameter, ...) is asked for in a dialog —
-// ``PROBE_CYCLE_FIELDS`` lists exactly those per cycle + mode.
-//
-// Directions follow the grid diagram: top = +Y, right = +X.
-// Inside (pocket) the probe travels *toward* the wall named by the
-// tile; outside (block) it sits beyond that edge and travels back
-// toward the part, so every direction flips.
 
 export type ProbeMode = "inside" | "outside";
 
@@ -60,15 +48,18 @@ const CORNER_INSIDE: Record<string, [Dir, Dir]> = {
   "corner-br": [1, -1],
 };
 
+// @intent:INT-0440 Probing cycle -> macro mapping for ProbingPanel.vue
 function isEdge(cycle: ProbeCycle): boolean {
   return cycle in EDGE_INSIDE;
 }
 
+// @intent:INT-0440 Probing cycle -> macro mapping for ProbingPanel.vue
 function isCorner(cycle: ProbeCycle): boolean {
   return cycle in CORNER_INSIDE;
 }
 
 /** The extra values the dialog asks for, in display order. */
+// @intent:INT-0440 Probing cycle -> macro mapping for ProbingPanel.vue
 export function probeCycleFields(cycle: ProbeCycle, mode: ProbeMode): ProbeField[] {
   if (isEdge(cycle)) return [SEARCH_DIST];
   // An inside corner starts in the pocket's corner — there is nothing
@@ -93,6 +84,7 @@ export function probeCycleFields(cycle: ProbeCycle, mode: ProbeMode): ProbeField
 }
 
 /** Human-readable title for the dialog header. */
+// @intent:INT-0440 Probing cycle -> macro mapping for ProbingPanel.vue
 export function probeCycleTitle(cycle: ProbeCycle, mode: ProbeMode): string {
   const where = mode === "inside" ? "Inside" : "Outside";
   if (cycle === "circle") return mode === "inside" ? "Bore Center (Inside Circle)" : "Boss Center (Outside Circle)";
@@ -106,6 +98,7 @@ export function probeCycleTitle(cycle: ProbeCycle, mode: ProbeMode): string {
  * Build the macro name + positional arguments for a cycle. ``values``
  * holds the dialog's answers, keyed by ``ProbeField.key``.
  */
+// @intent:INT-0440 Probing cycle -> macro mapping for ProbingPanel.vue
 export function buildProbeCall(
     cycle: ProbeCycle,
     mode: ProbeMode,

@@ -1,0 +1,53 @@
+schemaVersion: 1
+id: INT-0096
+title: UI settings are typed setting objects in one registry, stored by the backend
+status: ACTIVE
+language: typescript
+framework: vue
+layer: settings
+symbolName: BaseSetting
+symbolKind: class
+reason: |-
+  The frontend owns every setting's type, default and validation (the backend only stores JSON), and the Settings view must render editors for all of them.
+
+  Base class for every UI setting.
+
+    export const estopDisablesPower = new CheckboxSetting(
+      "Machine", "Turn power off on E-Stop", "machine.estop_disables_power", false);
+
+    if (estopDisablesPower.value) { ... }      // anywhere, reactive
+
+  A setting is defined once in ``settings/definitions/*`` (eagerly
+  imported), registers itself, shows up in the generated Settings view
+  under its category, and is persisted in the system service's single
+  settings store under its namespaced key.
+
+  Value semantics:
+    * normal: ``value`` = stored value, or the default until/unless one
+      is stored (UI-only settings — a default is fine).
+    * ``critical``: something outside this browser depends on it (the
+      camera supervisor reads it). Never served from the session cache:
+      ``value`` is ``null`` until a fresh ``load()`` has read it.
+
+  Subclasses must not declare class fields: field initializers run after
+  ``super()``, i.e. after registration. Type config (options, min/max)
+  goes through ``options.config`` so it is part of the signature used to
+  detect conflicting definitions.
+whyThisWorkedBest: A BaseSetting subclass per type with a lazily loaded editor, registered in one cached registry, makes a new setting one definition; page layouts are one such setting.
+alternativesRejected:
+  - "Settings typed in the backend: every UI option needed a backend change."
+lessonsLearned: []
+invariants:
+  - Every setting has a key, a type, a default and validation in its definition.
+tags:
+  - settings
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-28T23:01:18.040Z
+anchorHashes:
+  frontend/src/settings/core/BaseSetting.ts#method:INT-0096:fmt: sha256:23aac41f92d5fb5f
+  frontend/src/settings/core/BaseSetting.ts#method:INT-0096:signature: sha256:e9447a9fdd331677
+  frontend/src/settings/core/BaseSetting.ts#method:INT-0096:hydrate: sha256:a59c3bc7b6a396ee
+  frontend/src/settings/core/BaseSetting.ts#method:INT-0096:load: sha256:63bc8e8005720f5f
+  frontend/src/settings/core/BaseSetting.ts#method:INT-0096:save: sha256:71fe046526d89216
+  frontend/src/settings/core/BaseSetting.ts#method:INT-0096:reset: sha256:afe990e7af149410

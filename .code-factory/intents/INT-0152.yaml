@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: INT-0152
+title: Demo heaters for the mock (no LinuxCNC / HAL)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: demo_tools
+symbolKind: file
+reason: |-
+  Demo heaters for the mock (no LinuxCNC / HAL): an extruder and a
+  heated bed, so the Tools panel and the temperature plot have something
+  to show on a development PC whose machine has no heaters (a CNC
+  profile, or no machine at all).
+
+  Added only when the active ``hardware.json`` declares no extruder and
+  no heated bed, and only in mock mode. ``LINUXCNC_UI_MOCK_DEMO_TOOLS=0``
+  turns it off. The mock simulates them like configured ones
+  (:class:`MockHeater`: heats at 2 °C/s, cools at 0.5 °C/s).
+
+  Related: INT-0039 (The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.441Z
+updatedAt: 2026-12-28T23:01:18.069Z
+anchorHashes:
+  backend/common/hardware/mock/demo_tools.py#method:INT-0152:enabled: sha256:333da159e914c03a
+  backend/common/hardware/mock/demo_tools.py#method:INT-0152:with_demo_tools: sha256:fefb0c846cb2fcac

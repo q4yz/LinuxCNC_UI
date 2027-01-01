@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0542
+title: '"⋮" actions menu for a list row'
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: ActionMenu
+symbolKind: file
+reason: |-
+  "⋮" actions menu for a list row. The dropdown is teleported to <body>
+  with fixed positioning, so a scrolling list never clips it; it opens
+  upwards when there is no room below. Closes on outside click, Escape,
+  scroll and resize. Emits `select` with the chosen item's key.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.557Z
+updatedAt: 2026-12-28T23:01:18.234Z
+anchorHashes:
+  frontend/src/ui/ActionMenu.vue#method:INT-0542:place: sha256:cf39d11cecb7e08c
+  frontend/src/ui/ActionMenu.vue#method:INT-0542:onOutside: sha256:09eef18cb38c3b82
+  frontend/src/ui/ActionMenu.vue#method:INT-0542:onKey: sha256:b600f6cb21d55a69
+  frontend/src/ui/ActionMenu.vue#method:INT-0542:listen: sha256:09373e4c6bb3933b
+  frontend/src/ui/ActionMenu.vue#method:INT-0542:toggle: sha256:2eb8e7635216b59f
+  frontend/src/ui/ActionMenu.vue#method:INT-0542:close: sha256:8302360ae429313c
+  frontend/src/ui/ActionMenu.vue#method:INT-0542:choose: sha256:92807f8b0be2ef37

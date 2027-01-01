@@ -1,203 +1,261 @@
-"""The AMS ([ams]): the node protocol, the client against the simulated
-node, and a whole tool change through AceService's HAL hand-over."""
+"""The AMS ([ams]) as a pure HAL-pin service driving io-<board>.manual.* and
+webgui.io-abort — no serial client, no Python io_board protocol."""
 from __future__ import annotations
 
-import asyncio
+import threading
+import time
 
 import pytest
-from models.machineconfig.HardwareJsonModels import AmsJson, AmsSlotJson
-from services.filament.AceService import AcePins, AceService
-from services.filament.ams import (
-    AmsClient,
-    AmsError,
-    AmsStatus,
-    checksum,
-    encode_line,
-    parse_line,
-    pin_flags,
-)
-from services.filament.ams.sim import SimulatedAmsNode
-from tests.test_ace_changer import config as ace_config
-from tests.test_ace_service import FakePin, until
-
-SPM = 100.0  # steps per mm of every simulated slot
+from core import motion_io
+from exceptions import BadRequestError, ConflictError, ServiceUnavailableError
+from models.AmsModels import AmsMaterial
+from models.machineconfig.HardwareJsonModels import Ams
+from services.filament.AmsService import AmsPins, AmsService
 
 
-def config(slots: int = 4, **overrides):
-    ams = AmsJson(baud=115200, accel=500, slots=[
-        AmsSlotJson(index=i, step_pin=f"PB_{i}", dir_pin=f"!PC_{i}", enable_pin="!PC_13",
-                    sensor_pin=f"^PA_{i}", steps_per_mm=SPM)
-        for i in range(slots)])
-    return ace_config(serial="sim", bowden_length=600, approach_length=50, unload_length=650,
-                      feed_speed=100, retract_speed=100, approach_speed=50, ams=ams, **overrides)
+class _Pin:
+    def __init__(self, value: object = 0) -> None:
+        self.value = value
+
+    def read(self) -> object:
+        return self.value
+
+    def write(self, value: object) -> None:
+        self.value = value
+
+    get = read
+    set = write
+    get_value = read
+    set_value = write
 
 
-def run(coro):
-    return asyncio.run(asyncio.wait_for(coro, 60))
+class _FakeHal:
+    """In-memory HAL responder for AmsPins implementing the level-ack handshake."""
+
+    def __init__(self) -> None:
+        self.pins = AmsPins(
+            connected=_Pin(True),
+            current=_Pin(-1.0),
+            abort=_Pin(False),
+            manual_start=_Pin(False),
+            manual_motor=_Pin(0.0),
+            manual_distance=_Pin(0.0),
+            manual_speed=_Pin(0.0),
+            manual_stop=_Pin(0.0),
+            manual_done=_Pin(True),
+            manual_error=_Pin(False),
+            manual_on_sensor=_Pin(False),
+            manual_moved=_Pin(0.0),
+            manual_error_code=_Pin(0.0),
+            slot_sensors={0: _Pin(True), 1: _Pin(False)},
+        )
+        self.moves: list[tuple[int, float, float, int]] = []
+        self.abort_pulses = 0
+        self.next_error: int = motion_io.ERR_OK
+        self.next_on_sensor: bool = False
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._loop, daemon=True)
+        self._thread.start()
+
+    def _loop(self) -> None:
+        prev_start = False
+        prev_abort = False
+        pending_done = False
+        while not self._stop.is_set():
+            start = bool(self.pins.manual_start.get())
+            abort = bool(self.pins.abort.get())
+            if abort and not prev_abort:
+                self.abort_pulses += 1
+            prev_abort = abort
+
+            if pending_done and not start:
+                self.pins.manual_done.set(True)
+                pending_done = False
+
+            if start and not prev_start:
+                motor = int(round(float(self.pins.manual_motor.get())))
+                dist = float(self.pins.manual_distance.get())
+                speed = float(self.pins.manual_speed.get())
+                stop_mode = int(round(float(self.pins.manual_stop.get())))
+                self.moves.append((motor, dist, speed, stop_mode))
+                self.pins.manual_done.set(False)
+                self.pins.manual_error.set(self.next_error != motion_io.ERR_OK)
+                self.pins.manual_error_code.set(float(self.next_error))
+                self.pins.manual_on_sensor.set(self.next_on_sensor)
+                self.pins.manual_moved.set(0.0 if self.next_error else dist)
+                pending_done = True
+            prev_start = start
+            time.sleep(0.002)
+
+    def stop(self) -> None:
+        self._stop.set()
+        self._thread.join(timeout=1.0)
 
 
-# -- protocol ---------------------------------------------------------------- #
-
-def test_lines_and_checksums():
-    assert checksum("ab") == ord("a") ^ ord("b")
-    line = encode_line(7, "MOVE 0 100 2000 0")
-    assert line.startswith(b"7 MOVE 0 100 2000 0 *") and line.endswith(b"\n")
-    body = "7 ok run 1 0 5:3"
-    parsed = parse_line(f"{body} *{checksum(body):02X}\r\n")
-    assert parsed is not None and parsed.seq == 7 and parsed.kind == "ok"
-    status = AmsStatus.parse(parsed.fields)
-    assert status.state == "run" and status.input(0) and not status.input(1)
-    assert status.motors[0].position == 5 and status.motors[0].moving and status.motors[0].enabled
-    assert parse_line(f"{body} *00") is None             # wrong checksum
-    assert parse_line(body) is None                      # none
-    event = parse_line(f"! boot ams 1 X *{checksum('! boot ams 1 X'):02X}")
-    assert event is not None and event.seq is None and event.kind == "boot"
-    assert pin_flags("!^PA_5") == ("PA_5", True, 1)
-    assert pin_flags("~PB_1") == ("PB_1", False, 2)
-    assert pin_flags("PC_2") == ("PC_2", False, 0)
-
-
-# -- the client -------------------------------------------------------------- #
-
-async def connected(cfg, sim):
-    client = AmsClient(sim, cfg, request_timeout=0.2, reconnect_s=0.05)
-    client.start()
-    assert await client.wait_connected(2)
-    return client
+def _ams() -> Ams:
+    return Ams.model_validate({
+        "toolhead_sensor": "toolhead_filament",
+        "bowden_length": 500.0,
+        "feed_speed": 25.0,
+        "retract_speed": 25.0,
+        "approach_length": 50.0,
+        "approach_speed": 10.0,
+        "unload_length": 550.0,
+        "timeout": 30.0,
+        "park_x": 0.0,
+        "park_y": 0.0,
+        "z_lift": 5.0,
+        "cutter_speed": 20.0,
+        "cut_retract": 5.0,
+        "sensor_to_nozzle": 60.0,
+        "load_speed": 10.0,
+        "purge_length": 40.0,
+        "purge_speed": 5.0,
+        "accel": 500.0,
+        "slots": [
+            {"index": 0, "step_pin": "ams:PC2", "dir_pin": "ams:PB9", "enable_pin": "!ams:PC3", "sensor_pin": "^ams:PA5", "steps_per_mm": 141.59},
+            {"index": 1, "step_pin": "ams:PB8", "dir_pin": "ams:PB7", "enable_pin": "!ams:PC3", "sensor_pin": "^ams:PA6", "steps_per_mm": 141.59},
+        ],
+    })
 
 
-def test_client_configures_the_node():
-    async def go():
-        cfg = config(slots=2)
-        sim = SimulatedAmsNode(cfg, speedup=50)
-        client = await connected(cfg, sim)
-        sent = [line.rsplit(" *", 1)[0].split(" ", 1)[1] for line in sim.lines]
-        assert sent[:2] == ["HELLO", "CLEAR"]
-        # dir inverted (bit 0), enable active low (no bit 1); sensor pull-up (2), not inverted
-        assert "MOTOR 0 PB_0 PC_0 PC_13 1" in sent and "INPUT 0 PA_0 2" in sent
-        assert "MOTOR 1 PB_1 PC_1 PC_13 1" in sent and "COMMIT" in sent
-        assert client.info is not None and client.info.slots == 2 and "Simulated" in client.info.firmware
-        status = await client.get_status()
-        assert status.ready and [s.has_filament for s in status.slots] == [True, True]
-        sim.slot_filament[1] = False
-        assert [s.has_filament for s in (await client.get_status()).slots] == [True, False]
-        await client.stop()
+@pytest.mark.asyncio
+async def test_ams_service_reads_status_and_runs_manual_feed(tmp_path):
+    hal = _FakeHal()
+    try:
+        svc = AmsService(config=_ams(), pins=hal.pins, state_file=tmp_path / "ams.json", poll_s=0.002)
+        st = svc.state()
+        assert st.configured is True
+        assert st.connected is True
+        assert [s.status for s in st.slots] == ["ready", "empty"]
 
-    run(go())
+        await svc.feed(0, 25.0, 40.0)
+        assert hal.moves == [(0, 25.0, 40.0, motion_io.STOP_NONE)]
 
+        await svc.unwind(1, 15.0, 30.0)
+        assert hal.moves[-1] == (1, -15.0, 30.0, motion_io.STOP_NONE)
 
-def test_client_moves_in_mm():
-    async def go():
-        cfg = config(slots=2)
-        sim = SimulatedAmsNode(cfg, speedup=5)
-        client = await connected(cfg, sim)
-        await client.feed(1, 20, 10)                # 0.4 s at speedup 5
-        assert sim.lines[-1].startswith(f"{client._seq} MOVE 1 2000 1000 50000 *")
-        status = await client.get_status()
-        assert not status.ready and status.action == "feeding"
-        with pytest.raises(AmsError, match="busy"):
-            await client.feed(1, 5, 10)
-        await client.wait_ready(5)
-        assert sim.filament_at(19.9)
-        await client.unwind(1, 20, 100)
-        assert "MOVE 1 -2000" in sim.lines[-1]
-        await client.wait_ready(5)
-        with pytest.raises(ValueError):
-            await client.feed(2, 10, 10)            # no slot 2
-        with pytest.raises(ValueError):
-            await client.feed(0, 10, 0)
-        with pytest.raises(AmsError, match="no dryer"):
-            await client.start_drying(40, 60)
-        await client.start_feed_assist(0)
-        assert "ENABLE 0 0" in sim.lines[-1]
-        await client.stop()
-        assert any(" HALT " in line for line in sim.lines)
-
-    run(go())
+        svc.abort_all(True)
+        time.sleep(0.01)
+        svc.abort_all(False)
+        assert hal.abort_pulses >= 1
+    finally:
+        hal.stop()
 
 
-def test_client_retries_and_reconfigures_after_a_reset():
-    async def go():
-        cfg = config(slots=1)
-        sim = SimulatedAmsNode(cfg, speedup=50)
-        client = await connected(cfg, sim)
+@pytest.mark.asyncio
+async def test_ams_service_surfaces_gated_error(tmp_path):
+    from exceptions import ConflictError
 
-        # a lost reply: the same seq again, the node answers without running it twice
-        real_write = sim.write
-        drops = {"n": 1}
-
-        async def lossy(data: bytes) -> None:
-            await real_write(data)
-            if b"MOVE" in data and drops["n"]:
-                drops["n"] -= 1
-                sim._out = b""                  # the reply is lost on the line
-        sim.write = lossy
-        await client.feed(0, 10, 50)
-        moves = [line for line in sim.lines if " MOVE " in line]
-        assert len(moves) == 2 and moves[0] == moves[1]
-        await client.wait_ready(5)
-        assert sim.filament_at(9.9) and not sim.filament_at(10.5)    # moved once
-
-        # the node restarts: it says so, the client configures it again
-        commits = sum(" COMMIT " in line for line in sim.lines)
-        sim._state = "boot"
-        sim._motors.clear()
-        body = "! boot ams 1 Simulated"
-        sim._out += f"{body} *{checksum(body):02X}\n".encode()
-        await until(lambda: sum(" COMMIT " in line for line in sim.lines) > commits, 5)
-        assert await client.wait_connected(2)
-        await client.stop()
-
-    run(go())
+    hal = _FakeHal()
+    try:
+        hal.next_error = motion_io.ERR_GATED
+        svc = AmsService(config=_ams(), pins=hal.pins, state_file=tmp_path / "ams.json", poll_s=0.002)
+        with pytest.raises(ConflictError, match="E-stop"):
+            await svc.feed(0, 10.0, 20.0)
+    finally:
+        hal.stop()
 
 
-# -- the service: a tool change through the HAL hand-over ------------------------ #
+def test_the_material_of_a_slot_is_stored_and_reported(tmp_path):
+    path = tmp_path / "materials.json"
+    svc = AmsService(config=_ams(), state_file=tmp_path / "ams.json", materials_file=path)
+    assert svc.state().slots[0].material is None
 
-def test_tool_change_through_the_hand_over(tmp_path):
-    async def go():
-        cfg = config()
-        sim = SimulatedAmsNode(cfg, speedup=40)
-        pins = AcePins(request=FakePin(False), slot=FakePin(0.0), done=FakePin(False), error=FakePin(False),
-                       current=FakePin(-1.0))
+    petg = AmsMaterial(material="PETG", color="#FF8800", nozzle_temp=240, bed_temp=75)
+    svc.set_material(1, petg)
+    assert [s.material for s in svc.state().slots] == [None, petg]
 
-        def sensor(name):
-            return {"toolhead": sim.filament_at(cfg.bowden_length), "hub": sim.filament_at(50)}.get(name)
+    again = AmsService(config=_ams(), state_file=tmp_path / "ams.json", materials_file=path)
+    assert again.state().slots[1].material == petg
+    again.set_material(1, None)
+    assert again.state().slots[1].material is None
 
-        service = AceService(transport_factory=lambda _cfg: sim, sensor=sensor, pins=pins, config=cfg,
-                             state_file=tmp_path / "ams_state.json", poll_s=0.005)
-        await service.start()
-        service.changer._poll_s = 0.002
-        assert await service.client.wait_connected(2)
-        state = service.state()
-        assert state.kind == "ams" and state.slot_count == 4 and not state.has_dryer and state.connected
+    with pytest.raises(BadRequestError):
+        svc.set_material(2, petg)
+    with pytest.raises(ConflictError):
+        AmsService(materials_file=path).set_material(0, petg)
 
-        # M640 P2: load slot 2 to the toolhead sensor, then the motor lets go
-        pins.slot.value, pins.request.value = 2.0, True
-        await until(lambda: pins.done.value, 30)
-        assert pins.error.value is False and pins.current.value == 2.0, service.last_error
-        assert sim.filament_at(cfg.bowden_length)
-        assert any(" ENABLE 2 0 " in line for line in sim.lines)
-        pins.request.value = False
-        await until(lambda: not pins.done.value)
 
-        # M640 P0: unload slot 2, load slot 0
-        pins.slot.value, pins.request.value = 0.0, True
-        await until(lambda: pins.done.value, 30)
-        assert pins.error.value is False and pins.current.value == 0.0, service.last_error
-        pins.request.value = False
-        await until(lambda: not pins.done.value)
+@pytest.mark.parametrize("bad", [{"material": ""}, {"material": 'PLA"'}, {"material": "PLA", "color": "red"},
+                                 {"material": "PLA", "nozzle_temp": 900}])
+def test_a_material_the_slicer_could_not_read_is_refused(bad):
+    with pytest.raises(ValueError):
+        AmsMaterial.model_validate(bad)
 
-        # slot 3 empty: the change fails with a message
-        sim.slot_filament[3] = False
-        pins.slot.value, pins.request.value = 3.0, True
-        await until(lambda: pins.done.value, 30)
-        assert pins.error.value is True and "T3 has no filament" in service.last_error
-        pins.request.value = False
-        await until(lambda: not pins.done.value)
 
-        # no T4 on a 4-slot AMS; the dryer commands are refused
-        with pytest.raises(Exception, match="no dryer"):
-            await service.start_drying(40, 60)
-        await service.stop()
+def test_the_ngc_records_the_loaded_slot(tmp_path):
+    hal = _FakeHal()
+    try:
+        service = AmsService(config=_ams(), pins=hal.pins, state_file=tmp_path / "ams.json")
+        service._busy = True  # a manual move while the print is paused must not lose it
+        service.record_current(1)
+        assert hal.pins.current.get() == 1.0 and service.state().current_slot == 1
+        assert service._stored_slot() == 1
+        service.record_current(-2)
+        assert service.state().current_slot == -2
+        with pytest.raises(BadRequestError):
+            service.record_current(2)
+    finally:
+        hal.stop()
+    with pytest.raises(ConflictError):
+        AmsService(state_file=tmp_path / "none.json").record_current(0)
 
-    run(go())
+
+@pytest.mark.parametrize("analog, switch, tension, shown", [
+    (0.4567, None, 0.9, 0.4567),   # [analog_input]
+    (0.0, None, 0.9, 0.0),         # a reading of 0 is a reading
+    (None, True, 0.9, True),       # [input_pin]: on = under tension
+    (None, True, 0.1, False),      # ... reversed, as ams_feed.comp reads it
+    (None, None, 0.9, None),       # unreadable
+])
+def test_the_card_gets_the_buffer_reading(tmp_path, analog, switch, tension, shown):
+    config = _ams().model_copy(update={"buffer": "ams_buffer", "buffer_tension": tension})
+    asked: list[str] = []
+    service = AmsService(
+        config=config, state_file=tmp_path / "ams.json",
+        analog=lambda name: (asked.append(name), analog)[1],
+        sensor=lambda name: switch if name == "ams_buffer" else None,
+    )
+    buffer = service.state().buffer
+    assert buffer == shown and type(buffer) is type(shown)
+    assert asked == ["ams_buffer"]
+    assert AmsService(config=_ams(), state_file=tmp_path / "ams.json").state().buffer is None
+
+
+def test_following_and_enabled_are_the_real_state(tmp_path):
+    hal = _FakeHal()
+    try:
+        task = [4]
+        service = AmsService(config=_ams(), pins=hal.pins, state_file=tmp_path / "ams.json", task_state=lambda: task[0])
+        assert service.state().following is False  # a HAL without the mode pins
+        hal.pins.slot_modes = {0: _Pin(0), 1: _Pin(1)}
+        assert (service.state().following, service.state().enabled) == (False, True)  # a move is no following
+        hal.pins.slot_modes[1].set(2)
+        assert service.state().following is True
+        for task[0], enabled in ((1, False), (2, True), (3, True)):  # E-stop; reset; off
+            assert service.state().enabled is enabled
+    finally:
+        hal.stop()
+
+
+@pytest.mark.parametrize("command, current, homed, homes", [
+    ("M640 P0", -1, False, True),
+    ("M640 P-1", 0, False, True),
+    ("M640 P0", -1, True, False),    # X / Y are homed
+    ("M640 P0", 0, False, False),    # already loaded: the head stays
+    ("M640 P0", -2, False, False),   # unknown slot: the NGC refuses it
+    ("M641", 0, False, False),       # only the AMS motor moves
+    ("G0 X10", -1, False, False),
+])
+def test_a_typed_change_homes_x_and_y_first(tmp_path, monkeypatch, command, current, homed, homes):
+    import services.motion.HomingRoutineService as homing
+
+    started = []
+    fake = type("Homing", (), {"xy_homed": lambda self: homed, "start_xy": lambda self, then: started.append(then)})()
+    monkeypatch.setattr(homing, "get_homing_routine_service", lambda: fake)
+    svc = AmsService(config=_ams(), state_file=tmp_path / "ams.json")
+    svc._current = current
+    then = lambda: None  # noqa: E731
+    assert svc.home_xy_first(command, then) is homes
+    assert started == ([then] if homes else [])

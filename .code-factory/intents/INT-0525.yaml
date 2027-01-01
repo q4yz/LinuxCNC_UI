@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0525
+title: SensorColorsSetting
+status: ACTIVE
+language: typescript
+framework: vue
+layer: settings
+symbolName: SensorColorsSetting
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0096 (UI settings are typed setting objects in one registry, stored by the backend)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.554Z
+updatedAt: 2026-12-28T23:01:18.226Z
+anchorHashes:
+  frontend/src/settings/types/SensorColorsSetting.ts#method:INT-0525:validate: sha256:595e52f7891434da
+  frontend/src/settings/types/SensorColorsSetting.ts#method:INT-0525:setColor: sha256:af9e43d9420ba169

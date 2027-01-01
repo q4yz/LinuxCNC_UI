@@ -18,7 +18,13 @@ import type { ParsedSegment } from '../parsers/gcodeParser'
 import { MacroButton } from '../ui'
 import { macroButtons } from '../settings/definitions/machine'
 import { useRenderQuality } from '../composables/useRenderQuality'
+import EyeToggle from './viewer/EyeToggle.vue'
+import { useStoredFlag } from '../composables/useStoredFlag'
 import { useViewerGridSetting } from '../composables/useViewerGridSetting'
+import { machineModelsFacade } from '../facades/machineModelsFacade'
+import { MachineBody, bodyLights } from '../helpers/machineBody'
+import { sceneColors } from '../theme/theme'
+import { machineParts } from '../settings/definitions/viewer'
 
 
 // --- Interfaces & Types ---
@@ -125,31 +131,28 @@ const store = useMachineStore()
 const baseThreadStore = useBaseThreadStore()
 const { progress: baseThreadProgress, axes: baseThreadAxes } = storeToRefs(baseThreadStore)
 
-const COLOR_CUT_R = 0xf4 / 255
-const COLOR_CUT_G = 0x72 / 255
-const COLOR_CUT_B = 0xb6 / 255
-const COLOR_PENDING_R = 0x60 / 255
-const COLOR_PENDING_G = 0xa5 / 255
-const COLOR_PENDING_B = 0xfa / 255
-
 // Depth cues for the toolpath lines (one flat colour hid which line is
 // in front): each vertex is shaded by its height in the program (lower
 // layers darker), and the scene's fog — used by the toolpath material
 // only — fades lines away from the camera towards the background.
 const FOG_FAR_FADE = 0.5        // how much the farthest line fades (0 none, 1 gone)
-const BACKGROUND = '#1f2937'
 
-// The "Printed only" checkbox under the view buttons: only the part of
-// the program that already ran, else everything (pending and printed).
-const PRINTED_ONLY_KEY = 'ngcViewer.printedOnly'
-const readPrintedOnly = (): boolean => {
-  try { return localStorage.getItem(PRINTED_ONLY_KEY) === '1' } catch { return false }
-}
-const printedOnly = ref(readPrintedOnly())
-watch(printedOnly, (on) => {
-  try { localStorage.setItem(PRINTED_ONLY_KEY, on ? '1' : '0') } catch { /* private mode */ }
-  if (lastLoadedFilename) redrawToolpath()
+// The eyes under the view buttons; each browser remembers its choice.
+// Unprocessed path off: only the part of the program that already ran.
+const printedOnly = useStoredFlag('ngcViewer.printedOnly', false)
+const showUnprocessed = computed({ get: () => !printedOnly.value, set: (on) => { printedOnly.value = !on } })
+watch(printedOnly, () => { if (lastLoadedFilename) redrawToolpath() })
+// The machine's own parts (Settings > 3D machine model), moving with the
+// axes: a weak tablet may leave them out.
+const showMachine = useStoredFlag('ngcViewer.showMachine', true)
+// The bed area: the axis limits' outline and its grid.
+const showWorkArea = useStoredFlag('ngcViewer.showWorkArea', true)
+watch(showWorkArea, (on) => {
+  if (limitsGroup) limitsGroup.visible = on
+  requestRender()
 })
+const hasMachineParts = computed(() => (machineParts.value ?? []).some((part) => part.visible))
+const shownParts = computed(() => (showMachine.value ? machineParts.value ?? [] : []))
 
 // The printed (pink) part: only forward while a program runs — LinuxCNC's
 // motion_line reads 0 during M-codes, waits and sub-programs, which
@@ -173,6 +176,11 @@ let controls: OrbitControls | null = null
 let toolheadGroup: THREE.Group | null = null
 let toolheadMesh: THREE.Mesh | null = null
 let limitsGroup: THREE.Group | null = null
+// What lies on the bed: toolpath, grid, origins. Moves with the part that
+// carries the print; stays put without one.
+let workGroup: THREE.Group | null = null
+let machineBody: MachineBody | null = null
+let bodyFramed = false
 let gridMesh: THREE.LineSegments | null = null
 let toolpathLine: THREE.LineSegments | null = null
 let wcsMarkerGroup: THREE.Group | null = null
@@ -188,6 +196,7 @@ let resizeObserver: ResizeObserver | null = null
 // GPU-less target: most of the time this viewer is on screen,
 // nothing is moving, so the RAF loop below does almost no work.
 let needsRender = true
+// @intent:INT-0368 NgcCoordinateSystemViewer
 function requestRender(): void {
   needsRender = true
 }
@@ -202,8 +211,10 @@ let lastLoadedFilename = ''
 const parsedCache = new Map<string, ParsedSegment[]>()
 
 // --- Coordinate-system helpers ---
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const formatOffset = (axis: number[] | null | undefined): string => {
   if (!Array.isArray(axis) || axis.length < 3) return '0,0,0'
+  // @intent:INT-0368 NgcCoordinateSystemViewer
   const fmt = (n: number) => (Number.isFinite(n) ? n.toFixed(2) : '0')
   return `${fmt(axis[0])},${fmt(axis[1])},${fmt(axis[2])}`
 }
@@ -336,6 +347,8 @@ onBeforeUnmount(() => {
   if (animationFrameId) cancelAnimationFrame(animationFrameId)
   if (resizeObserver && container.value) resizeObserver.unobserve(container.value)
   if (renderer) renderer.dispose()
+  machineBody?.dispose()
+  machineBody = null
 
   if (scene) {
     scene.traverse((object: THREE.Object3D) => {
@@ -362,6 +375,7 @@ onBeforeUnmount(() => {
   stopAllJogging()
 })
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const cleanMaterial = (material: THREE.Material) => {
   material.dispose()
   for (const key of Object.keys(material)) {
@@ -372,6 +386,7 @@ const cleanMaterial = (material: THREE.Material) => {
   }
 }
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const initThreeJS = () => {
   if (!container.value) return
   // DIAGNOSTIC: WebGL context creation is the single most expensive
@@ -385,13 +400,16 @@ const initThreeJS = () => {
   const height = container.value.clientHeight
 
   scene = new THREE.Scene()
-  scene.background = new THREE.Color(BACKGROUND)
+  scene.background = new THREE.Color(sceneColors.value.background)
   // near / far follow the camera every frame (updateFog)
-  scene.fog = new THREE.Fog(BACKGROUND, 1, 1000)
+  scene.fog = new THREE.Fog(sceneColors.value.background, 1, 1000)
 
   const cncSpace = new THREE.Group()
   cncSpace.rotation.x = -Math.PI / 2
-  scene.add(cncSpace)
+  scene.add(cncSpace, ...bodyLights())
+  workGroup = new THREE.Group()
+  machineBody = new MachineBody(machineModelsFacade.load, onBodyChanged)
+  cncSpace.add(workGroup, machineBody.group)
 
   const initialFrame = cameraFrameFor(cameraMode.value, cameraDistance.value)
 
@@ -442,7 +460,7 @@ const initThreeJS = () => {
   renderer.domElement.style.touchAction = 'pan-y'
 
   const axesHelper = new THREE.AxesHelper(100)
-  cncSpace.add(axesHelper)
+  workGroup.add(axesHelper)
 
   toolheadGroup = new THREE.Group()
   const geometry = new THREE.ConeGeometry(5, 20, 16)
@@ -464,10 +482,11 @@ const initThreeJS = () => {
   updateToolheadPosition()
 
   limitsGroup = new THREE.Group()
-  cncSpace.add(limitsGroup)
+  limitsGroup.visible = showWorkArea.value
+  workGroup.add(limitsGroup)
 
   wcsMarkerGroup = new THREE.Group()
-  cncSpace.add(wcsMarkerGroup)
+  workGroup.add(wcsMarkerGroup)
 
   resizeObserver = new ResizeObserver(entries => {
     if (!renderer || !camera) return
@@ -483,10 +502,17 @@ const initThreeJS = () => {
   resizeObserver.observe(container.value)
 }
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const updateToolheadPosition = () => {
   if (!toolheadGroup || !store.status.position) return
   const [x, y, z] = store.status.position
-  toolheadGroup.position.set(x, y, z)
+  // a part that carries the print takes the toolpath along, and the head
+  // stands where it does on the machine: with a bed at -Z it stays at one
+  // height, with the nozzle still on the print
+  machineBody?.setPosition([x, y, z])
+  const [dx, dy, dz] = machineBody?.printOffset() ?? [0, 0, 0]
+  workGroup?.position.set(dx, dy, dz)
+  toolheadGroup.position.set(x + dx, y + dy, z + dz)
   // DIAGNOSTIC: no dead-zone/throttle any more — this fires on every
   // position update the servo thread delivers (up to 10 Hz), exactly
   // as often as requestRender() gets called for it. console.count
@@ -496,7 +522,27 @@ const updateToolheadPosition = () => {
   requestRender()
 }
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
+function onBodyChanged(loaded: boolean): void {
+  requestRender()
+  // all models are there: step back so the whole machine is in the picture
+  if (loaded && !bodyFramed && machineBody?.settled() && machineBody.bounds()) {
+    bodyFramed = true
+    setCameraMode(cameraMode.value)
+  }
+}
+
+// @intent:INT-0368 NgcCoordinateSystemViewer
+const syncMachineBody = () => {
+  // the models are only fetched once the viewer is on screen
+  if (!machineBody || !props.active) return
+  machineBody.setParts(shownParts.value)
+  updateToolheadPosition()
+}
+
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const setupWatchers = () => {
+  watch([shownParts, () => props.active], syncMachineBody, { immediate: true })
   // Not `{ deep: true }` — ServoThreadState.patch() always reassigns
   // `position` as a whole new array on change (`[...delta.position]`),
   // never mutates it in place, so a shallow reference-change watch
@@ -611,9 +657,11 @@ const cameraFrameFor = (mode: CameraMode, distance: number): {
   }
 }
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const easeInOutCubic = (t: number): number =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const setCameraMode = (mode: CameraMode) => {
   if (!camera || !controls) return
   cameraMode.value = mode
@@ -628,17 +676,25 @@ const setCameraMode = (mode: CameraMode) => {
   if (renderer) {
     renderer.domElement.style.touchAction = mode === 'free' ? 'none' : 'pan-y'
   }
+  const target = new THREE.Vector3(0, 0, 0)
+  const body = machineBody?.bounds()?.getBoundingSphere(new THREE.Sphere())
+  if (body) {
+    // the whole machine, seen from the same direction (45 degree lens)
+    target.copy(body.center)
+    frame.pos.setLength(Math.max(frame.pos.length(), body.radius * 2.6)).add(target)
+  }
   cameraTween = {
     startTime: performance.now(),
     duration: 400,
     fromPos: camera.position.clone(),
     toPos: frame.pos,
     fromTarget: controls.target.clone(),
-    toTarget: new THREE.Vector3(0, 0, 0),
+    toTarget: target,
   }
   requestRender()
 }
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const advanceCameraTween = () => {
   if (!cameraTween || !camera || !controls) return
   const elapsed = performance.now() - cameraTween.startTime
@@ -666,6 +722,7 @@ const jogLocked = computed(() =>
   systemState.value === SystemState.BUSY)
 watch(jogLocked, (locked) => { if (locked) stopAllJogging() })
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const jogStart = (axis: number, direction: number) => {
   if (jogLocked.value) return
   if (!isFocused.value && !jogPadBindings.value.some(b => b.axis === axis)) return
@@ -674,6 +731,7 @@ const jogStart = (axis: number, direction: number) => {
   void store.jogContinuous(axis, velocity)
 }
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const jogStop = (axis: number) => {
   if (!activeJogAxes.value.has(axis)) return
   const next = new Set(activeJogAxes.value)
@@ -682,6 +740,7 @@ const jogStop = (axis: number) => {
   void store.jogStop(axis)
 }
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const stopAllJogging = () => {
   const axes = Array.from(activeJogAxes.value)
   activeJogAxes.value = new Set()
@@ -689,6 +748,7 @@ const stopAllJogging = () => {
   for (const axis of axes) void store.jogStop(axis)
 }
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const isTypingInField = (): boolean => {
   if (typeof document === 'undefined') return false
   const element = document.activeElement as HTMLElement
@@ -705,6 +765,7 @@ const isTypingInField = (): boolean => {
   return element.tagName === 'TEXTAREA' || element.isContentEditable
 }
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const handleKeyDown = (event: KeyboardEvent) => {
   if (isTypingInField()) return
   if (!isFocused.value) return
@@ -733,6 +794,7 @@ const handleKeyDown = (event: KeyboardEvent) => {
   jogStart(binding.axis, binding.direction)
 }
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const handleKeyUp = (event: KeyboardEvent) => {
   if (!keysHeldForJog.value.has(event.code)) return
   const next = new Set(keysHeldForJog.value)
@@ -745,8 +807,10 @@ const handleKeyUp = (event: KeyboardEvent) => {
   jogStop(binding.axis)
 }
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const handleWindowBlur = () => stopAllJogging()
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const onFocusOut = (event: FocusEvent) => {
   const containerEl = container.value?.parentElement
   if (containerEl && !containerEl.contains(event.relatedTarget as Node | null)) {
@@ -759,6 +823,7 @@ const onFocusOut = (event: FocusEvent) => {
 // Machine limits box & Custom Rectangular Grid                           //
 // ---------------------------------------------------------------------- //
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const setMachineLimits = (limits: MachineLimits | null) => {
   // DIAGNOSTIC: disposes and rebuilds the grid + outline geometry —
   // axis limits are entirely static machine config (fetched once,
@@ -814,7 +879,7 @@ const setMachineLimits = (limits: MachineLimits | null) => {
   }
 
   const gridGeometry = new THREE.BufferGeometry().setFromPoints(gridPoints)
-  const gridMaterial = new THREE.LineBasicMaterial({ color: 0x334155, depthWrite: false, fog: false })
+  const gridMaterial = new THREE.LineBasicMaterial({ color: sceneColors.value.grid, depthWrite: false, fog: false })
   const grid = new THREE.LineSegments(gridGeometry, gridMaterial)
   // Optional (Settings > 3D Viewer): the outline above stays visible
   // either way — this only hides the finer grid lines, both to give
@@ -825,6 +890,7 @@ const setMachineLimits = (limits: MachineLimits | null) => {
   gridMesh = grid
 }
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const loadProgramToolpath = async (filename: string) => {
   if (!scene || !filename) return
   // the path under nc_files/ (a test print is calibration/<name>.ngc):
@@ -853,6 +919,7 @@ const loadProgramToolpath = async (filename: string) => {
   redrawToolpath()
 }
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const redrawToolpath = () => {
   if (!scene || !lastLoadedFilename) return
   const segments = parsedCache.get(lastLoadedFilename)
@@ -870,6 +937,11 @@ const redrawToolpath = () => {
   updateWcsMarker()
 }
 
+/** ``#rrggbb`` as the 0..1 numbers of a colour buffer, without THREE.Color's colour-space conversion. */
+// @intent:INT-0368 NgcCoordinateSystemViewer
+const rgbOf = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const replaceToolpathMesh = (segments: ParsedSegment[], motion: number = motionLine.value) => {
   console.log(`[NgcViewer] replaceToolpathMesh() — rebuilding ${segments.length} segments`)
   clearToolpathMesh()
@@ -884,8 +956,11 @@ const replaceToolpathMesh = (segments: ParsedSegment[], motion: number = motionL
     zMin = Math.min(zMin, seg.from[2], seg.to[2])
     zMax = Math.max(zMax, seg.from[2], seg.to[2])
   }
+  // @intent:INT-0368 NgcCoordinateSystemViewer
   const shade = (z: number): number => heightShade(z, zMin, zMax)
 
+  const cut = rgbOf(sceneColors.value.cut)
+  const pending = rgbOf(sceneColors.value.pending)
   const flat = new Float32Array(segments.length * 6)
   const colors = new Float32Array(segments.length * 6)
   let count = 0
@@ -894,9 +969,7 @@ const replaceToolpathMesh = (segments: ParsedSegment[], motion: number = motionL
     const isCut = motion > 0 && seg.sourceLine < motion
     if (printedOnly.value && !isCut) continue
     const i = count++
-    const r = isCut ? COLOR_CUT_R : COLOR_PENDING_R
-    const g = isCut ? COLOR_CUT_G : COLOR_PENDING_G
-    const b = isCut ? COLOR_CUT_B : COLOR_PENDING_B
+    const [r, g, b] = isCut ? cut : pending
 
     let g5xX = 0, g5xY = 0, g5xZ = 0
     if (seg.wcsIndex === activeIdx) {
@@ -928,10 +1001,11 @@ const replaceToolpathMesh = (segments: ParsedSegment[], motion: number = motionL
   geometry.computeBoundingSphere()
   const material = new THREE.LineBasicMaterial({ vertexColors: true, fog: true })
   toolpathLine = new THREE.LineSegments(geometry, material)
-  if (scene) scene.children[0].add(toolpathLine)
+  workGroup?.add(toolpathLine)
   requestRender()
 }
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const clearToolpathMesh = () => {
   if (!toolpathLine) return
   if (toolpathLine.geometry) toolpathLine.geometry.dispose()
@@ -944,6 +1018,7 @@ const clearToolpathMesh = () => {
   requestRender()
 }
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const clearToolpath = () => {
   clearToolpathMesh()
   if (lastLoadedFilename) parsedCache.delete(lastLoadedFilename)
@@ -963,6 +1038,7 @@ const clearToolpath = () => {
 
 const WCS_MARKER_ARM_LENGTH = 12
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const updateWcsMarker = () => {
   // DIAGNOSTIC: only ever called from redrawToolpath() — see the log
   // there for the full "why did this fire" context.
@@ -997,6 +1073,7 @@ const updateWcsMarker = () => {
 // The fog spans the toolpath as seen from the camera now: its nearest
 // point full colour, its farthest FOG_FAR_FADE towards the background.
 const fogCenter = new THREE.Vector3()
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const updateFog = () => {
   const fog = scene?.fog
   if (!(fog instanceof THREE.Fog) || !camera) return
@@ -1014,6 +1091,7 @@ const updateFog = () => {
   fog.far = fog.near + (2 * radius) / FOG_FAR_FADE
 }
 
+// @intent:INT-0368 NgcCoordinateSystemViewer
 const animate = () => {
   if (!props.active) {
     // Parked off-route (see App.vue's shared-instance Teleport):
@@ -1080,6 +1158,16 @@ watch(showGrid, (visible) => {
   if (gridMesh) gridMesh.visible = visible
   requestRender()
 })
+
+// Dark or light theme, live: recolour the scene, redraw the lines.
+watch(sceneColors, (colors) => {
+  if (!scene) return
+  scene.background = new THREE.Color(colors.background)
+  scene.fog?.color.set(colors.background)
+  if (gridMesh?.material instanceof THREE.LineBasicMaterial) gridMesh.material.color.set(colors.grid)
+  redrawToolpath()
+  requestRender()
+})
 </script>
 
 <template>
@@ -1115,20 +1203,18 @@ watch(showGrid, (visible) => {
         tabindex="-1"
         @click="setCameraMode(m.id)"
         :class="cameraMode === m.id
-          ? 'bg-blue-600 text-white'
+          ? 'bg-blue-600 text-on-primary'
           : 'bg-gray-800 text-gray-300 hover:bg-gray-700'"
         class="px-2.5 py-1 text-xs rounded transition-colors focus:outline-none"
       >{{ m.label }}</button>
     </div>
 
-    <!-- Below the view buttons: printed part only, or everything -->
-    <label
-      class="absolute top-14 left-4 flex items-center gap-2 bg-gray-900/80 backdrop-blur border border-gray-700 rounded-lg px-2.5 py-1 text-xs text-gray-300 cursor-pointer select-none pointer-events-auto"
-      data-test="viewer-printed-only"
-    >
-      <input v-model="printedOnly" type="checkbox" tabindex="-1" class="h-3.5 w-3.5 accent-blue-500">
-      Printed only
-    </label>
+    <!-- Below the view buttons: what is shown -->
+    <div class="absolute top-14 left-4 flex flex-col items-start gap-1 pointer-events-auto">
+      <EyeToggle v-model="showUnprocessed" label="Unprocessed path" data-test="viewer-show-unprocessed" />
+      <EyeToggle v-model="showWorkArea" label="Working area" data-test="viewer-show-work-area" />
+      <EyeToggle v-if="hasMachineParts" v-model="showMachine" label="Machine" data-test="viewer-show-machine" />
+    </div>
 
     <!-- Direction buttons (bigger touch targets) -->
     <template v-if="isPlanarView">
@@ -1148,7 +1234,7 @@ watch(showGrid, (visible) => {
           jogLocked
             ? 'bg-gray-900/60 text-gray-600 cursor-not-allowed opacity-60'
             : activeJogAxes.has(b.axis)
-              ? 'bg-blue-600 text-white'
+              ? 'bg-blue-600 text-on-primary'
               : 'bg-gray-900/80 text-gray-200 hover:bg-gray-700',
         ]"
         @mousedown.prevent="jogStart(b.axis, b.direction)"
@@ -1227,7 +1313,7 @@ input[type="range"]::-webkit-slider-thumb {
   height: 16px;
   width: 16px;
   border-radius: 50%;
-  background: #3b82f6;
+  background: var(--color-blue-500);
   cursor: pointer;
   margin-top: -5px;
 }
@@ -1235,14 +1321,14 @@ input[type="range"]::-webkit-slider-runnable-track {
   width: 100%;
   height: 6px;
   cursor: pointer;
-  background: #4b5563;
+  background: var(--color-gray-600);
   border-radius: 3px;
 }
 input[type="range"]::-moz-range-thumb {
   height: 16px;
   width: 16px;
   border-radius: 50%;
-  background: #3b82f6;
+  background: var(--color-blue-500);
   cursor: pointer;
   border: none;
 }
@@ -1250,7 +1336,7 @@ input[type="range"]::-moz-range-track {
   width: 100%;
   height: 6px;
   cursor: pointer;
-  background: #4b5563;
+  background: var(--color-gray-600);
   border-radius: 3px;
 }
 </style>

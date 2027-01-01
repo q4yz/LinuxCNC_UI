@@ -1,0 +1,46 @@
+schemaVersion: 1
+id: INT-0566
+title: Record the progress of a system update for the UI
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: update_status
+symbolKind: file
+reason: |-
+  Record the progress of a system update for the UI.
+
+  Called by ``scripts/update.sh`` at every step; the system service
+  serves the file at ``GET /api/v1/system/update/status`` and the update
+  screen polls it. ``done`` is written only as the very last step — after
+  the services were restarted and answered a health check — so the UI
+  never finishes early.
+
+      update_status.py <state> <phase> [message]
+
+      state: running | done | failed
+      phase: free text shown on the update screen (pull, dependencies, ...)
+
+  Environment (set by the system service when it launches the update):
+      UPDATE_STATUS_FILE   where to write (default backend/data/update_status.json)
+      UPDATE_RUN_ID        id of this update run ("manual" when run by hand)
+      UPDATE_MODE          commit | release (set by update.sh)
+
+  Standard library only — it runs while the backend services are down.
+
+  Related: INT-0084 (Updates run as a detached script that reports progress through a status file)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.562Z
+updatedAt: 2026-12-28T23:01:18.244Z
+anchorHashes:
+  scripts/update_status.py#method:INT-0566:_now: sha256:f9c4ede904e25f85
+  scripts/update_status.py#method:INT-0566:_commit: sha256:bce0a53c92e60d4b
+  scripts/update_status.py#method:INT-0566:_log_tail: sha256:91d7652ff88bdba1
+  scripts/update_status.py#method:INT-0566:_read: sha256:79d45bc2dd09ee07
+  scripts/update_status.py#method:INT-0566:_write: sha256:d8506b9545bdd89f
+  scripts/update_status.py#method:INT-0566:main: sha256:004f77029d9be280

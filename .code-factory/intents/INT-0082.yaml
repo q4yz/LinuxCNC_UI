@@ -1,0 +1,58 @@
+schemaVersion: 1
+id: INT-0082
+title: The assistant reaches the machine only through the MCP server's agent-role tools
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: AgentMcpService
+symbolKind: class
+reason: |-
+  An AI assistant may read and act on the machine, but never with more rights than the agent role, and machine actions need the operator's approval.
+
+  The MCP server for the assistant (``/mcp`` on the system backend).
+
+  Its tools are the backends' OpenAPI operations
+  (:mod:`core.openapi_tools`), read from each backend's live
+  ``/openapi.json`` — no tool is defined here. A backend that is down
+  (the machine backend while LinuxCNC is stopped) simply contributes no
+  tools until it is back.
+
+  Every call goes to the REST API with the agent token
+  (:mod:`core.agent_token`), so the backend treats it as the ``agent``
+  role and its permission check decides — whoever connects to ``/mcp``
+  gets the agent's rights, never more.
+
+  Operations the agent may only use after the operator confirms
+  (``x-agent: confirm``) wait in :mod:`services.AgentConfirmationService`
+  until the operator approves or denies them in the assistant panel; an
+  approved one is sent with a signed approval of exactly that request
+  (:mod:`core.agent_approval`), which the backend checks.
+
+  Transport: MCP Streamable HTTP, stateless, JSON responses.
+whyThisWorkedBest: The MCP tools are the backends' OpenAPI operations and every call goes to the REST API with the agent token, so the backends' permission check decides; confirm routes wait for the operator's card and carry a single-use approval.
+alternativesRejected:
+  - "Tools implemented in the MCP server: a second code path with its own permissions."
+lessonsLearned: []
+invariants:
+  - Whoever connects to /mcp gets the agent's rights, never more.
+tags:
+  - agent
+  - mcp
+linkedIssueId: null
+createdAt: 2026-12-07T20:25:07.000Z
+updatedAt: 2026-12-29T23:58:51.472Z
+anchorHashes:
+  backend/system/services/AgentMcpService.py#method:INT-0082:actions_allowed: sha256:794ccb800a701bf6
+  backend/system/services/AgentMcpService.py#method:INT-0082:offer_confirm: sha256:4283efa5e0f4c692
+  backend/system/services/AgentMcpService.py#method:INT-0082:_backend_tools: sha256:5240b059d357eeb8
+  backend/system/services/AgentMcpService.py#method:INT-0082:tools: sha256:9c0b558e9adb17e7
+  backend/system/services/AgentMcpService.py#method:INT-0082:call: sha256:8196e75e707b7ea9
+  backend/system/services/AgentMcpService.py#method:INT-0082:_error: sha256:19462fb1110788f6
+  backend/system/services/AgentMcpService.py#method:INT-0082:_result: sha256:714712e75b2f351a
+  backend/system/services/AgentMcpService.py#method:INT-0082:_mcp_tool: sha256:7a9c7f034f20b6a4
+  backend/system/services/AgentMcpService.py#method:INT-0082:build_server: sha256:69d1a6b088bdd6a4
+  backend/system/services/AgentMcpService.py#method:INT-0082:list_tools: sha256:f3573f6635841417
+  backend/system/services/AgentMcpService.py#method:INT-0082:call_tool: sha256:a99b97b13c6355e7
+  backend/system/services/AgentMcpService.py#method:INT-0082:run: sha256:b0ce0be2f71e9911
+  backend/system/services/AgentMcpService.py#method:INT-0082:_ensure_manager: sha256:1877735e1e1ea80b

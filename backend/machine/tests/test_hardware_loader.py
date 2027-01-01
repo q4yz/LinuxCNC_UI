@@ -1,10 +1,8 @@
 """Tests for the hardware config loader.
 
-The loader lives in :mod:`services.machine.HardwareConfigService` and is
-re-exported through :mod:`services.temperature.temperature_config` as
-:func:`get_temperature_sensors`. The helper resolves the default
-machine's ``hardware.json`` path (overridable via ``active_path``)
-and returns a list of normalised sensor dicts.
+The loader lives in :mod:`services.machine.HardwareConfigService`. It
+resolves the default machine's ``hardware.json`` path (overridable via
+``active_path``) and returns the entries of a section.
 """
 from __future__ import annotations
 
@@ -14,7 +12,9 @@ from tests._module_app_factory import build_module_app
 import json
 from pathlib import Path
 
-from services.temperature.temperature_config import get_temperature_sensors
+import pytest
+
+from services.machine.HardwareConfigService import HardwareConfigService
 
 
 # ---------------------------------------------------------------------- #
@@ -102,7 +102,7 @@ class TestV2Model:
         """Two sensors in v2 produce two entries in declaration order."""
         path = _write_hardware_json(tmp_path / "hardware.json", _v2_payload())
 
-        sensors = get_temperature_sensors(active_path=path)
+        sensors = HardwareConfigService(path).get_temperature_sensors()
 
         assert [s["id"] for s in sensors] == ["extruder", "bed"]
 
@@ -122,7 +122,7 @@ class TestV2Model:
             },
         )
 
-        sensors = get_temperature_sensors(active_path=path)
+        sensors = HardwareConfigService(path).get_temperature_sensors()
         assert [s["id"] for s in sensors] == ["first", "second", "third"]
 
     def test_empty_sensors_list_returns_empty(self, tmp_path: Path) -> None:
@@ -131,7 +131,7 @@ class TestV2Model:
             tmp_path / "hardware.json",
             {"version": "2.0", "temperature_sensors": []},
         )
-        assert get_temperature_sensors(active_path=path) == []
+        assert HardwareConfigService(path).get_temperature_sensors() == []
 
     def test_no_temperature_sensors_key_returns_empty(
         self, tmp_path: Path
@@ -151,7 +151,7 @@ class TestV2Model:
                 ],
             },
         )
-        assert get_temperature_sensors(active_path=path) == []
+        assert HardwareConfigService(path).get_temperature_sensors() == []
 
     def test_ignores_entries_without_id(
         self, tmp_path: Path
@@ -168,8 +168,18 @@ class TestV2Model:
                 ],
             },
         )
-        sensors = get_temperature_sensors(active_path=path)
+        sensors = HardwareConfigService(path).get_temperature_sensors()
         assert [s["id"] for s in sensors] == ["valid"]
+
+
+@pytest.mark.parametrize("section", ["tools", "temperature_sensors", "fans", "mcus"])
+def test_every_section_skips_entries_without_an_id(tmp_path: Path, section: str) -> None:
+    path = _write_hardware_json(
+        tmp_path / "hardware.json",
+        {section: [{"id": "a", "pin": "PA0"}, "text", None, {"pin": "PA1"}, {"id": ""}, {"id": 3}, {"id": "b"}]},
+    )
+    entries = getattr(HardwareConfigService(path), f"get_{section}")()
+    assert entries == [{"id": "a", "pin": "PA0"}, {"id": "b"}]
 
 
 # ---------------------------------------------------------------------- #
@@ -181,18 +191,18 @@ class TestFailureModes:
     def test_missing_file_returns_empty(self, tmp_path: Path) -> None:
         """No ``hardware.json`` at the expected path returns ``[]``."""
         missing = tmp_path / "hardware.json"
-        assert get_temperature_sensors(active_path=missing) == []
+        assert HardwareConfigService(missing).get_temperature_sensors() == []
 
     def test_malformed_json_returns_empty(self, tmp_path: Path) -> None:
         """Corrupt JSON returns ``[]`` (defensive, no exception)."""
         path = tmp_path / "hardware.json"
         path.write_text("this is not valid json {", encoding="utf-8")
-        assert get_temperature_sensors(active_path=path) == []
+        assert HardwareConfigService(path).get_temperature_sensors() == []
 
     def test_non_dict_root_returns_empty(self, tmp_path: Path) -> None:
         """A hardware.json whose root is not an object returns ``[]``."""
         path = _write_hardware_json(tmp_path / "hardware.json", ["not", "a", "dict"])
-        assert get_temperature_sensors(active_path=path) == []
+        assert HardwareConfigService(path).get_temperature_sensors() == []
 
     def test_non_list_temperature_sensors_returns_empty(
         self, tmp_path: Path
@@ -202,7 +212,7 @@ class TestFailureModes:
             tmp_path / "hardware.json",
             {"version": "2.0", "temperature_sensors": "not a list"},
         )
-        assert get_temperature_sensors(active_path=path) == []
+        assert HardwareConfigService(path).get_temperature_sensors() == []
 
 
 # ---------------------------------------------------------------------- #

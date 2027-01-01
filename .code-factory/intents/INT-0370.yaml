@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0370
+title: UpdateManager
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: UpdateManager
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0101 (The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.530Z
+updatedAt: 2026-12-28T23:01:18.162Z
+anchorHashes:
+  frontend/src/components/UpdateManager.vue#method:INT-0370:openConsoleLog: sha256:afba2e448ca0d738
+  frontend/src/components/UpdateManager.vue#method:INT-0370:fetchVersion: sha256:00e63f93655e798a
+  frontend/src/components/UpdateManager.vue#method:INT-0370:loadReleases: sha256:fb0ab38b5cde1e1c
+  frontend/src/components/UpdateManager.vue#method:INT-0370:releaseLabel: sha256:d97e5499c3e4964c
+  frontend/src/components/UpdateManager.vue#method:INT-0370:installSelected: sha256:5fb59dea6d806ef2
+  frontend/src/components/UpdateManager.vue#method:INT-0370:updateSystem: sha256:e3d127801b739ffd
+  frontend/src/components/UpdateManager.vue#method:INT-0370:refreshMachineStatus: sha256:2c6d8f27e9839347
+  frontend/src/components/UpdateManager.vue#method:INT-0370:startDefaultMachine: sha256:175b28867c4c7337
+  frontend/src/components/UpdateManager.vue#method:INT-0370:stopMachine: sha256:9f20f4e0c4a8c0e0

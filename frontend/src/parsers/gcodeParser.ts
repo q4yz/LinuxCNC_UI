@@ -1,54 +1,4 @@
 // LinuxCNC-aware NGC / G-code toolpath parser.
-//
-// Pure ``string -> ParsedSegment[]`` — no DOM, no Three.js, no
-// filesystem. The Vue viewer consumes this; the existing
-// ``macrosParser.ts`` precedent uses the same shape.
-//
-// What is implemented
-// -------------------
-//
-// Modal groups (sticky across lines):
-//   * Motion (1 / 2 / 3 — G1, G2, G3). G0 is non-modal: it emits a
-//     rapid segment but does not change the modal group, matching
-//     RS274/NGC. G80 cancels.
-//   * Plane (G17 / G18 / G19 — XY / XZ / YZ).
-//   * Distance mode (G90 / G91 — absolute / incremental).
-//   * Arc centre mode (G90.1 / G91.1 — absolute / incremental from
-//     start; default G91.1, matching LinuxCNC).
-//   * WCS (G54..G59.3 — indices 1..9).
-//   * G92 family: G92 (set per axis), G92.1 (clear all), G92.2
-//     (suspend), G92.3 (resume).
-//
-// Motion
-//   * G2 / G3 are interpolated as proper arcs in the active plane
-//     using I/J/K offsets (or R-word radius). I/J/K offsets follow
-//     the axis letter: I↔X, J↔Y, K↔Z. The third axis is linearly
-//     interpolated when the user specifies it on the same line,
-//     giving free helical-arc support.
-//   * Lines that omit the G-code use the current modal motion. A
-//     permissive G1 default applies before any modal motion is
-//     established so a stray ``X10`` still produces a segment.
-//
-// What is NOT implemented (out of scope for this refactor)
-// --------------------------------------------------------
-//   * Subroutines (O-words, M98 / M99).
-//   * Cutter compensation (G41 / G42 with D-word).
-//   * Tool length offset (G43 / G49).
-//   * G28 / G30 intermediate-point handling (still emitted as a
-//     single straight segment).
-//   * Parametric expressions (``#var``).
-//   * Units rescaling (G20 / G21 are tracked but ignored).
-//
-// These can be added behind the same entry point without touching
-// the viewer.
-//
-// Comment handling
-// ----------------
-//   * Strip from the first ``;`` to EOL.
-//   * Strip parenthesised ``( ... )`` comments. Balanced nesting is
-//     walked character-by-character; unbalanced parentheses fall
-//     back to a non-greedy regex strip so the rest of the line
-//     still tokenises.
 
 import { WORK_COORDINATE_SYSTEMS } from '../config/gcodes'
 
@@ -77,6 +27,7 @@ export interface ParsedSegment {
 }
 
 /** The working moves only (see {@link ParsedSegment.travel}). */
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 export const workMoves = (segments: ParsedSegment[]): ParsedSegment[] =>
   segments.filter((s) => !s.travel)
 
@@ -123,20 +74,24 @@ type Axis = (typeof ALL_AXES)[number]
 
 interface Vec3 { x: number; y: number; z: number }
 
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 const vec3 = (x: number, y: number, z: number): Vec3 => ({ x, y, z })
 
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 const axVal = (v: Vec3, ax: Axis): number => {
   if (ax === 'X') return v.x
   if (ax === 'Y') return v.y
   return v.z
 }
 
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 const setAx = (v: Vec3, ax: Axis, val: number): Vec3 => {
   if (ax === 'X') return { ...v, x: val }
   if (ax === 'Y') return { ...v, y: val }
   return { ...v, z: val }
 }
 
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 const outOfPlaneAxis = (plane: Plane): Axis => {
   const { a, b } = PLANE_AXES[plane]
   return ALL_AXES.find((ax) => ax !== a && ax !== b) ?? 'Z'
@@ -147,11 +102,13 @@ const outOfPlaneAxis = (plane: Plane): Axis => {
  * index. Falls back to ``G54`` for out-of-range values so a stale
  * telemetry field cannot produce an undefined overlay string.
  */
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 export const wcsNameForIndex = (idx: number): string => {
   const sys = WORK_COORDINATE_SYSTEMS.find((s) => s.index === idx)
   return sys ? sys.name : 'G54'
 }
 
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 const gwordToWcsIndex = (value: number): number | null => {
   if (!Number.isFinite(value)) return null
   if (value >= 54 && value <= 59) return Math.floor(value) - 53
@@ -167,6 +124,7 @@ const gwordToWcsIndex = (value: number): number | null => {
  * the rest of the G-code outside the unmatched section still parses
  * (matches LinuxCNC's tolerance).
  */
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 const stripComments = (line: string): string => {
   let s = line
   const semi = s.indexOf(';')
@@ -192,6 +150,7 @@ const stripComments = (line: string): string => {
   return out.trim()
 }
 
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 const tokenize = (line: string): string[] =>
   line.split(/\s+/).filter((t) => t.length > 0)
 
@@ -200,6 +159,7 @@ interface Token {
   value: number
 }
 
+// @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
 const parseToken = (token: string): Token | null => {
   if (!token) return null
   const letter = token[0].toUpperCase()
@@ -325,6 +285,7 @@ export const parseGcodeToolpath = (
   let extrudes = false
   const rapid: boolean[] = []      // per segment: a G0
   const printing: boolean[] = []   // per segment: it extrudes
+  // @intent:INT-0099 G-code and macro names are parsed in the browser with the backend's rules
   const push = (seg: ParsedSegment, isRapid: boolean, isPrinting: boolean): void => {
     segments.push(seg)
     rapid.push(isRapid)

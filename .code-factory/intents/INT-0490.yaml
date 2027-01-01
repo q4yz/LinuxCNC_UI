@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0490
+title: baseThreadMapper
+status: ACTIVE
+language: typescript
+framework: vue
+layer: entity
+symbolName: baseThreadMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.548Z
+updatedAt: 2026-12-28T23:01:18.213Z
+anchorHashes:
+  frontend/src/mappers/baseThreadMapper.ts#method:INT-0490:toAxisState: sha256:ce6087808955c9e5
+  frontend/src/mappers/baseThreadMapper.ts#method:INT-0490:toAxesMap: sha256:6db3b4abc62ade6e
+  frontend/src/mappers/baseThreadMapper.ts#method:INT-0490:toMcuState: sha256:058d4f009f16e5a9
+  frontend/src/mappers/baseThreadMapper.ts#method:INT-0490:toMcuMap: sha256:7d5109796f47636f
+  frontend/src/mappers/baseThreadMapper.ts#method:INT-0490:toSpeedOverride: sha256:8758af9761dfd5a2
+  frontend/src/mappers/baseThreadMapper.ts#method:INT-0490:toIoState: sha256:edd6f3b65b42a558
+  frontend/src/mappers/baseThreadMapper.ts#method:INT-0490:toSnapshot: sha256:2f25e78debc66ca8

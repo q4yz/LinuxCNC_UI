@@ -11,13 +11,14 @@ out_pin, neither — that changes this binding).
 from __future__ import annotations
 
 from services.halcompiler.components.EstopWebguiMapper import EstopWebguiMapper
+from tests.hal_wires import connected, wires
 
 
 def test_binds_webgui_estop_straight_into_halui_activate():
-    lines = EstopWebguiMapper.to_lines()
-    assert "net estop-activate webgui.estop => halui.estop.activate" in lines
+    lines = connected(EstopWebguiMapper.connect)
+    assert "net estop-activate webgui.estop => halui.estop.activate" in wires(lines)
 
 
 def test_output_is_stable_regardless_of_call_site():
     """No parameters — the binding never varies per machine."""
-    assert EstopWebguiMapper.to_lines() == EstopWebguiMapper.to_lines()
+    assert connected(EstopWebguiMapper.connect) == connected(EstopWebguiMapper.connect)

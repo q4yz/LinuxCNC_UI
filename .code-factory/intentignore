@@ -1,0 +1,8 @@
+# Paths exempt from strict method coverage (INTENT_REQUIRE_METHODS=true).
+# Anchors in them are still checked. See tool/README.md, "Exempting paths".
+
+# test suites (backend/*/tests, frontend/tests)
+tests/
+
+# the OpenAPI client, generated from the backends at install / in CI
+frontend/generated/

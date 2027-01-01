@@ -67,6 +67,7 @@ STATUS_SCRIPT="$PROJECT_DIR/scripts/update_status.py"
 # (a release checks out a tag, which leaves no branch to pull).
 BRANCH_FILE="$PROJECT_DIR/backend/data/update_branch"
 PHASE="starting"
+FAIL_MESSAGE=""
 DONE=0
 WORK_DIR=""
 
@@ -86,7 +87,7 @@ on_exit() {
     [ -n "$WORK_DIR" ] && rm -rf "$WORK_DIR"
     if [ "$DONE" -ne 1 ]; then
         echo "Update FAILED during '$PHASE' (exit code $code)" >&2
-        status failed "$PHASE" "Update failed during '$PHASE' (exit code $code)"
+        status failed "$PHASE" "${FAIL_MESSAGE:-Update failed during '$PHASE' (exit code $code)}"
     fi
 }
 trap on_exit EXIT
@@ -117,6 +118,8 @@ if [ -n "$ROOT_OWNED" ]; then
 fi
 
 phase "pull"
+# An edited default M-code would stop git: it moves to m_codes/user first.
+bash "$PROJECT_DIR/scripts/move_m_code_edits.sh"
 if [ "$MODE" != "commit" ]; then
     # Download first: a missing release / asset / network must fail
     # before the code changes, never leave new code with an old UI.
@@ -164,6 +167,7 @@ else
         echo "Detached HEAD (release install) — switching back to branch $BRANCH"
         git checkout "$BRANCH"
     fi
+    git fetch
     # Just 'git pull' so it updates whichever branch is currently checked out (e.g., dev or main)
     git pull
 fi
@@ -247,14 +251,38 @@ fi
 
 # HAL components (Remora drivers etc.) come from the Remora-m8p fork's
 # main branch. If it has commits newer than the installed build — or
-# none was ever recorded — reinstalling needs root once. A failed lookup
-# (offline) is silent: it must never fail the update.
+# none was ever recorded — they are rebuilt through the root-owned copy
+# of install_hal_components.sh that install.sh's sudoers rule allows
+# without a password. A machine installed before that rule (or a failed
+# build) gets the "run once" note instead. A failed lookup (offline) is
+# silent, and a failed build never fails the update. New components load
+# at the next LinuxCNC start.
 HAL_STATE="/var/lib/linuxcnc-ui/hal-components.commit"
+HAL_SUDO="/usr/local/sbin/linuxcnc-ui-hal-components"
+HAL_FIX="sudo bash $PROJECT_DIR/scripts/install_hal_components.sh"
 HAL_REMOTE="$(timeout 15 git ls-remote "${REMORA_REPO:-https://github.com/q4yz/Remora-m8p.git}" "refs/heads/${REMORA_REF:-main}" 2>/dev/null | cut -f1 || true)"
 if [ -n "$HAL_REMOTE" ] && [ "$HAL_REMOTE" != "$(cat "$HAL_STATE" 2>/dev/null)" ]; then
-    HAL_FIX="sudo bash $PROJECT_DIR/scripts/install_hal_components.sh"
-    echo "NOTE: newer HAL components (Remora-m8p ${HAL_REMOTE:0:12}) are available. Run once: $HAL_FIX" >&2
-    DONE_MESSAGE="$DONE_MESSAGE — note: newer HAL components available, run once on the machine: $HAL_FIX"
+    if [ -x "$HAL_SUDO" ] && sudo -n -l "$HAL_SUDO" >/dev/null 2>&1; then
+        phase "updating HAL components"
+        if sudo -n "$HAL_SUDO"; then
+            echo "HAL components rebuilt (Remora-m8p ${HAL_REMOTE:0:12}); they load at the next LinuxCNC start."
+            DONE_MESSAGE="$DONE_MESSAGE — HAL components rebuilt (Remora-m8p ${HAL_REMOTE:0:12}), restart LinuxCNC to load them"
+        else
+            echo "WARNING: rebuilding the HAL components failed (see above). Run once: $HAL_FIX" >&2
+            DONE_MESSAGE="$DONE_MESSAGE — note: rebuilding the HAL components failed, run once on the machine: $HAL_FIX"
+        fi
+    else
+        # Installed before the sudoers rule: one manual run, then
+        # `sudo ./install.sh` once more adds the rule for later updates.
+        echo "NOTE: newer HAL components (Remora-m8p ${HAL_REMOTE:0:12}) are available. Run once: $HAL_FIX" >&2
+        DONE_MESSAGE="$DONE_MESSAGE — note: newer HAL components available, run once on the machine: $HAL_FIX (re-run sudo ./install.sh once so later updates rebuild them by themselves)"
+    fi
+fi
+# The passwordless copy is the script as of its last root run; a newer
+# one in the repo (e.g. a new component) needs that run once by hand.
+if [ -x "$HAL_SUDO" ] && ! cmp -s "$HAL_SUDO" "$PROJECT_DIR/scripts/install_hal_components.sh"; then
+    echo "NOTE: install_hal_components.sh changed. Run once: $HAL_FIX" >&2
+    DONE_MESSAGE="$DONE_MESSAGE — note: the HAL component script changed, run once on the machine: $HAL_FIX"
 fi
 
 # Packages install.sh added since this machine was installed need root

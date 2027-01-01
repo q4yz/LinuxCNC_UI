@@ -1,0 +1,41 @@
+schemaVersion: 1
+id: INT-0086
+title: Node tests load the frontend's TypeScript source directly with strip-types
+status: ACTIVE
+language: typescript
+framework: node
+layer: build
+symbolName: vue-test-loader
+symbolKind: module
+reason: |-
+  Pure frontend logic must be unit-tested quickly without a bundler.
+
+  Minimal loader hook. Resolves relative dynamic imports so the
+  project's TypeScript source loads under the experimental
+  strip-types loader (see --experimental-strip-types in the test
+  script). Two transforms are applied to RELATIVE specifiers only:
+
+    * ``./foo.ts`` → resolve as ``./foo`` (TS5097 hot-fix; the
+      TypeScript compiler disallows importing a literal ``.ts``
+      without ``allowImportingTsExtensions``).
+    * ``./foo``    → fall back to ``./foo.ts`` if no other
+      extension resolves (this codebase writes most source as
+      ``.ts``; the ESM resolver, by design, will not guess the
+      extension).
+
+  Absolute URLs / bare specifiers / non-relative paths pass
+  through unchanged — the strip-types loader handles ``.ts`` files
+  directly when the URL points at one.
+whyThisWorkedBest: A minimal resolve hook maps relative .ts / extensionless specifiers so node --experimental-strip-types runs the source as is; pure helpers keep no Vue imports so they load this way.
+alternativesRejected:
+  - "Vitest with the Vite pipeline: slower and heavier for pure functions."
+lessonsLearned: []
+invariants:
+  - Only relative specifiers are rewritten.
+tags:
+  - testing
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-28T23:01:17.522Z
+anchorHashes:
+  frontend/scripts/vue-test-loader.mjs#method:INT-0086:resolve: sha256:72d6e527c647e8a9

@@ -369,3 +369,20 @@ def test_mdi_wait_holds_until_the_move_is_done():
     finally:
         exec_module._IDLE_POLL_S = old
     assert stat.polls >= 5
+
+
+def test_xy_homing_runs_the_command_after_it_and_leaves_z_alone(machine):
+    service, ran = machine.service(), []
+    assert service.xy_homed() is False
+    service.start_xy(lambda: ran.append(service.xy_homed()))
+    service.join(timeout=5)
+    assert ran == [True]
+    assert machine.stat.homed == [1, 1, 1, 0]
+
+
+def test_nothing_runs_after_a_homing_that_failed(machine):
+    machine.unhomeable.add(0)
+    service, ran = machine.service(), []
+    service.start_xy(lambda: ran.append(True))
+    service.join(timeout=5)
+    assert ran == []

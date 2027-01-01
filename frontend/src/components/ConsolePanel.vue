@@ -48,9 +48,9 @@ const filterLevel = computed({
 // Tailwind classes for each level — centralised here so the
 // chip row and the message row stay in sync.
 const levelChipStyles = {
-  all: 'bg-gray-600 text-white',
-  debug: 'bg-gray-500 text-white',
-  info: 'bg-blue-600/80 text-white',
+  all: 'bg-gray-600 text-strong',
+  debug: 'bg-gray-500 text-strong',
+  info: 'bg-blue-600/80 text-on-primary',
   warning: 'bg-yellow-600/80 text-black',
   error: 'bg-red-600/80 text-white',
 
@@ -88,15 +88,18 @@ const rowVirtualizer = useVirtualizer(computed(() => ({
 const atBottom = ref(true)
 const BOTTOM_SLACK_PX = 24
 
+// @intent:INT-0360 ConsolePanel
 function onScroll() {
   const el = messageContainer.value
   if (el) atBottom.value = el.scrollHeight - el.scrollTop - el.clientHeight <= BOTTOM_SLACK_PX
 }
 
+// @intent:INT-0360 ConsolePanel
 async function scrollToBottom() {
   await nextTick()
   const length = consoleStore.filteredMessages.length
   if (length > 0) rowVirtualizer.value.scrollToIndex(length - 1, { align: 'end' })
+  // @intent:INT-0360 ConsolePanel
   const settle = () => {
     const el = messageContainer.value
     if (!el) return
@@ -130,6 +133,7 @@ watch(messageContainer, (el, old) => {
   resizeObserver.observe(el)
 })
 
+// @intent:INT-0360 ConsolePanel
 const submitCommand = async () => {
   const cmd = commandInput.value.trim()
   if (!cmd) return
@@ -154,6 +158,7 @@ const submitCommand = async () => {
   showSuggestions.value = false
 }
 
+// @intent:INT-0360 ConsolePanel
 const onInput = () => {
   // Open the menu whenever the user starts typing. The ``computed``
   // ``suggestions`` returns ``[]`` for an empty input, which is
@@ -162,12 +167,14 @@ const onInput = () => {
   suggestionIndex.value = suggestions.value.length > 0 ? 0 : -1
 }
 
+// @intent:INT-0360 ConsolePanel
 const onFocus = () => {
   if (commandInput.value.trim().length > 0) {
     showSuggestions.value = true
   }
 }
 
+// @intent:INT-0360 ConsolePanel
 const onBlur = () => {
   // Defer the close so a click on a suggestion row can still
   // resolve and fire ``selectSuggestion`` before the menu hides.
@@ -180,6 +187,7 @@ interface SuggestionEntry {
   command: string;
 }
 
+// @intent:INT-0360 ConsolePanel
 const selectSuggestion = (entry: SuggestionEntry | null | undefined) => {
   if (!entry) return
   commandInput.value = entry.command
@@ -191,6 +199,7 @@ const selectSuggestion = (entry: SuggestionEntry | null | undefined) => {
   if (inputEl) inputEl.focus()
 }
 
+// @intent:INT-0360 ConsolePanel
 const moveSuggestion = (delta: number) => {
   if (!suggestions.value.length) return
   const next = suggestionIndex.value + delta
@@ -203,6 +212,7 @@ const moveSuggestion = (delta: number) => {
   }
 }
 
+// @intent:INT-0360 ConsolePanel
 const onKeyDown = (event: KeyboardEvent) => {
   // The menu is only useful while it is visible.
   if (!showSuggestions.value || suggestions.value.length === 0) {
@@ -232,6 +242,7 @@ const onKeyDown = (event: KeyboardEvent) => {
   }
 }
 
+// @intent:INT-0360 ConsolePanel
 const historyUp = () => {
   if (commandHistory.value.length === 0) return
   if (historyIndex.value > 0) {
@@ -240,6 +251,7 @@ const historyUp = () => {
   }
 }
 
+// @intent:INT-0360 ConsolePanel
 const historyDown = () => {
   if (commandHistory.value.length === 0) return
   if (historyIndex.value < commandHistory.value.length - 1) {
@@ -259,6 +271,7 @@ const historyDown = () => {
 // a click elsewhere in the document needs a window-level listener
 // to close the menu. The component owns the listener so it is
 // removed in ``onBeforeUnmount`` and never leaks across reloads.
+// @intent:INT-0360 ConsolePanel
 const handleDocumentMouseDown = (event: MouseEvent) => {
   if (!inputWrapper.value) return
   if (inputWrapper.value.contains(event.target as Node)) return
@@ -275,10 +288,11 @@ onBeforeUnmount(() => {
 })
 
 // Styling for different message types
+// @intent:INT-0360 ConsolePanel
 const getMessageClass = (type: string) => {
   switch(type) {
     case 'error': return 'text-red-400 font-semibold'
-    case 'warning': return 'text-yellow-400'
+    case 'warning': return 'text-yellow-300'
     case 'success': return 'text-green-400'
     case 'command': return 'text-blue-300 font-bold'
     case 'debug': return 'text-gray-500 italic'
@@ -288,7 +302,7 @@ const getMessageClass = (type: string) => {
 </script>
 
 <template>
-  <BaseCard title="Terminal / Console" class="h-full flex flex-col overflow-hidden" :min-height="300">
+  <BaseCard title="Console" class="h-full flex flex-col overflow-hidden" :min-height="300">
     <template #header-actions>
       <!-- Log level filter chips -->
       <div class="flex items-center gap-1 flex-wrap" data-test="console-level-chips">
@@ -352,7 +366,7 @@ const getMessageClass = (type: string) => {
             @mouseenter="suggestionIndex = idx"
             :class="[
               'px-3 py-1.5 cursor-pointer font-mono text-sm flex justify-between items-center',
-              suggestionIndex === idx ? 'bg-blue-600/40 text-white' : 'text-gray-200 hover:bg-gray-700'
+              suggestionIndex === idx ? 'bg-blue-600/40 text-strong' : 'text-gray-200 hover:bg-gray-700'
             ]"
             :data-test="`console-suggestion-${entry.label}`"
           >
@@ -362,7 +376,7 @@ const getMessageClass = (type: string) => {
         </div>
 
         <div ref="inputWrapper" class="flex items-center space-x-2">
-          <span class="text-blue-500 font-bold font-mono">></span>
+          <span class="text-blue-400 font-bold font-mono">></span>
           <input
             v-model="commandInput"
             @input="onInput"

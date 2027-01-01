@@ -6,7 +6,20 @@ language: python
 layer: service
 symbolName: HalAssembler
 symbolKind: class
-reason: The HAL compiler had to finish the missing row of the existing pipeline (parse_config -> MachineConfigGraph -> hardware.json / ini) in the same shape, with global concerns (pin join, endstop de-duplication, fragment order) in one place.
+reason: |-
+  The HAL compiler had to finish the missing row of the existing pipeline (parse_config -> MachineConfigGraph -> hardware.json / ini) in the same shape, with global concerns (pin join, endstop de-duplication, fragment order) in one place.
+
+  Joins every component/MCU mapper's :class:`HalFragment` into one.
+
+  The only place global concerns live — the two-pass component/router
+  join, endstop signal de-duplication, and the fragment order that
+  implements `.agent/component/README.md` § 4. Everything else (what one
+  component or router actually emits) stays in its own small mapper
+  class; this coordinates, it doesn't decide content.
+
+  **Trusts its input.** Run :func:`services.halcompiler.validate_machine`
+  first — this assembler does not re-check referential integrity or
+  motion-class consistency, it assumes a payload with zero errors.
 whyThisWorkedBest: "Each component or MCU has its own small mapper returning a structured HalFragment (loadrt/addf/setp/nets/requests/files), so the assembler can reorder and sidecar files ride along. Two passes: components emit hardware-agnostic signals and PinRequests, MCU router mappers bind them to physical pins."
 alternativesRejected:
   - "Mappers emitting raw HAL text: the assembler could not reorder or join it."
@@ -20,7 +33,41 @@ invariants:
 tags:
   - hal-compiler
 linkedIssueId: null
-createdAt: 2026-12-06T23:09:58.623Z
-updatedAt: 2026-12-07T19:08:55.180Z
+createdAt: 2026-12-06T23:09:58.000Z
+updatedAt: 2026-12-28T23:01:17.987Z
 anchorHashes:
-  backend/system/services/halcompiler/HalAssembler.py#file:INT-0009: sha256:5078da943df1258a
+  backend/system/services/halcompiler/HalAssembler.py#file:INT-0009: sha256:b41beb484972eafa
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:assemble: sha256:942e96a4b56dc31e
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_assemble: sha256:2279a59e162938e1
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_capability_class: sha256:bb0c97e319a05137
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_motion_mcu_ids: sha256:abd748b17d807fc9
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_corexy_joints: sha256:8a2157a21cec5e07
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_xy_joints: sha256:14dfad94a9a76edc
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:velocity_extruder: sha256:949319525016d676
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_flow_joints: sha256:3fb82409866c2711
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_component_fragments: sha256:b5556fd566401e42
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_spindle_fragments: sha256:2657a59a50dfa277
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_heater_fragments: sha256:4caff7acf0c5f21d
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_sensor_fragments: sha256:5ebe805437a145a4
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_fan_fragments: sha256:573009cc50c6d3ad
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_pause_inspect_fragments: sha256:2c0692db62417227
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_estop_fragment: sha256:d376e6a867ee72a0
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_ams_fragment: sha256:53f9275b6fa7f238
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_io_pin_fragments: sha256:5946677274979355
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_with_output_pin_period: sha256:fa483feaa144ad6b
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_z_joints: sha256:3606b224f8e85756
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_probe_fragment: sha256:dfe37c2b199e9a21
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_probe_latch_joint: sha256:245139e10bf4e279
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_driver_fragments: sha256:4291382783d12414
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_merge_override_duplicates: sha256:798bff4324016194
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_is_io_board_motor: sha256:b1602f2d6f1dce10
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_render_firmware_configs: sha256:4c3f217d82066b81
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_with_heater_temp_limits: sha256:b100d4bb188c6273
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_deduplicated_requests: sha256:30cdc4965305dd1e
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_routing_mcu_id: sha256:41a243c174405ce1
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_is_node: sha256:98d270f45e7b6532
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_can_status_bit: sha256:f4e8fda0671f883b
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_route: sha256:93302eccdd1f8939
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_guarded_heater_ids: sha256:fd3cf0db94936c4c
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:_router_mcu: sha256:f1f7d89feda78fc3
+  backend/system/services/halcompiler/HalAssembler.py#method:INT-0009:assemble_machine: sha256:38fcaa52b0f64c71

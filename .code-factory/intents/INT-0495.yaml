@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0495
+title: temperatureMapper
+status: ACTIVE
+language: typescript
+framework: vue
+layer: entity
+symbolName: temperatureMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.549Z
+updatedAt: 2026-12-28T23:01:18.214Z
+anchorHashes:
+  frontend/src/mappers/temperatureMapper.ts#method:INT-0495:toReading: sha256:cedae7f8e3f019f9
+  frontend/src/mappers/temperatureMapper.ts#method:INT-0495:toHeaterReading: sha256:6a3845d27c14c105
+  frontend/src/mappers/temperatureMapper.ts#method:INT-0495:toSensorReading: sha256:9e2d3c76fa5c47c3
+  frontend/src/mappers/temperatureMapper.ts#method:INT-0495:toReadingSet: sha256:f8729c12486a07ba
+  frontend/src/mappers/temperatureMapper.ts#method:INT-0495:toLegacySetTargetRequest: sha256:f3076cf4ef7e8ec0
+  frontend/src/mappers/temperatureMapper.ts#method:INT-0495:toHeaterSetTargetRequest: sha256:5ae7581932eb23c8

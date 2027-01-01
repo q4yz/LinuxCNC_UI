@@ -1,0 +1,22 @@
+schemaVersion: 1
+id: INT-0225
+title: /api/v1/ztilt — Z tilt adjust (.agent/component/z_tilt.md)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: z_tilt
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.455Z
+updatedAt: 2026-12-28T23:01:18.099Z
+anchorHashes:
+  backend/machine/routers/z_tilt.py#method:INT-0225:_status: sha256:9f5ccf8aea1d87d0
+  backend/machine/routers/z_tilt.py#method:INT-0225:get_status: sha256:bf7d28a80dbdbe0d
+  backend/machine/routers/z_tilt.py#method:INT-0225:adjust: sha256:9a4d00c02a9efafb

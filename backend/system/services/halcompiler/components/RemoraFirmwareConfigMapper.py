@@ -1,24 +1,4 @@
-"""One Remora MCU's collected firmware modules -> its `config.txt` shape.
-
-Pulled out of `HalAssembler._render_firmware_configs`, which used to
-build this dict inline — the assembler's own job is aggregating
-*which* modules belong to *which* MCU (`.agent/component/README.md`
-§ 4's "global concern"), not deciding the root JSON shape a specific
-firmware target expects. That decision belongs in its own small
-mapper, same as every other Remora-specific shape in this package
-(`RemoraStepperHalMapper`, `RemoraDriverFirmwareMapper`).
-
-Root shape verified against the real, working
-`machine_config/example/ender3/config.txt` — `{"Board": ..., "Modules":
-[...]}`. A `"Threads"` block is added only when the MCU declares
-`PRU_base_freq`: the firmware's base thread then runs at the frequency
-the `loadrt remora-spi PRU_base_freq=` line tells the driver, both from
-the one `[mcu]` key. Without it the firmware ran its own default
-(40 kHz) whatever the driver was told, and a regenerated config dropped
-a hand-added block: an STM32G0 board (Manta M8P) is too slow for 40 kHz
-with five step generators, it stops answering SPI and the next
-`remora-upload --sync` fails.
-"""
+"""One Remora MCU's collected firmware modules -> its `config.txt` shape."""
 
 from __future__ import annotations
 
@@ -38,6 +18,7 @@ from models.machineconfig.HardwareJsonModels import McuInfo
 class RemoraFirmwareConfigMapper:
     """Builds the `{"Board", "Modules"}` root object for one MCU's `config.txt`."""
 
+    # @intent:INT-0327 One Remora MCU's collected firmware modules -> its config.txt shape
     @staticmethod
     def to_config(mcu: McuInfo | None, modules: list[dict[str, object]]) -> dict[str, Any]:
         config: dict[str, Any] = {"Board": (mcu.board if mcu is not None else None) or DEFAULT_FIRMWARE_BOARD}
@@ -47,6 +28,7 @@ class RemoraFirmwareConfigMapper:
         config["Modules"] = modules
         return config
 
+    # @intent:INT-0327 One Remora MCU's collected firmware modules -> its config.txt shape
     @staticmethod
     def threads(mcu: McuInfo | None) -> list[dict[str, object]]:
         """The firmware `"Threads"` block: the base thread at the MCU's

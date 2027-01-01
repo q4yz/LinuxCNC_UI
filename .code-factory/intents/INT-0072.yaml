@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: INT-0072
+title: Tool services dispatch heater, extruder and spindle commands and read their state
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: ToolsService
+symbolKind: class
+reason: The Tools panel sets temperatures and spindles of the tools in hardware.json and shows their state.
+whyThisWorkedBest: One service per tool kind dispatches over MDI or webgui pins and reads state through the tool mappers; ToolsService aggregates them for the panel.
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags:
+  - tools
+  - heaters
+  - spindle
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:32.000Z
+updatedAt: 2026-12-28T23:01:18.025Z
+anchorHashes:
+  backend/machine/services/tools/ToolsService.py#method:INT-0072:preload_hal_pins: sha256:82cc7b04b552bc4c
+  backend/machine/services/tools/ToolsService.py#method:INT-0072:get_halpins: sha256:90f7529eccca8624
+  backend/machine/services/tools/ToolsService.py#method:INT-0072:get_states: sha256:dbead86fffd8c49f
+  backend/machine/services/tools/ToolsService.py#method:INT-0072:get_halpin: sha256:6ed118894840536f
+  backend/machine/services/tools/ToolsService.py#method:INT-0072:get_state: sha256:13d256a10bcb01c5
+  backend/machine/services/tools/ToolsService.py#method:INT-0072:get_tools_service: sha256:78f4dbe264d102e1

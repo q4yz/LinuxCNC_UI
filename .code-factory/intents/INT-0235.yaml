@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0235
+title: Registers every standalone part fan's webgui.<id> HAL pin
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: FansService
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0059 (Fans, output and input pins and LED chains are one IO surface from the profile)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.468Z
+updatedAt: 2026-12-28T23:26:21.307Z
+anchorHashes:
+  backend/machine/services/io/FansService.py#method:INT-0235:preload_hal_pins: sha256:b3df5b83e3a347eb
+  backend/machine/services/io/FansService.py#method:INT-0235:get_halpins: sha256:b21930fcf17f955d
+  backend/machine/services/io/FansService.py#method:INT-0235:get_fans_service: sha256:06aa4445d561d04c

@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0558
+title: HAL (LinuxCNC Hardware Abstraction Layer) language pack for CodeMirror
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: codemirror-lang-hal
+symbolKind: file
+reason: |-
+  Own rules instead of the C-like mode used before: HAL comments start with
+  ``#`` (C knows only ``//``), and pin names contain ``.`` and ``-``, so a
+  C grammar cut them into pieces.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.559Z
+updatedAt: 2026-12-29T22:28:18.736Z
+anchorHashes:
+  frontend/src/utils/codemirror-lang-hal.ts#method:INT-0558:hal: sha256:72461579952261c9

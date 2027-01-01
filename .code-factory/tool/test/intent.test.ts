@@ -9,6 +9,9 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { IntentRepository } from '../src/intent-repository.js';
 import { IntentScanner } from '../src/intent-scanner.js';
+import { fileIntentsText, intentText } from '../src/intent-text.js';
+import { vueScriptLines } from '../src/method-extractor.js';
+import { parseIntentIgnore } from '../src/intent-ignore.js';
 import { runIntentTests } from '../src/intent-tester.js';
 import { IntentSearchService } from '../src/search-index.js';
 
@@ -321,6 +324,92 @@ describe('Code-Factory Intent DB — Scanner, Repository & Tester', () => {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   });
+  it('exempts .code-factory/intentignore paths (tests, generated code) from method coverage only', () => {
+    assert.deepEqual(parseIntentIgnore('# tests\n\ntests/\nfrontend/generated/\n*.spec.ts\nsrc/gen/*.py\n'), [
+      '**/tests/**',
+      'frontend/generated/**',
+      '**/*.spec.ts',
+      'src/gen/*.py',
+    ]);
+    const tmp = makeTempRepo();
+    try {
+      const repo = new IntentRepository();
+      repo.save(tmp, { id: 'INT-0001', title: 'Covered method', language: 'python' });
+      fs.mkdirSync(path.join(tmp, 'src'), { recursive: true });
+      fs.mkdirSync(path.join(tmp, 'backend', 'tests'), { recursive: true });
+      fs.mkdirSync(path.join(tmp, 'generated'), { recursive: true });
+      fs.writeFileSync(path.join(tmp, 'src', 'app.py'), '# @intent:INT-0001 Covered\ndef covered():\n    return 1\n', 'utf8');
+      fs.writeFileSync(path.join(tmp, 'backend', 'tests', 'test_app.py'), 'def test_covered():\n    assert True\n', 'utf8');
+      fs.writeFileSync(path.join(tmp, 'generated', 'client.ts'), 'export function call(): number {\n  return 1;\n}\n', 'utf8');
+
+      // no ignore file: the test function and the generated client count
+      const before = runIntentTests(tmp, { requireMethodIntent: true });
+      const beforeMethods = before.results.find((r) => r.type === 'INTENT_METHOD_COVERAGE');
+      assert.equal(beforeMethods?.failures.length, 2);
+
+      fs.writeFileSync(path.join(tmp, '.code-factory', 'intentignore'), '# not product code\ntests/\ngenerated/\n', 'utf8');
+      assert.equal(runIntentTests(tmp, { requireMethodIntent: true }).passed, true);
+
+      // an uncovered method outside the ignored paths still fails
+      fs.writeFileSync(path.join(tmp, 'src', 'other.py'), 'def missing():\n    return 2\n', 'utf8');
+      const after = runIntentTests(tmp, { requireMethodIntent: true });
+      const afterMethods = after.results.find((r) => r.type === 'INTENT_METHOD_COVERAGE');
+      assert.deepEqual(afterMethods?.failures.map((f) => f.filePath), ['src/other.py']);
+
+      // anchors in ignored paths are still checked
+      fs.rmSync(path.join(tmp, 'src', 'other.py'));
+      fs.writeFileSync(path.join(tmp, 'backend', 'tests', 'test_app.py'), '# @intent:INT-9999 Unknown\ndef test_covered():\n    assert True\n', 'utf8');
+      assert.equal(runIntentTests(tmp, { requireMethodIntent: true }).passed, false);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('reads a .vue file as TypeScript inside its <script> blocks only', () => {
+    const vue = [
+      '<template>',
+      '  <button @click="save()">Save</button>',
+      '</template>',
+      '',
+      '<script setup lang="ts">',
+      "import { ref } from 'vue';",
+      '// @intent:INT-0001 Saving the form',
+      'function save(): void {',
+      '  count.value++;',
+      '}',
+      'const reset = () => {',
+      '  count.value = 0;',
+      '};',
+      '</script>',
+      '',
+      '<style scoped>',
+      '  .row(a) {',
+      '  }',
+      '</style>',
+    ];
+    assert.deepEqual(vueScriptLines(vue).map((l, i) => (l ? i + 1 : 0)).filter(Boolean), [6, 7, 8, 9, 10, 11, 12, 13]);
+    const tmp = makeTempRepo();
+    try {
+      const repo = new IntentRepository();
+      repo.save(tmp, { id: 'INT-0001', title: 'Saving the form', language: 'typescript' });
+      fs.mkdirSync(path.join(tmp, 'src'), { recursive: true });
+      fs.writeFileSync(path.join(tmp, 'src', 'Form.vue'), vue.join('\n'), 'utf8');
+
+      // save() is covered; reset (line 11) is not; template and style lines are never methods
+      const result = runIntentTests(tmp, { requireMethodIntent: true });
+      const methods = result.results.find((r) => r.type === 'INTENT_METHOD_COVERAGE');
+      assert.deepEqual(methods?.failures.map((f) => [f.filePath, f.lineNumber]), [['src/Form.vue', 11]]);
+
+      fs.writeFileSync(
+        path.join(tmp, 'src', 'Form.vue'),
+        vue.map((l) => (l === 'const reset = () => {' ? '// @intent:INT-0001 Saving the form\n' + l : l)).join('\n'),
+        'utf8'
+      );
+      assert.equal(runIntentTests(tmp, { requireMethodIntent: true }).passed, true);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('Code-Factory Intent Embedding Search & Same-Language Merge Discovery', () => {
@@ -528,9 +617,83 @@ describe('Code-Factory Intent CLI', () => {
         failCode = (err as { status?: number }).status ?? 0;
       }
       assert.equal(failCode, 1, 'Expected exported standalone CI test to fail when a method lacks @intent');
+
+      // .code-factory/intentignore exempts the path from method coverage -> PASS again
+      fs.mkdirSync(path.join(tmp, 'src', 'tests'), { recursive: true });
+      fs.renameSync(path.join(tmp, 'src', 'pricing.ts'), path.join(tmp, 'src', 'tests', 'pricing.ts'));
+      fs.writeFileSync(path.join(tmp, '.code-factory', 'intentignore'), '# test helpers\ntests/\n', 'utf8');
+      execFileSync(process.execPath, ['--test', exportedTest], {
+        cwd: tmp,
+        env: cleanEnv,
+        encoding: 'utf8',
+      });
+
+      // a .vue component: only its <script> block is code; an uncovered function fails
+      fs.writeFileSync(
+        path.join(tmp, 'src', 'Card.vue'),
+        ['<template>', '  <p>{{ label() }}</p>', '</template>', '<script setup lang="ts">', 'function label(): string {', "  return 'x';", '}', '</script>'].join('\n'),
+        'utf8'
+      );
+      let vueCode = 0;
+      try {
+        execFileSync(process.execPath, ['--test', exportedTest], { cwd: tmp, env: cleanEnv, encoding: 'utf8' });
+      } catch (err: unknown) {
+        vueCode = (err as { status?: number }).status ?? 0;
+      }
+      assert.equal(vueCode, 1, 'Expected an uncovered function in a .vue <script> block to fail');
+      fs.writeFileSync(
+        path.join(tmp, 'src', 'Card.vue'),
+        ['<template>', '  <p>{{ label() }}</p>', '</template>', '<script setup lang="ts">', '// @intent:INT-0001 Calculate discount', 'function label(): string {', "  return 'x';", '}', '</script>'].join('\n'),
+        'utf8'
+      );
+      execFileSync(process.execPath, ['--test', exportedTest], { cwd: tmp, env: cleanEnv, encoding: 'utf8' });
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
+  });
+});
+
+describe('What an agent gets of an intent', () => {
+  const makeRepo = (): string => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'intent-text-'));
+    const repo = new IntentRepository();
+    fs.writeFileSync(path.join(root, 'a.py'), '# @intent:INT-0001 Jog guard\ndef a(): ...\n');
+    fs.writeFileSync(path.join(root, 'b.py'), '# @intent:INT-0002 b\ndef b(): ...\n');
+    repo.save(root, { id: 'INT-0001', title: 'Jog guard', reason: 'A jog did not stop.', invariants: ['Never set jog-active.'], anchorHashes: { x: 'sha256:1' } });
+    repo.save(root, { id: 'INT-0002', title: 'b', reason: 'Nothing recorded yet.\n\nRelated: INT-0001 (Jog guard)' });
+    return root;
+  };
+
+  it('is the reason and the rules, without metadata, hashes and empty lists', () => {
+    const entry = new IntentRepository().findById(makeRepo(), 'INT-0001')!;
+    assert.equal(intentText(entry), 'INT-0001 Jog guard\nA jog did not stop.\nRules:\n- Never set jog-active.');
+  });
+
+  it('includes the related intents of a file', () => {
+    const root = makeRepo();
+    const { intents } = new IntentScanner().scanRepo(root);
+    const own = intents.filter((entry) => entry.id === 'INT-0002');
+    const text = fileIntentsText('b.py', own, intents);
+    assert.match(text, /^INT-0002 b\nNothing recorded yet\./);
+    assert.match(text, /\n\nINT-0001 Jog guard\n/);
+    assert.equal(fileIntentsText('c.py', [], intents), 'No intent in c.py.');
+  });
+
+  it('is found first by its ID, also inside a question', async () => {
+    const root = makeRepo();
+    for (const query of ['INT-0002', 'int-0002', 'why jog guard INT-0002?']) {
+      assert.equal((await new IntentSearchService().search(root, query))[0].intentId, 'INT-0002', query);
+    }
+  });
+
+  it('is searched in an index that follows the records', async () => {
+    const root = makeRepo();
+    const search = new IntentSearchService();
+    assert.equal((await search.search(root, 'jog guard'))[0].intentId, 'INT-0001');
+    new IntentRepository().save(root, { id: 'INT-0003', title: 'Spool holder', reason: 'New.' });
+    assert.equal((await search.search(root, 'spool holder'))[0].intentId, 'INT-0003');
+    new IntentRepository().delete(root, 'INT-0003');
+    assert.ok((await search.search(root, 'spool holder')).every((hit) => hit.intentId !== 'INT-0003'));
   });
 });
 
@@ -566,12 +729,20 @@ describe('Code-Factory Intent MCP Server (stdio)', () => {
       assert.equal(report.passed, true);
       assert.equal(report.scanSummary.intentCount, 3);
 
+      const similarCall = await client.callTool({ name: 'intent_find_similar', arguments: { minSimilarity: 0 } });
+      assert.match((similarCall.content as Array<{ type: string; text: string }>)[0].text, /^[\d.]+\n  INT-\d+ .+: \S+\n  INT-\d+ .+: \S+/);
+
       const searchCall = await client.callTool({
         name: 'intent_search',
         arguments: { query: 'immutable money currency value objects', language: 'typescript' },
       });
       const searchContent = searchCall.content as Array<{ type: string; text: string }>;
-      const searchResult = JSON.parse(searchContent[0].text);
+      assert.match(searchContent[0].text, /^INT-\d+ .+\n  \S+\.ts/);
+      const detailed = await client.callTool({
+        name: 'intent_search',
+        arguments: { query: 'immutable money currency value objects', language: 'typescript', details: true },
+      });
+      const searchResult = JSON.parse((detailed.content as Array<{ type: string; text: string }>)[0].text);
       assert.ok(searchResult.count >= 1);
       assert.equal(searchResult.hits[0].language, 'typescript');
     } finally {

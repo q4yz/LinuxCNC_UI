@@ -1,0 +1,38 @@
+schemaVersion: 1
+id: INT-0354
+title: machine.hal template renderer
+status: ACTIVE
+language: python
+framework: fastapi
+layer: generator
+symbolName: hal_template_generator
+symbolKind: file
+reason: |-
+  ``machine.hal`` template renderer.
+
+  Renders the complete HAL pin catalog of the ``webgui`` userspace
+  component (see :mod:`.PinCatalog`) as a commented wiring guide:
+
+  * every pin with its HAL type and direction,
+  * a copy-paste-ready ``net`` suggestion line per pin (naming generic
+    LinuxCNC HAL components where the catalog has a hint),
+  * static configuration constants documented inline (never wired),
+  * unconnected placeholder slots listed for completeness.
+
+  Every line is a comment — the file is a template, not a runnable HAL
+  configuration. The operator un-comments and edits the ``net`` lines to
+  wire the machine.
+
+  Related: INT-0079 (Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.521Z
+updatedAt: 2026-12-28T23:01:18.155Z
+anchorHashes:
+  backend/system/services/machinetemplates/hal_template_generator.py#method:INT-0354:_render_pin: sha256:3eef09f814933591
+  backend/system/services/machinetemplates/hal_template_generator.py#method:INT-0354:_render_container: sha256:e69b3ed3fbfdc6ca
+  backend/system/services/machinetemplates/hal_template_generator.py#method:INT-0354:render_hal_template: sha256:3893b3df8abf1b45

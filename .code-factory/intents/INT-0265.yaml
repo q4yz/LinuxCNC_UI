@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0265
+title: The machine backend's end of detector_worker
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: DetectorProcess
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0111 (Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.488Z
+updatedAt: 2026-12-28T23:01:18.118Z
+anchorHashes:
+  backend/machine/services/vision/DetectorProcess.py#method:INT-0265:_spawn: sha256:bb46ce2824c39fec
+  backend/machine/services/vision/DetectorProcess.py#method:INT-0265:_answer: sha256:abaca31dc18e8dee
+  backend/machine/services/vision/DetectorProcess.py#method:INT-0265:install: sha256:8d7bf0555588f9ef
+  backend/machine/services/vision/DetectorProcess.py#method:INT-0265:look: sha256:eeccf4ebb7db0aff
+  backend/machine/services/vision/DetectorProcess.py#method:INT-0265:stop: sha256:e013ab9970b911e3

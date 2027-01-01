@@ -7,7 +7,21 @@ framework: fastapi
 layer: core
 symbolName: make_authorize
 symbolKind: function
-reason: Both backends need one place that decides who may call a route, the same table drives the generated permissions doc, and the assistant must only reach the routes its role allows.
+reason: |-
+  Both backends need one place that decides who may call a route, the same table drives the generated permissions doc, and the assistant must only reach the routes its role allows.
+
+  The caller and the permission check every route runs.
+
+  :func:`authorize` is an app-wide dependency of both backends: it finds
+  the route's permission in :mod:`core.permissions` and refuses the call
+  (403) unless the caller's role allows it. A ``CONFIRM`` permission
+  (the agent's machine actions) passes only with the operator's approval
+  of that exact request (:mod:`core.agent_approval`).
+
+  Who calls (:func:`current_user`, #131): the agent with the agent
+  token; an account with its session token (:mod:`core.session_token`,
+  accounts in :mod:`core.users_db`, which starts with the default admin
+  ``remora`` / ``remora``); anyone else is a viewer.
 whyThisWorkedBest: "authorize is an app-wide dependency that looks the route up in core.permissions and checks the caller's role. A CONFIRM permission (the agent's machine actions) passes only with the operator's approval of that exact request: method, path, query and body."
 alternativesRejected:
   - "Per-route checks in each router: a forgotten check would leave a route open."
@@ -20,7 +34,14 @@ tags:
   - security
   - auth
 linkedIssueId: null
-createdAt: 2026-12-06T23:14:34.185Z
-updatedAt: 2026-12-07T19:08:57.000Z
+createdAt: 2026-12-06T23:14:34.000Z
+updatedAt: 2026-12-28T23:01:17.990Z
 anchorHashes:
-  backend/common/core/auth.py#method:INT-0013:make_authorize: sha256:6f1b5a0e20a1fc2b
+  backend/common/core/auth.py#method:INT-0013:presented_token: sha256:38bb37294c29cb05
+  backend/common/core/auth.py#method:INT-0013:current_user: sha256:61c60190d39700fc
+  backend/common/core/auth.py#method:INT-0013:route_key: sha256:1ed774c208271347
+  backend/common/core/auth.py#method:INT-0013:make_authorize: sha256:e6e1db16db83c849
+  backend/common/core/auth.py#method:INT-0013:authorize: sha256:adc9c75351c39801
+  backend/common/core/auth.py#method:INT-0013:_approved: sha256:030c9e774e72d265
+  backend/common/core/auth.py#method:INT-0013:_refuse: sha256:93532dfac5c55104
+  backend/common/core/auth.py#method:INT-0013:annotate_openapi: sha256:31b8e18f746bfc5a

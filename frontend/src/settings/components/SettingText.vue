@@ -4,6 +4,7 @@ import type { TextSetting } from "../types/TextSetting";
 
 defineProps<{ setting: TextSetting }>();
 
+// @intent:INT-0512 SettingText
 const parseText = (raw: string) => raw.trim();
 </script>
 

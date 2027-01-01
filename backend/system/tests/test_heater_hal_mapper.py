@@ -11,11 +11,13 @@ from __future__ import annotations
 from models.machineconfig.HalFragmentModels import PinRole
 from services.halcompiler.components.HeaterHalMapper import HeaterHalMapper
 from models.machineconfig.HardwareJsonModels import Fan, TemperatureSensor, Tool
+from tests.hal_wires import connected, mapped, wires
 
 
 def _heater_fragment(heater, sensor, fan):
     """The mapper takes typed records; the fixtures stay readable dicts."""
-    return HeaterHalMapper.to_fragment(
+    return mapped(
+        HeaterHalMapper.to_fragment,
         Tool.model_validate({"type": "extruder", **heater}),
         TemperatureSensor.model_validate(sensor) if sensor is not None else None,
         Fan.model_validate(fan) if fan is not None else None,
@@ -25,7 +27,7 @@ def _heater_fragment(heater, sensor, fan):
 def _pid_tune_lines(heater):
     from services.halcompiler.components.HeaterWebguiMapper import HeaterWebguiMapper
 
-    return HeaterWebguiMapper.pid_tune_lines(Tool.model_validate({"type": "extruder", **heater}))
+    return connected(HeaterWebguiMapper.connect_pid_tune, Tool.model_validate({"type": "extruder", **heater}))
 
 
 BED = {"id": "heater_bed", "type": "heated_bed", "sensor": "bed", "heater_pin": "PB7", "control": "pid"}
@@ -36,15 +38,15 @@ def test_pid_loop_matches_the_reference_machine_shape():
     fragment = _heater_fragment(BED, BED_SENSOR, None)
 
     assert "loadrt PIDcontroller names=PID-heater_bed" in fragment.loadrt
-    assert "net heater_bed-heat-ok => PID-heater_bed.auto" in fragment.nets
-    assert "net heater_bed-SP => PID-heater_bed.SP" in fragment.nets
-    assert "net bed-PV => PID-heater_bed.PV" in fragment.nets
-    assert "net heater_bed-pid-CV PID-heater_bed.CV => tune-heater_bed.in0" in fragment.nets
-    assert "net heater_bed-loop-CV <= tune-heater_bed.out" in fragment.nets
-    assert "net heater_bed-tune tune-ok-heater_bed.out => tune-heater_bed.sel" in fragment.nets
+    assert "net heater_bed-heat-ok => PID-heater_bed.auto" in wires(fragment)
+    assert "net heater_bed-SP => PID-heater_bed.SP" in wires(fragment)
+    assert "net bed-PV => PID-heater_bed.PV" in wires(fragment)
+    assert "net heater_bed-pid-CV PID-heater_bed.CV => tune-heater_bed.in0" in wires(fragment)
+    assert "net heater_bed-loop-CV <= tune-heater_bed.out" in wires(fragment)
+    assert "net heater_bed-tune tune-ok-heater_bed.out => tune-heater_bed.sel" in wires(fragment)
     # the loop's output reaches the board only through the safety component
-    assert "net heater_bed-loop-CV => heater-heater_bed.cv-in" in fragment.nets
-    assert "net heater_bed-heater-SP <= heater-heater_bed.cv-out" in fragment.nets
+    assert "net heater_bed-loop-CV => heater-heater_bed.cv-in" in wires(fragment)
+    assert "net heater_bed-heater-SP <= heater-heater_bed.cv-out" in wires(fragment)
 
 
 def test_pid_setp_block_references_the_ini_section_by_full_tool_id():
@@ -87,8 +89,8 @@ def test_watermark_loop_uses_a_comp_block_not_pid():
     assert "loadrt comp names=comp-heater_bed" in fragment.loadrt
     assert not any("PIDcontroller" in line for line in fragment.loadrt)
     assert "setp comp-heater_bed.hyst 2.0" in fragment.setp
-    assert "net bed-PV => comp-heater_bed.in0" in fragment.nets
-    assert "net heater_bed-SP => comp-heater_bed.in1" in fragment.nets
+    assert "net bed-PV => comp-heater_bed.in0" in wires(fragment)
+    assert "net heater_bed-SP => comp-heater_bed.in1" in wires(fragment)
 
 
 def test_watermark_loop_converts_the_comparator_bit_to_a_duty_float():
@@ -104,14 +106,14 @@ def test_watermark_loop_converts_the_comparator_bit_to_a_duty_float():
     assert "loadrt conv_bit_float names=conv-heater_bed" in fragment.loadrt
     assert "loadrt scale names=duty-heater_bed" in fragment.loadrt
     assert "setp duty-heater_bed.gain 100.0" in fragment.setp
-    assert "net heater_bed-heat-bit comp-heater_bed.out => heat-gate-heater_bed.in0" in fragment.nets
-    assert "net heater_bed-heat-ok => heat-gate-heater_bed.in1" in fragment.nets
-    assert "net heater_bed-heat-on heat-gate-heater_bed.out => conv-heater_bed.in" in fragment.nets
-    assert "net heater_bed-heat-frac conv-heater_bed.out => duty-heater_bed.in" in fragment.nets
-    assert "net heater_bed-loop-CV <= duty-heater_bed.out" in fragment.nets
-    assert "net heater_bed-heater-SP <= heater-heater_bed.cv-out" in fragment.nets
+    assert "net heater_bed-heat-bit comp-heater_bed.out => heat-gate-heater_bed.in0" in wires(fragment)
+    assert "net heater_bed-heat-ok => heat-gate-heater_bed.in1" in wires(fragment)
+    assert "net heater_bed-heat-on heat-gate-heater_bed.out => conv-heater_bed.in" in wires(fragment)
+    assert "net heater_bed-heat-frac conv-heater_bed.out => duty-heater_bed.in" in wires(fragment)
+    assert "net heater_bed-loop-CV <= duty-heater_bed.out" in wires(fragment)
+    assert "net heater_bed-heater-SP <= heater-heater_bed.cv-out" in wires(fragment)
     # The old direct bit->float link must be gone, not just supplemented.
-    assert not any("comp-heater_bed.out" in n and "heater-SP" in n for n in fragment.nets)
+    assert not any("comp-heater_bed.out" in n and "heater-SP" in n for n in wires(fragment))
 
 
 def test_watermark_duty_ceiling_honours_max_power():
@@ -137,10 +139,10 @@ def test_sensor_pin_is_requested_as_analog_in():
 def test_a_heater_without_a_sensor_still_compiles():
     """A tool can declare no sensor yet — the loop just runs open-loop."""
     fragment = _heater_fragment(BED, None, None)
-    assert not any("-PV" in n for n in fragment.nets)
+    assert not any("-PV" in n for n in wires(fragment))
     assert not any(r.role is PinRole.ANALOG_IN for r in fragment.requests)
     # The setpoint/output wiring is unaffected.
-    assert "net heater_bed-SP => PID-heater_bed.SP" in fragment.nets
+    assert "net heater_bed-SP => PID-heater_bed.SP" in wires(fragment)
 
 
 def test_referenced_fan_is_a_plain_analog_out_passthrough():
@@ -178,22 +180,22 @@ def test_an_estop_or_a_dead_link_turns_every_heater_off():
     for control in ("pid", "watermark"):
         fragment = _heater_fragment({**BED, "control": control}, BED_SENSOR, None)
         assert "loadrt heater names=heater-heater_bed" in fragment.loadrt
-        assert "net remora-status => heater-heater_bed.link-ok" in fragment.nets
-        assert "net user-enable-out => heater-heater_bed.enable" in fragment.nets
-        assert "net heater_bed-heat-ok <= heater-heater_bed.heat-ok" in fragment.nets
+        assert "net remora-status => heater-heater_bed.link-ok" in wires(fragment)
+        assert "net user-enable-out => heater-heater_bed.enable" in wires(fragment)
+        assert "net heater_bed-heat-ok <= heater-heater_bed.heat-ok" in wires(fragment)
     # without a sensor: no component, the plain gate
     fragment = _heater_fragment(BED, None, None)
     assert "loadrt and2 names=heat-ok-heater_bed" in fragment.loadrt
-    assert "net heater_bed-heat-ok <= heat-ok-heater_bed.out" in fragment.nets
-    assert "net heater_bed-heater-SP <= tune-heater_bed.out" in fragment.nets
+    assert "net heater_bed-heat-ok <= heat-ok-heater_bed.out" in wires(fragment)
+    assert "net heater_bed-heater-SP <= tune-heater_bed.out" in wires(fragment)
 
 
 def test_pid_tune_lines():
     from services.halcompiler.components.HeaterWebguiMapper import HeaterWebguiMapper
 
     lines = _pid_tune_lines({"id": "heater_bed", "control": "pid"})
-    assert "net heater_bed-tune-enable webgui.tune-heater_bed-enable => tune-ok-heater_bed.in0" in lines
-    assert "net heater_bed-tune-duty webgui.tune-heater_bed-duty => tune-heater_bed.in1" in lines
+    assert "net heater_bed-tune-enable webgui.tune-heater_bed-enable => tune-ok-heater_bed.in0" in wires(lines)
+    assert "net heater_bed-tune-duty webgui.tune-heater_bed-duty => tune-heater_bed.in1" in wires(lines)
     assert _pid_tune_lines({"id": "heater_bed", "control": "watermark"}) == []
 
 
@@ -206,19 +208,20 @@ def test_min_max_temperature_and_runaway_check_in_the_heater_component():
     assert "setp heater-heater_bed.max-temp 120" in fragment.setp
     assert "setp heater-heater_bed.max-cv 60" in fragment.setp
     assert "setp heater-heater_bed.check-gain-time 60" in fragment.setp
-    assert "net bed-PV => heater-heater_bed.pv" in fragment.nets
-    assert "net heater_bed-SP => heater-heater_bed.sp" in fragment.nets
+    assert "net bed-PV => heater-heater_bed.pv" in wires(fragment)
+    assert "net heater_bed-SP => heater-heater_bed.sp" in wires(fragment)
     # alone: the end of the fault chain
-    assert "net heater-fault <= heater-heater_bed.fault-out" in fragment.nets
+    assert "net heater-fault <= heater-heater_bed.fault-out" in wires(fragment)
     # without max_temp: a default, the check still runs
-    extruder = HeaterHalMapper.to_fragment(
+    extruder = mapped(
+        HeaterHalMapper.to_fragment,
         Tool.model_validate({"id": "e0", "type": "extruder", "sensor": "t0", "heater_pin": "PA2"}),
         TemperatureSensor.model_validate({"id": "t0", "pin": "PA1"}), None,
         fault_in="heater-fault-heater_bed", fault_out="heater-fault-e0")
     assert "setp heater-e0.max-temp 300" in extruder.setp and "setp heater-e0.min-temp 5" in extruder.setp
     assert "setp heater-e0.check-gain-time 20" in extruder.setp
-    assert "net heater-fault-heater_bed => heater-e0.fault-in" in extruder.nets
-    assert "net heater-fault-e0 <= heater-e0.fault-out" in extruder.nets
+    assert "net heater-fault-heater_bed => heater-e0.fault-in" in wires(extruder)
+    assert "net heater-fault-e0 <= heater-e0.fault-out" in wires(extruder)
 
 
 def test_firmware_pwm_gets_on_mcu_temp_limits():

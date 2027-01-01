@@ -1,35 +1,12 @@
 """One heater/heated_bed/extruder tool's thermal half -> :class:`HalFragment`
-(`.agent/component/heater.md` § 3, `exturder.md` § 3's "thermal half").
-
-Covers both `[extruder]` and `[heater_bed]`-shaped tools identically —
-`exturder.md` says as much ("the thermal half is heater.md verbatim
-and is not repeated here"). The extruder's *motion* half (the joint
-and its axis) is already handled by `StepperHalMapper`/
-`RemoraStepperHalMapper`; this mapper only ever emits the PID/watermark
-loop, the sensor reading, and (if the tool references one) a passthrough
-export for its cooling fan — never step/dir/enable.
-
-Grounded in `machine_config/example/ender3/3Dprinter.hal`'s real bed
-and extruder-0 `PIDcontroller` sections, including the `.auto` wiring
-off `remora-status` — the link-health watchdog that holds the loop in
-manual until the board answers, so a dead MCU can't leave the heater
-output latched. That signal only exists because `RemoraRouterMapper`
-emits it unconditionally; heater support is Remora-only for now (the
-same class-A gap `heater.md` § 4 already documents — no ADC on a bare
-parallel port, `E_NO_ANALOG_INPUT`).
-"""
+(`.agent/component/heater.md` § 3, `exturder.md` § 3's "thermal half")."""
 
 from __future__ import annotations
 
 from mappers.machineconfig import PinStringMapper, heater_ini_section
 from models.machineconfig.HardwareJsonModels import Fan, TemperatureSensor, Tool
-from models.machineconfig.HalFragmentModels import (
-    SERVO_THREAD,
-    Addf,
-    HalFragment,
-    PinRequest,
-    PinRole,
-)
+from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragment, PinRequest, PinRole
+from ..netlist import get_signal
 
 #: `comp` (watermark) hysteresis default — `heater.md` § 1's documented
 #: default. Not yet a `Tool` field, so every watermark heater gets it
@@ -55,16 +32,19 @@ _DEFAULT_MAX_POWER = 100.0
 class HeaterHalMapper:
     """PID or watermark control loop, sensor reading, optional fan export."""
 
+    # @intent:INT-0311 One heater/heated_bed/extruder tool's thermal half
     @staticmethod
     def component(heater_id: str) -> str:
         """The heater's ``heater`` safety component instance."""
         return f"heater-{heater_id}"
 
+    # @intent:INT-0311 One heater/heated_bed/extruder tool's thermal half
     @staticmethod
     def guarded(heater: Tool, sensor: TemperatureSensor | None) -> bool:
         """The heater gets the ``heater`` component (it needs a sensor)."""
         return sensor is not None
 
+    # @intent:INT-0311 One heater/heated_bed/extruder tool's thermal half
     @staticmethod
     def to_fragment(
         heater: Tool,
@@ -111,6 +91,7 @@ class HeaterHalMapper:
 
         return fragment
 
+    # @intent:INT-0311 One heater/heated_bed/extruder tool's thermal half
     @staticmethod
     def control(heater: Tool) -> str:
         """``pid`` (Klipper's default) or ``watermark``."""
@@ -118,6 +99,7 @@ class HeaterHalMapper:
 
     # -- E-stop, min / max temperature, thermal runaway ------------------- #
 
+    # @intent:INT-0311 One heater/heated_bed/extruder tool's thermal half
     @staticmethod
     def _safety(
         fragment: HalFragment,
@@ -141,82 +123,65 @@ class HeaterHalMapper:
         min_temp = DEFAULT_MIN_TEMP if heater.min_temp is None else heater.min_temp
         max_temp = heater.max_temp if heater.max_temp else DEFAULT_MAX_TEMP.get(kind, 300.0)
         max_power = _DEFAULT_MAX_POWER * (1.0 if heater.max_power is None else heater.max_power)
-        fragment.loadrt.append(f"loadrt heater names={comp}")
         # after the loops (order 1): this period's output, gated
-        fragment.addf.append(Addf(comp, SERVO_THREAD, order=2))
-        fragment.setp.extend([
-            f"setp {comp}.min-temp {min_temp:g}",
-            f"setp {comp}.max-temp {max_temp:g}",
-            f"setp {comp}.max-cv {max_power:g}",
-            f"setp {comp}.check-gain-time {CHECK_GAIN_TIME.get(kind, 20.0):g}",
-        ])
-        fragment.nets.extend([
-            f"net remora-status => {comp}.link-ok",
-            f"net user-enable-out => {comp}.enable",
-            f"net {sensor_id}-PV => {comp}.pv",
-            f"net {heater_id}-SP => {comp}.sp",
-            f"net {heater_id}-heat-ok <= {comp}.heat-ok",
-            f"net {heater_id}-loop-CV => {comp}.cv-in",
-            f"net {heater_id}-heater-SP <= {comp}.cv-out",
-        ])
+        fragment.load(
+            "heater", comp, order=2,
+            min_temp=f"{min_temp:g}",
+            max_temp=f"{max_temp:g}",
+            max_cv=f"{max_power:g}",
+            check_gain_time=f"{CHECK_GAIN_TIME.get(kind, 20.0):g}",
+        )
+        get_signal("remora-status").read(f"{comp}.link-ok")
+        get_signal("user-enable-out").read(f"{comp}.enable")
+        get_signal(f"{sensor_id}-PV").read(f"{comp}.pv")
+        get_signal(f"{heater_id}-SP").read(f"{comp}.sp")
+        get_signal(f"{heater_id}-heat-ok").write(f"{comp}.heat-ok")
+        get_signal(f"{heater_id}-loop-CV").read(f"{comp}.cv-in")
+        get_signal(f"{heater_id}-heater-SP").write(f"{comp}.cv-out")
         if fault_in:
-            fragment.nets.append(f"net {fault_in} => {comp}.fault-in")
-        fragment.nets.append(f"net {fault_out} <= {comp}.fault-out")
+            get_signal(fault_in).read(f"{comp}.fault-in")
+        get_signal(fault_out).write(f"{comp}.fault-out")
 
+    # @intent:INT-0311 One heater/heated_bed/extruder tool's thermal half
     @staticmethod
     def _heat_ok(fragment: HalFragment, heater_id: str) -> None:
         """No sensor (no ``heater`` component): ``<id>-heat-ok`` = the board
         answers AND the machine is out of E-stop."""
-        gate = f"heat-ok-{heater_id}"
-        fragment.loadrt.append(f"loadrt and2 names={gate}")
-        fragment.addf.append(Addf(gate, SERVO_THREAD, order=1))
-        fragment.nets.extend(
-            [
-                f"net remora-status => {gate}.in0",
-                f"net user-enable-out => {gate}.in1",
-                f"net {heater_id}-heat-ok <= {gate}.out",
-            ]
-        )
+        gate = fragment.load("and2", f"heat-ok-{heater_id}", order=1)
+        get_signal("remora-status").read(f"{gate}.in0")
+        get_signal("user-enable-out").read(f"{gate}.in1")
+        get_signal(f"{heater_id}-heat-ok").write(f"{gate}.out")
 
     # -- control loops ----------------------------------------------------- #
 
+    # @intent:INT-0311 One heater/heated_bed/extruder tool's thermal half
     @staticmethod
     def _pid_loop(fragment: HalFragment, heater_id: str, sensor_id: str | None, loop_out: str) -> None:
         section = heater_ini_section(heater_id)
         pid = f"PID-{heater_id}"
 
-        fragment.loadrt.append(f"loadrt PIDcontroller names={pid}")
+        fragment.load("PIDcontroller", pid)
         fragment.addf.append(Addf(f"{pid}.compute", SERVO_THREAD, order=1))
 
         # Manual mode outputs 0 (PIDcontroller), so no link or an E-stop = off.
-        fragment.nets.append(f"net {heater_id}-heat-ok => {pid}.auto")
-        fragment.nets.append(f"net {heater_id}-SP => {pid}.SP")
+        heat_ok = get_signal(f"{heater_id}-heat-ok").read(f"{pid}.auto")
+        get_signal(f"{heater_id}-SP").read(f"{pid}.SP")
         if sensor_id is not None:
-            fragment.nets.append(f"net {sensor_id}-PV => {pid}.PV")
+            get_signal(f"{sensor_id}-PV").read(f"{pid}.PV")
         # PID_CALIBRATE: `tune-<id>` hands the output to the UI's relay
         # duty while webgui.tune-<id>-enable AND heat-ok hold (E-stop = off).
-        mux, gate = f"tune-{heater_id}", f"tune-ok-{heater_id}"
-        fragment.loadrt.extend([f"loadrt mux2 names={mux}", f"loadrt and2 names={gate}"])
-        fragment.addf.extend([Addf(gate, SERVO_THREAD, order=1), Addf(mux, SERVO_THREAD, order=1)])
-        fragment.nets.append(f"net {heater_id}-pid-CV {pid}.CV => {mux}.in0")
-        fragment.nets.append(f"net {heater_id}-heat-ok => {gate}.in1")
-        fragment.nets.append(f"net {heater_id}-tune {gate}.out => {mux}.sel")
-        fragment.nets.append(f"net {loop_out} <= {mux}.out")
+        gate = fragment.load("and2", f"tune-ok-{heater_id}", order=1)
+        mux = fragment.load("mux2", f"tune-{heater_id}", order=1)
+        get_signal(f"{heater_id}-pid-CV").write(f"{pid}.CV").read(f"{mux}.in0")
+        heat_ok.read(f"{gate}.in1")
+        get_signal(f"{heater_id}-tune").write(f"{gate}.out").read(f"{mux}.sel")
+        get_signal(loop_out).write(f"{mux}.out")
 
-        fragment.setp.extend(
-            [
-                f"setp {pid}.pOnM [{section}]PID_PONM",
-                f"setp {pid}.direction [{section}]PID_DIR",
-                f"setp {pid}.KP [{section}]PID_KP",
-                f"setp {pid}.KI [{section}]PID_KI",
-                f"setp {pid}.KD [{section}]PID_KD",
-                f"setp {pid}.SPmin [{section}]PID_SPMIN",
-                f"setp {pid}.SPmax [{section}]PID_SPMAX",
-                f"setp {pid}.CVmin [{section}]PID_CVMIN",
-                f"setp {pid}.CVmax [{section}]PID_CVMAX",
-            ]
-        )
+        for pin, key in (("pOnM", "PONM"), ("direction", "DIR"), ("KP", "KP"), ("KI", "KI"), ("KD", "KD"),
+                         ("SPmin", "SPMIN"), ("SPmax", "SPMAX"), ("CVmin", "CVMIN"), ("CVmax", "CVMAX")):
+            fragment.set(pid, **{pin: f"[{section}]PID_{key}"})
 
+    # @intent:INT-0311 One heater/heated_bed/extruder tool's thermal half
     @staticmethod
     def _watermark_loop(
         fragment: HalFragment, heater: Tool, heater_id: str, sensor_id: str | None, loop_out: str
@@ -232,45 +197,28 @@ class HeaterHalMapper:
         uses) then a `scale` stage so "on" reads as `max_power` percent
         rather than `1.0`, matching the PID branch's CVmax convention.
         """
-        comp = f"comp-{heater_id}"
-        gate = f"heat-gate-{heater_id}"
-        conv = f"conv-{heater_id}"
-        duty = f"duty-{heater_id}"
         # hardware.json has no hysteresis (Klipper's max_delta) yet: the default.
-        hysteresis = _DEFAULT_HYSTERESIS
         # Klipper's max_power is 0.0-1.0 (None: 1.0); the duty channel is 0-100 %.
         max_power = _DEFAULT_MAX_POWER * (1.0 if heater.max_power is None else heater.max_power)
 
-        fragment.loadrt.extend(
-            [
-                f"loadrt comp names={comp}",
-                f"loadrt and2 names={gate}",
-                f"loadrt conv_bit_float names={conv}",
-                f"loadrt scale names={duty}",
-            ]
-        )
-        fragment.addf.extend(
-            [
-                Addf(comp, SERVO_THREAD, order=1),
-                Addf(gate, SERVO_THREAD, order=1),
-                Addf(conv, SERVO_THREAD, order=1),
-                Addf(duty, SERVO_THREAD, order=1),
-            ]
-        )
-        fragment.setp.extend([f"setp {comp}.hyst {hysteresis}", f"setp {duty}.gain {max_power}"])
+        comp = fragment.load("comp", f"comp-{heater_id}", order=1, hyst=_DEFAULT_HYSTERESIS)
+        gate = fragment.load("and2", f"heat-gate-{heater_id}", order=1)
+        conv = fragment.load("conv_bit_float", f"conv-{heater_id}", order=1)
+        duty = fragment.load("scale", f"duty-{heater_id}", order=1, gain=max_power)
 
         if sensor_id is not None:
-            fragment.nets.append(f"net {sensor_id}-PV => {comp}.in0")
-        fragment.nets.append(f"net {heater_id}-SP => {comp}.in1")
+            get_signal(f"{sensor_id}-PV").read(f"{comp}.in0")
+        get_signal(f"{heater_id}-SP").read(f"{comp}.in1")
         # Heat only while the comparator asks for it AND `<id>-heat-ok` holds.
-        fragment.nets.append(f"net {heater_id}-heat-bit {comp}.out => {gate}.in0")
-        fragment.nets.append(f"net {heater_id}-heat-ok => {gate}.in1")
-        fragment.nets.append(f"net {heater_id}-heat-on {gate}.out => {conv}.in")
-        fragment.nets.append(f"net {heater_id}-heat-frac {conv}.out => {duty}.in")
-        fragment.nets.append(f"net {loop_out} <= {duty}.out")
+        get_signal(f"{heater_id}-heat-bit").write(f"{comp}.out").read(f"{gate}.in0")
+        get_signal(f"{heater_id}-heat-ok").read(f"{gate}.in1")
+        get_signal(f"{heater_id}-heat-on").write(f"{gate}.out").read(f"{conv}.in")
+        get_signal(f"{heater_id}-heat-frac").write(f"{conv}.out").read(f"{duty}.in")
+        get_signal(loop_out).write(f"{duty}.out")
 
     # -- shared -------------------------------------------------------------- #
 
+    # @intent:INT-0311 One heater/heated_bed/extruder tool's thermal half
     @staticmethod
     def _request(
         fragment: HalFragment,

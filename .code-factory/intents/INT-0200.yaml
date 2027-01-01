@@ -1,0 +1,68 @@
+schemaVersion: 1
+id: INT-0200
+title: Jog hardware service
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: JogService
+symbolKind: file
+reason: |-
+  Jog hardware service.
+
+  Owns every call into the LinuxCNC NML command channel for jog
+  control, plus the watchdog's active-jog map (``_active_jogs``).
+  The 500 ms keep-alive watchdog in
+  :mod:`axis.jog_watchdog` is pure logic — it has
+  no ``from hardware import …`` — and calls into this service for
+  state reads (``snapshot_active_jogs``) and the hardware-stop
+  dispatch (``stop_axis``).
+
+  A continuous jog must end whatever hangs. Its stop goes over the stop lane;
+  when LinuxCNC has not confirmed it after ``STOP_CONFIRM_S``, or refuses it,
+  the realtime guard (``JogGuard``) stops the axis in HAL, and the watchdog
+  repeats the stop. The guard is released only after a confirmed stop.
+
+  Public functions used by the WebSocket dispatcher in
+  :mod:`backend.routers.servo_thread` (and the deprecated REST
+  handlers, kept as a back-compat fallback):
+
+  * :func:`jog_axis` — issue a jog command, continuous or step.
+  * :func:`jog_stop` — stop continuous jogs on the listed axes.
+  * :func:`jog_keepalive` — refresh the watchdog timer.
+  * :func:`stop_axis` — force-stop a single axis (used by both
+    :func:`jog_stop` and the watchdog).
+
+  State helpers used by the watchdog and tests:
+
+  * :func:`snapshot_active_jogs` — copy of ``_active_jogs``.
+  * :func:`clear_active_jogs` — drop every entry.
+
+  The dead Pydantic request / response models from the deprecated
+  REST endpoints (``JogCommand`` / ``JogStopCommand`` /
+  ``JogResponse`` / ``JogStatusResponse``) were removed in this
+  refactor; ``grep`` confirms zero references anywhere else.
+
+  Related: INT-0004 (A continuous jog stops when its keep-alive is 500 ms late)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.452Z
+updatedAt: 2026-12-28T23:01:18.089Z
+anchorHashes:
+  backend/machine/hal_service/JogService.py#method:INT-0200:claim_jog: sha256:7d3f6807bb94f2e6
+  backend/machine/hal_service/JogService.py#method:INT-0200:_is_claimed: sha256:1d2ca2a8f6ce0b01
+  backend/machine/hal_service/JogService.py#method:INT-0200:_settle: sha256:f0871ba9012639f6
+  backend/machine/hal_service/JogService.py#method:INT-0200:failed_stops: sha256:9c09f029bf325eda
+  backend/machine/hal_service/JogService.py#method:INT-0200:_unregister_active_jog: sha256:5fb082b9daa02c41
+  backend/machine/hal_service/JogService.py#method:INT-0200:snapshot_active_jogs: sha256:9c66478b7415fbbf
+  backend/machine/hal_service/JogService.py#method:INT-0200:clear_active_jogs: sha256:4f5ab82b41551d32
+  backend/machine/hal_service/JogService.py#method:INT-0200:_halt_unless_stopped: sha256:60530e1af08aadf6
+  backend/machine/hal_service/JogService.py#method:INT-0200:stop_axis: sha256:c9dc0c877dd5f2ba
+  backend/machine/hal_service/JogService.py#method:INT-0200:jog_axis: sha256:eb173fadea7a7497
+  backend/machine/hal_service/JogService.py#method:INT-0200:_manual_joint_flag: sha256:8e1d70903a6b907e
+  backend/machine/hal_service/JogService.py#method:INT-0200:jog_stop: sha256:bd1c67dadf294702
+  backend/machine/hal_service/JogService.py#method:INT-0200:jog_keepalive: sha256:d0967511603b23dc

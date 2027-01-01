@@ -2,10 +2,6 @@
 // HAL oscilloscope (debug tab). Channels are HAL pins (v-model: pin
 // names); samples arrive over `/ws/hal-scope` into a non-reactive
 // ScopeBuffer and are drawn on a canvas every animation frame.
-//
-// Bench-scope controls: run/stop + single shot, sample rate, time/div,
-// trigger (source, rising/falling, level, auto/normal/off, position),
-// and per channel show/hide, V/div, shift up/down, auto-scale, remove.
 
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
@@ -68,21 +64,25 @@ watch(
 );
 
 
+// @intent:INT-0387 HAL oscilloscope (debug tab)
 function removeChannel(pin: string): void {
   pins.value = pins.value.filter((p) => p !== pin);
 }
 
 // A manual change wins over the delayed first auto-fit.
+// @intent:INT-0387 HAL oscilloscope (debug tab)
 function shift(pin: string, divs: number): void {
   autoScaled.add(pin);
   settings[pin].offset = Math.round((settings[pin].offset + divs) * 100) / 100;
 }
 
+// @intent:INT-0387 HAL oscilloscope (debug tab)
 function rescale(pin: string, direction: 1 | -1): void {
   autoScaled.add(pin);
   settings[pin].scale = stepScale(settings[pin].scale, direction);
 }
 
+// @intent:INT-0387 HAL oscilloscope (debug tab)
 function fitChannel(pin: string): void {
   autoScaled.add(pin);
   const view = displayed.value ?? lastWindow;
@@ -94,21 +94,25 @@ function fitChannel(pin: string): void {
   if (fit) Object.assign(settings[pin], fit);
 }
 
+// @intent:INT-0387 HAL oscilloscope (debug tab)
 function fitAll(): void {
   for (const pin of pins.value) fitChannel(pin);
 }
 
 // --- time base / run state ---------------------------------------------- //
 
+// @intent:INT-0387 HAL oscilloscope (debug tab)
 function stepTime(direction: 1 | -1): void {
   timePerDiv.value = Math.min(TIME_PER_DIV_MAX, Math.max(TIME_PER_DIV_MIN, stepScale(timePerDiv.value, direction)));
 }
 
+// @intent:INT-0387 HAL oscilloscope (debug tab)
 function toggleRun(): void {
   running.value = !running.value;
   singleArmed.value = false;
 }
 
+// @intent:INT-0387 HAL oscilloscope (debug tab)
 function armSingle(): void {
   if (trigger.mode === "off") trigger.mode = "normal";
   singleArmed.value = true;
@@ -127,11 +131,13 @@ let frameHandle = 0;
 
 const span = computed(() => timePerDiv.value * X_DIVS);
 
+// @intent:INT-0387 HAL oscilloscope (debug tab)
 function yOf(value: number, channel: ChannelSettings, height: number): number {
   const divPx = height / Y_DIVS;
   return height / 2 - (value / channel.scale + channel.offset) * divPx;
 }
 
+// @intent:INT-0387 HAL oscilloscope (debug tab)
 function drawGrid(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   ctx.fillStyle = "#030712";
   ctx.fillRect(0, 0, w, h);
@@ -154,6 +160,7 @@ function drawGrid(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   }
 }
 
+// @intent:INT-0387 HAL oscilloscope (debug tab)
 function drawTrace(
   ctx: CanvasRenderingContext2D,
   w: number,
@@ -165,6 +172,7 @@ function drawTrace(
   const times = buffer.times;
   const from = Math.max(0, lowerBound(times, view.start) - 1);
   const to = Math.min(times.length, lowerBound(times, view.end) + 1);
+  // @intent:INT-0387 HAL oscilloscope (debug tab)
   const xOf = (t: number) => ((t - view.start) / (view.end - view.start)) * w;
   ctx.strokeStyle = channel.color;
   ctx.lineWidth = 1.5;
@@ -175,6 +183,7 @@ function drawTrace(
   let column = -1;
   let colMin = 0;
   let colMax = 0;
+  // @intent:INT-0387 HAL oscilloscope (debug tab)
   const flush = () => {
     if (column < 0) return;
     const yMin = yOf(colMin, channel, h);
@@ -215,6 +224,7 @@ function drawTrace(
   ctx.stroke();
 }
 
+// @intent:INT-0387 HAL oscilloscope (debug tab)
 function drawMarkers(ctx: CanvasRenderingContext2D, w: number, h: number, view: WindowState): void {
   const source = settings[trigger.source];
   if (trigger.mode !== "off" && source) {
@@ -259,6 +269,7 @@ function drawMarkers(ctx: CanvasRenderingContext2D, w: number, h: number, view: 
   }
 }
 
+// @intent:INT-0387 HAL oscilloscope (debug tab)
 function draw(): void {
   frameHandle = requestAnimationFrame(draw);
   const el = canvas.value;
@@ -323,12 +334,14 @@ const readout = reactive<{ rate: number; missed: number; latest: Record<string, 
 });
 let readoutTimer: ReturnType<typeof setInterval> | null = null;
 
+// @intent:INT-0387 HAL oscilloscope (debug tab)
 function valueAt(pin: string, time: number): number | null {
   const times = buffer.times;
   const i = Math.min(lowerBound(times, time), times.length - 1);
   return i >= 0 ? buffer.values(pin)[i] ?? null : null;
 }
 
+// @intent:INT-0387 HAL oscilloscope (debug tab)
 function updateReadout(): void {
   readout.rate = buffer.effectiveRate();
   readout.missed = buffer.missed;
@@ -351,6 +364,7 @@ function updateReadout(): void {
   }
 }
 
+// @intent:INT-0387 HAL oscilloscope (debug tab)
 function onPointerMove(event: PointerEvent): void {
   const el = canvas.value;
   if (!el) return;
@@ -428,7 +442,7 @@ const statusLabel = computed(() => {
           role="radio"
           :aria-checked="trigger.edge === edge"
           class="px-2 py-0.5"
-          :class="trigger.edge === edge ? 'bg-blue-600 text-white' : 'bg-gray-950 text-gray-400 hover:text-gray-200'"
+          :class="trigger.edge === edge ? 'bg-blue-600 text-on-primary' : 'bg-gray-950 text-gray-400 hover:text-gray-200'"
           :data-test="`scope-edge-${edge}`"
           @click="trigger.edge = edge"
         >
@@ -489,7 +503,7 @@ const statusLabel = computed(() => {
         <span class="flex items-center gap-0.5 text-gray-400">
           <BaseButton variant="ghost" size="sm" :aria-label="`Shift ${pin} up`" :data-test="`scope-up-${pin}`" @click="shift(pin, 0.5)">▲</BaseButton>
           <BaseButton variant="ghost" size="sm" :aria-label="`Shift ${pin} down`" :data-test="`scope-down-${pin}`" @click="shift(pin, -0.5)">▼</BaseButton>
-          <button type="button" class="w-14 font-mono text-gray-300 hover:text-white" title="Shift in divisions — click to reset" @click="settings[pin].offset = 0">
+          <button type="button" class="w-14 font-mono text-gray-300 hover:text-strong" title="Shift in divisions — click to reset" @click="settings[pin].offset = 0">
             {{ settings[pin].offset >= 0 ? "+" : "" }}{{ settings[pin].offset.toFixed(2) }}
           </button>
         </span>

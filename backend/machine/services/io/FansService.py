@@ -4,7 +4,7 @@ from typing import List, Optional
 from dtos.fans.FanDto import FanPins
 from dtos.tools import ExtruderPins, HeaterPins
 from mappers.fans.FanMapper import FanMapper
-from services.io.fans_config import get_fans
+from services.machine.HardwareConfigService import HardwareConfigService
 from services.tools.ToolsService import get_tools_service
 from services.HalPinService import HalPinService
 
@@ -29,6 +29,7 @@ class FansService(HalPinService):
     def __init__(self):
         self._halpins_cache: Optional[List[FanPins]] = None
 
+    # @intent:INT-0235 Registers every standalone part fan's webgui.<id> HAL pin
     def preload_hal_pins(self) -> None:
         """Queue every standalone fan's pin. Call before ``HalPin.initialize_component()``."""
         if self._halpins_cache is not None:
@@ -47,7 +48,7 @@ class FansService(HalPinService):
                 used_fan_ids.add(fan_pin_name)
 
         out: List[FanPins] = []
-        for fan in get_fans():
+        for fan in HardwareConfigService().get_fans():
             if fan.get("id") in used_fan_ids:
                 continue
             fan_pins = FanMapper.from_dict_to_FanPins(fan)
@@ -57,6 +58,7 @@ class FansService(HalPinService):
         self._halpins_cache = out
         logging.info("Preloaded %d fan HAL pin mappings.", len(out))
 
+    # @intent:INT-0235 Registers every standalone part fan's webgui.<id> HAL pin
     def get_halpins(self) -> List[FanPins]:
         if self._halpins_cache is None:
             logging.warning("get_halpins() called before preload! Forcing late initialization.")
@@ -67,6 +69,7 @@ class FansService(HalPinService):
 _fans_service: Optional[FansService] = None
 
 
+# @intent:INT-0235 Registers every standalone part fan's webgui.<id> HAL pin
 def get_fans_service() -> FansService:
     """Lazy module-level singleton, matching ``get_tools_service``."""
     global _fans_service

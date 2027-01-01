@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0130
+title: The 3D models of the machine's own parts
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: MachineModelFileService
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0044 (Every file root goes through one FileService with per-root policy)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.432Z
+updatedAt: 2026-12-28T23:01:18.059Z
+anchorHashes:
+  backend/common/domain_file_services/MachineModelFileService.py#method:INT-0130:model_filter: sha256:13d8eff2526d4b44
+  backend/common/domain_file_services/MachineModelFileService.py#method:INT-0130:save_model: sha256:faeb60bdb680c8ab
+  backend/common/domain_file_services/MachineModelFileService.py#method:INT-0130:model_path: sha256:f3beeab748740ace

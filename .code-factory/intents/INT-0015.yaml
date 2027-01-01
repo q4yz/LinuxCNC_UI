@@ -6,7 +6,38 @@ language: python
 layer: hardware
 symbolName: hardware.Connection
 symbolKind: file
-reason: The monolithic hardware/Connection.py was split into core, channel_stat, channel_error and channel_cmd, and every call site imports hardware.Connection.
+reason: |-
+  The monolithic hardware/Connection.py was split into core, channel_stat, channel_error and channel_cmd, and every call site imports hardware.Connection.
+
+  Hardware connection layer — package facade.
+
+  Split out of the historical monolithic ``hardware/Connection.py`` into
+  files with a strictly unidirectional dependency graph:
+
+    * ``core.py`` — mock fallbacks, enums, the lazy NML channel wrapper
+      (``_LazyChannel``), and the HAL pin read choke point.
+    * ``channel_stat.py`` — thread-local ``stat`` channel management.
+    * ``channel_error.py`` — thread-local ``error_channel`` management
+      + error-history retrieval (depends on ``channel_stat`` for its
+      own ``stat.poll()`` call).
+    * ``channel_cmd.py`` — the normal and the stop command lane, their
+      locks, and the public ``execute_gcode``/``execute_sync_cmd``
+      dispatchers (depends on ``channel_stat`` for the MDI-mode-switch
+      preamble).
+
+  This package is still imported everywhere in the codebase as
+  ``hardware.Connection`` (capital C) — the directory is named to match
+  exactly, not ``hardware/connection/`` — because every call site
+  (``from hardware.Connection import ...``, ``from hardware import
+  ...`` via ``hardware/__init__.py``'s own ``from .Connection import
+  ...``) resolves that name case-sensitively on the real Linux
+  deployment target. A lowercase package directory would silently work
+  on a case-insensitive dev filesystem (Windows/mac) and then fail every
+  one of those imports the moment it actually ran on the Pi. This
+  ``__init__.py`` re-exports the full original flat-module surface —
+  including the handful of "private" names (``_LazyChannel``, ``_cmd_ch``,
+  ``INITIAL_BACKOFF_S``) that ``test_connection_lazy.py`` imports
+  directly — so no caller anywhere in the app needed to change.
 whyThisWorkedBest: Linux, the deployment target, resolves imports case-sensitively. Keeping the directory name Connection and re-exporting the whole old flat surface meant no caller had to change.
 alternativesRejected:
   - "A lowercase hardware/connection package: it works on Windows/macOS and fails every import on the Pi."
@@ -18,7 +49,8 @@ invariants:
 tags:
   - hardware
 linkedIssueId: null
-createdAt: 2026-12-06T23:14:34.811Z
-updatedAt: 2026-12-07T19:08:57.877Z
+createdAt: 2026-12-06T23:14:34.000Z
+updatedAt: 2026-12-28T23:01:17.992Z
 anchorHashes:
-  backend/common/hardware/Connection/__init__.py#file:INT-0015: sha256:6d0ea01ddbb42726
+  backend/common/hardware/Connection/__init__.py#file:INT-0015: sha256:1688606fc250e1c3
+  backend/common/hardware/Connection/__init__.py#method:INT-0015:is_linuxcnc_connected: sha256:185cfda5ebbf717a

@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0039
+title: The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: LinuxCNCMock
+symbolKind: class
+reason: The UI and both backends must run and be tested on a development PC (Windows included) without LinuxCNC or HAL.
+whyThisWorkedBest: Facades with the real modules' surface are swapped in by the connection layer, so no service knows it runs on the mock. A state machine (stat), a pin store (HAL) and per-tool components with simple physics, all built from the machine's hardware.json, make the panels show that machine; test helpers seed values without waiting for the physics.
+alternativesRejected:
+  - "Mocking per service with unittest.mock: every service would need its own fake and the UI could not run."
+  - "A fixed demo machine: the UI would not match the profile being developed."
+lessonsLearned: []
+invariants:
+  - Services import linuxcnc / hal only through the connection layer, never the mock directly.
+  - register_hardware replaces the previous machine's components; E-stop and debug signals stay.
+tags:
+  - mock
+  - simulation
+  - dev
+linkedIssueId: null
+createdAt: 2026-12-07T20:18:44.000Z
+updatedAt: 2026-12-28T23:01:18.002Z
+anchorHashes:
+  backend/common/hardware/mock/LinuxCNCMock.py#method:INT-0039:start_simulation: sha256:496752ef14c4abed
+  backend/common/hardware/mock/LinuxCNCMock.py#method:INT-0039:stop_simulation: sha256:d83c3a81eef9e86e
+  backend/common/hardware/mock/LinuxCNCMock.py#method:INT-0039:tick: sha256:e974161e34c7488d
+  backend/common/hardware/mock/LinuxCNCMock.py#method:INT-0039:_tick_loop: sha256:c2ea16ecb3990564
+  backend/common/hardware/mock/LinuxCNCMock.py#method:INT-0039:register_hardware: sha256:820ca602feeee951

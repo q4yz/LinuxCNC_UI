@@ -1,16 +1,5 @@
 """LinuxCNC's own credential: the G-code's user M-code programs
-(``machine_config/m_codes/M104`` ... ``M190``, the heater / fan / LED /
-print-tuning helpers) call the machine backend over HTTP while a program
-runs. Since logins (#131) an anonymous call is a viewer and was refused,
-the helper failed and LinuxCNC ended the program at its first ``M106``.
-
-The helpers send this token as ``Authorization: Bearer``;
-:func:`core.auth.current_user` gives it the ``user`` role (operate, never
-configure). The system service passes it to the LinuxCNC it launches
-(``LINUXCNC_UI_MACHINE_TOKEN``, inherited by the M-code programs); the
-helpers fall back to the file (``backend/data/machine.token``, readable by
-the owner only) for a LinuxCNC started by hand.
-"""
+(``machine_config/m_codes/M104`` ..."""
 from __future__ import annotations
 
 import hmac
@@ -25,6 +14,7 @@ TOKEN_FILE = DATA_DIR / "machine.token"
 MACHINE_USER = "linuxcnc"
 
 
+# @intent:INT-0122 LinuxCNC's own credential
 @lru_cache(maxsize=1)
 def machine_token() -> str:
     from_env = os.environ.get(ENV, "").strip()
@@ -33,6 +23,7 @@ def machine_token() -> str:
     return read_or_create(TOKEN_FILE)
 
 
+# @intent:INT-0122 LinuxCNC's own credential
 def is_machine_token(presented: str) -> bool:
     return bool(presented) and hmac.compare_digest(presented.encode(), machine_token().encode())
 

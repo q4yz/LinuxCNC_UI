@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: INT-0548
+title: Shared file selector
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: FileDropZone
+symbolKind: file
+reason: |-
+  Shared file selector: drag & drop onto the wrapped content plus a
+  hidden <input type="file"> the slot opens via ``openPicker``. Every
+  file selector in the app (G-code files, profiles, machines) uses
+  this, so selection always allows several files at once.
+
+  Drag tracking counts dragenter/dragleave pairs: moving across child
+  elements fires a leave for the parent, and a plain boolean would
+  flicker the overlay (the old MachinesExplorer bug). Drags without
+  files (text, a row being dragged) are ignored.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.558Z
+updatedAt: 2026-12-28T23:01:18.237Z
+anchorHashes:
+  frontend/src/ui/FileDropZone.vue#method:INT-0548:carriesFiles: sha256:23f24c84654c332e
+  frontend/src/ui/FileDropZone.vue#method:INT-0548:matchesAccept: sha256:b18a18ab6b4bceaf
+  frontend/src/ui/FileDropZone.vue#method:INT-0548:deliver: sha256:c24237dafbaaa806
+  frontend/src/ui/FileDropZone.vue#method:INT-0548:onDragEnter: sha256:36a218480776c2df
+  frontend/src/ui/FileDropZone.vue#method:INT-0548:onDragOver: sha256:5658ef7c628b922a
+  frontend/src/ui/FileDropZone.vue#method:INT-0548:onDragLeave: sha256:142cf9d1aa7e6cfe
+  frontend/src/ui/FileDropZone.vue#method:INT-0548:onDrop: sha256:32b3463cafb6228f
+  frontend/src/ui/FileDropZone.vue#method:INT-0548:openPicker: sha256:b45e661801ef53bd
+  frontend/src/ui/FileDropZone.vue#method:INT-0548:onPicked: sha256:16bcdea207e49b51

@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0508
+title: SettingNumber
+status: ACTIVE
+language: typescript
+framework: vue
+layer: settings
+symbolName: SettingNumber
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0096 (UI settings are typed setting objects in one registry, stored by the backend)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.551Z
+updatedAt: 2026-12-28T23:01:18.220Z
+anchorHashes:
+  frontend/src/settings/components/SettingNumber.vue#method:INT-0508:parseNumber: sha256:8d1c6b18ffdd21a4

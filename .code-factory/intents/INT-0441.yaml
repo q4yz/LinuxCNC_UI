@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0441
+title: The session token of the logged-in account
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: authToken
+symbolKind: file
+reason: |-
+  The session token of the logged-in account (#131), kept on this
+  device so a login lasts (the token does not expire; the backend ends
+  it on a password change or "log out everywhere"). Read by every
+  request: the generated client (``services/apiClient``) and the
+  WebSockets (``withToken``). No token = a viewer.
+
+  Related: INT-0094 (The client keeps the session token and hides what the role may not open)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.539Z
+updatedAt: 2026-12-28T23:01:18.192Z
+anchorHashes:
+  frontend/src/core/authToken.ts#method:INT-0441:storage: sha256:27d163b9291d80a3
+  frontend/src/core/authToken.ts#method:INT-0441:getToken: sha256:38ad8960e34da439
+  frontend/src/core/authToken.ts#method:INT-0441:setToken: sha256:06d4346fbd96e420
+  frontend/src/core/authToken.ts#method:INT-0441:onTokenChange: sha256:d62ab254918df434
+  frontend/src/core/authToken.ts#method:INT-0441:withToken: sha256:8ef8df3ffbed5765

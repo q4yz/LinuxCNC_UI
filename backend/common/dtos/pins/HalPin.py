@@ -23,6 +23,7 @@ class HalDataType(Enum):
     S32 = "S32"
     U32 = "U32"
 
+    # @intent:INT-0040 HAL pins are typed DTOs; every write goes through one component connection
     def to_hal_constant(self) -> int:
         """Translates the enum to the actual C-extension constant."""
         if self == HalDataType.BIT: return hal.HAL_BIT
@@ -39,6 +40,7 @@ class HalPin(ABC, Generic[T]):
     _registered_pins: ClassVar[set[str]] = set()
     _pending_pins: ClassVar[list[tuple[str, int, int]]] = []
 
+    # @intent:INT-0040 HAL pins are typed DTOs; every write goes through one component connection
     @classmethod
     def initialize_component(cls) -> None:
         """
@@ -58,6 +60,7 @@ class HalPin(ABC, Generic[T]):
         cls._comp_instance.ready()
         logger.info("HAL Component '%s' is ready with %d pins.", cls._component_name, len(cls._pending_pins))
 
+    # @intent:INT-0040 HAL pins are typed DTOs; every write goes through one component connection
     @classmethod
     def shutdown_component(cls) -> None:
         """Remove the HAL component on shutdown (idempotent).
@@ -79,6 +82,7 @@ class HalPin(ABC, Generic[T]):
             except Exception as exc:  # noqa: BLE001 - shutdown must continue
                 logger.warning("HAL Component '%s' exit failed: %s", cls._component_name, exc)
 
+    # @intent:INT-0040 HAL pins are typed DTOs; every write goes through one component connection
     @classmethod
     def check_and_register(cls, pin_name: str, hal_type: Optional[HalDataType] = None, hal_dir: Optional[int] = None) -> None:
         """Registers a pin name. If it's dynamic, queues it for creation."""
@@ -96,26 +100,32 @@ class HalPin(ABC, Generic[T]):
 
 
 
+    # @intent:INT-0040 HAL pins are typed DTOs; every write goes through one component connection
     @abstractmethod
     def get_value(self) -> Optional[T]:
         """Returns the value (static or read from HAL), strictly typed."""
         pass
 
+    # @intent:INT-0040 HAL pins are typed DTOs; every write goes through one component connection
     def set_value(self, value: T) -> None:
         raise NotImplementedError(f"{self.__class__.__name__} is read-only and cannot be set.")
 
+    # @intent:INT-0040 HAL pins are typed DTOs; every write goes through one component connection
     @abstractmethod
     def get_doc_string(self) -> str:
         pass
 
+    # @intent:INT-0040 HAL pins are typed DTOs; every write goes through one component connection
     @abstractmethod
     def get_direction(self) -> str:
         pass
 
+    # @intent:INT-0040 HAL pins are typed DTOs; every write goes through one component connection
     @abstractmethod
     def get_pin_name(self) -> str:
         pass
 
+    # @intent:INT-0040 HAL pins are typed DTOs; every write goes through one component connection
     def get_comp_name(self) -> str:
         return self._component_name
 
@@ -140,6 +150,7 @@ class HalComponentConnection:
     touching every ``HalPin`` subclass again.
     """
 
+    # @intent:INT-0040 HAL pins are typed DTOs; every write goes through one component connection
     @staticmethod
     def write(pin: str, value: Any) -> None:
         """Write ``value`` to ``pin`` on the shared component instance.

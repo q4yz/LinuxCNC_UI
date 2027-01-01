@@ -1,9 +1,5 @@
 // The E-stop box (EStopHeader) is fixed to the top-right corner, over the
-// page. Whatever card row is under it right now — the top-right card,
-// any card scrolled up beneath it, the first card of a single-column
-// (narrow) layout — would have its right-hand buttons covered: BaseCard
-// pads that row by what ``estopOverlap`` returns, re-measured on scroll
-// (of any container), resize and size changes.
+// page.
 
 /** Space kept between a row's buttons and the E-stop box (px). */
 export const ESTOP_GAP_PX = 8;
@@ -23,12 +19,14 @@ export interface Box {
  * box; 0 when it is not under it. Both are viewport rects (where they are
  * on screen now: the E-stop is fixed, the page scrolls under it).
  */
+// @intent:INT-0553 The E-stop box
 export function estopOverlap(row: Box, estop: Box): number {
   const under = row.top < estop.bottom && row.bottom > estop.top && row.right > estop.left && row.left < estop.right;
   return under ? Math.ceil(row.right - estop.left + ESTOP_GAP_PX) : 0;
 }
 
 /** The E-stop box, if mounted. */
+// @intent:INT-0553 The E-stop box
 export function estopBox(): Box | null {
   const el = typeof document === "undefined" ? null : document.querySelector("[data-estop-overlay]");
   return el ? el.getBoundingClientRect() : null;
@@ -39,17 +37,20 @@ export function estopBox(): Box | null {
 const measurers = new Set<() => void>();
 let frame = 0;
 
+// @intent:INT-0553 The E-stop box
 function runAll(): void {
   frame = 0;
   for (const measure of measurers) measure();
 }
 
+// @intent:INT-0553 The E-stop box
 export function scheduleEstopCheck(): void {
   if (frame || typeof requestAnimationFrame === "undefined") return;
   frame = requestAnimationFrame(runAll);
 }
 
 /** Register a card's measurement; returns the unregister function. */
+// @intent:INT-0553 The E-stop box
 export function watchEstop(measure: () => void): () => void {
   if (measurers.size === 0 && typeof window !== "undefined") {
     document.addEventListener("scroll", scheduleEstopCheck, { capture: true, passive: true });
@@ -69,6 +70,7 @@ export function watchEstop(measure: () => void): () => void {
 const original = new WeakMap<HTMLElement, { inline: string; base: number }>();
 
 /** Pad ``el``'s right side by ``shift`` px more than its own padding; 0 restores it. */
+// @intent:INT-0553 The E-stop box
 export function applyShift(el: HTMLElement, shift: number): void {
   let saved = original.get(el);
   if (shift <= 0) {

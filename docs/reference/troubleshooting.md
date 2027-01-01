@@ -23,6 +23,24 @@ Check they exist and are executable (`ls -l machine_config/m_codes/M1*`), that t
 `[RS274NGC] USER_M_PATH` points there, and restart LinuxCNC — `USER_M_PATH` is only read at
 start. In the console, `S` works (`M106 S128`); it is converted to `P`.
 
+Each of these programs is a short stub; the request to the machine backend (with LinuxCNC's
+machine token, timeouts and the backend's error text) is in `machine_config/m_codes/ui_backend.py`
+beside them, which must be there too. A program of your own can use it the same way:
+
+```python
+#!/usr/bin/env python3
+import os, sys
+_here = os.path.dirname(os.path.realpath(__file__))
+sys.path[:0] = [_here, os.path.dirname(_here)]     # ui_backend.py is here or one folder up
+import ui_backend
+
+api = ui_backend.Backend()
+try:
+    api.post("/api/v1/ams/change", {"slot": int(float(sys.argv[1]))}, timeout=900)
+except ui_backend.BackendError as exc:
+    sys.exit(f"M199: {exc}")
+```
+
 ## "extrude below minimum temp"
 
 The cold-extrusion guard stopped an extruder move: heat the hotend above `min_extrude_temp`
@@ -37,3 +55,22 @@ The probe did not trigger before Z's lower limit (`[stepper_z] position_min`). C
 
 *cannot open shared object file* — a Remora component is missing:
 {doc}`../architecture/remora-components`.
+
+## "LinuxCNC does not take commands (milltask does not answer)"
+
+LinuxCNC's task controller hangs. The realtime part goes on, so a running program or macro can
+keep moving; the on-screen E-stop still switches motion off.
+
+1. Cut the motor power.
+2. Do not restart LinuxCNC yet: the reason is lost with it. In a terminal, save what it hangs in:
+
+   ```bash
+   sudo gdb -p $(pgrep -x milltask) -batch -ex "thread apply all bt" > ~/milltask.txt
+   ```
+
+3. Restart LinuxCNC and report the file.
+
+## "This machine's HAL has no jog guard"
+
+In the machine service's log: the machine was generated before the guard existed. Generate it
+again and restart LinuxCNC. See {doc}`../using/jogging`.

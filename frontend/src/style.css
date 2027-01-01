@@ -1,11 +1,159 @@
 @import "tailwindcss";
 
+/* Colours. The classes are written for the dark theme (gray-900 page, gray-800
+ * card, *-300 text); the light theme keeps the classes and redefines the
+ * variables behind them, so a component needs no second set of classes.
+ *   - blue-* is the primary colour: theme/theme.ts sets its shades.
+ *   - text-strong: the strongest text on a surface (white / near black).
+ *   - text-on-primary: text on bg-blue-500/600 (whichever of both is readable).
+ *   - text-white: only on a fixed colour (red, green, amber) that stays dark. */
+@theme {
+  --color-strong: #fff;
+  --color-on-primary: #fff;
+  /* The same in both themes: a pressed stop button is dark red, the Z axis blue. */
+  --color-estop-pressed: oklch(39.6% 0.141 25.723);
+  --color-estop-active: oklch(44.4% 0.177 26.899);
+  --color-axis-z: #3b82f6;
+  /* Text needs more contrast than a border or fill of the same shade. */
+  --text-color-gray-500: var(--color-gray-500);
+  --text-color-gray-600: var(--color-gray-600);
+  --text-color-green-500: var(--color-green-500);
+  --text-color-yellow-500: var(--color-yellow-500);
+}
+
+:root {
+  color-scheme: dark;
+  accent-color: var(--color-blue-500); /* the browser's own checkboxes and sliders */
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-strong: #030712;
+  --color-gray-50: #030712;
+  --color-gray-100: #111827;
+  --color-gray-200: #1f2937;
+  --color-gray-300: #374151;
+  --color-gray-400: #4b5563;
+  --color-gray-500: #9ca3af;
+  --color-gray-600: #cbd0d8;
+  --color-gray-700: #dfe3e8;
+  --color-gray-800: #ffffff;
+  --color-gray-900: #f3f4f6;
+  --color-gray-950: #e9ebef;
+  --text-color-gray-500: #5f6775;
+  --text-color-gray-600: #8b93a1;
+  --text-color-green-500: #15803d;
+  --text-color-yellow-500: #a16207;
+
+  /* Status colours: pale text becomes dark, dark fills become pale. 500 and
+   * 600 (buttons, dots) stay, and yellow-400, the HTTPS banner. */
+  --color-red-50: --theme(--color-red-950 inline);
+  --color-red-100: --theme(--color-red-900 inline);
+  --color-red-200: --theme(--color-red-800 inline);
+  --color-red-300: --theme(--color-red-800 inline);
+  --color-red-400: --theme(--color-red-700 inline);
+  --color-red-700: --theme(--color-red-300 inline);
+  --color-red-800: --theme(--color-red-200 inline);
+  --color-red-900: --theme(--color-red-100 inline);
+  --color-red-950: --theme(--color-red-50 inline);
+
+  --color-orange-50: --theme(--color-orange-950 inline);
+  --color-orange-100: --theme(--color-orange-900 inline);
+  --color-orange-200: --theme(--color-orange-800 inline);
+  --color-orange-300: --theme(--color-orange-800 inline);
+  --color-orange-400: --theme(--color-orange-700 inline);
+  --color-orange-700: --theme(--color-orange-300 inline);
+  --color-orange-800: --theme(--color-orange-200 inline);
+  --color-orange-900: --theme(--color-orange-100 inline);
+  --color-orange-950: --theme(--color-orange-50 inline);
+
+  --color-amber-50: --theme(--color-amber-950 inline);
+  --color-amber-100: --theme(--color-amber-900 inline);
+  --color-amber-200: --theme(--color-amber-800 inline);
+  --color-amber-300: --theme(--color-amber-800 inline);
+  --color-amber-400: --theme(--color-amber-700 inline);
+  --color-amber-700: --theme(--color-amber-300 inline);
+  --color-amber-800: --theme(--color-amber-200 inline);
+  --color-amber-900: --theme(--color-amber-100 inline);
+  --color-amber-950: --theme(--color-amber-50 inline);
+
+  --color-yellow-50: --theme(--color-yellow-950 inline);
+  --color-yellow-100: --theme(--color-yellow-900 inline);
+  --color-yellow-200: --theme(--color-yellow-800 inline);
+  --color-yellow-300: --theme(--color-yellow-800 inline);
+  --color-yellow-700: --theme(--color-yellow-300 inline);
+  --color-yellow-800: --theme(--color-yellow-200 inline);
+  --color-yellow-900: --theme(--color-yellow-100 inline);
+  --color-yellow-950: --theme(--color-yellow-50 inline);
+
+  --color-green-50: --theme(--color-green-950 inline);
+  --color-green-100: --theme(--color-green-900 inline);
+  --color-green-200: --theme(--color-green-800 inline);
+  --color-green-300: --theme(--color-green-800 inline);
+  --color-green-400: --theme(--color-green-700 inline);
+  --color-green-700: --theme(--color-green-300 inline);
+  --color-green-800: --theme(--color-green-200 inline);
+  --color-green-900: --theme(--color-green-100 inline);
+  --color-green-950: --theme(--color-green-50 inline);
+
+  --color-emerald-50: --theme(--color-emerald-950 inline);
+  --color-emerald-100: --theme(--color-emerald-900 inline);
+  --color-emerald-200: --theme(--color-emerald-800 inline);
+  --color-emerald-300: --theme(--color-emerald-800 inline);
+  --color-emerald-400: --theme(--color-emerald-700 inline);
+  --color-emerald-700: --theme(--color-emerald-300 inline);
+  --color-emerald-800: --theme(--color-emerald-200 inline);
+  --color-emerald-900: --theme(--color-emerald-100 inline);
+  --color-emerald-950: --theme(--color-emerald-50 inline);
+
+  --color-sky-50: --theme(--color-sky-950 inline);
+  --color-sky-100: --theme(--color-sky-900 inline);
+  --color-sky-200: --theme(--color-sky-800 inline);
+  --color-sky-300: --theme(--color-sky-800 inline);
+  --color-sky-400: --theme(--color-sky-700 inline);
+  --color-sky-700: --theme(--color-sky-300 inline);
+  --color-sky-800: --theme(--color-sky-200 inline);
+  --color-sky-900: --theme(--color-sky-100 inline);
+  --color-sky-950: --theme(--color-sky-50 inline);
+
+  --color-indigo-50: --theme(--color-indigo-950 inline);
+  --color-indigo-100: --theme(--color-indigo-900 inline);
+  --color-indigo-200: --theme(--color-indigo-800 inline);
+  --color-indigo-300: --theme(--color-indigo-800 inline);
+  --color-indigo-400: --theme(--color-indigo-700 inline);
+  --color-indigo-700: --theme(--color-indigo-300 inline);
+  --color-indigo-800: --theme(--color-indigo-200 inline);
+  --color-indigo-900: --theme(--color-indigo-100 inline);
+  --color-indigo-950: --theme(--color-indigo-50 inline);
+
+  --color-purple-50: --theme(--color-purple-950 inline);
+  --color-purple-100: --theme(--color-purple-900 inline);
+  --color-purple-200: --theme(--color-purple-800 inline);
+  --color-purple-300: --theme(--color-purple-800 inline);
+  --color-purple-400: --theme(--color-purple-700 inline);
+  --color-purple-700: --theme(--color-purple-300 inline);
+  --color-purple-800: --theme(--color-purple-200 inline);
+  --color-purple-900: --theme(--color-purple-100 inline);
+  --color-purple-950: --theme(--color-purple-50 inline);
+
+  --color-slate-50: --theme(--color-slate-950 inline);
+  --color-slate-100: --theme(--color-slate-900 inline);
+  --color-slate-200: --theme(--color-slate-800 inline);
+  --color-slate-300: --theme(--color-slate-800 inline);
+  --color-slate-400: --theme(--color-slate-700 inline);
+  --color-slate-700: --theme(--color-slate-300 inline);
+  --color-slate-800: --theme(--color-slate-200 inline);
+  --color-slate-900: --theme(--color-slate-100 inline);
+  --color-slate-950: --theme(--color-slate-50 inline);
+}
+
 @layer base {
   body {
     @apply bg-gray-900 text-gray-100 m-0 p-0 font-sans antialiased;
   }
 
-  /* Dark, thin scrollbars everywhere (console, lists, pages) instead of
+  /* Thin scrollbars everywhere (console, lists, pages) instead of
    * the browser's light default: a rounded blue thumb, no track, no arrow
    * buttons. Chromium / Safari take the ::-webkit-scrollbar rules — but
    * only while scrollbar-color / scrollbar-width are NOT set (Chromium
@@ -14,10 +162,10 @@
   @supports not selector(::-webkit-scrollbar) {
     * {
       scrollbar-width: thin;
-      scrollbar-color: #2563eb transparent; /* blue-600 thumb */
+      scrollbar-color: var(--color-blue-600) transparent;
     }
     *:hover {
-      scrollbar-color: #3b82f6 transparent; /* blue-500 */
+      scrollbar-color: var(--color-blue-500) transparent;
     }
   }
   ::-webkit-scrollbar {
@@ -29,13 +177,13 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background-color: #2563eb; /* blue-600, as the UI's buttons */
+    background-color: var(--color-blue-600); /* as the UI's buttons */
     border-radius: 9999px;
     border: 2px solid transparent;
     background-clip: content-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background-color: #3b82f6; /* blue-500 */
+    background-color: var(--color-blue-500);
   }
   ::-webkit-scrollbar-button {
     display: none;
@@ -72,7 +220,7 @@
   height: 100%;
   width: 100%;
   outline: none;
-  background: rgb(17 24 39);
+  background: var(--color-gray-900);
   overflow: auto;
 }
 
@@ -85,24 +233,24 @@ input[type=range]::-webkit-slider-thumb {
   appearance: none;
   width: 20px;
   height: 20px;
-  background: #3b82f6; /* Tailwind blue-500 */
+  background: var(--color-blue-500);
   border-radius: 50%;
   cursor: pointer;
 }
 input[type=range]::-moz-range-thumb {
   width: 20px;
   height: 20px;
-  background: #3b82f6;
+  background: var(--color-blue-500);
   border: none;
   border-radius: 50%;
   cursor: pointer;
 }
 input[type=range]:disabled::-webkit-slider-thumb {
-  background: #4b5563; /* Tailwind gray-600 */
+  background: var(--color-gray-600);
   cursor: not-allowed;
 }
 input[type=range]:disabled::-moz-range-thumb {
-  background: #4b5563;
+  background: var(--color-gray-600);
   cursor: not-allowed;
 }
 

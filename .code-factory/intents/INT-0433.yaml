@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0433
+title: Live print tuning
+status: ACTIVE
+language: typescript
+framework: vue
+layer: composable
+symbolName: usePrintTuning
+symbolKind: file
+reason: |-
+  Live print tuning: the Z offset (babystepping), flow (M221), pressure
+  advance, excluded objects and the slicer's progress (M73). The state is
+  part of the 1 Hz base-thread snapshot (``print_tuning``), one shared
+  state for every component that shows a part of it (the Tuning card's
+  controls, the Programs card's objects / slicer time); the actions go to
+  ``/api/v1/print-tuning`` and their answer is shown at once.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.538Z
+updatedAt: 2026-12-28T23:01:18.188Z
+anchorHashes:
+  frontend/src/composables/usePrintTuning.ts#method:INT-0433:usePrintTuning: sha256:0a363c935b8c55c3
+  frontend/src/composables/usePrintTuning.ts#method:INT-0433:run: sha256:031033eed81bcecd

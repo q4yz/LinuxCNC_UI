@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0133
+title: Shared paths for the domain file services
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: paths
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0044 (Every file root goes through one FileService with per-root policy)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.433Z
+updatedAt: 2026-12-28T23:01:18.060Z
+anchorHashes:
+  backend/common/domain_file_services/paths.py#method:INT-0133:_read_default_machine_name: sha256:127879f5c0c9b414
+  backend/common/domain_file_services/paths.py#method:INT-0133:default_machine_hardware_json: sha256:747e17c7ff2a7358

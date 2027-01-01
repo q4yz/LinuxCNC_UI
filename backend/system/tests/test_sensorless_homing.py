@@ -10,11 +10,13 @@ from services.halcompiler.components.RemoraDriverFirmwareMapper import RemoraDri
 from services.machineconfig.hardware_json_generator import build_hardware_json
 
 from tests import typed_records as typed
+from tests.hal_wires import mapped
 
 
 def _driver_fragment(joints, drivers_by_id):
     """The mapper takes typed records; the fixtures stay readable dicts."""
-    return RemoraDriverFirmwareMapper.to_fragment(
+    return mapped(
+        RemoraDriverFirmwareMapper.to_fragment,
         typed.joints(joints), {k: typed.Driver.model_validate(v) for k, v in drivers_by_id.items()}
     )
 

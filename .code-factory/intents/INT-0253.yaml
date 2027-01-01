@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: INT-0253
+title: "The print statistics: one row per job, and the totals"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: JobHistory
+symbolKind: file
+reason: |-
+  The print statistics: one row per job, and the totals.
+
+  Listens to the :class:`~services.program.JobTracker.JobTracker`: a row is
+  written when a job ends (file, start, end, duration, result, filament).
+  The filament comes from the converted file's ``; LINUXCNC_UI_FILAMENT_MM:``
+  line (``core.gcode_converter``), scaled by how far the job got when it did
+  not complete. Stored in SQLite (``data/job_history.db``).
+
+  Related: INT-0067 (A print is one job from Start to the program's end, kept in the job history)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.480Z
+updatedAt: 2026-12-28T23:01:18.112Z
+anchorHashes:
+  backend/machine/services/program/JobHistory.py#method:INT-0253:_filament_of: sha256:61f79527f4abe57e
+  backend/machine/services/program/JobHistory.py#method:INT-0253:_db: sha256:ca574e90f992e5a6
+  backend/machine/services/program/JobHistory.py#method:INT-0253:on_job: sha256:ac5f4195980d2da5
+  backend/machine/services/program/JobHistory.py#method:INT-0253:record: sha256:4fbe05c5e3faa8f5
+  backend/machine/services/program/JobHistory.py#method:INT-0253:jobs: sha256:d48b1125ea28640a
+  backend/machine/services/program/JobHistory.py#method:INT-0253:totals: sha256:4de0d234781e807d
+  backend/machine/services/program/JobHistory.py#method:INT-0253:delete: sha256:4f5fa056f7b36e69
+  backend/machine/services/program/JobHistory.py#method:INT-0253:clear: sha256:e6b80e2f3883f4ab
+  backend/machine/services/program/JobHistory.py#method:INT-0253:get_job_history: sha256:4bbaebf3df741290

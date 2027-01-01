@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: INT-0077
+title: printer.cfg is parsed into a strict dataclass graph with actionable errors
+status: ACTIVE
+language: python
+framework: fastapi
+layer: parser
+symbolName: MachineConfigParser
+symbolKind: class
+reason: Operators write Klipper-style printer.cfg files; mistakes must be reported with the section and option before anything is generated.
+whyThisWorkedBest: A parser built from section mixins (motion, IO, MCU, calibration) with typed option readers produces a validated graph; cross-section validators resolve references (virtual endstops, MCUs) once, and errors are structured so the UI can point at the line.
+alternativesRejected:
+  - "configparser dicts passed around: every consumer re-validated and re-coerced values."
+lessonsLearned: []
+invariants:
+  - Unknown sections and options are errors, not ignored.
+tags:
+  - config
+  - parser
+  - klipper
+linkedIssueId: null
+createdAt: 2026-12-07T20:25:07.000Z
+updatedAt: 2026-12-28T23:01:18.028Z
+anchorHashes:
+  backend/system/services/machineconfig/parser/core.py#method:INT-0077:parse: sha256:e6f1b892b42d8cd0
+  backend/system/services/machineconfig/parser/core.py#method:INT-0077:parse_string: sha256:c97676d62b4fc35c
+  backend/system/services/machineconfig/parser/core.py#method:INT-0077:_new_ini_parser: sha256:6519afdcaf78cf08
+  backend/system/services/machineconfig/parser/core.py#method:INT-0077:_build_graph: sha256:013f8bd8251584cd
+  backend/system/services/machineconfig/parser/core.py#method:INT-0077:parse_config: sha256:ba0747312cc20361

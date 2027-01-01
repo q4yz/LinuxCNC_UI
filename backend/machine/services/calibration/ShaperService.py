@@ -1,26 +1,6 @@
 """Input shaper and skew correction at runtime, and the resonance test
 signal — the HAL pins the Remora ``jointshape`` component reads on the X / Y
-joints (`JointShapeHalMapper`):
-
-* ``webgui.shaper-freq-x`` / ``-y`` (Hz, 0 = off) — start at the profile's
-  ``[input_shaper]``; ``SET_INPUT_SHAPER SHAPER_FREQ_X=<hz> SHAPER_FREQ_Y=<hz>``.
-  The component takes a new value over once the axis stands still.
-* ``webgui.skew-xy`` — X gets x - factor * y; starts at ``[skew_correction]``;
-  ``SET_SKEW XY=<ac>,<bd>,<ad>`` (the calibration print's diagonals and
-  side), ``SET_SKEW CLEAR=1``, ``GET_CURRENT_SKEW``.
-* ``webgui.resonance-amp-x`` / ``-y`` (mm), ``webgui.resonance-freq`` (Hz):
-  the test signal (``ResonanceService``).
-* ``webgui.shaper-align-delay`` (s): time alignment. A shaper delays its
-  joint by its mean delay (``shape-j<n>.own-delay``, EI at 74 Hz ~5.7 ms);
-  every jointshape — the shapers and the ``align-j<n>`` on Z / the
-  extruder — pads to this, the largest own delay, so all joints stay in
-  step (without it, at 300 mm/s the Z hop came down and the extruder
-  pushed 1.7 mm early: scraping, blobs where walls start).
-  :meth:`sync_align_delay` keeps it current (every second; the component
-  takes a change over once each joint stands still).
-
-Runtime values last until LinuxCNC restarts: put them into the profile.
-"""
+joints (`JointShapeHalMapper`)."""
 from __future__ import annotations
 
 import logging
@@ -50,6 +30,7 @@ class ShaperService(HalPinService):
         self._stop = threading.Event()
         self._worker: Optional[threading.Thread] = None
 
+    # @intent:INT-0229 Input shaper and skew correction at runtime
     def preload_hal_pins(self) -> None:
         self._pins = ShaperMapper.create_ShaperPins()
         payload = self._payload()
@@ -57,6 +38,7 @@ class ShaperService(HalPinService):
         self.freq = {"x": shaper.freq_x, "y": shaper.freq_y}
         self.skew = (HardwareRecords.skew_correction(payload) or SkewCorrection()).xy_factor
 
+    # @intent:INT-0229 Input shaper and skew correction at runtime
     def apply_initial(self) -> None:
         """Write the start values (after ``HalPin.initialize_component``)."""
         if self._pins is not None:
@@ -66,12 +48,14 @@ class ShaperService(HalPinService):
             self._write(self._pins.align_delay, self.align_delay)
         self.stop_test()
 
+    # @intent:INT-0229 Input shaper and skew correction at runtime
     @staticmethod
     def _payload() -> dict[str, Any]:
         from services.machine.HardwareConfigService import HardwareConfigService
 
         return HardwareConfigService().load_payload()
 
+    # @intent:INT-0229 Input shaper and skew correction at runtime
     def available(self) -> bool:
         """The machine has the jointshape component on X / Y (Cartesian, or
         CoreXY: there it shapes X / Y before the belt mixing)."""
@@ -85,12 +69,14 @@ class ShaperService(HalPinService):
             )
         )
 
+    # @intent:INT-0229 Input shaper and skew correction at runtime
     @staticmethod
     def _write(pin: HalPin[float], value: float) -> None:
         pin.set_value(float(value))
 
     # -- input shaper ------------------------------------------------------- #
 
+    # @intent:INT-0229 Input shaper and skew correction at runtime
     def set_shaper(self, axis: str, freq: float) -> None:
         if not 0.0 <= freq <= MAX_SHAPER_FREQ:
             raise BadRequestError(f"Shaper frequency {freq:g} Hz is outside 0 … {MAX_SHAPER_FREQ:g}.")
@@ -100,6 +86,7 @@ class ShaperService(HalPinService):
 
     # -- time alignment ------------------------------------------------------ #
 
+    # @intent:INT-0229 Input shaper and skew correction at runtime
     def _shaper_components(self) -> list[str]:
         """``shape-j<n>`` of the X / Y joints (``JointShapeHalMapper``)."""
         joints = sorted({
@@ -108,6 +95,7 @@ class ShaperService(HalPinService):
         })
         return [f"shape-j{n}" for n in joints]
 
+    # @intent:INT-0229 Input shaper and skew correction at runtime
     def sync_align_delay(self, read_pin: Optional[Callable[[str], object]] = None) -> Optional[float]:
         """Set ``webgui.shaper-align-delay`` to the largest shaper's own
         delay; the delay written, ``None`` without shapers."""
@@ -129,6 +117,7 @@ class ShaperService(HalPinService):
             logger.info("Input shaper time alignment: every joint %.2f ms behind the planner", target * 1000)
         return self.align_delay
 
+    # @intent:INT-0229 Input shaper and skew correction at runtime
     def start_alignment(self) -> None:
         if not self.available() or (self._worker is not None and self._worker.is_alive()):
             return
@@ -136,9 +125,11 @@ class ShaperService(HalPinService):
         self._worker = threading.Thread(target=self._align_loop, name="shaper-align", daemon=True)
         self._worker.start()
 
+    # @intent:INT-0229 Input shaper and skew correction at runtime
     def stop_alignment(self) -> None:
         self._stop.set()
 
+    # @intent:INT-0229 Input shaper and skew correction at runtime
     def _align_loop(self) -> None:
         while not self._stop.wait(1.0):
             try:
@@ -148,6 +139,7 @@ class ShaperService(HalPinService):
 
     # -- skew --------------------------------------------------------------- #
 
+    # @intent:INT-0229 Input shaper and skew correction at runtime
     def set_skew(self, factor: float) -> None:
         if abs(factor) > 0.2:
             raise BadRequestError(f"Skew factor {factor:g} is implausibly large (more than 0.2).")
@@ -157,6 +149,7 @@ class ShaperService(HalPinService):
 
     # -- resonance test ------------------------------------------------------ #
 
+    # @intent:INT-0229 Input shaper and skew correction at runtime
     def test_signal(self, axis: str, amp_mm: float, freq: float) -> None:
         if self._pins is None:
             return
@@ -164,6 +157,7 @@ class ShaperService(HalPinService):
         self._write(self._pins.resonance_amp(axis), amp_mm)
         self._write(self._pins.resonance_amp("y" if axis == "x" else "x"), 0.0)
 
+    # @intent:INT-0229 Input shaper and skew correction at runtime
     def stop_test(self) -> None:
         if self._pins is None:
             return
@@ -173,6 +167,7 @@ class ShaperService(HalPinService):
 
     # -- console ------------------------------------------------------------- #
 
+    # @intent:INT-0229 Input shaper and skew correction at runtime
     def run_command(self, line: str) -> bool:
         text = line.split(";", 1)[0].strip()
         head = text.split(None, 1)[0].upper() if text else ""
@@ -210,6 +205,7 @@ class ShaperService(HalPinService):
         return True
 
 
+# @intent:INT-0229 Input shaper and skew correction at runtime
 def _number(command: str, raw: str) -> float:
     try:
         return float(raw)
@@ -220,6 +216,7 @@ def _number(command: str, raw: str) -> float:
 _SERVICE: Optional[ShaperService] = None
 
 
+# @intent:INT-0229 Input shaper and skew correction at runtime
 def get_shaper_service() -> ShaperService:
     global _SERVICE
     if _SERVICE is None:

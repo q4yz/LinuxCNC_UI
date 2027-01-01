@@ -8,12 +8,14 @@ from mappers.axis.AxisMapper import AxisMapper
 from mappers.axis.SpeedOverrideMapper import SpeedOverrideMapper
 from models.AxisModels import AxisStateResponse
 from mappers.mcu.McuMapper import McuMapper
-from models.AceModels import AceStateResponse
+from models.AmsModels import AmsStateResponse
 from models.IoModels import IoState
 from models.PrintTuningModels import PrintTuningState
 from models.LedModels import Led
 from models.McuModels import McuStateResponse
 from services.machine.McuService import get_mcu_service
+from services.vision.BedCheckService import get_bed_check_service
+from services.vision.SpaghettiService import get_spaghetti_service
 from services.motion.AxisService import get_axis_service
 from models.program.ProgramModels import ProgramProgressResponse
 from services.program.ProgramService import get_program_lifecycle_service
@@ -40,11 +42,12 @@ class BaseThreadSnapshotService:
 
         # --- MAIN ENGINE ---
 
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     def get_snapshot(self, mode: ResponseTier = ResponseTier.ALL) -> BaseThreadSnapshotResponse:
         """Assembles the snapshot based on the requested mode."""
         started = time.monotonic()
 
-        logger.info("base_thread.snapshot: assembling dashboard payload mode=%s", mode.value)
+        logger.debug("base_thread.snapshot: assembling dashboard payload mode=%s", mode.value)
 
         # Program progress (current G-code line) has no static config, so only fetch it for BASE or ALL
         include_progress = (mode in {ResponseTier.BASE, ResponseTier.ALL})
@@ -70,12 +73,14 @@ class BaseThreadSnapshotService:
         # dashboard needs no polls of its own (base / all tiers).
         io = self._io_state(mode)
         leds = self._led_state() if include_progress else None
-        # print tuning and the ACE Pro: live, no endpoints of their own to poll
+        # print tuning and the AMS: live, no endpoints of their own to poll
         print_tuning = self._print_tuning_state() if include_progress else None
-        ace = self._ace_state() if include_progress else None
+        ams = self._ams_state() if include_progress else None
+        bed_check = get_bed_check_service().hold() if include_progress else None
+        spaghetti = get_spaghetti_service().hold() if include_progress else None
 
         elapsed_ms = (time.monotonic() - started) * 1000.0
-        logger.info(
+        logger.debug(
             "base_thread.snapshot: assembled sensors=%d tools=%d in %.1fms",
             len(sensors) if sensors else 0,
             len(tools) if tools else 0,
@@ -92,19 +97,24 @@ class BaseThreadSnapshotService:
             io=io,
             leds=leds,
             print_tuning=print_tuning,
-            ace=ace,
+            ams=ams,
+            bed_check=bed_check,
+            spaghetti=spaghetti,
         )
 
         # --- WRAPPERS ---
 
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     def get_base_response(self) -> BaseThreadSnapshotResponse:
         """Returns ONLY the dynamic 1Hz data."""
         return self.get_snapshot(ResponseTier.BASE)
 
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     def get_static_response(self) -> BaseThreadSnapshotResponse:
         """Returns ONLY the static machine configuration."""
         return self.get_snapshot(ResponseTier.STATIC)
 
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     def _read_progress(self) -> ProgramProgressResponse:
         progress = self.program_service.progress_program()
         logger.debug(
@@ -116,9 +126,10 @@ class BaseThreadSnapshotService:
         )
         return progress
 
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     def _tools_snapshot(self, mode: ResponseTier) -> Dict[str, ToolStateResponseModel]:
         """Build the operator-facing tool list via the tool mappers."""
-        logger.info("base_thread.snapshot: building tools overlay")
+        logger.debug("base_thread.snapshot: building tools overlay")
         out: Dict[str, ToolStateResponseModel] = {}
 
         states = self.tool_service.get_states()
@@ -138,9 +149,10 @@ class BaseThreadSnapshotService:
             )
         return out
 
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     def _sensors_snapshot(self, mode: ResponseTier) -> Dict[str, Union[HeaterStateResponse, TemperatureStateResponse]]:
         """Build the sensors dictionary using the strongly typed response models."""
-        logger.info("base_thread.snapshot: building sensors overlay")
+        logger.debug("base_thread.snapshot: building sensors overlay")
         out: Dict[str, Union[HeaterStateResponse, TemperatureStateResponse]] = {}
 
         states = self.temperature_service.get_states()
@@ -159,6 +171,7 @@ class BaseThreadSnapshotService:
             )
         return out
 
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     def _axis_state(self, mode: ResponseTier) -> Dict[str, AxisStateResponse]:
         out = {}
         for axis in self.axes_service.get_axis():
@@ -169,6 +182,7 @@ class BaseThreadSnapshotService:
 
 
 
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     @staticmethod
     def _io_state(mode: ResponseTier = ResponseTier.ALL) -> Optional[IoState]:
         from mappers.io.IoMapper import IoMapper
@@ -180,6 +194,7 @@ class BaseThreadSnapshotService:
             logger.warning("base_thread.snapshot: io state failed: %s", exc)
             return None
 
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     @staticmethod
     def _led_state() -> Optional[List[Led]]:
         from mappers.leds.LedMapper import LedMapper
@@ -191,6 +206,7 @@ class BaseThreadSnapshotService:
             logger.warning("base_thread.snapshot: led state failed: %s", exc)
             return None
 
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     @staticmethod
     def _print_tuning_state() -> Optional[PrintTuningState]:
         from mappers.print_tuning.PrintTuningMapper import PrintTuningMapper
@@ -203,17 +219,19 @@ class BaseThreadSnapshotService:
             logger.warning("base_thread.snapshot: print tuning state failed: %s", exc)
             return None
 
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     @staticmethod
-    def _ace_state() -> Optional[AceStateResponse]:
-        from services.filament.AceService import get_ace_service
+    def _ams_state() -> Optional[AmsStateResponse]:
+        from services.filament.AmsService import get_ams_service
 
         try:
-            state = get_ace_service().state()
+            state = get_ams_service().state()
         except Exception as exc:  # noqa: BLE001
-            logger.warning("base_thread.snapshot: ACE state failed: %s", exc)
+            logger.warning("base_thread.snapshot: AMS state failed: %s", exc)
             return None
         return state if state.configured else None
 
+    # @intent:INT-0238 Service responsible for aggregating and building the base-thread
     def _mcu_state(self, mode: ResponseTier) -> Dict[str, McuStateResponse]:
         out = {}
         for mcu in self.mcu_service.get_halpins():
@@ -225,6 +243,7 @@ class BaseThreadSnapshotService:
 _SERVICE_INSTANCE = None
 
 
+# @intent:INT-0238 Service responsible for aggregating and building the base-thread
 def get_base_thread_service() -> BaseThreadSnapshotService:
     global _SERVICE_INSTANCE
     if _SERVICE_INSTANCE is None:

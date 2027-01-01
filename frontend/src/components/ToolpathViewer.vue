@@ -6,31 +6,6 @@
 // telemetry or the viewer's window-level jog key bindings into a
 // passive dialog. Camera frames the part top-down (Z+ → Z−, slight
 // tilt); no base grid.
-//
-// Deliberately dependency-free: no Pinia stores, no key listeners,
-// no network. Props in, pixels out.
-//
-// The Float32Array build + bounding-box pass runs in `toolpathWorker.ts`,
-// not here. A large real-world G-code file can be tens of thousands
-// of segments — building `positions`/`colors` and walking every
-// point for the bounding box synchronously on `watch(segments)` would
-// freeze the tab for the whole preview-open, the same main-thread
-// stall class the live NGC viewer already had to be fixed for
-// (fill-rate / main-thread saturation). The worker hands the
-// finished buffers back as transferable objects
-// (`postMessage(..., [positions.buffer, colors.buffer])`), a
-// zero-copy handoff rather than a structured-clone of the whole
-// array. `currentJobId` guards against a stale response landing after
-// the operator has already clicked a different file to preview.
-//
-// `props.segments` is a Vue reactive Proxy (it flows down from a
-// `ref<ParsedSegment[]>` in `FileManager.vue`) — `postMessage`'s own
-// structured-clone step cannot clone a Proxy (`DataCloneError:
-// [object Object] could not be cloned`, confirmed live). `toRaw()`
-// strips that wrapper before the array ever reaches `postMessage`;
-// nested segment objects were never independently proxied (Vue wraps
-// nested access lazily through the outer proxy, it doesn't mutate the
-// stored data), so this one unwrap is enough.
 
 import { onBeforeUnmount, onMounted, ref, toRaw, watch } from "vue";
 import * as THREE from "three";
@@ -61,12 +36,14 @@ let currentJobId = 0;
 // moved, the mesh was rebuilt, or the container resized — not every
 // animation frame unconditionally.
 let needsRender = true;
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 function requestRender(): void {
   needsRender = true;
 }
 
 const { rendererOptions, pixelRatioFor } = useRenderQuality();
 
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 function initScene(): void {
   const container = containerEl.value;
   if (!container || renderer) return;
@@ -105,6 +82,7 @@ function initScene(): void {
   renderLoop();
 }
 
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 function renderLoop(): void {
   if (!renderer || !scene || !camera || !controls) return;
   controls.update();
@@ -117,6 +95,7 @@ function renderLoop(): void {
 
 // --- toolpath mesh ---------------------------------------------------------
 
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 function clearToolpath(): void {
   if (!scene || !toolpathMesh) return;
   scene.remove(toolpathMesh);
@@ -129,6 +108,7 @@ function clearToolpath(): void {
 // Z− (top-down, so X reads right and Y reads up like the slicer
 // preview) with a slight tilt for depth perception. No base grid —
 // the toolpath speaks for itself.
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 function fitToBounds(bounds: ToolpathWorkerBounds): void {
   if (!scene || !camera || !controls) return;
 
@@ -157,6 +137,7 @@ function fitToBounds(bounds: ToolpathWorkerBounds): void {
 // synchronous version used, skipped entirely by the worker path
 // below (no job is posted for an empty array) so it has to be
 // handled here instead.
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 function frameOrigin(): void {
   if (!scene || !camera || !controls) return;
   const span = 10;
@@ -166,6 +147,7 @@ function frameOrigin(): void {
   controls.update();
 }
 
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 function requestWorkerRender(): void {
   if (!worker || props.segments.length === 0) {
     clearToolpath();
@@ -183,6 +165,7 @@ function requestWorkerRender(): void {
   });
 }
 
+// @intent:INT-0104 The 3D viewers render a parsed toolpath; the passive one has no stores or network
 function handleWorkerMessage(e: MessageEvent<ToolpathWorkerResponse>): void {
   const { jobId, positions, colors, bounds } = e.data;
 

@@ -256,12 +256,14 @@ def test_objects_are_wrapped_for_exclusion():
     lines = text.splitlines()
     assert read_objects(text) == ["box.stl", "1", "cyl"]
     assert lines[0].startswith("G92.1")
-    start = lines.index("o<exclude_1> if [#<_hal[webgui.exclude-object-0]> GT 0]  ; [object 'box.stl' excluded]")
+    start = next(i for i, l in enumerate(lines)
+                 if l.startswith("o<exclude_1> if [#<_hal[webgui.exclude-object-0]> GT 0]  ; [object 'box.stl' excluded"))
     skip = lines[start + 1:lines.index("o<exclude_1> else")]
-    assert skip == ["M106 P100", "G92 A1  ; [excluded object: A as if it had been printed]",
-                    "F1200  ; [excluded object: its last feed rate]"]
+    # no per-line comments: the if line explains the branch once (size)
+    assert skip == ["M106 P100", "G92 A1", "G0 X1", "F1200"]
     assert lines.index("o<exclude_1> endif") > lines.index("G1 X1 A1 F1200")
-    assert "; M486 S1" in lines and "o<exclude_2> if [#<_hal[webgui.exclude-object-1]> GT 0]  ; [object '1' excluded]" in lines
+    assert "; M486 S1" in lines and any(l.startswith("o<exclude_2> if [#<_hal[webgui.exclude-object-1]> GT 0]  ; [object '1' excluded")
+                                     for l in lines)
     # an object block ends at a layer change even without an end marker
     assert lines.index("o<exclude_3> endif") < lines.index(";LAYER_CHANGE")
     assert not any("exclude" in l for l in lines[lines.index(";LAYER_CHANGE"):])
@@ -348,7 +350,10 @@ def test_an_excluded_objects_skip_branch_has_no_moves_with_velocity_extrusion():
     skip = lines[start + 1:lines.index("o<exclude_1> else")]
     body = lines[lines.index("o<exclude_1> else") + 1:lines.index("o<exclude_1> endif")]
     codes = [l.split(";")[0].strip() for l in skip]
-    assert not any(c.startswith(("G0", "G1", "G2", "G3", "X", "Y")) for c in codes), skip
+    # no printing move: one travel to where the object ended, extruding nothing
+    moves = [c for c in codes if c.startswith(("G0", "G1", "G2", "G3", "X", "Y"))]
+    assert moves == ["G0 X20 Y10"], skip
+    assert codes[codes.index("G0 X20 Y10") - 1] == "M67 E0 Q0"
     assert any(c.startswith("M67") for c in codes) and "M106 P100" in codes
     assert any(l.startswith("G3 X10 Y10") for l in body) and any(l.startswith("X20 Y10") for l in body)
 
@@ -372,3 +377,16 @@ def test_other_m971_and_a_timelapse_macro_are_left_alone():
     assert "[timelapse frame]" not in convert("M971 S5\n").text
     out = convert("TIMELAPSE_TAKE_FRAME\n", macro_names=["timelapse_take_frame"]).text
     assert "o<timelapse_take_frame> call" in out
+
+
+def test_an_arc_after_an_excluded_object_starts_where_the_object_ended():
+    """An Orca wipe arc right after EXCLUDE_OBJECT_END: with the object
+    skipped, the nozzle stood where the object started and LinuxCNC refused
+    the arc ("radius differs": 0.99 at the start, 36 at the end)."""
+    src = ("G90\nM83\nG1 X0 Y0 Z0.2\nEXCLUDE_OBJECT_START NAME=box\nG1 X10 Y0 E0.5 F1500\n"
+           "G1 X10 Y10 E0.5\nEXCLUDE_OBJECT_END NAME=box\nG2 X11 Y11 I1 J0 F9000\n")
+    for ve in (False, True):
+        lines = convert(src, velocity_extrusion=ve, merge_moves=False).text.splitlines()
+        skip = lines[next(i for i, l in enumerate(lines) if l.startswith("o<exclude_1> if")) + 1:
+                     lines.index("o<exclude_1> else")]
+        assert "G0 X10 Y10 Z0.2" in skip

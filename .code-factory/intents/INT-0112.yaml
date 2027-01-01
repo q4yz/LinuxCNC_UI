@@ -1,0 +1,44 @@
+schemaVersion: 1
+id: INT-0112
+title: "The machine body: uploaded models that move by the axis directions the operator picks"
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: MachineBody
+symbolKind: class
+reason: |-
+  The 3D viewer showed only the toolpath and a marker. The operator wants to see their own machine: any model, static or moved by any of +X -X +Y -Y +Z -Z, also several axes at once.
+
+  Draws the machine's parts (helpers/machineParts.ts) in a Three.js scene
+  and moves them with the machine. Used by the 3D viewer and the preview in
+  the settings; both add ``group`` to their space in machine coordinates.
+whyThisWorkedBest: A part's displacement is one sign per axis times the machine position, so a CoreXY bed (-Z), a beam (+Y) and a head (+X +Y) are the same rule. The part that carries the print also displaces the toolpath, the grid and the marker, so the nozzle stays on the print whichever side of the machine moves.
+alternativesRejected:
+  - "Kinematics presets (CoreXY, bedslinger): every other machine would need a new preset."
+  - "Moving only the models: with a bed at -Z the marker and the toolpath stayed at +Z, twice the distance apart."
+lessonsLearned: []
+invariants:
+  - At position 0 0 0 no part is displaced.
+  - Without parts (or with the machine hidden) the viewer shows exactly the toolpath, grid and marker as before.
+  - At most one part carries the print.
+tags:
+  - 3d
+  - viewer
+  - settings
+linkedIssueId: null
+createdAt: 2026-12-25T14:37:15.000Z
+updatedAt: 2026-12-28T23:01:18.051Z
+anchorHashes:
+  frontend/src/helpers/machineBody.ts#method:INT-0112:setParts: sha256:754040d042318d75
+  frontend/src/helpers/machineBody.ts#method:INT-0112:setPosition: sha256:f7ccb429223d457a
+  frontend/src/helpers/machineBody.ts#method:INT-0112:printOffset: sha256:fa91c91992f6c4b7
+  frontend/src/helpers/machineBody.ts#method:INT-0112:info: sha256:e44fac4aaf66db6c
+  frontend/src/helpers/machineBody.ts#method:INT-0112:settled: sha256:5f633f1ecc4f0c4e
+  frontend/src/helpers/machineBody.ts#method:INT-0112:bounds: sha256:61b98b30dd04db61
+  frontend/src/helpers/machineBody.ts#method:INT-0112:dispose: sha256:e7a4deac37c637cd
+  frontend/src/helpers/machineBody.ts#method:INT-0112:move: sha256:edb9a1922b1282ab
+  frontend/src/helpers/machineBody.ts#method:INT-0112:add: sha256:b9f62b9a3bf13990
+  frontend/src/helpers/machineBody.ts#method:INT-0112:fill: sha256:7a7e3d82266e351d
+  frontend/src/helpers/machineBody.ts#method:INT-0112:drop: sha256:8084967d70b61088
+  frontend/src/helpers/machineBody.ts#method:INT-0112:bodyLights: sha256:93c42e78ff1b19ba

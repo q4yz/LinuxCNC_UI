@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: INT-0215
+title: POST /api/v1/modules/macros/{name}/start — machine-backend half
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: macro_start
+symbolKind: file
+reason: |-
+  ``POST /api/v1/modules/macros/{name}/start`` — machine-backend half.
+
+  The macros URL prefix is shared across the two services: nginx routes
+  ``/api/v1/modules/macros/<name>/start`` to the machine backend
+  (:8000) and every other macros path to the system service (:8001).
+  Keep the prefix identical to the system-side macros router so the
+  frontend contract stays unchanged.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.454Z
+updatedAt: 2026-12-28T23:01:18.095Z
+anchorHashes:
+  backend/machine/routers/macro_start.py#method:INT-0215:start_macro: sha256:0337ca31dc44b467
+  backend/machine/routers/macro_start.py#method:INT-0215:stop_macro: sha256:8f12522f107741d6

@@ -107,6 +107,13 @@ test("confirmations map to the entity (ms times, unknown decision = expired)", a
   assert.match(source, /DECISIONS\.includes\(wire\.decision/);
 });
 
+test("the confirmations poll is fast only while the assistant is in use", async () => {
+  const store = readFileSync(resolve(src, "stores/agentStore.ts"), "utf-8");
+  assert.match(store, /open\.value \|\| busy\.value \|\| pending\.value\.length > 0 \? CONFIRMATION_POLL_MS : CONFIRMATION_IDLE_POLL_MS/);
+  assert.match(store, /!document\.hidden\) await refreshConfirmations\(\)/, "a hidden tab does not poll");
+  assert.match(store, /watch\(open, \(isOpen\) => \{\n\s+if \(isOpen && polling\) void pollTick\(\)/, "opening asks at once");
+});
+
 test("the panel shows approval cards, a pending badge, and unfolds for a new request", () => {
   const panel = readFileSync(resolve(src, "components/agent/AgentPanel.vue"), "utf-8");
   assert.match(panel, /<AgentConfirmationCard/);

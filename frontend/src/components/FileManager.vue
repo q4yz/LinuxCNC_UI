@@ -1,18 +1,13 @@
 <script setup lang="ts">
 // File manager — G-code programs under nc_files/, with project folders.
-// File calls go through ``filesFacade``, Load through ``progressFacade``;
-// rows are the shared ``FileEntry`` entity, addressed by their path
-// relative to nc_files/ (``project/part.ngc``). The open folder lives in
-// the URL (``?programsDir=``) so returning from the editor keeps it.
-// Upload / drop go into the open folder (shared ``FileDropZone``); the
-// blue ⊕ in the corner creates a folder. Routes the user to
-// ``EditorView`` on Edit so the page chrome stays visible while editing.
 
 import {ref, shallowRef, computed, onMounted, onBeforeUnmount, watch} from 'vue'
 
+import {storeToRefs} from 'pinia'
 import {useConsoleStore} from '../stores/console'
+import {SystemState, useMachineStore} from '../stores/stateFacade'
 import {openInEditor} from '../helpers/openInEditor'
-import {describeErrorOr, errorStatus} from '../core/error-format'
+import {describeErrorOr, errorStatus, reportCommandFailure} from '../core/error-format'
 import {filesFacade} from '../facades/filesFacade'
 import {progressFacade} from '../facades/progressFacade'
 import type {FileEntry} from '../entities/files'
@@ -46,6 +41,7 @@ const ACCEPTED = '.ngc,.gcode,.gco,.g,.nc'
 
 const currentDirectory = useDirectoryQuery('programsDir')
 const breadcrumbs = computed(() => currentDirectory.value.split('/').filter(Boolean))
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 const inCurrent = (entry: FileEntry) => (entry.parent ?? '') === currentDirectory.value
 
 // Sorted by the clicked column (Filename / Size / Uploaded), folders
@@ -54,6 +50,7 @@ const inCurrent = (entry: FileEntry) => (entry.parent ?? '') === currentDirector
 const sortKey = ref<SortKey>('date')
 const sortDir = ref<SortDir>('desc')
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function sortBy(key: SortKey) {
   if (sortKey.value === key) sortDir.value = sortDir.value === 'asc' ? 'desc' : 'asc'
   else {
@@ -62,6 +59,7 @@ function sortBy(key: SortKey) {
   }
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function sortMark(key: SortKey): string {
   return sortKey.value === key ? (sortDir.value === 'asc' ? '▲' : '▼') : ''
 }
@@ -72,22 +70,27 @@ const sortedEntries = computed(() =>
 const folders = computed(() => sortedEntries.value.filter((e) => e.isFolder))
 const sortedFiles = computed(() => sortedEntries.value.filter((e) => e.isFile))
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function childCount(folder: FileEntry): number {
   return files.value.filter((e) => e.parent === folder.path).length
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function openFolder(path: string) {
   currentDirectory.value = path
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function goUp() {
   currentDirectory.value = breadcrumbs.value.slice(0, -1).join('/')
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function goToCrumb(index: number) {
   currentDirectory.value = breadcrumbs.value.slice(0, index + 1).join('/')
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function joinPath(directory: string, name: string) {
   return [directory, name].filter(Boolean).join('/')
 }
@@ -121,6 +124,7 @@ const previewLoading = ref(false)
 const previewError = ref('')
 const previewSegments = ref<ParsedSegment[]>([])
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function openPreview(file: FileEntry) {
   previewFile.value = file
   previewLoading.value = true
@@ -137,6 +141,7 @@ async function openPreview(file: FileEntry) {
   }
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function closePreview() {
   previewFile.value = null
   previewSegments.value = []
@@ -150,6 +155,7 @@ function closePreview() {
 // The shared :func:`describeErrorOr` helper handles every envelope
 // shape (issue #99 structured error, FastAPI ``detail``, plain
 // ``Error.message``) so a future shape change lives in one place.
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 const describeError = (error: unknown) => describeErrorOr(error, 'Unknown error');
 
 // ---- File management: list / upload / delete / read -------------- //
@@ -159,6 +165,7 @@ const describeError = (error: unknown) => describeErrorOr(error, 'Unknown error'
 let conversionTimer: ReturnType<typeof setTimeout> | null = null
 const CONVERSION_POLL_MS = 1500
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function fetchFiles() {
   const before = new Map(files.value.map((f) => [f.path, f.status]))
   try {
@@ -181,6 +188,7 @@ onBeforeUnmount(() => {
   if (conversionTimer) clearTimeout(conversionTimer)
 })
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function readFileContent(filename: string) {
   // ``readFile`` throws on 404. Treat that as "brand-new file" so
   // the editor mounts with empty content instead of blocking the user.
@@ -199,6 +207,7 @@ async function readFileContent(filename: string) {
 // are stored byte-for-byte. A ``File`` (not a plain ``Blob``!) is
 // uploaded: a nameless Blob makes the multipart part default to the
 // filename "blob". The ``File``'s ``name`` keeps the original name.
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function withThumbnail(file: File): Promise<File> {
   const rawText = await file.text()
   const segments = workMoves(parseGcodeToolpath(rawText))
@@ -208,6 +217,7 @@ async function withThumbnail(file: File): Promise<File> {
 
 // Several files at once, into the open folder: each is uploaded on its
 // own; a failure is reported for that file and the rest still go through.
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function uploadFiles(selected: File[]) {
   isUploading.value = true
   const directory = currentDirectory.value
@@ -229,11 +239,13 @@ async function uploadFiles(selected: File[]) {
   }
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function rejectFiles(rejected: File[]) {
   consoleStore.error(`Not a G-code file (${ACCEPTED}): ${rejected.map((f) => f.name).join(', ')}`)
 }
 
 /** Report a facade result; refresh the list on success. */
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function afterChange(result: { ok: boolean; failureReason: string | null }, done: string, failed: string) {
   if (!result.ok) {
     consoleStore.error(`${failed}: ${result.failureReason}`)
@@ -257,6 +269,7 @@ const drag = useEntryDragDrop({
 })
 const parentDirectory = computed(() => breadcrumbs.value.slice(0, -1).join('/'))
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function deleteEntry(entry: FileEntry) {
   const { confirmed, recursive } = await confirmDelete(entry, files.value)
   if (!confirmed) return
@@ -264,6 +277,7 @@ async function deleteEntry(entry: FileEntry) {
   await afterChange(result, `Deleted ${entry.path}`, `Failed to delete ${entry.path}`)
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function copyEntry(entry: FileEntry) {
   const taken = new Set(files.value.map((e) => e.path))
   const destination = window.prompt(`Copy ${entry.path} to`, suggestCopyPath(entry.path, taken))?.trim()
@@ -272,6 +286,7 @@ async function copyEntry(entry: FileEntry) {
   await afterChange(result, `Copied ${entry.path} -> ${destination}`, `Failed to copy ${entry.path}`)
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function moveEntry(entry: FileEntry) {
   const destination = window.prompt(`Move / rename ${entry.path} to`, entry.path)?.trim()
   if (!destination || destination === entry.path) return
@@ -284,11 +299,13 @@ async function moveEntry(entry: FileEntry) {
 const folderDialogOpen = ref(false)
 const newFolderName = ref('')
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 function openFolderDialog() {
   newFolderName.value = ''
   folderDialogOpen.value = true
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function createFolder() {
   const name = newFolderName.value.trim()
   if (!name) return
@@ -298,37 +315,40 @@ async function createFolder() {
   await afterChange(result, `Created folder ${path}`, `Failed to create ${path}`)
 }
 
-// ---- Program lifecycle: load via ``progressFacade`` -------------- //
+// ---- Program lifecycle: load / run via ``progressFacade`` -------------- //
 //
 // Lifecycle calls live on the program module (``/api/v1/modules/program``)
 // — different endpoint family than the file CRUD above, hence the
 // separate facade. The button label is "Load" because it mirrors
 // LinuxCNC's ``program_open`` (the "load" step in the two-step
-// lifecycle); the operator still has to press Start in the
-// dashboard widget to begin execution.
+// lifecycle); it starts with Run here or Start on the dashboard.
 
 // The loaded program is highlighted (matched by path — base names are
 // not unique across folders); its row offers Unload instead.
 const { loadedPathAmong } = useLoadedProgram()
 const loadedPath = computed(() => loadedPathAmong(files.value.filter((e) => e.isFile).map((e) => e.path)))
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 const isLoaded = (path: string) => loadedPath.value === path
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 const containsLoaded = (folder: FileEntry) => !!loadedPath.value?.startsWith(`${folder.path}/`)
 /** File whose load / unload request is in flight. */
 const busyFile = ref<string | null>(null)
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function loadFile(filename: string) {
   if (!isMachineOnline.value) return
   busyFile.value = filename
   try {
     consoleStore.command(`Loading file ${filename}...`)
     const result = await progressFacade.loadProgram(filename)
-    if (result.ok) consoleStore.success(`Loaded ${filename} — press Start to begin.`)
+    if (result.ok) consoleStore.success(`Loaded ${filename} — press Run to begin.`)
     else consoleStore.error(`Failed to load ${filename}: ${result.failureReason}`)
   } finally {
     busyFile.value = null
   }
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function unloadFile(filename: string) {
   if (!isMachineOnline.value) return
   busyFile.value = filename
@@ -336,6 +356,22 @@ async function unloadFile(filename: string) {
     const result = await progressFacade.unloadProgram()
     if (result.ok) consoleStore.info(`Unloaded ${filename}`)
     else consoleStore.error(`Failed to unload ${filename}: ${result.failureReason}`)
+  } finally {
+    busyFile.value = null
+  }
+}
+
+const { systemState } = storeToRefs(useMachineStore())
+const canRun = computed(() => systemState.value === SystemState.LOADED && busyFile.value === null)
+const runTitle = computed(() => canRun.value ? 'Start the loaded program' : `Cannot start now (${systemState.value})`)
+
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
+async function runLoaded(filename: string) {
+  if (!canRun.value) return
+  busyFile.value = filename
+  try {
+    const result = await progressFacade.runProgram()
+    if (result.failed) reportCommandFailure('start program', result)
   } finally {
     busyFile.value = null
   }
@@ -358,6 +394,7 @@ const FOLDER_MENU: ActionMenuItem[] = [
   { key: 'delete', label: 'Delete', danger: true, separated: true },
 ]
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function onRowMenu(file: FileEntry, key: string) {
   if (key === 'edit') await editFile(file.path)
   else if (key === 'download') await downloadFile(file.path)
@@ -366,6 +403,7 @@ async function onRowMenu(file: FileEntry, key: string) {
   else if (key === 'delete') await deleteEntry(file)
 }
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function onFolderMenu(folder: FileEntry, key: string) {
   if (key === 'open') openFolder(folder.path)
   else if (key === 'copy') await copyEntry(folder)
@@ -379,6 +417,7 @@ async function onFolderMenu(folder: FileEntry, key: string) {
 // same content read the editor/preview already use and hand the
 // browser a Blob (``createObjectURL`` in ``downloadText``).
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function downloadFile(filename: string) {
   try {
     downloadText(filename.split('/').pop() || filename, await readFileContent(filename))
@@ -396,6 +435,7 @@ async function downloadFile(filename: string) {
 // editor. The store knows how to dispatch the read by source, so
 // the filename extension is no longer used to decide routing.
 
+// @intent:INT-0105 File explorers and the editor share listing, drag and drop and the universal editor
 async function editFile(filename: string) {
   await openInEditor({source: 'programs', name: filename})
 }
@@ -417,7 +457,7 @@ onMounted(() => {
       @files="uploadFiles"
       @rejected="rejectFiles"
   >
-  <BaseCard title="G-code / NGC" icon="folder" class="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+  <BaseCard title="Programs" icon="folder" class="relative flex min-h-0 flex-1 flex-col overflow-hidden">
     <template #header-actions>
       <BaseButton
           variant="primary"
@@ -457,7 +497,7 @@ onMounted(() => {
         <span class="text-gray-600">/</span>
         <button
             type="button"
-            class="truncate rounded px-1 font-mono text-gray-300 hover:text-white"
+            class="truncate rounded px-1 font-mono text-gray-300 hover:text-strong"
             :class="drag.over.value === breadcrumbs.slice(0, index + 1).join('/') && drag.dragging.value ? 'ring-2 ring-blue-400 bg-blue-900/40' : ''"
             @click="goToCrumb(index)"
             @dragover="drag.onDragOver(breadcrumbs.slice(0, index + 1).join('/'), $event)"
@@ -571,6 +611,15 @@ onMounted(() => {
           <td class="py-2 px-2" @click.stop>
             <div class="flex items-center justify-end gap-2">
               <BaseButton
+                  v-if="isLoaded(file.path)"
+                  size="sm"
+                  variant="success"
+                  :disabled="!canRun"
+                  :title="runTitle"
+                  :data-test="`file-row-run-${file.path}`"
+                  @click="runLoaded(file.path)"
+              >Run</BaseButton>
+              <BaseButton
                   size="sm"
                   :variant="isLoaded(file.path) ? 'danger' : 'primary'"
                   :disabled="!isMachineOnline || busyFile !== null || file.status !== null"
@@ -598,7 +647,7 @@ onMounted(() => {
     <!-- New folder: blue circle with a white plus, bottom-right corner -->
     <button
         type="button"
-        class="absolute bottom-6 right-6 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-3xl leading-none text-white hover:bg-blue-500"
+        class="absolute bottom-6 right-6 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-3xl leading-none text-on-primary hover:bg-blue-500"
         title="Create folder"
         aria-label="Create folder"
         data-test="programs-new-folder"
@@ -655,6 +704,16 @@ onMounted(() => {
                 Machine offline
               </span>
               <BaseButton
+                  v-if="isLoaded(previewFile.path)"
+                  variant="success"
+                  size="sm"
+                  :disabled="!canRun"
+                  :title="runTitle"
+                  :data-test="`file-run-${previewFile.path}`"
+                  @click="runLoaded(previewFile.path)"
+              >Run</BaseButton>
+              <BaseButton
+                  v-else
                   variant="success"
                   size="sm"
                   :disabled="!isMachineOnline"

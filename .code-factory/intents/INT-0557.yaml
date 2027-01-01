@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0557
+title: G-code (RS-274 / LinuxCNC) language pack for CodeMirror 6
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: codemirror-lang-gcode
+symbolKind: file
+reason: |-
+  Names, keywords and operators are matched as whole words before the single
+  letters. Otherwise the letters of ``endif``, ``EQ`` or a comment text were
+  read as axis or motion words.
+
+  Comments LinuxCNC acts on (``(MSG,``, ``(ABORT,``, ``(DEBUG,`` ...) look
+  different from plain ones, because deleting them changes what the program does.
+
+  Reference: https://linuxcnc.org/docs/html/gcode/
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.559Z
+updatedAt: 2026-12-29T22:29:21.067Z
+anchorHashes:
+  frontend/src/utils/codemirror-lang-gcode.ts#method:INT-0557:word: sha256:8aac64a34f164913
+  frontend/src/utils/codemirror-lang-gcode.ts#method:INT-0557:wordBeforeExpression: sha256:5e4d9ce6a2bb4af8
+  frontend/src/utils/codemirror-lang-gcode.ts#method:INT-0557:gcode: sha256:ab1296c4571b089d

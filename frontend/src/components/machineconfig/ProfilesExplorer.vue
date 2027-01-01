@@ -34,20 +34,25 @@ const entries = computed(() =>
 
 const breadcrumbs = computed(() => currentDirectory.value.split("/").filter(Boolean));
 
+// @intent:INT-0401 ProfilesExplorer
 function joinPath(directory: string, name: string) {
   return [directory, name].filter(Boolean).join("/");
 }
+// @intent:INT-0401 ProfilesExplorer
 function navigate(entry: FileEntry) {
   if (entry.kind === "folder") currentDirectory.value = entry.path;
   else store.selectProfile(entry.path);
 }
+// @intent:INT-0401 ProfilesExplorer
 function goBack() {
   const parts = breadcrumbs.value.slice(0, -1);
   currentDirectory.value = parts.join("/");
 }
+// @intent:INT-0401 ProfilesExplorer
 function goToCrumb(index: number) {
   currentDirectory.value = breadcrumbs.value.slice(0, index + 1).join("/");
 }
+// @intent:INT-0401 ProfilesExplorer
 async function editFile(entry: FileEntry) {
   if (entry.kind === "file") {
     store.selectProfile(entry.path);
@@ -60,6 +65,7 @@ async function editFile(entry: FileEntry) {
     emit("edit", entry.path, false, "profile", content);
   }
 }
+// @intent:INT-0401 ProfilesExplorer
 async function onGenerate(entry: FileEntry) {
   store.selectProfile(entry.path);
   const outcome = await store.generateMachine(entry.path);
@@ -74,9 +80,11 @@ async function onGenerate(entry: FileEntry) {
     if (override) await store.generateMachine(entry.path, { confirmOverride: true });
   }
 }
+// @intent:INT-0401 ProfilesExplorer
 function problemsOf(entry: FileEntry): string[] {
   return generateProblems.value[entry.path] ?? [];
 }
+// @intent:INT-0401 ProfilesExplorer
 async function onCreate() {
   const name = newEntryName.value.trim();
   if (!name) return;
@@ -88,10 +96,12 @@ async function onCreate() {
 }
 // --- "⋮" menu ---------------------------------------------------------- //
 
+// @intent:INT-0401 ProfilesExplorer
 function isProfileCfg(entry: FileEntry): boolean {
   return entry.isFile && entry.name.toLowerCase().endsWith(".cfg");
 }
 
+// @intent:INT-0401 ProfilesExplorer
 function menuItems(entry: FileEntry): ActionMenuItem[] {
   if (entry.isFolder) {
     return [
@@ -110,6 +120,7 @@ function menuItems(entry: FileEntry): ActionMenuItem[] {
   ];
 }
 
+// @intent:INT-0401 ProfilesExplorer
 async function onMenu(entry: FileEntry, key: string): Promise<void> {
   if (key === "open") navigate(entry);
   else if (key === "edit") await editFile(entry);
@@ -119,11 +130,13 @@ async function onMenu(entry: FileEntry, key: string): Promise<void> {
   else if (key === "delete") await deleteEntry(entry);
 }
 
+// @intent:INT-0401 ProfilesExplorer
 async function copyEntry(entry: FileEntry) {
   const taken = new Set(profilesTree.value.entries.map((e) => e.path));
   const destination = window.prompt(`Copy ${entry.path} to`, suggestCopyPath(entry.path, taken))?.trim();
   if (destination && destination !== entry.path) await store.copyProfile(entry.path, destination);
 }
+// @intent:INT-0401 ProfilesExplorer
 async function moveEntry(entry: FileEntry) {
   const destination = window.prompt(`Move / rename ${entry.path} to`, entry.path)?.trim();
   if (destination && destination !== entry.path) await store.renameProfile(entry.path, destination);
@@ -140,13 +153,16 @@ const drag = useEntryDragDrop({
 });
 const parentDirectory = computed(() => breadcrumbs.value.slice(0, -1).join("/"));
 
+// @intent:INT-0401 ProfilesExplorer
 async function deleteEntry(entry: FileEntry) {
   const { confirmed, recursive } = await confirmDelete(entry, profilesTree.value.entries);
   if (confirmed) await store.deleteProfile(entry.path, recursive);
 }
+// @intent:INT-0401 ProfilesExplorer
 async function uploadFiles(files: File[]) {
   await store.uploadProfiles(currentDirectory.value, files);
 }
+// @intent:INT-0401 ProfilesExplorer
 async function downloadProfile(entry: FileEntry) {
   const content = await store.readProfileContent(entry.path);
   if (content !== null) downloadText(entry.name, content);
@@ -195,7 +211,7 @@ async function downloadProfile(entry: FileEntry) {
         <span class="text-gray-600">/</span>
         <button
           type="button"
-          class="truncate rounded px-1 font-mono text-gray-300 hover:text-white"
+          class="truncate rounded px-1 font-mono text-gray-300 hover:text-strong"
           :class="drag.over.value === breadcrumbs.slice(0, index + 1).join('/') && drag.dragging.value ? 'ring-2 ring-blue-400 bg-blue-900/40' : ''"
           @click="goToCrumb(index)"
           @dragover="drag.onDragOver(breadcrumbs.slice(0, index + 1).join('/'), $event)"
@@ -211,7 +227,7 @@ async function downloadProfile(entry: FileEntry) {
           class="flex cursor-pointer items-center gap-2 rounded border px-2 py-2 transition-colors"
           :class="selectedProfilePath === entry.path ? 'border-blue-500 bg-blue-600/30' : 'border-transparent hover:bg-gray-700/40'"
           :data-drop-target="entry.kind === 'folder' && drag.over.value === entry.path ? '' : undefined"
-          :style="entry.kind === 'folder' && drag.over.value === entry.path ? 'outline: 2px solid rgb(96 165 250); background: rgb(30 58 138 / 0.5)' : undefined"
+          :style="entry.kind === 'folder' && drag.over.value === entry.path ? 'outline: 2px solid var(--color-blue-400); background: color-mix(in srgb, var(--color-blue-900) 50%, transparent)' : undefined"
           draggable="true"
           @click="navigate(entry)"
           @dblclick="editFile(entry)"
@@ -258,7 +274,7 @@ async function downloadProfile(entry: FileEntry) {
     </ul>
     <div v-else class="flex-1 p-8 text-center text-sm text-gray-500">This folder is empty. Drop files here or use + to create one.</div>
 
-    <button type="button" class=" block sticky bottom-4 ml-auto mr-4 mb-4 h-12 w-12 rounded-full bg-blue-600 text-3xl text-white hover:bg-blue-500" title="Create file or folder" @click="createOpen = true">+</button>
+    <button type="button" class=" block sticky bottom-4 ml-auto mr-4 mb-4 h-12 w-12 rounded-full bg-blue-600 text-3xl text-on-primary hover:bg-blue-500" title="Create file or folder" @click="createOpen = true">+</button>
     </div>
 
     <Teleport to="body">

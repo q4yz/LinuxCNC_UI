@@ -1,0 +1,10 @@
+; io_move_stop.ngc - stop this motor (on its ramp), no other one.
+;
+;   o<io_move_stop> call [motor]
+;
+; Returns when it stands; #<_io_move_moved> is the length it moved. A motor
+; that stands already is no error.
+o<io_move_stop> sub
+o<io_move> call [#1] [0] [0] [30] [30]
+o<io_move_stop> endsub
+M2

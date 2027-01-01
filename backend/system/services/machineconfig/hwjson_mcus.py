@@ -16,6 +16,7 @@ class McuAssembly:
     mcus: list[dict[str, Any]]
 
 
+# @intent:INT-0342 MCU inventory and hal_type assembly for hardware.json v2
 def build_mcu_inventory(graph: MachineConfigGraph) -> McuAssembly:
     """Extract ``hal_type`` and build ``mcus[]`` from ``graph``."""
     # HAL type from the MCU section if present. With multi-MCU the

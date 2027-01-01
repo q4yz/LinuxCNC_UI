@@ -1,8 +1,6 @@
 <script setup lang="ts">
 // Compact circular "?" button that reveals an explanatory tooltip on hover,
-// focus, or click/tap (touch-friendly). Teleported to <body> with fixed
-// coordinates so parent containers never clip it, and kept at z-50 so it
-// stays below toasts (z-[90]) and the E-stop overlay (z-[100]).
+// focus, or click/tap (touch-friendly).
 import { nextTick, onBeforeUnmount, ref } from "vue";
 
 const props = withDefaults(
@@ -19,8 +17,10 @@ const hovered = ref(false);
 const pinned = ref(false);
 const coords = ref({ top: 0, left: 0 });
 
+// @intent:INT-0549 Compact circular "?" button that reveals an explanatory tooltip on
 const open = () => hovered.value || pinned.value;
 
+// @intent:INT-0549 Compact circular "?" button that reveals an explanatory tooltip on
 function updatePosition(): void {
   const el = triggerRef.value;
   if (!el || typeof window === "undefined") return;
@@ -42,15 +42,18 @@ function updatePosition(): void {
   coords.value = { top, left };
 }
 
+// @intent:INT-0549 Compact circular "?" button that reveals an explanatory tooltip on
 function showHover(): void {
   hovered.value = true;
   void nextTick(updatePosition);
 }
 
+// @intent:INT-0549 Compact circular "?" button that reveals an explanatory tooltip on
 function hideHover(): void {
   hovered.value = false;
 }
 
+// @intent:INT-0549 Compact circular "?" button that reveals an explanatory tooltip on
 function togglePin(): void {
   pinned.value = !pinned.value;
   if (pinned.value) {
@@ -62,6 +65,7 @@ function togglePin(): void {
   }
 }
 
+// @intent:INT-0549 Compact circular "?" button that reveals an explanatory tooltip on
 function onOutsidePointer(event: PointerEvent): void {
   const target = event.target as Node | null;
   if (triggerRef.value?.contains(target) || tooltipRef.value?.contains(target)) return;
@@ -70,6 +74,7 @@ function onOutsidePointer(event: PointerEvent): void {
   cleanupListeners();
 }
 
+// @intent:INT-0549 Compact circular "?" button that reveals an explanatory tooltip on
 function onKeyDown(event: KeyboardEvent): void {
   if (event.key === "Escape") {
     pinned.value = false;
@@ -78,6 +83,7 @@ function onKeyDown(event: KeyboardEvent): void {
   }
 }
 
+// @intent:INT-0549 Compact circular "?" button that reveals an explanatory tooltip on
 function cleanupListeners(): void {
   if (typeof window === "undefined") return;
   window.removeEventListener("pointerdown", onOutsidePointer, true);

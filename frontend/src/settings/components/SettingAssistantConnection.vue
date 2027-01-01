@@ -1,9 +1,6 @@
 <script setup lang="ts">
 // Settings → Assistant: how to add this machine to an AI assistant, and
 // whether the MCP server is offering it tools right now.
-//
-// The address is this page's own origin + the MCP path: the UI and /mcp
-// are served by the same host (nginx, or the dev proxy).
 
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 
@@ -42,6 +39,7 @@ const CLAUDE_CODE_HELP = "Run in a terminal on the computer where you use Claude
 const CLAUDE_DESKTOP_HELP =
   "Settings → Developer → Edit Config, add this to claude_desktop_config.json (needs Node.js), then restart Claude Desktop.";
 
+// @intent:INT-0503 Settings → Assistant
 async function refresh(): Promise<void> {
   try {
     status.value = await agentConfirmationsFacade.status();
@@ -52,6 +50,7 @@ async function refresh(): Promise<void> {
 }
 
 /** Copy, also on plain http (no Clipboard API outside secure contexts). */
+// @intent:INT-0503 Settings → Assistant
 async function copy(id: string, text: string): Promise<void> {
   let ok = false;
   try {
@@ -130,7 +129,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="flex items-center gap-2">
         <code class="min-w-0 flex-1 break-all rounded bg-gray-950/80 px-2 py-1 font-mono text-xs text-gray-100" data-testid="assistant-mcp-url">{{ url }}</code>
-        <button type="button" class="shrink-0 rounded bg-gray-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-gray-600" @click="copy('url', url)">
+        <button type="button" class="shrink-0 rounded bg-gray-700 px-2.5 py-1 text-xs font-semibold text-strong hover:bg-gray-600" @click="copy('url', url)">
           {{ copied === "url" ? "Copied" : "Copy" }}
         </button>
       </div>
@@ -144,7 +143,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="flex items-start gap-2">
         <pre class="min-w-0 flex-1 overflow-x-auto rounded bg-gray-950/80 px-2 py-1.5 font-mono text-xs text-gray-100" data-testid="assistant-claude-code">{{ claudeCode }}</pre>
-        <button type="button" class="shrink-0 rounded bg-gray-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-gray-600" @click="copy('code', claudeCode)">
+        <button type="button" class="shrink-0 rounded bg-gray-700 px-2.5 py-1 text-xs font-semibold text-strong hover:bg-gray-600" @click="copy('code', claudeCode)">
           {{ copied === "code" ? "Copied" : "Copy" }}
         </button>
       </div>
@@ -158,7 +157,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="flex items-start gap-2">
         <pre class="min-w-0 flex-1 overflow-x-auto rounded bg-gray-950/80 px-2 py-1.5 font-mono text-xs text-gray-100" data-testid="assistant-claude-desktop">{{ claudeDesktop }}</pre>
-        <button type="button" class="shrink-0 rounded bg-gray-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-gray-600" @click="copy('desktop', claudeDesktop)">
+        <button type="button" class="shrink-0 rounded bg-gray-700 px-2.5 py-1 text-xs font-semibold text-strong hover:bg-gray-600" @click="copy('desktop', claudeDesktop)">
           {{ copied === "desktop" ? "Copied" : "Copy" }}
         </button>
       </div>

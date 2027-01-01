@@ -1,7 +1,5 @@
 """``/api/v1/print-tuning`` — set the live Z offset, flow, pressure advance
-and excluded objects of the loaded print (``PrintTuningService``). The
-state itself is part of the base-thread snapshot (``print_tuning``); each
-action answers with it too."""
+and excluded objects of the loaded print (``PrintTuningService``)."""
 from __future__ import annotations
 
 from fastapi import APIRouter
@@ -13,6 +11,7 @@ from services.program.PrintTuningService import get_print_tuning_service, loaded
 router = APIRouter(prefix="/api/v1/print-tuning", tags=["print-tuning"])
 
 
+# @intent:INT-0218 /api/v1/print-tuning
 def _state() -> PrintTuningState:
     path, line = loaded_program_line()
     return PrintTuningMapper.to_response(get_print_tuning_service().state(path, line))
@@ -21,6 +20,7 @@ def _state() -> PrintTuningState:
 @router.put("", response_model=PrintTuningState, operation_id="setPrintTuning",
             summary="Set / adjust the live Z offset, set the flow",
             responses={400: {"description": "Out of range."}})
+# @intent:INT-0218 /api/v1/print-tuning
 def set_tuning(payload: PrintTuningUpdate) -> PrintTuningState:
     service = get_print_tuning_service()
     if payload.z_offset is not None:
@@ -37,6 +37,7 @@ def set_tuning(payload: PrintTuningUpdate) -> PrintTuningState:
 @router.put("/objects/{index}", response_model=PrintTuningState, operation_id="setObjectExcluded",
             summary="Exclude an object of the loaded print (or include it again)",
             responses={400: {"description": "No such object."}})
+# @intent:INT-0218 /api/v1/print-tuning
 def set_object(index: int, payload: ObjectExclusion) -> PrintTuningState:
     path, _ = loaded_program_line()
     get_print_tuning_service().set_excluded(index, payload.excluded, path)

@@ -1,20 +1,4 @@
-"""HAL compiler: hardware.json -> a functional ``machine.hal``.
-
-:class:`.MachineValidator` answers "can this machine be compiled, and if
-not, why not" (Phase 0 — no emission); :class:`.HalPinValidator` checks
-``type: hal`` sensor pins against the generated HAL. :func:`.compile_machine_hal` is the
-emitter: it assembles every component/MCU mapper's contribution and
-renders the result. **Callers must validate first** — the assembler
-trusts a zero-error payload and does not re-check referential or
-motion-class rules.
-
-Phase 1 covers class A (step/dir realtime, parallel port); Phase 2
-adds class B (position-command, Remora SPI). A
-:class:`.HalAssembler.UnsupportedMcuError` on any other MCU connection
-type — including ``remora-eth``, still unrouted — is the honest "not
-implemented yet" rather than silently wrong output. Component specs
-live in ``.agent/component/``.
-"""
+"""HAL compiler: hardware.json -> a functional ``machine.hal``."""
 
 from mappers.machineconfig import PinStringMapper
 from models.machineconfig.HardwareJsonModels import Fan
@@ -30,9 +14,11 @@ from .components.ExtruderGuardWebguiMapper import ExtruderGuardWebguiMapper
 from .components.FanWebguiMapper import FanWebguiMapper
 from .components.HeaterWebguiMapper import HeaterWebguiMapper
 from .components.InputPinHalMapper import InputPinHalMapper
+from .components.AnalogInputWebguiMapper import AnalogInputWebguiMapper
 from .components.InputPinWebguiMapper import InputPinWebguiMapper
-from .components.AceWebguiMapper import AceWebguiMapper
+from .components.AmsWebguiMapper import AmsWebguiMapper
 from .components.JointShapeHalMapper import JointShapeHalMapper
+from .components.JogGuardHalMapper import JogGuardHalMapper
 from .components.JointShapeWebguiMapper import JointShapeWebguiMapper
 from .components.LedWebguiMapper import LedWebguiMapper
 from .components.McuResetWebguiMapper import McuResetWebguiMapper
@@ -42,10 +28,13 @@ from .components.SpindleWebguiMapper import SpindleWebguiMapper
 from .components.TemperatureSensorHalMapper import TemperatureSensorHalMapper
 from .components.TemperatureSensorWebguiMapper import TemperatureSensorWebguiMapper
 from .components.ZTiltWebguiMapper import ZTiltWebguiMapper
+from . import signals as signals  # the list get_signal() looks in
+from .netlist import new_netlist
 from .renderer import render_hal
 from .MachineValidator import MachineValidator, validate_machine
 
 
+# @intent:INT-0074 The HAL compiler turns hardware.json into machine.hal in two passes
 def compile_machine_hal(payload: dict[str, object], user_hal: str = "") -> str:
     """Validate, then assemble and render — the one-call happy path.
 
@@ -65,6 +54,7 @@ def compile_machine_hal(payload: dict[str, object], user_hal: str = "") -> str:
     return hal
 
 
+# @intent:INT-0074 The HAL compiler turns hardware.json into machine.hal in two passes
 def render_webgui_connections(payload: dict[str, object]) -> str:
     """Estop/Pause-&-Inspect/spindle/heater/sensor/fan/MCU-reset UI bindings — `net`
     lines for a fresh ``webgui_connections.hal``, not ``machine.hal``.
@@ -99,6 +89,7 @@ def render_webgui_connections(payload: dict[str, object]) -> str:
         str(p) for p in (payload.get("duplicate_pin_overrides") or [])
     }
 
+    # @intent:INT-0074 The HAL compiler turns hardware.json into machine.hal in two passes
     def _fan_pin_is_shared(fan: Fan) -> bool:
         if not fan.pin:
             return False
@@ -107,64 +98,62 @@ def render_webgui_connections(payload: dict[str, object]) -> str:
         except ValueError:
             return False
 
-    lines: list[str] = []
-    if HardwareRecords.estop(payload) is not None:
-        lines.extend(EstopWebguiMapper.to_lines())
-        # Pause & Inspect is machine-level (every machine has a Z axis
-        # — `[machine]` compilation only accepts `kinematics:
-        # cartesian`), not tied to any tool entry, so it rides the same
-        # "is this a real machine payload" gate as Estop rather than a
-        # `tools[]`/`fans[]` presence check.
-        bed_mesh = HardwareRecords.bed_mesh(payload) is not None
-        # the mesh is realtime now (bedmesh): Z's external offset is the
-        # lift's and the live Z offset's alone
-        lines.extend(PauseInspectWebguiMapper.to_lines())
-        if bed_mesh:
-            lines.extend(BedMeshWebguiMapper.to_lines())
-    joints = HardwareRecords.joints(payload)
-    from .HalAssembler import HalAssembler
-
-    velocity_extruder = HalAssembler(payload).velocity_extruder() if HardwareRecords.tools(payload) else None
-    for tool in HardwareRecords.tools(payload):
-        if tool.type == "spindle_digital":
-            lines.extend(SpindleWebguiMapper.to_lines(tool))
-        elif tool.type in ("extruder", "heated_bed"):
-            lines.extend(HeaterWebguiMapper.to_lines(tool))
-            lines.extend(HeaterWebguiMapper.pid_tune_lines(tool))
-            # halui.abort exists only once halui runs: the guard's other half.
-            if ExtruderGuardHalMapper.guarded_joint(tool, joints) is not None:
-                lines.extend(ExtruderGuardWebguiMapper.to_lines(tool, tool.id == velocity_extruder))
-    for led in HardwareRecords.leds(payload):
-        lines.extend(LedWebguiMapper.to_lines(led))
-    z_tilt = HardwareRecords.z_tilt(payload)
-    if z_tilt is not None:
-        lines.extend(ZTiltWebguiMapper.to_lines(z_tilt))
-    from .HalAssembler import HalAssembler as _Assembler
-
-    _ve_tool = _Assembler(payload).velocity_extruder() if HardwareRecords.tools(payload) else None
-    lines.extend(JointShapeWebguiMapper.to_lines(
-        JointShapeHalMapper.shaped_joints(payload), JointShapeHalMapper.aligned_joints(payload),
-        ExtruderGuardHalMapper.component(_ve_tool) if _ve_tool else None))
-    lines.extend(Adxl345WebguiMapper.to_lines(HardwareRecords.adxl345(payload)))
-    for sensor in TemperatureSensorHalMapper.unclaimed_sensors(payload):
-        lines.extend(TemperatureSensorWebguiMapper.to_lines(sensor))
-    for fan in HardwareRecords.fans(payload):
-        if fan.kind == "part" and not _fan_pin_is_shared(fan):
-            lines.extend(FanWebguiMapper.to_lines(fan))
-    for mcu in HardwareRecords.mcus(payload):
-        lines.extend(McuResetWebguiMapper.to_lines(mcu))
-    input_pins = HardwareRecords.input_pins(payload)
-    latched = InputPinHalMapper.latched_output_ids(input_pins)
-    for output_pin in HardwareRecords.output_pins(payload):
-        lines.extend(OutputPinWebguiMapper.to_lines(output_pin, output_pin.id in latched))
-    commands = InputPinHalMapper.mdi_commands(input_pins)
-    for input_pin in input_pins:
-        lines.extend(InputPinWebguiMapper.to_lines(input_pin, commands))
-    if HardwareRecords.ace(payload) is not None:
-        lines.extend(AceWebguiMapper.to_lines())
-    if not lines:
-        return ""
-    return "\n".join(lines).rstrip("\n") + "\n"
+    with new_netlist() as netlist:
+        if HardwareRecords.estop(payload) is not None:
+            EstopWebguiMapper.connect()
+            # Pause & Inspect is machine-level (every machine has a Z axis
+            # — `[machine]` compilation only accepts `kinematics:
+            # cartesian`), not tied to any tool entry, so it rides the same
+            # "is this a real machine payload" gate as Estop rather than a
+            # `tools[]`/`fans[]` presence check.
+            bed_mesh = HardwareRecords.bed_mesh(payload) is not None
+            # the mesh is realtime now (bedmesh): Z's external offset is the
+            # lift's and the live Z offset's alone
+            PauseInspectWebguiMapper.connect()
+            JogGuardHalMapper.connect()
+            if bed_mesh:
+                BedMeshWebguiMapper.connect()
+        joints = HardwareRecords.joints(payload)
+        velocity_extruder = HalAssembler(payload).velocity_extruder() if HardwareRecords.tools(payload) else None
+        for tool in HardwareRecords.tools(payload):
+            if tool.type == "spindle_digital":
+                SpindleWebguiMapper.connect(tool)
+            elif tool.type in ("extruder", "heated_bed"):
+                HeaterWebguiMapper.connect(tool)
+                HeaterWebguiMapper.connect_pid_tune(tool)
+                # halui.abort exists only once halui runs: the guard's other half.
+                if ExtruderGuardHalMapper.guarded_joint(tool, joints) is not None:
+                    ExtruderGuardWebguiMapper.connect(tool, tool.id == velocity_extruder)
+        for led in HardwareRecords.leds(payload):
+            LedWebguiMapper.connect(led)
+        z_tilt = HardwareRecords.z_tilt(payload)
+        if z_tilt is not None:
+            ZTiltWebguiMapper.connect(z_tilt)
+        JointShapeWebguiMapper.connect(
+            JointShapeHalMapper.shaped_joints(payload), JointShapeHalMapper.aligned_joints(payload),
+            ExtruderGuardHalMapper.component(velocity_extruder) if velocity_extruder else None)
+        Adxl345WebguiMapper.connect(HardwareRecords.adxl345(payload))
+        for sensor in TemperatureSensorHalMapper.unclaimed_sensors(payload):
+            TemperatureSensorWebguiMapper.connect(sensor)
+        for fan in HardwareRecords.fans(payload):
+            if fan.kind == "part" and not _fan_pin_is_shared(fan):
+                FanWebguiMapper.connect(fan)
+        for mcu in HardwareRecords.mcus(payload):
+            McuResetWebguiMapper.connect(mcu)
+        input_pins = HardwareRecords.input_pins(payload)
+        latched = InputPinHalMapper.latched_output_ids(input_pins)
+        for output_pin in HardwareRecords.output_pins(payload):
+            OutputPinWebguiMapper.connect(output_pin, output_pin.id in latched)
+        commands = InputPinHalMapper.mdi_commands(input_pins)
+        for input_pin in input_pins:
+            InputPinWebguiMapper.connect(input_pin, commands)
+        for analog_in in HardwareRecords.analog_inputs(payload):
+            AnalogInputWebguiMapper.connect(analog_in)
+        ams = HardwareRecords.ams(payload)
+        if ams is not None:
+            AmsWebguiMapper.connect(ams)
+        lines = netlist.lines()
+    return "\n".join(lines).rstrip("\n") + "\n" if lines else ""
 
 
 __all__ = [

@@ -1,10 +1,8 @@
-// Machine state mapper. ``stores/stateFacade.js`` already wraps the
-// runtime state in a MachineState-like object; this mapper is for
-// consumers that build synthetic states (tests, dev tooling) from
-// the raw servo-thread payload.
+// Machine state mapper.
 
 import { MachineState } from "../entities/machine/MachineState";
 
+// @intent:INT-0492 Machine state mapper
 export function toMachineState(payload: unknown): MachineState {
   if (!payload || typeof payload !== "object") {
     return new MachineState();

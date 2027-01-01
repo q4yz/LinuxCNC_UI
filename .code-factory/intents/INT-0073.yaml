@@ -1,0 +1,46 @@
+schemaVersion: 1
+id: INT-0073
+title: The system backend stays up while the machine is down and owns config, files and the lifecycle
+status: ACTIVE
+language: python
+framework: fastapi
+layer: app
+symbolName: main
+symbolKind: module
+reason: |-
+  Operators must edit profiles, upload programs, update the system and start or switch the machine even when LinuxCNC or the machine backend is down.
+
+  LinuxCNC Web API — system service (FastAPI application).
+
+  The always-running half of the two-service backend split. It owns
+  every domain that must stay reachable while the machine (or the
+  machine backend) is down:
+
+  * machineconfig — profile CRUD, compile, deploy, machine templates
+  * programs — NGC file uploads for ``nc_files/``
+  * macros — macro/m-code file CRUD (the ``/start`` execution endpoint
+    lives in the machine backend)
+  * system — version / update
+  * machine lifecycle — start/stop the ``linuxcnc`` process and switch
+    the active machine (compile → deploy → restart)
+
+  The machine-coupled domains (telemetry WebSocket, NML state/MDI
+  commands, jogging, program execution, tools, temperature, cameras)
+  live in the machine backend (``backend/machine/main.py``) on port
+  8000; nginx routes this service's path prefixes to port 8001.
+whyThisWorkedBest: Splitting the backend in two keeps every config and file domain in an always-running service, and only what needs a live LinuxCNC session in the machine backend. The lifespan diagnostic probes the boot path step by step, because a SIGILL cannot be caught in Python.
+alternativesRejected:
+  - "One backend inside LinuxCNC: unreachable whenever LinuxCNC is stopped or crashed."
+lessonsLearned: []
+invariants:
+  - The system backend never needs a running LinuxCNC to start.
+tags:
+  - app
+  - system-backend
+linkedIssueId: null
+createdAt: 2026-12-07T20:25:07.000Z
+updatedAt: 2026-12-29T23:58:50.891Z
+anchorHashes:
+  backend/system/main.py#method:INT-0073:lifespan: sha256:6034e37e56452a69
+  backend/system/main.py#method:INT-0073:register_machineconfig_exception_handlers: sha256:f1f45258f4313d12
+  backend/system/main.py#method:INT-0073:read_root: sha256:19a4eab8c1c2b270

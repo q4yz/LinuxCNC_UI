@@ -1,18 +1,4 @@
-"""The parsed form of a pin string, and what an MCU can do with one.
-
-A pin value in ``hardware.json`` is a Klipper-style string — the source
-format the profiles are written in:
-
-    [modifiers][<mcu_id>:]<pin_id>
-
-``!PF14`` (inverted), ``^PC0`` (pull-up), ``par0:02`` (explicit MCU),
-``PE3`` (bare). See ``.agent/component/README.md`` § 1 for the grammar
-and § 2 for the capability classes.
-
-These are compile-time concerns: the pin string says where a signal is
-physically wired, which is what the HAL compiler needs to route it. The
-runtime never looks at them — it reads values off named HAL pins.
-"""
+"""The parsed form of a pin string, and what an MCU can do with one."""
 
 from __future__ import annotations
 
@@ -38,6 +24,7 @@ class ParsedPin:
     pullup: bool = False
     pulldown: bool = False
 
+    # @intent:INT-0197 The parsed form of a pin string, and what an MCU can do with one
     @property
     def qualified(self) -> str:
         """``"<mcu_id>:<pin_id>"`` — the identity used for conflict checks."""
@@ -59,6 +46,7 @@ class CapabilityClass(Enum):
     #: No motion at all — I/O only.
     IO_ONLY = "C"
 
+    # @intent:INT-0197 The parsed form of a pin string, and what an MCU can do with one
     @classmethod
     def for_connection(cls, connection: str | None) -> "CapabilityClass | None":
         """Map an ``mcus[].connection`` value onto a class.
@@ -85,6 +73,9 @@ class CapabilityClass(Enum):
             # A USB-serial Arduino bridge is userspace I/O only
             # (mcu_usb_arduino.md) — no motion, nothing safety-critical.
             "usb_arduino": cls.IO_ONLY,
+            # A slow USB IO node (io_board HAL component): digital I/O and
+            # move-based motors (AMS feeders) — never a LinuxCNC joint.
+            "io_board": cls.IO_ONLY,
             # Simulation target: accepts anything, drives nothing.
             "dummy": cls.POSITION,
         }.get((connection or "").strip().lower())

@@ -10,6 +10,7 @@ export const WORK_COORDINATE_SYSTEMS: ReadonlyArray<{ index: number; name: strin
   { index: 9, name: 'G59.3' },
 ];
 
+// @intent:INT-0439 gcodes
 export const generateCoordinateSystemCommand = (index: number): string => {
   const system = WORK_COORDINATE_SYSTEMS.find(sys => sys.index === index);
   return system ? system.name : 'G54';
@@ -19,6 +20,7 @@ export const generateCoordinateSystemCommand = (index: number): string => {
  * Generates the MDI command to set the current position of a specific axis.
  * Uses G10 L20 P0, which sets the active coordinate system offset.
  */
+// @intent:INT-0439 gcodes
 export const generateSetOffset = (axisName: string, value: number | string): string => {
   // E.g., if axisName='X' and value=0, returns "G10 L20 P0 X0"
   return `G10 L20 P0 ${axisName}${value}`;
@@ -139,6 +141,11 @@ export const AUTOCOMPLETE_COMMANDS: ReadonlyArray<{ label: string; command: stri
   { label: 'M900', command: 'M900 K0.05', category: 'mcode', description: '# pressure advance (Marlin linear advance K)' },
   { label: 'M221', command: 'M221 S100', category: 'mcode', description: '# flow in percent (the extruder\'s moves scaled)' },
   { label: 'M600', command: 'M600', category: 'mcode', description: '# filament change: park, unload, Resume, load, purge' },
+  { label: 'M640', command: 'M640 P0', category: 'mcode', description: '# AMS: change to slot P (cut, unload, load, purge), P-1 unloads' },
+  { label: 'M641', command: 'M641', category: 'mcode', description: '# AMS: wind the loaded slot back' },
+  { label: 'M642', command: 'M642 P0', category: 'mcode', description: '# AMS: load slot P to the toolhead sensor' },
+  { label: 'M643', command: 'M643 P0', category: 'mcode', description: '# AMS: feed slot P to the toolhead sensor only (not marked loaded)' },
+  { label: 'M644', command: 'M644 P1', category: 'mcode', description: '# AMS: feed assist for the loaded slot on (P1) / off (P0)' },
   { label: 'SET_GCODE_OFFSET', command: 'SET_GCODE_OFFSET Z_ADJUST=0.01', category: 'macro', description: '# live Z offset: Z=<mm> set, Z_ADJUST=<mm> change by' },
   { label: 'M106', command: 'M106 S255', category: 'mcode', description: '# part fan on (S0 ... 255)' },
   { label: 'M107', command: 'M107',      category: 'mcode', description: '# part fan off' },
@@ -155,6 +162,7 @@ export const AUTOCOMPLETE_COMMANDS: ReadonlyArray<{ label: string; command: stri
  * @param {number} limit - Maximum number of suggestions to return.
  * @returns {Array<{label: string, command: string, category: string, description: string}>}
  */
+// @intent:INT-0439 gcodes
 export const filterAutocompleteCommands = (query: string, limit = 8) => {
   if (typeof query !== 'string') return [];
   const trimmed = query.trim().toUpperCase();

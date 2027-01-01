@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0549
+title: Compact circular "?" button that reveals an explanatory tooltip on
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: HelpTooltip
+symbolKind: file
+reason: |-
+  Compact circular "?" button that reveals an explanatory tooltip on hover,
+  focus, or click/tap (touch-friendly). Teleported to <body> with fixed
+  coordinates so parent containers never clip it, and kept at z-50 so it
+  stays below toasts (z-[90]) and the E-stop overlay (z-[100]).
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.558Z
+updatedAt: 2026-12-28T23:01:18.237Z
+anchorHashes:
+  frontend/src/ui/HelpTooltip.vue#method:INT-0549:open: sha256:af206d7e3c127745
+  frontend/src/ui/HelpTooltip.vue#method:INT-0549:updatePosition: sha256:c9dda8a7faed430b
+  frontend/src/ui/HelpTooltip.vue#method:INT-0549:showHover: sha256:ad850ce99bb19836
+  frontend/src/ui/HelpTooltip.vue#method:INT-0549:hideHover: sha256:6207c3187320699e
+  frontend/src/ui/HelpTooltip.vue#method:INT-0549:togglePin: sha256:5d476a0a5474fad5
+  frontend/src/ui/HelpTooltip.vue#method:INT-0549:onOutsidePointer: sha256:98c4323fbf2393ae
+  frontend/src/ui/HelpTooltip.vue#method:INT-0549:onKeyDown: sha256:060fa4ed305db4cb
+  frontend/src/ui/HelpTooltip.vue#method:INT-0549:cleanupListeners: sha256:41aa89bae40df7fb

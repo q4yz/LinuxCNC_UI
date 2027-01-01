@@ -1,15 +1,5 @@
 <script setup lang="ts">
 // Fold-out assistant chat on the right edge.
-//
-// Folded: a small tab on the right edge (with a count of replies that
-// came in while folded). Unfolded: a panel from below the E-stop box to
-// the bottom, over the page but without a backdrop, so the machine
-// stays visible and usable. The E-stop box stays on top of it (the
-// panel's z-40 is below the E-stop's, see test-z-index.ts). The agent behind it is pluggable: see
-// ``agent/agentChat.ts`` (``AgentTransport``).
-//
-// Actions the assistant asks to run (through MCP: homing, MDI, heaters …)
-// appear as cards on top with Approve / Deny; a new one unfolds the panel.
 
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
@@ -30,10 +20,12 @@ const input = ref<HTMLTextAreaElement | null>(null);
 /** The panel starts below the E-stop box. */
 const top = ref(0);
 
+// @intent:INT-0377 Fold-out assistant chat on the right edge
 function measureTop(): void {
   top.value = Math.ceil(estopBox()?.bottom ?? 0);
 }
 
+// @intent:INT-0377 Fold-out assistant chat on the right edge
 function scrollToEnd(): void {
   void nextTick(() => {
     if (list.value) list.value.scrollTop = list.value.scrollHeight;
@@ -49,11 +41,13 @@ watch(open, (isOpen) => {
   if (!touchOnly()) void nextTick(() => input.value?.focus());
 });
 
+// @intent:INT-0377 Fold-out assistant chat on the right edge
 function touchOnly(): boolean {
   return typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
 }
 watch(() => messages.value.map((m) => m.text.length).join(), scrollToEnd);
 
+// @intent:INT-0377 Fold-out assistant chat on the right edge
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
     event.preventDefault();
@@ -61,10 +55,12 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
+// @intent:INT-0377 Fold-out assistant chat on the right edge
 function onWindowKey(event: KeyboardEvent): void {
   if (event.key === "Escape" && open.value) agent.toggle(false);
 }
 
+// @intent:INT-0377 Fold-out assistant chat on the right edge
 function time(iso: string): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -92,7 +88,7 @@ onBeforeUnmount(() => {
     v-show="!open"
     type="button"
     data-testid="agent-tab"
-    class="fixed right-0 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-2 rounded-l-lg border border-r-0 border-gray-600 bg-gray-800 px-1.5 py-3 text-gray-300 hover:bg-gray-700 hover:text-white"
+    class="fixed right-0 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-2 rounded-l-lg border border-r-0 border-gray-600 bg-gray-800 px-1.5 py-3 text-gray-300 hover:bg-gray-700 hover:text-strong"
     aria-label="Open the assistant"
     @click="agent.toggle(true)"
   >
@@ -101,11 +97,11 @@ onBeforeUnmount(() => {
       <span
         v-if="pending.length > 0"
         data-testid="agent-pending-badge"
-        class="absolute -right-2 -top-2 rounded-full bg-amber-500 px-1 text-[10px] font-bold leading-4 text-gray-900"
+        class="absolute -right-2 -top-2 rounded-full bg-amber-500 px-1 text-[10px] font-bold leading-4 text-black"
       >{{ pending.length }}</span>
       <span
         v-else-if="unread > 0"
-        class="absolute -right-2 -top-2 rounded-full bg-blue-600 px-1 text-[10px] font-bold leading-4 text-white"
+        class="absolute -right-2 -top-2 rounded-full bg-blue-600 px-1 text-[10px] font-bold leading-4 text-on-primary"
       >{{ unread }}</span>
     </span>
     <span class="text-xs font-medium tracking-wide [writing-mode:vertical-rl]">Assistant</span>
@@ -136,7 +132,7 @@ onBeforeUnmount(() => {
         </div>
         <button
           type="button"
-          class="rounded p-1.5 text-gray-400 hover:bg-gray-700 hover:text-white disabled:opacity-40"
+          class="rounded p-1.5 text-gray-400 hover:bg-gray-700 hover:text-strong disabled:opacity-40"
           :disabled="messages.length === 0"
           aria-label="Clear the conversation"
           title="Clear the conversation"
@@ -147,7 +143,7 @@ onBeforeUnmount(() => {
         <button
           type="button"
           data-testid="agent-fold"
-          class="rounded p-1.5 text-gray-400 hover:bg-gray-700 hover:text-white"
+          class="rounded p-1.5 text-gray-400 hover:bg-gray-700 hover:text-strong"
           aria-label="Fold the assistant away"
           title="Fold away (Esc)"
           @click="agent.toggle(false)"
@@ -185,7 +181,7 @@ onBeforeUnmount(() => {
           <div
             class="max-w-[85%] whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-sm"
             :class="message.role === 'user'
-              ? 'bg-blue-600 text-white'
+              ? 'bg-blue-600 text-on-primary'
               : message.error ? 'border border-red-700 bg-red-950 text-red-200' : 'bg-gray-700 text-gray-100'"
           >
             <template v-if="message.text">{{ message.text }}</template>
@@ -208,7 +204,7 @@ onBeforeUnmount(() => {
         <button
           v-if="busy"
           type="button"
-          class="rounded bg-gray-600 p-2 text-white hover:bg-gray-500"
+          class="rounded bg-gray-600 p-2 text-strong hover:bg-gray-500"
           aria-label="Stop the reply"
           title="Stop"
           @click="agent.stop()"
@@ -219,7 +215,7 @@ onBeforeUnmount(() => {
           v-else
           type="submit"
           data-testid="agent-send"
-          class="rounded bg-blue-600 p-2 text-white hover:bg-blue-500 disabled:opacity-40"
+          class="rounded bg-blue-600 p-2 text-on-primary hover:bg-blue-500 disabled:opacity-40"
           :disabled="!draft.trim()"
           aria-label="Send"
           title="Send"

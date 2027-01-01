@@ -1,0 +1,21 @@
+schemaVersion: 1
+id: INT-0214
+title: /api/v1/leds
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: leds
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.454Z
+updatedAt: 2026-12-28T23:01:18.095Z
+anchorHashes:
+  backend/machine/routers/leds.py#method:INT-0214:get_leds: sha256:7e312a10081d51c2
+  backend/machine/routers/leds.py#method:INT-0214:set_led: sha256:540627bb71d0269f

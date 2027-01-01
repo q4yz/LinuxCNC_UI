@@ -7,7 +7,41 @@ framework: fastapi
 layer: service
 symbolName: SharedMjpegProxy
 symbolKind: class
-reason: IP cameras cap concurrent MJPEG clients at 1-3; one upstream connection per browser tab filled the camera's table and the next tab was refused until stale sockets timed out.
+reason: |-
+  IP cameras cap concurrent MJPEG clients at 1-3; one upstream connection per browser tab filled the camera's table and the next tab was refused until stale sockets timed out.
+
+  Shared MJPEG proxy — one upstream connection, many downstream subscribers.
+
+  The single-client :class:`services.MjpegProxy.MjpegProxy` opens one
+  upstream httpx connection per ``/stream`` request. With N browser tabs
+  viewing the same camera we get N redundant upstream connections. For
+  IP cameras that hard-cap concurrent MJPEG clients (most do, at 1–3)
+  this is exactly the failure mode that turns the operator's dashboard
+  into "needs a page reload to come back" — every new tab is a fresh
+  upstream TCP connection, and once the camera's connection table is
+  full the next retry is refused until the upstream times out the
+  stale sockets.
+
+  This module replaces the per-request proxy with a fan-out proxy:
+
+  * one ``httpx.AsyncClient`` per upstream URL;
+  * one background ``pump_task`` that reads ``response.aiter_bytes(...)``;
+  * each subscriber gets its own bounded ``asyncio.Queue``; the pump
+    pushes each chunk into every queue;
+  * a slow subscriber's queue overflows → drop the **oldest** queued
+    chunk for that subscriber only (others keep streaming). The MJPEG
+    browser resyncs on the next JPEG boundary;
+  * the upstream closes 2 s after the last subscriber leaves (idle
+    TTL) so a quick reload reuses the existing socket instead of
+    opening a brand-new one;
+  * on upstream error the pump cancels every subscriber queue with
+    ``StopAsyncIteration`` — a coordinated disconnect replaces the
+    thundering-herd reconnect that the per-request proxy used to
+    produce.
+
+  The module-level :class:`MjpegFanout` registry owns the
+  ``Dict[url, SharedMjpegProxy]`` and is the only API the camera
+  router uses.
 whyThisWorkedBest: One httpx client and one pump task per URL push each chunk into a bounded queue per subscriber, so tabs share one camera connection. A 2 s idle close lets a reload reuse the socket, and an upstream error disconnects everyone at once instead of a reconnect storm.
 alternativesRejected:
   - "The per-request MjpegProxy: N tabs opened N upstream connections."
@@ -20,7 +54,23 @@ tags:
   - camera
   - performance
 linkedIssueId: null
-createdAt: 2026-12-06T23:09:57.658Z
-updatedAt: 2026-12-07T19:08:53.895Z
+createdAt: 2026-12-06T23:09:57.000Z
+updatedAt: 2026-12-28T23:01:17.985Z
 anchorHashes:
-  backend/machine/services/camera/SharedMjpegProxy.py#file:INT-0006: sha256:94a38d4818eb3119
+  backend/machine/services/camera/SharedMjpegProxy.py#file:INT-0006: sha256:5dd3f2bcd7df3dc9
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:start: sha256:f0cce49e58214a70
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:_pump: sha256:2f8aeb2380d39edc
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:aclose: sha256:35457e198f4be538
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:_tear_down: sha256:707fdcf433126e2e
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:subscribe: sha256:9c90c0c3f8475e23
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:_evict_from_registry: sha256:30898d72f5318e2a
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:release: sha256:b59d598033917b91
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:_on_idle_expire: sha256:3fc9718844fe8b32
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:_idle_teardown: sha256:ed6e4b24429e5bf1
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:push: sha256:2fe2996eee123706
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:drain: sha256:ef050162b1607210
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:signal_end: sha256:908a91651b317189
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:get_or_create: sha256:461a107333a28385
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:release:600: sha256:e68017fa9ba00560
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:_evict: sha256:a121726621f2ebc4
+  backend/machine/services/camera/SharedMjpegProxy.py#method:INT-0006:aclose_all: sha256:7a3f7d69e3fca48c

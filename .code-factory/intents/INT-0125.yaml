@@ -1,0 +1,40 @@
+schemaVersion: 1
+id: INT-0125
+title: "Who may do what: permissions, roles, and the permission of every route"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: permissions
+symbolKind: file
+reason: |-
+  Who may do what: permissions, roles, and the permission of every route.
+
+  One table, three uses:
+
+  * **enforcement** — :func:`core.auth.authorize` (a dependency on every
+    route of both backends) looks the route up here and checks the
+    caller's role; a route missing from the table is refused for every
+    role but admin (fail closed);
+  * **documentation** — ``docs/reference/permissions.md`` is generated
+    from it (:func:`permission_table_markdown`, kept in sync by a test);
+  * **the agent** — the MCP layer (later) offers the agent only the
+    routes its role allows, and asks the operator first for the
+    ``CONFIRM`` ones.
+
+  Who the caller is: :func:`core.auth.current_user` (accounts and
+  logins, #131).
+
+  Related: INT-0013 (Every route is authorized from one table; unknown routes fail closed)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.421Z
+updatedAt: 2026-12-28T23:01:18.057Z
+anchorHashes:
+  backend/common/core/permissions.py#method:INT-0125:_role: sha256:a97ad1937aeba0e3
+  backend/common/core/permissions.py#method:INT-0125:level: sha256:949fc686a4b0f926
+  backend/common/core/permissions.py#method:INT-0125:permission_table_markdown: sha256:b6b21a727434574c

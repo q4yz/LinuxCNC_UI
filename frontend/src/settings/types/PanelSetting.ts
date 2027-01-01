@@ -26,6 +26,7 @@ export class PanelSetting extends BaseSetting<null> {
     return this._component;
   }
 
+  // @intent:INT-0523 PanelSetting
   validate(): null {
     return null;
   }

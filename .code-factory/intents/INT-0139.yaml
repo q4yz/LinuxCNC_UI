@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0139
+title: A dynamic HAL signal name to be connected
+status: ACTIVE
+language: python
+framework: fastapi
+layer: dto
+symbolName: ReadWriteDynamicHalPin
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0040 (HAL pins are typed DTOs; every write goes through one component connection)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.434Z
+updatedAt: 2026-12-28T23:01:18.063Z
+anchorHashes:
+  backend/common/dtos/pins/ReadWriteDynamicHalPin.py#method:INT-0139:get_value: sha256:7362a7bd9fdd5fa0
+  backend/common/dtos/pins/ReadWriteDynamicHalPin.py#method:INT-0139:set_value: sha256:75cddc24f0e6c14b
+  backend/common/dtos/pins/ReadWriteDynamicHalPin.py#method:INT-0139:get_doc_string: sha256:5b68cff0cfae6d9c
+  backend/common/dtos/pins/ReadWriteDynamicHalPin.py#method:INT-0139:get_direction: sha256:8e3861c47470bb10
+  backend/common/dtos/pins/ReadWriteDynamicHalPin.py#method:INT-0139:get_pin_name: sha256:0db00748a190ded4

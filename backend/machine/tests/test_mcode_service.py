@@ -259,3 +259,11 @@ def test_m109_aborts_cleanly_on_client_disconnect():
     res = _run(service.execute("M109", 210.0, 0, p_given=True, is_disconnected=disconnected))
     assert res["status"] == "ok"
     assert console.events == []
+
+
+def test_m187_records_the_loaded_ams_slot():
+    recorded: list[int] = []
+    service = McodeService(ams_service=SimpleNamespace(record_current=recorded.append))
+    for slot in (-2.0, 1.0, -1.0):
+        assert _run(service.execute("M187", slot, -1.0, p_given=True))["action"] == "M187"
+    assert recorded == [-2, 1, -1]

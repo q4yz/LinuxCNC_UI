@@ -1,0 +1,77 @@
+schemaVersion: 1
+id: INT-0044
+title: Every file root goes through one FileService with per-root policy
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: FileService
+symbolKind: class
+reason: |-
+  Programs, profiles, M-codes and macros are edited over HTTP; path handling and listing were duplicated per router (#49).
+
+  Base :class:`FileService` for the layered filesystem architecture.
+
+  Issue #49 funnels every router-level filesystem call through a small
+  family of service objects so the routers can stay thin HTTP wrappers.
+  The base class is the generic, reusable primitive; the domain
+  subclasses (:class:`ConfigFileService`, :class:`ProgramFileService`,
+  :class:`MachineFileService`, :class:`MCodeFileService`,
+  :class:`MacroFileService`) live in sibling modules and add the small
+  bits of policy (read-only mode, profile filtering, G-code
+  extensions) that each root needs.
+
+  Scope (mirrors the original ``backend/modules/machineconfig/filesystem.py``
+  helpers that this class replaces):
+
+  * ``list_files(subpath="")`` — flat listing with size, mtime, and a
+    ``read_only`` boolean driven by the service-level
+    :attr:`default_read_only` policy. POSIX mode bits are no longer
+    consulted — see :meth:`_is_path_read_only` for the rationale.
+  * ``read_file(filepath)`` — return raw text content.
+  * ``write_file(filepath, content, overwrite=True)`` — create or
+    overwrite. Honors the ``read_only`` flag for the staged/active
+    roots by raising :class:`PermissionError`.
+  * ``create_directory(dirpath)`` — recursive ``mkdir``.
+  * ``delete(path)`` — unlink files and empty folders.
+  * ``set_read_only(filepath, read_only=True)`` — no-op kept for API
+    parity. The previous implementation flipped POSIX write bits via
+    :func:`os.chmod`, which the backend no longer relies on.
+
+  Path safety stays minimal (the ``safe_join`` invariant from
+  ``filesystem.py``): a path that escapes the root raises
+  :class:`ValueError` so the router can surface a ``400`` to the
+  frontend. A full traversal hardening pass is out of scope for
+  issue #49 (and explicitly so for issue #41).
+whyThisWorkedBest: A base service owns list / read / write / delete with the path-escape checks for one root; subclasses only add policy (read-only, filters, extensions). Routers get a domain service from the factory and stay thin.
+alternativesRejected:
+  - "Filesystem helpers per router: duplicated path checks with gaps between them."
+lessonsLearned: []
+invariants:
+  - No operation reaches outside its service's root.
+  - MacroNotFoundError subclasses FileNotFoundError so existing handlers keep working.
+tags:
+  - files
+  - api
+linkedIssueId: null
+createdAt: 2026-12-07T20:18:44.000Z
+updatedAt: 2026-12-28T23:01:18.007Z
+anchorHashes:
+  backend/common/domain_file_services/FileService.py#method:INT-0044:to_dict: sha256:46c5de0d0a8c265f
+  backend/common/domain_file_services/FileService.py#method:INT-0044:safe_join: sha256:c430509bfb2f548c
+  backend/common/domain_file_services/FileService.py#method:INT-0044:list_files: sha256:566fbd5a53363786
+  backend/common/domain_file_services/FileService.py#method:INT-0044:_resolve_listing_root: sha256:9b0ae499465a162e
+  backend/common/domain_file_services/FileService.py#method:INT-0044:_is_excluded: sha256:952a13009f3cb093
+  backend/common/domain_file_services/FileService.py#method:INT-0044:read_file: sha256:bd59a9d0e0fa0e3c
+  backend/common/domain_file_services/FileService.py#method:INT-0044:file_exists: sha256:b6269f616e3dca46
+  backend/common/domain_file_services/FileService.py#method:INT-0044:write_file: sha256:a6749c28a810db0d
+  backend/common/domain_file_services/FileService.py#method:INT-0044:write_bytes: sha256:ed613a462216c74a
+  backend/common/domain_file_services/FileService.py#method:INT-0044:_is_path_read_only: sha256:2f36902beed4cd99
+  backend/common/domain_file_services/FileService.py#method:INT-0044:create_directory: sha256:e16910fbea3b8369
+  backend/common/domain_file_services/FileService.py#method:INT-0044:delete: sha256:76d9e758a773eff4
+  backend/common/domain_file_services/FileService.py#method:INT-0044:set_read_only: sha256:a9746dd6d0370bc3
+  backend/common/domain_file_services/FileService.py#method:INT-0044:mark_tree_read_only: sha256:d03cbd19f3913794
+  backend/common/domain_file_services/FileService.py#method:INT-0044:clear_directory: sha256:491013596352c2cb
+  backend/common/domain_file_services/FileService.py#method:INT-0044:copy_tree: sha256:2acd1ff35d9b0ad9
+  backend/common/domain_file_services/FileService.py#method:INT-0044:copy: sha256:dd3d8a38e6d70265
+  backend/common/domain_file_services/FileService.py#method:INT-0044:rename: sha256:63c6a0d04f7e4ab3

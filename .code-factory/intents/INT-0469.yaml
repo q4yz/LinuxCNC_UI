@@ -1,0 +1,57 @@
+schemaVersion: 1
+id: INT-0469
+title: Machineconfig facade
+status: ACTIVE
+language: typescript
+framework: vue
+layer: facade
+symbolName: machineconfigFacade
+symbolKind: file
+reason: |-
+  Machineconfig facade. CRUD for profiles + machines (template
+  generation). Wraps the generated ``ModulesMachineconfigService``.
+  Every write returns a ``CommandResult`` so the store can route its
+  failure log through ``reportCommandFailure``.
+
+  Two things this facade used to wrap no longer exist on the
+  backend: the compile / staged / confirm-flash deploy pipeline, and
+  the later ``active/`` copy step (``GET /active`` + content,
+  ``POST /deploy``) — a machine's config now lives directly under
+  ``machine_config/machines/<name>/`` and is addressed by name
+  (see ``MachineLifecycleService``). The corresponding wrapper
+  functions were deleted rather than patched to call endpoints that
+  no longer exist.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.544Z
+updatedAt: 2026-12-28T23:01:18.203Z
+anchorHashes:
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:_commandResultFrom: sha256:42b0d73c43d723a3
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:listProfiles: sha256:b43b5407348d83ca
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:readProfile: sha256:efab92e0a93be50b
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:writeProfile: sha256:576b7c4e1a320840
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:createFolder: sha256:88c0fc0cc9f0d510
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:createFile: sha256:23ed0007b29631ed
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:_uploadEach: sha256:d5cea44ad7c8d2f5
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:uploadProfile: sha256:7c261b855512c9a5
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:renameProfile: sha256:58b34dbb5e0ce139
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:deleteProfile: sha256:2b35c227380848d6
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:copyProfile: sha256:6a95a5fc53309f7f
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:generateProblems: sha256:8f6e0125a0f620f4
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:generateMachine: sha256:e56094cd6ee6c751
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:listMachines: sha256:51a33b8d9abafe06
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:readMachine: sha256:d135d7f3dc4c82de
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:writeMachine: sha256:a4536210ebc6a3d7
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:createMachineFolder: sha256:bd348fc411ebdea1
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:createMachineFile: sha256:e51a98266f8a6b32
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:uploadMachine: sha256:7bccaaa46b46a8cc
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:renameMachine: sha256:c693280330796f72
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:deleteMachine: sha256:42189b989ca3c78e
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:copyMachine: sha256:1ae4fff455775a6d
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:uploadToBoard: sha256:0115605c2f25b357
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:readMCode: sha256:53b9a5c1d56bfcbb
+  frontend/src/facades/machineconfigFacade.ts#method:INT-0469:writeMCode: sha256:c929dd69d9559fb9

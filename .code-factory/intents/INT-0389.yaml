@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0389
+title: The HAL oscilloscope stream (halScopeFacade
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: useHalScopeStream
+symbolKind: file
+reason: |-
+  The HAL oscilloscope stream (``halScopeFacade``: ``/ws/hal-scope`` on
+  the machine backend). Open only while the scope has channels;
+  re-sends the configuration when the pin set or the sample rate changes
+  and reconnects after a drop. Frames go straight into the non-reactive
+  `ScopeBuffer`; only status is reactive.
+
+  Related: INT-0097 (The HAL oscilloscope keeps the last window of samples and triggers with pure math)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.534Z
+updatedAt: 2026-12-28T23:01:18.170Z
+anchorHashes:
+  frontend/src/components/debug/scope/useHalScopeStream.ts#method:INT-0389:useHalScopeStream: sha256:ed29332b6411a5df
+  frontend/src/components/debug/scope/useHalScopeStream.ts#method:INT-0389:configure: sha256:c48992b62270b891
+  frontend/src/components/debug/scope/useHalScopeStream.ts#method:INT-0389:connect: sha256:fa7123d59a2085a9
+  frontend/src/components/debug/scope/useHalScopeStream.ts#method:INT-0389:disconnect: sha256:1e77111ec8a30407

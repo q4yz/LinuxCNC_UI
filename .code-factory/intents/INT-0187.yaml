@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: INT-0187
+title: Tool HAL pin factory
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: ToolPinsMapper
+symbolKind: file
+reason: |-
+  Tool HAL pin factory.
+
+  Single dispatch table that maps a raw ``hardware.json`` tool record
+  into the right concrete pin record:
+
+  * ``spindle_digital`` → :class:`SpindleDigitalPins`
+  * ``spindle_analog``  → :class:`SpindleAnalogPins`
+  * ``extruder`` / ``heated_bed`` → :class:`HeaterPins`
+
+  The factory is the single place that decides which DTO a tool
+  record turns into; every consumer (:class:`ToolsService`,
+  :func:`get_spindle_hal_pin_maps`) goes through it so a future tool
+  type only needs one branch added here.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.448Z
+updatedAt: 2026-12-28T23:01:18.083Z
+anchorHashes:
+  backend/common/mappers/tools/ToolPinsMapper.py#method:INT-0187:from_dict_to_ToolPins: sha256:7fce861f7356b834
+  backend/common/mappers/tools/ToolPinsMapper.py#method:INT-0187:of_type: sha256:e2df3c80f396f122

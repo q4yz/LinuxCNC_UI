@@ -1,0 +1,49 @@
+schemaVersion: 1
+id: INT-0539
+title: System update tracking
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: systemUpdate
+symbolKind: file
+reason: |-
+  System update tracking. The update script (`scripts/update.sh`)
+  restarts the very services the UI talks to, so the UI cannot infer
+  "finished" from the services being reachable — temporary outages and
+  restarts look the same. Instead it follows the status the script
+  writes (`GET /api/v1/system/update/status`):
+
+    * the overlay stays while the status is `running` for our run id,
+      and while the system service cannot be reached at all;
+    * `done` (written only after the restarted services answered)
+      reloads the page so the freshly built frontend is loaded; the
+      success notification is shown after that reload;
+    * `failed` keeps the overlay open with the reason + log tail and
+      shows an error notification.
+
+  `resume()` runs at app start and then every 15 s while nothing is
+  followed: a reload, a re-opened tab or a browser that was already
+  open when someone else started the update picks it up, and a
+  just-finished one is announced once.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.557Z
+updatedAt: 2026-12-28T23:01:18.233Z
+anchorHashes:
+  frontend/src/stores/systemUpdate.ts#method:INT-0539:readAnnounced: sha256:ccb1a72dc3627149
+  frontend/src/stores/systemUpdate.ts#method:INT-0539:writeAnnounced: sha256:479087efb4f162cb
+  frontend/src/stores/systemUpdate.ts#method:INT-0539:reloadIntoNewBuild: sha256:31aa573fe7bb04b2
+  frontend/src/stores/systemUpdate.ts#method:INT-0539:stopPolling: sha256:13df5ae26c672897
+  frontend/src/stores/systemUpdate.ts#method:INT-0539:schedule: sha256:6c39212bd83d3f05
+  frontend/src/stores/systemUpdate.ts#method:INT-0539:scheduleIdleCheck: sha256:1e4a9c4738e63806
+  frontend/src/stores/systemUpdate.ts#method:INT-0539:announce: sha256:aee71adc68d47167
+  frontend/src/stores/systemUpdate.ts#method:INT-0539:poll: sha256:7b3a97d1696d068c
+  frontend/src/stores/systemUpdate.ts#method:INT-0539:follow: sha256:6b47a8cc0b774ddb
+  frontend/src/stores/systemUpdate.ts#method:INT-0539:start: sha256:8bc0f54beb9c27be
+  frontend/src/stores/systemUpdate.ts#method:INT-0539:resume: sha256:f275c75eefd35d09
+  frontend/src/stores/systemUpdate.ts#method:INT-0539:dismiss: sha256:c0befbf585c833d6

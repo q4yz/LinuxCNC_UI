@@ -18,6 +18,7 @@ TemperatureResponseModel = Union[HeaterStateResponse, TemperatureStateResponse]
 class TemperatureResponseMapper:
     """State DTO -> response model for the temperature module."""
 
+    # @intent:INT-0179 State DTO -> response model for the temperature module
     @staticmethod
     def to_response(state: TemperatureStateDTO ,r : ResponseTier = ResponseTier.ALL) -> Optional[TemperatureResponseModel]:
 

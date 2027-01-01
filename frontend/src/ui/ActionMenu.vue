@@ -1,8 +1,5 @@
 <script setup lang="ts">
-// "⋮" actions menu for a list row. The dropdown is teleported to <body>
-// with fixed positioning, so a scrolling list never clips it; it opens
-// upwards when there is no room below. Closes on outside click, Escape,
-// scroll and resize. Emits `select` with the chosen item's key.
+// "⋮" actions menu for a list row.
 
 import { nextTick, onBeforeUnmount, ref } from "vue";
 
@@ -27,6 +24,7 @@ const button = ref<HTMLButtonElement | null>(null);
 const menu = ref<HTMLElement | null>(null);
 const position = ref<{ top: number; right: number }>({ top: 0, right: 0 });
 
+// @intent:INT-0542 "⋮" actions menu for a list row
 function place(): void {
   const rect = button.value?.getBoundingClientRect();
   if (!rect) return;
@@ -36,16 +34,19 @@ function place(): void {
   position.value = { top, right: Math.max(8, window.innerWidth - rect.right) };
 }
 
+// @intent:INT-0542 "⋮" actions menu for a list row
 function onOutside(event: PointerEvent): void {
   const target = event.target as Node | null;
   if (target && (menu.value?.contains(target) || button.value?.contains(target))) return;
   close();
 }
 
+// @intent:INT-0542 "⋮" actions menu for a list row
 function onKey(event: KeyboardEvent): void {
   if (event.key === "Escape") close();
 }
 
+// @intent:INT-0542 "⋮" actions menu for a list row
 function listen(on: boolean): void {
   const method = on ? "addEventListener" : "removeEventListener";
   document[method]("pointerdown", onOutside as EventListener, true);
@@ -54,6 +55,7 @@ function listen(on: boolean): void {
   window[method]("resize", close);
 }
 
+// @intent:INT-0542 "⋮" actions menu for a list row
 async function toggle(): Promise<void> {
   if (open.value) {
     close();
@@ -65,12 +67,14 @@ async function toggle(): Promise<void> {
   place();
 }
 
+// @intent:INT-0542 "⋮" actions menu for a list row
 function close(): void {
   if (!open.value) return;
   open.value = false;
   listen(false);
 }
 
+// @intent:INT-0542 "⋮" actions menu for a list row
 function choose(item: ActionMenuItem): void {
   if (item.disabled) return;
   close();

@@ -1,53 +1,4 @@
-"""Machine process lifecycle — the system service's process supervisor.
-
-The system service is the always-running half of the backend split,
-so it owns the LinuxCNC *process* lifecycle: detecting whether a
-``linuxcnc`` session is alive, starting the default machine's INI,
-stopping the session again, and remembering which machine is the
-"default" (the one generic "Start machine" buttons launch).
-
-The default machine is persisted in
-``machine_config/default_machine.json`` and points at a machine
-folder under ``machine_config/machines/`` whose INI lives at
-``<machine>/config/machine.ini`` (or ``configs/machine.ini`` for
-generator output). ``machine_config/active/`` and
-``machine_config/ready_for_deploy/`` are gone entirely — every
-consumer (this service, ``HardwareConfigService``, the mock hardware
-layer) reads a machine's files directly out of its own
-``machines/<name>/`` folder now, addressed by name, not by a
-separate copy step.
-
-Starting literally runs the console command::
-
-    linuxcnc -r <machine_config/machines/<default>/config/machine.ini>
-
-The ``-r`` flag (see ``linuxcnc(1)``) disables LinuxCNC's own default
-behaviour of redirecting its stdout/stderr to
-``~/linuxcnc_print.txt`` / ``~/linuxcnc_debug.txt`` whenever stdin
-isn't a tty — true for every detached session we spawn — so its
-output (including a crash's error text) actually reaches the fds we
-gave it instead of vanishing into those two files. The process is
-spawned detached (``start_new_session=True``) with its stdout+stderr
-tee'd into ``logs/linuxcnc_console.log`` at the repository root and
-``DISPLAY`` inherited (defaulting to ``:0`` so the LinuxCNC GUI opens
-on the machine's console display). The launch command can be
-overridden with the ``LINUXCNC_START_COMMAND`` env var using a
-``{ini}`` placeholder, e.g. ``"xterm -e linuxcnc -r {ini}"`` — an
-override that drops ``-r`` falls back on
-:meth:`MachineLifecycleService.console_log` also reading those two
-home-directory files directly. ``_build_command`` additionally
-prefixes ``stdbuf -oL -eL`` when available — see its docstring for
-why a hard LinuxCNC abort can still lose buffered output even with
-``-r`` in place.
-
-:meth:`MachineLifecycleService.console_log` surfaces the tail of
-every known LinuxCNC log to the UI (``GET
-/api/v1/system/machine/log``) so an operator can see why a session
-failed without shell access. An immediate crash (``start()``
-returning within the 0.5s poll window) folds the merged tail straight
-into the raised error, since that is the most common "it just won't
-start" case.
-"""
+"""Machine process lifecycle — the system service's process supervisor."""
 from __future__ import annotations
 
 import json
@@ -122,16 +73,19 @@ _tag_linuxcnc_line = _logs.tag_linuxcnc_line
 _tag_ui_line = _logs.tag_ui_line
 
 
+# @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
 def _linuxcnc_sources() -> List[_LogSource]:
     """LinuxCNC's output: three files, resolved from module globals at call time."""
     return _logs.linuxcnc_sources(_CONSOLE_LOG, _HOME_PRINT_LOG, _HOME_DEBUG_LOG)
 
 
+# @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
 def running_inis(pids: List[int]) -> List[str]:
     """The INI files the given session processes were started with."""
     return _proc.running_inis(pids, read_cmdline=_cmdline)
 
 
+# @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
 def session_owner(pids: List[int]) -> Optional[SessionOwner]:
     """Who runs the LinuxCNC session: ``ui``, ``external``, or ``None``."""
     return _proc.session_owner(
@@ -141,11 +95,19 @@ def session_owner(pids: List[int]) -> Optional[SessionOwner]:
     )
 
 
+# @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
 def linuxcnc_pids() -> List[int]:
     """Return the pids of every live LinuxCNC session process."""
     return _proc.linuxcnc_pids(check_zombie=_is_zombie)
 
 
+# @intent:INT-0008 Launch with linuxcnc -r and stdbuf so crash output reaches our log
+def kernel_is_realtime() -> bool:
+    """A PREEMPT_RT kernel (its version string says so)."""
+    return "PREEMPT_RT" in os.uname().version
+
+
+# @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
 def close_error_dialogs() -> bool:
     """Close the failed-session dialog so the launcher exits."""
     return _proc.close_error_dialogs(
@@ -176,8 +138,20 @@ class MachineLifecycleService:
         # (milltask, linuxcncsvr, a hung loadusr) are still winding down.
         self._process: Optional["subprocess.Popen[bytes]"] = None
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def _launcher_exited(self) -> bool:
         return self._process is not None and self._process.poll() is not None
+
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
+    def _orphaned_ui_session(self, pids: List[int]) -> bool:
+        """Helpers of a UI session whose launcher is gone, found when this
+        service did not start it (``_process`` is ``None`` after a
+        restart): the session ended while the service was down."""
+        return (
+            self._process is None
+            and session_owner(pids) == "ui"
+            and not _proc.launcher_running(pids)
+        )
 
     # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     @contextmanager
@@ -203,6 +177,7 @@ class MachineLifecycleService:
     # Introspection                                                       #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def is_running(self) -> bool:
         return bool(linuxcnc_pids())
 
@@ -210,6 +185,7 @@ class MachineLifecycleService:
     # Default machine (persisted selection)                               #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def _default_machine_file(self) -> Path:
         """``machine_config/default_machine.json`` (call-time path lookup
         so tests can repoint ``MACHINE_CONFIG_DIR``)."""
@@ -217,6 +193,7 @@ class MachineLifecycleService:
 
         return Path(MACHINE_CONFIG_DIR) / _DEFAULT_MACHINE_FILE_NAME
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def default_machine(self) -> Optional[str]:
         """Name of the persisted default machine, if any."""
         try:
@@ -226,6 +203,7 @@ class MachineLifecycleService:
         name = data.get("default_machine") if isinstance(data, dict) else None
         return name if isinstance(name, str) and name else None
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def machine_ini(self, machine: str) -> Path:
         """Absolute INI path of a machine folder.
 
@@ -254,6 +232,7 @@ class MachineLifecycleService:
             f"machines/{machine}/configs/machine.ini."
         )
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def default_ini(self) -> Optional[Path]:
         """INI of the persisted default machine, or ``None`` when unset
         (or the selected machine has since been deleted)."""
@@ -265,6 +244,7 @@ class MachineLifecycleService:
         except (NotFoundError, BadRequestError):
             return None
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def set_default_machine(self, machine: str) -> Path:
         """Persist ``machine`` as the default ("Select as main").
 
@@ -280,10 +260,12 @@ class MachineLifecycleService:
         logger.info("Default machine set to '%s' (%s).", machine, ini)
         return ini
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def _read_log_tail(self, path: Path) -> Optional[str]:
         """Last ``_LOG_TAIL_MAX_BYTES`` bytes of ``path``, or ``None`` when absent."""
         return _logs.read_log_tail(path, max_bytes=_LOG_TAIL_MAX_BYTES)
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def console_log(self, lines: int = 200) -> Dict[str, Any]:
         """Tail of every known LinuxCNC log, merged.
 
@@ -312,12 +294,14 @@ class MachineLifecycleService:
             lines,
         )
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def _merged_tail(self, sources: List[_LogSource], lines: int) -> Dict[str, Any]:
         """The last ``lines`` lines of every source that exists (each
         through its tag function), under a header naming it; ``path``
         is the first source."""
         return _logs.merged_tail(sources, lines, reader=self._read_log_tail)
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def status(self) -> Dict[str, Any]:
         ini = self.default_ini()
         name = self.default_machine()
@@ -346,6 +330,7 @@ class MachineLifecycleService:
     # Start                                                               #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def start(self, machine: Optional[str] = None) -> Dict[str, Any]:
         """Run ``linuxcnc <ini>`` as a console process (exclusive, see class doc)."""
         with self._exclusive("starting"):
@@ -353,6 +338,7 @@ class MachineLifecycleService:
         # Re-read outside the transition so ``state`` is the settled one.
         return {**result, **self.status()}
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def _start(self, machine: Optional[str] = None) -> Dict[str, Any]:
         """Run ``linuxcnc <ini>`` as a console process.
 
@@ -367,9 +353,10 @@ class MachineLifecycleService:
         """
         close_error_dialogs()
         running = linuxcnc_pids()
-        if running and self._launcher_exited():
+        if running and (self._launcher_exited() or self._orphaned_ui_session(running)):
             # What is left of a session whose launcher already exited (a
-            # failed start winding down): clear it instead of "already running".
+            # failed start winding down, or one that ended while this
+            # service was restarting): clear it instead of "already running".
             logger.info("Clearing what is left of the last session (pids %s).", running)
             self._stop(_LEFTOVER_GRACE_SECONDS)
             running = linuxcnc_pids()
@@ -401,6 +388,10 @@ class MachineLifecycleService:
         # LinuxCNC opens its GUI on the console display; a systemd
         # service has no DISPLAY of its own, so default to :0.
         env.setdefault("DISPLAY", ":0")
+        # LinuxCNC also wants /sys/kernel/realtime, which not every
+        # PREEMPT_RT kernel has, and else runs without realtime priority.
+        if kernel_is_realtime():
+            env.setdefault("LINUXCNC_FORCE_REALTIME", "1")
         # The G-code's M-code programs (M104, M106, M190 ...) call the
         # machine backend with it (core.machine_token).
         from core.machine_token import ENV as MACHINE_TOKEN_ENV, machine_token
@@ -408,11 +399,19 @@ class MachineLifecycleService:
         env[MACHINE_TOKEN_ENV] = machine_token()
 
         _CONSOLE_LOG.parent.mkdir(parents=True, exist_ok=True)
+        _logs.rotate_if_large(_CONSOLE_LOG)
         try:
             log_handle = open(_CONSOLE_LOG, "a", buffering=1, encoding="utf-8")
         except OSError as exc:  # pragma: no cover - unwritable repo root
             raise BadRequestError(f"Cannot open console log {_CONSOLE_LOG}: {exc}") from exc
 
+        # stdin: a pipe nothing is ever written to — NOT DEVNULL: with
+        # DISPLAY = dummy LinuxCNC's display waits for ENTER ("press
+        # <ENTER> to continue") and an EOF stdin shuts the whole session
+        # down within a second. The session holds the write end itself
+        # (``pass_fds``), not this service: when the UI service dies or
+        # restarts mid-print, LinuxCNC must not see an EOF and stop.
+        stdin_read, stdin_write = os.pipe()
         try:
             process = subprocess.Popen(
                 command,
@@ -420,12 +419,11 @@ class MachineLifecycleService:
                 # against the machine's own config folder — the
                 # deprecated active/ dir is no longer part of the
                 # start path.
-                # An open pipe nothing is ever written to — NOT DEVNULL:
-                # with DISPLAY = dummy LinuxCNC's display waits for ENTER
-                # ("press <ENTER> to continue") and an EOF stdin shuts the
-                # whole session down within a second. The reaper thread
-                # holds ``process`` (and so the pipe) for the session's life.
-                stdin=subprocess.PIPE,
+                stdin=stdin_read,
+                pass_fds=(stdin_write,),
+                # The UI raised its own OOM score; LinuxCNC gets the
+                # old one back, so memory pressure kills the UI first.
+                preexec_fn=_proc.restore_session_oom_score,
                 cwd=str(ini.parent),
                 stdout=log_handle,
                 stderr=subprocess.STDOUT,
@@ -440,6 +438,9 @@ class MachineLifecycleService:
         except OSError as exc:
             log_handle.close()
             raise BadRequestError(f"Cannot start LinuxCNC: {exc}") from exc
+        finally:
+            os.close(stdin_read)
+            os.close(stdin_write)
 
         self._process = process
         logger.info(
@@ -474,6 +475,7 @@ class MachineLifecycleService:
         status["started_pid"] = process.pid
         return status
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     @staticmethod
     def _calibrated(ini: Path) -> Path:
         """``machine.ini`` with ``calibration.ini``'s results merged in
@@ -517,6 +519,7 @@ class MachineLifecycleService:
         MachineLifecycleService._calibrate_boards(ini.parent)
         return path
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     @staticmethod
     def _calibrate_boards(config_dir: Path) -> None:
         """The StallGuard thresholds of calibration.ini into the board
@@ -574,6 +577,7 @@ class MachineLifecycleService:
     # Stop                                                                #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     @staticmethod
     def _reap(process: "subprocess.Popen[bytes]", log_handle: IO[str]) -> None:
         try:
@@ -582,12 +586,14 @@ class MachineLifecycleService:
         finally:
             log_handle.close()
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def stop(self, grace_seconds: float = _STOP_GRACE_SECONDS) -> Dict[str, Any]:
         """Stop the running LinuxCNC session (exclusive, see class doc)."""
         with self._exclusive("stopping"):
             self._stop(grace_seconds)
         return self.status()
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def _stop(self, grace_seconds: float = _STOP_GRACE_SECONDS) -> Dict[str, Any]:
         """Stop the running LinuxCNC session (SIGINT → SIGTERM → SIGKILL).
 
@@ -630,6 +636,7 @@ class MachineLifecycleService:
             )
         return self.status()
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def _signal_all(self, pids: List[int], sig: int) -> None:
         for pid in pids:
             try:
@@ -639,6 +646,7 @@ class MachineLifecycleService:
             except OSError as exc:
                 logger.warning("signal %s to pid %s failed: %s", sig, pid, exc)
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def _wait_for_exit(self, timeout: float) -> bool:
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
@@ -651,6 +659,7 @@ class MachineLifecycleService:
     # Upload to a Remora board                                            #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def upload_to_board(self, file: Path) -> str:
         """Put ``config_<mcu>.txt`` / ``firmware.bin`` on its Remora board.
 
@@ -667,6 +676,7 @@ class MachineLifecycleService:
     # Switch machine                                                      #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def switch(self, machine: Optional[str] = None, start_machine: bool = True) -> Dict[str, Any]:
         """Switch machines: stop → (select) → start.
 
@@ -703,6 +713,7 @@ class MachineLifecycleService:
                 result = self._start()
         return {**result, **self.status()}
 
+    # @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
     def _select_generated_machine(self, machine: str) -> None:
         """Validate ``machine`` and persist it as the default.
 
@@ -736,6 +747,7 @@ class MachineLifecycleService:
 _SERVICE_INSTANCE: Optional[MachineLifecycleService] = None
 
 
+# @intent:INT-0007 One lock for start/stop/switch; a second request gets 409
 def get_machine_lifecycle_service() -> MachineLifecycleService:
     global _SERVICE_INSTANCE
     if _SERVICE_INSTANCE is None:

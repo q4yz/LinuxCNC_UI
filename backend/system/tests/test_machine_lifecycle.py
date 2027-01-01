@@ -10,8 +10,10 @@ matching the rest of the system service's test suite.
 
 from __future__ import annotations
 
+import os
 import signal
 import subprocess
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -295,7 +297,70 @@ def test_start_keeps_stdin_open_so_the_dummy_display_does_not_exit(
 
     _service().start(machine="PrintNC")
 
-    assert seen["stdin"] is subprocess.PIPE
+    # The session holds the pipe's write end itself, so the UI service
+    # dying or restarting mid-print never hands LinuxCNC an EOF.
+    stdin = seen["stdin"]
+    assert isinstance(stdin, int) and stdin is not subprocess.PIPE
+    (write_end,) = seen["pass_fds"]
+    assert write_end != stdin
+    assert seen["preexec_fn"] is mls_module._proc.restore_session_oom_score
+
+
+def test_the_session_survives_the_service_closing_its_pipe_copies(tmp_path):
+    # A real child with the start() wiring: after the parent dropped
+    # both pipe ends (as start() does) the child reads no EOF.
+    read_end, write_end = os.pipe()
+    child = subprocess.Popen(
+        [sys.executable, "-c",
+         "import select,sys; r,_,_=select.select([sys.stdin],[],[],0.5); print('eof' if r else 'open')"],
+        stdin=read_end,
+        pass_fds=(write_end,),
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    os.close(read_end)
+    os.close(write_end)
+    out, _ = child.communicate(timeout=10)
+    assert out.strip() == "open"
+
+
+def test_start_clears_helpers_left_by_a_session_that_ended_during_a_restart(
+    no_processes, isolated_machines_root, monkeypatch, tmp_path
+):
+    # The service restarted (no _process), the launcher is gone but
+    # milltask lingers: that is no "already running" session.
+    _make_machine(isolated_machines_root["machines"], "PrintNC")
+    _patch_launch(monkeypatch, tmp_path)
+    alive = {"pids": [555]}
+    monkeypatch.setattr(mls_module, "linuxcnc_pids", lambda: list(alive["pids"]))
+    monkeypatch.setattr(mls_module, "session_owner", lambda pids: "ui" if pids else None)
+    monkeypatch.setattr(mls_module._proc, "process_name", lambda pid: "milltask")
+    stopped = []
+
+    def fake_stop(self, grace):
+        stopped.append(grace)
+        alive["pids"] = []
+        return {}
+
+    monkeypatch.setattr(mls_module.MachineLifecycleService, "_stop", fake_stop)
+
+    result = _service().start(machine="PrintNC")
+
+    assert stopped and result["started_pid"] == 1234
+
+
+def test_start_still_refuses_a_live_session_after_a_restart(
+    no_processes, isolated_machines_root, monkeypatch, tmp_path
+):
+    _make_machine(isolated_machines_root["machines"], "PrintNC")
+    _patch_launch(monkeypatch, tmp_path)
+    monkeypatch.setattr(mls_module, "linuxcnc_pids", lambda: [555, 556])
+    monkeypatch.setattr(mls_module, "session_owner", lambda pids: "ui")
+    names = {555: "linuxcnc", 556: "milltask"}
+    monkeypatch.setattr(mls_module._proc, "process_name", names.__getitem__)
+
+    with pytest.raises(mls_module.ConflictError):
+        _service().start(machine="PrintNC")
 
 
 def test_start_without_machine_launches_the_default(
@@ -1029,3 +1094,72 @@ def test_a_start_during_a_start_is_still_refused(no_processes):
     with pytest.raises(ConflictError):
         with service._exclusive("starting"):
             pass
+
+
+def test_the_ui_raises_its_oom_score_and_linuxcnc_gets_the_old_one(tmp_path, monkeypatch):
+    from services import linuxcnc_process as proc
+
+    score = tmp_path / "oom_score_adj"
+    score.write_text("0\n")
+    monkeypatch.setattr(proc, "_SESSION_OOM_SCORE_ADJ", None)
+    monkeypatch.setattr(proc, "OOM_SCORE_ADJ", score)
+
+    assert proc.deprioritise_ui_for_oom(500) is True
+    assert score.read_text().strip() == "500"
+    # The forked launcher writes the old value back.
+    proc.restore_session_oom_score()
+    # procfs takes the value from offset 0; a plain file keeps the tail.
+    assert score.read_text().startswith("0")
+    # Already high enough: left alone.
+    score.write_text("800\n")
+    assert proc.deprioritise_ui_for_oom(500) is False
+
+
+def test_launcher_running_needs_the_linuxcnc_launcher():
+    from services.linuxcnc_process import launcher_running
+
+    names = {1: "milltask", 2: "linuxcncsvr", 3: "linuxcnc", 4: ""}
+    assert launcher_running([1, 2], read_name=names.__getitem__) is False
+    assert launcher_running([1, 3], read_name=names.__getitem__) is True
+    # An unreadable name never counts as "gone".
+    assert launcher_running([1, 4], read_name=names.__getitem__) is True
+
+
+def test_the_console_log_is_rotated_once_it_is_large(tmp_path):
+    from services.lifecycle_logs import rotate_if_large
+
+    log = tmp_path / "linuxcnc_console.log"
+    log.write_text("x" * 10)
+    assert rotate_if_large(log, max_bytes=100) is False
+    log.write_text("a" * 200)
+    assert rotate_if_large(log, max_bytes=100, backups=2) is True
+    log.write_text("b" * 200)
+    assert rotate_if_large(log, max_bytes=100, backups=2) is True
+    assert not log.exists()
+    assert (tmp_path / "linuxcnc_console.log.1").read_text().startswith("b")
+    assert (tmp_path / "linuxcnc_console.log.2").read_text().startswith("a")
+    assert rotate_if_large(tmp_path / "missing.log") is False
+
+
+@pytest.mark.parametrize(("version", "own", "expected"), [
+    ("#1 SMP PREEMPT_RT Debian 6.12", None, "1"),
+    ("#1 SMP PREEMPT Debian 6.12", None, None),
+    ("#1 SMP PREEMPT_RT Debian 6.12", "0", "0"),
+])
+def test_start_forces_realtime_only_on_a_realtime_kernel(
+    no_processes, isolated_machines_root, monkeypatch, tmp_path, version, own, expected
+):
+    _make_machine(isolated_machines_root["machines"], "PrintNC")
+    _patch_launch(monkeypatch, tmp_path)
+    monkeypatch.setattr(mls_module.os, "uname", lambda: SimpleNamespace(version=version))
+    monkeypatch.delenv("LINUXCNC_FORCE_REALTIME", raising=False)
+    if own is not None:
+        monkeypatch.setenv("LINUXCNC_FORCE_REALTIME", own)
+    seen: dict = {}
+    monkeypatch.setattr(
+        mls_module.subprocess,
+        "Popen",
+        lambda command, **kwargs: seen.update(kwargs) or _FakePopen(command, pid=1234),
+    )
+    _service().start(machine="PrintNC")
+    assert seen["env"].get("LINUXCNC_FORCE_REALTIME") == expected

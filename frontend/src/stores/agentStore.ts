@@ -17,8 +17,13 @@ import {
   type ChatMessage,
 } from "../agent/agentChat";
 
-/** How often the panel asks for the assistant's pending actions (ms). */
+/** How often the panel asks for the assistant's pending actions while
+ * the assistant is in use: panel open, a reply streaming, or an action
+ * waiting (ms). */
 export const CONFIRMATION_POLL_MS = 2000;
+/** The same while nobody uses the assistant: an external MCP client's
+ * request still unfolds the panel, a few seconds later. */
+export const CONFIRMATION_IDLE_POLL_MS = 15000;
 
 /** The assistant chat panel: open state, the conversation, sending, and
  * the assistant's actions waiting for the operator's approval. */
@@ -47,6 +52,7 @@ export const useAgentStore = defineStore("agent", () => {
   const connected = computed(() => transport.value.connected);
 
   /** Install the in-app assistant when an API key is set (or remove it). */
+  // @intent:INT-0527 agentStore
   async function refreshTransport(): Promise<void> {
     try {
       const config = await assistantFacade.config();
@@ -66,10 +72,12 @@ export const useAgentStore = defineStore("agent", () => {
     if (isOpen) unread.value = 0;
   });
 
+  // @intent:INT-0527 agentStore
   function toggle(next?: boolean): void {
     open.value = next ?? !open.value;
   }
 
+  // @intent:INT-0527 agentStore
   async function send(text: string = draft.value): Promise<void> {
     const content = text.trim();
     if (!content || busy.value) return;
@@ -78,6 +86,7 @@ export const useAgentStore = defineStore("agent", () => {
     const reply = newMessage("assistant", "");
     messages.value.push(reply);
     const index = messages.value.length - 1;
+    // @intent:INT-0527 agentStore
     const update = (patch: Partial<ChatMessage>) => {
       messages.value[index] = { ...messages.value[index], ...patch };
     };
@@ -97,16 +106,19 @@ export const useAgentStore = defineStore("agent", () => {
     }
   }
 
+  // @intent:INT-0527 agentStore
   function stop(): void {
     abort?.abort();
   }
 
+  // @intent:INT-0527 agentStore
   function clear(): void {
     if (busy.value) stop();
     messages.value = [];
     agentTransport().reset?.();
   }
 
+  // @intent:INT-0527 agentStore
   async function refreshConfirmations(): Promise<void> {
     // only who may answer them sees them (#131): a viewer would get 403s
     if (!useAuthStore().can("agent.approve")) {
@@ -124,22 +136,42 @@ export const useAgentStore = defineStore("agent", () => {
     if (fresh.length > 0) open.value = true;
   }
 
+  /** Fast while the assistant is in use, slow otherwise (§4: a 2 s poll
+   * from every open browser tab, all day, kept the CB1 busy). */
+  // @intent:INT-0527 agentStore
+  function confirmationPollMs(): number {
+    return open.value || busy.value || pending.value.length > 0 ? CONFIRMATION_POLL_MS : CONFIRMATION_IDLE_POLL_MS;
+  }
+
+  // Opening the panel asks at once instead of after the idle interval.
+  watch(open, (isOpen) => {
+    if (isOpen && polling) void pollTick();
+  });
+
+  // @intent:INT-0527 agentStore
+  async function pollTick(): Promise<void> {
+    if (pollTimer !== null) clearTimeout(pollTimer);
+    pollTimer = null;
+    // A hidden tab asks nothing; it catches up when shown again.
+    if (typeof document === "undefined" || !document.hidden) await refreshConfirmations();
+    if (polling && pollTimer === null) pollTimer = setTimeout(() => void pollTick(), confirmationPollMs());
+  }
+
+  // @intent:INT-0527 agentStore
   function startPolling(): void {
     if (polling) return;
     polling = true;
-    const tick = async () => {
-      await refreshConfirmations();
-      if (polling) pollTimer = setTimeout(tick, CONFIRMATION_POLL_MS);
-    };
-    void tick();
+    void pollTick();
   }
 
+  // @intent:INT-0527 agentStore
   function stopPolling(): void {
     polling = false;
     if (pollTimer !== null) clearTimeout(pollTimer);
     pollTimer = null;
   }
 
+  // @intent:INT-0527 agentStore
   async function answer(id: string, approve: boolean, reason = ""): Promise<void> {
     if (answering.value.includes(id)) return;
     answering.value = [...answering.value, id];

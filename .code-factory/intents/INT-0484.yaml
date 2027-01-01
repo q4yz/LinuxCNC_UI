@@ -1,0 +1,36 @@
+schemaVersion: 1
+id: INT-0484
+title: The machine's own parts in the 3D viewer (frame, bed, beam, head)
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: machineParts
+symbolKind: file
+reason: |-
+  The machine's own parts in the 3D viewer (frame, bed, beam, head): the
+  shape of the setting ``viewer.machine_parts`` and the movement rule.
+
+  A part moves by a sign per axis times the machine position:
+  ``{ x: 0, y: 0, z: -1 }`` is a bed that goes down 100 mm at Z 100, all 0
+  is the frame. No Three.js in here (helpers/machineBody.ts draws it).
+
+  Related: INT-0112 (The machine body: uploaded models that move by the axis directions the operator picks)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.547Z
+updatedAt: 2026-12-28T23:01:18.210Z
+anchorHashes:
+  frontend/src/helpers/machineParts.ts#method:INT-0484:finite: sha256:97ea7be4e269b58e
+  frontend/src/helpers/machineParts.ts#method:INT-0484:vec3: sha256:3990de8521c43de6
+  frontend/src/helpers/machineParts.ts#method:INT-0484:sign: sha256:7b38909bc84dda63
+  frontend/src/helpers/machineParts.ts#method:INT-0484:normaliseParts: sha256:0172b071363bc2b6
+  frontend/src/helpers/machineParts.ts#method:INT-0484:newPart: sha256:9e1d9993be274a8f
+  frontend/src/helpers/machineParts.ts#method:INT-0484:toggleDirection: sha256:9f6fef67d0edf7d7
+  frontend/src/helpers/machineParts.ts#method:INT-0484:motionText: sha256:663e9e3d3bb2374e
+  frontend/src/helpers/machineParts.ts#method:INT-0484:partDisplacement: sha256:a7d9e60b3f49b142
+  frontend/src/helpers/machineParts.ts#method:INT-0484:printDisplacement: sha256:1c72d14772cb21ef

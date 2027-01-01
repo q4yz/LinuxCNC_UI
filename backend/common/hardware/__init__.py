@@ -5,6 +5,7 @@ from .Connection import (
     execute_gcode,
     dispatch_mdi,
     execute_sync_cmd,
+    execute_stop_cmd,
     get_stat_channel,
     get_cmd_channel,
     get_error_channel,
@@ -22,6 +23,7 @@ __all__ = [
     "get_error_channel",
     "is_linuxcnc_connected",
     "execute_sync_cmd",
+    "execute_stop_cmd",
     "execute_gcode",
     "dispatch_mdi",
 

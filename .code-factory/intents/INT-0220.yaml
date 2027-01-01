@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: INT-0220
+title: /api/v1/spaghetti
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: spaghetti
+symbolKind: file
+reason: |-
+  ``/api/v1/spaghetti`` — spaghetti detection (``services.vision.SpaghettiService``):
+  its state, a test, and answering its notice. On / off is the UI setting
+  ``smart.spaghetti``.
+
+  Related: INT-0111 (Spaghetti detection: an exchangeable detector in its own process looks at the print, off by default)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.454Z
+updatedAt: 2026-12-28T23:01:18.097Z
+anchorHashes:
+  backend/machine/routers/spaghetti.py#method:INT-0220:get_state: sha256:8bb2d9a9f5297dd3
+  backend/machine/routers/spaghetti.py#method:INT-0220:get_picture: sha256:0e3e3aab2f1fa901
+  backend/machine/routers/spaghetti.py#method:INT-0220:test: sha256:e124ba19721ba973
+  backend/machine/routers/spaghetti.py#method:INT-0220:dismiss: sha256:493e64f22a602bae

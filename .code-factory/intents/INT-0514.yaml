@@ -1,0 +1,48 @@
+schemaVersion: 1
+id: INT-0514
+title: Central registry + cache for every UI setting
+status: ACTIVE
+language: typescript
+framework: vue
+layer: settings
+symbolName: settingsRegistry
+symbolKind: file
+reason: |-
+  Central registry + cache for every UI setting.
+
+  A plain module, not a Pinia store: settings are instantiated at import
+  time (``settings/definitions``), before any app or Pinia exists.
+
+    * ``register`` — called by every ``BaseSetting`` constructor. The same
+      key may only be defined once; an identical re-definition (HMR
+      re-running a definitions module) replaces the old instance, a
+      *different* one throws — two meanings for one key is a bug.
+    * ``fetchAll`` — one GET for the whole session (memoized), cached in
+      ``rawCache``. Settings that register later still hydrate from it.
+      Desync with another client is acceptable (UI-only settings): a
+      page reload picks up their changes.
+    * ``critical`` settings never hydrate from the cache — they are read
+      fresh via ``setting.load()`` (see BaseSetting).
+    * ``categories`` — settings grouped for the generated Settings view.
+    * Per-login values: the admin's values are the shared set, everyone
+      else (viewers, the agent) sees them; a user's own overrides come on
+      top. ``personal`` lists the keys the caller set for themselves,
+      ``machineKeys`` the machine-wide keys only an admin changes. A login
+      or logout (``onTokenChange``) refetches.
+
+  Related: INT-0096 (UI settings are typed setting objects in one registry, stored by the backend)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.553Z
+updatedAt: 2026-12-28T23:01:18.222Z
+anchorHashes:
+  frontend/src/settings/core/settingsRegistry.ts#method:INT-0514:isMachineKey: sha256:c9a9c0414b235885
+  frontend/src/settings/core/settingsRegistry.ts#method:INT-0514:hydrateFromCache: sha256:e94c235204dc852f
+  frontend/src/settings/core/settingsRegistry.ts#method:INT-0514:register: sha256:e930c612e950b488
+  frontend/src/settings/core/settingsRegistry.ts#method:INT-0514:fetchAll: sha256:8e64c3e707c74845
+  frontend/src/settings/core/settingsRegistry.ts#method:INT-0514:refetch: sha256:d7eaa7196a24eb13
+  frontend/src/settings/core/settingsRegistry.ts#method:INT-0514:_resetForTests: sha256:e9cf0199cd98cec0

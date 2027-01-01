@@ -1,25 +1,5 @@
 """What a converted print asks to run before it starts
-(`.agent/component/gcode_upload.md` § 1, ``; LINUXCNC_UI_PRESTART:``).
-
-A slicer's start G-code homes (``G28``) and levels (``G29``); neither can
-run inside a LinuxCNC program (homing needs MANUAL mode, probing MDI).
-The upload moves them into the file's header line, and "Run" does them
-here, in order, on a worker thread, before the program starts:
-
-* ``home`` — the machine's ``[homing_override]`` routine, or every joint
-  by ``HOME_SEQUENCE`` (``HomingRoutineService.run_blocking``);
-* ``tilt`` — the file's ``Z_TILT_ADJUST`` (``[z_tilt]``);
-* ``level`` — ``Z_TILT_ADJUST`` when the machine has ``[z_tilt]``, then
-  ``BED_MESH_CALIBRATE`` when it has ``[bed_mesh]`` (``LevelingService``;
-  a console note when it has neither);
-* ``mesh`` / ``adaptive_mesh`` — the file's ``BED_MESH_CALIBRATE``
-  (``ADAPTIVE=1``: only the print's area); not again after ``level``;
-* ``bed=<°C>`` — the start G-code's bed temperature: reached before any
-  probing (a mesh of the hot bed, as in Klipper's start G-code);
-
-then ``AUTO_RUN``. The first failure stops it before the program starts,
-logged in the console.
-"""
+(`.agent/component/gcode_upload.md` § 1, ``; LINUXCNC_UI_PRESTART:``)."""
 from __future__ import annotations
 
 import logging
@@ -32,7 +12,7 @@ from core.gcode_converter import read_prestart
 from core.gcode_headers import prestart_bed
 from exceptions import BaseAPIException, ConflictError
 from hardware import get_stat_channel, linuxcnc
-from hardware.Connection import execute_sync_cmd
+from hardware.Connection import execute_sync_cmd, stoppable_sequence
 from services.machine.ConsoleLogger import LogLevel, get_console_logger
 
 logger = logging.getLogger("backend.services.program.PrintStartService")
@@ -45,6 +25,7 @@ BED_TOLERANCE_C = 2.0
 BED_TIMEOUT_S = 20 * 60.0
 
 
+# @intent:INT-0069 A converted print's prestart steps run before the program starts
 def prestart_steps(path: str) -> List[str]:
     """The steps the loaded file's header asks for, ``[]`` for none."""
     try:
@@ -59,15 +40,18 @@ class PrintStartService:
         self._worker: Optional[threading.Thread] = None
         self._lock = threading.Lock()
 
+    # @intent:INT-0069 A converted print's prestart steps run before the program starts
     def is_running(self) -> bool:
         worker = self._worker
         return worker is not None and worker.is_alive()
 
+    # @intent:INT-0069 A converted print's prestart steps run before the program starts
     def join(self, timeout: Optional[float] = None) -> None:
         worker = self._worker
         if worker is not None:
             worker.join(timeout)
 
+    # @intent:INT-0069 A converted print's prestart steps run before the program starts
     def start(self, steps: List[str], line_number: int = 0) -> None:
         from services.motion.HomingRoutineService import get_homing_routine_service
         from services.program.MacroExecutionService import get_macro_execution_service
@@ -82,6 +66,8 @@ class PrintStartService:
             )
             self._worker.start()
 
+    # @intent:INT-0069 A converted print's prestart steps run before the program starts
+    @stoppable_sequence()
     def _run(self, steps: List[str], line_number: int) -> None:
         console = get_console_logger()
         try:
@@ -103,6 +89,7 @@ class PrintStartService:
         except Exception as exc:  # noqa: BLE001
             console.log_event(f"Print not started: {exc}", level=LogLevel.ERROR, source="CMD")
 
+    # @intent:INT-0069 A converted print's prestart steps run before the program starts
     @staticmethod
     def _prepare(steps: List[str]) -> Optional[str]:
         from services.motion.HomingRoutineService import get_homing_routine_service
@@ -137,6 +124,7 @@ class PrintStartService:
         return None
 
 
+# @intent:INT-0069 A converted print's prestart steps run before the program starts
 def heat_bed(stat: Any, target: float, *, read: Optional[Callable[[], Optional[float]]] = None,
              set_target: Optional[Callable[[float], None]] = None,
              clock: Callable[[], float] = time.monotonic, sleep: Callable[[float], None] = time.sleep,
@@ -180,6 +168,7 @@ def heat_bed(stat: Any, target: float, *, read: Optional[Callable[[], Optional[f
 _SERVICE: Optional[PrintStartService] = None
 
 
+# @intent:INT-0069 A converted print's prestart steps run before the program starts
 def get_print_start_service() -> PrintStartService:
     global _SERVICE
     if _SERVICE is None:

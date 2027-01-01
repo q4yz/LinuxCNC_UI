@@ -4,6 +4,7 @@ remora-can`` in the ``.cfg`` -> ``hardware.json`` -> the hub's
 (Remora-m8p ``CAN_PROTOCOL.md``)."""
 from __future__ import annotations
 
+import re
 import json
 
 import pytest
@@ -12,6 +13,7 @@ from MachineConfigParser import InvalidValueError, MachineConfigParser
 from services.halcompiler import compile_machine_hal, validate_machine
 from services.halcompiler.HalAssembler import HalAssembler
 from services.machineconfig.hardware_json_generator import build_hardware_json
+from tests.hal_wires import mapped, wires
 
 CFG = """
 [mcu]
@@ -74,22 +76,22 @@ def test_node_modules_go_into_the_hubs_can_block(tmp_path):
 
 def test_status_bit_latches_estop_when_a_mandatory_node_is_lost(tmp_path):
     text = compile_machine_hal(_payload(tmp_path))
-    assert "net can-fault <= remora.input.15.not" in text
-    assert "net can-fault => estop-latch.0.fault-in" in text
-    assert "net estop-ext <= estop-latch.0.ok-out => iocontrol.0.emc-enable-in" in text
-    assert "net remora-status <= remora.SPI-status => iocontrol.0.emc-enable-in" not in text
+    assert "net can-fault <= remora.input.15.not" in wires(text)
+    assert "net can-fault => estop-latch.0.fault-in" in wires(text)
+    assert "net estop-ext <= estop-latch.0.ok-out => iocontrol.0.emc-enable-in" in wires(text)
+    assert "net remora-status <= remora.SPI-status => iocontrol.0.emc-enable-in" not in wires(text)
 
 
 def test_status_bit_and_a_physical_fault_pin_are_ored(tmp_path):
     payload = _payload(tmp_path, hub="can_status_bit: 7", estop="fault_pin: toolhead:PB8")
     text = compile_machine_hal(payload)
-    assert "loadrt or2 names=estop-fault-or" in text
-    assert "net can-fault <= remora.input.07.not" in text
-    assert "net estop-fault => estop-fault-or.in0" in text
-    assert "net can-fault => estop-fault-or.in1" in text
-    assert "net estop-fault-any <= estop-fault-or.out => estop-latch.0.fault-in" in text
+    assert re.search(r"^loadrt or2 names=.*\bestop-fault-or\b", text, re.M)
+    assert "net can-fault <= remora.input.07.not" in wires(text)
+    assert "net estop-fault => estop-fault-or.in0" in wires(text)
+    assert "net can-fault => estop-fault-or.in1" in wires(text)
+    assert "net estop-fault-any <= estop-fault-or.out => estop-latch.0.fault-in" in wires(text)
     # Exactly one latch chain: the node's fault pin did not start a second one.
-    assert text.count("=> iocontrol.0.emc-enable-in") == 1
+    assert text.count("iocontrol.0.emc-enable-in") == 1
     assert "addf estop-fault-or servo-thread" in text
 
 
@@ -134,7 +136,7 @@ def test_a_node_joint_is_a_stepgen_in_the_node_entry_and_a_hub_joint_in_hal(tmp_
     # Not a Stepgen of the hub itself — only stepper_x is.
     assert [m["Joint Number"] for m in config["Modules"] if m.get("Type") == "Stepgen"] == [0]
     # LinuxCNC sees no difference: the joint is the hub's remora.joint.1.
-    assert "net j1pos-cmd joint.1.motor-pos-cmd => remora.joint.1.pos-cmd" in fragment.nets
+    assert "net j1pos-cmd joint.1.motor-pos-cmd => remora.joint.1.pos-cmd" in wires(fragment)
 
 
 def test_a_machine_whose_first_joint_is_on_a_node_still_compiles_as_remora(tmp_path):
@@ -211,8 +213,8 @@ def test_a_node_thermistor_and_heater_are_a_temperature_and_a_slow_pwm(tmp_path)
     assert not any(m.get("Type") == "PWM" for m in config["Modules"])
 
     text = compile_machine_hal(payload)
-    assert "net heater_bed-heater-SP => remora.SP.0" in text
-    assert "net bed-PV <= remora.PV.0" in text
+    assert "net heater_bed-heater-SP => remora.SP.0" in wires(text)
+    assert "net bed-PV <= remora.PV.0" in wires(text)
     assert "pwmgen" not in text
 
 
@@ -316,14 +318,15 @@ def test_three_faults_are_ored_in_a_chain():
     from services.halcompiler.mcus.RemoraRouterMapper import RemoraRouterMapper
 
     mcu = McuInfo.model_validate({"id": "mcu", "connection": "remora-spi"})
-    fragment = RemoraRouterMapper.base_fragment(
+    fragment = mapped(
+        RemoraRouterMapper.base_fragment,
         RouterMcu(mcu=mcu, can_status_bit=7, estop_fault=True, heater_fault=True))
-    assert "loadrt or2 names=estop-fault-or,estop-fault-or-2" in fragment.loadrt
-    assert "net estop-fault => estop-fault-or.in0" in fragment.nets
-    assert "net can-fault => estop-fault-or.in1" in fragment.nets
-    assert "net estop-fault-or-out-1 <= estop-fault-or.out => estop-fault-or-2.in0" in fragment.nets
-    assert "net heater-fault => estop-fault-or-2.in1" in fragment.nets
-    assert "net estop-fault-any <= estop-fault-or-2.out => estop-latch.0.fault-in" in fragment.nets
-    only_heaters = RemoraRouterMapper.base_fragment(RouterMcu(mcu=mcu, heater_fault=True))
-    assert "net heater-fault => estop-latch.0.fault-in" in only_heaters.nets
+    assert fragment.loadrt[-2:] == ["loadrt or2 names=estop-fault-or", "loadrt or2 names=estop-fault-or-2"]
+    assert "net estop-fault => estop-fault-or.in0" in wires(fragment)
+    assert "net can-fault => estop-fault-or.in1" in wires(fragment)
+    assert "net estop-fault-or-out-1 <= estop-fault-or.out => estop-fault-or-2.in0" in wires(fragment)
+    assert "net heater-fault => estop-fault-or-2.in1" in wires(fragment)
+    assert "net estop-fault-any <= estop-fault-or-2.out => estop-latch.0.fault-in" in wires(fragment)
+    only_heaters = mapped(RemoraRouterMapper.base_fragment, RouterMcu(mcu=mcu, heater_fault=True))
+    assert "net heater-fault => estop-latch.0.fault-in" in wires(only_heaters)
     assert not any("or2" in line for line in only_heaters.loadrt)

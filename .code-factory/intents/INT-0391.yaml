@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0391
+title: "The filament unit card: an AMS ([ams], up to four slots)"
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: AmsPanel
+symbolKind: file
+reason: |-
+  The filament unit card: an AMS ([ams], up to four slots). Shows the slots
+  (ready / empty), loading one (M640 through MDI: park, cut, change, purge),
+  unloading, the change's progress and errors, the filament sensors, buffer
+  reading, and a manual feed / wind back for setting up. Hidden on machines
+  without [ams].
+
+  Related: INT-0109 (The AMS slots' materials reach slicers through Moonraker's lane_data)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.534Z
+updatedAt: 2026-12-28T23:01:18.171Z
+anchorHashes:
+  frontend/src/components/filament/AmsPanel.vue#method:INT-0391:sensorClass: sha256:e5966b373653c3c6
+  frontend/src/components/filament/AmsPanel.vue#method:INT-0391:sensorText: sha256:346907fc882a6765
+  frontend/src/components/filament/AmsPanel.vue#method:INT-0391:applyCorrection: sha256:843ee38b1502b853
+  frontend/src/components/filament/AmsPanel.vue#method:INT-0391:storeMaterial: sha256:709f4a8ba5ee3525

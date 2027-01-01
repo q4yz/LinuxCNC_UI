@@ -39,6 +39,8 @@ capability classes, and the validation rules a compiler must enforce.
 | `mcu_can_remora.md` | `[mcu NAME]` `connection: remora-can` | **Class C** — a CAN node behind a remora-spi hub: digital I/O, Status Bit into the E-stop. |
 | `mcu_ethercat.md` | `[mcu]` `type: ethercat` | **Class B.** |
 | `mcu_vfd_rs485.md` | `[mcu]` `type: vfd_rs485` | **Class C** — carries a spindle, never a joint. |
+| `failure_detector.md` | UI setting `smart.spaghetti_detector` | Not a config section: how to exchange or add the detector of the spaghetti detection. |
+| `io_board.md` | `[io_board NAME]` / `[mcu NAME]` `connection: io_board` | **Class C** — a slow USB IO node (Remora node protocol): digital I/O and move-based motors through one userspace HAL component. |
 | `mcu_usb_arduino.md` | `[mcu]` `type: usb_arduino` | **Class C — I/O only.** |
 | `duplicate_pin_override.md` | `[duplicate_pin_override]` | Global directive, not a component — emits no HAL. |
 
@@ -90,7 +92,7 @@ important branch in the compiler.
 |---|---|---|---|
 | **A — step/dir realtime** | LinuxCNC software `stepgen` makes pulses; the MCU is a dumb pin driver. | `parallelport` | Needs a `base-thread` (`BASE_PERIOD`). Stepper exports `<joint>-step` / `-dir` / `-enable` for the router to bind. |
 | **B — position command** | The MCU/drive runs its own motion engine; LinuxCNC sends a position (or velocity) setpoint per servo cycle. | `remora-spi`, `ethercat` | **No `stepgen`, no `base-thread`.** `joint.N.motor-pos-cmd` is wired straight to the MCU's position pin. Physical step/dir pins live in the MCU's *own* config (Remora `config.txt`, EtherCAT slave XML) — they never appear as HAL nets. |
-| **C — I/O only** | None. | `usb_arduino`, `vfd_rs485` | Must **reject** any joint/stepper pin. Only endstops, buttons, relays, lamps, spindles, non-critical sensors. Userspace latency: `servo-thread` only, never `base-thread`. |
+| **C — I/O only** | None. | `usb_arduino`, `vfd_rs485`, `io_board` | Must **reject** any joint/stepper pin. Only endstops, buttons, relays, lamps, spindles, non-critical sensors. Userspace latency: `servo-thread` only, never `base-thread`. |
 
 **Every controller is an MCU — including a VFD.** A spindle drive sits
 on its own bus and owns addressable signals, so it is modelled the same
@@ -130,6 +132,8 @@ template's § 4 adds its own local ones (`E_HEATER_ID_PREFIX`,
   `[duplicate_pin_override]` (`duplicate_pin_override.md`) for the
   rarer case of two genuinely independent entities sharing one pin on
   purpose.
+* `E_SHARED_ENABLE_POLARITY` — motors of an IO board share an enable pin,
+  one with `!` and one without (`io_board.md` § 3).
 
 **Motion**
 
@@ -171,9 +175,34 @@ thread. Emit in this order:
 4. `addf` — base-thread first (read → make-pulses → write → reset),
    then servo-thread (read → motion → write).
 5. `setp` configuration.
-6. `net` component-local wiring.
-7. `net` router output (§4 of each MCU template) — always last, since it
-   consumes signals every other component exported.
+6. `net` — one line per signal: `net <signal> <writer> => <readers>`.
+
+`addf` order tiers in the servo thread (`Addf.order`): 0 = read inputs,
+1 = motion controller, 2 = processing, 3 = write outputs. The OR gates of
+the probe and the E-stop faults use 0.5: after the inputs, before motion.
+
+**Signals.** A mapper never writes a `net` line. It asks for a signal by
+name and connects pins (`services/halcompiler/netlist.py`):
+
+```python
+get_signal("bed-mesh-x").write("axis.x.pos-cmd").read("bed-mesh.x")
+```
+
+`get_signal` always works: it returns the signal, or creates it on first
+use. A signal has one writer; a second one is a compile error. The
+signals that several components may write are one list,
+`services/halcompiler/signals.py`. **To add one, add a line there:**
+
+```python
+AMS_PAUSE = SignalDef("ams-pause", Logic.OR, gate="ams-pause-or", order=3)
+```
+
+`AMS_PAUSE.write(pin)` and `get_signal("ams-pause").write(pin)` are the
+same. The result follows the writers the machine has: none = nothing in
+the file, one = a direct net, several = the gate chain (`<gate>`,
+`<gate>-2`, …). Incomplete signals are not reported (a machine without an
+E-stop pin is fine). A normal signal with readers only is still written:
+its writer is often in `webgui_connections.hal`.
 
 A component mapper never needs to worry about *another* mapper wanting
 the same realtime component (`scale`, `conv_bit_float`, `PIDcontroller`,

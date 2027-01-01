@@ -1,20 +1,4 @@
-"""Who may do what: permissions, roles, and the permission of every route.
-
-One table, three uses:
-
-* **enforcement** — :func:`core.auth.authorize` (a dependency on every
-  route of both backends) looks the route up here and checks the
-  caller's role; a route missing from the table is refused for every
-  role but admin (fail closed);
-* **documentation** — ``docs/reference/permissions.md`` is generated
-  from it (:func:`permission_table_markdown`, kept in sync by a test);
-* **the agent** — the MCP layer (later) offers the agent only the
-  routes its role allows, and asks the operator first for the
-  ``CONFIRM`` ones.
-
-Who the caller is: :func:`core.auth.current_user` (accounts and
-logins, #131).
-"""
+"""Who may do what: permissions, roles, and the permission of every route."""
 from __future__ import annotations
 
 from enum import Enum
@@ -78,6 +62,7 @@ _OPERATE = {
 }
 
 
+# @intent:INT-0125 Who may do what: permissions, roles, and the permission of every route
 def _role(allow: set[Permission], confirm: set[Permission] = set()) -> dict[Permission, Level]:
     return {p: A if p in allow else C if p in confirm else D for p in Permission}
 
@@ -160,12 +145,28 @@ MACHINE_ROUTES: Mapping[tuple[str, str], Permission] = {
     ("PUT", "/api/v1/calibration/{calibration_id}/reminder"): P.CALIBRATION_MANAGE,
     ("DELETE", "/api/v1/calibration/{calibration_id}/values"): P.CALIBRATION_MANAGE,
     # The ACE Pro: a tool change moves the machine; feeding / drying is the unit
-    ("POST", "/api/v1/ace/change"): P.MACHINE_MOTION,
-    ("POST", "/api/v1/ace/slots/{index}/feed"): P.HEATERS,
-    ("POST", "/api/v1/ace/slots/{index}/unwind"): P.HEATERS,
-    ("POST", "/api/v1/ace/dryer"): P.HEATERS,
-    ("DELETE", "/api/v1/ace/dryer"): P.HEATERS,
-    ("PUT", "/api/v1/ace/current"): P.MACHINE_TUNE,
+    ("POST", "/api/v1/ams/change"): P.MACHINE_MOTION,
+    ("POST", "/api/v1/ams/slots/{index}/feed"): P.HEATERS,
+    ("POST", "/api/v1/ams/slots/{index}/unwind"): P.HEATERS,
+    ("PUT", "/api/v1/ams/current"): P.MACHINE_TUNE,
+    ("PUT", "/api/v1/ams/slots/{index}/material"): P.MACHINE_TUNE,
+    ("DELETE", "/api/v1/ams/slots/{index}/material"): P.MACHINE_TUNE,
+    # The empty-bed check before Z homes
+    ("GET", "/api/v1/bed-check"): P.CAMERA_VIEW,
+    ("GET", "/api/v1/bed-check/picture"): P.CAMERA_VIEW,
+    ("GET", "/api/v1/bed-check/references/{reference_id}/picture"): P.CAMERA_VIEW,
+    ("POST", "/api/v1/bed-check/home-xy"): P.MACHINE_MOTION,
+    ("POST", "/api/v1/bed-check/picture"): P.CALIBRATION_MANAGE,
+    ("POST", "/api/v1/bed-check/references"): P.CALIBRATION_MANAGE,
+    ("DELETE", "/api/v1/bed-check/references/{reference_id}"): P.CALIBRATION_MANAGE,
+    ("POST", "/api/v1/bed-check/test"): P.CALIBRATION_MANAGE,
+    ("POST", "/api/v1/bed-check/skip"): P.MACHINE_MOTION,
+    ("POST", "/api/v1/bed-check/dismiss"): P.MACHINE_MOTION,
+    # Spaghetti detection while printing
+    ("GET", "/api/v1/spaghetti"): P.CAMERA_VIEW,
+    ("GET", "/api/v1/spaghetti/picture"): P.CAMERA_VIEW,
+    ("POST", "/api/v1/spaghetti/test"): P.CALIBRATION_MANAGE,
+    ("POST", "/api/v1/spaghetti/dismiss"): P.MACHINE_MOTION,
     # The print statistics and the timelapses (the Files page)
     ("GET", "/api/v1/jobs"): P.MACHINE_READ,
     ("DELETE", "/api/v1/jobs/{job_id}"): P.FILES_WRITE,
@@ -200,6 +201,9 @@ SYSTEM_ROUTES: Mapping[tuple[str, str], Permission] = {
     ("POST", "/api/v1/system/machine/stop"): P.SESSION_CONTROL,
     ("POST", "/api/v1/system/machine/switch"): P.SESSION_CONTROL,
     ("POST", "/api/v1/system/machine/default"): P.CONFIG_WRITE,
+    ("GET", "/api/v1/system/machine-models/{file}"): P.SETTINGS_READ,
+    ("POST", "/api/v1/system/machine-models"): P.CONFIG_WRITE,
+    ("DELETE", "/api/v1/system/machine-models/{file}"): P.CONFIG_WRITE,
     ("GET", "/api/v1/programs"): P.FILES_READ,
     ("GET", "/api/v1/programs/thumbnail/{filename:path}"): P.FILES_READ,
     ("GET", "/api/v1/programs/content/{filename:path}"): P.FILES_READ,
@@ -221,6 +225,9 @@ SYSTEM_ROUTES: Mapping[tuple[str, str], Permission] = {
     ("GET", "/api/job"): P.FILES_WRITE,
     ("GET", "/api/connection"): P.FILES_WRITE,
     ("POST", "/api/files/local"): P.FILES_WRITE,
+    # Moonraker subset: a slicer reads which filament is in the AMS
+    ("GET", "/server/info"): P.MACHINE_READ,
+    ("GET", "/server/database/item"): P.MACHINE_READ,
     ("GET", f"{_MESHES}/meshes"): P.MACHINE_READ,
     ("GET", f"{_MESHES}/defaults"): P.MACHINE_READ,
     ("GET", f"{_MESHES}/meshes/{{name}}"): P.MACHINE_READ,
@@ -290,6 +297,7 @@ PUBLIC_PATHS = frozenset({"/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.
 BACKENDS: Mapping[str, Mapping[tuple[str, str], Permission]] = {"machine": MACHINE_ROUTES, "system": SYSTEM_ROUTES}
 
 
+# @intent:INT-0125 Who may do what: permissions, roles, and the permission of every route
 def level(role: str, permission: Permission) -> Level:
     """``role``'s level for ``permission``; an unknown role gets nothing."""
     return ROLES.get(role, {}).get(permission, Level.DENY)
@@ -329,6 +337,7 @@ _DESCRIPTIONS = {
 }
 
 
+# @intent:INT-0125 Who may do what: permissions, roles, and the permission of every route
 def permission_table_markdown() -> str:
     """``docs/reference/permissions.md`` (generated; edit this module)."""
     roles = list(ROLES)

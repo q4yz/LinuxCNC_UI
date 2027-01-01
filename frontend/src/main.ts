@@ -7,6 +7,7 @@ import './services/apiClient' // configures the generated OpenAPI client's BASE 
 // Eager: every UI setting registers itself (and shows in the Settings view) at start.
 import './settings/definitions'
 import { settingsRegistry } from './settings'
+import { startTheme } from './theme/theme'
 import { registerSW } from 'virtual:pwa-register'
 
 // ECharts imports
@@ -32,6 +33,9 @@ const pinia = createPinia()
 app.component('v-chart', ECharts)
 app.use(pinia)
 app.use(router)
+
+// Before the first render, so the page does not change its colours.
+startTheme()
 
 // One fetch of every stored UI setting for the session (system service —
 // works with the machine offline). Settings show their defaults until then.

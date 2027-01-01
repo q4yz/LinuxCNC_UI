@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0500
+title: index
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: index
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0094 (The client keeps the session token and hides what the role may not open)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.550Z
+updatedAt: 2026-12-28T23:01:18.216Z
+anchorHashes:
+  frontend/src/router/index.ts#method:INT-0500:EditorView: sha256:4aad55b575d2948e
+  frontend/src/router/index.ts#method:INT-0500:SettingsView: sha256:9c65e6d972db31b0
+  frontend/src/router/index.ts#method:INT-0500:ConfigView: sha256:8c084ac8d696fc39
+  frontend/src/router/index.ts#method:INT-0500:DebugView: sha256:8de122357d4ef5a8
+  frontend/src/router/index.ts#method:INT-0500:CalibrationView: sha256:df56d1164b5468c7

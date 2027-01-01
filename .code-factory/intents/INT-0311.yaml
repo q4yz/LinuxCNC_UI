@@ -1,0 +1,47 @@
+schemaVersion: 1
+id: INT-0311
+title: One heater/heated_bed/extruder tool's thermal half
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: HeaterHalMapper
+symbolKind: file
+reason: |-
+  One heater/heated_bed/extruder tool's thermal half -> :class:`HalFragment`
+  (`.agent/component/heater.md` § 3, `exturder.md` § 3's "thermal half").
+
+  Covers both `[extruder]` and `[heater_bed]`-shaped tools identically —
+  `exturder.md` says as much ("the thermal half is heater.md verbatim
+  and is not repeated here"). The extruder's *motion* half (the joint
+  and its axis) is already handled by `StepperHalMapper`/
+  `RemoraStepperHalMapper`; this mapper only ever emits the PID/watermark
+  loop, the sensor reading, and (if the tool references one) a passthrough
+  export for its cooling fan — never step/dir/enable.
+
+  Grounded in `machine_config/example/ender3/3Dprinter.hal`'s real bed
+  and extruder-0 `PIDcontroller` sections, including the `.auto` wiring
+  off `remora-status` — the link-health watchdog that holds the loop in
+  manual until the board answers, so a dead MCU can't leave the heater
+  output latched. That signal only exists because `RemoraRouterMapper`
+  emits it unconditionally; heater support is Remora-only for now (the
+  same class-A gap `heater.md` § 4 already documents — no ADC on a bare
+  parallel port, `E_NO_ANALOG_INPUT`).
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.506Z
+updatedAt: 2026-12-28T23:01:18.137Z
+anchorHashes:
+  backend/system/services/halcompiler/components/HeaterHalMapper.py#method:INT-0311:component: sha256:c47cc9aff6027a8e
+  backend/system/services/halcompiler/components/HeaterHalMapper.py#method:INT-0311:guarded: sha256:0d03ece514f06d9b
+  backend/system/services/halcompiler/components/HeaterHalMapper.py#method:INT-0311:to_fragment: sha256:0dc6266008a3826d
+  backend/system/services/halcompiler/components/HeaterHalMapper.py#method:INT-0311:control: sha256:5905e4743f16c30d
+  backend/system/services/halcompiler/components/HeaterHalMapper.py#method:INT-0311:_safety: sha256:a0aa7b6287f4c6d7
+  backend/system/services/halcompiler/components/HeaterHalMapper.py#method:INT-0311:_heat_ok: sha256:3f6671a137c14bac
+  backend/system/services/halcompiler/components/HeaterHalMapper.py#method:INT-0311:_pid_loop: sha256:6072ad93dc18dded
+  backend/system/services/halcompiler/components/HeaterHalMapper.py#method:INT-0311:_watermark_loop: sha256:8be64abf70e3c54a
+  backend/system/services/halcompiler/components/HeaterHalMapper.py#method:INT-0311:_request: sha256:13d696ed12d4eae2

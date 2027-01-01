@@ -1,41 +1,4 @@
-"""Linux-first USB camera detection utility.
-
-The camera module must list the actual hardware available on the host so
-the Vue frontend can render a meaningful picker (rather than guessing
-indices). This module is the single source of truth for that list.
-
-Platform behaviour:
-
-* **Linux (production target)**
-    1. Enumerate ``/dev/video*`` via :mod:`glob`.
-    2. Ask each node what it is (``VIDIOC_QUERYCAP``) and keep only
-       real capture devices. Not every node is a camera: on the BTT
-       CB1's Allwinner H616 ``/dev/video0`` is ``cedrus``, the hardware
-       video decoder (memory-to-memory), and a UVC webcam brings a
-       second, metadata-only node. ``QUERYCAP`` only reads the driver's
-       capability flags — it does not start or claim a stream, so it
-       never races ustreamer.
-    3. Name: the card name from ``QUERYCAP``, else
-       ``v4l2-ctl --list-devices``, else a synthetic ``"USB Camera N"``.
-    4. Id: the stable ``/dev/v4l/by-id/...`` link of the node (else
-       ``/dev/v4l/by-path/...``, else ``/dev/videoN``) — ``N`` can change
-       between boots or replugs, the by-id name does not. A saved
-       ``/dev/videoN`` still resolves through :func:`resolve_device_id`.
-
-* **Windows / macOS / other**
-    Return an empty list. The camera module is Linux-only because
-    ``ustreamer`` is Linux-only; the operator-facing empty state
-    surfaces the reason through the ``streamMessage`` field on
-    ``GET /api/v1/modules/camera/status``. The frontend renders that
-    message verbatim so operators on Windows see a "this is not
-    supported on this platform" hint rather than a silently-broken
-    camera panel.
-
-The module never raises. ``v4l2-ctl`` missing, no cameras attached,
-or any other internal failure degrades to an empty list (with a log
-entry). The endpoint that consumes this list (``GET /devices``)
-serves the result verbatim.
-"""
+"""Linux-first USB camera detection utility."""
 from __future__ import annotations
 
 import glob
@@ -83,6 +46,7 @@ class USBDeviceInfo:
     def __repr__(self) -> str:  # pragma: no cover - debug aid
         return f"USBDeviceInfo(id={self.id!r}, name={self.name!r}, index={self.index!r})"
 
+    # @intent:INT-0231 Linux-first USB camera detection utility
     def to_dict(self) -> Dict[str, object]:
         return {"id": self.id, "name": self.name, "index": self.index}
 
@@ -92,6 +56,7 @@ class USBDeviceInfo:
 # ---------------------------------------------------------------------- #
 
 
+# @intent:INT-0231 Linux-first USB camera detection utility
 def detect_usb_cameras() -> List[USBDeviceInfo]:
     """Return every USB camera the host currently exposes.
 
@@ -120,6 +85,7 @@ def detect_usb_cameras() -> List[USBDeviceInfo]:
 # ---------------------------------------------------------------------- #
 
 
+# @intent:INT-0231 Linux-first USB camera detection utility
 def _detect_linux() -> List[USBDeviceInfo]:
     """Linux detection: capture-capable ``/dev/video*`` nodes, by stable id."""
     paths = _list_video_device_paths()
@@ -165,6 +131,7 @@ def _detect_linux() -> List[USBDeviceInfo]:
     return devices
 
 
+# @intent:INT-0231 Linux-first USB camera detection utility
 def resolve_device_id(camera_id: Optional[str]) -> Optional[str]:
     """Map a saved camera id onto the id :func:`detect_usb_cameras` uses.
 
@@ -197,6 +164,7 @@ _CAP_VIDEO_M2M = 0x00008000
 _CAP_DEVICE_CAPS = 0x80000000
 
 
+# @intent:INT-0231 Linux-first USB camera detection utility
 def _query_capabilities(path: str) -> Optional[Tuple[str, int]]:
     """``(card name, device caps)`` of one node via ``VIDIOC_QUERYCAP``,
     or ``None`` when the node cannot be asked."""
@@ -219,6 +187,7 @@ def _query_capabilities(path: str) -> Optional[Tuple[str, int]]:
     return card.split(b"\0", 1)[0].decode("utf-8", "replace").strip(), device_caps
 
 
+# @intent:INT-0231 Linux-first USB camera detection utility
 def _is_capture_device(device_caps: int) -> bool:
     """A camera: video capture, and not a memory-to-memory codec (which
     also reports capture). Metadata-only nodes report neither."""
@@ -231,6 +200,7 @@ def _is_capture_device(device_caps: int) -> bool:
 _STABLE_LINK_DIRS = ("/dev/v4l/by-id", "/dev/v4l/by-path")
 
 
+# @intent:INT-0231 Linux-first USB camera detection utility
 def _stable_links() -> Dict[str, str]:
     """``{real /dev/videoN: stable link}`` — ``/dev/v4l/by-id`` first,
     ``/dev/v4l/by-path`` for a camera without a serial-style id."""
@@ -246,6 +216,7 @@ def _stable_links() -> Dict[str, str]:
     return links
 
 
+# @intent:INT-0231 Linux-first USB camera detection utility
 def _list_video_device_paths() -> List[str]:
     """Enumerate ``/dev/video*`` paths, sorted ascending by index."""
     try:
@@ -258,6 +229,7 @@ def _list_video_device_paths() -> List[str]:
     return [p for p in paths if os.path.exists(p)]
 
 
+# @intent:INT-0231 Linux-first USB camera detection utility
 def _video_number(path: str) -> Tuple[int, str]:
     """Sort key: ``/dev/video2`` before ``/dev/video10``."""
     match = re.search(r"(\d+)$", path)
@@ -269,6 +241,7 @@ def _video_number(path: str) -> Tuple[int, str]:
 # ---------------------------------------------------------------------- #
 
 
+# @intent:INT-0231 Linux-first USB camera detection utility
 def _query_v4l2_names(paths: List[str]) -> Dict[str, str]:
     """Return a mapping of ``/dev/videoX`` -> card name via v4l2-ctl.
 
@@ -315,6 +288,7 @@ def _query_v4l2_names(paths: List[str]) -> Dict[str, str]:
 _DEV_VIDEO_RE = re.compile(r"(/dev/video\d+)")
 
 
+# @intent:INT-0231 Linux-first USB camera detection utility
 def _parse_v4l2ctl_output(
     output: str, paths: List[str]
 ) -> Dict[str, str]:

@@ -1,0 +1,6 @@
+; ams_feed.ngc - M643 P<slot>: feed slot to the toolhead sensor only (not
+; recorded as loaded).
+o<ams_feed> sub
+o<ams_feed_slot> call [#<p>] [0]     ; #<p> (the REMAP's P word) exists only here
+o<ams_feed> endsub
+M2

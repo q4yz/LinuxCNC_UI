@@ -1,23 +1,4 @@
-"""Background watchdog for continuous jog safety.
-
-Pure logic — no hardware imports. Reads active-jog state from
-:mod:`hal_service.JogService` and force-stops expired
-axes by calling :func:`hal_service.JogService.stop_axis`.
-
-Mirrors the historical 500 ms keep-alive window from the legacy
-``backend/routers/jog.py``. The watchdog is started by
-:meth:`axis.module.AxisModule.on_load` and
-stopped by :meth:`axis.module.AxisModule.on_unload`.
-Because the registry may invoke ``on_unload`` more than once
-under ``uvicorn --reload``, :func:`start_watchdog` and
-:func:`stop_watchdog` are idempotent.
-
-Configuration
--------------
-
-``WATCHDOG_TIMEOUT_MS`` is a fixed safety constant — not an operator
-setting. The frontend's jog keep-alive (250 ms) must stay well below it.
-"""
+"""Background watchdog for continuous jog safety."""
 from __future__ import annotations
 
 import asyncio
@@ -54,6 +35,7 @@ async def _loop() -> None:
     (``stop_watchdog`` at shutdown) stops it.
     """
     from hal_service.JogService import (
+        failed_stops,
         snapshot_active_jogs,
         stop_axis,
         _unregister_active_jog,
@@ -67,6 +49,7 @@ async def _loop() -> None:
             expired = [
                 axis for axis, t in active.items() if now - t > WATCHDOG_TIMEOUT_S
             ]
+            retry = [axis for axis in failed_stops() if axis not in active]
         except Exception:
             logger.exception("Watchdog could not read the active jogs")
             continue
@@ -79,13 +62,20 @@ async def _loop() -> None:
             try:
                 await asyncio.to_thread(stop_axis, axis)
             except Exception:
-                # Hardware layer is in a bad state — log and keep
-                # going. The next tick will try again.
+                # HAL holds the axis (JogGuard); the next tick
+                # tries again.
                 logger.exception(
                     "Watchdog stop failed for axis %s", axis
                 )
+        for axis in retry:
+            try:
+                await asyncio.to_thread(stop_axis, axis)
+                logger.warning("LinuxCNC confirmed the stop of axis %s now.", axis)
+            except Exception as exc:  # noqa: BLE001 - and the next tick
+                logger.debug("Stopping axis %s failed again: %s", axis, exc)
 
 
+# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
 def start_watchdog() -> None:
     """Spawn the watchdog asyncio task.
 
@@ -115,6 +105,7 @@ def start_watchdog() -> None:
     )
 
 
+# @intent:INT-0004 A continuous jog stops when its keep-alive is 500 ms late
 def stop_watchdog() -> None:
     """Cancel the watchdog task and reset module state.
 

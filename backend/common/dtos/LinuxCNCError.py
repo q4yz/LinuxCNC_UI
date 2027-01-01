@@ -36,6 +36,7 @@ class LinuxCNCError(BaseModel):
     )
 
 
+# @intent:INT-0135 Single entry in the LinuxCNC error channel history
 def now_iso() -> str:
     """Return the current UTC timestamp as an ISO-8601 string.
 

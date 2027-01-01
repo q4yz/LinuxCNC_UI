@@ -1,33 +1,5 @@
 <script setup lang="ts">
 // Shared single-modal confirm primitive.
-//
-// Two flavours of confirmation live in this codebase:
-//
-//   1. **Queue-based** — :func:`useConfirm` in ``core/confirm.js``
-//      pushes a modal onto a global queue handled by
-//      ``ModalConfirmHost.vue``. Use this for inline confirmations
-//      tied to a click handler. The queue makes two consecutive
-//      confirm dialogs render correctly without one stomping on
-//      the other.
-//
-//   2. **Inline** — this component, used as ``<Confirm v-model:open
-//      =…/>`` directly inside a host. Use it for confirmations
-//      gated by application state (``showDeleteConfirm = …``) or
-//      driven by a watcher.
-//
-// Both share the same Tailwind palette (gray-900 panel on a
-// black/70 backdrop, gray-700 border, danger/primary/secondary
-// button pairing) so operators see a single visual language. The
-// ``core/confirm.js`` helper's modal renders through this same
-// component when wired via :func:`registerModalComponent`, but
-// keeps the queue semantics for the common case.
-//
-// Keyboard support: ``Escape`` closes; ``Enter`` confirms; the
-// backdrop click closes by default. ``closeOnBackdrop`` /
-// ``closeOnEsc`` opt-out flags match ``Drawer.vue`` so a caller
-// can pin the modal open while a destructive operation is in
-// flight (the modal stays visible until the caller sets ``open``
-// back to ``false``).
 
 import { onBeforeUnmount, onMounted, watch } from "vue";
 
@@ -77,20 +49,24 @@ const props = defineProps({
 
 const emit = defineEmits(["update:open", "confirm", "cancel"]);
 
+// @intent:INT-0546 Shared single-modal confirm primitive
 function close() {
   emit("update:open", false);
   emit("cancel");
 }
 
+// @intent:INT-0546 Shared single-modal confirm primitive
 function confirm() {
   emit("update:open", false);
   emit("confirm");
 }
 
+// @intent:INT-0546 Shared single-modal confirm primitive
 function onBackdropClick() {
   if (props.closeOnBackdrop) close();
 }
 
+// @intent:INT-0546 Shared single-modal confirm primitive
 function onKeydown(event: KeyboardEvent) {
   if (!props.open) return;
   if (event.key === "Escape" && props.closeOnEsc) close();
@@ -137,7 +113,7 @@ watch(
         @click="onBackdropClick"
       >
         <section
-          class="w-full max-w-md rounded-lg border border-gray-700 bg-gray-900 p-6 text-white"
+          class="w-full max-w-md rounded-lg border border-gray-700 bg-gray-900 p-6 text-strong"
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirm-title"
@@ -153,7 +129,7 @@ watch(
             <base-button
               v-if="showDismissCrossButton"
               type="button"
-              class="text-xl leading-none text-gray-400 hover:text-white"
+              class="text-xl leading-none text-gray-400 hover:text-strong"
               aria-label="Close"
               data-test="confirm-dismiss"
               @click="close"

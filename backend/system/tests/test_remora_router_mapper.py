@@ -7,11 +7,12 @@ from models.machineconfig.HalFragmentModels import PinRequest, PinRole
 from services.halcompiler.mcus.RemoraRouterMapper import RemoraRouterMapper
 
 from tests import typed_records as typed
+from tests.hal_wires import mapped, wires
 
 
 def _base_fragment(mcu):
     """The router takes a typed RouterMcu; the fixtures stay readable dicts."""
-    return RemoraRouterMapper.base_fragment(typed.router_mcu(mcu, 'remora-spi'))
+    return mapped(RemoraRouterMapper.base_fragment, typed.router_mcu(mcu, 'remora-spi'))
 
 
 def _config_sync_line(mcu, config_file):
@@ -56,9 +57,9 @@ def test_lpc_chip_loads_the_lpc_component_with_no_arguments():
 
 def test_base_fragment_wires_the_spi_estop_watchdog_chain():
     fragment = _base_fragment({"id": "mcu"})
-    assert "net user-enable-out <= iocontrol.0.user-enable-out => remora.SPI-enable" in fragment.nets
-    assert "net user-request-enable <= iocontrol.0.user-request-enable => remora.SPI-reset" in fragment.nets
-    assert "net remora-status <= remora.SPI-status => iocontrol.0.emc-enable-in" in fragment.nets
+    assert "net user-enable-out <= iocontrol.0.user-enable-out => remora.SPI-enable" in wires(fragment)
+    assert "net user-request-enable <= iocontrol.0.user-request-enable => remora.SPI-reset" in wires(fragment)
+    assert "net remora-status <= remora.SPI-status => iocontrol.0.emc-enable-in" in wires(fragment)
 
 
 def test_base_fragment_addf_order_sandwiches_motion_at_order_one():
@@ -105,9 +106,9 @@ def test_endstop_requests_get_zero_padded_input_indices_in_order():
         _request("endstop_x-sw", PinRole.ENDSTOP, "PC0"),
         _request("endstop_y-sw", PinRole.ENDSTOP, "PC1", owner="endstop_y"),
     ]
-    fragment = RemoraRouterMapper.route(requests)
-    assert "net endstop_x-sw remora.input.00" in fragment.nets
-    assert "net endstop_y-sw remora.input.01" in fragment.nets
+    fragment = mapped(RemoraRouterMapper.route, requests)
+    assert "net endstop_x-sw remora.input.00" in wires(fragment)
+    assert "net endstop_y-sw remora.input.01" in wires(fragment)
 
 
 def test_endstop_firmware_module_carries_pullup_as_a_pin_flag():
@@ -115,7 +116,7 @@ def test_endstop_firmware_module_carries_pullup_as_a_pin_flag():
     `machine_config/example/ender3/config.txt` — `"Type": "Digital
     Pin"` (with the space, not "DigitalPin"), a `"Name"` field, and
     the pin underscore-formatted."""
-    fragment = RemoraRouterMapper.route([_request("endstop_x-sw", PinRole.ENDSTOP, "^PC0")])
+    fragment = mapped(RemoraRouterMapper.route, [_request("endstop_x-sw", PinRole.ENDSTOP, "^PC0")])
     module = fragment.firmware_modules[0].module
     assert module == {
         "Name": "endstop_endstop_x",
@@ -131,10 +132,10 @@ def test_endstop_firmware_module_carries_pullup_as_a_pin_flag():
 
 def test_endstop_pull_down_and_no_pull():
     """`~` is the module's "Pull Down" modifier; a bare pin gets none."""
-    down = RemoraRouterMapper.route([_request("endstop_x-sw", PinRole.ENDSTOP, "~PC0")])
+    down = mapped(RemoraRouterMapper.route, [_request("endstop_x-sw", PinRole.ENDSTOP, "~PC0")])
     assert down.firmware_modules[0].module["Pin"] == "PC_0"
     assert down.firmware_modules[0].module["Modifier"] == "Pull Down"
-    bare = RemoraRouterMapper.route([_request("endstop_x-sw", PinRole.ENDSTOP, "PC0")])
+    bare = mapped(RemoraRouterMapper.route, [_request("endstop_x-sw", PinRole.ENDSTOP, "PC0")])
     assert "Modifier" not in bare.firmware_modules[0].module
 
 
@@ -144,7 +145,7 @@ def test_endstop_firmware_pin_never_carries_a_klipper_prefix():
     board hard faults at start (seen on a Manta M8P: ``^PF_4``, a boot
     loop with no SPI upload). Pull-up is the ``Modifier`` key, inversion
     is done HAL-side (see the `.not` tests below)."""
-    fragment = RemoraRouterMapper.route([_request("endstop_x-sw", PinRole.ENDSTOP, "^!PC0")])
+    fragment = mapped(RemoraRouterMapper.route, [_request("endstop_x-sw", PinRole.ENDSTOP, "^!PC0")])
     module = fragment.firmware_modules[0].module
     assert module["Pin"] == "PC_0"
     assert module["Modifier"] == "Pull Up"
@@ -153,8 +154,8 @@ def test_endstop_firmware_pin_never_carries_a_klipper_prefix():
 def test_inverted_endstop_nets_the_remora_not_twin():
     """`endstop_pin: !PG6` — the driver's own inverted
     `remora.input.NN.not` pin carries the inversion."""
-    fragment = RemoraRouterMapper.route([_request("endstop_x_min-sw", PinRole.ENDSTOP, "!PG6")])
-    assert fragment.nets == ["net endstop_x_min-sw remora.input.00.not"]
+    fragment = mapped(RemoraRouterMapper.route, [_request("endstop_x_min-sw", PinRole.ENDSTOP, "!PG6")])
+    assert wires(fragment) == ["net endstop_x_min-sw remora.input.00.not"]
 
 
 def test_inverted_digital_in_nets_the_remora_not_twin_and_keeps_its_index():
@@ -162,17 +163,17 @@ def test_inverted_digital_in_nets_the_remora_not_twin_and_keeps_its_index():
         _request("endstop_x-sw", PinRole.ENDSTOP, "PC0"),
         _request("estop-fault", PinRole.DIGITAL_IN, "^!PC1", owner="estop"),
     ]
-    fragment = RemoraRouterMapper.route(requests)
-    assert "net endstop_x-sw remora.input.00" in fragment.nets
-    assert "net estop-fault remora.input.01.not" in fragment.nets
+    fragment = mapped(RemoraRouterMapper.route, requests)
+    assert "net endstop_x-sw remora.input.00" in wires(fragment)
+    assert "net estop-fault remora.input.01.not" in wires(fragment)
     assert fragment.firmware_modules[1].module["Data Bit"] == 1
 
 
 def test_motion_roles_are_ignored():
     """STEP/DIR never reach a Remora router — class B has no HAL step/dir
     pin to route (the board owns the pulses)."""
-    fragment = RemoraRouterMapper.route([_request("s-step", PinRole.STEP, "PF13")])
-    assert fragment.nets == []
+    fragment = mapped(RemoraRouterMapper.route, [_request("s-step", PinRole.STEP, "PF13")])
+    assert wires(fragment) == []
     assert fragment.firmware_modules == []
 
 
@@ -181,16 +182,17 @@ def test_analog_out_requests_get_sequential_sp_channels():
         _request("heater_bed-heater-SP", PinRole.ANALOG_OUT, "PB7", owner="heater_bed"),
         _request("heater_extruder-heater-SP", PinRole.ANALOG_OUT, "PE3", owner="heater_extruder"),
     ]
-    fragment = RemoraRouterMapper.route(requests)
-    assert "net heater_bed-heater-SP => remora.SP.0" in fragment.nets
-    assert "net heater_extruder-heater-SP => remora.SP.1" in fragment.nets
+    fragment = mapped(RemoraRouterMapper.route, requests)
+    assert "net heater_bed-heater-SP => remora.SP.0" in wires(fragment)
+    assert "net heater_extruder-heater-SP => remora.SP.1" in wires(fragment)
 
 
 def test_analog_out_requests_get_a_pwm_firmware_module():
     """Module shape verified against the real, working
     `machine_config/example/ender3/config.txt`'s `pwm_extruder` /
     `pwm_heater_bed` entries."""
-    fragment = RemoraRouterMapper.route(
+    fragment = mapped(
+        RemoraRouterMapper.route,
         [_request("heater_bed-heater-SP", PinRole.ANALOG_OUT, "PB7", owner="heater_bed")]
     )
     assert fragment.firmware_modules[0].module == {
@@ -207,14 +209,16 @@ def test_analog_in_with_no_sensor_type_gets_no_firmware_module():
     """An honest gap, not "not yet implemented" — an unrecognised (or
     absent) `sensor_type` has no known thermistor curve, and
     fabricating one would silently misreport real temperatures."""
-    fragment = RemoraRouterMapper.route(
+    fragment = mapped(
+        RemoraRouterMapper.route,
         [_request("bed-PV", PinRole.ANALOG_IN, "PA0", owner="bed")]
     )
     assert fragment.firmware_modules == []
 
 
 def test_analog_in_with_an_unrecognised_sensor_type_gets_no_firmware_module():
-    fragment = RemoraRouterMapper.route(
+    fragment = mapped(
+        RemoraRouterMapper.route,
         [_request("bed-PV", PinRole.ANALOG_IN, "PA0", owner="bed", sensor_type="EPCOS 100K")]
     )
     assert fragment.firmware_modules == []
@@ -224,7 +228,8 @@ def test_analog_in_with_a_known_sensor_type_gets_a_temperature_module():
     """Module shape (and the `beta`/`r0`/`t0` curve for "Generic 3950")
     verified against the real, working `machine_config/example/
     ender3/config.txt`'s `temp_extruder`/`temp_bed` modules."""
-    fragment = RemoraRouterMapper.route(
+    fragment = mapped(
+        RemoraRouterMapper.route,
         [_request("bed-PV", PinRole.ANALOG_IN, "PA0", owner="bed", sensor_type="Generic 3950")]
     )
     assert fragment.firmware_modules[0].module == {
@@ -244,7 +249,8 @@ def test_analog_in_with_a_known_sensor_type_gets_a_temperature_module():
 
 
 def test_analog_in_sensor_type_lookup_is_case_insensitive():
-    fragment = RemoraRouterMapper.route(
+    fragment = mapped(
+        RemoraRouterMapper.route,
         [_request("bed-PV", PinRole.ANALOG_IN, "PA0", owner="bed", sensor_type="GENERIC 3950")]
     )
     assert fragment.firmware_modules[0].module["Sensor"] == "Thermistor"
@@ -255,9 +261,9 @@ def test_analog_in_pv_index_still_advances_with_or_without_a_curve():
         _request("bed-PV", PinRole.ANALOG_IN, "PA0", owner="bed", sensor_type="Generic 3950"),
         _request("extruder-PV", PinRole.ANALOG_IN, "PA1", owner="extruder"),
     ]
-    fragment = RemoraRouterMapper.route(requests)
-    assert "net bed-PV <= remora.PV.0" in fragment.nets
-    assert "net extruder-PV <= remora.PV.1" in fragment.nets
+    fragment = mapped(RemoraRouterMapper.route, requests)
+    assert "net bed-PV <= remora.PV.0" in wires(fragment)
+    assert "net extruder-PV <= remora.PV.1" in wires(fragment)
     assert fragment.firmware_modules[0].module["PV[i]"] == 0
     assert len(fragment.firmware_modules) == 1  # extruder has no known curve
 
@@ -267,9 +273,9 @@ def test_analog_in_requests_get_sequential_pv_channels():
         _request("bed-PV", PinRole.ANALOG_IN, "PA0", owner="bed"),
         _request("extruder-PV", PinRole.ANALOG_IN, "PA1", owner="extruder"),
     ]
-    fragment = RemoraRouterMapper.route(requests)
-    assert "net bed-PV <= remora.PV.0" in fragment.nets
-    assert "net extruder-PV <= remora.PV.1" in fragment.nets
+    fragment = mapped(RemoraRouterMapper.route, requests)
+    assert "net bed-PV <= remora.PV.0" in wires(fragment)
+    assert "net extruder-PV <= remora.PV.1" in wires(fragment)
 
 
 def test_digital_in_request_gets_a_digital_pin_module_named_distinctly_from_endstop():
@@ -277,10 +283,11 @@ def test_digital_in_request_gets_a_digital_pin_module_named_distinctly_from_ends
     same "Digital Pin"/Input firmware shape — but the module's `Name`
     must not say "endstop_..." for something that isn't one (the
     E-stop's `fault_pin`, routed with `owner="estop"`)."""
-    fragment = RemoraRouterMapper.route(
+    fragment = mapped(
+        RemoraRouterMapper.route,
         [_request("estop-fault", PinRole.DIGITAL_IN, "PG6", owner="estop")]
     )
-    assert "net estop-fault remora.input.00" in fragment.nets
+    assert "net estop-fault remora.input.00" in wires(fragment)
     assert fragment.firmware_modules[0].module == {
         "Name": "digital_in_estop",
         "Thread": "Servo",
@@ -300,9 +307,9 @@ def test_endstop_and_digital_in_share_one_input_bit_space():
         _request("endstop_x-sw", PinRole.ENDSTOP, "PC0", owner="endstop_x"),
         _request("estop-fault", PinRole.DIGITAL_IN, "PG6", owner="estop"),
     ]
-    fragment = RemoraRouterMapper.route(requests)
-    assert "net endstop_x-sw remora.input.00" in fragment.nets
-    assert "net estop-fault remora.input.01" in fragment.nets
+    fragment = mapped(RemoraRouterMapper.route, requests)
+    assert "net endstop_x-sw remora.input.00" in wires(fragment)
+    assert "net estop-fault remora.input.01" in wires(fragment)
     data_bits = {m.module["Data Bit"] for m in fragment.firmware_modules}
     assert data_bits == {0, 1}
 
@@ -310,10 +317,11 @@ def test_endstop_and_digital_in_share_one_input_bit_space():
 def test_digital_out_routes_to_an_output_bit_with_a_safe_state():
     """Shape of the Remora-m8p fork's verified output sample (BTT_EBB42):
     Mode Output, its own Data Bit space, Safe State always Low."""
-    fragment = RemoraRouterMapper.route(
+    fragment = mapped(
+        RemoraRouterMapper.route,
         [_request("user-enable-out", PinRole.DIGITAL_OUT, "PG7", owner="estop")]
     )
-    assert fragment.nets == ["net user-enable-out => remora.output.00"]
+    assert wires(fragment) == ["net user-enable-out => remora.output.00"]
     assert [r.module for r in fragment.firmware_modules] == [{
         "Name": "digital_out_estop",
         "Thread": "Servo",
@@ -329,18 +337,18 @@ def test_digital_out_routes_to_an_output_bit_with_a_safe_state():
 def test_an_inverted_output_is_inverted_in_the_firmware_but_still_safe_low():
     # Safe State is the physical level (the firmware does not invert it),
     # and always Low: the machine must be safe at Low.
-    fragment = RemoraRouterMapper.route([_request("out", PinRole.DIGITAL_OUT, "!PG7", owner="lamp")])
+    fragment = mapped(RemoraRouterMapper.route, [_request("out", PinRole.DIGITAL_OUT, "!PG7", owner="lamp")])
     module = fragment.firmware_modules[0].module
     assert (module["Safe State"], module["Invert"]) == ("Low", "True")
 
 
 def test_outputs_and_inputs_count_their_bits_separately():
-    fragment = RemoraRouterMapper.route([
+    fragment = mapped(RemoraRouterMapper.route, [
         _request("endstop-x", PinRole.ENDSTOP, "PG6"),
         _request("out-a", PinRole.DIGITAL_OUT, "PG7", owner="a"),
         _request("out-b", PinRole.DIGITAL_OUT, "PG8", owner="b"),
     ])
-    assert "net out-b => remora.output.01" in fragment.nets
+    assert "net out-b => remora.output.01" in wires(fragment)
     bits = {m.module["Name"]: m.module["Data Bit"] for m in fragment.firmware_modules}
     assert bits == {"endstop_endstop_x": 0, "digital_out_a": 0, "digital_out_b": 1}
 
@@ -358,11 +366,11 @@ def test_endstop_and_analog_indices_do_not_collide():
         _request("endstop_y-sw", PinRole.ENDSTOP, "PC1", owner="endstop_y"),
         _request("bed-PV", PinRole.ANALOG_IN, "PA0", owner="bed"),
     ]
-    fragment = RemoraRouterMapper.route(requests)
-    assert "net endstop_x-sw remora.input.00" in fragment.nets
-    assert "net endstop_y-sw remora.input.01" in fragment.nets
-    assert "net heater_bed-heater-SP => remora.SP.0" in fragment.nets
-    assert "net bed-PV <= remora.PV.0" in fragment.nets
+    fragment = mapped(RemoraRouterMapper.route, requests)
+    assert "net endstop_x-sw remora.input.00" in wires(fragment)
+    assert "net endstop_y-sw remora.input.01" in wires(fragment)
+    assert "net heater_bed-heater-SP => remora.SP.0" in wires(fragment)
+    assert "net bed-PV <= remora.PV.0" in wires(fragment)
     # 2 endstops (Digital Pin) + 1 heater (PWM) — no module for the
     # ANALOG_IN request (no Temperature module yet, see above).
     digital_pins = [m for m in fragment.firmware_modules if m.module["Type"] == "Digital Pin"]
@@ -378,20 +386,20 @@ def test_estop_fault_on_this_board_gates_emc_enable_through_a_latch():
 
     assert "loadrt estop_latch" in fragment.loadrt
     assert {a.func: a.order for a in fragment.addf}["estop-latch.0"] == 1
-    assert "net remora-status <= remora.SPI-status => estop-latch.0.ok-in" in fragment.nets
-    assert "net estop-fault => estop-latch.0.fault-in" in fragment.nets
+    assert "net remora-status <= remora.SPI-status => estop-latch.0.ok-in" in wires(fragment)
+    assert "net estop-fault => estop-latch.0.fault-in" in wires(fragment)
     assert (
         "net user-request-enable <= iocontrol.0.user-request-enable => remora.SPI-reset estop-latch.0.reset"
-        in fragment.nets
+        in wires(fragment)
     )
-    assert "net estop-ext <= estop-latch.0.ok-out => iocontrol.0.emc-enable-in" in fragment.nets
-    assert sum("iocontrol.0.emc-enable-in" in net for net in fragment.nets) == 1
+    assert "net estop-ext <= estop-latch.0.ok-out => iocontrol.0.emc-enable-in" in wires(fragment)
+    assert sum("iocontrol.0.emc-enable-in" in net for net in wires(fragment)) == 1
 
 
 def test_without_an_estop_fault_the_link_drives_emc_enable_directly():
     fragment = _base_fragment({"id": "mcu"})
     assert "loadrt estop_latch" not in fragment.loadrt
-    assert not any("estop-latch" in net for net in fragment.nets)
+    assert not any("estop-latch" in net for net in wires(fragment))
 
 
 # -- host side of the SPI link (BTT CB1) + config sync ---------------------- #

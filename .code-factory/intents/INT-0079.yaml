@@ -1,0 +1,83 @@
+schemaVersion: 1
+id: INT-0079
+title: Generate writes a machine folder (cfg copy, hardware.json, ini, hal) from a profile
+status: ACTIVE
+language: python
+framework: fastapi
+layer: generator
+symbolName: generator
+symbolKind: module
+reason: |-
+  Switching to a profile must produce a complete, runnable LinuxCNC configuration, and refuse one that does not compile.
+
+  Template generation orchestrator.
+
+  Generates the per-machine template set from a profile ``.cfg``:
+
+      profiles/<path>.cfg  ->  machines/<target_folder>/<stem>/configs/
+                                 machine.cfg              (verbatim source copy)
+                                 hardware.json             (real, existing generator)
+                                 machine.ini               (live INI — see ini_template_generator)
+                                 machine.hal               (real compiled wiring — see
+                                                             _compile_machine)
+                                 config_<mcu_id>.txt       (Remora firmware payload, one per
+                                                             Remora MCU)
+                                 vfd_<mcu_id>.ini          (VFD serial settings, one per
+                                                             vfd_rs485 MCU)
+                                 custom.hal                (loads webgui, sources the file below)
+                                 webgui_connections.hal    (seeded with real spindle/heater bindings —
+                                                             see _render_webgui_connections_starter)
+                                 postgui_call_list.hal     (empty placeholder; referenced by machine.ini)
+                                 user.hal                  (the operator's own HAL — kept across
+                                                             regenerations, see USER_HAL_TEMPLATE)
+                                 calibration.ini           (measured calibration values — kept across
+                                                             regenerations)
+                                 tool.tbl                  (tools 1-99 pre-registered, Z/D zeroed —
+                                                             see TOOL_TABLE_TEMPLATE)
+
+  The MCU sidecars (``config_<mcu_id>.txt``, ``vfd_<mcu_id>.ini``) are
+  keyed by MCU id, not a fixed name — a machine with two Remora boards
+  gets ``config_mcu_a.txt`` and ``config_mcu_b.txt``, never one file two
+  boards silently collide on. They are not in :data:`GENERATED_FILES` —
+  that list is the fixed files every generation writes; these are as
+  dynamic as the machine's own MCU list.
+
+  A profile that does not compile (validator errors, an unrouted MCU)
+  raises :class:`MachineInvalidError` before any file is written — the
+  router answers 422 with every diagnostic, never a 200 with a broken
+  ``machine.hal``.
+
+  The machine name is the source file stem. When the target machine
+  folder already exists :class:`MachineExistsError` is raised unless
+  ``confirm_override`` is set — the router translates that into a 409
+  the frontend confirms before retrying, and every file including
+  ``webgui_connections.hal`` is regenerated from scratch (an operator
+  who clicked through "this will replace the existing configuration"
+  gets exactly that — no file is quietly spared, hand-wiring included —
+  except ``user.hal``, the operator's own HAL, which is kept as it was).
+  The one machine a regenerate can never touch, confirmed or not, is
+  whichever one is currently selected as "main" (see
+  :class:`MainMachineProtectedError`) — that one has to be deleted by
+  hand first.
+whyThisWorkedBest: One orchestrator writes the source copy, hardware.json, machine.ini and the compiled machine.hal into the machine's folder; the HAL template lists every webgui pin with where to connect it, read from the preloaded pin containers.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - A profile that does not compile raises MachineInvalidError and writes nothing half-done.
+tags:
+  - config
+  - templates
+linkedIssueId: null
+createdAt: 2026-12-07T20:25:07.000Z
+updatedAt: 2026-12-28T23:01:18.030Z
+anchorHashes:
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:_render_webgui_connections_starter: sha256:2e15fa8767ac444c
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:_compile_machine: sha256:beb84eb98424f4aa
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:_posix: sha256:6b4bfbb3630f18ff
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:_normalize_target: sha256:6c6f10f8ab0578f6
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:_machine_configs_relpath: sha256:f9308dd07a8ed585
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:resolve_machine_configs_dir: sha256:8bedd2237711853a
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:generate_machine_templates: sha256:2dedeb3982691923
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:_backup: sha256:069147d25f8d7439
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:_restore: sha256:53439c14d79236fd
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:_write_machine: sha256:8afa4307be27347e

@@ -28,6 +28,7 @@ export class PageLayoutSetting extends BaseSetting<PageLayout> {
     return this.config.page as PageId;
   }
 
+  // @intent:INT-0522 PageLayoutSetting
   validate(raw: unknown): PageLayout | undefined {
     return normaliseLayout(raw, this.defaultValue);
   }

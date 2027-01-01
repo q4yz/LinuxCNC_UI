@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0022
+title: Repeated log lines are folded into one line with a count
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: NonRepeatingLogger
+symbolKind: class
+reason: Polling loops (HAL, serial devices) log the same failure many times a second and flood the journal and the UI log.
+whyThisWorkedBest: Logging a new message at once and only counting back-to-back duplicates, flushed every 10 s with the count, keeps the first occurrence visible and the log readable.
+alternativesRejected:
+  - "Rate limiting per logger: also drops distinct messages."
+lessonsLearned: []
+invariants:
+  - The first occurrence of a message is always logged immediately.
+tags:
+  - logging
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-07T20:16:05.855Z
+anchorHashes:
+  backend/common/core/NonRepeatingLogger.py#method:INT-0022:_flush_repeats: sha256:ecf3b29222fa887e
+  backend/common/core/NonRepeatingLogger.py#method:INT-0022:_log_if_unique: sha256:e86eee3b3d11bd83
+  backend/common/core/NonRepeatingLogger.py#method:INT-0022:debug: sha256:5e4b7a260b673759
+  backend/common/core/NonRepeatingLogger.py#method:INT-0022:info: sha256:b2bd22bb9747a8f8
+  backend/common/core/NonRepeatingLogger.py#method:INT-0022:warning: sha256:778804b2a5bd09bf
+  backend/common/core/NonRepeatingLogger.py#method:INT-0022:error: sha256:e354a76d61dbfc8b
+  backend/common/core/NonRepeatingLogger.py#method:INT-0022:critical: sha256:fe7c972c6213428d
+  backend/common/core/NonRepeatingLogger.py#method:INT-0022:exception: sha256:88763d336ddd5466

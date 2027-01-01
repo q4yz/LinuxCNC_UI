@@ -1,0 +1,22 @@
+schemaVersion: 1
+id: INT-0439
+title: gcodes
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: gcodes
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.539Z
+updatedAt: 2026-12-28T23:01:18.191Z
+anchorHashes:
+  frontend/src/config/gcodes.ts#method:INT-0439:generateCoordinateSystemCommand: sha256:cb8080339d93d8de
+  frontend/src/config/gcodes.ts#method:INT-0439:generateSetOffset: sha256:7d4236a4da1ece3f
+  frontend/src/config/gcodes.ts#method:INT-0439:filterAutocompleteCommands: sha256:72077794be3f54aa

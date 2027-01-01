@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0365
+title: GCodeViewer
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: GCodeViewer
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0104 (The 3D viewers render a parsed toolpath; the passive one has no stores or network)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.529Z
+updatedAt: 2026-12-28T23:01:18.160Z
+anchorHashes:
+  frontend/src/components/GCodeViewer.vue#method:INT-0365:cleanMaterial: sha256:77ea9f7ba1721c41
+  frontend/src/components/GCodeViewer.vue#method:INT-0365:initThreeJS: sha256:502a79a89b6b70f1
+  frontend/src/components/GCodeViewer.vue#method:INT-0365:updateToolheadPosition: sha256:808954be363b7af1
+  frontend/src/components/GCodeViewer.vue#method:INT-0365:setupWatchers: sha256:5669d4424e6642ff
+  frontend/src/components/GCodeViewer.vue#method:INT-0365:animate: sha256:f977724959dbf301

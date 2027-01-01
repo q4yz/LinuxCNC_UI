@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: INT-0222
+title: HTTP router for the temperature module (DEPRECATED)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: temperature
+symbolKind: file
+reason: |-
+  HTTP router for the temperature module (DEPRECATED).
+
+  This router is mounted by the registry under ``/api/v1/modules/temperature``.
+  It exists solely to intercept legacy requests from older frontends and
+  safely redirect them to the new Domain-Driven Tools module.
+
+  All live telemetry (reading temperatures) and hardware dispatch (setting
+  targets) is now handled natively by the `tools` module and the core
+  `TemperatureService`.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.455Z
+updatedAt: 2026-12-28T23:01:18.098Z
+anchorHashes:
+  backend/machine/routers/temperature.py#method:INT-0222:set_target: sha256:1ee92c990bceb263

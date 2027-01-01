@@ -9,6 +9,7 @@ class MacroFileService(FileService):
     default_read_only = False
     ALLOWED_EXTENSIONS = (".ngc", ".py")
 
+    # @intent:INT-0131 Manages the macros: .ngc subroutines and .py macros
     @classmethod
     def macro_filter(cls, name: str) -> bool:
         return name.lower().endswith(cls.ALLOWED_EXTENSIONS)

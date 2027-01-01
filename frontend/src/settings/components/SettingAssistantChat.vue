@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // Settings → Assistant: the in-app assistant's Anthropic API key (write-only),
-// model and effort. Saved on the system service (not in the UI settings,
-// which the agent can read); a change re-installs the chat panel's agent.
+// model and effort.
 
 import { onMounted, ref } from "vue";
 
@@ -26,6 +25,7 @@ const EFFORT_LABEL: Record<string, string> = {
   high: "High (think harder)",
 };
 
+// @intent:INT-0502 Settings → Assistant
 async function load(): Promise<void> {
   try {
     config.value = await assistantFacade.config();
@@ -35,6 +35,7 @@ async function load(): Promise<void> {
   }
 }
 
+// @intent:INT-0502 Settings → Assistant
 async function save(change: { apiKey?: string; model?: string; effort?: string }, done: string): Promise<void> {
   saving.value = true;
   const { result, config: next } = await assistantFacade.updateConfig(change);
@@ -48,6 +49,7 @@ async function save(change: { apiKey?: string; model?: string; effort?: string }
   }
 }
 
+// @intent:INT-0502 Settings → Assistant
 function saveKey(): void {
   const key = keyInput.value.trim();
   if (key) void save({ apiKey: key }, "API key saved. The assistant panel now answers with Claude.");
@@ -89,7 +91,7 @@ onMounted(load);
           <button
             type="submit"
             data-testid="assistant-key-save"
-            class="shrink-0 rounded bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-40"
+            class="shrink-0 rounded bg-blue-600 px-3 py-1 text-xs font-semibold text-on-primary hover:bg-blue-500 disabled:opacity-40"
             :disabled="saving || !keyInput.trim()"
           >
             Save key
@@ -98,7 +100,7 @@ onMounted(load);
             v-if="config.keySource === 'stored'"
             type="button"
             data-testid="assistant-key-remove"
-            class="shrink-0 rounded bg-gray-700 px-3 py-1 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-40"
+            class="shrink-0 rounded bg-gray-700 px-3 py-1 text-xs font-semibold text-strong hover:bg-red-600 hover:text-white disabled:opacity-40"
             :disabled="saving"
             @click="save({ apiKey: '' }, 'API key removed.')"
           >

@@ -50,7 +50,7 @@ test("the jog slider top is log10(max axis velocity), not a constant", () => {
   const jog = read("components/machine/JogControls.vue");
   assert.doesNotMatch(jog, /MAX_JOG_SPEED/);
   assert.match(jog, /Math\.log10\(maxAxisVelocity\.value\)/);
-  assert.match(jog, /:max="maxSliderPos \?\? undefined"\s*:disabled="maxSliderPos === null"/);
+  assert.match(jog, /:max="maxSpeed === null \? undefined : toSlider\(maxSpeed, scale\)"\s*:disabled="maxSpeed === null"/);
 });
 
 test("the Max Speed slider top is max axis velocity in the chosen speed unit", () => {

@@ -1,23 +1,4 @@
-"""Slicer-embedded thumbnail extraction for G-code files.
-
-Cura, PrusaSlicer and OrcaSlicer all embed a preview image at the top
-of the exported program as a comment block carrying a base64 PNG:
-
-    ; thumbnail begin 220x124 51234
-    iVBORw0KGgoAAAANSUhEUg...
-    iVBORw0KGgoAAAANSUhEUg...
-    ; thumbnail end
-
-Cura's OctoPrint-metadata plugin additionally wraps the blocks in
-``;THUMBNAIL_BLOCK_START`` / ``;THUMBNAIL_BLOCK_END`` comment lines —
-those are ignored here; the inner ``; thumbnail begin/end`` blocks are
-the payload either way.
-
-:func:`extract_thumbnail` returns the *largest* block (most
-detail for a preview icon), validated as real base64, as a
-``data:image/png;base64,…`` URL ready for an ``<img src>``. Malformed
-blocks are skipped; a file without any thumbnail yields ``None``.
-"""
+"""Slicer-embedded thumbnail extraction for G-code files."""
 
 from __future__ import annotations
 
@@ -26,6 +7,8 @@ import binascii
 import re
 from typing import Any, Dict, List, Optional
 
+# Cura wraps the block in ``;THUMBNAIL_BLOCK_START`` / ``_END``: ignored, the
+# begin / end lines inside are the same.
 # "; thumbnail begin 220x124 51234" — the trailing byte-length token
 # is optional and unvalidated (some slicers omit it). The underscore
 # variant ("thumbnail_begin") is accepted for tolerance.
@@ -36,6 +19,7 @@ _BEGIN_RE = re.compile(
 _END_RE = re.compile(r"^\s*;\s*thumbnail\s+_?end\s*$", re.IGNORECASE)
 
 
+# @intent:INT-0293 Slicer-embedded thumbnail extraction for G-code files
 def extract_thumbnail(text: str) -> Optional[Dict[str, Any]]:
     """Extract the largest embedded thumbnail from G-code text.
 

@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0449
+title: Speed override entity
+status: ACTIVE
+language: typescript
+framework: vue
+layer: entity
+symbolName: SpeedOverride
+symbolKind: file
+reason: |-
+  Speed override entity. Mirrors ``SpeedOverrideResponse`` from the
+  base-thread snapshot (1 Hz): what LinuxCNC actually applies, read back
+  from its status channel — not what the UI last requested.
+
+    * ``feedOverride`` — ``stat.feedrate`` as a fraction (1.0 = 100 %).
+    * ``maxVelocity``  — ``stat.max_velocity``, the absolute speed cap
+                         in mm/s.
+
+  ``null`` = not reported (LinuxCNC offline / not polled yet) — never a
+  guessed 100 % or speed. The ``...Percent`` / ``...MmPerMin`` getters
+  are the units the speed sliders work in.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.542Z
+updatedAt: 2026-12-28T23:01:18.195Z
+anchorHashes:
+  frontend/src/entities/axis/SpeedOverride.ts#method:INT-0449:finiteOrNull: sha256:d9466ce38d052b1f

@@ -1,14 +1,7 @@
-"""Parallel-port MCU: base emission + pin routing.
-
-`.agent/component/mcu_parallelport.md` § 3 (base `loadrt`/`addf`) and
-§ 4 (the pin router — class A, step/dir realtime). Single-port only:
-``port_index`` is always ``0``, matching the spec's
-``computed.port_index = 0``.
-"""
+"""Parallel-port MCU: base emission + pin routing."""
 
 from __future__ import annotations
 
-from typing import Any
 
 from models.machineconfig.HalFragmentModels import (
     RouterMcu,
@@ -18,6 +11,7 @@ from models.machineconfig.HalFragmentModels import (
     PinRequest,
     PinRole,
 )
+from ..netlist import get_signal
 
 _PORT_INDEX = 0
 
@@ -35,6 +29,7 @@ _INPUT_ROLES = {PinRole.ENDSTOP, PinRole.DIGITAL_IN}
 class ParportRouterMapper:
     """Routes :class:`PinRequest` entries whose ``pin.mcu_id`` is this MCU."""
 
+    # @intent:INT-0334 Parallel-port MCU: base emission + pin routing
     @staticmethod
     def base_fragment(target: RouterMcu) -> HalFragment:
         """§ 3 — the driver load, independent of what ends up wired to it.
@@ -59,6 +54,7 @@ class ParportRouterMapper:
             ],
         )
 
+    # @intent:INT-0334 Parallel-port MCU: base emission + pin routing
     @staticmethod
     def route(requests: list[PinRequest]) -> HalFragment:
         """§ 4 — one `net` (+ `setp`) pair per request."""
@@ -71,9 +67,7 @@ class ParportRouterMapper:
             invert = "1" if request.pin.invert and request.role is not PinRole.DIR else "0"
 
             if request.role in _OUTPUT_ROLES:
-                fragment.nets.append(
-                    f"net {request.signal} => parport.{_PORT_INDEX}.pin-{pin_id}-out"
-                )
+                get_signal(request.signal).read(f"parport.{_PORT_INDEX}.pin-{pin_id}-out")
                 if request.role is PinRole.STEP:
                     fragment.setp.append(
                         f"setp parport.{_PORT_INDEX}.pin-{pin_id}-out-reset 1"
@@ -83,12 +77,11 @@ class ParportRouterMapper:
                 )
             elif request.role in _INPUT_ROLES:
                 suffix = "in-not" if request.pin.invert else "in"
-                fragment.nets.append(
-                    f"net {request.signal} <= parport.{_PORT_INDEX}.pin-{pin_id}-{suffix}"
-                )
+                get_signal(request.signal).write(f"parport.{_PORT_INDEX}.pin-{pin_id}-{suffix}")
 
         return fragment
 
+    # @intent:INT-0334 Parallel-port MCU: base emission + pin routing
     @staticmethod
     def _normalize_pin_id(pin_id: str) -> str:
         """`"2"` -> `"02"` — parport pins are two digits (`pin-NN-*`).

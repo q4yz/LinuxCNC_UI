@@ -17,6 +17,7 @@ const error = ref('')
 const auth = useAuthStore()
 const canDelete = computed(() => auth.can('files.write'))
 
+// @intent:INT-0392 The Files page's Statistics tab
 async function load(): Promise<void> {
   loading.value = true
   try {
@@ -31,6 +32,7 @@ async function load(): Promise<void> {
   }
 }
 
+// @intent:INT-0392 The Files page's Statistics tab
 async function remove(job: JobRecord): Promise<void> {
   try {
     await jobsFacade.remove(job.id)
@@ -40,6 +42,7 @@ async function remove(job: JobRecord): Promise<void> {
   }
 }
 
+// @intent:INT-0392 The Files page's Statistics tab
 async function clearAll(): Promise<void> {
   const ok = await useConfirm({
     title: 'Clear the statistics',
@@ -77,7 +80,7 @@ const tiles = computed(() => {
   return [
     { label: 'Prints', value: String(t.jobs) },
     { label: 'Completed', value: `${t.by_result.completed ?? 0} (${successRate.value})` },
-    { label: 'Print time', value: formatDuration(t.print_time_s) },
+    { label: 'Run time', value: formatDuration(t.print_time_s) },
     { label: 'Filament', value: formatFilament(t.filament_mm) },
     { label: 'Longest print', value: t.longest_s ? formatDuration(t.longest_s) : '–' },
     {

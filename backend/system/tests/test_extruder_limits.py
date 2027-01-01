@@ -13,6 +13,7 @@ from MachineConfigParser import InvalidValueError, MachineConfigParser
 from services.halcompiler import compile_machine_hal
 from services.machineconfig import AxisBuilder, AxisMappingPolicy
 from services.machineconfig.hardware_json_generator import build_hardware_json
+from tests.hal_wires import wires
 
 PROFILE = open("tests/fixtures/profiles/corexy_can_extruder.cfg").read()
 
@@ -59,6 +60,6 @@ def test_extrude_only_limits_must_be_positive(bad):
 def test_pressure_advance_gets_the_head_speed_and_the_limit():
     hal = compile_machine_hal(build_hardware_json(MachineConfigParser().parse_string(PROFILE), "m")).splitlines()
     comp = "extruder-heater_extruder"
-    assert f"net heater_extruder-vel-x joint.0.vel-cmd => {comp}.vel-x" in hal
-    assert f"net heater_extruder-vel-y joint.1.vel-cmd => {comp}.vel-y" in hal
+    assert f"net heater_extruder-vel-x joint.0.vel-cmd => {comp}.vel-x" in wires(hal)
+    assert f"net heater_extruder-vel-y joint.1.vel-cmd => {comp}.vel-y" in wires(hal)
     assert f"setp {comp}.max-velocity [JOINT_5]MAX_VELOCITY" in hal

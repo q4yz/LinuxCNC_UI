@@ -1,0 +1,73 @@
+schemaVersion: 1
+id: INT-0535
+title: Macros module Pinia store
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: macrosStore
+symbolKind: file
+reason: |-
+  Macros module Pinia store. Fronts ``macrosFacade`` (which wraps
+  the OpenAPI-generated ``ModulesMacrosService``) with state +
+  cached payload + convenience actions.
+
+  The ``kind`` values share the same router, distinguished by the
+  ``?kind=`` query parameter (the ``.macro`` format was removed):
+
+    ``"py"``    — ``<repo>/macros/<name>.py``: ``run(m)`` in its own
+                   process (the machine backend's PythonMacroService).
+    ``"ngc"``   — ``<repo>/macros/<name>.ngc`` (LinuxCNC native
+                   O-word subroutine). Dispatched via the same
+                   endpoint with ``?kind=ngc`` — the backend issues
+                   a single ``o<{name}> call`` MDI command.
+    ``"mcode"`` — ``<repo>/machine_config/m_codes/<name>`` (bare
+                   ``M<num>`` file in the canonical LinuxCNC
+                   ``USER_M_PATH`` range, M100..M199). No "Run"
+                   affordance — the interpreter dispatches these on
+                   ``M<num>`` MDI; the UI only manages the file.
+
+  List storage is **per-kind**: each kind owns its own ``ref`` so
+  that ``loadList(kind)`` never empties the others. The previous
+  implementation funnelled every listing through a single ``macros``
+  array; ``loadList('mcode')`` would clobber the macro / ngc rows
+  that ``MacroPanel`` was rendering. Splitting the container fixes
+  that race without resorting to merge-instead-of-replace logic.
+
+  Every manual-write action (``saveMacro``, ``deleteMacro``,
+  ``runMacro``, ``runMacroOfKind``) returns a ``Promise<CommandResult>``
+  so the UI layer has a uniform response; failures are routed
+  through ``reportCommandFailure``. Reads keep their legacy return
+  shapes (``string|null`` for ``readMacro`` / ``ensureMacroContent``,
+  array for ``loadList`` / ``loadAll``).
+
+  ``useConsoleStore`` and ``useMachineStore`` are instantiated lazily
+  inside each action to dodge the cross-store import cycle described
+  in ``.agent/LESSONS_LEARNED.md`` § 2.4.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.557Z
+updatedAt: 2026-12-29T10:28:06.874Z
+anchorHashes:
+  frontend/src/stores/macrosStore.ts#method:INT-0535:describeError: sha256:14f951e0e7ab98d2
+  frontend/src/stores/macrosStore.ts#method:INT-0535:normalizeEmpty: sha256:0fb9e2e318dcbfb9
+  frontend/src/stores/macrosStore.ts#method:INT-0535:normalizeListEntries: sha256:0c0750ca9b4eb50f
+  frontend/src/stores/macrosStore.ts#method:INT-0535:counterPayload: sha256:7c52a4e0070e6f8c
+  frontend/src/stores/macrosStore.ts#method:INT-0535:noteRestartNeeded: sha256:aa4b1cb24597beaa
+  frontend/src/stores/macrosStore.ts#method:INT-0535:failureFromLegacy: sha256:1370fdaabc97280d
+  frontend/src/stores/macrosStore.ts#method:INT-0535:failureFromError: sha256:91d1576cf89c1d07
+  frontend/src/stores/macrosStore.ts#method:INT-0535:listRefFor: sha256:5c87dfe1f6c6f910
+  frontend/src/stores/macrosStore.ts#method:INT-0535:loadList: sha256:c461bb159d74eb33
+  frontend/src/stores/macrosStore.ts#method:INT-0535:loadAll: sha256:f37fc4fc222ab1f1
+  frontend/src/stores/macrosStore.ts#method:INT-0535:cacheKey: sha256:9aec3be4612be53e
+  frontend/src/stores/macrosStore.ts#method:INT-0535:readMacro: sha256:d221b0b90d161dd6
+  frontend/src/stores/macrosStore.ts#method:INT-0535:ensureMacroContent: sha256:3c958d481d6db3ff
+  frontend/src/stores/macrosStore.ts#method:INT-0535:saveMacro: sha256:1c74b19b34fe9ebb
+  frontend/src/stores/macrosStore.ts#method:INT-0535:deleteMacro: sha256:e25a8608bb7ca6d7
+  frontend/src/stores/macrosStore.ts#method:INT-0535:runMacro: sha256:05afc3c4fd4bff70
+  frontend/src/stores/macrosStore.ts#method:INT-0535:runMacroOfKind: sha256:2861fc3ef2f7dff8
+  frontend/src/stores/macrosStore.ts#method:INT-0535:stopMacro: sha256:a82266f3d1e6c595

@@ -1,25 +1,10 @@
-"""Merge runs of short printing moves into longer lines (before conversion).
-
-Slicers write curved walls as hundreds of 0.1-0.3 mm lines (the model's
-mesh facets; arc fitting rarely fits an outer wall). LinuxCNC 2.9 cannot
-build a blend arc between such short lines (each one is used up by the
-blend at its other end) and takes the joint at its "tangent kink" speed:
-the tool nearly stops at many joints and the nozzle leaves a bump.
-
-:func:`merge_short_moves` replaces a run of consecutive printing moves
-with one line from the run's start to its end when every point of the run
-stays within :data:`MERGE_TOLERANCE_MM` of that line. The filament is
-kept: the merged line carries the run's whole extrusion. A run ends at
-anything that is not a plain printing move: a comment (feature or layer
-change, object marker), a travel or retraction, Z, a new feed rate, an
-arc, a change of the extrusion per mm (a different line width), or a
-backwards step.
-"""
+"""Merge runs of short printing moves into longer lines (before conversion)."""
 from __future__ import annotations
 
 import math
 import re
 from dataclasses import dataclass, field
+from typing import Iterable, Iterator
 
 #: The most a merged line may move a point of the slicer's path (mm): the
 #: default of the machine-wide setting ``slicer.merge_tolerance``.
@@ -46,6 +31,7 @@ ARC_RADIUS_MATCH_MM = 1e-4
 _WORD = re.compile(r"([A-Za-z])\s*([-+]?(?:\d+\.?\d*|\.\d+))")
 
 
+# @intent:INT-0026 Runs of short printing moves are merged into lines within a chord tolerance
 def _fmt(value: float) -> str:
     text = f"{value:.5f}".rstrip("0").rstrip(".")
     return "0" if text in ("", "-0") else text
@@ -73,6 +59,7 @@ class _Run:
     e_sum: float = 0.0
     e_end: float = 0.0
     arc: tuple[bool, float, float] | None = None  # (cw, i_off, j_off) when fitted as G2/G3
+    first_raw: str = ""
 
 
 @dataclass
@@ -82,11 +69,13 @@ class MergeResult:
     #: line indexes merged into a later line (dropped)
     drop: set[int]
 
+    # @intent:INT-0026 Runs of short printing moves are merged into lines within a chord tolerance
     @property
     def merged(self) -> int:
         return len(self.drop)
 
 
+# @intent:INT-0026 Runs of short printing moves are merged into lines within a chord tolerance
 def _distance_to_chord(p: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> tuple[float, float]:
     """``(distance from p to segment a-b, p's position along it 0..1)``."""
     dx, dy = b[0] - a[0], b[1] - a[1]
@@ -98,6 +87,7 @@ def _distance_to_chord(p: tuple[float, float], a: tuple[float, float], b: tuple[
     return math.hypot(p[0] - (a[0] + tc * dx), p[1] - (a[1] + tc * dy)), t
 
 
+# @intent:INT-0026 Runs of short printing moves are merged into lines within a chord tolerance
 def _fits(run: _Run, end: tuple[float, float], tolerance: float) -> bool:
     """Every point of ``run`` within ``tolerance`` of the line start-end,
     in order along it."""
@@ -110,6 +100,7 @@ def _fits(run: _Run, end: tuple[float, float], tolerance: float) -> bool:
     return True
 
 
+# @intent:INT-0026 Runs of short printing moves are merged into lines within a chord tolerance
 def _fit_arc(start: tuple[float, float], points: list[tuple[float, float]], end: tuple[float, float],
              tolerance: float) -> tuple[bool, float, float] | None:
     """Fit a G2/G3 circular arc to ``[start, *points, end]`` within
@@ -154,6 +145,7 @@ def _fit_arc(start: tuple[float, float], points: list[tuple[float, float]], end:
     return cw, i_f, j_f
 
 
+# @intent:INT-0026 Runs of short printing moves are merged into lines within a chord tolerance
 def merge_short_moves(lines: list[str], tolerance: float = MERGE_TOLERANCE_MM) -> MergeResult:
     """Find the runs to merge in the slicer's ``lines`` (see the module
     docstring). ``lines`` is not changed."""
@@ -162,6 +154,7 @@ def merge_short_moves(lines: list[str], tolerance: float = MERGE_TOLERANCE_MM) -
     run: _Run | None = None
     emitted_arc = False
 
+    # @intent:INT-0026 Runs of short printing moves are merged into lines within a chord tolerance
     def flush() -> None:
         nonlocal run, emitted_arc
         if run is not None and len(run.lines) >= 2:
@@ -235,6 +228,115 @@ def merge_short_moves(lines: list[str], tolerance: float = MERGE_TOLERANCE_MM) -
     return result
 
 
+# @intent:INT-0026 Runs of short printing moves are merged into lines within a chord tolerance
+def iter_merged_lines(
+    lines: "Iterable[str]",
+    tolerance: float = MERGE_TOLERANCE_MM,
+    stats: list[int] | None = None,
+) -> "Iterator[tuple[int, str]]":
+    """Streaming counterpart of :func:`merge_short_moves`: yields
+    ``(1-based line number, line)`` keeping at most :data:`MAX_RUN` moves
+    in memory. If ``stats`` is a 1-element list, ``stats[0]`` is
+    incremented by the number of merged (dropped) moves."""
+    modal = _Modal()
+    run: _Run | None = None
+    emitted_arc = False
+    pending_blanks: list[tuple[int, str]] = []
+
+    # @intent:INT-0026 Runs of short printing moves are merged into lines within a chord tolerance
+    def flush() -> "Iterator[tuple[int, str]]":
+        nonlocal run, emitted_arc
+        if run is not None and len(run.lines) >= 2:
+            end = run.points[-1]
+            e = run.e_sum if modal.e_relative else run.e_end
+            if run.arc is not None:
+                cw, i_off, j_off = run.arc
+                code = "G2" if cw else "G3"
+                words = [f"{code} X{_fmt(end[0])} Y{_fmt(end[1])} I{_fmt(i_off)} J{_fmt(j_off)} E{_fmt(e)}"]
+                emitted_arc = True
+            else:
+                words = [f"G1 X{_fmt(end[0])} Y{_fmt(end[1])} E{_fmt(e)}"]
+                emitted_arc = False
+            if run.feed_word is not None:
+                words.append(f"F{run.feed_word}")
+            if stats is not None:
+                stats[0] += len(run.lines) - 1
+            out = (run.lines[-1], " ".join(words))
+            run = None
+            yield out
+        elif run is not None and len(run.lines) == 1:
+            line_raw = run.first_raw
+            if emitted_arc:
+                if not re.match(r"^\s*G0*[0-3]\b", line_raw, re.IGNORECASE):
+                    line_raw = "G1 " + line_raw.lstrip()
+                emitted_arc = False
+            out = (run.lines[0], line_raw)
+            run = None
+            yield out
+        else:
+            run = None
+        if pending_blanks:
+            yield from pending_blanks
+            pending_blanks.clear()
+
+    for number, raw in enumerate(lines, start=1):
+        code, _, comment = raw.partition(";")
+        words = [(letter.upper(), value) for letter, value in _WORD.findall(code)]
+        if not words:
+            if comment or raw.strip():
+                yield from flush()
+                yield number, raw
+            elif run is not None:
+                pending_blanks.append((number, raw))
+            else:
+                yield number, raw
+            continue
+        letters = {letter for letter, _ in words}
+        values = {letter: value for letter, value in words}
+        g_words = [float(value) for letter, value in words if letter == "G"]
+        m_words = [float(value) for letter, value in words if letter == "M"]
+
+        candidate = _printing_move(words, letters, values, g_words, comment, modal, run)
+        if candidate is None:
+            yield from flush()
+            out_line = raw
+            if emitted_arc and (g_words or (letters & {"X", "Y", "Z"})):
+                if not g_words and modal.motion == 1:
+                    out_line = "G1 " + raw.lstrip()
+                emitted_arc = False
+            _track(words, values, g_words, m_words, modal)
+            yield number, out_line
+            continue
+
+        x, y, de, length = candidate
+        point = (x, y)
+        if run is not None:
+            ratio_ok = (
+                len(run.lines) < MAX_RUN
+                and abs(de - run.ratio * length) <= RATIO_TOLERANCE * run.ratio * length + E_ROUNDING
+            )
+            if ratio_ok and _fits(run, point, tolerance):
+                run.arc = None
+            elif ratio_ok and (arc := _fit_arc(run.start, run.points, point, tolerance)) is not None:
+                run.arc = arc
+            else:
+                yield from flush()
+        if pending_blanks:
+            yield from pending_blanks
+            pending_blanks.clear()
+        if run is None and modal.x is not None and modal.y is not None:
+            run = _Run(start=(modal.x, modal.y), feed_word=values.get("F"), ratio=de / length, first_raw=raw)
+        if run is not None:
+            run.lines.append(number)
+            run.points.append(point)
+            run.e_sum += de
+        _track(words, values, g_words, m_words, modal)
+        if run is not None:
+            run.e_end = modal.e
+    yield from flush()
+
+
+# @intent:INT-0026 Runs of short printing moves are merged into lines within a chord tolerance
 def _printing_move(words, letters, values, g_words, comment, modal: _Modal, run: _Run | None):
     """``(x, y, e delta, length)`` when this line is a plain printing move
     that may join a run, else ``None``."""
@@ -261,6 +363,7 @@ def _printing_move(words, letters, values, g_words, comment, modal: _Modal, run:
     return x, y, de, length
 
 
+# @intent:INT-0026 Runs of short printing moves are merged into lines within a chord tolerance
 def _track(words, values, g_words, m_words, modal: _Modal) -> None:
     """Follow the modal state and the position like the printer would."""
     for m in m_words:

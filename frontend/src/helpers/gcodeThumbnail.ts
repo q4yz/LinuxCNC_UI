@@ -1,26 +1,4 @@
 // Slicer-style thumbnail generation for G-code uploads.
-//
-// Cura / PrusaSlicer / Orca embed a preview PNG at the top of the
-// exported program as a base64 comment block. Files sliced without
-// one (or hand-written) get the same treatment here at upload time:
-// the existing toolpath parser (`parsers/gcodeParser.ts` — the same
-// one the coordinate viewer uses) produces the segments, a 2D canvas
-// renders them top-down (X/Y, Z up = looking from Z+ towards Z−),
-// and the standard block is prepended to the text before upload.
-//
-// The block is written INTO the file, so the thumbnail renders
-// everywhere — this app's file list, OctoPrint, any slicer-aware
-// tool. Files that already carry a thumbnail are never modified.
-//
-// Every payload line is chunked to `THUMBNAIL_CHUNK_WIDTH` characters
-// and `;`-prefixed, matching PrusaSlicer's own convention — NOT one
-// giant unbroken line. LinuxCNC's interpreter reads the whole file it
-// runs (unlike this app's own upload-time preview, which never
-// touches the saved file at all); a single line carrying several KB
-// of base64 is exactly the kind of block a real G-code interpreter's
-// line-length limit chokes on. Chunking costs nothing here — each
-// chunk line still parses as a single semicolon-comment, identical in
-// effect to one giant line, just safe for every consumer.
 
 import type { ParsedSegment } from "../parsers/gcodeParser";
 
@@ -31,6 +9,7 @@ const DATA_URL_PREFIX = "data:image/png;base64,";
 export const THUMBNAIL_CHUNK_WIDTH = 76;
 
 /** Split a base64 string into `;`-prefixed lines of at most `width` chars. */
+// @intent:INT-0482 Slicer-style thumbnail generation for G-code uploads
 export function chunkBase64(b64: string, width: number): string {
   const lines: string[] = [];
   for (let i = 0; i < b64.length; i += width) {
@@ -40,6 +19,7 @@ export function chunkBase64(b64: string, width: number): string {
 }
 
 /** True when the text already carries a `; thumbnail begin` block. */
+// @intent:INT-0482 Slicer-style thumbnail generation for G-code uploads
 export function hasEmbeddedThumbnail(text: string): boolean {
   return /^\s*;\s*thumbnail\s+_?begin/im.test(text);
 }
@@ -50,6 +30,7 @@ export function hasEmbeddedThumbnail(text: string): boolean {
  * there are no motion segments or no canvas is available — the file
  * is then left untouched.
  */
+// @intent:INT-0482 Slicer-style thumbnail generation for G-code uploads
 export function buildThumbnailBlock(
   segments: ParsedSegment[],
   width = 220,
@@ -83,7 +64,9 @@ export function buildThumbnailBlock(
   // flip it so +Y in the part reads as up.
   const offsetX = (width - 2 * margin - spanX * scale) / 2 + margin;
   const offsetY = (height - 2 * margin - spanY * scale) / 2 + margin;
+  // @intent:INT-0482 Slicer-style thumbnail generation for G-code uploads
   const toCanvasX = (x: number): number => offsetX + (x - minX) * scale;
+  // @intent:INT-0482 Slicer-style thumbnail generation for G-code uploads
   const toCanvasY = (y: number): number => height - (offsetY + (y - minY) * scale);
 
   const canvas = document.createElement("canvas");
@@ -128,6 +111,7 @@ const PERCENT_WRAPPER_RE = /^%[ \t]*\r?\n/;
  * string logic, independent of {@link buildThumbnailBlock}'s DOM
  * requirement so it's directly testable.
  */
+// @intent:INT-0482 Slicer-style thumbnail generation for G-code uploads
 export function insertThumbnailBlock(text: string, block: string): string {
   const wrapper = text.match(PERCENT_WRAPPER_RE);
   if (wrapper) {
@@ -141,6 +125,7 @@ export function insertThumbnailBlock(text: string, block: string): string {
  * Returns the text with a thumbnail block inserted when it doesn't
  * already carry one — otherwise the text, unchanged.
  */
+// @intent:INT-0482 Slicer-style thumbnail generation for G-code uploads
 export function ensureEmbeddedThumbnail(
   text: string,
   segments: ParsedSegment[],

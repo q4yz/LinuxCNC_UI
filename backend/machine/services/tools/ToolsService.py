@@ -28,6 +28,7 @@ class ToolsService(HalPinService):
     def __init__(self):
         self._halpins_cache: Optional[List[ToolPins]] = None
 
+    # @intent:INT-0072 Tool services dispatch heater, extruder and spindle commands and read their state
     def preload_hal_pins(self) -> None:
         """
         Forces the factory to build the DTOs.
@@ -46,6 +47,7 @@ class ToolsService(HalPinService):
         self._halpins_cache = out
         logging.info("Preloaded %d tool HAL pin mappings.", len(out))
 
+    # @intent:INT-0072 Tool services dispatch heater, extruder and spindle commands and read their state
     def get_halpins(self) -> List[ToolPins]:
         """Returns the pre-built DTOs for your API routes."""
         if self._halpins_cache is None:
@@ -54,10 +56,12 @@ class ToolsService(HalPinService):
 
         return self._halpins_cache or []
 
+    # @intent:INT-0072 Tool services dispatch heater, extruder and spindle commands and read their state
     def get_states(self) -> list[SpindleDigitalStateDTO | SpindleAnalogStateDTO | HeaterStateDTO | ExtruderStateDTO]:
         states = (ToolStateMapper.to_state_dto(halpin) for halpin in self.get_halpins())
         return [state for state in states if state is not None]
 
+    # @intent:INT-0072 Tool services dispatch heater, extruder and spindle commands and read their state
     def get_halpin(self, tool_id: str, expected_type: Type[T]) -> Optional[T]:
         """
         Finds a tool by ID and ensures it matches the requested pin class type.
@@ -75,6 +79,7 @@ class ToolsService(HalPinService):
                 return None
         return None
 
+    # @intent:INT-0072 Tool services dispatch heater, extruder and spindle commands and read their state
     def get_state(self, tool_id: str, expected_pin_type: Type[T]) -> Any:
         """
         Returns the evaluated DTO state for a specific tool.
@@ -86,6 +91,7 @@ class ToolsService(HalPinService):
 
 _tools_service: Optional[ToolsService] = None
 
+# @intent:INT-0072 Tool services dispatch heater, extruder and spindle commands and read their state
 def get_tools_service() -> ToolsService:
     """Lazy module-level singleton (tool telemetry / dispatch facade)."""
     global _tools_service

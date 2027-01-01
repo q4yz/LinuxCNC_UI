@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -81,6 +82,28 @@ function toHit(doc: IntentSearchDocument, score: number): IntentSearchHit {
   };
 }
 
+// The hash embedding of a long text is blurred; a word of the query in the
+// title or the file name says more than one in the text.
+const NAME_WEIGHT = 0.6;
+const TEXT_WEIGHT = 0.3;
+// More than all else together: a query that names an ID wants that intent first.
+const ID_BONUS = 2;
+
+function words(text: string): Set<string> {
+  const spaced = text.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
+  return new Set(spaced.split(/[^\p{L}\p{N}]+/u).filter((word) => word.length > 1));
+}
+
+function wordScore(query: Set<string>, doc: IntentSearchDocument): number {
+  if (!query.size) return 0;
+  const share = (text: string) => {
+    const found = words(text);
+    return [...query].filter((word) => found.has(word)).length / query.size;
+  };
+  const name = [doc.id, doc.title, doc.symbolName ?? '', ...doc.files.map((file) => path.basename(file))].join(' ');
+  return NAME_WEIGHT * share(name) + TEXT_WEIGHT * share(doc.searchableText);
+}
+
 function matchesMetadataFilters(doc: IntentSearchDocument, options: IntentSearchOptions): boolean {
   if (options.language) {
     const want = options.language.trim().toLowerCase();
@@ -156,8 +179,29 @@ export class LocalVectorSearchBackend implements IntentSearchBackend {
   readonly name = 'local-vector';
   private readonly indexFilePath: string;
 
-  constructor(repoRoot: string) {
+  constructor(private readonly repoRoot: string) {
     this.indexFilePath = path.resolve(repoRoot, '.code-factory', 'intent-index.json');
+  }
+
+  /** Changes when a record is added, changed or removed. */
+  private fingerprint(): string {
+    const dir = path.resolve(this.repoRoot, '.code-factory', 'intents');
+    const hash = crypto.createHash('sha256');
+    for (const name of fs.existsSync(dir) ? fs.readdirSync(dir).sort() : []) {
+      const { size, mtimeMs } = fs.statSync(path.join(dir, name));
+      hash.update(`${name}:${size}:${mtimeMs}\n`);
+    }
+    return hash.digest('hex');
+  }
+
+  /** The index is missing or older than the records. */
+  isStale(): boolean {
+    try {
+      const index = JSON.parse(fs.readFileSync(this.indexFilePath, 'utf8')) as { fingerprint?: string };
+      return index.fingerprint !== this.fingerprint();
+    } catch {
+      return true;
+    }
   }
 
   private loadDocs(): IntentSearchDocument[] {
@@ -175,12 +219,15 @@ export class LocalVectorSearchBackend implements IntentSearchBackend {
     dimensions: number
   ): Promise<{ indexed: number; backend: string }> {
     fs.mkdirSync(path.dirname(this.indexFilePath), { recursive: true });
+    // Written beside it first: another session may be reading the index.
+    const partial = `${this.indexFilePath}.${process.pid}`;
     fs.writeFileSync(
-      this.indexFilePath,
+      partial,
       JSON.stringify(
         {
           schemaVersion: CURRENT_INTENT_SCHEMA_VERSION,
           indexedAt: new Date().toISOString(),
+          fingerprint: this.fingerprint(),
           dimensions,
           documents: docs,
         },
@@ -189,26 +236,30 @@ export class LocalVectorSearchBackend implements IntentSearchBackend {
       ),
       'utf8'
     );
+    fs.renameSync(partial, this.indexFilePath);
     return { indexed: docs.length, backend: this.name };
   }
 
   async search(
-    _queryText: string,
+    queryText: string,
     queryVector: number[],
     options: IntentSearchOptions = {}
   ): Promise<IntentSearchHit[]> {
     const docs = this.loadDocs();
     const topK = options.topK ?? 10;
     const minScore = options.minScore ?? 0.05;
+    const queryWords = words(queryText);
+    const queryIds = new Set(queryText.toUpperCase().match(/[A-Z0-9_]+-\d+/g) ?? []);
 
     const scored: IntentSearchHit[] = [];
     for (const doc of docs) {
       if (!matchesMetadataFilters(doc, options)) {
         continue;
       }
-      const sim = cosineSimilarity(queryVector, doc.embedding);
-      if (sim >= minScore) {
-        scored.push(toHit(doc, sim));
+      const score = cosineSimilarity(queryVector, doc.embedding) + wordScore(queryWords, doc)
+        + (queryIds.has(doc.id.toUpperCase()) ? ID_BONUS : 0);
+      if (score >= minScore) {
+        scored.push(toHit(doc, score));
       }
     }
 
@@ -634,11 +685,8 @@ export class IntentSearchService {
     options: IntentSearchOptions = {},
     backend: IntentSearchBackend = createSearchBackendFromEnv(repoRoot)
   ): Promise<IntentSearchHit[]> {
-    if (backend instanceof LocalVectorSearchBackend) {
-      const idxPath = path.resolve(repoRoot, '.code-factory', 'intent-index.json');
-      if (!fs.existsSync(idxPath)) {
-        await this.indexRepo(repoRoot, backend);
-      }
+    if (backend instanceof LocalVectorSearchBackend && backend.isStale()) {
+      await this.indexRepo(repoRoot, backend);
     }
     const [queryVector] = await this.embedder.embed([query]);
     return backend.search(query, queryVector, options);
@@ -649,11 +697,8 @@ export class IntentSearchService {
     options: FindSimilarOptions = {},
     backend: IntentSearchBackend = createSearchBackendFromEnv(repoRoot)
   ): Promise<SimilarIntentPair[]> {
-    if (backend instanceof LocalVectorSearchBackend) {
-      const idxPath = path.resolve(repoRoot, '.code-factory', 'intent-index.json');
-      if (!fs.existsSync(idxPath)) {
-        await this.indexRepo(repoRoot, backend);
-      }
+    if (backend instanceof LocalVectorSearchBackend && backend.isStale()) {
+      await this.indexRepo(repoRoot, backend);
     }
     return backend.findSimilarPairs(options);
   }

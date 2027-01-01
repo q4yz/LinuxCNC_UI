@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0183
+title: HeaterMapper
+status: ACTIVE
+language: python
+framework: fastapi
+layer: mapper
+symbolName: HeaterMapper
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.447Z
+updatedAt: 2026-12-28T23:01:18.081Z
+anchorHashes:
+  backend/common/mappers/tools/HeaterMapper.py#method:INT-0183:from_dict_to_HeaterPins: sha256:9eeae329e167658f
+  backend/common/mappers/tools/HeaterMapper.py#method:INT-0183:to_state_dto: sha256:38299ef64b8ff362
+  backend/common/mappers/tools/HeaterMapper.py#method:INT-0183:from_command_to_settings_dto: sha256:353b500cc9d0588b
+  backend/common/mappers/tools/HeaterMapper.py#method:INT-0183:to_response: sha256:ff0420aab3887dd5

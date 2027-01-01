@@ -1,16 +1,4 @@
-"""One problem found while checking a machine for compilability.
-
-Diagnostics are *collected*, not raised. A config with six problems
-should report six — the operator fixes them in one pass instead of
-recompiling to discover the next one. That mirrors how the parser's
-``ConfigValidationError`` hierarchy already carries a ``kind``
-discriminator for the HTTP layer, except a validator run returns a
-list rather than stopping at the first fault.
-
-Codes are the ``E_*`` / ``W_*`` identifiers defined in
-``.agent/component/README.md`` § 3 and in each component template's
-routing section.
-"""
+"""One problem found while checking a machine for compilability."""
 
 from __future__ import annotations
 
@@ -39,6 +27,7 @@ class Diagnostic:
     message: str
     where: str | None = None
 
+    # @intent:INT-0191 One problem found while checking a machine for compilability
     @property
     def is_error(self) -> bool:
         return self.severity is Severity.ERROR

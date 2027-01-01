@@ -29,9 +29,12 @@ scripts/update.sh --mode commit
 scripts/update.sh --mode release [--tag v1.2.0]
 ```
 
-After an update: rebuild the HAL components when `update.sh` says the Remora fork has new
-commits (`sudo bash scripts/install_hal_components.sh`), generate the machine again when the
-release asks for it ({doc}`compile`), and restart LinuxCNC.
+`update.sh` rebuilds the HAL components by itself when the Remora fork has new commits
+(through the passwordless sudoers rule `install.sh` sets up). On a machine installed before
+that rule, or when `install_hal_components.sh` itself changed, it asks for one manual run:
+`sudo bash scripts/install_hal_components.sh` (and `sudo ./install.sh` once more adds the rule).
+After an update: generate the machine again when the release asks for it ({doc}`compile`),
+and restart LinuxCNC.
 
 ## Installing a CI build
 

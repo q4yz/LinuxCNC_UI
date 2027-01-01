@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0531
+title: console
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: console
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.556Z
+updatedAt: 2026-12-28T23:01:18.229Z
+anchorHashes:
+  frontend/src/stores/console.ts#method:INT-0531:typeToLevel: sha256:986877d5a75b2ffe
+  frontend/src/stores/console.ts#method:INT-0531:_addMessage: sha256:3f24bce75600fef0
+  frontend/src/stores/console.ts#method:INT-0531:_emitToast: sha256:b28a2b05aee109e3
+  frontend/src/stores/console.ts#method:INT-0531:error: sha256:30e93c21875b65d9
+  frontend/src/stores/console.ts#method:INT-0531:info: sha256:aba4c02a67bc2789
+  frontend/src/stores/console.ts#method:INT-0531:debug: sha256:976b49e73ef3d9f6
+  frontend/src/stores/console.ts#method:INT-0531:warning: sha256:de175c4d43d2ef8d
+  frontend/src/stores/console.ts#method:INT-0531:command: sha256:6592e674ab99da1d
+  frontend/src/stores/console.ts#method:INT-0531:success: sha256:a45635573350dcef
+  frontend/src/stores/console.ts#method:INT-0531:setFilterLevel: sha256:b0999805f8d5dbd6
+  frontend/src/stores/console.ts#method:INT-0531:clearMessages: sha256:81b72c3f8282fca5

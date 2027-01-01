@@ -1,6 +1,4 @@
-// Typed wrapper for entity ids. Newtype-style: keeps the value
-// private, exposes it via a getter so the rest of the app cannot
-// accidentally compare a string to a different string type.
+// Typed wrapper for entity ids.
 
 export class EntityId {
   private _value: string;
@@ -24,10 +22,12 @@ export class EntityId {
     return this._value;
   }
 
+  // @intent:INT-0451 Typed wrapper for entity ids
   toString() {
     return this._value;
   }
 
+  // @intent:INT-0451 Typed wrapper for entity ids
   equals(other: unknown): boolean {
     return other instanceof EntityId && other._value === this._value;
   }

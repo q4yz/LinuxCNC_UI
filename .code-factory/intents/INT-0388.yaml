@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: INT-0388
+title: "Pure oscilloscope math: trigger search, window placement, scaling"
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: scopeMath
+symbolKind: file
+reason: |-
+  Pure oscilloscope math: trigger search, window placement, scaling.
+  No DOM, no Vue — unit-tested in tests/test-hal-scope.ts.
+
+  Related: INT-0097 (The HAL oscilloscope keeps the last window of samples and triggers with pure math)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.533Z
+updatedAt: 2026-12-28T23:01:18.169Z
+anchorHashes:
+  frontend/src/components/debug/scope/scopeMath.ts#method:INT-0388:findTrigger: sha256:112b710387b3a9d3
+  frontend/src/components/debug/scope/scopeMath.ts#method:INT-0388:placeWindow: sha256:58427721d6e0f487
+  frontend/src/components/debug/scope/scopeMath.ts#method:INT-0388:niceStep: sha256:7d32af018637e990
+  frontend/src/components/debug/scope/scopeMath.ts#method:INT-0388:stepScale: sha256:acb7ff37699a6412
+  frontend/src/components/debug/scope/scopeMath.ts#method:INT-0388:autoScale: sha256:b1addc046ae90b7b
+  frontend/src/components/debug/scope/scopeMath.ts#method:INT-0388:formatTime: sha256:552b2023989b18f4
+  frontend/src/components/debug/scope/scopeMath.ts#method:INT-0388:formatValue: sha256:e8ba679f34e3b64d

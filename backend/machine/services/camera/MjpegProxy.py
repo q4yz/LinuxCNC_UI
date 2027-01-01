@@ -1,43 +1,4 @@
-"""MJPEG proxy for IP camera URLs.
-
-The camera module previously redirected the browser to the upstream
-IP camera URL via a 302. That worked in the abstract but every
-mainstream browser (Chrome 86+, Firefox, Safari) strips embedded
-credentials (``http://user:pass@host/path``) from cross-origin
-``<img>`` redirects — a credential-leak hardening that turned our
-redirect into a silent 401. The operator's upstream camera returned
-``200 + multipart/x-mixed-replace`` to the original URL but ``401``
-to the credential-stripped redirect, and the dashboard rendered a
-broken-image glyph.
-
-The first iteration of the proxy fix returned a ``StreamingResponse``
-with a hard-coded ``media_type="multipart/x-mixed-replace"`` — which
-broke the second time around because the upstream's ``Content-Type``
-includes a ``;boundary=ipcamera`` parameter that the browser needs
-to parse the multipart stream into frames. Without the boundary the
-browser silently fails to render; with it the live MJPEG stream
-displays correctly.
-
-So this module is structured around :class:`MjpegProxy`, a class
-that opens the upstream connection in ``__aenter__``, captures the
-exact ``Content-Type`` synchronously, then exposes ``iter_bytes()``
-for the FastAPI ``StreamingResponse`` to consume. ``StreamingResponse``
-locks ``media_type`` at construction time, which is why the
-content-type capture has to happen before the response object is
-built — a generator-based shape (the previous design) couldn't
-satisfy that ordering constraint.
-
-Why a dedicated module (vs. inlining in router.py)?
-    The router owns the endpoint surface (``/stream``, ``/devices``,
-    ``/status``); the proxy owns the wire-level async streaming.
-    Splitting them keeps the router's hot path (``spawn_or_reuse``,
-    status diagnostics) free of httpx plumbing, and lets the proxy
-    be unit-tested in isolation with a synthetic httpx client.
-
-RTSP is intentionally rejected by the supervisor's diagnostic layer
-(``rtsp://`` → 503). ``httpx`` cannot consume RTSP; converting RTSP
-to MJPEG requires ffmpeg / gst-launch which is out of scope.
-"""
+"""MJPEG proxy for IP camera URLs."""
 from __future__ import annotations
 
 import logging
@@ -85,6 +46,7 @@ _CREDENTIAL_QUERY_KEYS = {
 }
 
 
+# @intent:INT-0230 MJPEG proxy for IP camera URLs
 def credentials_for(url: str) -> Optional[Tuple[str, str]]:
     """Return the best ``(user, password)`` pair carried by ``url``.
 
@@ -111,6 +73,7 @@ def credentials_for(url: str) -> Optional[Tuple[str, str]]:
     return None
 
 
+# @intent:INT-0230 MJPEG proxy for IP camera URLs
 def redact_url(url: str) -> str:
     """Return ``url`` safe for log lines — credentials masked.
 
@@ -140,6 +103,7 @@ def redact_url(url: str) -> str:
     return parsed._replace(netloc=netloc, query=query).geturl()
 
 
+# @intent:INT-0230 MJPEG proxy for IP camera URLs
 async def send_with_auth_challenge(
     client: "httpx.AsyncClient",
     clean_url: str,
@@ -204,6 +168,7 @@ async def send_with_auth_challenge(
     return await client.send(retry, stream=True, auth=auth)
 
 
+# @intent:INT-0230 MJPEG proxy for IP camera URLs
 def ensure_streamable_content_type(response: "httpx.Response") -> None:
     """Reject HTML responses — a login page, not an MJPEG stream.
 
@@ -223,6 +188,7 @@ def ensure_streamable_content_type(response: "httpx.Response") -> None:
         )
 
 
+# @intent:INT-0230 MJPEG proxy for IP camera URLs
 def split_url(url: str) -> Tuple[str, Optional[httpx.BasicAuth]]:
     """Strip credentials out of ``url`` and return ``(clean_url, auth)``.
 
@@ -250,6 +216,7 @@ def split_url(url: str) -> Tuple[str, Optional[httpx.BasicAuth]]:
     return clean, auth
 
 
+# @intent:INT-0230 MJPEG proxy for IP camera URLs
 def error_message_for_status(status_code: int) -> str:
     """Translate an upstream HTTP status into a single-line operator hint.
 
@@ -361,6 +328,7 @@ class MjpegProxy:
     async def __aexit__(self, *exc) -> None:
         await self._close()
 
+    # @intent:INT-0230 MJPEG proxy for IP camera URLs
     async def _close(self) -> None:
         """Tear down the upstream connection and the httpx client.
 
@@ -382,6 +350,7 @@ class MjpegProxy:
                 logger.debug("MjpegProxy: client.aclose() raised", exc_info=True)
             self._client = None
 
+    # @intent:INT-0230 MJPEG proxy for IP camera URLs
     async def iter_bytes(self) -> AsyncIterator[bytes]:
         """Yield MJPEG bytes verbatim from the open upstream response.
 

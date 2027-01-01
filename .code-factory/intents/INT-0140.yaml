@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0140
+title: A hardcoded configuration value
+status: ACTIVE
+language: python
+framework: fastapi
+layer: dto
+symbolName: StaticHalPin
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0040 (HAL pins are typed DTOs; every write goes through one component connection)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.434Z
+updatedAt: 2026-12-28T23:01:18.063Z
+anchorHashes:
+  backend/common/dtos/pins/StaticHalPin.py#method:INT-0140:get_value: sha256:1d97ab65651631c8
+  backend/common/dtos/pins/StaticHalPin.py#method:INT-0140:get_doc_string: sha256:844bca17eef88e59
+  backend/common/dtos/pins/StaticHalPin.py#method:INT-0140:get_direction: sha256:034916b301a3b2d5
+  backend/common/dtos/pins/StaticHalPin.py#method:INT-0140:get_pin_name: sha256:027e90cbaa19879b

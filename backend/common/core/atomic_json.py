@@ -1,8 +1,4 @@
-"""Crash-safe JSON file writes, shared by every settings store.
-
-Extracted from the former per-module ``SettingsStore._atomic_write`` so
-the UI settings store keeps the exact same durability guarantee.
-"""
+"""Crash-safe JSON file writes, shared by every settings store."""
 from __future__ import annotations
 
 import json
@@ -12,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 
+# @intent:INT-0117 Crash-safe JSON file writes, shared by every settings store
 def atomic_write_json(path: Path, payload: Any) -> None:
     """Write ``payload`` to ``path`` via a temp file + ``os.replace``.
 

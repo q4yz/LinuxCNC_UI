@@ -1,0 +1,40 @@
+schemaVersion: 1
+id: INT-0533
+title: Machine store — cross-module runtime data
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: machine
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.556Z
+updatedAt: 2026-12-28T23:01:18.230Z
+anchorHashes:
+  frontend/src/stores/machine.ts#method:INT-0533:toggleEstop: sha256:f02d3b348bcac93a
+  frontend/src/stores/machine.ts#method:INT-0533:activateEstop: sha256:b955a85cdd7dfcc3
+  frontend/src/stores/machine.ts#method:INT-0533:resetMcus: sha256:61fedf47d5b554eb
+  frontend/src/stores/machine.ts#method:INT-0533:togglePower: sha256:681a091f405af8e6
+  frontend/src/stores/machine.ts#method:INT-0533:jog: sha256:b5c14e016bb7b1b5
+  frontend/src/stores/machine.ts#method:INT-0533:jogContinuous: sha256:0e5e37651394bfc4
+  frontend/src/stores/machine.ts#method:INT-0533:jogStop: sha256:421b8338375dec93
+  frontend/src/stores/machine.ts#method:INT-0533:homeAxis: sha256:898d5b562dbd927c
+  frontend/src/stores/machine.ts#method:INT-0533:homeAll: sha256:27f0647d4685ec70
+  frontend/src/stores/machine.ts#method:INT-0533:setPosition: sha256:137d99a95311bb9e
+  frontend/src/stores/machine.ts#method:INT-0533:setCoordinateSystem: sha256:b01914c00597b24e
+  frontend/src/stores/machine.ts#method:INT-0533:updateAxisSettings: sha256:e72df2445869df81
+  frontend/src/stores/machine.ts#method:INT-0533:startProgram: sha256:9cd5407dfa9894ac
+  frontend/src/stores/machine.ts#method:INT-0533:loadProgram: sha256:f633647106a47e66
+  frontend/src/stores/machine.ts#method:INT-0533:pauseProgram: sha256:874dc9d4368d4de5
+  frontend/src/stores/machine.ts#method:INT-0533:resumeProgram: sha256:b39f3052b41f6f2f
+  frontend/src/stores/machine.ts#method:INT-0533:pauseInspect: sha256:f4b9d9cbaa974b4f
+  frontend/src/stores/machine.ts#method:INT-0533:abortProgram: sha256:8c5e2a1846e3d05f
+  frontend/src/stores/machine.ts#method:INT-0533:unloadProgram: sha256:c3e2dbcf65063fd6
+  frontend/src/stores/machine.ts#method:INT-0533:runProgram: sha256:f1241900d09b3285
+  frontend/src/stores/machine.ts#method:INT-0533:useMachineRefs: sha256:6a1de66777fd196d

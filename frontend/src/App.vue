@@ -2,21 +2,6 @@
 // App shell. Vue Router owns the active view; the sidebar uses
 // ``router.push`` for navigation and ``useRoute().name`` for
 // highlighting the active entry.
-//
-// Machine traffic gating: the machine backend (:8000) can be down
-// while the system backend (:8001) keeps running (split-backend
-// deployment). The ``useMachineOnline`` heartbeat probes
-// ``/api/v1/health`` and this shell starts/stops ALL machine-side
-// traffic on its verdict:
-//
-//   * offline → stop the 1 Hz snapshot poll and close the telemetry
-//     WebSocket immediately (teardown is never debounced — every
-//     second of extra traffic against a dead port is 502 spam).
-//   * online  → wait CONNECT_SETTLE_MS before (re)connecting so the
-//     freshly booted backend has fully bound its routes; probing
-//     health can succeed a fraction of a second before the WS
-//     endpoint accepts connections, and an instant ``connect()``
-//     would kick off the reconnect backoff loop for nothing.
 
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -29,6 +14,8 @@ import ModalConfirmHost from './components/ModalConfirmHost.vue'
 import FloatingPanelHost from './components/FloatingPanelHost.vue'
 import ToastContainer from './components/ToastContainer.vue'
 import UpdateOverlay from './components/UpdateOverlay.vue'
+import BedCheckNotice from './components/vision/BedCheckNotice.vue'
+import SpaghettiNotice from './components/vision/SpaghettiNotice.vue'
 import { useSystemUpdateStore } from './stores/systemUpdate'
 import EStopHeader from './components/EStopHeader.vue'
 import MachineGate from './components/machine/MachineGate.vue'
@@ -81,6 +68,7 @@ const CONNECT_SETTLE_MS = 750
 
 let connectTimer: number | null = null
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 function startMachineTraffic(): void {
   // Idempotent per design (poll handle guard, singleton socket
   // service) — safe to call repeatedly as online flaps.
@@ -88,6 +76,7 @@ function startMachineTraffic(): void {
   servoThreadFacade.connect()
 }
 
+// @intent:INT-0101 The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views
 function stopMachineTraffic(): void {
   if (connectTimer !== null) {
     window.clearTimeout(connectTimer)
@@ -127,7 +116,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="flex flex-col h-screen overflow-hidden bg-gray-900 text-white font-sans">
+  <div class="flex flex-col h-screen overflow-hidden bg-gray-900 text-strong font-sans">
 
     <!-- Global Emergency Stop header. -->
     <EStopHeader />
@@ -172,6 +161,8 @@ onUnmounted(() => {
     <!-- Global Overlays -->
     <FloatingPanelHost />
     <AgentPanel />
+    <BedCheckNotice />
+    <SpaghettiNotice />
     <ModalConfirmHost />
     <UpdateOverlay />
     <ToastContainer />

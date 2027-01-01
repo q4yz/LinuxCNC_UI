@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0507
+title: Editor for a MacroButtonsSetting
+status: ACTIVE
+language: typescript
+framework: vue
+layer: settings
+symbolName: SettingMacroButtons
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0096 (UI settings are typed setting objects in one registry, stored by the backend)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.551Z
+updatedAt: 2026-12-28T23:01:18.219Z
+anchorHashes:
+  frontend/src/settings/components/SettingMacroButtons.vue#method:INT-0507:onUpdate: sha256:be79d9fdf1bc78d6

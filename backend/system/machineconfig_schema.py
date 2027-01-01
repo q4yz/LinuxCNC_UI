@@ -39,6 +39,10 @@ ALLOWED_CONNECTION_TYPES: frozenset[str] = frozenset(
         "parallelport",
         "ethercat",
         "usb_arduino",
+        # A slow IO node on USB serial (Remora node protocol, AMS_PROTOCOL.md):
+        # driven by the userspace HAL component backend/common/io_board.
+        # Also declared as its own section, ``[io_board NAME]``.
+        "io_board",
         "dummy",
     }
 )
@@ -48,6 +52,7 @@ class SectionKind(str, Enum):
     """Supported machine-configuration section types."""
 
     MCU = "mcu"
+    IO_BOARD = "io_board"
     PRINTER = "printer"
     STEPPER = "stepper"
     ENDSTOP_SWITCH = "endstop_switch"
@@ -71,15 +76,16 @@ class SectionKind(str, Enum):
     ADXL345 = "adxl345"
     FILAMENT_CHANGE = "filament_change"
     ADAPTIVE_PURGE = "adaptive_purge"
-    ACE = "ace"
     AMS = "ams"
     AMS_SLOT = "ams_slot"
+    IO_STEPPER = "io_stepper"
     HOMING_OVERRIDE = "homing_override"
     SAFE_Z_HOME = "safe_z_home"
     Z_TILT = "z_tilt"
     NEOPIXEL = "neopixel"
     OUTPUT_PIN = "output_pin"
     INPUT_PIN = "input_pin"
+    ANALOG_INPUT = "analog_input"
     TEMPERATURE_SENSOR = "temperature_sensor"
 
 
@@ -275,24 +281,30 @@ FILAMENT_CHANGE_KEYS = frozenset({
 ADAPTIVE_PURGE_KEYS = frozenset({
     "purge_height", "tip_distance", "purge_margin", "purge_amount", "flow_rate",
 })
-# Not Klipper core: the Anycubic ACE Pro filament unit (services/filament,
-# machine_config/m_codes/ace_change.ngc). The sensors are [input_pin] names.
-ACE_KEYS = frozenset({
-    "serial", "toolhead_sensor", "hub_sensor",
+# Not Klipper: an AMS, a filament changer using [io_board] pins
+# (machine_config/m_codes/ams_change.ngc). The sensors are [input_pin] names;
+# each slot's motor and sensor is an [ams_slot <n>] section (n = 0 ... 3,
+# the slicer's T<n>) with ordinary MCU-prefixed pins (e.g. ams:PC2).
+AMS_KEYS = frozenset({
+    "toolhead_sensor", "hub_sensor",
     "bowden_length", "feed_speed", "retract_speed", "approach_length", "approach_speed", "unload_length",
     "timeout",
     "park_x", "park_y", "z_lift",
     "cutter_start_x", "cutter_start_y", "cutter_end_x", "cutter_end_y", "cutter_speed", "cut_retract",
     "sensor_to_nozzle", "load_speed", "purge_length", "purge_speed",
+    "accel", "enable_pin", "enable_output",
+    "buffer", "buffer_neutral", "buffer_tension", "buffer_speed", "buffer_limit",
+    "feed_source", "feed_ratio",
 })
-# Not Klipper: an AMS, a filament changer on a Remora AMS node over a serial
-# line (services/filament/ams). The same tool change as [ace] (the same keys),
-# plus the link and the motion; each slot's motor and sensor is an
-# [ams_slot <n>] section (n = 0 ... 3, the slicer's T<n>).
-AMS_KEYS = ACE_KEYS | frozenset({"baud", "accel", "enable_pin"})
 AMS_SLOT_KEYS = frozenset({
     "step_pin", "dir_pin", "enable_pin", "sensor_pin",
     "rotation_distance", "microsteps", "full_steps_per_rotation",
+})
+# Not Klipper: a motor on an [io_board] that macros move (io_move*.ngc); no
+# joint and no AMS slot. Units are rotation_distance's (mm, degrees, ...).
+IO_STEPPER_KEYS = frozenset({
+    "step_pin", "dir_pin", "enable_pin",
+    "rotation_distance", "microsteps", "full_steps_per_rotation", "accel", "stop_sensor",
 })
 BED_MESH_KEYS = frozenset({
     "probe_count", "mesh_min", "mesh_max", "speed", "horizontal_move_z",
@@ -335,6 +347,7 @@ TEMPERATURE_SENSOR_KEYS = frozenset({"sensor_type", "sensor_pin", "thermal_zone"
 INPUT_PIN_KEYS = frozenset({
     "pin", "rising_ngc", "falling_ngc", "rising_halpin_set", "falling_halpin_set",
 })
+ANALOG_INPUT_KEYS = frozenset({"pin", "scale", "offset", "update_hz"})
 # Fan sections accept ``pin``, an optional ``max_power`` (0.0–1.0,
 # the runtime's ``PWM Max`` in the Remora board JSON), and an optional
 # ``shutdown_speed`` (duty on estop/shutdown — Klipper's own field,
@@ -461,6 +474,15 @@ REMORA_CAN_HUB_KEYS = frozenset({"can_bitrate", "can_status_bit"})
 # (outputs' Safe State, inputs' Lost State) — the machine must be safe at Low.
 REMORA_CAN_NODE_KEYS = frozenset({"canbus_uuid", "can_node", "can_hub", "mandatory"})
 
+# ``[io_board NAME]``: an MCU with ``connection: io_board`` implied.
+# ``serial`` (required) is the USB serial device — best a
+# ``/dev/serial/by-id/...`` path, like Klipper's own ``serial`` key —
+# ``baud_rate`` the line speed (default 250000, the node firmware's
+# fixed one), ``board`` the free-form
+# board name. On ``[mcu NAME] connection: io_board`` the device is
+# ``interface`` instead of ``serial``.
+IO_BOARD_KEYS = frozenset({"serial", "baud_rate", "board"})
+
 MCU_KEYS = frozenset(
     {
         "connection",
@@ -475,6 +497,7 @@ MCU_KEYS = frozenset(
 
 SECTION_SCHEMAS: dict[SectionKind, frozenset[str]] = {
     SectionKind.MCU: MCU_KEYS,
+    SectionKind.IO_BOARD: IO_BOARD_KEYS,
     SectionKind.PRINTER: PRINTER_KEYS,
     SectionKind.STEPPER: STEPPER_KEYS,
     SectionKind.ENDSTOP_SWITCH: ENDSTOP_SWITCH_KEYS,
@@ -498,14 +521,15 @@ SECTION_SCHEMAS: dict[SectionKind, frozenset[str]] = {
     SectionKind.ADXL345: ADXL345_KEYS,
     SectionKind.FILAMENT_CHANGE: FILAMENT_CHANGE_KEYS,
     SectionKind.ADAPTIVE_PURGE: ADAPTIVE_PURGE_KEYS,
-    SectionKind.ACE: ACE_KEYS,
     SectionKind.AMS: AMS_KEYS,
     SectionKind.AMS_SLOT: AMS_SLOT_KEYS,
+    SectionKind.IO_STEPPER: IO_STEPPER_KEYS,
     SectionKind.HOMING_OVERRIDE: HOMING_OVERRIDE_KEYS,
     SectionKind.Z_TILT: Z_TILT_KEYS,
     SectionKind.NEOPIXEL: NEOPIXEL_KEYS,
     SectionKind.OUTPUT_PIN: OUTPUT_PIN_KEYS,
     SectionKind.INPUT_PIN: INPUT_PIN_KEYS,
+    SectionKind.ANALOG_INPUT: ANALOG_INPUT_KEYS,
     SectionKind.TEMPERATURE_SENSOR: TEMPERATURE_SENSOR_KEYS,
 }
 
@@ -513,6 +537,9 @@ SECTION_SCHEMAS: dict[SectionKind, frozenset[str]] = {
 ALLOWED_KEYS = SECTION_SCHEMAS
 
 _MCU_SECTION = re.compile(r"^mcu(?:\s+(?P<name>[A-Za-z0-9_.-]+))?$")
+# [io_board ams] — always named; the name is the pin qualifier (ams:PB_4)
+# and the HAL component's name (io-ams), so no dots.
+_IO_BOARD_SECTION = re.compile(r"^io_board\s+(?P<name>[a-z][a-z0-9_]*)$")
 _STEPPER_SECTION = re.compile(r"^stepper_(?P<name>[A-Za-z0-9_]+)$")
 _ENDSTOP_SECTION = re.compile(
     r"^endstop_switch\s+(?P<name>[A-Za-z0-9_.-]+)$"
@@ -563,8 +590,12 @@ _TEMPERATURE_FAN_SECTION = re.compile(r"^temperature_fan\s+(?P<name>[A-Za-z0-9_.
 # name is the component id (webgui.<name>).
 _OUTPUT_PIN_SECTION = re.compile(r"^output_pin\s+(?P<name>[A-Za-z0-9_]+)$")
 _INPUT_PIN_SECTION = re.compile(r"^input_pin\s+(?P<name>[A-Za-z0-9_]+)$")
+_ANALOG_INPUT_SECTION = re.compile(r"^analog_input\s+(?P<name>[A-Za-z0-9_]+)$")
 # [ams_slot 0] ... [ams_slot 3]
 _AMS_SLOT_SECTION = re.compile(r"^ams_slot\s+(?P<name>\d+)$")
+# [io_stepper rewind] — always named: [IO_STEPPER]REWIND in the INI, and part
+# of a HAL pin name (47 characters at most).
+_IO_STEPPER_SECTION = re.compile(r"^io_stepper\s+(?P<name>[a-z][a-z0-9_]{0,15})$")
 # [temperature_sensor chamber] — always named; the name is the sensor id
 # (webgui.<name>), so it takes the hardware.json id pattern directly.
 # [neopixel sb_leds] — always named; the name is the LED id.
@@ -575,6 +606,7 @@ _SPINDLE_DIGITAL_SECTION = re.compile(
 )
 
 
+# @intent:INT-0270 Strict section schemas for Klipper-style machine configurations
 def schema_for_section(section: str) -> SectionSchema | None:
     """Return the schema matching ``section``, or ``None`` if unsupported."""
 
@@ -584,6 +616,14 @@ def schema_for_section(section: str) -> SectionSchema | None:
             SectionKind.MCU,
             SECTION_SCHEMAS[SectionKind.MCU],
             mcu_match.group("name") or "mcu",
+        )
+
+    io_board_match = _IO_BOARD_SECTION.fullmatch(section)
+    if io_board_match:
+        return SectionSchema(
+            SectionKind.IO_BOARD,
+            SECTION_SCHEMAS[SectionKind.IO_BOARD],
+            io_board_match.group("name"),
         )
 
     if section == "machine":
@@ -636,15 +676,16 @@ def schema_for_section(section: str) -> SectionSchema | None:
     if section == "adaptive_purge":
         return SectionSchema(SectionKind.ADAPTIVE_PURGE, ADAPTIVE_PURGE_KEYS, "adaptive_purge")
 
-    if section == "ace":
-        return SectionSchema(SectionKind.ACE, ACE_KEYS, "ace")
-
     if section == "ams":
         return SectionSchema(SectionKind.AMS, AMS_KEYS, "ams")
 
     ams_slot_match = _AMS_SLOT_SECTION.fullmatch(section)
     if ams_slot_match:
         return SectionSchema(SectionKind.AMS_SLOT, AMS_SLOT_KEYS, ams_slot_match.group("name"))
+
+    io_stepper_match = _IO_STEPPER_SECTION.fullmatch(section)
+    if io_stepper_match:
+        return SectionSchema(SectionKind.IO_STEPPER, IO_STEPPER_KEYS, io_stepper_match.group("name"))
 
     if section == "homing_override":
         return SectionSchema(SectionKind.HOMING_OVERRIDE, HOMING_OVERRIDE_KEYS, "homing_override")
@@ -659,6 +700,10 @@ def schema_for_section(section: str) -> SectionSchema | None:
     input_match = _INPUT_PIN_SECTION.fullmatch(section)
     if input_match:
         return SectionSchema(SectionKind.INPUT_PIN, INPUT_PIN_KEYS, input_match.group("name"))
+
+    analog_match = _ANALOG_INPUT_SECTION.fullmatch(section)
+    if analog_match:
+        return SectionSchema(SectionKind.ANALOG_INPUT, ANALOG_INPUT_KEYS, analog_match.group("name"))
 
     neopixel_match = _NEOPIXEL_SECTION.fullmatch(section)
     if neopixel_match:
@@ -776,6 +821,7 @@ __all__ = [
     "Z_TILT_KEYS",
     "NEOPIXEL_KEYS",
     "INPUT_PIN_KEYS",
+    "ANALOG_INPUT_KEYS",
     "OUTPUT_PIN_KEYS",
     "DUPLICATE_PIN_OVERRIDE_KEYS",
     "ENDSTOP_SWITCH_KEYS",

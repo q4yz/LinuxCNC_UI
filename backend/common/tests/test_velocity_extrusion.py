@@ -85,7 +85,10 @@ def test_excluded_objects_keep_the_ratio_in_step():
                 text.index("o<exclude_1> else")]
     body = text[text.index("o<exclude_1> else") + 1: text.index("o<exclude_1> endif")]
     q = lambda part: [l.split(";")[0].strip() for l in part if l.startswith("M67")]
-    assert q(skip) == q(body)  # skipped or printed: LinuxCNC ends on the same ratio
+    # skipped or printed: LinuxCNC ends on the same ratio (the skip branch
+    # zeroes it for its travel, then sets the last one, nothing between)
+    assert q(skip)[-1] == q(body)[-1]
+    assert q(skip) == ["M67 E0 Q0", q(body)[-1]]
 
 
 def _extruded(out: list[str]) -> float:

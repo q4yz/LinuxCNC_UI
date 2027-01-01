@@ -150,12 +150,14 @@ let shifted: HTMLElement | null = null;
 let cardObserver: ResizeObserver | null = null;
 let unwatch: (() => void) | null = null;
 
+// @intent:INT-0543 BaseCard
 function topRow(): HTMLElement | null {
   if (header.value) return header.value;
   const first = body.value?.firstElementChild as HTMLElement | null | undefined;
   return first && first.offsetHeight > 0 && first.offsetHeight <= MAX_ROW_PX ? first : null;
 }
 
+// @intent:INT-0543 BaseCard
 function measureEstop(): void {
   const row = topRow();
   if (shifted && shifted !== row) {

@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0262
+title: Single-extruder dispatch + state reader
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: ExtruderService
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0072 (Tool services dispatch heater, extruder and spindle commands and read their state)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.486Z
+updatedAt: 2026-12-28T23:01:18.116Z
+anchorHashes:
+  backend/machine/services/tools/ExtruderService.py#method:INT-0262:get_extruder: sha256:27bcbb922a622b70
+  backend/machine/services/tools/ExtruderService.py#method:INT-0262:set_extruder: sha256:534374af7226485d
+  backend/machine/services/tools/ExtruderService.py#method:INT-0262:get_extruder_service: sha256:f24abd3a70938e77

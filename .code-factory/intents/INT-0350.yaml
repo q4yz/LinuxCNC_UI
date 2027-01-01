@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: INT-0350
+title: MCU section parser
+status: ACTIVE
+language: python
+framework: fastapi
+layer: parser
+symbolName: sections_mcu
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0077 (printer.cfg is parsed into a strict dataclass graph with actionable errors); INT-0107 (A slow USB IO node is an MCU driven by one userspace HAL component)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.519Z
+updatedAt: 2026-12-28T23:01:18.153Z
+anchorHashes:
+  backend/system/services/machineconfig/parser/sections_mcu.py#method:INT-0350:_parse_mcu: sha256:b96c03efeba5ea2a
+  backend/system/services/machineconfig/parser/sections_mcu.py#method:INT-0350:_parse_io_board: sha256:96a31b3e3f564102
+  backend/system/services/machineconfig/parser/sections_mcu.py#method:INT-0350:_check_io_board: sha256:4d21076a49cd6fbb
+  backend/system/services/machineconfig/parser/sections_mcu.py#method:INT-0350:_step_rate: sha256:f0e4b8c158c75f66
+  backend/system/services/machineconfig/parser/sections_mcu.py#method:INT-0350:_parse_can: sha256:4626d692825f5578
+  backend/system/services/machineconfig/parser/sections_mcu.py#method:INT-0350:_parse_parity: sha256:a0014ed73b694718

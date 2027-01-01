@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: INT-0573
+title: The shades of the primary colour
+status: ACTIVE
+language: typescript
+framework: vue
+layer: theme
+symbolName: palette
+symbolKind: file
+reason: One picked colour has to give readable buttons, text, borders and tints in both themes, also when it is yellow or almost black.
+whyThisWorkedBest: The button shade is the picked colour; text and tint shades keep the lightness of Tailwind's blue and take only the hue and strength. The text on a button is black or white, whichever has more contrast.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - The default colour in the dark theme gives Tailwind's blue, the look before themes existed.
+tags: []
+linkedIssueId: null
+createdAt: 2027-01-01T18:14:52.715Z
+updatedAt: 2027-01-01T18:19:55.910Z
+anchorHashes:
+  frontend/src/theme/palette.ts#method:INT-0573:toLinearRgb: sha256:f70f11bdda281373
+  frontend/src/theme/palette.ts#method:INT-0573:toOklch: sha256:778b18c8bb01317f
+  frontend/src/theme/palette.ts#method:INT-0573:luminance: sha256:4c926771abb59aaf
+  frontend/src/theme/palette.ts#method:INT-0573:clip: sha256:94d8d67d04d50c58
+  frontend/src/theme/palette.ts#method:INT-0573:css: sha256:c024529a816b30c8
+  frontend/src/theme/palette.ts#method:INT-0573:primaryVariables: sha256:0a58141a5357325e

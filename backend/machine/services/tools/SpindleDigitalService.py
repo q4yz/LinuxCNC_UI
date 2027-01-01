@@ -1,9 +1,4 @@
-"""SpindleDigital service — :class:`SpindleDigitalService` (MDI dispatch + state machine).
-
-The spindle dispatch logic used to live on :class:`ToolsService` directly;
-the OO refactor split it into this dedicated service so the per-spindle
-state machine and MDI helpers have one clear home.
-"""
+"""SpindleDigital service — :class:`SpindleDigitalService` (MDI dispatch + state machine)."""
 
 from __future__ import annotations
 
@@ -45,6 +40,7 @@ class SpindleDigitalService:
         # Dictionary to store {spindle_index: {"direction": int, "speed": float}}
         self._paused_spindle_states = {}
 
+    # @intent:INT-0263 SpindleDigital service
     def get_spindle(self, tool_id: str) -> SpindleDigitalStateDTO:
         if not isinstance(tool_id, str) or not tool_id:
             raise BadRequestError("SpindleDigital tool_id must be a non-empty string")
@@ -57,6 +53,7 @@ class SpindleDigitalService:
             raise BadRequestError(f"Failed to parse spindle {tool_id!r}: {exc}")
 
 
+    # @intent:INT-0263 SpindleDigital service
     def set_spindle(self, dto: SpindleDigitalSettingsDTO, ):
 
         pins: SpindleDigitalPins = tool_service.get_halpin(dto.id, SpindleDigitalPins)
@@ -84,6 +81,7 @@ class SpindleDigitalService:
 
         raise BadRequestError("SpindleDigital settings must be a included")
 
+    # @intent:INT-0263 SpindleDigital service
     def _forward(self, pins: SpindleDigitalPins, dto: SpindleDigitalSettingsDTO):
         mdi = "set speed"
 
@@ -101,6 +99,7 @@ class SpindleDigitalService:
             machine_service.dispatch_mdi(mdi)
         return mdi
 
+    # @intent:INT-0263 SpindleDigital service
     def _reverse(self, pins: SpindleDigitalPins, dto: SpindleDigitalSettingsDTO):
         mdi = "set speed"
 
@@ -119,6 +118,7 @@ class SpindleDigitalService:
         return mdi
 
 
+    # @intent:INT-0263 SpindleDigital service
     def _stop(self, pins: SpindleDigitalPins):
         machine_service.ensure_mdi_mode()
         mdi = M5_STOP
@@ -127,6 +127,7 @@ class SpindleDigitalService:
         return mdi
 
 
+    # @intent:INT-0263 SpindleDigital service
     def _check_for_direction_conflict(self, pins: SpindleDigitalPins, dto: SpindleDigitalSettingsDTO, ):
         if dto.state == DirectionStateType.FORWARD and pins.spindle_reverse.get_value():
             return True
@@ -134,6 +135,7 @@ class SpindleDigitalService:
             return True
         return False
 
+    # @intent:INT-0263 SpindleDigital service
     def _continue(self, pins,  dto: SpindleDigitalSettingsDTO):
         pins.override.set_value(int(dto.override * 100))
         pins.absolute_master_override.set_value(dto.master_override)
@@ -142,6 +144,7 @@ class SpindleDigitalService:
 
 _spindle_digital_service: Optional[SpindleDigitalService] = None
 
+# @intent:INT-0263 SpindleDigital service
 def get_spindle_digital_service() -> SpindleDigitalService:
     """Lazy module-level singleton (tool telemetry / dispatch facade)."""
     global _spindle_digital_service

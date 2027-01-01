@@ -9,7 +9,7 @@ defineProps<{ chrome: WindowChrome }>();
 <template>
   <button
       type="button"
-      class="-my-1 -mr-2 flex h-7 w-7 items-center justify-center rounded text-gray-400 hover:bg-gray-600 hover:text-white"
+      class="-my-1 -mr-2 flex h-7 w-7 items-center justify-center rounded text-gray-400 hover:bg-gray-600 hover:text-strong"
       :aria-label="`Close ${chrome.title}`"
       data-testid="window-close"
       @click="chrome.close()"

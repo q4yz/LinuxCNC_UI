@@ -9,6 +9,7 @@
 export { BaseSetting, type SettingOptions } from "./core/BaseSetting";
 export { settingsRegistry } from "./core/settingsRegistry";
 export { CheckboxSetting } from "./types/CheckboxSetting";
+export { ColorSetting, type ColorPreset } from "./types/ColorSetting";
 export { NumberSetting, type NumberBounds } from "./types/NumberSetting";
 export { RangeSetting } from "./types/RangeSetting";
 export { SelectSetting, type SelectOption } from "./types/SelectSetting";

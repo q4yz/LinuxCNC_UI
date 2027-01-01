@@ -1,0 +1,62 @@
+schemaVersion: 1
+id: INT-0083
+title: The in-app assistant runs a streamed Messages API tool loop over the MCP catalog
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: AssistantChatService
+symbolKind: class
+reason: |-
+  Operators want the assistant in the UI panel, with the same tools and approvals as an external MCP client.
+
+  The in-app assistant: Claude, with the MCP server's tools, in the panel.
+
+  A conversation lives here (in memory; a restart forgets it). Each
+  operator message starts a run: a Messages API tool loop, streamed, whose
+  tools are exactly the MCP catalog's (:class:`services.AgentMcpService.ToolCatalog`)
+  — same agent role, same permission check, and the same operator
+  approval for actions (a tool call that needs it waits for the card in
+  the panel). The UI polls the conversation for the reply as it streams.
+
+  The API history is append-only (Claude Opus 5.5 checks replayed
+  thinking against it); the only edit is the documented one after a
+  mid-output refusal fallback (:func:`echo_content`).
+
+  Every user turn sent to the model — the operator's message and each
+  round of tool results — carries a fresh ``<machine_state>`` block
+  (:mod:`services.MachineSummaryService`), stored with that turn: the
+  operator acts on the machine between messages, and the assistant must
+  not answer from an E-stop it saw earlier.
+whyThisWorkedBest: The chat uses exactly the MCP catalog's tools (same agent role, same approvals), streams to a polled conversation, and adds a fresh machine summary to each call; the API key is write-only.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - The API history is append-only.
+  - The API key is never returned by a read.
+tags:
+  - agent
+  - assistant
+linkedIssueId: null
+createdAt: 2026-12-07T20:25:07.000Z
+updatedAt: 2026-12-28T23:01:18.033Z
+anchorHashes:
+  backend/system/services/AssistantChatService.py#method:INT-0083:add: sha256:d9e47b7b15229b90
+  backend/system/services/AssistantChatService.py#method:INT-0083:echo_content: sha256:82832d6654349180
+  backend/system/services/AssistantChatService.py#method:INT-0083:inline_refs: sha256:b2472f912b403cfe
+  backend/system/services/AssistantChatService.py#method:INT-0083:walk: sha256:dad3c917aa347761
+  backend/system/services/AssistantChatService.py#method:INT-0083:get: sha256:39a6024187a988b6
+  backend/system/services/AssistantChatService.py#method:INT-0083:delete: sha256:448065f874b13e26
+  backend/system/services/AssistantChatService.py#method:INT-0083:stop: sha256:86426f8ffba5c7c0
+  backend/system/services/AssistantChatService.py#method:INT-0083:_new: sha256:4e630c7c80aec6fe
+  backend/system/services/AssistantChatService.py#method:INT-0083:send: sha256:c85491be12c9ab1f
+  backend/system/services/AssistantChatService.py#method:INT-0083:_settle_task: sha256:dfa14843813c4d99
+  backend/system/services/AssistantChatService.py#method:INT-0083:_settle: sha256:01dccb1dd384568d
+  backend/system/services/AssistantChatService.py#method:INT-0083:_run: sha256:933b2cc168c24bcf
+  backend/system/services/AssistantChatService.py#method:INT-0083:_state_block: sha256:171eb22859183664
+  backend/system/services/AssistantChatService.py#method:INT-0083:_loop: sha256:481199fb3c5f5a01
+  backend/system/services/AssistantChatService.py#method:INT-0083:_close_open_tool_calls: sha256:0c8971a174848541
+  backend/system/services/AssistantChatService.py#method:INT-0083:_anthropic_client: sha256:bc1631c2d1d69dad
+  backend/system/services/AssistantChatService.py#method:INT-0083:_machine_summary: sha256:dfc7d2990d74a99d
+  backend/system/services/AssistantChatService.py#method:INT-0083:_mcp_catalog: sha256:4e9c01df8b7cbd77
+  backend/system/services/AssistantChatService.py#method:INT-0083:get_assistant_chat_service: sha256:2a65bd800bcf0b98

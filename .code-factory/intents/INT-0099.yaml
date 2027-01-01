@@ -1,0 +1,86 @@
+schemaVersion: 1
+id: INT-0099
+title: G-code and macro names are parsed in the browser with the backend's rules
+status: ACTIVE
+language: typescript
+framework: vue
+layer: parser
+symbolName: gcodeParser
+symbolKind: module
+reason: |-
+  The 3D view needs the toolpath of a program without a backend round trip, and macro names must be checked before saving.
+
+  LinuxCNC-aware NGC / G-code toolpath parser.
+
+  Pure ``string -> ParsedSegment[]`` — no DOM, no Three.js, no
+  filesystem. The Vue viewer consumes this; the existing
+  ``macrosParser.ts`` precedent uses the same shape.
+
+  What is implemented
+  -------------------
+
+  Modal groups (sticky across lines):
+    * Motion (1 / 2 / 3 — G1, G2, G3). G0 is non-modal: it emits a
+      rapid segment but does not change the modal group, matching
+      RS274/NGC. G80 cancels.
+    * Plane (G17 / G18 / G19 — XY / XZ / YZ).
+    * Distance mode (G90 / G91 — absolute / incremental).
+    * Arc centre mode (G90.1 / G91.1 — absolute / incremental from
+      start; default G91.1, matching LinuxCNC).
+    * WCS (G54..G59.3 — indices 1..9).
+    * G92 family: G92 (set per axis), G92.1 (clear all), G92.2
+      (suspend), G92.3 (resume).
+
+  Motion
+    * G2 / G3 are interpolated as proper arcs in the active plane
+      using I/J/K offsets (or R-word radius). I/J/K offsets follow
+      the axis letter: I↔X, J↔Y, K↔Z. The third axis is linearly
+      interpolated when the user specifies it on the same line,
+      giving free helical-arc support.
+    * Lines that omit the G-code use the current modal motion. A
+      permissive G1 default applies before any modal motion is
+      established so a stray ``X10`` still produces a segment.
+
+  What is NOT implemented (out of scope for this refactor)
+  --------------------------------------------------------
+    * Subroutines (O-words, M98 / M99).
+    * Cutter compensation (G41 / G42 with D-word).
+    * Tool length offset (G43 / G49).
+    * G28 / G30 intermediate-point handling (still emitted as a
+      single straight segment).
+    * Parametric expressions (``#var``).
+    * Units rescaling (G20 / G21 are tracked but ignored).
+
+  These can be added behind the same entry point without touching
+  the viewer.
+
+  Comment handling
+  ----------------
+    * Strip from the first ``;`` to EOL.
+    * Strip parenthesised ``( ... )`` comments. Balanced nesting is
+      walked character-by-character; unbalanced parentheses fall
+      back to a non-greedy regex strip so the rest of the line
+      still tokenises.
+whyThisWorkedBest: A LinuxCNC-aware parser (modal state, arcs, offsets) builds the toolpath client side; macro name rules mirror MacroStorage so the form refuses what the backend would.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - Macro name rules equal the backend's (^[A-Za-z0-9._-]{1,64}$).
+tags:
+  - gcode
+  - parser
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-28T23:01:18.041Z
+anchorHashes:
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:workMoves: sha256:837423269a8f77fd
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:vec3: sha256:eafd8b84fd1d5c75
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:axVal: sha256:4f4e385f1c416202
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:setAx: sha256:6dd67b3861603421
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:outOfPlaneAxis: sha256:49aa9695982353c6
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:wcsNameForIndex: sha256:8cee22391017ad77
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:gwordToWcsIndex: sha256:2f3eaf1c486d945a
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:stripComments: sha256:44e6716235b5e39c
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:tokenize: sha256:cc8adaf0809929ca
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:parseToken: sha256:6e1ea58006fcab47
+  frontend/src/parsers/gcodeParser.ts#method:INT-0099:push: sha256:3bc1cc94590d37cc

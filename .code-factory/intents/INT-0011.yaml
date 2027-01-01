@@ -6,7 +6,17 @@ language: python
 layer: mapper
 symbolName: _PIN_MAP
 symbolKind: file
-reason: For a VFD on RS485 the pin_id is a logical drive function (run-forward, rpm-out, ...), not a GPIO number, so the router needs a fixed table to the real vfdmod pins.
+reason: |-
+  For a VFD on RS485 the pin_id is a logical drive function (run-forward, rpm-out, ...), not a GPIO number, so the router needs a fixed table to the real vfdmod pins.
+
+  VFD-on-RS485 MCU: base emission + pin routing.
+
+  `.agent/component/mcu_vfd_rs485.md` § 3 (`loadusr -W vfdmod`, the
+  `vfd.ini` sidecar) and § 4 (the pin router — class C, one peripheral,
+  never motion). `pin_id` here is not a GPIO number but a **logical
+  drive function** (`run-forward`, `rpm-out`, ...) — the router looks it
+  up in a fixed table rather than allocating an index the way
+  :class:`.RemoraRouterMapper` does for its inputs.
 whyThisWorkedBest: The table was checked against machine_config/example/PrintNC-WEBGUI/webgui_connections.hal, a working machine's own wiring, so the generated HAL uses pins that exist.
 alternativesRejected:
   - "The earlier unverified table: rpm-in was vfdmod.control.rpm-in, which does not exist on a real vfdmod build."
@@ -20,7 +30,10 @@ tags:
   - hal-compiler
   - spindle
 linkedIssueId: null
-createdAt: 2026-12-06T23:14:33.562Z
-updatedAt: 2026-12-07T19:08:56.096Z
+createdAt: 2026-12-06T23:14:33.000Z
+updatedAt: 2026-12-28T23:01:17.988Z
 anchorHashes:
-  backend/system/services/halcompiler/mcus/VfdRs485RouterMapper.py#file:INT-0011: sha256:5202540c4a2ee4b1
+  backend/system/services/halcompiler/mcus/VfdRs485RouterMapper.py#file:INT-0011: sha256:4ee9a5934d973759
+  backend/system/services/halcompiler/mcus/VfdRs485RouterMapper.py#method:INT-0011:base_fragment: sha256:4addc20d1fd49f16
+  backend/system/services/halcompiler/mcus/VfdRs485RouterMapper.py#method:INT-0011:route: sha256:25277e99ffa053e4
+  backend/system/services/halcompiler/mcus/VfdRs485RouterMapper.py#method:INT-0011:_route_inverted: sha256:41b28e148bcc50b8

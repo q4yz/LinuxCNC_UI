@@ -17,6 +17,8 @@ PROFILES_DIR = MACHINE_CONFIG_DIR / "profiles"
 MACHINES_DIR = MACHINE_CONFIG_DIR / "machines"
 NC_FILES_DIR = _PROJECT_ROOT / "nc_files"
 M_CODES_DIR = MACHINE_CONFIG_DIR / "m_codes"
+#: The operator's own M-codes: LinuxCNC looks here before ``M_CODES_DIR``.
+USER_M_CODES_DIR = M_CODES_DIR / "user"
 MACROS_DIR = _PROJECT_ROOT / "macros"
 
 #: Bed meshes (``x y z`` per line, gridprobe format), one file per mesh,
@@ -43,6 +45,10 @@ JOB_HISTORY_DB = _BACKEND_ROOT / "data" / "job_history.db"
 #: (``services.camera.TimelapseService``).
 TIMELAPSE_DIR = _BACKEND_ROOT / "data" / "timelapse"
 
+#: The 3D models of the machine's parts for the 3D viewer
+#: (``MachineModelFileService``).
+MACHINE_MODELS_DIR = _BACKEND_ROOT / "data" / "machine_models"
+
 #: The system update script and the log it appends to.
 UPDATE_SCRIPT = _PROJECT_ROOT / "scripts" / "update.sh"
 UPDATE_LOG_FILE = _PROJECT_ROOT / "update.log"
@@ -60,6 +66,7 @@ UI_MACHINE_LOG_FILE = LOGS_DIR / "ui_machine.log"
 _DEFAULT_MACHINE_FILE_NAME = "default_machine.json"
 
 
+# @intent:INT-0133 Shared paths for the domain file services
 def _read_default_machine_name(machine_config_dir: Path) -> Optional[str]:
     """Best-effort read of the persisted default machine's name.
 
@@ -79,6 +86,7 @@ def _read_default_machine_name(machine_config_dir: Path) -> Optional[str]:
     return name if isinstance(name, str) and name else None
 
 
+# @intent:INT-0133 Shared paths for the domain file services
 def default_machine_hardware_json(repo_root: Optional[Path] = None) -> Path:
     """Resolve the persisted default machine's ``hardware.json``.
 

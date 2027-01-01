@@ -21,7 +21,7 @@ class OctoVersion(BaseModel):
     api: str = OCTOPRINT_API_VERSION
     server: str = OCTOPRINT_SERVER_VERSION
     #: PrusaSlicer / Orca only accept a host whose text starts with "OctoPrint".
-    text: str = f"OctoPrint {OCTOPRINT_SERVER_VERSION} (LinuxCNC UI)"
+    text: str = f"OctoPrint {OCTOPRINT_SERVER_VERSION} (Kutter)"
 
 
 class OctoServer(BaseModel):

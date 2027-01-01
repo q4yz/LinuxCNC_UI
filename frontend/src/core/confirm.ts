@@ -40,6 +40,7 @@ export const useConfirmStore = defineStore("confirm", {
     active: (state) => state.queue[0] || null,
   },
   actions: {
+    // @intent:INT-0443 confirm
     enqueue(options: ConfirmOptions = {}): Promise<boolean> {
       return new Promise<boolean>((resolve) => {
         this.queue.push({
@@ -53,6 +54,7 @@ export const useConfirmStore = defineStore("confirm", {
         });
       });
     },
+    // @intent:INT-0443 confirm
     settle(result: unknown): void {
       const request = this.queue.shift();
       request?.resolve(Boolean(result));
@@ -60,6 +62,7 @@ export const useConfirmStore = defineStore("confirm", {
   },
 });
 
+// @intent:INT-0443 confirm
 export function useConfirm(options: ConfirmOptions = {}): Promise<boolean> {
   return useConfirmStore().enqueue(options);
 }

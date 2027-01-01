@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0384
+title: One row of the HAL pin picker tree
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: PinTreeItem
+symbolKind: file
+reason: |-
+  One row of the HAL pin picker tree — recursive: a folder renders
+  its children via more `PinTreeItem`s, a leaf is the pin itself.
+  See ./pinTree.ts for how the tree and the match-highlighting are
+  built.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.532Z
+updatedAt: 2026-12-28T23:01:18.168Z
+anchorHashes:
+  frontend/src/components/debug/hal-pins/PinTreeItem.vue#method:INT-0384:onFolderClick: sha256:bf4ee00531da5f99

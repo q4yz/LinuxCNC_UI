@@ -1,0 +1,40 @@
+schemaVersion: 1
+id: INT-0444
+title: Single source of truth for translating the generated OpenAPI client's
+status: ACTIVE
+language: typescript
+framework: vue
+layer: facade
+symbolName: error-format
+symbolKind: file
+reason: |-
+  Single source of truth for translating the generated OpenAPI
+  client's error shapes into a single operator-readable string.
+
+  Three envelope shapes land in the frontend today (issue #99):
+
+    1. **Structured** — ``{ error: { section, key, line, message,
+       kind } }`` for compile-time validation failures (Pydantic
+       ``ConfigValidationError`` path).
+    2. **FastAPI default** — ``{ detail: "<string>" }`` for plain
+       ``HTTPException`` errors. ``detail`` is sometimes a list of
+       ``{ loc, msg, type }`` entries (Pydantic request validation).
+    3. **Plain Error** — any thrown ``Error`` whose ``.message`` is
+       already human-readable (rare, mostly native JS exceptions).
+
+  Each backend call site historically re-implemented the
+  interpreter; this module consolidates it. The contract is one
+  function, one job, one place to add a new envelope shape.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.539Z
+updatedAt: 2026-12-28T23:01:18.193Z
+anchorHashes:
+  frontend/src/core/error-format.ts#method:INT-0444:describeError: sha256:e852571a7bfff7b3
+  frontend/src/core/error-format.ts#method:INT-0444:describeErrorOr: sha256:ecb0470c93576083
+  frontend/src/core/error-format.ts#method:INT-0444:errorStatus: sha256:c103ee34ef011ed2
+  frontend/src/core/error-format.ts#method:INT-0444:reportCommandFailure: sha256:7f6bbfa4bd84be3c

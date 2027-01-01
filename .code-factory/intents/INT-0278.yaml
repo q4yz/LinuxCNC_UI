@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0278
+title: /api/v1/system/machine-models — the 3D models of the machine's parts
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: machine_models
+symbolKind: file
+reason: |-
+  ``/api/v1/system/machine-models`` — the 3D models of the machine's parts.
+
+  Files only: which part a model is, where it sits and which axes move it is
+  the UI setting ``viewer.machine_parts`` (the frontend owns its shape). See
+  ``domain_file_services.MachineModelFileService``.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.492Z
+updatedAt: 2026-12-28T23:01:18.124Z
+anchorHashes:
+  backend/system/routers/machine_models.py#method:INT-0278:upload_model: sha256:1ab24740d759704c
+  backend/system/routers/machine_models.py#method:INT-0278:read_model: sha256:489f7177ebc8e107
+  backend/system/routers/machine_models.py#method:INT-0278:delete_model: sha256:05fcfd1565b50272

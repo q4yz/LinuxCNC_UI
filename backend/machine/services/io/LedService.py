@@ -1,11 +1,4 @@
-"""WS2812 / SK6812 LED chains (`.agent/component/neopixel.md` § 4).
-
-One ``webgui.led-<id>-<k>`` float per colour segment (0xRRGGBB), wired to
-a Remora set point by the generated HAL. Set from the UI
-(``/api/v1/leds``), Klipper's ``SET_LED`` (MDI, a ``.py`` macro's ``m.mdi``) and the
-``M183`` helper (uploaded prints: ``SET_LED`` / Marlin ``M150``). A
-Klipper ``INDEX`` sets the segment that LED belongs to.
-"""
+"""WS2812 / SK6812 LED chains (`.agent/component/neopixel.md` § 4)."""
 from __future__ import annotations
 
 import logging
@@ -26,6 +19,7 @@ class LedService(HalPinService):
         self._config = config or HardwareConfigService()
         self._leds: tuple[LedPins, ...] = ()
 
+    # @intent:INT-0236 WS2812 / SK6812 LED chains (.agent/component/neopixel.md § 4)
     def preload_hal_pins(self) -> None:
         """One pin per segment. Call before ``HalPin.initialize_component()``."""
         if self._leds:
@@ -35,6 +29,7 @@ class LedService(HalPinService):
             for led in self._config.load_payload().get("leds") or [] if isinstance(led, dict)
         )
 
+    # @intent:INT-0236 WS2812 / SK6812 LED chains (.agent/component/neopixel.md § 4)
     def apply_initial(self) -> None:
         """The ``initial_*`` colours, once the pins exist."""
         for led in self._leds:
@@ -42,15 +37,18 @@ class LedService(HalPinService):
             if red or green or blue or white:
                 self.set(SetLed(led=led.id, red=red, green=green, blue=blue, white=white))
 
+    # @intent:INT-0236 WS2812 / SK6812 LED chains (.agent/component/neopixel.md § 4)
     def _led(self, led_id: str) -> LedPins:
         led = next((l for l in self._leds if l.id == led_id), None)
         if led is None:
             raise NotFoundError(f"No LED named {led_id!r}.")
         return led
 
+    # @intent:INT-0236 WS2812 / SK6812 LED chains (.agent/component/neopixel.md § 4)
     def state(self) -> List[LedStateDTO]:
         return [LedMapper.to_state_dto(led) for led in self._leds]
 
+    # @intent:INT-0236 WS2812 / SK6812 LED chains (.agent/component/neopixel.md § 4)
     def set(self, command: SetLed) -> List[LedStateDTO]:
         """Set a chain (``index`` None) or the segment holding LED ``index``."""
         led = self._led(command.led)
@@ -63,6 +61,7 @@ class LedService(HalPinService):
         for k in targets:
             led.pins[k].set_value(color)
         return self.state()
+    # @intent:INT-0236 WS2812 / SK6812 LED chains (.agent/component/neopixel.md § 4)
     def run_command(self, line: str) -> bool:
         """A ``SET_LED`` line (MDI, macro): set it and ``True``; ``False``
         for any other line. Raises ``BadRequestError`` for a bad one."""
@@ -79,6 +78,7 @@ class LedService(HalPinService):
 _SERVICE: Optional[LedService] = None
 
 
+# @intent:INT-0236 WS2812 / SK6812 LED chains (.agent/component/neopixel.md § 4)
 def get_led_service() -> LedService:
     global _SERVICE
     if _SERVICE is None:

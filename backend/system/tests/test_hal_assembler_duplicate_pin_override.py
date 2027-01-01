@@ -16,7 +16,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from services.halcompiler import validate_machine
 from services.halcompiler.HalAssembler import HalAssembler
+from tests.hal_wires import wires
 
 
 def _machine(**overrides: Any) -> dict[str, Any]:
@@ -44,29 +46,30 @@ def _machine(**overrides: Any) -> dict[str, Any]:
 
 def test_two_different_endstops_sharing_a_pin_route_to_one_physical_pin():
     fragment = HalAssembler(_machine()).assemble()
-    writer_lines = [n for n in fragment.nets if "pin-13-in" in n]
+    writer_lines = [n for n in wires(fragment) if "pin-13-in" in n]
     assert len(writer_lines) == 1, writer_lines
 
 
 def test_both_axes_still_read_the_merged_signal():
     fragment = HalAssembler(_machine()).assemble()
-    writer_lines = [n for n in fragment.nets if "pin-13-in" in n]
+    writer_lines = [n for n in wires(fragment) if "pin-13-in" in n]
     canonical = writer_lines[0].split()[1]  # "net <signal> <= parport.0.pin-13-in"
-    assert f"net {canonical} => joint.0.home-sw-in" in fragment.nets
-    assert f"net {canonical} => joint.3.home-sw-in" in fragment.nets
+    assert f"net {canonical} => joint.0.home-sw-in" in wires(fragment)
+    assert f"net {canonical} => joint.3.home-sw-in" in wires(fragment)
     # The losing signal name must not survive anywhere in the output.
     losing = "endstop_z-sw" if canonical == "endstop_x-sw" else "endstop_x-sw"
-    assert not any(losing in n for n in fragment.nets)
+    assert not any(losing in n for n in wires(fragment))
 
 
 def test_without_the_override_pin_the_merge_never_runs():
     """No `duplicate_pin_overrides` declared at all — nothing to merge."""
     fragment = HalAssembler(_machine(duplicate_pin_overrides=[])).assemble()
-    writer_lines = [n for n in fragment.nets if "pin-13-in" in n]
-    # Both signals still route independently — this machine would fail
-    # validation in practice (E_PIN_CONFLICT), but the assembler itself
-    # trusts its input and must not silently merge without permission.
-    assert len(writer_lines) == 2
+    writer_lines = [n for n in wires(fragment) if "pin-13-in" in n]
+    # One pin is on one signal, always. The permission is the validator's:
+    # without the override this machine does not compile.
+    assert len(writer_lines) == 1
+    assert "E_PIN_CONFLICT" in {d.code for d in validate_machine(_machine(duplicate_pin_overrides=[]))}
+    assert "E_PIN_CONFLICT" not in {d.code for d in validate_machine(_machine())}
 
 
 def test_merge_is_a_no_op_when_the_signal_names_already_match():
@@ -80,7 +83,7 @@ def test_merge_is_a_no_op_when_the_signal_names_already_match():
         duplicate_pin_overrides=["mcu:13"],
     )
     fragment = HalAssembler(machine).assemble()
-    writer_lines = [n for n in fragment.nets if "pin-13-in" in n]
+    writer_lines = [n for n in wires(fragment) if "pin-13-in" in n]
     assert len(writer_lines) == 1
-    assert "net endstop_xz-sw => joint.0.home-sw-in" in fragment.nets
-    assert "net endstop_xz-sw => joint.3.home-sw-in" in fragment.nets
+    assert "net endstop_xz-sw => joint.0.home-sw-in" in wires(fragment)
+    assert "net endstop_xz-sw => joint.3.home-sw-in" in wires(fragment)

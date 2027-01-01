@@ -1,11 +1,4 @@
 // Folder tree for the HAL pin picker drawers.
-//
-// Real machines expose hundreds of pins as one flat list, which is
-// hard to scan. HAL names are already hierarchical — every `.` is a
-// natural boundary (`halui.axis.z.step` = `halui` / `axis` / `z` /
-// `step`) — so this builds a nested folder tree out of that instead
-// of showing the flat list. The last segment is the pin itself; every
-// segment before it is a folder.
 
 import type { HalPin } from "./types";
 
@@ -27,6 +20,7 @@ export interface PinTreeFolder {
 export type PinTreeNode = PinTreeLeaf | PinTreeFolder;
 
 /** `"halui.axis.z.step"` -> `"step"` — the piece the operator matches on. */
+// @intent:INT-0386 Folder tree for the HAL pin picker drawers
 export function lastSegment(fullName: string): string {
   const parts = fullName.split(".").filter(Boolean);
   return parts[parts.length - 1] ?? fullName;
@@ -41,6 +35,7 @@ export function lastSegment(fullName: string): string {
  * `foo.bar.baz` one) renders as a sibling leaf next to that folder
  * rather than being dropped; HAL naming doesn't guarantee otherwise.
  */
+// @intent:INT-0386 Folder tree for the HAL pin picker drawers
 export function buildPinTree(pins: HalPin[]): PinTreeFolder {
   const root: PinTreeFolder = { kind: "folder", segment: "", path: "", children: [] };
 
@@ -71,6 +66,7 @@ export function buildPinTree(pins: HalPin[]): PinTreeFolder {
   return root;
 }
 
+// @intent:INT-0386 Folder tree for the HAL pin picker drawers
 function sortChildren(folder: PinTreeFolder): void {
   folder.children.sort((a, b) => {
     if (a.kind !== b.kind) return a.kind === "folder" ? -1 : 1;
@@ -82,6 +78,7 @@ function sortChildren(folder: PinTreeFolder): void {
 }
 
 /** Whether any pin inside `folder` (at any depth) ends in `suffix`. */
+// @intent:INT-0386 Folder tree for the HAL pin picker drawers
 export function folderContainsSuffix(folder: PinTreeFolder, suffix: string | null): boolean {
   if (!suffix) return false;
   for (const child of folder.children) {
@@ -102,6 +99,7 @@ export function folderContainsSuffix(folder: PinTreeFolder, suffix: string | nul
  * pin whose last segment equals `matchSuffix` regardless of search —
  * "pop open" the name-matched pins so they're visible immediately.
  */
+// @intent:INT-0386 Folder tree for the HAL pin picker drawers
 export function collectAutoExpandPaths(
   pins: HalPin[],
   matchSuffix: string | null,

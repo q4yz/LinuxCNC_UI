@@ -1,0 +1,42 @@
+schemaVersion: 1
+id: INT-0313
+title: "[output_pin NAME] / [input_pin NAME] -> machine.hal"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: InputPinHalMapper
+symbolKind: file
+reason: |-
+  ``[output_pin NAME]`` / ``[input_pin NAME]`` -> machine.hal
+  (`.agent/component/io_pins.md`; the webgui / halui half is
+  `InputPinWebguiMapper`).
+
+  * Switched output: a digital output fed by ``<id>-out`` (``webgui.<id>``,
+    a bit).
+  * PWM output: an analog output (``remora.SP.N``, 0 ... 100 %) fed by a
+    ``scale`` from ``webgui.<id>`` in the profile's ``scale`` units.
+  * Input: a digital input ``<id>-in``. Its ``rising_ngc`` /
+    ``falling_ngc`` run as halui MDI commands (``o<sub> call`` of a
+    generated subroutine, `mdi_commands`); the falling edge goes through a
+    ``not`` because an MDI command fires on a rising pin.
+  * ``rising_halpin_set`` / ``falling_halpin_set``: an input edge sets one of
+    the profile's own outputs to a value, in realtime HAL (no MDI, works
+    while a program runs). HAL allows one writer per signal, so such a
+    target output is latched (`OutputLatchHalMapper`): every event — an
+    input edge, or the UI toggling ``webgui.<id>-set`` — puts its value
+    into ``<id>-latched``; the last one wins.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.507Z
+updatedAt: 2026-12-28T23:01:18.138Z
+anchorHashes:
+  backend/system/services/halcompiler/components/InputPinHalMapper.py#method:INT-0313:halpin_set: sha256:6074fcb8a3b28752
+  backend/system/services/halcompiler/components/InputPinHalMapper.py#method:INT-0313:halpin_sets: sha256:e7306cb167841269
+  backend/system/services/halcompiler/components/InputPinHalMapper.py#method:INT-0313:latched_output_ids: sha256:0ab4c6b3241dc28c
+  backend/system/services/halcompiler/components/InputPinHalMapper.py#method:INT-0313:mdi_commands: sha256:186e75e9eb982fa2
+  backend/system/services/halcompiler/components/InputPinHalMapper.py#method:INT-0313:to_fragment: sha256:0722330f3c9b4f5e

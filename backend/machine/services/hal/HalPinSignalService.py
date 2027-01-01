@@ -1,20 +1,4 @@
-"""HAL pin / signal reader (the Debug page's pin tree).
-
-The hardware pin set is static while LinuxCNC is running —
-components are created at startup and never change — so reading
-them through ``hal`` on every request is wasted work. This service
-therefore caches the mapped :class:`HalLayoutResponse` after the
-first read and returns the cached object forever after
-(:meth:`HalPinSignalService.get_layout`).
-
-:meth:`_read_pins_from_linuxcnc` and :meth:`_read_signals_from_linuxcnc`
-shell out to ``halcmd show pin`` / ``halcmd show sig`` on a real
-LinuxCNC install. When ``halcmd`` isn't on ``PATH`` (dev machines,
-tests — no real HAL) both fall back to a hardcoded mock
-representation (boolean and float pins) mirroring what real
-introspection would produce, matching how the rest of the app
-degrades to its mock hardware layer.
-"""
+"""HAL pin / signal reader (the Debug page's pin tree)."""
 
 from __future__ import annotations
 
@@ -34,6 +18,7 @@ from models.HalModels import HalLayoutResponse, HalPinResource
 logger = logging.getLogger("backend.services.hal_pin_signal")
 
 
+# @intent:INT-0233 HAL pin / signal reader (the Debug page's pin tree)
 def _mock_pin(name: str, comp: str, value, direction: HalDirection, doc: str = "") -> MachineHalPin[Any]:
     """Shorthand for building a mock :class:`MachineHalPin`.
 
@@ -51,6 +36,7 @@ def _mock_pin(name: str, comp: str, value, direction: HalDirection, doc: str = "
     )
 
 
+# @intent:INT-0233 HAL pin / signal reader (the Debug page's pin tree)
 def _mock_pins() -> List[MachineHalPin[Any]]:
     """A realistic, hardcoded mix of bit/float pins in both directions."""
     return [
@@ -70,6 +56,7 @@ def _mock_pins() -> List[MachineHalPin[Any]]:
     ]
 
 
+# @intent:INT-0233 HAL pin / signal reader (the Debug page's pin tree)
 def _mock_signals(pins: List[MachineHalPin[Any]]) -> List[MachineHalSignal[Any]]:
     """Two pre-wired signals matching :func:`_mock_pins`, so the
     editor's middle column renders meaningful content in dev/test."""
@@ -102,6 +89,7 @@ def _mock_signals(pins: List[MachineHalPin[Any]]) -> List[MachineHalSignal[Any]]
 HALCMD_TIMEOUT_S = 10.0
 
 
+# @intent:INT-0233 HAL pin / signal reader (the Debug page's pin tree)
 def halcmd_show(what: str, timeout_s: float = HALCMD_TIMEOUT_S) -> str:
     """``halcmd show <what>`` (``pin`` / ``sig``) through a temporary file,
     never a pipe.
@@ -129,6 +117,7 @@ class HalPinSignalService:
     def __init__(self) -> None:
         self._layout_cache: Optional[HalLayoutResponse] = None
 
+    # @intent:INT-0233 HAL pin / signal reader (the Debug page's pin tree)
     def get_layout(self) -> HalLayoutResponse:
         """Return the full editor layout, reading hardware at most once.
 
@@ -145,12 +134,14 @@ class HalPinSignalService:
             )
         return self._layout_cache
 
+    # @intent:INT-0233 HAL pin / signal reader (the Debug page's pin tree)
     def read_pin_states(self) -> List[HalPinResource]:
         """Every pin with its *current* value — a fresh ``halcmd show pin``
         on each call, never the cached editor layout (whose values are
         frozen at its first build)."""
         return [HalMapper.to_pin_resource(pin) for pin in self._read_pins_from_linuxcnc()]
 
+    # @intent:INT-0233 HAL pin / signal reader (the Debug page's pin tree)
     def reset_cache(self) -> None:
         """Drop the cached layout (used by tests and future reload flows)."""
         self._layout_cache = None
@@ -159,6 +150,7 @@ class HalPinSignalService:
     # Internal assembly                                                   #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0233 HAL pin / signal reader (the Debug page's pin tree)
     def _build_layout(self) -> HalLayoutResponse:
         """Read pins + signals from the (stubbed) HAL and map them.
 
@@ -175,6 +167,7 @@ class HalPinSignalService:
     # LinuxCNC introspection stubs                                        #
     # ------------------------------------------------------------------ #
 
+    # @intent:INT-0233 HAL pin / signal reader (the Debug page's pin tree)
     def _read_pins_from_linuxcnc(self) -> List[MachineHalPin[Any]]:
         """Reads all pins, types, directions, and values from LinuxCNC via halcmd.
 
@@ -242,6 +235,7 @@ class HalPinSignalService:
 
         return pins
 
+    # @intent:INT-0233 HAL pin / signal reader (the Debug page's pin tree)
     def _read_signals_from_linuxcnc(
             self, pins: Optional[List[MachineHalPin[Any]]] = None
     ) -> List[MachineHalSignal[Any]]:
@@ -274,6 +268,7 @@ class HalPinSignalService:
         source_pin: Optional[MachineHalPin[Any]] = None
         target_pins: List[MachineHalPin[Any]] = []
 
+        # @intent:INT-0233 HAL pin / signal reader (the Debug page's pin tree)
         def _flush():
             nonlocal current_sig_name, source_pin, target_pins
             if current_sig_name and (source_pin or target_pins):
@@ -321,6 +316,7 @@ class HalPinSignalService:
 _SERVICE_INSTANCE = None
 
 
+# @intent:INT-0233 HAL pin / signal reader (the Debug page's pin tree)
 def get_hal_pin_signal_service() -> HalPinSignalService:
     global _SERVICE_INSTANCE
     if _SERVICE_INSTANCE is None:

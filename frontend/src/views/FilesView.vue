@@ -1,14 +1,6 @@
 <script setup lang="ts">
-// The Files page: a switch at the top between the G-code / NGC programs
+// The Files page: a switch at the top between the programs
 // (``FileManager``), the prints' timelapses and the print statistics.
-// The tab rides in the URL (``?tab=timelapse``) so a reload or a link
-// keeps it.
-//
-// ``edit`` events are forwarded as-is to the parent (``App.vue``) so the
-// full-screen ``ConfigEditor`` receives the same mode tag. Keeping
-// the forwarding in the view (not in ``FileManager``) preserves
-// the layout-vs-display boundary and lets the file list be reused
-// in other layouts.
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import FileManager from '../components/FileManager.vue';
@@ -20,12 +12,13 @@ const emit = defineEmits(['edit']);
 
 // ``...args`` keeps the four-argument inner-emit signature so
 // ``mode="profile"`` survives the trip up to App.vue.
+// @intent:INT-0564 The Files page
 function handleEdit(...args: unknown[]) {
   emit('edit', ...args);
 }
 
 const TABS = [
-  { id: 'programs', label: 'G-code / NGC', icon: 'programs' },
+  { id: 'programs', label: 'Programs', icon: 'programs' },
   { id: 'timelapse', label: 'Timelapse', icon: 'film' },
   { id: 'statistics', label: 'Statistics', icon: 'chart' },
 ] as const;
@@ -39,6 +32,7 @@ const tab = computed<TabId>(() => {
   return TABS.find((t) => t.id === wanted)?.id ?? 'programs';
 });
 
+// @intent:INT-0564 The Files page
 function select(id: TabId) {
   if (id === tab.value) return;
   void router.replace({ query: { ...route.query, tab: id === 'programs' ? undefined : id } });
@@ -56,7 +50,7 @@ function select(id: TabId) {
           :aria-selected="tab === t.id"
           :data-test="`files-tab-${t.id}`"
           class="flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
-          :class="tab === t.id ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-700 hover:text-white'"
+          :class="tab === t.id ? 'bg-blue-600 text-on-primary' : 'text-gray-300 hover:bg-gray-700 hover:text-strong'"
           @click="select(t.id)"
       >
         <Icon :name="t.icon" />

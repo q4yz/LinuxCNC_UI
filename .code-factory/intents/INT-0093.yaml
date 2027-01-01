@@ -1,0 +1,55 @@
+schemaVersion: 1
+id: INT-0093
+title: Operator messages go through one toast store, confirm dialog and error translation
+status: ACTIVE
+language: typescript
+framework: vue
+layer: core
+symbolName: toast
+symbolKind: module
+reason: |-
+  Errors and confirmations came from many places and looked different; LinuxCNC's error kinds are cryptic.
+
+  Frontend toast notification store. Surfaces operator-facing
+  popups on top of the existing console panel so messages are
+  visible without searching the log.
+
+  Design notes (issue #99):
+
+  * **Pinia store, not a composable factory.** A single instance is
+    the only sensible target — every call site must agree on the
+    active toast list. Using Pinia keeps the toast subscription
+    reactive so the ``<ToastContainer>`` re-renders automatically
+    when new popups arrive.
+
+  * **Lifetime is configurable per call.** The public parameter is
+    ``opts.lifetime`` measured in **seconds**. ``undefined`` falls
+    back to ``DEFAULT_LIFETIME_SECONDS`` (5 s); ``null`` opts the
+    toast out of auto-dismiss entirely so it persists until the
+    operator closes it. ``success(msg, { lifetime: 1 })`` overrides
+    the default for callers that know their popup is short-lived.
+
+  * **No Vue / DOM imports in this module.** ``ToastContainer.vue``
+    owns the rendering; this file is purely state. Tests can drive
+    the store through ``node --test`` by reading the source — see
+    ``frontend/tests/test-console-features.mjs``.
+whyThisWorkedBest: One toast store over the console, one confirm dialog, one translation of LinuxCNC error kinds and one route for the backend's console messages give every message the same look and wording.
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags:
+  - ui
+  - messages
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-28T23:01:18.036Z
+anchorHashes:
+  frontend/src/core/toast.ts#method:INT-0093:_resolveLifetime: sha256:8a7b62adae6f755b
+  frontend/src/core/toast.ts#method:INT-0093:_add: sha256:6256a46b1f7c5b55
+  frontend/src/core/toast.ts#method:INT-0093:success: sha256:337f2ab303968c7c
+  frontend/src/core/toast.ts#method:INT-0093:info: sha256:c58db0fc0f9403b8
+  frontend/src/core/toast.ts#method:INT-0093:warn: sha256:6f22cb9181e766fa
+  frontend/src/core/toast.ts#method:INT-0093:error: sha256:e665c1e417f48636
+  frontend/src/core/toast.ts#method:INT-0093:dismiss: sha256:ec8964636991e467
+  frontend/src/core/toast.ts#method:INT-0093:clear: sha256:82b1141e50fadffc
+  frontend/src/core/toast.ts#method:INT-0093:useToast: sha256:76bc72a578cd6391

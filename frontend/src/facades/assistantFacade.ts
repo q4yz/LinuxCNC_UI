@@ -1,6 +1,5 @@
 // The in-app assistant (system service, ``/api/v1/agent/chat`` and
-// ``/config``). Wraps the generated ``AssistantService``; the API key is
-// write-only — reads only say whether one is set.
+// ``/config``).
 
 import { AssistantService } from "../../generated/api/services/AssistantService";
 import type { AssistantConfigResponse } from "../../generated/api/models/AssistantConfigResponse";
@@ -38,6 +37,7 @@ export interface AssistantConversation {
   entries: ChatEntry[];
 }
 
+// @intent:INT-0461 The in-app assistant (system service, /api/v1/agent/chat and /config)
 function toConfig(wire: AssistantConfigResponse): AssistantConfig {
   return {
     configured: wire.configured,
@@ -52,6 +52,7 @@ function toConfig(wire: AssistantConfigResponse): AssistantConfig {
 
 const ROLES: readonly ChatEntryRole[] = ["user", "assistant", "tool", "error"];
 
+// @intent:INT-0461 The in-app assistant (system service, /api/v1/agent/chat and /config)
 export function toConversation(wire: ConversationResponse): AssistantConversation {
   return {
     id: wire.id,
@@ -70,10 +71,12 @@ export function toConversation(wire: ConversationResponse): AssistantConversatio
 }
 
 /** Throws on transport failure. */
+// @intent:INT-0461 The in-app assistant (system service, /api/v1/agent/chat and /config)
 async function config(): Promise<AssistantConfig> {
   return toConfig(await AssistantService.getAssistantConfig());
 }
 
+// @intent:INT-0461 The in-app assistant (system service, /api/v1/agent/chat and /config)
 async function updateConfig(change: { apiKey?: string; model?: string; effort?: string }): Promise<{ result: CommandResult; config?: AssistantConfig }> {
   const commandId = "assistant:config";
   try {
@@ -89,14 +92,17 @@ async function updateConfig(change: { apiKey?: string; model?: string; effort?: 
 }
 
 /** Start a reply. Throws (with ``errorStatus``: 404 unknown conversation, 409 busy, 412 no key). */
+// @intent:INT-0461 The in-app assistant (system service, /api/v1/agent/chat and /config)
 async function send(message: string, conversationId: string | null): Promise<AssistantConversation> {
   return toConversation(await AssistantService.sendAssistantMessage({ message, conversation_id: conversationId }));
 }
 
+// @intent:INT-0461 The in-app assistant (system service, /api/v1/agent/chat and /config)
 async function conversation(id: string): Promise<AssistantConversation> {
   return toConversation(await AssistantService.getAssistantConversation(id));
 }
 
+// @intent:INT-0461 The in-app assistant (system service, /api/v1/agent/chat and /config)
 async function stop(id: string): Promise<void> {
   try {
     await AssistantService.stopAssistantReply(id);
@@ -105,6 +111,7 @@ async function stop(id: string): Promise<void> {
   }
 }
 
+// @intent:INT-0461 The in-app assistant (system service, /api/v1/agent/chat and /config)
 async function forget(id: string): Promise<void> {
   try {
     await AssistantService.deleteAssistantConversation(id);

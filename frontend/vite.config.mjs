@@ -25,6 +25,9 @@ const DEV_PROXY = {
   // OctoPrint-compatible slicer upload (backend/system/routers/octoprint.py).
   '^/api/(version|server|login|settings|printerprofiles|printer|job|connection|files)(/|\\?|$)': { target: SYSTEM_TARGET, changeOrigin: true },
 
+  // Moonraker subset: slicers read the AMS filament (backend/system/routers/moonraker.py).
+  '/server/': { target: SYSTEM_TARGET, changeOrigin: true },
+
   // Remove the trailing slashes here:
   '/api/v1/system': { target: SYSTEM_TARGET, changeOrigin: true },
   // Central UI settings — system service, so they work with the machine offline.
@@ -54,9 +57,9 @@ export default defineConfig({
       injectRegister: false,
       registerType: 'autoUpdate',
       manifest: {
-        name: 'LinuxCNC Interface',
-        short_name: 'CNC UI',
-        description: 'Web interface for LinuxCNC',
+        name: 'Kutter',
+        short_name: 'Kutter',
+        description: 'Web control for LinuxCNC machines and 3D printers',
         theme_color: '#000000',
         background_color: '#0f172a',
         display: 'standalone',

@@ -1,0 +1,41 @@
+schemaVersion: 1
+id: INT-0293
+title: Slicer-embedded thumbnail extraction for G-code files
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: gcode_thumbnail
+symbolKind: file
+reason: |-
+  Slicer-embedded thumbnail extraction for G-code files.
+
+  Cura, PrusaSlicer and OrcaSlicer all embed a preview image at the top
+  of the exported program as a comment block carrying a base64 PNG:
+
+      ; thumbnail begin 220x124 51234
+      iVBORw0KGgoAAAANSUhEUg...
+      iVBORw0KGgoAAAANSUhEUg...
+      ; thumbnail end
+
+  Cura's OctoPrint-metadata plugin additionally wraps the blocks in
+  ``;THUMBNAIL_BLOCK_START`` / ``;THUMBNAIL_BLOCK_END`` comment lines —
+  those are ignored here; the inner ``; thumbnail begin/end`` blocks are
+  the payload either way.
+
+  :func:`extract_thumbnail` returns the *largest* block (most
+  detail for a preview icon), validated as real base64, as a
+  ``data:image/png;base64,…`` URL ready for an ``<img src>``. Malformed
+  blocks are skipped; a file without any thumbnail yields ``None``.
+
+  Related: INT-0049 (Slicers upload through an OctoPrint-compatible subset served by the system backend)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.501Z
+updatedAt: 2026-12-28T23:01:18.130Z
+anchorHashes:
+  backend/system/services/gcode_thumbnail.py#method:INT-0293:extract_thumbnail: sha256:cc2a6dabd5749b54

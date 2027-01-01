@@ -1,10 +1,4 @@
-"""Running version and the latest GitHub release, for the update card.
-
-The running version comes from git (``git describe --tags``: the tag on
-a release install, ``v1.2.0-3-gabc1234`` on a commit build). The latest
-release is asked from the GitHub API — short timeout, cached, and an
-offline machine simply reports ``None`` instead of failing the request.
-"""
+"""Running version and the latest GitHub release, for the update card."""
 from __future__ import annotations
 
 import json
@@ -31,6 +25,7 @@ TIMEOUT_S = 3.0
 DIST_ASSET = "linuxcnc-ui-dist.tar.gz"
 
 
+# @intent:INT-0292 Running version and the latest GitHub release, for the update card
 def parse_version(tag: Optional[str]) -> Optional[tuple[int, ...]]:
     """``v1.2.10`` -> ``(1, 2, 10)``; ``None`` for anything that is no version tag."""
     match = re.fullmatch(r"v?(\d+(?:\.\d+)*)", (tag or "").strip())
@@ -52,6 +47,7 @@ class VersionService:
 
     # -- running version -------------------------------------------------- #
 
+    # @intent:INT-0292 Running version and the latest GitHub release, for the update card
     def _git(self, *args: str) -> Optional[str]:
         try:
             result = subprocess.run(
@@ -63,17 +59,21 @@ class VersionService:
             return None
         return result.stdout.strip() or None
 
+    # @intent:INT-0292 Running version and the latest GitHub release, for the update card
     def commit(self) -> str:
         return self._git("rev-parse", "--short", "HEAD") or "unknown"
 
+    # @intent:INT-0292 Running version and the latest GitHub release, for the update card
     def describe(self) -> str:
         return self._git("describe", "--tags", "--always") or "unknown"
 
+    # @intent:INT-0292 Running version and the latest GitHub release, for the update card
     def nearest_tag(self) -> Optional[str]:
         return self._git("describe", "--tags", "--abbrev=0")
 
     # -- latest release --------------------------------------------------- #
 
+    # @intent:INT-0292 Running version and the latest GitHub release, for the update card
     def repo_slug(self) -> str:
         override = os.environ.get("LINUXCNC_UI_REPO")
         if override:
@@ -81,6 +81,7 @@ class VersionService:
         match = re.search(r"github\.com[:/](.+?/.+?)(?:\.git)?/?$", self._git("remote", "get-url", "origin") or "")
         return match.group(1) if match else DEFAULT_REPO
 
+    # @intent:INT-0292 Running version and the latest GitHub release, for the update card
     def _fetch_latest(self) -> Optional[str]:
         url = f"https://api.github.com/repos/{self.repo_slug()}/releases/latest"
         request = urllib.request.Request(url, headers={
@@ -95,6 +96,7 @@ class VersionService:
             return None
         return tag if isinstance(tag, str) else None
 
+    # @intent:INT-0292 Running version and the latest GitHub release, for the update card
     def latest_release(self) -> Optional[str]:
         with self._lock:
             if self._checked_at is None or time.monotonic() - self._checked_at > self._ttl:
@@ -103,6 +105,7 @@ class VersionService:
                 self._ttl = CACHE_TTL_S if self._latest else FAILED_RETRY_S
             return self._latest
 
+    # @intent:INT-0292 Running version and the latest GitHub release, for the update card
     def _fetch_releases(self) -> Optional[list[dict[str, Any]]]:
         """Every GitHub release, newest first (one page of 100 — plenty)."""
         url = f"https://api.github.com/repos/{self.repo_slug()}/releases?per_page=100"
@@ -133,6 +136,7 @@ class VersionService:
             })
         return out
 
+    # @intent:INT-0292 Running version and the latest GitHub release, for the update card
     def releases(self) -> list[dict[str, Any]]:
         """Every release (pre-releases included), cached like :meth:`latest_release`."""
         with self._lock:
@@ -145,6 +149,7 @@ class VersionService:
                     self._releases = fetched
             return list(self._releases)
 
+    # @intent:INT-0292 Running version and the latest GitHub release, for the update card
     def release_available(self, latest: Optional[str]) -> bool:
         """``latest`` is newer than the release this checkout is on / based on."""
         latest_v = parse_version(latest)
@@ -157,6 +162,7 @@ class VersionService:
 _SERVICE_INSTANCE: Optional[VersionService] = None
 
 
+# @intent:INT-0292 Running version and the latest GitHub release, for the update card
 def get_version_service() -> VersionService:
     global _SERVICE_INSTANCE
     if _SERVICE_INSTANCE is None:
@@ -164,6 +170,7 @@ def get_version_service() -> VersionService:
     return _SERVICE_INSTANCE
 
 
+# @intent:INT-0292 Running version and the latest GitHub release, for the update card
 def set_version_service(service: Optional[VersionService]) -> None:
     global _SERVICE_INSTANCE
     _SERVICE_INSTANCE = service

@@ -1,19 +1,4 @@
-"""Klipper-side data model.
-
-Dataclasses produced by :mod:`backend.MachineConfigParser`
-from a Klipper ``.cfg`` source. Every type here describes a piece of the
-*input* configuration; the LinuxCNC-side mirror lives in
-:mod:`.LinuxCNCModels`.
-
-Keeping the two sides in separate files makes the one-to-many
-relationship between an :class:`~.LinuxCNCModels.Axis` and its
-list of :class:`~.LinuxCNCModels.Joint` objects explicit — a
-single Klipper stepper (or several) flows through one joint; the
-axis is the LinuxCNC-level grouping that owns the list.
-
-Heater extraction onto ``hardware.json`` is its own concern; see
-:mod:`backend.services.machineconfig.HeaterExtractor`.
-"""
+"""Klipper-side data model."""
 
 from __future__ import annotations
 
@@ -30,10 +15,12 @@ ConnectionType = Literal[
     "parallelport",
     "ethercat",
     "usb_arduino",
+    "io_board",
     "dummy",
 ]
 
 
+# @intent:INT-0195 Klipper-side data model
 def connection_to_hal_type(connection: ConnectionType) -> str:
     """Map a ``ConnectionType`` to the legacy ``hal_type`` discriminator.
 
@@ -118,6 +105,7 @@ class Stepper:
     pgain: float | None = None
     endstops: list["EndstopSwitch"] = field(default_factory=list, repr=False)
 
+    # @intent:INT-0195 Klipper-side data model
     @property
     def section_name(self) -> str:
         """Return the source section name for this stepper."""
@@ -403,6 +391,18 @@ class InputPin:
 
 
 @dataclass(slots=True)
+class AnalogInput:
+    """``[analog_input NAME]``: a generic ADC input (0..1, optionally scaled)
+    on any MCU (``PC0`` on M8P, ``ams:PC5`` on an IO board)."""
+
+    name: str
+    pin: str
+    scale: float = 1.0
+    offset: float = 0.0
+    update_hz: int = 20
+
+
+@dataclass(slots=True)
 class TemperatureSensorConfig:
     """``[temperature_sensor NAME]`` (`.agent/component/temperature_sensor.md`):
     a reading with no heater behind it, shown in the temperature plot.
@@ -422,10 +422,12 @@ class TemperatureSensorConfig:
     sensor_pin: str | None = None
     thermal_zone: int | None = None
 
+    # @intent:INT-0195 Klipper-side data model
     @property
     def is_hal(self) -> bool:
         return self.sensor_type.strip().lower() == "hal"
 
+    # @intent:INT-0195 Klipper-side data model
     @property
     def is_board_pin(self) -> bool:
         """A thermistor on a board pin (the only kind with an MCU pin)."""
@@ -549,12 +551,6 @@ class FilamentChange:
     purge_speed: float = 2.0
 
 
-#: Where udev puts the ACE Pro's USB serial port.
-ACE_DEFAULT_SERIAL = "/dev/serial/by-id/usb-ANYCUBIC_ACE_1-if00"
-
-
-#: Where an AMS node (a Remora board over a USB-serial chip) usually appears.
-AMS_DEFAULT_SERIAL = "/dev/ttyUSB0"
 #: Slots of an AMS: as many as the tool change hand-over has (T0 ... T3).
 AMS_MAX_SLOTS = 4
 
@@ -562,8 +558,8 @@ AMS_MAX_SLOTS = 4
 @dataclass(slots=True)
 class AmsSlot:
     """``[ams_slot <n>]`` — one slot of an AMS: its feed motor and its
-    filament sensor, pins of the AMS node (``PB_4``, ``!`` inverts, ``^``
-    pull-up, ``~`` pull-down). ``enable_pin`` defaults to ``[ams]``'s."""
+    filament sensor as ordinary MCU-prefixed pins (``ams:PC2``, ``!ams:PB9``).
+    ``enable_pin`` defaults to ``[ams]``'s."""
 
     index: int
     step_pin: str = ""
@@ -574,40 +570,43 @@ class AmsSlot:
     microsteps: int = 16
     full_steps_per_rotation: int = 200
 
+    # @intent:INT-0195 Klipper-side data model
     @property
     def steps_per_mm(self) -> float:
         return self.full_steps_per_rotation * self.microsteps / self.rotation_distance
 
 
 @dataclass(slots=True)
-class AmsUnit:
-    """What ``[ams]`` has beyond ``[ace]``: the node's link and its motors
-    (Remora AMS node firmware, ``ams/AMS_PROTOCOL.md`` in Remora-m8p)."""
+class IoStepper:
+    """``[io_stepper <name>]`` — a motor on an ``[io_board]`` that macros move
+    (``io_move*.ngc``). Lengths, speeds and ``accel`` are in the unit of
+    ``rotation_distance``; ``stop_sensor`` names an ``[input_pin]``."""
 
-    baud: int = 115200
-    #: mm/s² for every feed move
+    name: str
+    step_pin: str = ""
+    dir_pin: str = ""
+    enable_pin: str | None = None
+    rotation_distance: float = 0.0
+    microsteps: int = 16
+    full_steps_per_rotation: int = 200
     accel: float = 500.0
-    slots: list[AmsSlot] = field(default_factory=list)
+    stop_sensor: str | None = None
+
+    # @intent:INT-0195 Klipper-side data model
+    @property
+    def steps_per_unit(self) -> float:
+        return self.full_steps_per_rotation * self.microsteps / self.rotation_distance
 
 
 @dataclass(slots=True)
-class Ace:
-    """``[ace]`` — an Anycubic ACE Pro filament unit (mm, mm/s, s; positions
-    in machine coordinates). The backend drives the unit; the tool change
-    (``M640 P<slot>``, ``ace_change.ngc``) parks, cuts, hands over, purges.
-
-    ``toolhead_sensor`` (required) / ``hub_sensor``: ``[input_pin]`` names —
-    a filament switch before the extruder gears, one at the unit's outlet.
-    ``bowden_length``: unit outlet to the toolhead sensor; the last
-    ``approach_length`` of it is fed slowly until the sensor triggers.
-    ``unload_length`` (default ``bowden_length`` + 50) is wound back after
-    the cut. No ``cutter_*`` positions: no cut (tip forming is not done).
-    ``park_x`` / ``park_y`` default to the X / Y minimum (the purge spot).
+class Ams:
+    """``[ams]`` — an AMS filament unit (mm, mm/s, s; positions in machine
+    coordinates). All motors and sensors live on ``[io_board]`` / other MCUs;
+    the tool change (``M640 P<slot>``, ``ams_change.ngc``) runs in HAL / NGC.
     """
 
     toolhead_sensor: str = ""
     hub_sensor: str | None = None
-    serial: str = ACE_DEFAULT_SERIAL
     bowden_length: float = 1000.0
     feed_speed: float = 25.0
     retract_speed: float = 25.0
@@ -628,9 +627,29 @@ class Ace:
     load_speed: float = 5.0
     purge_length: float = 40.0
     purge_speed: float = 3.0
-    #: ``[ams]`` in place of ``[ace]``: a Remora AMS node drives the slots, the
-    #: rest (sensors, lengths, park, cut, purge) is the same
-    ams: AmsUnit | None = None
+    #: mm/s² for every feed move
+    accel: float = 500.0
+    #: default enable pin inherited by slots that omit enable_pin
+    enable_pin: str | None = None
+    #: optional host pin driving an IO board's hardware eStop input
+    enable_output: str | None = None
+    slots: list[AmsSlot] = field(default_factory=list)
+    #: optional name of an [analog_input] or [input_pin] buffer sensor
+    buffer: str | None = None
+    #: analog readings (0 ... 1): at rest, and at the tension end (full speed)
+    buffer_neutral: float = 0.5
+    buffer_tension: float = 0.9
+    #: mm/s at full demand; mm fed at full demand before it counts as a jam
+    #: or runout (0: no limit)
+    buffer_speed: float = 10.0
+    buffer_limit: float = 50.0
+    feed_source: str | None = None
+    feed_ratio: float = 1.0
+
+    # @intent:INT-0195 Klipper-side data model
+    @property
+    def has_buffer(self) -> bool:
+        return self.buffer is not None
 
 
 @dataclass(slots=True)
@@ -788,6 +807,7 @@ class MCU:
     can_hub: str | None = None
     mandatory: bool | None = None
 
+    # @intent:INT-0195 Klipper-side data model
     @property
     def hal_type(self) -> str:
         """Legacy discriminator the HAL generator consumes."""
@@ -816,7 +836,7 @@ class MachineConfigGraph:
     # The machine's single E-stop component. ``None`` until parsed;
     # ``hardware_json_generator.build_hardware_json`` is where "exactly
     # one [estop] is required" is actually enforced (not here — see
-    # that module's docstring for why the boundary sits there and not
+    # INT-0078 for why the boundary sits there and not
     # in the section-by-section parser).
     estop: Estop | None = None
     # The machine's single touch-probe component. ``None`` both before
@@ -833,7 +853,7 @@ class MachineConfigGraph:
     adxl345: Adxl345 | None = None
     filament_change: FilamentChange | None = None
     adaptive_purge: AdaptivePurge | None = None
-    ace: Ace | None = None
+    ams: Ams | None = None
     # ``None`` without ``[homing_override]``: plain HOME_SEQUENCE homing.
     homing_override: HomingOverride | None = None
     # ``None`` without ``[z_tilt]``.
@@ -845,6 +865,7 @@ class MachineConfigGraph:
     neopixels: dict[str, Neopixel] = field(default_factory=dict)
     output_pins: dict[str, OutputPin] = field(default_factory=dict)
     input_pins: dict[str, InputPin] = field(default_factory=dict)
+    analog_inputs: dict[str, AnalogInput] = field(default_factory=dict)
     # ``[temperature_sensor NAME]`` sections, keyed by NAME.
     temperature_sensors: dict[str, TemperatureSensorConfig] = field(default_factory=dict)
     # The tool-length sensor. ``None`` when the section is absent.
@@ -865,6 +886,7 @@ class MachineConfigGraph:
     heater_fans: dict[str, HeaterFan] = field(default_factory=dict)
     controller_fans: dict[str, ControllerFan] = field(default_factory=dict)
     temperature_fans: dict[str, TemperatureFan] = field(default_factory=dict)
+    io_steppers: dict[str, IoStepper] = field(default_factory=dict)
     # Multiple MCUs. The key is the section's object name
     # (``"mcu"`` for the bare ``[mcu]`` form, ``"a"`` for ``[mcu a]``).
     mcus: dict[str, MCU] = field(default_factory=dict)
@@ -875,6 +897,7 @@ class MachineConfigGraph:
     # guard; see `.agent/component/README.md` § 3.
     duplicate_pin_overrides: frozenset[str] = field(default_factory=frozenset)
 
+    # @intent:INT-0195 Klipper-side data model
     @property
     def mcu(self) -> MCU | None:
         """Back-compat accessor returning the first declared MCU.
@@ -889,6 +912,7 @@ class MachineConfigGraph:
             return value
         return None
 
+    # @intent:INT-0195 Klipper-side data model
     @property
     def spindle_digital(self) -> SpindleDigital | None:
         """Back-compat accessor returning the first declared digital spindle.
@@ -905,6 +929,7 @@ class MachineConfigGraph:
             return value
         return None
 
+    # @intent:INT-0195 Klipper-side data model
     def find_stepper(self, target: str) -> "Stepper | None":
         """Find a stepper by axis (``y``) or section name (``stepper_y``)."""
 
@@ -922,6 +947,7 @@ __all__ = [
     "ZTilt",
     "Neopixel",
     "InputPin",
+    "AnalogInput",
     "TemperatureSensorConfig",
     "OutputPin",
     "ConnectionType",

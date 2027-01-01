@@ -22,6 +22,7 @@ export class SensorColorsSetting extends BaseSetting<Record<string, string>> {
   }
 
   /** Drops entries that aren't ``sensor-id: #rrggbb`` instead of rejecting the whole map. */
+  // @intent:INT-0525 SensorColorsSetting
   validate(raw: unknown): Record<string, string> | undefined {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
     const out: Record<string, string> = {};
@@ -32,6 +33,7 @@ export class SensorColorsSetting extends BaseSetting<Record<string, string>> {
   }
 
   /** Persist one sensor's colour, keeping the others. */
+  // @intent:INT-0525 SensorColorsSetting
   setColor(name: string, hex: string) {
     return this.save({ ...(this.value ?? {}), [name]: hex });
   }

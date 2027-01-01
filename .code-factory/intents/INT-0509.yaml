@@ -1,0 +1,46 @@
+schemaVersion: 1
+id: INT-0509
+title: Editor for a PageLayoutSetting (Settings -> Page layout)
+status: ACTIVE
+language: typescript
+framework: vue
+layer: settings
+symbolName: SettingPageLayout
+symbolKind: file
+reason: |-
+  Editor for a PageLayoutSetting (Settings -> Page layout).
+
+   * Tabs: the page's 1 / 2 / 3 column layouts, each switched on or off
+     (the page picks the widest enabled one that fits its width; the last
+     one on stays on).
+   * Each column's width in twelfths (− / +, taken from its neighbour).
+   * Panels are dragged — within a column, to another column, or onto the
+     bin that appears while dragging (removes it). Mouse / pen drag the
+     whole card, a finger its grip (so the page still scrolls by touch).
+   * The round + button adds a panel at the end of the first column; a
+     panel may be added more than once.
+  Every change saves.
+
+  Related: INT-0096 (UI settings are typed setting objects in one registry, stored by the backend)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.551Z
+updatedAt: 2026-12-28T23:01:18.220Z
+anchorHashes:
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0509:save: sha256:84fc002eeee36f3b
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0509:layouts: sha256:3c6722c38b43808a
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0509:label: sha256:2041927f2a1257b6
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0509:toggle: sha256:5ffddc450bb20638
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0509:lastOn: sha256:05ab46a84296b1ef
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0509:add: sha256:87b9af7b3b83e165
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0509:onPointerDown: sha256:b3d3a2a1d60667f4
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0509:onPointerMove: sha256:f3420f5c7b18c260
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0509:hitTest: sha256:823c2e8c806a8988
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0509:onPointerUp: sha256:ad123b42cbe4c919
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0509:cancel: sha256:ba5072946863d707
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0509:shown: sha256:e965bb54c51c87f2
+  frontend/src/settings/components/SettingPageLayout.vue#method:INT-0509:dropHere: sha256:666965b4967aa24b

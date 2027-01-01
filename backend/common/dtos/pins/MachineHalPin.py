@@ -18,18 +18,23 @@ class MachineHalPin(HalPin[T]):
 
 
 
+    # @intent:INT-0137 Is used for the visual ui editor not for pin registration
     def get_value(self) -> Optional[T]:
         return self.value
 
+    # @intent:INT-0137 Is used for the visual ui editor not for pin registration
     def get_doc_string(self) -> str:
         return self.description
 
+    # @intent:INT-0137 Is used for the visual ui editor not for pin registration
     def get_direction(self) -> HalDirection:
         return self.direction
 
+    # @intent:INT-0137 Is used for the visual ui editor not for pin registration
     def get_comp_name(self) -> str:
         return self.component_name if self.component_name is not None else ""
 
+    # @intent:INT-0137 Is used for the visual ui editor not for pin registration
     def get_pin_name(self) -> str:
         return self.pin if self.pin is not None else ""
 

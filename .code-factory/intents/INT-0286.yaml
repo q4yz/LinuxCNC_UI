@@ -1,0 +1,46 @@
+schemaVersion: 1
+id: INT-0286
+title: Saved bed meshes and the active one (.agent/component/bed_mesh.md)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: BedMeshService
+symbolKind: file
+reason: |-
+  Saved bed meshes and the active one (`.agent/component/bed_mesh.md`).
+
+  A mesh is a file ``machine_config/bed_meshes/<name>.txt`` with one
+  ``x y z`` line per probe point on a regular grid — the format
+  LinuxCNC's ``gridprobe.ngc`` writes and the Remora ``compensation``
+  component reads. Activating a mesh copies it to
+  ``machine_config/bed_mesh_active.txt``, the fixed file
+  ``machine.hal`` hands the component; its first line (a ``#`` comment
+  the component skips) names the mesh. The component reloads the file
+  the next time compensation is switched on.
+
+  Related: INT-0033 (Bed meshes are plain x y z grid files in gridprobe order)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.496Z
+updatedAt: 2026-12-28T23:01:18.127Z
+anchorHashes:
+  backend/system/services/BedMeshService.py#method:INT-0286:list: sha256:902b4663b3697ed6
+  backend/system/services/BedMeshService.py#method:INT-0286:active_name: sha256:cce4b4f552418f9f
+  backend/system/services/BedMeshService.py#method:INT-0286:read: sha256:912d4e10ffa22d27
+  backend/system/services/BedMeshService.py#method:INT-0286:defaults: sha256:a7b5f71ba879ec7b
+  backend/system/services/BedMeshService.py#method:INT-0286:defaults_for: sha256:17ee442d54ce0642
+  backend/system/services/BedMeshService.py#method:INT-0286:save: sha256:edd071030594751f
+  backend/system/services/BedMeshService.py#method:INT-0286:create: sha256:24b787c1f2a8a834
+  backend/system/services/BedMeshService.py#method:INT-0286:delete: sha256:4a22f1271521c95e
+  backend/system/services/BedMeshService.py#method:INT-0286:activate: sha256:1ab03b47856465ff
+  backend/system/services/BedMeshService.py#method:INT-0286:ensure_active: sha256:c5454b0ed71a4e45
+  backend/system/services/BedMeshService.py#method:INT-0286:_path: sha256:79c7e616ff848af9
+  backend/system/services/BedMeshService.py#method:INT-0286:_format: sha256:7f9de0a80afa08da
+  backend/system/services/BedMeshService.py#method:INT-0286:_parse: sha256:e31584c286182838
+  backend/system/services/BedMeshService.py#method:INT-0286:_check_grid: sha256:2c5f0b2e06e30d6e
+  backend/system/services/BedMeshService.py#method:INT-0286:get_bed_mesh_service: sha256:d8d9b8d1bf488eb0

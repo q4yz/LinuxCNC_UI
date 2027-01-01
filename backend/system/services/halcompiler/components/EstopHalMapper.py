@@ -1,35 +1,5 @@
 """The `[estop]` component's physical chain -> :class:`HalFragment`
-(`.agent/component/estop.md`).
-
-The UI half — `webgui.estop` -> `halui.estop.activate` — lives in
-`webgui_connections.hal` via `EstopWebguiMapper`, not here:
-`StateService.activate_estop()` (`backend/machine/services/
-StateService.py`) now generates its own pulse (assert, hold briefly,
-reset), so the HAL side is just a plain passthrough net, no different
-in kind from a spindle's `TargetRpm` binding — it needs no `oneshot`
-and no core `machine.hal` wiring at all.
-
-This mapper covers only what's left: the **optional, per-pin physical
-E-stop chain**. `fault_pin`/`out_pin` mirror the hand-wired chain in
-the real reference machine, `machine_config/example/PrintNC-WEBGUI/
-Machine.hal` (lines 41-57): an `estop_latch` gates LinuxCNC's own
-enable state on a physical fault input, and a physical output pin
-mirrors LinuxCNC's enable state back out (a lamp, a relay, a second
-machine's E-stop loop). Each pin is independently optional, and
-declaring neither (including a fully empty `[estop]` block) is valid
-— this mapper then contributes nothing to `machine.hal` at all.
-
-This chain is skipped on a class-B (Remora/EtherCAT) MCU: that
-router's own `base_fragment()` already nets `iocontrol.0.
-user-enable-out` / `user-request-enable` / `emc-enable-in` for its own
-SPI/EtherCAT link-health chain (`RemoraRouterMapper.base_fragment`) —
-wiring `estop_latch` on top of the *same* pins would double-drive
-them, a genuine HAL load error, not a cosmetic one. The physical pin
-itself is still routed (a `PinRequest` survives either way, so a
-Remora `fault_pin` still becomes a real `config.txt` "Digital Pin"
-module) — only the `iocontrol`/`estop_latch` linkage is skipped, and
-only on the MCU that pin actually targets, never the whole machine.
-"""
+(`.agent/component/estop.md`)."""
 
 from __future__ import annotations
 
@@ -37,21 +7,17 @@ from typing import Mapping
 
 from mappers.machineconfig import PinStringMapper
 from models.machineconfig.HardwareJsonModels import Estop, McuInfo
-from models.machineconfig.HalFragmentModels import (
-    SERVO_THREAD,
-    Addf,
-    HalFragment,
-    PinRequest,
-    PinRole,
-)
+from models.machineconfig.HalFragmentModels import SERVO_THREAD, Addf, HalFragment, PinRequest, PinRole
 from models.machineconfig.PinModels import CapabilityClass
 
 from ..mcus.RemoraCanMapper import RemoraCanMapper
+from ..netlist import get_signal
 
 
 class EstopHalMapper:
     """The `[estop]` component's optional physical E-stop chain."""
 
+    # @intent:INT-0305 The [estop] component's physical chain -> :class:HalFragment
     @staticmethod
     def to_fragment(
         estop: Estop | None, mcus_by_id: Mapping[str, McuInfo]
@@ -68,6 +34,7 @@ class EstopHalMapper:
 
     # -- physical chain ----------------------------------------------------- #
 
+    # @intent:INT-0305 The [estop] component's physical chain -> :class:HalFragment
     @staticmethod
     def _fault_chain(
         fragment: HalFragment, fault_pin: str, mcus_by_id: Mapping[str, McuInfo]
@@ -84,16 +51,11 @@ class EstopHalMapper:
             return
         fragment.loadrt.append("loadrt estop_latch")
         fragment.addf.append(Addf("estop-latch.0", SERVO_THREAD, order=1))
-        fragment.nets.extend(
-            [
-                "net estop-fault => estop-latch.0.fault-in",
-                "net estop-reset <= iocontrol.0.user-request-enable",
-                "net estop-reset => estop-latch.0.reset",
-                "net estop-ext <= estop-latch.0.ok-out",
-                "net estop-ext => iocontrol.0.emc-enable-in",
-            ]
-        )
+        get_signal("estop-fault").read("estop-latch.0.fault-in")
+        get_signal("estop-reset").write("iocontrol.0.user-request-enable").read("estop-latch.0.reset")
+        get_signal("estop-ext").write("estop-latch.0.ok-out").read("iocontrol.0.emc-enable-in")
 
+    # @intent:INT-0305 The [estop] component's physical chain -> :class:HalFragment
     @staticmethod
     def _out_chain(
         fragment: HalFragment,
@@ -113,8 +75,9 @@ class EstopHalMapper:
             )
         )
         if owns_chain:
-            fragment.nets.append("net estop-out <= iocontrol.0.user-enable-out")
+            get_signal("estop-out").write("iocontrol.0.user-enable-out")
 
+    # @intent:INT-0305 The [estop] component's physical chain -> :class:HalFragment
     @staticmethod
     def _owns_iocontrol_chain(
         pin_string: str, mcus_by_id: Mapping[str, McuInfo]

@@ -1,0 +1,36 @@
+schemaVersion: 1
+id: INT-0097
+title: The HAL oscilloscope keeps the last window of samples and triggers with pure math
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: ScopeBuffer
+symbolKind: class
+reason: |-
+  The Debug page's scope shows fast HAL samples with triggers like a bench scope.
+
+  Sample store for the HAL oscilloscope. Fed by `/ws/hal-scope` frames
+  ({ pins, t: seconds, v: [[values of pin 0], ...] }); keeps the last
+  `maxSeconds` of data. Plain arrays, trimmed in chunks (amortised O(1))
+  — never reactive: the canvas reads it every animation frame and Vue
+  proxies would cost more than the drawing.
+whyThisWorkedBest: A sample store keeps the last window of /ws/hal-scope frames; trigger search, window placement and scaling are pure functions unit-tested without DOM; the stream is open only while channels are selected.
+alternativesRejected: []
+lessonsLearned: []
+invariants:
+  - The scope stream is closed when no channel is selected.
+tags:
+  - debug
+  - scope
+linkedIssueId: null
+createdAt: 2026-12-07T20:27:54.000Z
+updatedAt: 2026-12-28T23:01:18.041Z
+anchorHashes:
+  frontend/src/components/debug/scope/ScopeBuffer.ts#method:INT-0097:reset: sha256:17b98b6babebfe1b
+  frontend/src/components/debug/scope/ScopeBuffer.ts#method:INT-0097:append: sha256:d2b0952875a562f1
+  frontend/src/components/debug/scope/ScopeBuffer.ts#method:INT-0097:trim: sha256:6f088a38fdc412b5
+  frontend/src/components/debug/scope/ScopeBuffer.ts#method:INT-0097:values: sha256:3e4db1b72bde69be
+  frontend/src/components/debug/scope/ScopeBuffer.ts#method:INT-0097:effectiveRate: sha256:439c64f39b66a7b6
+  frontend/src/components/debug/scope/ScopeBuffer.ts#method:INT-0097:lowerBound: sha256:b9a4706cdaf9f47e
+  frontend/src/components/debug/scope/ScopeBuffer.ts#method:INT-0097:sameList: sha256:fdd7c5583697318b

@@ -33,6 +33,7 @@ import pytest
 
 from services.halcompiler import compile_machine_hal, validate_machine
 from services.halcompiler.HalAssembler import HalAssembler
+from tests.hal_wires import wires
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 REFERENCE_HAL = REPO_ROOT / "machine_config" / "example" / "PrintNC-WEBGUI" / "Machine.hal"
@@ -135,14 +136,14 @@ def test_only_step_pins_get_the_reset_flag(fragment):
 
 def test_shared_and_independent_endstops_route_correctly(fragment):
     # X and Z: one shared, inverted switch.
-    assert "net endstop_xz-sw <= parport.0.pin-13-in-not" in fragment.nets
-    assert "net endstop_xz-sw => joint.0.home-sw-in" in fragment.nets
-    assert "net endstop_xz-sw => joint.3.home-sw-in" in fragment.nets
-    assert sum(1 for n in fragment.nets if "pin-13-in" in n) == 1  # not routed twice
+    assert "net endstop_xz-sw <= parport.0.pin-13-in-not" in wires(fragment)
+    assert "net endstop_xz-sw => joint.0.home-sw-in" in wires(fragment)
+    assert "net endstop_xz-sw => joint.3.home-sw-in" in wires(fragment)
+    assert sum(1 for n in wires(fragment) if "pin-13-in" in n) == 1  # not routed twice
 
     # Y and Y2: independent, non-inverted switches.
-    assert "net endstop_y-sw <= parport.0.pin-12-in" in fragment.nets
-    assert "net endstop_y2-sw <= parport.0.pin-11-in" in fragment.nets
+    assert "net endstop_y-sw <= parport.0.pin-12-in" in wires(fragment)
+    assert "net endstop_y2-sw <= parport.0.pin-11-in" in wires(fragment)
 
 
 def test_no_enable_pin_is_invented(fragment):
@@ -150,7 +151,7 @@ def test_no_enable_pin_is_invented(fragment):
     file has no `pin-NN-out` for any `*enable*` signal, and the
     compiler must not invent one just because the field exists on the
     joint model."""
-    assert not any("enable" in n and "parport" in n for n in fragment.nets)
+    assert not any("enable" in n and "parport" in n for n in wires(fragment))
     assert all("enable" not in s for s in fragment.setp if "parport" in s)
 
 

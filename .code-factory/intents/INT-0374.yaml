@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0374
+title: Log in or change your password (#131)
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: AuthDialog
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0094 (The client keeps the session token and hides what the role may not open)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.531Z
+updatedAt: 2026-12-28T23:01:18.164Z
+anchorHashes:
+  frontend/src/components/account/AuthDialog.vue#method:INT-0374:submit: sha256:43b2bced34450f6c

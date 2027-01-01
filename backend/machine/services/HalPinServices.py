@@ -1,9 +1,4 @@
-"""Every service that owns ``webgui.*`` HAL pins, in startup order.
-
-One list, so a new service cannot be forgotten at startup (the pins it
-never queued would simply not exist); ``tests/test_hal_pin_setup.py``
-checks that every :class:`~services.HalPinService.HalPinService` is here.
-"""
+"""Every service that owns ``webgui.*`` HAL pins, in startup order."""
 from __future__ import annotations
 
 from typing import List
@@ -11,8 +6,10 @@ from typing import List
 from services.HalPinService import HalPinService
 
 
+# @intent:INT-0226 Every service that owns webgui.* HAL pins, in startup order
 def hal_pin_services() -> List[HalPinService]:
     from services.motion.AxisService import get_axis_service
+    from services.motion.JogGuard import get_jog_guard
     from services.motion.BedMeshService import get_bed_mesh_service
     from services.io.FansService import get_fans_service
     from services.io.IoService import get_io_service
@@ -27,7 +24,7 @@ def hal_pin_services() -> List[HalPinService]:
     from services.temperature.TemperatureService import get_temperature_service
     from services.tools.ToolsService import get_tools_service
     from services.motion.ZTiltService import get_z_tilt_service
-    from services.filament.AceService import get_ace_service
+    from services.filament.AmsService import get_ams_service
 
     return [
         get_tools_service(),
@@ -37,6 +34,7 @@ def hal_pin_services() -> List[HalPinService]:
         get_mcu_service(),
         get_program_lifecycle_service(),
         get_axis_service(),
+        get_jog_guard(),
         get_bed_mesh_service(),
         get_io_service(),
         get_z_tilt_service(),
@@ -45,7 +43,7 @@ def hal_pin_services() -> List[HalPinService]:
         get_shaper_service(),
         get_pid_calibrate_service(),
         get_resonance_service(),
-        get_ace_service(),
+        get_ams_service(),
     ]
 
 

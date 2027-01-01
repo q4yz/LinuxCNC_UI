@@ -1,0 +1,55 @@
+schemaVersion: 1
+id: INT-0246
+title: Probing a bed mesh
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: BedMeshProbeService
+symbolKind: file
+reason: |-
+  Probing a bed mesh — Klipper's ``BED_MESH_CALIBRATE``
+  (`.agent/component/bed_mesh.md` § 5).
+
+  ``probe_count`` points over ``mesh_min`` ... ``mesh_max`` (a zig-zag,
+  row by row), each probed like a Z tilt point (``services.motion.Probing``),
+  with compensation switched off so its Z offset does not shift the
+  readings. The heights are saved as ``bed_meshes/<profile>.txt`` (less
+  the height at ``zero_reference_position``, when set), made the active
+  mesh, and compensation is switched back on — the component reloads the
+  active file then.
+
+  Runs as a ``BED_MESH_CALIBRATE [PROFILE=<name>]`` line (MDI, a macro,
+  the homing routine), ``POST /api/v1/bedmesh/calibrate``, or a print's
+  ``G29`` (``LevelingService``). X, Y and Z must be homed.
+
+  Related: INT-0065 (Probing, Z tilt, bed mesh and leveling share one MDI probing routine)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.476Z
+updatedAt: 2026-12-28T23:01:18.109Z
+anchorHashes:
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:parse_command: sha256:fe4112ad441bba40
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:parse_adaptive: sha256:bf752c00c6b8ac5c
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:adaptive_area: sha256:3e1ce665b1f9f320
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:grid: sha256:81bc0a1aa0ca5516
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:zigzag: sha256:031ba7808a082795
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:bilinear: sha256:8374342c231814d7
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:locate: sha256:5b0a3e592b3cfff8
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:settings: sha256:d918c6f3bd838110
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:is_running: sha256:94feb020789626ed
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:join: sha256:1bbd699d7e3c9d22
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:start: sha256:06e1ceb4d74ea145
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:_run_worker: sha256:7b2281224c39a419
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:run: sha256:3e641d42d0870287
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:measured: sha256:3982162b2fc363a8
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:run_command: sha256:04a4a629db09c85b
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:_adaptive_settings: sha256:b3402e6b7191be44
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:_require_settings: sha256:fbbeb503ca3846e4
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:_check_machine: sha256:96de22ca639a1acc
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:_wait_offset_zero: sha256:b3f257be8a6ab826
+  backend/machine/services/motion/BedMeshProbeService.py#method:INT-0246:get_bed_mesh_probe_service: sha256:5b034dad12bd5d77

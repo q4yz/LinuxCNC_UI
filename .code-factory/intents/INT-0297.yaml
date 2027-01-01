@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: INT-0297
+title: "[ams] / [ams_slot <n>] -> :class:HalFragment"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: AmsHalMapper
+symbolKind: file
+reason: |-
+  ``[ams]`` / ``[ams_slot <n>]`` -> :class:`HalFragment`:
+
+  * Every slot's feed motor (``step_pin``, ``dir_pin``, optional ``enable_pin``)
+    routes through its MCU's router (``IoBoardRouterMapper``) as ordinary
+    ``PinRole.STEP`` / ``DIR`` / ``ENABLE`` requests with motor metadata
+    ``(motor_id, steps_per_mm, accel, stop_signal)``.
+  * Every slot's optional ``sensor_pin`` routes as ``PinRole.DIGITAL_IN``
+    (signal ``ams-slot-<n>-sensor``).
+  * The ``toolhead_sensor`` input signal (``<toolhead_sensor>-in``) is netted
+    into ``motion.digital-in-11`` (``motion_io.TOOLHEAD_SENSOR``) so NGC
+    subroutines can check filament presence directly with ``M66``.
+  * When ``buffer`` or ``feed_source`` is set, loads the realtime ``ams_feed``
+    component (extruder high-water feed-forward, buffer trim, slow ratio
+    adaptation, and buffer-limit pause) and wires it to ``io-<board>.follow.*``.
+  * Optional ``enable_output`` drives an external hardware E-stop wire from
+    LinuxCNC's enable chain (``user-enable-out`` / ``estop-out``).
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.505Z
+updatedAt: 2026-12-28T23:01:18.132Z
+anchorHashes:
+  backend/system/services/halcompiler/components/AmsHalMapper.py#method:INT-0297:has_feed_assist: sha256:58bb50134a51ed98
+  backend/system/services/halcompiler/components/AmsHalMapper.py#method:INT-0297:to_fragment: sha256:14b116b9659fd402

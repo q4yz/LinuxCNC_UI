@@ -1,18 +1,5 @@
 // Single point every UI surface uses to open the universal editor
 // (issue #132).
-//
-// Contract
-// --------
-//     openInEditor({ source, name, readOnly = false })
-//
-//     source   →  one of EDITOR_SOURCES:
-//                   'profiles' | 'machines'
-//                 | 'm_codes' | 'programs' | 'macros' | 'machine_log'
-//     name     →  filename (or path under ``profiles``)
-//     readOnly →  optional; the log sources are always read-only
-//
-// The helper validates ``source`` against the enum so a typo does
-// not silently navigate to a route the editor cannot serve.
 
 import router from '../router/index'
 import { EDITOR_SOURCES } from '../stores/editor'
@@ -22,6 +9,7 @@ const SOURCES = new Set<string>(Object.values(EDITOR_SOURCES))
 /**
  * Push a new editor route onto the router.
  */
+// @intent:INT-0486 Single point every UI surface uses to open the universal editor
 export function openInEditor({
   source,
   name,

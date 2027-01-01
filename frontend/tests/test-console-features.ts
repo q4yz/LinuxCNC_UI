@@ -302,7 +302,7 @@ test("ConsolePanel renders level-aware Tailwind colors", () => {
   // Red for Error, Yellow for Warning, Gray for Debug — the
   // exact mapping the issue specifies.
   assert.match(text, /text-red-400/);
-  assert.match(text, /text-yellow-400/);
+  assert.match(text, /text-yellow-300/);
   assert.match(
     text,
     /case\s+['"]debug['"]:\s*return\s*['"]text-gray-500 italic['"]/,

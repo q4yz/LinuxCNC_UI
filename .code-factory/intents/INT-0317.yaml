@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0317
+title: "[neopixel NAME] -> a set point per colour segment"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: LedHalMapper
+symbolKind: file
+reason: |-
+  ``[neopixel NAME]`` -> a set point per colour segment
+  (`.agent/component/neopixel.md` § 3).
+
+  Each segment's colour is one float, 0xRRGGBB, from the machine backend
+  (``webgui.led-<id>-<k>``) to a Remora set point; the Remora router turns
+  a chain's segments into one firmware "RGB" module (Remora-m8p
+  ``modules/rgb``: WS2812 / SK6812 on a timer channel + DMA, on the hub or
+  a CAN node).
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.509Z
+updatedAt: 2026-12-28T23:01:18.140Z
+anchorHashes:
+  backend/system/services/halcompiler/components/LedHalMapper.py#method:INT-0317:segment_signal: sha256:a280c13b8a42a252
+  backend/system/services/halcompiler/components/LedHalMapper.py#method:INT-0317:segment_pin: sha256:eb534f556504b31c
+  backend/system/services/halcompiler/components/LedHalMapper.py#method:INT-0317:segments: sha256:8370db17909b4150
+  backend/system/services/halcompiler/components/LedHalMapper.py#method:INT-0317:to_fragment: sha256:ed3539aed68cae79

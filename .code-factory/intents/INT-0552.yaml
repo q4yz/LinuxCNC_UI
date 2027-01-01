@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0552
+title: A macro button of kind "output"
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: OutputControl
+symbolKind: file
+reason: |-
+  A macro button of kind "output": its icon and name, then the control the
+  output takes — a toggle (switched [output_pin]), a slider (PWM pin, fan)
+  or a colour picker ([neopixel] chain) — set straight away (a slider on
+  release, a colour when the picker closes), like the I/O card.
+  The value shown is the machine's (base-thread snapshot), so a change
+  from G-code or another client shows up.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.558Z
+updatedAt: 2026-12-28T23:01:18.238Z
+anchorHashes:
+  frontend/src/ui/OutputControl.vue#method:INT-0552:setValue: sha256:dc16b9748e9c1d7d
+  frontend/src/ui/OutputControl.vue#method:INT-0552:setColor: sha256:4f3e0df3a4e6bfc5
+  frontend/src/ui/OutputControl.vue#method:INT-0552:ancestors: sha256:e05fe0cfb9e59e23
+  frontend/src/ui/OutputControl.vue#method:INT-0552:overflowing: sha256:abe84aa7faa691d9
+  frontend/src/ui/OutputControl.vue#method:INT-0552:fit: sha256:317021f98b85cfa0
+  frontend/src/ui/OutputControl.vue#method:INT-0552:refit: sha256:67b99fc9b8492e17

@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0510
+title: Editor for a SelectSetting
+status: ACTIVE
+language: typescript
+framework: vue
+layer: settings
+symbolName: SettingSelect
+symbolKind: file
+reason: |-
+  Editor for a SelectSetting (BaseSelect keeps the requested option on
+  screen until the backend echo confirms it). Generic so a narrowed
+  setting (e.g. ``SelectSetting<TemperatureUnit>``) type-checks.
+
+  Related: INT-0096 (UI settings are typed setting objects in one registry, stored by the backend)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.551Z
+updatedAt: 2026-12-28T23:01:18.220Z
+anchorHashes:
+  frontend/src/settings/components/SettingSelect.vue#method:INT-0510:onUpdate: sha256:ca08d900c816f3db

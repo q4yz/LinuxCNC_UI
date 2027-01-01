@@ -1,0 +1,51 @@
+schemaVersion: 1
+id: INT-0058
+title: The Debug tab reads HAL once for the layout and samples chosen pins on demand
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: HalScopeService
+symbolKind: class
+reason: |-
+  The Debug page shows the HAL pin tree, live values and an oscilloscope; reading every pin often would load the machine backend.
+
+  HAL pin values for the debug tab: a cheap 1 Hz read of chosen pins and
+  the oscilloscope's fast sampler.
+
+  Both read pins in-process with ``hal.get_value`` (microseconds per pin)
+  through :func:`hardware.read_hal_pin` — not ``halcmd show pin``, which
+  forks a process and lists every pin.
+
+  **Sampler.** One background thread per oscilloscope connection samples
+  its pins at ``rate_hz`` and hands blocks of samples (every ``BLOCK_S``)
+  to the connection via ``emit``. Every sample carries the time it was
+  actually taken (``time.perf_counter`` since the sampler started), so a
+  late sample (Python is not realtime; LinuxCNC's servo thread is) shows
+  up as a gap, never as a wrong waveform. The thread never touches the
+  event loop itself — ``emit`` is responsible for that.
+whyThisWorkedBest: The layout is read and cached once; values are read at 1 Hz only for the pins shown, and the scope samples in its own thread at the requested rate. remora_signal_map resolves hardware.json ids to Remora's positional indices without reading config.txt.
+alternativesRejected:
+  - "Streaming every pin: thousands of reads per second for values nobody looks at."
+lessonsLearned: []
+invariants:
+  - A scope sampler stops when its client leaves.
+tags:
+  - hal
+  - debug
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:22.000Z
+updatedAt: 2026-12-28T23:01:18.015Z
+anchorHashes:
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:scope_value: sha256:8ee92fa5f753260d
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:_validate_pins: sha256:fc12f30bc5ae78fb
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:start: sha256:aaaf15fed10ae0e6
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:stop: sha256:ca4d22bb9e900812
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:running: sha256:3bb97c267de36783
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:_sample: sha256:b1c7e7766f5ec34f
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:_flush: sha256:aacf38da84248610
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:_run: sha256:f83d5a427850ae33
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:read_values: sha256:215b82e8bdfc3477
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:start_sampler: sha256:f59b1127afb1b7b6
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:stop_all: sha256:93f6d51375eda126
+  backend/machine/services/hal/HalScopeService.py#method:INT-0058:get_hal_scope_service: sha256:ccd2aeaeb5ec6168

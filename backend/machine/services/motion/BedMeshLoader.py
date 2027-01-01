@@ -1,17 +1,5 @@
 """Loads the active bed mesh into the realtime ``bedmesh`` component
-(Remora-m8p ``LinuxCNC/Components/BedMesh``, ``BedMeshHalMapper``).
-
-``machine_config/bed_mesh_active.txt`` (``x y z`` per point, row by row,
-X fastest; the system service activates a mesh by writing it, a probed
-mesh is written there too) is the truth. A worker checks it every
-:data:`POLL_S`: when it changed, or when the component has no mesh (it
-was just loaded with LinuxCNC), the points go in one per servo period
-(``load-index`` / ``load-value``, toggle ``load-strobe``, wait for
-``load-ack``), then the grid and a ``commit``: the component takes the
-whole mesh over at once and ramps to it, so loading never jumps Z.
-
-Nothing happens on a machine without the component (no ``[bed_mesh]``).
-"""
+(Remora-m8p ``LinuxCNC/Components/BedMesh``, ``BedMeshHalMapper``)."""
 from __future__ import annotations
 
 import logging
@@ -44,6 +32,7 @@ class Grid:
     z: List[float]  # row by row, X fastest
 
 
+# @intent:INT-0245 Loads the active bed mesh into the realtime bedmesh component
 def parse_mesh(text: str) -> Grid:
     """``x y z`` lines (``#`` comments) -> the regular grid."""
     points = []
@@ -92,6 +81,7 @@ class BedMeshLoader:
         self._stop = threading.Event()
         self._worker: Optional[threading.Thread] = None
 
+    # @intent:INT-0245 Loads the active bed mesh into the realtime bedmesh component
     def _bed_mesh_pins(self):
         if self._pins is None:
             from services.motion.BedMeshService import get_bed_mesh_service
@@ -101,6 +91,7 @@ class BedMeshLoader:
 
     # -- one load ----------------------------------------------------------
 
+    # @intent:INT-0245 Loads the active bed mesh into the realtime bedmesh component
     def _wait(self, pin: str, value: bool) -> bool:
         deadline = time.monotonic() + ACK_TIMEOUT_S
         while bool(self._read(f"{COMPONENT}.{pin}")) != value:
@@ -109,6 +100,7 @@ class BedMeshLoader:
             time.sleep(0.001)
         return True
 
+    # @intent:INT-0245 Loads the active bed mesh into the realtime bedmesh component
     def load(self, grid: Grid) -> bool:
         """Put ``grid`` into the component; ``True`` when it took it."""
         pins = self._bed_mesh_pins()
@@ -136,6 +128,7 @@ class BedMeshLoader:
             return False
         return bool(self._read(f"{COMPONENT}.valid"))
 
+    # @intent:INT-0245 Loads the active bed mesh into the realtime bedmesh component
     def check_once(self) -> Optional[str]:
         """Load the active file when it changed or the component has none;
         what happened (``None``: nothing to do)."""
@@ -162,6 +155,7 @@ class BedMeshLoader:
 
     # -- the worker --------------------------------------------------------
 
+    # @intent:INT-0245 Loads the active bed mesh into the realtime bedmesh component
     def start(self) -> None:
         if self._worker is not None and self._worker.is_alive():
             return
@@ -169,9 +163,11 @@ class BedMeshLoader:
         self._worker = threading.Thread(target=self._run, name="bed-mesh-loader", daemon=True)
         self._worker.start()
 
+    # @intent:INT-0245 Loads the active bed mesh into the realtime bedmesh component
     def stop(self) -> None:
         self._stop.set()
 
+    # @intent:INT-0245 Loads the active bed mesh into the realtime bedmesh component
     def _run(self) -> None:
         while not self._stop.wait(POLL_S):
             try:
@@ -183,6 +179,7 @@ class BedMeshLoader:
 _loader: Optional[BedMeshLoader] = None
 
 
+# @intent:INT-0245 Loads the active bed mesh into the realtime bedmesh component
 def get_bed_mesh_loader() -> BedMeshLoader:
     global _loader
     if _loader is None:

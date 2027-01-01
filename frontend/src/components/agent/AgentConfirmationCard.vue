@@ -1,8 +1,7 @@
 <script setup lang="ts">
 // One action the assistant wants to run: what it is in one sentence
 // ("Home all axes"), the exact request folded under "Details", and
-// Approve / Deny. Decided ones (kept ~30 s by the backend) show their
-// outcome instead of the buttons.
+// Approve / Deny.
 
 import { computed, ref } from "vue";
 
@@ -35,6 +34,7 @@ const OUTCOME: Record<string, string> = {
   expired: "Expired, nothing was done",
 };
 
+// @intent:INT-0376 One action the assistant wants to run
 function deny(): void {
   if (!showReason.value) {
     showReason.value = true;
@@ -93,7 +93,7 @@ function deny(): void {
         <button
           type="button"
           data-testid="agent-approve"
-          class="flex-1 rounded bg-green-700 px-3 py-1.5 font-semibold text-white hover:bg-green-600 disabled:opacity-50"
+          class="flex-1 rounded bg-green-600 px-3 py-1.5 font-semibold text-white hover:bg-green-500 disabled:opacity-50"
           :disabled="busy"
           @click="emit('approve', confirmation.id)"
         >
@@ -102,7 +102,7 @@ function deny(): void {
         <button
           type="button"
           data-testid="agent-deny"
-          class="flex-1 rounded bg-gray-700 px-3 py-1.5 font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+          class="flex-1 rounded bg-gray-700 px-3 py-1.5 font-semibold text-strong hover:bg-red-600 hover:text-white disabled:opacity-50"
           :disabled="busy"
           @click="deny"
         >

@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: INT-0456
+title: HeaterReading
+status: ACTIVE
+language: typescript
+framework: vue
+layer: entity
+symbolName: HeaterReading
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.542Z
+updatedAt: 2026-12-28T23:01:18.198Z
+anchorHashes:
+  frontend/src/entities/temperature/HeaterReading.ts#method:INT-0456:hasBounds: sha256:4694567314e95545
+  frontend/src/entities/temperature/HeaterReading.ts#method:INT-0456:boundsLabel: sha256:c69771a8b8f7dbfa
+  frontend/src/entities/temperature/HeaterReading.ts#method:INT-0456:show: sha256:df788222a63debe1
+  frontend/src/entities/temperature/HeaterReading.ts#method:INT-0456:clampCelsius: sha256:e517abe38d609162
+  frontend/src/entities/temperature/HeaterReading.ts#method:INT-0456:formatActual: sha256:d0f1e930e417e03b
+  frontend/src/entities/temperature/HeaterReading.ts#method:INT-0456:formatTarget: sha256:cc41945e90e5f93e
+  frontend/src/entities/temperature/HeaterReading.ts#method:INT-0456:actualInUnit: sha256:0b74b4735538a300
+  frontend/src/entities/temperature/HeaterReading.ts#method:INT-0456:targetInUnit: sha256:f02459e74d214350

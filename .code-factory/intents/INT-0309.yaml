@@ -1,0 +1,61 @@
+schemaVersion: 1
+id: INT-0309
+title: One fan entry (fans[]) -> :class:HalFragment (.agent/component/fan.md)
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: FanHalMapper
+symbolKind: file
+reason: |-
+  One fan entry (`fans[]`) -> :class:`HalFragment` (`.agent/component/fan.md`).
+
+  Two fan `kind`s, matching Klipper's own two section types — mutually
+  exclusive control models, never both on the same fan:
+
+  * **`"part"`** (`[fan]` / `[fan_generic ...]`, plus a heater's own
+    auto-derived placeholder sharing its `heater_pin`). Operator/G-code
+    commandable. Gets its own direct pin route unconditionally — the
+    writer side (`webgui.<id>` -> `<id>-SP`) lives in
+    `webgui_connections.hal` via `FanWebguiMapper`, this mapper only
+    ever emits the `PinRequest` so the router can bind the physical pin.
+
+  * **`"heater"`** (`[heater_fan <name>]`). Never operator/G-code
+    commandable — the HAL wires it straight off the referenced heater's
+    own sensor reading: a `wcomp` (window comparator) turns "block
+    temperature > heater_temp" into a bit, `conv_bit_float` + `scale`
+    turn that bit into 0 or `fan_speed` (as a percent, matching every
+    other `remora.SP.N` channel's own 0-100 convention — heater.md's PID
+    `CVmax`/watermark's `scale.gain` both default to 100.0 the same
+    way). No `webgui_connections.hal` entry at all: nothing should be
+    able to command it by hand. An honest gap, not a crash, when the
+    referenced heater has no sensor to gate on — there is nothing to
+    read a temperature from.
+
+  * **`"controller"`** (`[controller_fan <name>]`). Runs while the motors
+    are enabled (`motion.motion-enabled`: LinuxCNC enables every joint at
+    once), then `idle_speed` for `idle_timeout` s (a `timedelay`'s
+    off-delay), then off: `sum2` of the two bits, `fan_speed - idle_speed`
+    and `idle_speed` as its gains (percent).
+
+  * **`"temperature"`** (`[temperature_fan <name>]`, `control: watermark`).
+    A `comp` with hysteresis on the fan's own sensor: on above
+    `target_temp + max_delta` (`max_speed`), off below `target_temp -
+    max_delta` (`min_speed`) — `scale` with `min_speed` as its offset.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.506Z
+updatedAt: 2026-12-28T23:01:18.136Z
+anchorHashes:
+  backend/system/services/halcompiler/components/FanHalMapper.py#method:INT-0309:_fmt: sha256:1c97a38197d1e976
+  backend/system/services/halcompiler/components/FanHalMapper.py#method:INT-0309:to_fragment: sha256:6b3c3a398cb846df
+  backend/system/services/halcompiler/components/FanHalMapper.py#method:INT-0309:_request: sha256:ac1099e96e62bf91
+  backend/system/services/halcompiler/components/FanHalMapper.py#method:INT-0309:_controller_fragment: sha256:b9b5a6a5ee4fd9af
+  backend/system/services/halcompiler/components/FanHalMapper.py#method:INT-0309:_temperature_fragment: sha256:f808b41d19607630
+  backend/system/services/halcompiler/components/FanHalMapper.py#method:INT-0309:_on_off: sha256:142f27f9b6ae5b9b
+  backend/system/services/halcompiler/components/FanHalMapper.py#method:INT-0309:_part_fragment: sha256:1771b6481efc5e65
+  backend/system/services/halcompiler/components/FanHalMapper.py#method:INT-0309:_heater_fragment: sha256:59e494f810e8a3b3

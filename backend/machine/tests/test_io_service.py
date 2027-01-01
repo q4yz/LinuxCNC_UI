@@ -141,3 +141,43 @@ def test_a_latched_output_is_one_event_and_reads_back_its_state(monkeypatch):
 
     pins["case_light-state"].value = 1.0  # e.g. the door closed since
     assert io.state().outputs[0].value == 1.0
+
+
+def test_analog_inputs_preload_read_and_reject_writes(monkeypatch):
+    pins: dict[str, tuple[str, str, FakePin]] = {}
+
+    def make(kind):
+        def _create(name, hal_type, description):
+            pin = FakePin(0.512 if hal_type.name == "FLOAT" else False)
+            pins[name] = (kind, hal_type.name, pin)
+            return pin
+        return _create
+
+    monkeypatch.setattr(io_mapper_module, "ReadWriteDynamicHalPin", make("rw"))
+    monkeypatch.setattr(io_mapper_module, "ReadOnlyDynamicHalPin", make("ro"))
+    monkeypatch.setattr(io_module, "get_fans_service", lambda: SimpleNamespace(get_halpins=lambda: []))
+    monkeypatch.setattr(io_module, "HardwareConfigService", lambda: SimpleNamespace(load_payload=lambda: {
+        "analog_inputs": [{"id": "psf"}],
+    }))
+
+    io = IoService()
+    io.preload_hal_pins()
+    assert pins["psf"][:2] == ("ro", "FLOAT")
+    assert io.analog_input_value("psf") == pytest.approx(0.512)
+    assert [(a.id, a.value) for a in io.state().analog_inputs] == [("psf", pytest.approx(0.512))]
+
+    with pytest.raises(BadRequestError):
+        io.set_value("psf", 0.5)
+
+    monkeypatch.setattr(io_module, "_service", io)
+    from routers import io as io_router
+
+    app = FastAPI()
+    register_command_error_handler(app)
+    app.include_router(io_router.router)
+    client = TestClient(app)
+
+    body = client.get("/api/v1/modules/io").json()
+    assert body["analog_inputs"] == [{"id": "psf", "value": pytest.approx(0.512)}]
+    assert client.put("/api/v1/modules/io/psf", json={"value": 0.5}).status_code == 400
+

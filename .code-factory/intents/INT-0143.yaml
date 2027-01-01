@@ -1,0 +1,41 @@
+schemaVersion: 1
+id: INT-0143
+title: Thread-local LinuxCNC status (stat) channel management
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: channel_stat
+symbolKind: file
+reason: |-
+  Thread-local LinuxCNC status (``stat``) channel management.
+
+  One independent ``_LazyChannel`` per calling thread rather than a
+  single shared global. ``stat`` is a read-only NML status buffer — real
+  LinuxCNC explicitly supports any number of independent simultaneous
+  readers (AXIS, halui, ``halcmd`` and a custom script routinely poll
+  ``stat()`` concurrently against the same machine with zero
+  coordination needed). The freeze this fixed was never NML-level
+  contention — it was a single cached ``stat`` object having ``.poll()``
+  called on it concurrently from multiple OS threads at once (the
+  asyncio event-loop thread via ``ServoThreadService.telemetry_loop`` at
+  10 Hz, and every Starlette threadpool worker thread dispatching a sync
+  HTTP handler that reads status — base-thread snapshot, program
+  progress, macro execution). LinuxCNC's Python NML bindings are not
+  documented as thread-safe for concurrent calls on one object; giving
+  each thread its own handle removes that hazard with no lock and no
+  added latency, since independent readers never wait on each other.
+
+  Related: INT-0038 (Status and error NML channels are lazy and thread-local; HAL reads go through one choke point)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.438Z
+updatedAt: 2026-12-28T23:01:18.065Z
+anchorHashes:
+  backend/common/hardware/Connection/channel_stat.py#method:INT-0143:_thread_stat_channel: sha256:bcf25ae82dae75d3
+  backend/common/hardware/Connection/channel_stat.py#method:INT-0143:get_stat_channel: sha256:af7dadf0d96c3401
+  backend/common/hardware/Connection/channel_stat.py#method:INT-0143:is_stat_connected: sha256:7039f309e57f65e5

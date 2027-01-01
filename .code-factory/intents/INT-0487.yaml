@@ -1,0 +1,21 @@
+schemaVersion: 1
+id: INT-0487
+title: Formatting for the print statistics (Files page, Statistics tab)
+status: ACTIVE
+language: typescript
+framework: vue
+layer: helper
+symbolName: printStats
+symbolKind: file
+reason: Nothing recorded yet.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.547Z
+updatedAt: 2026-12-28T23:01:18.211Z
+anchorHashes:
+  frontend/src/helpers/printStats.ts#method:INT-0487:formatDuration: sha256:6dc0a356c69d0fc4
+  frontend/src/helpers/printStats.ts#method:INT-0487:formatFilament: sha256:cef33c8013507d4e

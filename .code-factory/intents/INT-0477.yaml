@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: INT-0477
+title: Timelapse facade (machine backend /api/v1/timelapse)
+status: ACTIVE
+language: typescript
+framework: vue
+layer: facade
+symbolName: timelapseFacade
+symbolKind: file
+reason: |-
+  Timelapse facade (machine backend ``/api/v1/timelapse``): the recorded
+  prints, their frames and videos. Recording itself is the machine-wide
+  setting ``timelapse.enabled`` (settingsFacade). Frames and videos are
+  plain same-origin URLs for <img> / <video> (like the camera stream).
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.545Z
+updatedAt: 2026-12-28T23:01:18.207Z
+anchorHashes:
+  frontend/src/facades/timelapseFacade.ts#method:INT-0477:base: sha256:31526b981ccecd76

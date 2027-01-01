@@ -1,35 +1,4 @@
-"""Map symbolic hardware.json ids to their Remora positional indices.
-
-The compiler emits one Remora firmware module per PWM output
-(heater / fan) and one per temperature sensor, in canonical name
-order. The hardware.json record carries the unique id
-(``heater_bed``, ``extruder``, ``fan_part_cooling``, ``bed``,
-``extruder_test``); the Remora firmware only knows the integer
-indices (``SP.0``, ``PV.0``). The runtime Python controllers need a
-way to resolve a symbolic id to its positional channel without
-re-reading the raw ``config.txt``.
-
-This helper reads the canonical ``hardware.json`` once and exposes
-two read-only lookup tables:
-
-* :func:`get_sp_index(entity_id)` — maps a heater or fan id to its
-  ``remora.SP.<n>`` index (the order the compiler emitted).
-* :func:`get_pv_index(entity_id)` — maps a temperature-sensor id to
-  its ``remora.PV.<n>`` index.
-
-Cache invalidation mirrors the existing :func:`hardware_loader`:
-``invalidate_cache()`` drops the parsed payload so the next lookup
-re-reads from disk. The temperature module's ``reseed_from_hardware_json``
-hooks already call the sibling ``load_active_heaters``; the new
-``invalidate_cache`` here is exposed for callers that swap
-``hardware.json`` without going through that path.
-
-Failure modes (missing file, malformed JSON, missing top-level
-keys) return ``None`` from the lookup helpers so callers can
-distinguish "unknown id" from "offline service". The runtime is
-expected to treat ``None`` as "do not control this channel" rather
-than crashing — the value is just not addressable today.
-"""
+"""Map symbolic hardware.json ids to their Remora positional indices."""
 
 from __future__ import annotations
 
@@ -55,6 +24,7 @@ logger = logging.getLogger("backend.services.hal.remora_signal_map")
 # ``domain_file_services.paths``.
 
 
+# @intent:INT-0234 Map symbolic hardware.json ids to their Remora positional indices
 def _resolve_active_dir(active_dir: Path | None) -> Path:
     """Return the hardware.json's directory, defaulting to the
     persisted default machine's config folder."""
@@ -73,6 +43,7 @@ _cache_payload: Optional[dict[str, Any]] = None
 _cache_source: Optional[Path] = None
 
 
+# @intent:INT-0234 Map symbolic hardware.json ids to their Remora positional indices
 def _load_payload(
     active_dir: Path | None = None,
     hardware_filename: str = "hardware.json",
@@ -124,6 +95,7 @@ def _load_payload(
 # ---------------------------------------------------------------------------
 
 
+# @intent:INT-0234 Map symbolic hardware.json ids to their Remora positional indices
 def _build_indices(payload: dict[str, Any]) -> tuple[dict[str, int], dict[str, int]]:
     """Build (sp_index_by_id, pv_index_by_id) from a parsed payload.
 
@@ -220,6 +192,7 @@ def _build_indices(payload: dict[str, Any]) -> tuple[dict[str, int], dict[str, i
 # ---------------------------------------------------------------------------
 
 
+# @intent:INT-0234 Map symbolic hardware.json ids to their Remora positional indices
 def get_sp_index(
     entity_id: str,
     active_dir: Path | None = None,
@@ -239,6 +212,7 @@ def get_sp_index(
     return sp.get(entity_id)
 
 
+# @intent:INT-0234 Map symbolic hardware.json ids to their Remora positional indices
 def get_pv_index(
     entity_id: str,
     active_dir: Path | None = None,
@@ -256,6 +230,7 @@ def get_pv_index(
     return pv.get(entity_id)
 
 
+# @intent:INT-0234 Map symbolic hardware.json ids to their Remora positional indices
 def invalidate_cache() -> None:
     """Drop the cached payload so the next lookup re-reads from disk.
 

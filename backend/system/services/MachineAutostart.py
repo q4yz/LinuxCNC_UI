@@ -1,13 +1,4 @@
-"""Start LinuxCNC when the system service starts (the device boots).
-
-LinuxCNC always comes up in E-stop: nothing moves or heats until the
-operator (or a slicer job with *Power on for the job*) releases it.
-
-Settings -> Machine -> *Start LinuxCNC with the device*
-(``machine.autostart``, admin only, on unless switched off). Nothing
-happens when no default machine is selected yet, or LinuxCNC already
-runs (the service restarted, e.g. after an update).
-"""
+"""Start LinuxCNC when the system service starts (the device boots)."""
 from __future__ import annotations
 
 import logging
@@ -18,6 +9,7 @@ logger = logging.getLogger("backend.system.autostart")
 AUTOSTART_KEY = "machine.autostart"
 
 
+# @intent:INT-0287 Start LinuxCNC when the system service starts (the device boots)
 def autostart_enabled() -> bool:
     from exceptions import NotFoundError
     from services.UiSettingsService import get_ui_settings_service
@@ -34,6 +26,7 @@ def autostart_enabled() -> bool:
         return True
 
 
+# @intent:INT-0287 Start LinuxCNC when the system service starts (the device boots)
 def autostart_once() -> str:
     """Start the default machine when allowed; what happened (for the log and tests)."""
     from services.MachineLifecycleService import get_machine_lifecycle_service
@@ -55,6 +48,7 @@ def autostart_once() -> str:
     return "started"
 
 
+# @intent:INT-0287 Start LinuxCNC when the system service starts (the device boots)
 def start_in_background() -> threading.Thread:
     thread = threading.Thread(target=autostart_once, name="linuxcnc-autostart", daemon=True)
     thread.start()

@@ -5,19 +5,20 @@ from __future__ import annotations
 
 from services.halcompiler import compile_machine_hal, render_webgui_connections
 from tests.test_extruder_power_and_cold_guard import PRINTER, _payload
+from tests.hal_wires import wires
 
 
 def test_the_extruder_component_gets_the_ratio_speed_and_move_type():
     hal = compile_machine_hal(_payload(PRINTER)).splitlines()
     comp = "extruder-heater_extruder"
-    assert f"net ve-ratio motion.analog-out-00 => {comp}.ve-ratio" in hal
+    assert f"net ve-ratio motion.analog-out-00 => {comp}.ve-ratio" in wires(hal)
     for axis in ("x", "y", "z"):  # the real speed, measured from the commanded position
         assert any(l.startswith("net ") and f"axis.{axis}.pos-cmd" in l and f"{comp}.pos-{axis}" in l
                    for l in hal) or f"{comp}.pos-{axis}" in " ".join(l for l in hal if l.startswith("net "))
     assert not any("motion.current-vel" in l for l in hal)
-    assert f"net ve-motion-type motion.motion-type => {comp}.motion-type" in hal
+    assert f"net ve-motion-type motion.motion-type => {comp}.motion-type" in wires(hal)
     webgui = render_webgui_connections(_payload(PRINTER)).splitlines()
-    assert f"net ve-program-running halui.program.is-running => {comp}.program-running" in webgui
+    assert f"net ve-program-running halui.program.is-running => {comp}.program-running" in wires(webgui)
 
 
 def test_motion_type_is_linked_once_with_a_probe():
@@ -25,7 +26,8 @@ def test_motion_type_is_linked_once_with_a_probe():
     hal = compile_machine_hal(_payload(PRINTER + "\n[probe]\npin: PG15\n")).splitlines()
     writers = [l for l in hal if l.startswith("net ") and len(l.split()) > 2 and l.split()[2] == "motion.motion-type"]
     assert len(writers) == 1
-    assert any(l.startswith("net ve-motion-type =>") or l.startswith("net probe-motion-type =>") for l in hal)
+    readers = writers[0].split("=>")[1].split()
+    assert "probe-mtype.in" in readers and any(r.endswith(".motion-type") for r in readers)
 
 
 def test_an_abort_resets_the_ratio():

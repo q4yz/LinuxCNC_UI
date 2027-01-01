@@ -1,0 +1,59 @@
+schemaVersion: 1
+id: INT-0271
+title: /api/v1/programs HTTP surface
+status: ACTIVE
+language: python
+framework: fastapi
+layer: router
+symbolName: FilesRouter
+symbolKind: file
+reason: |-
+  ``/api/v1/programs`` HTTP surface.
+
+  Thin wrapper around :class:`ProgramFileService` for the file-CRUD
+  endpoints (``list``, ``upload``, ``delete``, ``content``). The
+  ``load_program`` flow keeps its original shape because wrapping
+  the ``linuxcnc.execute_sync_cmd`` calls behind a
+  :class:`ProgramLoader` service is explicitly out of scope for
+  this pass â€” the body of the handler is marked with a ``TODO``
+  that points to the follow-up.
+
+  All filesystem calls are funneled through the service. The
+  ``os``/``shutil`` imports are gone; the helper that used to
+  normalize ``\`` and split on ``/`` now lives in
+  :meth:`ProgramFileService.safe_join` so the path-safety contract
+  stays single-sourced.
+
+  Endpoint naming follows the same pattern as the machineconfig
+  module:
+
+      GET    /api/v1/programs                     — list files and folders (recursive)
+      POST   /api/v1/programs/upload             — upload a file (optional ``directory``)
+      POST   /api/v1/programs/folder             — create a folder
+      PUT    /api/v1/programs/rename             — move / rename a file or folder
+      POST   /api/v1/programs/copy               — copy a file or folder
+      DELETE /api/v1/programs/{path}             — delete (``recursive`` for a folder with content)
+      GET    /api/v1/programs/content/{path}     — read file content
+      PUT    /api/v1/programs/content/{path}     — write file content
+
+  Every ``path`` is relative to ``nc_files/`` and may contain folders
+  (``project/part.ngc``) — programs of one project live together.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.491Z
+updatedAt: 2026-12-29T10:28:04.408Z
+anchorHashes:
+  backend/system/routers/FilesRouter.py#method:INT-0271:list_files: sha256:f7bb19bd8048af82
+  backend/system/routers/FilesRouter.py#method:INT-0271:upload_file: sha256:cd6508011162e648
+  backend/system/routers/FilesRouter.py#method:INT-0271:_entry_errors: sha256:c04ecff50c6386be
+  backend/system/routers/FilesRouter.py#method:INT-0271:create_folder: sha256:9c126c1a0dae58ef
+  backend/system/routers/FilesRouter.py#method:INT-0271:move_entry: sha256:e837a585b5325208
+  backend/system/routers/FilesRouter.py#method:INT-0271:copy_entry: sha256:d42258c160ea7dcf
+  backend/system/routers/FilesRouter.py#method:INT-0271:delete_file: sha256:3b84ca67c105e00b
+  backend/system/routers/FilesRouter.py#method:INT-0271:get_file_thumbnail: sha256:b5f15e2085689b5e
+  backend/system/routers/FilesRouter.py#method:INT-0271:read_file: sha256:616803aacc73454d
+  backend/system/routers/FilesRouter.py#method:INT-0271:write_file: sha256:534b3c5adc96bc15

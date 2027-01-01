@@ -1,11 +1,6 @@
 <script setup lang="ts">
 // MachinesExplorer — browse the generated machine template sets under
-// ``machine_config/machines/`` (``<machine>/configs/...``). Mirrors
-// ProfilesExplorer (folders at every depth, drag-drop upload, every
-// row action in the "⋮" menu: edit, download, copy, move, delete).
-// Differences: files are templates and therefore editable, generation
-// is started from the Profiles explorer, and root-level folders (the
-// machines) can be started / set as the default machine.
+// ``machine_config/machines/`` (``<machine>/configs/...``).
 import { computed, onMounted, ref } from "vue";
 import { storeToRefs } from "pinia";
 import { useMachineConfigStore } from "../../stores/machineconfigStore";
@@ -40,6 +35,7 @@ const startingPath = ref<string | null>(null);
 const settingMainPath = ref<string | null>(null);
 
 /** Root-level folders are machine folders. */
+// @intent:INT-0400 MachinesExplorer
 function isMachineFolder(entry: FileEntry): boolean {
   return entry.kind === "folder" && !entry.parent;
 }
@@ -52,10 +48,12 @@ function isMachineFolder(entry: FileEntry): boolean {
 // ─────────────────────────────────────────────────────────────────
 const uploadingPath = ref<string | null>(null);
 
+// @intent:INT-0400 MachinesExplorer
 function isBoardFile(entry: FileEntry): boolean {
   return entry.kind === "file" && (entry.name === "firmware.bin" || /^config_[A-Za-z0-9_.-]+\.txt$/.test(entry.name));
 }
 
+// @intent:INT-0400 MachinesExplorer
 async function uploadToBoard(entry: FileEntry): Promise<void> {
   const firmware = entry.name === "firmware.bin";
   const question = firmware
@@ -70,6 +68,7 @@ async function uploadToBoard(entry: FileEntry): Promise<void> {
   }
 }
 
+// @intent:INT-0400 MachinesExplorer
 async function refreshLifecycleStatus(): Promise<void> {
   try {
     const status = await machineLifecycleFacade.getStatus();
@@ -80,10 +79,12 @@ async function refreshLifecycleStatus(): Promise<void> {
   }
 }
 
+// @intent:INT-0400 MachinesExplorer
 function lifecycleError(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
+// @intent:INT-0400 MachinesExplorer
 async function startMachine(entry: FileEntry): Promise<void> {
   if (startingPath.value !== null) return;
   // The backend refuses (409) while any LinuxCNC session runs — its
@@ -119,6 +120,7 @@ async function startMachine(entry: FileEntry): Promise<void> {
   }
 }
 
+// @intent:INT-0400 MachinesExplorer
 async function selectAsMain(entry: FileEntry): Promise<void> {
   if (settingMainPath.value !== null) return;
 
@@ -158,20 +160,25 @@ const entries = computed(() =>
 
 const breadcrumbs = computed(() => currentDirectory.value.split("/").filter(Boolean));
 
+// @intent:INT-0400 MachinesExplorer
 function joinPath(directory: string, name: string) {
   return [directory, name].filter(Boolean).join("/");
 }
+// @intent:INT-0400 MachinesExplorer
 function navigate(entry: FileEntry) {
   if (entry.kind === "folder") currentDirectory.value = entry.path;
   else editFile(entry);
 }
+// @intent:INT-0400 MachinesExplorer
 function goBack() {
   const parts = breadcrumbs.value.slice(0, -1);
   currentDirectory.value = parts.join("/");
 }
+// @intent:INT-0400 MachinesExplorer
 function goToCrumb(index: number) {
   currentDirectory.value = breadcrumbs.value.slice(0, index + 1).join("/");
 }
+// @intent:INT-0400 MachinesExplorer
 async function editFile(entry: FileEntry) {
   if (entry.kind === "file") {
     const content = await store.readMachineContent(entry.path);
@@ -179,6 +186,7 @@ async function editFile(entry: FileEntry) {
     emit("edit", entry.path, false, "machines", content);
   }
 }
+// @intent:INT-0400 MachinesExplorer
 async function onCreate() {
   const name = newEntryName.value.trim();
   if (!name) return;
@@ -196,6 +204,7 @@ const COMMON_ITEMS: ActionMenuItem[] = [
   { key: "delete", label: "Delete", danger: true, separated: true },
 ];
 
+// @intent:INT-0400 MachinesExplorer
 function menuItems(entry: FileEntry): ActionMenuItem[] {
   if (entry.isFolder) {
     const lifecycle: ActionMenuItem[] = isMachineFolder(entry)
@@ -212,6 +221,7 @@ function menuItems(entry: FileEntry): ActionMenuItem[] {
   ];
 }
 
+// @intent:INT-0400 MachinesExplorer
 async function onMenu(entry: FileEntry, key: string): Promise<void> {
   if (key === "open") navigate(entry);
   else if (key === "edit") await editFile(entry);
@@ -222,11 +232,13 @@ async function onMenu(entry: FileEntry, key: string): Promise<void> {
   else if (key === "delete") await deleteEntry(entry);
 }
 
+// @intent:INT-0400 MachinesExplorer
 async function copyEntry(entry: FileEntry) {
   const taken = new Set(machinesTree.value.entries.map((e) => e.path));
   const destination = window.prompt(`Copy ${entry.path} to`, suggestCopyPath(entry.path, taken))?.trim();
   if (destination && destination !== entry.path) await store.copyMachine(entry.path, destination);
 }
+// @intent:INT-0400 MachinesExplorer
 async function moveEntry(entry: FileEntry) {
   const destination = window.prompt(`Move / rename ${entry.path} to`, entry.path)?.trim();
   if (destination && destination !== entry.path) await store.renameMachine(entry.path, destination);
@@ -247,6 +259,7 @@ const drag = useEntryDragDrop({
 });
 const parentDirectory = computed(() => breadcrumbs.value.slice(0, -1).join("/"));
 
+// @intent:INT-0400 MachinesExplorer
 async function deleteEntry(entry: FileEntry) {
   const isDefault = isMachineFolder(entry) && defaultMachine.value === entry.name;
   const { confirmed, recursive } = await confirmDelete(
@@ -258,9 +271,11 @@ async function deleteEntry(entry: FileEntry) {
   await store.deleteMachine(entry.path, recursive);
   if (isDefault) void refreshLifecycleStatus();
 }
+// @intent:INT-0400 MachinesExplorer
 async function uploadFiles(files: File[]) {
   await store.uploadMachines(currentDirectory.value, files);
 }
+// @intent:INT-0400 MachinesExplorer
 async function downloadMachineFile(entry: FileEntry) {
   const content = await store.readMachineContent(entry.path);
   if (content !== null) downloadText(entry.name, content);
@@ -309,7 +324,7 @@ async function downloadMachineFile(entry: FileEntry) {
         <span class="text-gray-600">/</span>
         <button
           type="button"
-          class="truncate rounded px-1 font-mono text-gray-300 hover:text-white"
+          class="truncate rounded px-1 font-mono text-gray-300 hover:text-strong"
           :class="drag.over.value === breadcrumbs.slice(0, index + 1).join('/') && drag.dragging.value ? 'ring-2 ring-blue-400 bg-blue-900/40' : ''"
           @click="goToCrumb(index)"
           @dragover="drag.onDragOver(breadcrumbs.slice(0, index + 1).join('/'), $event)"
@@ -325,7 +340,7 @@ async function downloadMachineFile(entry: FileEntry) {
           class="flex cursor-pointer items-center gap-2 rounded border px-2 py-2 transition-colors"
           :class="entry.kind === 'folder' ? 'border-transparent hover:bg-gray-700/40' : 'border-transparent hover:bg-gray-700/40'"
           :data-drop-target="entry.kind === 'folder' && drag.over.value === entry.path ? '' : undefined"
-          :style="entry.kind === 'folder' && drag.over.value === entry.path ? 'outline: 2px solid rgb(96 165 250); background: rgb(30 58 138 / 0.5)' : undefined"
+          :style="entry.kind === 'folder' && drag.over.value === entry.path ? 'outline: 2px solid var(--color-blue-400); background: color-mix(in srgb, var(--color-blue-900) 50%, transparent)' : undefined"
           draggable="true"
           @click="navigate(entry)"
           @dblclick="editFile(entry)"
@@ -391,7 +406,7 @@ async function downloadMachineFile(entry: FileEntry) {
       No machines yet. Generate one from a profile in the Profiles explorer, or drop files here.
     </div>
 
-    <button type="button" class="sticky bottom-4 ml-auto mr-4 mb-4 h-12 w-12 rounded-full bg-blue-600 text-3xl text-white hover:bg-blue-500" title="Create file or folder" @click="createOpen = true">+</button>
+    <button type="button" class="sticky bottom-4 ml-auto mr-4 mb-4 h-12 w-12 rounded-full bg-blue-600 text-3xl text-on-primary hover:bg-blue-500" title="Create file or folder" @click="createOpen = true">+</button>
     </div>
 
     <div v-if="createOpen" class="absolute inset-0 z-30 flex items-center justify-center bg-black/70 p-4" @click.self="createOpen = false">

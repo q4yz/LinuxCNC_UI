@@ -1,23 +1,6 @@
 <script setup lang="ts">
 // ActivePrintWidget — dashboard widget driven by the State Facade
-// (`stores/stateFacade.js`). Three visual states:
-//
-//   * Standby — Idle / PowerOff / Estop / Offline / Updating /
-//     Failure. Shows the five newest G-code files. Clicking
-//     Print calls `loadProgram` (the "load" step).
-//   * Loaded — A program is open in the interpreter but the run has
-//     not started. Renders the loaded filename and a dedicated
-//     Start button that calls `runProgram`.
-//   * Active — Running / Paused. Shows the loaded filename, the
-//     progress bar, and Pause/Resume/Stop buttons.
-//
-// All write actions route directly through ``progressFacade`` — the
-// state facade ``useMachineStore`` exposes the high-resolution
-// ``systemState`` getter (Offline / Updating / Estop / PowerOff /
-// Idle / Loaded / Running / Paused / Failure) but no lifecycle
-// actions, so calling its methods would throw ``is not a function``.
-// Failures are routed through ``reportCommandFailure`` so the
-// console row + toast are uniform across every manual trigger.
+// (`stores/stateFacade.js`). Three visual states.
 
 import {computed, ref, shallowRef, onMounted, onBeforeUnmount, watch} from "vue";
 import {storeToRefs} from "pinia";
@@ -52,6 +35,7 @@ const files = shallowRef<FileEntry[]>([]);
 const isLoadingList = ref<boolean>(false);
 const loadError = ref<string | null>(null);
 
+// @intent:INT-0358 ActivePrintWidget
 async function fetchFiles() {
   isLoadingList.value = true;
   loadError.value = null;
@@ -98,6 +82,7 @@ const isRunning = computed(() => systemState.value === SystemState.RUNNING);
 // in project folders), so "loaded" is matched by path, not base name.
 const { loadedPathAmong, loadedRelativePath } = useLoadedProgram();
 const loadedPath = computed(() => loadedPathAmong(files.value.filter((f) => f.isFile).map((f) => f.path)));
+// @intent:INT-0358 ActivePrintWidget
 const isLoadedFile = (path: string): boolean => loadedPath.value === path;
 
 // --- Print-in-flight state ----------------------------------------------
@@ -118,7 +103,7 @@ watch(isActive, (active) => {
 });
 
 // The header says what the machine does with the program.
-const cardTitle = computed(() => (isPaused.value ? "Paused" : isRunning.value ? "Printing" : "Programs"));
+const cardTitle = computed(() => (isPaused.value ? "Paused" : isRunning.value ? "Running" : "Programs"));
 
 // The slicer's own progress (M73), when the file has it: then it is the only
 // one shown — percent, bar and time left — instead of the line count and
@@ -194,6 +179,7 @@ const progressLine = computed(() => {
   return parts.join(" · ");
 });
 
+// @intent:INT-0358 ActivePrintWidget
 const formatRemaining = (ms: number): string => {
   const totalSec = Math.round(ms / 1000);
   const h = Math.floor(totalSec / 3600);
@@ -231,6 +217,7 @@ const printableFiles = computed<FileEntry[]>(() => {
       .slice(0, 3);
 });
 
+// @intent:INT-0358 ActivePrintWidget
 async function loadFile(filename: string) {
   if (!filename) return;
 
@@ -265,6 +252,7 @@ async function loadFile(filename: string) {
   }
 }
 
+// @intent:INT-0358 ActivePrintWidget
 async function startLoadedProgram() {
   if (systemState.value !== SystemState.LOADED) {
     consoleStore.error(`[ActivePrintWidget] Ignored start: Machine is ${systemState.value}, not Loaded.`);
@@ -275,12 +263,14 @@ async function startLoadedProgram() {
   if (result.failed) reportCommandFailure("start program", result);
 }
 
+// @intent:INT-0358 ActivePrintWidget
 async function unloadProgram() {
   consoleStore.debug("[ActivePrintWidget] Unloading program...");
   const result = await progressFacade.unloadProgram();
   if (result.failed) reportCommandFailure("unload program", result);
 }
 
+// @intent:INT-0358 ActivePrintWidget
 async function pausePrint() {
   if (systemState.value !== SystemState.RUNNING) {
     consoleStore.error("[ActivePrintWidget] Ignored pause request: Machine is not running.");
@@ -292,6 +282,7 @@ async function pausePrint() {
   if (result.failed) reportCommandFailure("pause program", result);
 }
 
+// @intent:INT-0358 ActivePrintWidget
 async function resumePrint() {
   if (systemState.value !== SystemState.PAUSED) {
     consoleStore.error("[ActivePrintWidget] Ignored resume request: Machine is not paused.");
@@ -325,6 +316,7 @@ watch(isPaused, (paused) => {
   if (!paused) isInspecting.value = false;
 });
 
+// @intent:INT-0358 ActivePrintWidget
 async function pauseInspectAction() {
   if (systemState.value !== SystemState.PAUSED) {
     consoleStore.error("[ActivePrintWidget] Ignored pause & inspect request: Machine is not paused.");
@@ -340,6 +332,7 @@ async function pauseInspectAction() {
   }
 }
 
+// @intent:INT-0358 ActivePrintWidget
 async function stopPrint() {
   if (systemState.value !== SystemState.RUNNING && systemState.value !== SystemState.PAUSED) {
     consoleStore.error("[ActivePrintWidget] Ignored stop request: No active program to stop.");

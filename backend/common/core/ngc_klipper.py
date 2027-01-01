@@ -1,19 +1,4 @@
-"""Klipper lines typed into an already converted ``.ngc`` (the editor).
-
-The G-code converter runs on an upload; a ``.ngc`` saved from the editor
-is written as it is. LinuxCNC refuses a raw ``BED_MESH_CALIBRATE
-ADAPTIVE=1`` ("Bad character 'b' used") or ``LINE_PURGE`` in a program,
-so saving a program passes it through :func:`fix_klipper_lines` first:
-
-* ``Z_TILT_ADJUST`` / ``BED_MESH_CALIBRATE [ADAPTIVE=1]`` — commented out
-  and added to the ``; LINUXCNC_UI_PRESTART:`` header line (run before
-  the program, as on an upload);
-* ``LINE_PURGE`` / ``ADAPTIVE_PURGE`` — the purge line
-  (``core.gcode_purge``) from the file's ``; LINUXCNC_UI_BOUNDS:``.
-
-Everything else is left as it is. A file with none of these comes back
-unchanged (the same string).
-"""
+"""Klipper lines typed into an already converted ``.ngc`` (the editor)."""
 from __future__ import annotations
 
 import re
@@ -41,10 +26,11 @@ _G = re.compile(r"\bG\s*0*(\d+(?:\.\d+)?)(?![0-9])", re.IGNORECASE)
 HEAD_LINES = 8
 
 
+# @intent:INT-0124 Klipper lines typed into an already converted .ngc (the editor)
 def fix_klipper_lines(text: str, purge: AdaptivePurge | None = None,
                       bed: tuple[float, float, float, float] | None = None) -> tuple[str, list[str]]:
     """``(text, notes)``: ``text`` with its Klipper lines made runnable
-    (see the module docstring)."""
+    (see INT-0124)."""
     lines = text.split("\n")
     if not any(_PROBE.match(line) or PURGE_COMMAND.match(line) for line in lines):
         return text, []
@@ -103,6 +89,7 @@ def fix_klipper_lines(text: str, purge: AdaptivePurge | None = None,
     return _with_prestart("\n".join(out), steps), notes
 
 
+# @intent:INT-0124 Klipper lines typed into an already converted .ngc (the editor)
 def _with_prestart(text: str, steps: Sequence[str]) -> str:
     """The ``; LINUXCNC_UI_PRESTART:`` line listing ``steps`` (in their run
     order), replacing the file's own or as its first line."""

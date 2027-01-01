@@ -1,14 +1,5 @@
 """A short machine summary for the assistant, read fresh for every model
-call (``services.AssistantChatService``).
-
-The operator acts on the machine between messages (resets the E-stop,
-homes, starts a print); without a fresh look the assistant answered
-from what it had seen earlier ("the machine is in E-stop"). Each request
-to the model now carries a ``<machine_state>`` block taken just before
-it: the machine backend's state, homing, program and heaters, or that
-LinuxCNC is not running. Short timeouts: a slow backend delays a reply
-by at most a second or two.
-"""
+call (``services.AssistantChatService``)."""
 from __future__ import annotations
 
 import asyncio
@@ -34,10 +25,12 @@ _STATE_TEXT = {
 }
 
 
+# @intent:INT-0288 A short machine summary for the assistant
 def _num(value: Any) -> str:
     return f"{value:.1f}" if isinstance(value, (int, float)) else "?"
 
 
+# @intent:INT-0288 A short machine summary for the assistant
 def render(state: dict[str, Any] | None, snapshot: dict[str, Any] | None, now: float | None = None) -> str:
     """The block the model sees (``state``: ``GET /machine_state/state``,
     ``snapshot``: ``GET /base-thread/snapshot``; None = not reachable)."""
@@ -72,6 +65,7 @@ def render(state: dict[str, Any] | None, snapshot: dict[str, Any] | None, now: f
     return "\n".join(lines)
 
 
+# @intent:INT-0288 A short machine summary for the assistant
 async def _get(client: httpx.AsyncClient, path: str) -> dict[str, Any] | None:
     try:
         response = await client.get(path)
@@ -82,6 +76,7 @@ async def _get(client: httpx.AsyncClient, path: str) -> dict[str, Any] | None:
         return None
 
 
+# @intent:INT-0288 A short machine summary for the assistant
 async def machine_summary(base_url: str | None = None, transport: httpx.AsyncBaseTransport | None = None) -> str:
     """The ``<machine_state>`` block, read now."""
     async with httpx.AsyncClient(

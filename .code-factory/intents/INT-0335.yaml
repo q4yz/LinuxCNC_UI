@@ -1,0 +1,44 @@
+schemaVersion: 1
+id: INT-0335
+title: "Remora CAN expansion: nodes behind a remora-spi hub"
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: RemoraCanMapper
+symbolKind: file
+reason: |-
+  Remora CAN expansion: nodes behind a ``remora-spi`` hub.
+
+  Remora-m8p ``CAN_PROTOCOL.md``: LinuxCNC only sees the hub. A node's
+  modules live in the hub's ``config.txt`` (``"CAN" -> "Nodes"``), their
+  ``Joint Number``\ s are the hub's ``remora.joint.N``, and their
+  ``Data Bit``\ s are the hub's LinuxCNC bits (``remora.input.NN``
+  / ``remora.output.NN``) — so a node's pin requests are routed through
+  the hub's :class:`RemoraRouterMapper` (one shared bit-space) and only
+  the finished modules move into the node's entry here.
+
+  ``"Status Bit"`` is a LinuxCNC input that is 1 only while every
+  mandatory node runs; the hub's base fragment puts its inverse into the
+  E-stop latch. It defaults to bit 15 once the hub has a mandatory node.
+
+  Related: INT-0076 (Pin requests are routed in a second pass by the MCU's own router)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.512Z
+updatedAt: 2026-12-28T23:01:18.147Z
+anchorHashes:
+  backend/system/services/halcompiler/mcus/RemoraCanMapper.py#method:INT-0335:is_node: sha256:84cd32714fd243ed
+  backend/system/services/halcompiler/mcus/RemoraCanMapper.py#method:INT-0335:hub_id: sha256:36bcd7ab9518ec6f
+  backend/system/services/halcompiler/mcus/RemoraCanMapper.py#method:INT-0335:connections: sha256:53b21c13e517143c
+  backend/system/services/halcompiler/mcus/RemoraCanMapper.py#method:INT-0335:hub_of: sha256:70ab6269107eb32c
+  backend/system/services/halcompiler/mcus/RemoraCanMapper.py#method:INT-0335:nodes_of: sha256:8079fea404804e64
+  backend/system/services/halcompiler/mcus/RemoraCanMapper.py#method:INT-0335:node_numbers: sha256:64ed23e7021d5a92
+  backend/system/services/halcompiler/mcus/RemoraCanMapper.py#method:INT-0335:status_bit: sha256:84a00a756270e797
+  backend/system/services/halcompiler/mcus/RemoraCanMapper.py#method:INT-0335:node_module: sha256:23c2813204e2e2fe
+  backend/system/services/halcompiler/mcus/RemoraCanMapper.py#method:INT-0335:pwm_settings: sha256:520b755795401296
+  backend/system/services/halcompiler/mcus/RemoraCanMapper.py#method:INT-0335:can_block: sha256:27c2ac6fb768290c

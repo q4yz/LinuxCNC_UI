@@ -1,0 +1,66 @@
+schemaVersion: 1
+id: INT-0534
+title: Machineconfig module Pinia store
+status: ACTIVE
+language: typescript
+framework: vue
+layer: store
+symbolName: machineconfigStore
+symbolKind: file
+reason: |-
+  Machineconfig module Pinia store. Owns the profiles tree and the
+  machines tree (template generation). The backend is the source of
+  truth — we re-fetch per action rather than caching, so operators
+  always see current values after a refetch. See ``.agent/STATE.md``
+  § 2.
+
+  Two things this store used to own were removed from the backend
+  and from the UI: the compiler / staged / confirm-flash deploy
+  pipeline (`ProfilesExplorer` generates + `MachinesExplorer` edits
+  templates instead), and the later ``active/`` copy step — a
+  machine's config now lives directly under
+  ``machine_config/machines/<name>/`` and is addressed by name (see
+  ``MachineLifecycleService``). The corresponding store state/actions
+  were deleted rather than patched to match a contract that no
+  longer exists.
+
+  All HTTP calls go through ``machineconfigFacade`` (which wraps
+  the OpenAPI-generated ``ModulesMachineconfigService``). Reads
+  keep their legacy return shapes; every manual-write action —
+  saveProfile, createFolder, createFile, uploadProfiles,
+  renameProfile, deleteProfile — returns ``Promise<CommandResult>``
+  so the UI layer has a uniform response and failures channel
+  through ``reportCommandFailure``.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.556Z
+updatedAt: 2026-12-28T23:01:18.231Z
+anchorHashes:
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:describeError: sha256:61b65d33bfe476f2
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:commandResultFromCaught: sha256:9df2e5956431d99e
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:loadProfilesTree: sha256:b92196ebd5837f9d
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:loadMachinesTree: sha256:6208b2439ac15600
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:loadAll: sha256:fc8b4c211614d105
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:selectProfile: sha256:bae77160ea858913
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:readProfileContent: sha256:99c1358a1754fe7e
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:saveProfile: sha256:1c760024f8e973b2
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:createFolder: sha256:37a9b931b05642e8
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:createFile: sha256:e83a37bd86843db9
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:uploadProfiles: sha256:1d7ee58057aee0b2
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:renameProfile: sha256:4de7ff0e28a8b655
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:copyProfile: sha256:1b00131fbd82a7c1
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:deleteProfile: sha256:0b17efd9dab73f3a
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:generateMachine: sha256:b796f641ed1d7ba9
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:readMachineContent: sha256:e98ef7ab756aaffd
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:saveMachine: sha256:0f1beffb50c53a7d
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:createMachineFolder: sha256:985fcf5770ebda5c
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:createMachineFile: sha256:b9ec22979a3ea5f2
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:uploadMachines: sha256:7e664a60ebfefa45
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:renameMachine: sha256:a76a620f85043f87
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:copyMachine: sha256:cc1772a35f9d0428
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:uploadToBoard: sha256:93798369e4a33c54
+  frontend/src/stores/machineconfigStore.ts#method:INT-0534:deleteMachine: sha256:65e76df32348b543

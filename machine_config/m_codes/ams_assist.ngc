@@ -1,0 +1,11 @@
+; ams_assist.ngc - M644 P1 / P0: feed assist for the loaded slot on / off.
+o<ams_assist> sub
+#<on> = #<p>
+M66 E0 L0                            ; no read-ahead: the loaded slot is read now
+o<switch> if [#<on> GT 0]
+  o<ams_follow> call [#<_hal[webgui.ams-current]>]
+o<switch> else
+  o<ams_follow> call [-1]
+o<switch> endif
+o<ams_assist> endsub
+M2

@@ -1,6 +1,6 @@
 # Assistant tools (MCP)
 
-LinuxCNC UI serves an [MCP](https://modelcontextprotocol.io) server at
+Kutter serves an [MCP](https://modelcontextprotocol.io) server at
 `/mcp` (system service, port 8001; through nginx on the UI's own address).
 An MCP client — an AI assistant — gets the machine as tools.
 

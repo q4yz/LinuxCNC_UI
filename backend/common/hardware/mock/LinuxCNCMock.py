@@ -47,6 +47,7 @@ class LinuxCNCMock:
         self._running = False
         self._thread: Optional[threading.Thread] = None
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def start_simulation(self):
         """Start the tick thread (once)."""
         if self._running:
@@ -55,19 +56,23 @@ class LinuxCNCMock:
         self._thread = threading.Thread(target=self._tick_loop, daemon=True, name="linuxcnc-mock")
         self._thread.start()
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def stop_simulation(self):
         self._running = False
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def tick(self, delta_time: float = TICK) -> None:
         """One simulation step (the thread calls it; tests can too)."""
         self.internal_hal.update(delta_time)
         self.internal_state.update(self.internal_hal, delta_time)
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def _tick_loop(self):
         while self._running:
             self.tick(TICK)
             time.sleep(TICK)
 
+    # @intent:INT-0039 The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json
     def register_hardware(self, payload: dict[str, Any]):
         """Simulate the machine ``payload`` (a ``hardware.json``) describes."""
         payload = payload or {}

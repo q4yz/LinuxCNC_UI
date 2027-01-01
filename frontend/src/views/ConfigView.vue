@@ -1,11 +1,5 @@
 <script setup lang="ts">
 // Config page shell.
-//
-// Hosts the ``HttpsBanner`` that nudges operators off plain HTTP onto
-// the nginx-served HTTPS origin (port 443), plus a small install guide
-// that walks through trusting the mkcert root CA on a client device.
-// The banner self-hides on HTTPS so the page is informative but quiet
-// when the operator is already on the secure origin.
 
 import HttpsBanner from '../components/HttpsBanner.vue'
 import MacroManagerPanel from "../components/macros/MacroManagerPanel.vue";
@@ -22,6 +16,7 @@ const machineConfigStore = useMachineConfigStore()
 // Used by the explorers to request an edit. Pushes the
 // ``/editor?source=<source>&name=<path>`` URL; EditorView's
 // ``watch`` detects the route change and loads the file.
+// @intent:INT-0562 Config page shell
 function openEditor(source: string, path: string) {
   openInEditor({ source, name: path })
 }

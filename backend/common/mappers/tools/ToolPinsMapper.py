@@ -1,17 +1,4 @@
-"""Tool HAL pin factory.
-
-Single dispatch table that maps a raw ``hardware.json`` tool record
-into the right concrete pin record:
-
-* ``spindle_digital`` → :class:`SpindleDigitalPins`
-* ``spindle_analog``  → :class:`SpindleAnalogPins`
-* ``extruder`` / ``heated_bed`` → :class:`HeaterPins`
-
-The factory is the single place that decides which DTO a tool
-record turns into; every consumer (:class:`ToolsService`,
-:func:`get_spindle_hal_pin_maps`) goes through it so a future tool
-type only needs one branch added here.
-"""
+"""Tool HAL pin factory."""
 
 from __future__ import annotations
 from typing import Any, Dict, Optional, Type, TypeVar, Union
@@ -32,6 +19,7 @@ from mappers.tools.HeaterMapper import HeaterMapper
 
 
 class ToolPinsMapper:
+    # @intent:INT-0187 Tool HAL pin factory
     @staticmethod
     def from_dict_to_ToolPins(data: Dict[str, Any]) -> Optional[ToolPins]:
         tool_type = data.get("type")
@@ -54,6 +42,7 @@ class ToolPinsMapper:
 
         return None
 
+    # @intent:INT-0187 Tool HAL pin factory
     @staticmethod
     def of_type(data: AnyToolPin, expected_type: Type[T]) -> Optional[T]:
 

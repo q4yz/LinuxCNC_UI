@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 import { scanRelativeFiles } from './file-scanner.js';
+import { loadIntentIgnore } from './intent-ignore.js';
 import { matchesAnyGlob, normalizePath } from './glob.js';
 import { IntentRepository } from './intent-repository.js';
 import { IntentScanner } from './intent-scanner.js';
@@ -110,7 +111,10 @@ function evaluateMethodCoverage(
   scan: ScanReport,
   allowFileIntent: boolean
 ): TestFailure[] {
-  const methods = extractMethodsWithCoverage(repoRoot, matchedFiles, scan.anchors, {
+  // .code-factory/intentignore: tests, generated code need no method intents
+  const ignored = loadIntentIgnore(repoRoot);
+  const targetFiles = matchedFiles.filter((f) => !ignored(f));
+  const methods = extractMethodsWithCoverage(repoRoot, targetFiles, scan.anchors, {
     allowFileIntent,
   });
   const failures: TestFailure[] = [];

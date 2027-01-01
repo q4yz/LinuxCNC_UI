@@ -34,6 +34,7 @@ export class SelectSetting<V extends string | number = string> extends BaseSetti
     return (this.config.choices as SelectOption<V>[]) ?? [];
   }
 
+  // @intent:INT-0524 SelectSetting
   validate(raw: unknown): V | undefined {
     const match = this.choices.find((c) => c.value === raw);
     return match ? match.value : undefined;

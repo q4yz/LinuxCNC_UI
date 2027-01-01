@@ -1,0 +1,55 @@
+schemaVersion: 1
+id: INT-0055
+title: Each USB camera is one supervised ustreamer process
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: UstreamerSupervisor
+symbolKind: class
+reason: |-
+  USB cameras must stream MJPEG to browsers without loading the machine backend's CPU, and cameras come and go.
+
+  ``UstreamerSupervisor`` — one ``ustreamer`` subprocess per camera.
+
+  Extracted from ``routers/camera.py`` (see that module's docstring for
+  the architecture rationale — ustreamer over OpenCV). The camera
+  module doesn't fit the Router → Service → DTO → Mapper → Storage
+  split used elsewhere in the codebase: there is no domain data to map,
+  just a process to supervise and bytes to proxy. Splitting along that
+  line here would be ceremony, not clarity. What genuinely helps
+  readability instead is a plain **process-boundary split** — this file
+  owns subprocess lifecycle and diagnostics; ``routers/camera.py`` owns
+  HTTP endpoints and stream proxying — so each file has one job and
+  neither reads like two modules stapled together.
+
+  Router precedent: ``services/camera/MjpegProxy.py`` and
+  ``services/camera/SharedMjpegProxy.py`` already live under this
+  same ``services/camera/`` package; this file completes that layout.
+whyThisWorkedBest: ustreamer serves hardware MJPEG with almost no CPU; one subprocess per /dev/videoN with restart and diagnostics, split at the process boundary from the HTTP proxy, is simpler than forcing the router/service/mapper layering on a process.
+alternativesRejected:
+  - "OpenCV capture in the backend: high CPU and frames competing with the API."
+lessonsLearned: []
+invariants:
+  - At most one ustreamer per video device.
+tags:
+  - camera
+linkedIssueId: null
+createdAt: 2026-12-07T20:22:22.000Z
+updatedAt: 2026-12-28T23:01:18.014Z
+anchorHashes:
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:_port_is_free: sha256:a9de7da0ad5f1838
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:use_settings_file: sha256:a83febd2cead2606
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:shutdown: sha256:56b5e87db8dbecb6
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:_load_settings: sha256:93de474eea8807f0
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:read_default_device_id: sha256:53d24d80343b0811
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:read_ip_camera_url: sha256:851b51f77ae6c0bd
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:known_device_ids: sha256:ce0f50dd3ab34ad2
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:spawn_or_reuse: sha256:2b2f23e868705252
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:stop: sha256:5b61d5a4f48ccc69
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:status: sha256:88bd4dffe2be5f8e
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:_diagnostic_message_locked: sha256:b729f21d043bbdbd
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:_allocate_port: sha256:7f92b8c4c05dfb58
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:_stream_url: sha256:fe76c8aee0842056
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:_spawn_locked: sha256:c506fe1b0aac6ef1
+  backend/machine/services/camera/UstreamerSupervisor.py#method:INT-0055:_terminate_locked: sha256:9819ac3ec2a23c4d

@@ -1,7 +1,6 @@
 // HAL oscilloscope stream facade (machine backend ``/ws/hal-scope``): the
 // socket and its protocol — ``configure`` / ``stop`` out, ``samples`` /
-// ``config`` / ``error`` frames in. Reconnecting and buffering are the
-// caller's (``components/debug/scope/useHalScopeStream``).
+// ``config`` / ``error`` frames in.
 
 import type { ScopeFrame } from "../entities/hal/ScopeFrame";
 import { withToken } from "../core/authToken";
@@ -31,12 +30,15 @@ export interface HalScopeConnection {
 }
 
 /** ``ws(s)://<host>/ws/hal-scope`` for the page's own origin. */
+// @intent:INT-0466 HAL oscilloscope stream facade (machine backend /ws/hal-scope)
 function socketUrl(location: Pick<Location, "protocol" | "host"> = window.location): string {
   return `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/ws/hal-scope`;
 }
 
+// @intent:INT-0466 HAL oscilloscope stream facade (machine backend /ws/hal-scope)
 function connect(handlers: HalScopeHandlers): HalScopeConnection {
   const ws = new WebSocket(withToken(socketUrl()));
+  // @intent:INT-0466 HAL oscilloscope stream facade (machine backend /ws/hal-scope)
   const send = (message: object): void => {
     if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
   };

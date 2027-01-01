@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: INT-0430
+title: Floating windows with a panel inside
+status: ACTIVE
+language: typescript
+framework: vue
+layer: composable
+symbolName: useFloatingPanels
+symbolKind: file
+reason: |-
+  Floating windows with a panel inside (a macro button of kind "component"
+  opens one): any number, each dragged by its title bar, closed with its ×,
+  brought to the front when clicked. ``FloatingPanelHost`` (App.vue)
+  renders them. State lives in this browser tab only.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.538Z
+updatedAt: 2026-12-28T23:01:18.187Z
+anchorHashes:
+  frontend/src/composables/useFloatingPanels.ts#method:INT-0430:useFloatingPanels: sha256:5a3071b973cfa4a8
+  frontend/src/composables/useFloatingPanels.ts#method:INT-0430:open: sha256:60222880863f3805
+  frontend/src/composables/useFloatingPanels.ts#method:INT-0430:close: sha256:7aa06eef14756e6f
+  frontend/src/composables/useFloatingPanels.ts#method:INT-0430:focus: sha256:a1f489840e2f434c
+  frontend/src/composables/useFloatingPanels.ts#method:INT-0430:moveTo: sha256:93c44abec237b46b

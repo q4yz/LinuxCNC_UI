@@ -55,6 +55,7 @@ class MachineConfigParser(
     def __init__(self, source_path: str | Path | None = None) -> None:
         self.source_path = Path(source_path) if source_path is not None else None
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def parse(self, source_path: str | Path | None = None) -> MachineConfigGraph:
         """Read ``source_path``, validate it, and return its linked graph."""
 
@@ -72,6 +73,7 @@ class MachineConfigParser(
             raise _wrap_configparser_error(exc) from exc
         return self._build_graph(parser)
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def parse_string(
         self,
         content: str,
@@ -87,6 +89,7 @@ class MachineConfigParser(
             raise _wrap_configparser_error(exc) from exc
         return self._build_graph(parser)
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     @staticmethod
     def _new_ini_parser() -> configparser.ConfigParser:
         parser = configparser.ConfigParser(
@@ -100,6 +103,7 @@ class MachineConfigParser(
         parser.optionxform = str  # documented configparser case-sensitivity idiom
         return parser
 
+    # @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
     def _build_graph(self, parser: configparser.ConfigParser) -> MachineConfigGraph:
         graph = MachineConfigGraph()
         pending_endstops: list[tuple[str, str, configparser.SectionProxy]] = []
@@ -126,8 +130,12 @@ class MachineConfigParser(
             section = parser[section_name]
             self._validate_keywords(section_name, section, section_schema.allowed_keys)
 
-            if section_schema.kind is SectionKind.MCU:
-                mcu = self._parse_mcu(section_name, section)
+            if section_schema.kind in (SectionKind.MCU, SectionKind.IO_BOARD):
+                mcu = (
+                    self._parse_io_board(section_name, section)
+                    if section_schema.kind is SectionKind.IO_BOARD
+                    else self._parse_mcu(section_name, section)
+                )
                 if section_schema.object_name in graph.mcus:
                     existing_section = _find_section_name_for_mcu(
                         section_schema.object_name,
@@ -235,18 +243,22 @@ class MachineConfigParser(
                     if getattr(purge, key) <= 0:
                         raise InvalidValueError(section_name, key, str(getattr(purge, key)), "a number above 0")
                 graph.adaptive_purge = purge
-            elif section_schema.kind is SectionKind.ACE:
-                graph.ace = self._parse_ace(section_name, section)
             elif section_schema.kind is SectionKind.AMS:
-                graph.ace = self._parse_ams(section_name, section)
+                graph.ams = self._parse_ams(section_name, section)
             elif section_schema.kind is SectionKind.AMS_SLOT:
                 ams_slots.append((section_name, self._parse_ams_slot(section_name, section_schema.object_name, section)))
+            elif section_schema.kind is SectionKind.IO_STEPPER:
+                graph.io_steppers[section_schema.object_name] = self._parse_io_stepper(
+                    section_name, section_schema.object_name, section)
             elif section_schema.kind is SectionKind.OUTPUT_PIN:
                 output_pin = self._parse_output_pin(section_name, section_schema.object_name, section)
                 graph.output_pins[output_pin.name] = output_pin
             elif section_schema.kind is SectionKind.INPUT_PIN:
                 input_pin = self._parse_input_pin(section_name, section_schema.object_name, section)
                 graph.input_pins[input_pin.name] = input_pin
+            elif section_schema.kind is SectionKind.ANALOG_INPUT:
+                analog_in = self._parse_analog_input(section_name, section_schema.object_name, section)
+                graph.analog_inputs[analog_in.name] = analog_in
             elif section_schema.kind is SectionKind.TEMPERATURE_SENSOR:
                 sensor = self._parse_temperature_sensor(section_name, section_schema.object_name, section)
                 if sensor.name in graph.temperature_sensors:  # a [temperature_fan]'s own
@@ -279,9 +291,10 @@ class MachineConfigParser(
         self._validate_spindle_uniqueness(spindle_section_order)
         self._validate_temperature_sensor_uniqueness(graph)
         self._validate_stepper_pins(graph)
+        self._finish_ams(graph, ams_slots)
         self._validate_all_pin_mcu_references(graph)
-        self._finish_ams(graph, ams_slots, parser.sections())
-        self._validate_ace(graph)
+        self._validate_ams(graph)
+        self._validate_io_steppers(graph)
 
         return graph
 
@@ -290,6 +303,7 @@ class MachineConfigParser(
 KlipperConfigParser = MachineConfigParser
 
 
+# @intent:INT-0077 printer.cfg is parsed into a strict dataclass graph with actionable errors
 def parse_config(source_path: str | Path) -> MachineConfigGraph:
     """Parse ``source_path`` using :class:`MachineConfigParser`."""
 

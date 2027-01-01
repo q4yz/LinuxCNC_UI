@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: INT-0356
+title: Merges the two backend OpenAPI specs
+status: ACTIVE
+language: typescript
+framework: node
+layer: build
+symbolName: merge-openapi
+symbolKind: file
+reason: |-
+  Merges the two backend OpenAPI specs (machine :8000 + system :8001)
+  into one document so `generate-api.mjs` can keep generating a
+  single TypeScript client. Safe because the two services' routers
+  were split along non-overlapping path prefixes (see
+  backend/machine/main.py and backend/system/main.py) — a genuine
+  collision here means a router got mounted in both apps, which is
+  a real bug worth failing loudly on rather than silently letting
+  one service's path shadow the other's.
+
+  The one expected, harmless collision is each app's own bare "/"
+  health check (`read_root` in both mains) — neither is part of the
+  frontend's API contract, so it's excluded from the merge rather
+  than tripping the collision guard.
+
+  Related: INT-0085 (The frontend client is generated from both backends' OpenAPI documents)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.522Z
+updatedAt: 2026-12-28T23:01:18.156Z
+anchorHashes:
+  frontend/scripts/merge-openapi.mjs#method:INT-0356:mergeOpenApiSpecs: sha256:65df671ff7f14699

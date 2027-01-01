@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0437
+title: The hook a floating window
+status: ACTIVE
+language: typescript
+framework: vue
+layer: composable
+symbolName: windowChrome
+symbolKind: file
+reason: |-
+  The hook a floating window (FloatingPanelHost) offers the panel inside it:
+  the outermost card header takes it — shows the × and moves the window when
+  dragged — instead of the window drawing a second header around the panel.
+
+    const chrome = useWindowChrome();   // in a component that has a header
+    <header @pointerdown="chrome?.startDrag($event)"> … <WindowCloseButton/> </header>
+
+  ``BaseCard`` does this for every card; a panel with a hand-made header can
+  do the same. Only the first (outermost) taker gets it: it provides
+  ``null`` to everything inside, so a nested card keeps its plain header.
+  While no one holds it, the window shows a slim header of its own.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.539Z
+updatedAt: 2026-12-28T23:01:18.190Z
+anchorHashes:
+  frontend/src/composables/windowChrome.ts#method:INT-0437:useWindowChrome: sha256:7cf1907e394f6345

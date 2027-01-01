@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: INT-0448
+title: Axis entity. Mirrors the AxisStateResponse Pydantic shape emitted by
+status: ACTIVE
+language: typescript
+framework: vue
+layer: entity
+symbolName: AxisState
+symbolKind: file
+reason: |-
+  Axis entity. Mirrors the ``AxisStateResponse`` Pydantic shape
+  emitted by the base-thread snapshot endpoint.
+
+  Identified by a string ``id`` carrying the canonical LinuxCNC
+  letter (``x``, ``y``, ``z``, ``a``, ...). The numeric ``minLimit``
+  and ``maxLimit`` travel with every axis so the dashboard can
+  paint a wireframe limits box from the same payload that drives
+  the jog / homing controls — no second fetch of ``hardware.json``
+  is needed in the frontend.
+
+  ``maxVelocity`` (mm/s) / ``maxAcceleration`` (mm/s²) are the
+  machine's own axis limits — the values ``machine.ini``'s
+  ``[AXIS_*] MAX_VELOCITY``/``MAX_ACCELERATION`` carry. ``null`` when
+  the machine config doesn't provide them; never defaulted, since
+  speed sliders are sized from them.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.541Z
+updatedAt: 2026-12-28T23:01:18.195Z
+anchorHashes:
+  frontend/src/entities/axis/AxisState.ts#method:INT-0448:positiveOrNull: sha256:637cf5081554e130

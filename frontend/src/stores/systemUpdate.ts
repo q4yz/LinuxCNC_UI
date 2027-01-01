@@ -1,21 +1,4 @@
-// System update tracking. The update script (`scripts/update.sh`)
-// restarts the very services the UI talks to, so the UI cannot infer
-// "finished" from the services being reachable — temporary outages and
-// restarts look the same. Instead it follows the status the script
-// writes (`GET /api/v1/system/update/status`):
-//
-//   * the overlay stays while the status is `running` for our run id,
-//     and while the system service cannot be reached at all;
-//   * `done` (written only after the restarted services answered)
-//     reloads the page so the freshly built frontend is loaded; the
-//     success notification is shown after that reload;
-//   * `failed` keeps the overlay open with the reason + log tail and
-//     shows an error notification.
-//
-// `resume()` runs at app start and then every 15 s while nothing is
-// followed: a reload, a re-opened tab or a browser that was already
-// open when someone else started the update picks it up, and a
-// just-finished one is announced once.
+// System update tracking.
 
 import { defineStore } from "pinia";
 import { computed, ref, shallowRef } from "vue";
@@ -37,6 +20,7 @@ const ANNOUNCED_KEY = "systemUpdate.announcedRunId";
 
 export type UpdateMode = "idle" | "running" | "failed" | "unreachable";
 
+// @intent:INT-0539 System update tracking
 function readAnnounced(): string | null {
   try {
     return window.localStorage.getItem(ANNOUNCED_KEY);
@@ -45,6 +29,7 @@ function readAnnounced(): string | null {
   }
 }
 
+// @intent:INT-0539 System update tracking
 function writeAnnounced(runId: string): void {
   try {
     window.localStorage.setItem(ANNOUNCED_KEY, runId);
@@ -53,6 +38,7 @@ function writeAnnounced(runId: string): void {
   }
 }
 
+// @intent:INT-0539 System update tracking
 async function reloadIntoNewBuild(): Promise<void> {
   // The PWA service worker (registerType: autoUpdate) would otherwise
   // serve the precached old bundle for this one navigation.
@@ -82,21 +68,25 @@ export const useSystemUpdateStore = defineStore("systemUpdate", () => {
   const isActive = computed(() => mode.value !== "idle");
   const isRunning = computed(() => mode.value === "running");
 
+  // @intent:INT-0539 System update tracking
   function stopPolling(): void {
     if (timer !== null) clearTimeout(timer);
     timer = null;
   }
 
+  // @intent:INT-0539 System update tracking
   function schedule(): void {
     stopPolling();
     timer = setTimeout(() => void poll(), POLL_INTERVAL_MS);
   }
 
+  // @intent:INT-0539 System update tracking
   function scheduleIdleCheck(): void {
     stopPolling();
     timer = setTimeout(() => void resume(), IDLE_CHECK_MS);
   }
 
+  // @intent:INT-0539 System update tracking
   function announce(finished: UpdateStatus): void {
     if (!finished.runId) return;
     writeAnnounced(finished.runId);
@@ -124,6 +114,7 @@ export const useSystemUpdateStore = defineStore("systemUpdate", () => {
     }
   }
 
+  // @intent:INT-0539 System update tracking
   async function poll(): Promise<void> {
     const current = await systemFacade.fetchUpdateStatus();
 
@@ -164,6 +155,7 @@ export const useSystemUpdateStore = defineStore("systemUpdate", () => {
     announce(current);
   }
 
+  // @intent:INT-0539 System update tracking
   function follow(id: string): void {
     runId.value = id;
     mode.value = "running";
@@ -172,6 +164,7 @@ export const useSystemUpdateStore = defineStore("systemUpdate", () => {
   }
 
   /** Start an update (newest commit or latest release) and follow it. */
+  // @intent:INT-0539 System update tracking
   async function start(updateMode: UpdateKind = "commit", tag?: string): Promise<CommandResult> {
     const result = await systemFacade.triggerUpdate(updateMode, tag);
     if (!result.ok) {
@@ -187,6 +180,7 @@ export const useSystemUpdateStore = defineStore("systemUpdate", () => {
    * At app start (and every 15 s while idle): pick up a running update,
    * announce a just-finished one.
    */
+  // @intent:INT-0539 System update tracking
   async function resume(): Promise<void> {
     if (mode.value !== "idle") return;
     const current = await systemFacade.fetchUpdateStatus();
@@ -207,6 +201,7 @@ export const useSystemUpdateStore = defineStore("systemUpdate", () => {
   }
 
   /** Close the overlay after a failure. */
+  // @intent:INT-0539 System update tracking
   function dismiss(): void {
     mode.value = "idle";
     scheduleIdleCheck();

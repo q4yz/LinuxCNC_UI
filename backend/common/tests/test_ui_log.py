@@ -61,3 +61,23 @@ def test_tag_std_streams_wraps_once(monkeypatch):
     print("hello")
     assert isinstance(sys.stdout, PrefixedStream)
     assert sys.stdout.getvalue() == "UI: hello\n"
+
+
+def _access(path: str, status: int, method: str = "GET"):
+    import logging
+
+    return logging.LogRecord(
+        "uvicorn.access", logging.INFO, __file__, 1,
+        '%s - "%s %s HTTP/%s" %d', ("127.0.0.1:5", method, path, "1.1", status), None,
+    )
+
+
+def test_successful_polls_leave_the_access_log_but_errors_stay():
+    from core.ui_log import QuietPollingFilter
+
+    f = QuietPollingFilter()
+    assert f.filter(_access("/api/v1/base-thread/snapshot", 200)) is False
+    assert f.filter(_access("/api/v1/agent/confirmations?x=1", 200)) is False
+    assert f.filter(_access("/api/v1/base-thread/snapshot", 502)) is True
+    assert f.filter(_access("/api/v1/programs", 200)) is True
+    assert f.filter(_access("/api/v1/system/machine", 200, "POST")) is True

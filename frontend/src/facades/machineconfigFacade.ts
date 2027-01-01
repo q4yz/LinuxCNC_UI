@@ -1,16 +1,4 @@
-// Machineconfig facade. CRUD for profiles + machines (template
-// generation). Wraps the generated ``ModulesMachineconfigService``.
-// Every write returns a ``CommandResult`` so the store can route its
-// failure log through ``reportCommandFailure``.
-//
-// Two things this facade used to wrap no longer exist on the
-// backend: the compile / staged / confirm-flash deploy pipeline, and
-// the later ``active/`` copy step (``GET /active`` + content,
-// ``POST /deploy``) — a machine's config now lives directly under
-// ``machine_config/machines/<name>/`` and is addressed by name
-// (see ``MachineLifecycleService``). The corresponding wrapper
-// functions were deleted rather than patched to call endpoints that
-// no longer exist.
+// Machineconfig facade.
 
 import { ModulesMachineconfigService, ApiError } from "../../generated/api/index";
 import { CommandResult } from "../entities/common/CommandResult";
@@ -18,6 +6,7 @@ import { describeError, errorStatus } from "../core/error-format";
 import type { FileEntry } from "../entities/files";
 import { toFileListing } from "../mappers/filesMapper";
 
+// @intent:INT-0469 Machineconfig facade
 async function _commandResultFrom(
   promise: Promise<{ status?: string; message?: string } | void>,
   commandId: string,
@@ -41,17 +30,20 @@ async function _commandResultFrom(
 // --- Profiles CRUD ----------------------------------------------------
 
 /** Every file/folder under ``profiles/`` (flat, ``parent`` links them). */
+// @intent:INT-0469 Machineconfig facade
 async function listProfiles(): Promise<FileEntry[]> {
   const listing = await ModulesMachineconfigService.getProfilesTreeApiV1ModulesMachineconfigProfilesTreeGet();
   return toFileListing(listing?.entries);
 }
 
+// @intent:INT-0469 Machineconfig facade
 async function readProfile(path: string) {
   return ModulesMachineconfigService.readProfileApiV1ModulesMachineconfigProfilesContentGet(
     path,
   );
 }
 
+// @intent:INT-0469 Machineconfig facade
 async function writeProfile(
   path: string,
   content: string,
@@ -65,6 +57,7 @@ async function writeProfile(
   );
 }
 
+// @intent:INT-0469 Machineconfig facade
 async function createFolder(path: string): Promise<CommandResult> {
   return _commandResultFrom(
     ModulesMachineconfigService.createFolderApiV1ModulesMachineconfigProfilesFolderPost({
@@ -74,6 +67,7 @@ async function createFolder(path: string): Promise<CommandResult> {
   );
 }
 
+// @intent:INT-0469 Machineconfig facade
 async function createFile(path: string): Promise<CommandResult> {
   return _commandResultFrom(
     ModulesMachineconfigService.createFileApiV1ModulesMachineconfigProfilesFilePost({
@@ -88,6 +82,7 @@ async function createFile(path: string): Promise<CommandResult> {
  * file does not stop the rest; the result names every file that
  * failed (and why), or reports how many were uploaded.
  */
+// @intent:INT-0469 Machineconfig facade
 async function _uploadEach(
   directory: string,
   files: File[],
@@ -114,6 +109,7 @@ async function _uploadEach(
   return CommandResult.success({ commandId, message: `Uploaded ${files.length} file(s)` });
 }
 
+// @intent:INT-0469 Machineconfig facade
 async function uploadProfile(directory: string, files: File[]): Promise<CommandResult> {
   // ``Body_upload_profile...post.file`` is typed as ``string`` by the
   // codegen but ``request.ts::isBlob`` accepts ``File`` at runtime.
@@ -125,6 +121,7 @@ async function uploadProfile(directory: string, files: File[]): Promise<CommandR
   );
 }
 
+// @intent:INT-0469 Machineconfig facade
 async function renameProfile(
   source: string,
   destination: string,
@@ -139,6 +136,7 @@ async function renameProfile(
 }
 
 /** ``recursive``: also a folder with content (the UI asks first). */
+// @intent:INT-0469 Machineconfig facade
 async function deleteProfile(path: string, recursive = false): Promise<CommandResult> {
   return _commandResultFrom(
     ModulesMachineconfigService.deleteProfileApiV1ModulesMachineconfigProfilesEntryDelete(
@@ -149,6 +147,7 @@ async function deleteProfile(path: string, recursive = false): Promise<CommandRe
   );
 }
 
+// @intent:INT-0469 Machineconfig facade
 async function copyProfile(source: string, destination: string): Promise<CommandResult> {
   return _commandResultFrom(
     ModulesMachineconfigService.copyProfilesEntryApiV1ModulesMachineconfigProfilesCopyPost({
@@ -193,6 +192,7 @@ interface MachineDiagnosticBody {
 }
 
 /** One line per problem of a failed generate (see ``problems``). */
+// @intent:INT-0469 Machineconfig facade
 function generateProblems(err: unknown): string[] {
   if (err instanceof ApiError && err.status === 422) {
     const detail = (err.body as { detail?: { kind?: string; diagnostics?: MachineDiagnosticBody[] } } | undefined)
@@ -212,6 +212,7 @@ function generateProblems(err: unknown): string[] {
  * so the store / component can drive the "override?" confirm modal
  * instead of toasting an error.
  */
+// @intent:INT-0469 Machineconfig facade
 async function generateMachine({
   profile_path,
   target_folder = "",
@@ -264,15 +265,18 @@ async function generateMachine({
 }
 
 /** Every file/folder under ``machines/`` (flat, ``parent`` links them). */
+// @intent:INT-0469 Machineconfig facade
 async function listMachines(): Promise<FileEntry[]> {
   const listing = await ModulesMachineconfigService.getMachinesTreeApiV1ModulesMachineconfigMachinesTreeGet();
   return toFileListing(listing?.entries);
 }
 
+// @intent:INT-0469 Machineconfig facade
 async function readMachine(path: string) {
   return ModulesMachineconfigService.readMachineFileApiV1ModulesMachineconfigMachinesContentGet(path);
 }
 
+// @intent:INT-0469 Machineconfig facade
 async function writeMachine(path: string, content: string): Promise<CommandResult> {
   return _commandResultFrom(
     ModulesMachineconfigService.saveMachineFileApiV1ModulesMachineconfigMachinesContentPut(
@@ -283,6 +287,7 @@ async function writeMachine(path: string, content: string): Promise<CommandResul
   );
 }
 
+// @intent:INT-0469 Machineconfig facade
 async function createMachineFolder(path: string): Promise<CommandResult> {
   return _commandResultFrom(
     ModulesMachineconfigService.createMachineFolderApiV1ModulesMachineconfigMachinesFolderPost({
@@ -292,6 +297,7 @@ async function createMachineFolder(path: string): Promise<CommandResult> {
   );
 }
 
+// @intent:INT-0469 Machineconfig facade
 async function createMachineFile(path: string): Promise<CommandResult> {
   return _commandResultFrom(
     ModulesMachineconfigService.createMachineFileApiV1ModulesMachineconfigMachinesFilePost({
@@ -301,6 +307,7 @@ async function createMachineFile(path: string): Promise<CommandResult> {
   );
 }
 
+// @intent:INT-0469 Machineconfig facade
 async function uploadMachine(directory: string, files: File[]): Promise<CommandResult> {
   return _uploadEach(directory, files, (path, file) =>
     ModulesMachineconfigService.uploadMachineFileApiV1ModulesMachineconfigMachinesUploadPost(
@@ -310,6 +317,7 @@ async function uploadMachine(directory: string, files: File[]): Promise<CommandR
   );
 }
 
+// @intent:INT-0469 Machineconfig facade
 async function renameMachine(source: string, destination: string): Promise<CommandResult> {
   return _commandResultFrom(
     ModulesMachineconfigService.renameMachineEntryApiV1ModulesMachineconfigMachinesRenamePut({
@@ -321,6 +329,7 @@ async function renameMachine(source: string, destination: string): Promise<Comma
 }
 
 /** ``recursive``: also a folder with content (the UI asks first). */
+// @intent:INT-0469 Machineconfig facade
 async function deleteMachine(path: string, recursive = false): Promise<CommandResult> {
   return _commandResultFrom(
     ModulesMachineconfigService.deleteMachineEntryApiV1ModulesMachineconfigMachinesEntryDelete(
@@ -331,6 +340,7 @@ async function deleteMachine(path: string, recursive = false): Promise<CommandRe
   );
 }
 
+// @intent:INT-0469 Machineconfig facade
 async function copyMachine(source: string, destination: string): Promise<CommandResult> {
   return _commandResultFrom(
     ModulesMachineconfigService.copyMachinesEntryApiV1ModulesMachineconfigMachinesCopyPost({
@@ -346,6 +356,7 @@ async function copyMachine(source: string, destination: string): Promise<Command
  * board (``remora-upload`` on the system service). On success
  * ``message`` is the tool's output; 409 while LinuxCNC runs.
  */
+// @intent:INT-0469 Machineconfig facade
 async function uploadToBoard(path: string): Promise<CommandResult> {
   const commandId = `board-upload:${path}`;
   try {
@@ -357,10 +368,12 @@ async function uploadToBoard(path: string): Promise<CommandResult> {
 }
 
 /** One M-code program's text (``machine_config/m_codes/<name>``). */
+// @intent:INT-0469 Machineconfig facade
 async function readMCode(name: string): Promise<string> {
   return (await ModulesMachineconfigService.readMCode(name))?.content ?? "";
 }
 
+// @intent:INT-0469 Machineconfig facade
 async function writeMCode(name: string, content: string): Promise<CommandResult> {
   return _commandResultFrom(ModulesMachineconfigService.writeMCode(name, { content }), `mcode:${name}`);
 }

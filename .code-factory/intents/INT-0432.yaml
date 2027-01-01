@@ -1,0 +1,77 @@
+schemaVersion: 1
+id: INT-0432
+title: Global machine-online heartbeat
+status: ACTIVE
+language: typescript
+framework: vue
+layer: composable
+symbolName: useMachineOnline
+symbolKind: file
+reason: |-
+  Global machine-online heartbeat.
+
+  The deployment splits the backend in two: the *system* service
+  (:8001, always up — configs, macros, machine start/stop) and the
+  *machine* service (:8000, telemetry + motion — can be down while
+  the system side keeps running). Every machine-level widget, the
+  1 Hz snapshot poll and the telemetry WebSocket talk to :8000;
+  when that port is dead the browser used to spray 502s, hang
+  MJPEG streams and pop a false "connection stuck" modal.
+
+  This composable is the single source of truth for "is the
+  machine side reachable":
+
+    * ``isMachineOnline === null``  → LOADING (boot; no UI mounted)
+    * ``isMachineOnline === false`` → machine offline (gate UI)
+    * ``isMachineOnline === true``  → machine online
+
+  ``null`` is deliberately a *loading* state, never treated as
+  online — treating it as online would mount the camera, open the
+  WS and start 1 Hz polls against a possibly-dead port for the
+  first seconds ("reverse flash" of 502 spam).
+
+  Probe contract: ``GET /api/v1/health`` on the machine service
+  with a 2 s ``AbortSignal.timeout`` — a hang and a 502 are both
+  failures. Flapping is guarded by hysteresis: after being online
+  it takes 2 consecutive failures to go offline (a single blip is
+  ignored); from the boot (null) state a single failure is enough
+  because nothing is mounted yet and the offline card should show
+  immediately. One success always restores online.
+
+  Health body: ``linuxcnc_connected`` (the backend can read LinuxCNC's
+  status buffer) and ``shutting_down``. A backend that answers but
+  cannot read LinuxCNC yet, or is shutting down, counts as a failed
+  probe — the machine UI must not mount against it.
+
+  While not online, the always-up system service is asked for the
+  session state, so the offline card can say *why* (``offlineReason``):
+  stopped / starting / connecting / stopping / external (LinuxCNC was
+  started outside this UI with another INI — no machine backend for
+  us; Start fails with the system service's explanation) / waiting
+  (LinuxCNC runs, backend not up yet) / unresponsive (that for > 20 s
+  — offer Stop) / system-offline. Before, every one of these looked
+  like "offline", and Start on a running session just got 409s.
+
+  ``wakeMachine()`` drives the "Start machine" button on the
+  offline card: it calls the system service (:8001, always up) and
+  tightens the heartbeat to 1 Hz so the UI catches the exact
+  moment the machine service binds its ports. A 30 s give-up guard
+  resets the button so the operator is never stuck with a spinner.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.538Z
+updatedAt: 2026-12-28T23:01:18.188Z
+anchorHashes:
+  frontend/src/composables/useMachineOnline.ts#method:INT-0432:noteProbeFailure: sha256:a37930bf3d5447eb
+  frontend/src/composables/useMachineOnline.ts#method:INT-0432:checkMachineOnline: sha256:1f5743b8f5f24cc1
+  frontend/src/composables/useMachineOnline.ts#method:INT-0432:refreshSessionState: sha256:3e94bc8f221d3182
+  frontend/src/composables/useMachineOnline.ts#method:INT-0432:armHeartbeat: sha256:31ac909d9f9a1e60
+  frontend/src/composables/useMachineOnline.ts#method:INT-0432:useMachineOnline: sha256:a23c8a681a65579a
+  frontend/src/composables/useMachineOnline.ts#method:INT-0432:startHeartbeat: sha256:8afb652834e5a27e
+  frontend/src/composables/useMachineOnline.ts#method:INT-0432:stopHeartbeat: sha256:304fed667bff83fc
+  frontend/src/composables/useMachineOnline.ts#method:INT-0432:wakeMachine: sha256:816dc22b9a74f61d
+  frontend/src/composables/useMachineOnline.ts#method:INT-0432:stopMachine: sha256:a13cbdf61d57401d

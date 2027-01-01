@@ -1,0 +1,41 @@
+schemaVersion: 1
+id: INT-0023
+title: Each UI backend logs to its own file and tags its lines inside LinuxCNC's log
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: ui_log
+symbolKind: module
+reason: |-
+  The machine backend runs inside LinuxCNC (loadusr), so its output lands in LinuxCNC's log; the operator needs the UI log apart from LinuxCNC's.
+
+  Application logging for the UI backends.
+
+  Each backend logs to stderr (journal / LinuxCNC console, as before)
+  *and* to its own file under ``logs/`` (``domain_file_services.paths``),
+  so the operator can read the UI's log apart from LinuxCNC's — see
+  ``GET /api/v1/system/machine/log/ui``.
+
+  The machine backend runs inside LinuxCNC (``loadusr`` in ``custom.hal``),
+  so its stdout/stderr end up in LinuxCNC's own log and cannot be kept
+  out of it. :func:`tag_std_streams` starts each of those lines with
+  ``UI_PREFIX``; the LinuxCNC log tags every other line with
+  ``LINUXCNC_PREFIX`` when read, so it can be sorted / filtered by source.
+whyThisWorkedBest: A file per backend under logs/ plus a prefix on every stdout/stderr line (PrefixedStream) lets the log view sort or filter mixed output by source without changing how LinuxCNC captures it.
+alternativesRejected:
+  - "Silencing stdout/stderr in LinuxCNC: loses tracebacks that only appear there."
+lessonsLearned: []
+invariants:
+  - Every line written to the wrapped streams starts with the prefix, even when writes end mid-line.
+tags:
+  - logging
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-28T23:01:17.425Z
+anchorHashes:
+  backend/common/core/ui_log.py#method:INT-0023:write: sha256:b59249431cb3857c
+  backend/common/core/ui_log.py#method:INT-0023:tag_std_streams: sha256:992925daea37014c
+  backend/common/core/ui_log.py#method:INT-0023:filter: sha256:7525227608f82c2d
+  backend/common/core/ui_log.py#method:INT-0023:quiet_polling_access_log: sha256:56d7a924062d0387
+  backend/common/core/ui_log.py#method:INT-0023:setup_ui_logging: sha256:9cd2bd61f0a1e7f1

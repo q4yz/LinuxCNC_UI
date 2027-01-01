@@ -1,8 +1,4 @@
-"""A random secret both backends share through a file in ``backend/data``.
-
-Created on first use, readable by the owner only. Two backends starting
-together agree on one value (exclusive create).
-"""
+"""A random secret both backends share through a file in ``backend/data``."""
 from __future__ import annotations
 
 import os
@@ -12,6 +8,7 @@ from pathlib import Path
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
 
+# @intent:INT-0017 Shared secrets and service tokens live in owner-only files both backends create on first use
 def read_or_create(path: Path) -> str:
     try:
         value = path.read_text(encoding="utf-8").strip()

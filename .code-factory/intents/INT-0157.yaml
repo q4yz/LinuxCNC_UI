@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: INT-0157
+title: The mock component simulating one hardware.json tool
+status: ACTIVE
+language: python
+framework: fastapi
+layer: hardware
+symbolName: MockToolFactory
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0039 (The mock is a drop-in linuxcnc / hal module shaped after the machine's hardware.json)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.442Z
+updatedAt: 2026-12-28T23:01:18.071Z
+anchorHashes:
+  backend/common/hardware/mock/factory/MockToolFactory.py#method:INT-0157:create: sha256:764c83d8cff7c667

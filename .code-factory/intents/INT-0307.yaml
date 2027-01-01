@@ -1,0 +1,60 @@
+schemaVersion: 1
+id: INT-0307
+title: An extruder's cold-extrusion guard
+status: ACTIVE
+language: python
+framework: fastapi
+layer: compiler
+symbolName: ExtruderGuardHalMapper
+symbolKind: file
+reason: |-
+  An extruder's cold-extrusion guard (Klipper's ``min_extrude_temp``,
+  `.agent/component/exturder.md` § 3) -> the Remora `extruder` component.
+
+  `extruder` (Remora-m8p `LinuxCNC/Components/Extruder/extruder.comp`,
+  installed by `scripts/install_hal_components.sh`) raises `cold-extrude`
+  while the extruder joint is commanded to move (`joint.N.vel-cmd`, extrude
+  or retract) and the hotend reads below `min-extrude-temp`:
+
+      machine.hal:
+      loadrt extruder names=extruder-<id>
+      addf extruder-<id> servo-thread
+      setp extruder-<id>.min-extrude-temp <min_extrude_temp || 170>
+      net <sensor>-PV => extruder-<id>.current-temp
+      net <id>-vel-cmd joint.<n>.vel-cmd => extruder-<id>.vel-cmd
+      net <id>-homing joint.<n>.homing => extruder-<id>.homing
+
+      webgui_connections.hal (halui pins exist only there):
+      net <id>-cold-extrude extruder-<id>.cold-extrude => halui.abort
+
+  Homing sets the extruder's position in place, a one-period `vel-cmd`
+  spike: the component ignores the joint while it homes and only stops a
+  move that lasted `min-extrude-time` (50 ms).
+
+  **Flow** (``M221``, the UI's flow %): on a Remora board the extruder
+  joint's position command and feedback go through the component, which
+  scales the extruder's moves by ``flow-percent`` (``webgui.flow``) —
+  rebased on every change, so a new factor never jumps the position:
+
+      net j<n>pos-cmd joint.<n>.motor-pos-cmd => extruder-<id>.pos-cmd-in
+      net j<n>pos-cmd-flow extruder-<id>.pos-cmd-out => remora.joint.<n>.pos-cmd
+      net j<n>pos-fb remora.joint.<n>.pos-fb => extruder-<id>.pos-fb-in
+      net j<n>pos-fb-flow extruder-<id>.pos-fb-out => joint.<n>.motor-pos-fb
+
+  `halui.abort` stops the program / MDI move, as Klipper refuses an
+  "extrude below minimum temp"; the component prints the error. The motor
+  enable is not gated: a disabled stepper would let LinuxCNC's commanded
+  position run away from the real one. An extruder without a sensor or
+  without a motion joint gets no guard.
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.506Z
+updatedAt: 2026-12-28T23:01:18.135Z
+anchorHashes:
+  backend/system/services/halcompiler/components/ExtruderGuardHalMapper.py#method:INT-0307:component: sha256:fe56b4114afe7e82
+  backend/system/services/halcompiler/components/ExtruderGuardHalMapper.py#method:INT-0307:guarded_joint: sha256:d485b5053a740d48
+  backend/system/services/halcompiler/components/ExtruderGuardHalMapper.py#method:INT-0307:to_fragment: sha256:1cb08fb6bc706a5d

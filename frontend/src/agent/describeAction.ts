@@ -1,23 +1,27 @@
 // One short sentence for an action the assistant asks to run ("Home all
 // axes", "Heat extruder to 210 °C"), shown on its confirmation card in
-// place of the raw request. An action without a rule of its own reads as
-// its endpoint's summary plus its arguments in plain words.
+// place of the raw request.
 
 import type { AgentConfirmation } from "../facades/agentConfirmationsFacade";
 
 type Args = Record<string, unknown>;
 type Rule = { method: string; path: RegExp; text: (body: Args, params: Args, match: RegExpMatchArray) => string };
 
+// @intent:INT-0003 Assistant action cards: one short sentence, the raw request under Details
 const isObject = (value: unknown): value is Args => typeof value === "object" && value !== null && !Array.isArray(value);
+// @intent:INT-0003 Assistant action cards: one short sentence, the raw request under Details
 const str = (value: unknown): string => (value === undefined || value === null ? "" : String(value));
+// @intent:INT-0003 Assistant action cards: one short sentence, the raw request under Details
 const num = (value: unknown): number | null => {
   const n = typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : NaN;
   return Number.isFinite(n) ? n : null;
 };
+// @intent:INT-0003 Assistant action cards: one short sentence, the raw request under Details
 const fmt = (value: unknown, unit = ""): string => {
   const n = num(value);
   return n === null ? str(value) : `${Number(n.toFixed(3))}${unit}`;
 };
+// @intent:INT-0003 Assistant action cards: one short sentence, the raw request under Details
 const name = (raw: string): string => decodeURIComponent(raw).replace(/_/g, " ");
 
 const STATES: Record<string, string> = {
@@ -131,16 +135,15 @@ const RULES: Rule[] = [
   { method: "POST", path: /\/calibration\/([^/]+)\/start$/, text: (_b, _p, m) => `Start the ${name(m[1])} calibration` },
   {
     method: "POST",
-    path: /\/ace\/change$/,
+    path: /\/ams\/change$/,
     text: (b) => (num(b.slot) === -1 ? "Unload the filament" : `Load filament from slot ${fmt(b.slot)}`),
   },
-  { method: "POST", path: /\/ace\/dryer$/, text: (b) => `Dry filament at ${fmt(b.temp, " °C")} for ${fmt(b.minutes, " min")}` },
-  { method: "DELETE", path: /\/ace\/dryer$/, text: () => "Stop drying the filament" },
   { method: "POST", path: /\/modules\/macros\/([^/]+)\/start$/, text: (_b, p, m) => `Run the macro ${decodeURIComponent(m[1])}${p.args ? ` ${str(p.args)}` : ""}` },
   { method: "POST", path: /\/modules\/macros\/([^/]+)\/stop$/, text: (_b, _p, m) => `Stop the macro ${decodeURIComponent(m[1])}` },
 ];
 
 /** A value in a few words: no JSON, nested objects as "key value". */
+// @intent:INT-0003 Assistant action cards: one short sentence, the raw request under Details
 function plain(value: unknown): string {
   if (Array.isArray(value)) return value.map(plain).join(", ");
   if (isObject(value)) {

@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: INT-0119
+title: Converts one slicer upload in a process of its own
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: gcode_convert_worker
+symbolKind: file
+reason: |-
+  Converts one slicer upload in a process of its own.
+
+  ``ProgramFileService`` runs ``python -m core.gcode_convert_worker`` for
+  a background conversion. On a CB1 a big print takes minutes of CPU and
+  hundreds of MB: in the system service that starved every other request
+  (the UI showed "waiting for the machine backend…") and the memory stayed
+  with the service. Here it runs at a lower priority, the memory goes back
+  to the system when the process exits, and an out-of-memory kill takes
+  only this process (it inherits the UI's raised OOM score).
+
+  Protocol: stdin is a pickled job from the parent (the same code base,
+  never outside input): ``text``, ``args``, ``kwargs`` for
+  :func:`core.gcode_converter.convert` and ``part``, the file the program
+  is written to. stdout is a JSON object ``{"notes": [...]}``.
+
+  Related: INT-0044 (Every file root goes through one FileService with per-root policy)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.412Z
+updatedAt: 2026-12-28T23:01:18.054Z
+anchorHashes:
+  backend/common/core/gcode_convert_worker.py#method:INT-0119:run: sha256:fc27e8adf1268631
+  backend/common/core/gcode_convert_worker.py#method:INT-0119:main: sha256:a0bba772a13fd969

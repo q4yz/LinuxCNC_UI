@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: INT-0362
+title: Global Emergency Stop header
+status: ACTIVE
+language: typescript
+framework: vue
+layer: component
+symbolName: EStopHeader
+symbolKind: file
+reason: |-
+  Global Emergency Stop header. Pinned to the top-right of the
+  shell so the operator can press it regardless of the active
+  route. ``App.vue`` mounts it once outside the scrolling ``<main>``.
+
+  The header now carries a small machine-state readout directly
+  under the button. The state string comes from the canonical
+  State Facade (``stores/stateFacade.js::systemState``) which
+  always tracks the current LinuxCNC facet — high-resolution
+  vocabulary (Estop / PowerOff / Idle / Running / Paused /
+  Loaded / Offline / Updating / Failure). State changes are not
+  written to the console: a probing or homing sequence flips
+  Loaded / Busy on every move and flooded it.
+
+  Related: INT-0101 (The app shell holds the layout, E-stop, console, toasts and update overlay around the routed views)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.526Z
+updatedAt: 2026-12-28T23:01:18.158Z
+anchorHashes:
+  frontend/src/components/EStopHeader.vue#method:INT-0362:pressEStop: sha256:4901461cac7ea38f

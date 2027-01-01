@@ -11,7 +11,9 @@ import {BaseButton} from "../../ui/index.ts";
 import BaseCard from "../../ui/BaseCard.vue";
 import { useSharedValue } from '../../composables/useSharedValue'
 import { useSpeedUnit } from '../../settings/definitions/units'
-import { formatSpeed } from '../../entities/common/Unit'
+import { formatSpeed, speedFromMmPerSec } from '../../entities/common/Unit'
+import { fromSlider, speedMarks, SpeedScale, toSlider } from '../../helpers/speedScale'
+import { jogSpeedScale } from '../../settings/definitions/machine'
 
 
 
@@ -30,6 +32,7 @@ const jogBlocked = computed(() => systemState.value === SystemState.RUNNING)
 // without axis limits).
 const maxSliderPos = computed<number | null>(() =>
     maxAxisVelocity.value === null ? null : Math.log10(maxAxisVelocity.value))
+// @intent:INT-0399 JogControls
 const clampSlider = (pos: number, max: number) => Math.min(max, Math.max(-1, pos))
 
 // Locally tracked axes that currently have an active continuous jog.
@@ -58,6 +61,16 @@ const jogSpeed = computed<number | null>(() => (sliderPos.value === null ? null 
 // Shown in the chosen speed unit (Settings → Machine → Speed unit).
 const speedUnit = useSpeedUnit()
 
+// The slider itself: linear or logarithmic (Settings → Machine).
+const MIN_SLIDER_SPEED = 10 ** 0.5 // mm/s
+const scale = computed(() => jogSpeedScale.value ?? SpeedScale.LOG)
+const maxSpeed = computed(() => (maxSliderPos.value === null ? null : Math.pow(10, maxSliderPos.value)))
+const marks = computed(() => (maxSpeed.value === null ? [] : speedMarks(
+    speedFromMmPerSec(MIN_SLIDER_SPEED, speedUnit.value),
+    speedFromMmPerSec(maxSpeed.value, speedUnit.value),
+    scale.value,
+)))
+
 // The jog speed every client shows (#128): sent as mm/s, so another
 // client clamps it to its own axis limit. A received speed counts as
 // touched — the stored default no longer re-seeds it.
@@ -73,6 +86,7 @@ watch(sharedJogSpeed, (velocity) => {
 // The jog speed is local UI state — nothing reads it back from the
 // backend — so a slider change is confirmed by assigning it here
 // (the "wire the optimistic value in" half of BaseRange's contract).
+// @intent:INT-0399 JogControls
 const setSliderPos = (value: number) => {
   if (maxSliderPos.value === null) return
   sliderTouched.value = true
@@ -82,6 +96,7 @@ const setSliderPos = (value: number) => {
 }
 
 // +/- keys: scale from the current speed; nothing to scale while unsynced.
+// @intent:INT-0399 JogControls
 const nudgeSlider = (delta: number) => {
   if (sliderPos.value === null) {
     consoleStore.warning('Jog speed: not synced from the backend yet — +/- ignored')
@@ -94,6 +109,7 @@ const containerRef = ref<ComponentPublicInstance | null>(null)
 const isActive = ref(false)
 
 // The card is a component instance; the focusable element lives on ``$el``.
+// @intent:INT-0399 JogControls
 const focusEl = (): HTMLElement | null => {
   const inst = containerRef.value
   if (!inst) return null
@@ -126,6 +142,7 @@ const SCROLL_KEYS = [
   'Numpad8', 'Numpad2', 'Numpad4', 'Numpad6', 'Numpad9', 'Numpad3'
 ]
 
+// @intent:INT-0399 JogControls
 const isTypingInField = () => {
   const element = document.activeElement as HTMLElement | null
   return Boolean(
@@ -137,17 +154,20 @@ const isTypingInField = () => {
 }
 
 
+// @intent:INT-0399 JogControls
 const activate = () => {
   if (!isActive.value) {
     isActive.value = true
   }
 }
 
+// @intent:INT-0399 JogControls
 const focusAndActivate = () => {
   focusEl()?.focus()
   activate()
 }
 
+// @intent:INT-0399 JogControls
 const deactivate = () => {
   if (isActive.value) {
     isActive.value = false
@@ -155,6 +175,7 @@ const deactivate = () => {
   }
 }
 
+// @intent:INT-0399 JogControls
 const handleFocusOut = (event: FocusEvent) => {
   const el = focusEl()
   if (el && !el.contains(event.relatedTarget as Node | null)) {
@@ -162,6 +183,7 @@ const handleFocusOut = (event: FocusEvent) => {
   }
 }
 
+// @intent:INT-0399 JogControls
 const startJog = async (axis: number, direction: number) => {
   if (jogSpeed.value === null) {
     consoleStore.warning('Jog refused: jog speed not synced from the backend yet')
@@ -175,6 +197,7 @@ const startJog = async (axis: number, direction: number) => {
 // A jog button: the first press on an inactive card only highlights it
 // (focus + Active), only a press on the active card jogs. ``disabled``
 // alone is not enough: Chrome still fires pointerdown on a disabled button.
+// @intent:INT-0399 JogControls
 const pressJog = (axis: number, direction: number) => {
   if (!isActive.value) {
     focusAndActivate()
@@ -187,12 +210,14 @@ const pressJog = (axis: number, direction: number) => {
   void startJog(axis, direction)
 }
 
+// @intent:INT-0399 JogControls
 const stopJog = async (axis: number) => {
   if (!activeJogAxes.value.has(axis)) return
   activeJogAxes.value.delete(axis)
   await machineStore.jogStop(axis)
 }
 
+// @intent:INT-0399 JogControls
 const stopAllJogging = async () => {
   const axes = Array.from(activeJogAxes.value)
   activeJogAxes.value.clear()
@@ -202,6 +227,7 @@ const stopAllJogging = async () => {
   }
 }
 
+// @intent:INT-0399 JogControls
 const handleKeyDown = (event: KeyboardEvent) => {
   if (isTypingInField()) return
 
@@ -249,6 +275,7 @@ const handleKeyDown = (event: KeyboardEvent) => {
   void startJog(binding.axis, binding.direction)
 }
 
+// @intent:INT-0399 JogControls
 const handleKeyUp = (event: KeyboardEvent) => {
   if (!keysHeldForJog.value.has(event.code)) return
   keysHeldForJog.value.delete(event.code)
@@ -260,6 +287,7 @@ const handleKeyUp = (event: KeyboardEvent) => {
   void stopJog(binding.axis)
 }
 
+// @intent:INT-0399 JogControls
 const handleWindowBlur = () => {
   deactivate()
 }
@@ -299,7 +327,6 @@ onBeforeUnmount(() => {
 
     <template #header-actions :class="isActive ? 'bg-blue-900/40' : 'bg-gray-700/50'">
       <span v-if="isActive" class="ml-3 px-2 py-0.5 rounded text-[10px] bg-blue-500/20 text-blue-300 border border-blue-500/30">Active</span>
-      <span class="text-xs text-gray-400">Hold Numpad (8/2/4/6/9/3) or Arrows</span>
     </template>
 
 
@@ -312,15 +339,28 @@ onBeforeUnmount(() => {
         <span class="text-[10px] text-gray-500">Use +/- to scale</span>
       </div>
       <BaseRange
-          :model-value="sliderPos"
+          :key="scale"
+          :model-value="jogSpeed === null ? null : toSlider(jogSpeed, scale)"
           label="Jog Speed"
-          @update:model-value="setSliderPos"
-          min="0.5"
-          :max="maxSliderPos ?? undefined"
-          :disabled="maxSliderPos === null"
-          step="0.01"
+          @update:model-value="(position) => setSliderPos(Math.log10(fromSlider(position, scale)))"
+          :min="toSlider(MIN_SLIDER_SPEED, scale)"
+          :max="maxSpeed === null ? undefined : toSlider(maxSpeed, scale)"
+          :disabled="maxSpeed === null"
+          step="any"
           tabindex="-1"
       />
+      <!-- BaseRange's margin and half a thumb: a mark is where the thumb's middle stops -->
+      <div class="relative mx-4 -mt-1 h-5" aria-hidden="true" data-test="jog-speed-marks">
+        <div
+            v-for="mark in marks"
+            :key="mark.at"
+            class="absolute flex -translate-x-1/2 flex-col items-center"
+            :style="{ left: `${mark.at * 100}%` }"
+        >
+          <div class="w-px" :class="mark.label ? 'h-2 bg-gray-400' : 'h-1 bg-gray-600'"></div>
+          <span class="font-mono text-[9px] leading-tight text-gray-400">{{ mark.label }}</span>
+        </div>
+      </div>
     </div>
 
     <!-- Jog Direction Buttons -->
@@ -329,7 +369,7 @@ onBeforeUnmount(() => {
         <BaseButton
             variant="secondary"
             size="lg"
-            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-white touch-none"
+            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-on-primary touch-none"
             :disabled="jogBlocked"
             :class="isActive ? '' : 'opacity-50'"
             @pointerdown.prevent="pressJog(1, 1)"
@@ -345,7 +385,7 @@ onBeforeUnmount(() => {
         <BaseButton
             variant="secondary"
             size="lg"
-            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-white touch-none"
+            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-on-primary touch-none"
             :disabled="jogBlocked"
             :class="isActive ? '' : 'opacity-50'"
             @pointerdown.prevent="pressJog(2, 1)"
@@ -361,7 +401,7 @@ onBeforeUnmount(() => {
         <BaseButton
             variant="secondary"
             size="lg"
-            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-white touch-none"
+            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-on-primary touch-none"
             :disabled="jogBlocked"
             :class="isActive ? '' : 'opacity-50'"
             @pointerdown.prevent="pressJog(0, -1)"
@@ -386,7 +426,7 @@ onBeforeUnmount(() => {
         <BaseButton
             variant="secondary"
             size="lg"
-            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-white touch-none"
+            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-on-primary touch-none"
             :disabled="jogBlocked"
             :class="isActive ? '' : 'opacity-50'"
             @pointerdown.prevent="pressJog(0, 1)"
@@ -402,7 +442,7 @@ onBeforeUnmount(() => {
         <BaseButton
             variant="secondary"
             size="lg"
-            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-white touch-none"
+            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-on-primary touch-none"
             :disabled="jogBlocked"
             :class="isActive ? '' : 'opacity-50'"
             @pointerdown.prevent="pressJog(1, -1)"
@@ -418,7 +458,7 @@ onBeforeUnmount(() => {
         <BaseButton
             variant="secondary"
             size="lg"
-            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-white touch-none"
+            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-on-primary touch-none"
             :disabled="jogBlocked"
             :class="isActive ? '' : 'opacity-50'"
             @pointerdown.prevent="pressJog(2, -1)"

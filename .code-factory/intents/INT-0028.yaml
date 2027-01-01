@@ -1,0 +1,47 @@
+schemaVersion: 1
+id: INT-0028
+title: KAMP's LINE_PURGE becomes a purge line in front of the print area
+status: ACTIVE
+language: python
+framework: fastapi
+layer: core
+symbolName: purge_lines
+symbolKind: function
+reason: |-
+  Klipper start G-code with KAMP ends in LINE_PURGE, which LinuxCNC cannot run; operators expect the same adaptive purge.
+
+  KAMP's ``LINE_PURGE``: a purge line just in front of the print.
+
+  A slicer's start G-code for Klipper with KAMP ends with ``LINE_PURGE``
+  (KAMP's macro; ``ADAPTIVE_PURGE`` is taken as the same). The G-code
+  converter turns it into a line ``purge_margin`` mm in front of (below in
+  Y) the area the print extrudes in (``; LINUXCNC_UI_BOUNDS:``), centred on
+  the print in X, ``purge_amount`` mm long, extruding ``purge_amount`` mm of
+  filament at ``flow_rate`` mm³/s, at ``purge_height`` — inside the bed
+  (the X / Y travel). The machine's ``[adaptive_purge]`` sets the values
+  (KAMP's names); without the section, KAMP's defaults.
+
+  The print's area is known only once the whole file was read: the
+  converter writes :func:`placeholder` where the file asks for the purge
+  and :func:`purge_lines` fills it in at the end, from the converter's
+  state at that place (:class:`PurgePoint`).
+
+  After the line the extruder retracts :data:`RETRACT_MM` (like KAMP) and A
+  is set back to where the file's own A count stands (``G92 A``): the
+  print's absolute A values go on unchanged.
+whyThisWorkedBest: The converter knows the print bounds, so it writes a placeholder and replaces it with real moves sized from the machine's [adaptive_purge] (KAMP's names and defaults), clamped inside the bed.
+alternativesRejected:
+  - "A fixed purge macro: purges far from small prints and outside some beds."
+lessonsLearned: []
+invariants:
+  - The purge stays inside the X/Y travel.
+tags:
+  - gcode
+  - purge
+linkedIssueId: null
+createdAt: 2026-12-07T20:16:02.000Z
+updatedAt: 2026-12-28T23:01:17.416Z
+anchorHashes:
+  backend/common/core/gcode_purge.py#method:INT-0028:placeholder: sha256:e4f511e5e3de7595
+  backend/common/core/gcode_purge.py#method:INT-0028:placeholder_index: sha256:cdba1f6a6da48633
+  backend/common/core/gcode_purge.py#method:INT-0028:purge_lines: sha256:67bdb9aeea898545

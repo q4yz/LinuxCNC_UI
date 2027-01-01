@@ -1,0 +1,31 @@
+schemaVersion: 1
+id: INT-0264
+title: tools_config
+status: ACTIVE
+language: python
+framework: fastapi
+layer: service
+symbolName: tools_config
+symbolKind: file
+reason: |-
+  Nothing recorded yet.
+
+  Related: INT-0062 (Services read the active machine's hardware.json through shared read-only helpers)
+whyThisWorkedBest: ""
+alternativesRejected: []
+lessonsLearned: []
+invariants: []
+tags: []
+linkedIssueId: null
+createdAt: 2026-12-28T23:01:17.487Z
+updatedAt: 2026-12-28T23:26:20.850Z
+anchorHashes:
+  backend/machine/services/tools/tools_config.py#method:INT-0264:get_tools: sha256:7dcb74f65e1f16bc
+  backend/machine/services/tools/tools_config.py#method:INT-0264:get_tool: sha256:d547b10749f2a016
+  backend/machine/services/tools/tools_config.py#method:INT-0264:get_tool_type: sha256:cb1d7a3d6ee68f4d
+  backend/machine/services/tools/tools_config.py#method:INT-0264:get_digital_spindle: sha256:57d1a5a4c66ff183
+  backend/machine/services/tools/tools_config.py#method:INT-0264:get_analog_spindle: sha256:266edcdf73741bc9
+  backend/machine/services/tools/tools_config.py#method:INT-0264:get_extruder: sha256:b2112b3a67d972c9
+  backend/machine/services/tools/tools_config.py#method:INT-0264:get_heater: sha256:4cb1e323aed917db
+  backend/machine/services/tools/tools_config.py#method:INT-0264:get_all_heater: sha256:bd4a8183d5b28f8b
+  backend/machine/services/tools/tools_config.py#method:INT-0264:_get_tool: sha256:3e76160b22648cf4

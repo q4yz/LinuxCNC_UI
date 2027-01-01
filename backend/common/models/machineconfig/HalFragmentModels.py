@@ -1,13 +1,4 @@
-"""What one component or MCU router contributes to `machine.hal`.
-
-Mappers never emit text. They return a :class:`HalFragment`, because
-HAL is a netlist, not a document — `addf` order is functionally
-meaningful (which thread runs a function first), and a signal a
-component exports as a :class:`PinRequest` isn't real HAL until an MCU
-router (a second, separate mapper) binds it to a physical pin. Text
-assembly and ordering are the assembler's job
-(`.agent/component/README.md` § 4), never a mapper's.
-"""
+"""What one component or MCU router contributes to `machine.hal`."""
 
 from __future__ import annotations
 
@@ -78,7 +69,7 @@ class Addf:
 
     func: str
     thread: str
-    order: int = 0
+    order: float = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,6 +102,11 @@ class PinRequest:
     #: joint number — the router adds a "Probe Latch" module (the exact step
     #: count at the trigger edge, on ``probe-latch``).
     latch_joint: int | None = None
+    #: ``PinRole.STEP`` on an ``io_board`` MCU:
+    #: ``(motor_id, steps_per_mm, accel_mm_s2, stop_signal)``.
+    motor: tuple[int, float, float, str | None] | None = None
+    #: ``PinRole.ANALOG_IN`` for ``[analog_input]``: ``(scale, offset, update_hz)``.
+    analog_in: tuple[float, float, int] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -166,6 +162,8 @@ class HalFragment:
     loadusr: list[str] = field(default_factory=list)
     addf: list[Addf] = field(default_factory=list)
     setp: list[str] = field(default_factory=list)
+    #: Only the finished file has these: mappers connect signals of the
+    #: compile's netlist (``services.halcompiler.netlist``) instead.
     nets: list[str] = field(default_factory=list)
     requests: list[PinRequest] = field(default_factory=list)
     firmware_modules: list[FirmwareModuleRequest] = field(default_factory=list)
@@ -173,6 +171,23 @@ class HalFragment:
     #: EtherCAT slave XML, `vfd.ini`) — keyed by relative filename.
     files: dict[str, str] = field(default_factory=dict)
 
+    # @intent:INT-0192 What one component or MCU router contributes to machine.hal
+    def load(self, module: str, name: str, order: float | None = None, **pins: float | str) -> str:
+        """Load one realtime component: ``loadrt <module> names=<name>``, its
+        function in the servo thread at ``order`` (``None``: the caller adds
+        the functions) and ``setp`` for ``pins`` (``on_delay=0``)."""
+        self.loadrt.append(f"loadrt {module} names={name}")
+        if order is not None:
+            self.addf.append(Addf(name, SERVO_THREAD, order))
+        self.set(name, **pins)
+        return name
+
+    # @intent:INT-0192 What one component or MCU router contributes to machine.hal
+    def set(self, component: str, **pins: float | str) -> None:
+        """``setp <component>.<pin> <value>`` for every pin (``_`` = ``-``)."""
+        self.setp += [f"setp {component}.{pin.replace('_', '-')} {value}" for pin, value in pins.items()]
+
+    # @intent:INT-0192 What one component or MCU router contributes to machine.hal
     def extend(self, other: "HalFragment") -> None:
         """Append every field of ``other`` onto ``self``, in place."""
         self.preload.extend(other.preload)
@@ -186,6 +201,7 @@ class HalFragment:
         self.files.update(other.files)
 
 
+# @intent:INT-0192 What one component or MCU router contributes to machine.hal
 def combine(fragments: list[HalFragment]) -> HalFragment:
     """Concatenate ``fragments`` in order into one."""
     result = HalFragment()

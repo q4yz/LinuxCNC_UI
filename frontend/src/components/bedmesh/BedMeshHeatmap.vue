@@ -1,13 +1,9 @@
 <script setup lang="ts">
 // A bed mesh as a heatmap image: the bed seen from above (Y up, front-left
-// corner bottom-left), drawn on a canvas in the bed's proportions. Every pixel
-// is the Z offset interpolated bilinearly between the probe points, coloured
-// on a gradient from blue (bed lower) over grey (0) to red (bed higher),
-// scaled to the mesh's largest deviation. The dots are the probe points.
-// Click a spot to read its offset; with ``editable`` the nearest probe point
-// of the clicked spot can be changed.
+// corner bottom-left), drawn on a canvas in the bed's proportions.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { BedMeshGrid } from "../../facades/bedMeshFacade";
+import { sceneColors } from "../../theme/theme";
 import { GRADIENT_CSS, gradientColor, interpolate, maxDeviation, nearestPoint } from "./bedMeshMath";
 
 const props = defineProps<{ grid: BedMeshGrid; editable?: boolean }>();
@@ -54,6 +50,7 @@ const layout = computed(() => {
 });
 
 // bed mm <-> CSS pixels on the canvas
+// @intent:INT-0378 A bed mesh as a heatmap image
 function toPx(x: number, y: number): [number, number] {
   const { pw, ph } = layout.value;
   const fx = (x - xMin.value) / (xMax.value - xMin.value || 1);
@@ -61,6 +58,7 @@ function toPx(x: number, y: number): [number, number] {
   return [PAD.left + fx * pw, PAD.top + ph - fy * ph];
 }
 
+// @intent:INT-0378 A bed mesh as a heatmap image
 function toBed(px: number, py: number): [number, number] {
   const { pw, ph } = layout.value;
   return [
@@ -73,6 +71,7 @@ function toBed(px: number, py: number): [number, number] {
 const picked = ref<{ x: number; y: number } | null>(null);
 const hover = ref<{ x: number; y: number } | null>(null);
 
+// @intent:INT-0378 A bed mesh as a heatmap image
 function spotInfo(spot: { x: number; y: number } | null) {
   if (!spot) return null;
   const point = nearestPoint(props.grid, spot.x, spot.y);
@@ -88,6 +87,7 @@ function spotInfo(spot: { x: number; y: number } | null) {
 const pickedInfo = computed(() => spotInfo(picked.value));
 const hoverInfo = computed(() => spotInfo(hover.value));
 
+// @intent:INT-0378 A bed mesh as a heatmap image
 function eventSpot(event: MouseEvent): { x: number; y: number } | null {
   const el = canvas.value;
   if (!el) return null;
@@ -100,19 +100,23 @@ function eventSpot(event: MouseEvent): { x: number; y: number } | null {
   return { x, y };
 }
 
+// @intent:INT-0378 A bed mesh as a heatmap image
 function onClick(event: MouseEvent) {
   const spot = eventSpot(event);
   if (spot) picked.value = spot;
 }
 
+// @intent:INT-0378 A bed mesh as a heatmap image
 function onMove(event: MouseEvent) {
   hover.value = eventSpot(event);
 }
 
+// @intent:INT-0378 A bed mesh as a heatmap image
 function fmt(v: number, digits = 3): string {
   return (v >= 0 ? "+" : "") + v.toFixed(digits);
 }
 
+// @intent:INT-0378 A bed mesh as a heatmap image
 function onInput(event: Event) {
   const info = pickedInfo.value;
   const value = Number((event.target as HTMLInputElement).value);
@@ -124,6 +128,7 @@ function onInput(event: Event) {
 // The heat image, recomputed only when the mesh or the size changes (not on a click).
 let heatImage: HTMLCanvasElement | null = null;
 
+// @intent:INT-0378 A bed mesh as a heatmap image
 function buildImage() {
   if (!props.grid.xs.length || !props.grid.ys.length) {
     heatImage = null;
@@ -157,6 +162,7 @@ function buildImage() {
   heatImage = off;
 }
 
+// @intent:INT-0378 A bed mesh as a heatmap image
 function draw() {
   const el = canvas.value;
   if (!el || !heatImage) return;
@@ -190,7 +196,7 @@ function draw() {
   ctx.strokeStyle = "rgba(156, 163, 175, 0.6)";
   ctx.lineWidth = 1;
   ctx.strokeRect(PAD.left - 0.5, PAD.top - 0.5, pw + 1, ph + 1);
-  ctx.fillStyle = "#9ca3af";
+  ctx.fillStyle = sceneColors.value.mutedText;
   ctx.font = "11px ui-monospace, monospace";
   const stepX = Math.max(1, Math.ceil(36 / (pw / Math.max(1, props.grid.xs.length - 1))));
   ctx.textAlign = "center";
@@ -245,6 +251,7 @@ function draw() {
 }
 
 let frame = 0;
+// @intent:INT-0378 A bed mesh as a heatmap image
 function redraw() {
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(draw);
@@ -260,6 +267,7 @@ watch(
   { deep: true },
 );
 watch(picked, redraw);
+watch(sceneColors, redraw);
 
 // another mesh: forget the spot
 watch(
