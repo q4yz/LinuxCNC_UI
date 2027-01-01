@@ -5,6 +5,7 @@ import asyncio
 import logging
 import time
 import warnings
+from collections import deque
 from contextlib import contextmanager, nullcontext
 from typing import Iterator, List, Optional, Any, Tuple
 
@@ -19,7 +20,7 @@ from dtos.state.MachineStateDto import MachineState
 from hardware import execute_stop_cmd, execute_sync_cmd, linuxcnc, get_stat_channel, get_cmd_channel, is_linuxcnc_connected, \
     get_error_channel
 from hardware.Connection import message_severity, read_error_history
-from hardware.Connection.errors import CommandStillRunningError
+from hardware.Connection.errors import CommandRejectedError, CommandStillRunningError
 from models.state.StateModels import StateSnapshotResponse
 from services.HalPinService import HalPinService
 
@@ -53,6 +54,8 @@ class StateService(HalPinService):
 
     def __init__(self):
         self._Estop: EStopPin = None
+        #: (monotonic time, text) of LinuxCNC's last errors
+        self._operator_errors: deque[Tuple[float, str]] = deque(maxlen=16)
 
     # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     def preload_hal_pins(self):
@@ -178,10 +181,34 @@ class StateService(HalPinService):
             command = converted
         logger.info("Running MDI: %s", command)
         execute_sync_cmd("mode", 5.0, getattr(linuxcnc, "MODE_MDI", 3))
+        sent = time.monotonic()
         try:
             execute_sync_cmd("mdi", 1.0, command)  # a refusal comes within the second
         except CommandStillRunningError:
             pass  # a long move, a tool change: it runs
+        except CommandRejectedError as exc:
+            # LinuxCNC's reason is only on its error channel
+            reason = self._operator_error_since(sent)
+            if reason:
+                raise CommandRejectedError(reason) from exc
+            raise
+
+    # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
+    def _operator_error_since(self, since: float, wait: float = 0.5) -> str:
+        """The first error LinuxCNC reported after ``since`` (``time.monotonic``),
+        or "". The telemetry loop reads the channel (one reader gets each
+        message), so its thread must not wait here."""
+        try:
+            asyncio.get_running_loop()
+            wait = 0.0
+        except RuntimeError:
+            pass
+        deadline = time.monotonic() + wait
+        while True:
+            reason = next((text for at, text in list(self._operator_errors) if at >= since), "")
+            if reason or time.monotonic() >= deadline:
+                return reason
+            time.sleep(0.02)
 
     # @intent:INT-0063 State, mode, MDI and M-code commands go through service facades over the NML channels
     @staticmethod
@@ -467,6 +494,10 @@ class StateService(HalPinService):
 
         except (OSError, RuntimeError) as exc:
             logger.debug("error_channel.poll() iteration raised %s", exc)
+
+        now = time.monotonic()
+        self._operator_errors.extend(
+            (now, str(text).strip()) for kind, text in pending if message_severity(int(kind)) == "error")
 
         return pending
 

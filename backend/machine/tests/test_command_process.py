@@ -197,3 +197,25 @@ def test_a_long_typed_command_is_no_error_but_a_lost_one_is(monkeypatch, error):
     else:
         with pytest.raises(CommandTimeoutError):
             module.StateService().run_mdi("M640 P0")
+
+
+def test_a_refused_mdi_line_says_linuxcncs_reason(monkeypatch):
+    import services.machine.StateService as module
+    from hardware.Connection.errors import CommandRejectedError
+
+    queue = [(13, "a message"), (11, "AMS: the loaded slot is unknown")]
+    channel = type("Errors", (), {"poll": lambda self: queue.pop(0) if queue else None})()
+    monkeypatch.setattr(module, "get_error_channel", lambda: channel)
+    service = module.StateService()
+    service._operator_errors.append((0.0, "an old error"))
+
+    def refuse(name, timeout=0, *args):
+        if name == "mdi":
+            threading.Timer(0.05, service.drain_new_errors).start()  # the telemetry loop
+            raise CommandRejectedError("Command execution error")
+
+    monkeypatch.setattr(module, "execute_sync_cmd", refuse)
+    with pytest.raises(CommandRejectedError, match="^AMS: the loaded slot is unknown$"):
+        service.run_mdi("M640 P0")
+    with pytest.raises(CommandRejectedError, match="Command execution error"):
+        service.run_mdi("M640 P0")  # no reason came

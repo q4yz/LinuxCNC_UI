@@ -43,6 +43,8 @@ MOVE_MOVED = 8
 #: Error code of the last move (0 = ok, 1 = no motor, 2 = gated, 3 = aborted, 4 = link/board error or timeout,
 #: 5 = the motor still runs another move).
 MOVE_ERROR_CODE = 9
+#: The AMS extruder's temperature in °C (ams_change.ngc refuses a cold nozzle).
+NOZZLE_TEMP = 10
 
 # -- stop modes -------------------------------------------------------------- #
 STOP_NONE = 0
@@ -81,6 +83,7 @@ _INI_KEYS: tuple[tuple[str, int], ...] = (
     ("FOLLOW_MOTOR", FOLLOW_MOTOR),
     ("MOVE_MOVED", MOVE_MOVED),
     ("MOVE_ERROR_CODE", MOVE_ERROR_CODE),
+    ("NOZZLE_TEMP", NOZZLE_TEMP),
 )
 
 
@@ -111,6 +114,7 @@ __all__ = [
     "MOVE_SPEED",
     "MOVE_START",
     "MOVE_STOP",
+    "NOZZLE_TEMP",
     "NUM_AIO",
     "NUM_DIO",
     "OP_START",

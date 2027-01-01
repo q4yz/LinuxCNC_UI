@@ -19,7 +19,7 @@ from core.filament_materials import load_materials, save_material
 from core.secret_file import DATA_DIR
 from exceptions import BadRequestError, ConflictError, ServiceUnavailableError
 from models.AmsModels import AmsMaterial, AmsSlotResponse, AmsStateResponse
-from models.machineconfig.HardwareJsonModels import Ams
+from models.machineconfig.HardwareJsonModels import Ams, Tool
 from services.HalPinService import HalPinService
 
 logger = logging.getLogger("backend.filament.ams_service")
@@ -42,7 +42,7 @@ _ERR_TEXT = {
     motion_io.ERR_NO_MOTOR: "no such motor",
     motion_io.ERR_GATED: "the machine is in E-stop or off (or a program move is running)",
     motion_io.ERR_ABORTED: "aborted",
-    motion_io.ERR_LINK: "IO board link or command error",
+    motion_io.ERR_LINK: "the IO board did not answer, or the motor did not start or finish its move",
     motion_io.ERR_BUSY: "the motor still runs another move",
 }
 
@@ -80,6 +80,7 @@ class AmsService(HalPinService):
         sensor: Callable[[str], bool | None] | None = None,
         analog: Callable[[str], float | None] | None = None,
         task_state: Callable[[], int | None] | None = None,
+        nozzle_temp: Callable[[], float | None] | None = None,
         pins: AmsPins | None = None,
         config: Ams | None = None,
         state_file: Path | None = None,
@@ -99,6 +100,8 @@ class AmsService(HalPinService):
         self._current = contract.NO_SLOT
         self._busy = False
         self.last_error = ""
+        self._nozzle_temp = nozzle_temp
+        self._nozzle: Tool | None = None
 
     # -- HAL --------------------------------------------------------------- #
 
@@ -108,7 +111,10 @@ class AmsService(HalPinService):
             from models.machineconfig.HardwareRecords import HardwareRecords
             from services.machine.HardwareConfigService import HardwareConfigService
 
-            self.config = HardwareRecords.ams(HardwareConfigService().load_payload())
+            payload = HardwareConfigService().load_payload()
+            self.config = HardwareRecords.ams(payload)
+            if self.config is not None:
+                self._nozzle = HardwareRecords.nozzle(payload)
         if self.config is None or self._pins is not None:
             return
         from dtos.pins.HalPin import HalDataType
@@ -470,6 +476,26 @@ class AmsService(HalPinService):
         return f"{contract.M_CODE} P{int(match.group(1))}" if match else command
 
     # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
+    def _default_nozzle_temp(self) -> float | None:
+        from services.temperature.TemperatureService import get_temperature_service
+
+        states = get_temperature_service().get_states()
+        return next((s.actual_temperature for s in states if self._nozzle and s.id == self._nozzle.id), None)
+
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
+    def _nozzle_cold(self) -> bool:
+        """``ams_change.ngc`` refuses the change: the nozzle is below its
+        ``min_extrude_temp``. Unreadable: ``False``, the NGC decides."""
+        if self._nozzle is None:
+            return False
+        try:
+            actual = (self._nozzle_temp or self._default_nozzle_temp)()
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("AMS: nozzle temperature read failed: %s", exc)
+            return False
+        return actual is not None and actual < self._nozzle.extrude_limit
+
+    # @intent:INT-0232 The AMS in the machine backend ([ams]): pure HAL-pin facade
     def home_xy_first(self, command: str, then: Callable[[], None]) -> bool:
         """A typed tool change parks and cuts at machine positions, which mean
         nothing before X and Y are homed (``NO_FORCE_HOMING``): home those two,
@@ -480,6 +506,8 @@ class AmsService(HalPinService):
             return False
         if self._current in (contract.UNKNOWN_SLOT, int(match.group(1))):
             return False  # refused, or already loaded: the change does not move the head
+        if self._nozzle_cold():
+            return False  # refused as well
         from services.motion.HomingRoutineService import get_homing_routine_service
 
         homing = get_homing_routine_service()

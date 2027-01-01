@@ -30,9 +30,9 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.467Z
-updatedAt: 2026-12-28T23:01:18.103Z
+updatedAt: 2027-01-01T23:35:54.376Z
 anchorHashes:
-  backend/machine/services/filament/AmsService.py#method:INT-0232:preload_hal_pins: sha256:057e7244a205c65d
+  backend/machine/services/filament/AmsService.py#method:INT-0232:preload_hal_pins: sha256:7ab1e4d7c8043917
   backend/machine/services/filament/AmsService.py#method:INT-0232:apply_initial: sha256:de487bcd576fc1aa
   backend/machine/services/filament/AmsService.py#method:INT-0232:_write: sha256:1441cbcb7a75b6d4
   backend/machine/services/filament/AmsService.py#method:INT-0232:_read: sha256:0c1b202789f099c6
@@ -60,7 +60,9 @@ anchorHashes:
   backend/machine/services/filament/AmsService.py#method:INT-0232:abort_all: sha256:b952ad52f0bfc067
   backend/machine/services/filament/AmsService.py#method:INT-0232:run_op_blocking: sha256:c7feba8768365d82
   backend/machine/services/filament/AmsService.py#method:INT-0232:translate_mdi: sha256:ddd022be89efb0b4
-  backend/machine/services/filament/AmsService.py#method:INT-0232:home_xy_first: sha256:6158e6db9f4d0678
+  backend/machine/services/filament/AmsService.py#method:INT-0232:_default_nozzle_temp: sha256:a3c8a68335470417
+  backend/machine/services/filament/AmsService.py#method:INT-0232:_nozzle_cold: sha256:7e107b149e257d6f
+  backend/machine/services/filament/AmsService.py#method:INT-0232:home_xy_first: sha256:2bb7ef3bd46af9b9
   backend/machine/services/filament/AmsService.py#method:INT-0232:run_command: sha256:a177b5200e7216ee
   backend/machine/services/filament/AmsService.py#method:INT-0232:_run_from_thread: sha256:4d4ca8599c22852a
   backend/machine/services/filament/AmsService.py#method:INT-0232:get_ams_service: sha256:edb7a9ef243105be

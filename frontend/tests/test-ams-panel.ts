@@ -40,13 +40,13 @@ test("slots are named like the slicer's tools (T0-T3) everywhere", () => {
 });
 
 test("a failed change shows the reason and lets the operator say what is loaded", () => {
-  assert.match(panel, /v-else-if="state\?\.last_error"/);
+  assert.match(panel, /v-else-if="state\?\.last_error \|\| askSlot"/);
   assert.match(panel, /ams\.setCurrent\(correction\.value\)/);
 });
 
 test("E-stop stops the unit: no change or feed until reset; the buffer reading shows", () => {
   assert.match(panel, /const unitEnabled = computed\(\(\) => state\.value\?\.enabled !== false\)/);
-  assert.match(panel, /const canChange = computed\(\(\) => unitEnabled\.value &&/);
+  assert.match(panel, /const canChange = computed\(\(\) => unitEnabled\.value && !slotUnknown\.value &&/);
   assert.match(panel, /const canUnit = computed\(\(\) => unitEnabled\.value &&/);
   assert.match(panel, /data-testid="ams-gated"/);
   assert.match(panel, /data-testid="ams-buffer"/);

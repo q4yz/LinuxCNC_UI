@@ -150,3 +150,15 @@ def test_optional_hardware_enable_output():
     routed = [r for r in fragment.requests if r.owner == "ams"]
     assert [(r.signal, r.pin.pin_id) for r in routed] == [("user-enable-out", "PB7")]
     assert any(re.match(r"net user-enable-out .*=> .*remora\.output\.", n) for n in wires(fragment))
+
+
+def test_the_tool_change_knows_the_nozzle_temperature_and_its_limit():
+    from services.machinetemplates.ini_template_generator import render_ini_template
+
+    payload = _payload(PRINTER + IO_BOARD + SENSORS + AMS + SLOT0)
+    nozzle = HardwareRecords.nozzle(payload)
+    assert nozzle is not None and nozzle.id == "heater_extruder"
+    assert "net extruder-PV => motion.analog-in-10" in wires(compile_machine_hal(payload))
+    ini = render_ini_template("m", [], ams=HardwareRecords.ams(payload), nozzle=nozzle)
+    assert "MIN_EXTRUDE_TEMP = 170" in ini and "NOZZLE_TEMP = 10" in ini
+    assert "MIN_EXTRUDE_TEMP" not in render_ini_template("m", [], ams=HardwareRecords.ams(payload))

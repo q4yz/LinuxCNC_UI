@@ -46,6 +46,11 @@ except ui_backend.BackendError as exc:
 The cold-extrusion guard stopped an extruder move: heat the hotend above `min_extrude_temp`
 first ({doc}`../getting-started/config-reference`).
 
+## "the nozzle is too cold for a filament change"
+
+An AMS change retracts and purges, so it is refused below `min_extrude_temp`. Heat the nozzle, then load
+again. Nothing has moved.
+
 ## "Probe move would exceed Z's negative limit"
 
 The probe did not trigger before Z's lower limit (`[stepper_z] position_min`). Check the probe

@@ -37,7 +37,7 @@ tags:
   - linuxcnc
 linkedIssueId: null
 createdAt: 2026-12-07T20:22:22.000Z
-updatedAt: 2026-12-28T23:01:18.019Z
+updatedAt: 2027-01-01T23:35:54.925Z
 anchorHashes:
   backend/machine/services/machine/StateService.py#method:INT-0063:preload_hal_pins: sha256:764227a9b72e5bbb
   backend/machine/services/machine/StateService.py#method:INT-0063:get_halpins: sha256:64b6a51e69e8d178
@@ -45,7 +45,8 @@ anchorHashes:
   backend/machine/services/machine/StateService.py#method:INT-0063:reset_estop: sha256:ae1fa5f29ced3387
   backend/machine/services/machine/StateService.py#method:INT-0063:set_state: sha256:b96ee404a9d5deb1
   backend/machine/services/machine/StateService.py#method:INT-0063:set_mode: sha256:7c3c535c169266cb
-  backend/machine/services/machine/StateService.py#method:INT-0063:run_mdi: sha256:a5699b1c7d7b82db
+  backend/machine/services/machine/StateService.py#method:INT-0063:run_mdi: sha256:49cba2ebcb53eba7
+  backend/machine/services/machine/StateService.py#method:INT-0063:_operator_error_since: sha256:4f3b6e1ef7083c9a
   backend/machine/services/machine/StateService.py#method:INT-0063:_ui_command: sha256:09d2ec856d9b7b42
   backend/machine/services/machine/StateService.py#method:INT-0063:turn_machine_on: sha256:7a378bddd119c1ef
   backend/machine/services/machine/StateService.py#method:INT-0063:_estop_pin_held: sha256:1089677a073bcfdf
@@ -58,7 +59,7 @@ anchorHashes:
   backend/machine/services/machine/StateService.py#method:INT-0063:get_machine_error: sha256:c5af523345cae7f5
   backend/machine/services/machine/StateService.py#method:INT-0063:is_linuxcnc_connected: sha256:1f131aabe586ac65
   backend/machine/services/machine/StateService.py#method:INT-0063:get_polled_stat: sha256:2dab3da50981570c
-  backend/machine/services/machine/StateService.py#method:INT-0063:drain_new_errors: sha256:59f279c393dd2e8d
+  backend/machine/services/machine/StateService.py#method:INT-0063:drain_new_errors: sha256:d34b02fb397c91d5
   backend/machine/services/machine/StateService.py#method:INT-0063:record_error_to_mock: sha256:11d383ee156fc3d2
   backend/machine/services/machine/StateService.py#method:INT-0063:get_error_history: sha256:a8fe19fbb3941b92
   backend/machine/services/machine/StateService.py#method:INT-0063:_loaded_file: sha256:4154761b26ca1577

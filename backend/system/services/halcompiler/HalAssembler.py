@@ -368,6 +368,7 @@ class HalAssembler:
             HardwareRecords.estop(self._payload),
             self._mcus_by_id,
             extruder_pos_signal=extruder_pos_signal,
+            nozzle=HardwareRecords.nozzle(self._payload),
             analog_input_ids={a.id for a in self._analog_inputs},
         )
 

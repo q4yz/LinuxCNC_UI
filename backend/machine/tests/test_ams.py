@@ -259,3 +259,17 @@ def test_a_typed_change_homes_x_and_y_first(tmp_path, monkeypatch, command, curr
     then = lambda: None  # noqa: E731
     assert svc.home_xy_first(command, then) is homes
     assert started == ([then] if homes else [])
+
+
+@pytest.mark.parametrize("temp, homes", [(25.0, False), (199.9, False), (200.0, True), (None, True)])
+def test_a_cold_nozzle_is_refused_before_homing(tmp_path, monkeypatch, temp, homes):
+    import services.motion.HomingRoutineService as homing
+    from models.machineconfig.HardwareJsonModels import Tool
+
+    started = []
+    fake = type("Homing", (), {"xy_homed": lambda self: False, "start_xy": lambda self, then: started.append(then)})()
+    monkeypatch.setattr(homing, "get_homing_routine_service", lambda: fake)
+    svc = AmsService(config=_ams(), state_file=tmp_path / "ams.json", nozzle_temp=lambda: temp)
+    svc._nozzle = Tool(id="heater_extruder", type="extruder", sensor="extruder", min_extrude_temp=200.0)
+    assert svc.home_xy_first("M640 P0", lambda: None) is homes
+    assert bool(started) is homes

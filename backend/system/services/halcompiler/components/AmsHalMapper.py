@@ -6,7 +6,7 @@ from typing import AbstractSet, Mapping
 from core import motion_io
 from mappers.machineconfig import PinStringMapper
 from models.machineconfig.HalFragmentModels import HalFragment, PinRequest, PinRole
-from models.machineconfig.HardwareJsonModels import Ams, Estop, McuInfo
+from models.machineconfig.HardwareJsonModels import Ams, Estop, McuInfo, Tool
 
 from ..mcus.IoBoardRouterMapper import IoBoardRouterMapper
 from .EstopHalMapper import EstopHalMapper
@@ -28,6 +28,7 @@ class AmsHalMapper:
         mcus_by_id: Mapping[str, McuInfo],
         *,
         extruder_pos_signal: str | None = None,
+        nozzle: Tool | None = None,
         analog_input_ids: AbstractSet[str] = frozenset(),
     ) -> HalFragment:
         fragment = HalFragment()
@@ -36,6 +37,9 @@ class AmsHalMapper:
 
         stop_signal = f"{ams.toolhead_sensor}-in"
         get_signal(stop_signal).read(f"motion.digital-in-{motion_io.TOOLHEAD_SENSOR:02d}")
+
+        if nozzle is not None and nozzle.sensor:
+            get_signal(f"{nozzle.sensor}-PV").read(f"motion.analog-in-{motion_io.NOZZLE_TEMP:02d}")
 
         primary_board: str | None = None
         for slot in ams.slots:

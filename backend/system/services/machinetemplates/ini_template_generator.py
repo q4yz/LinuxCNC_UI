@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Sequence
 from domain_file_services import paths
 from mappers.machineconfig import heater_ini_section
 
-from models.machineconfig.HardwareJsonModels import Ams, FilamentChange, IoStepperJson
+from models.machineconfig.HardwareJsonModels import Ams, FilamentChange, IoStepperJson, Tool
 from models.machineconfig.LinuxCNCModels import Axis
 
 #: Documented defaults for PID fields no schema carries yet — see
@@ -269,15 +269,17 @@ _AMS_NGC_KEYS = (
 
 
 # @intent:INT-0355 machine.ini renderer
-def _ams_section(ams: Ams) -> List[str]:
+def _ams_section(ams: Ams, nozzle: Tool | None = None) -> List[str]:
     """``[AMS]`` for ``ams_change.ngc`` / ``ams_load.ngc`` / ``ams_unload.ngc``:
-    positions, lengths, speeds, slot count and cutter flag."""
+    positions, lengths, speeds, slot count, cutter flag, and the temperature
+    below which no change starts (none without a nozzle sensor)."""
     values = ams.model_dump()
     return [
         "[AMS]",
         *(f"{k.upper()} = {_fmt(values[k])}" for k in _AMS_NGC_KEYS),
         f"CUTTER = {1 if ams.cutter else 0}",
         f"SLOTS = {ams.slot_count}",
+        *([f"MIN_EXTRUDE_TEMP = {_fmt(nozzle.extrude_limit)}"] if nozzle else []),
         "",
     ]
 
@@ -293,6 +295,7 @@ def render_ini_template(
     remaps: List[str] | None = None,
     filament_change: FilamentChange | None = None,
     ams: Ams | None = None,
+    nozzle: Tool | None = None,
     io_steppers: Sequence[IoStepperJson] = (),
     shaper_types: Dict[str, int] | None = None,
     base_thread: bool = False,
@@ -393,7 +396,7 @@ def render_ini_template(
         *(["[FILAMENT_CHANGE]", *(f"{k.upper()} = {_fmt(v)}" for k, v in filament_change.model_dump().items()), ""]
           if filament_change else []),
         # M640 P<slot> (m_codes/ams_change.ngc reads these).
-        *(_ams_section(ams) if ams else []),
+        *(_ams_section(ams, nozzle) if ams else []),
         # The motor numbers for o<io_move*>: #<_ini[IO_STEPPER]REWIND>.
         *(["[IO_STEPPER]", *(f"{m.id.upper()} = {m.motor_id}" for m in io_steppers), ""] if io_steppers else []),
         "[EMCMOT]",
