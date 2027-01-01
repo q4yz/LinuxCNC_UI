@@ -18,6 +18,15 @@ o<range> endif
 o<unknown> if [#<current> LT -1]
   (ABORT, AMS: the loaded slot is unknown - set it on the AMS card first)
 o<unknown> endif
+; Before the first move: the cold-extrusion guard would stop the change halfway.
+; Only when it runs (#<_task>), not in a preview. An older machine.ini has no limit here.
+o<guard> if [#<_task> EQ 1 AND EXISTS[#<_ini[AMS]MIN_EXTRUDE_TEMP>]]
+  #<min_temp> = #<_ini[AMS]MIN_EXTRUDE_TEMP>
+  M66 E#<_ini[MOTION_IO]NOZZLE_TEMP> L0
+  o<cold> if [#5399 LT #<min_temp>]
+    (ABORT, AMS: the nozzle is too cold for a filament change - heat it to at least %d#<min_temp> C first)
+  o<cold> endif
+o<guard> endif
 M70                                  ; save G90/G91, feed, ... (M72 restores)
 #<x> = #<_x>
 #<y> = #<_y>

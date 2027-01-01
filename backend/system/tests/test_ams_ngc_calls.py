@@ -18,14 +18,14 @@ SUBS = {path.stem for path in FILES}
 #: ngc -> the words its REMAP passes as #<letter>
 REMAPPED = {"ams_change": "P", **{ngc: spec for _, ngc, spec in contract.OP_CODES.values()}}
 INI = {
-    "AMS": {*(key.upper() for key in _AMS_NGC_KEYS), "CUTTER", "SLOTS"},
+    "AMS": {*(key.upper() for key in _AMS_NGC_KEYS), "CUTTER", "SLOTS", "MIN_EXTRUDE_TEMP"},
     "MOTION_IO": {line.split(" = ")[0] for line in motion_io.ini_lines() if " = " in line},
 }
 
 
 def _code(path: Path) -> str:
     text = re.sub(r";.*", "", path.read_text(encoding="utf-8"))
-    return re.sub(r"\((?:MSG|ABORT),[^)]*\)", "", text)
+    return re.sub(r"\((?:MSG|DEBUG|ABORT),[^)]*\)", "", text)
 
 
 def _arguments(rest: str) -> int:
@@ -90,3 +90,16 @@ def test_loading_records_the_slot_and_switches_the_assist_on():
         assert "o<ams_feed_slot> call [#<slot>] [1]" in code
         assert code.rindex("o<ams_follow> call [#<slot>]") > code.index("o<ams_feed_slot> call")
     assert os.access(M_CODES / contract.RECORD_CODE, os.X_OK)
+
+
+def test_a_cold_nozzle_is_refused_before_the_first_move():
+    code = _code(M_CODES / "ams_change.ngc")
+    assert code.index("[AMS]MIN_EXTRUDE_TEMP") < code.index("M70") < code.index("G1 A-2")
+    # a preview has no live temperature, and an older machine.ini no limit
+    assert "o<guard> if [#<_task> EQ 1 AND EXISTS[#<_ini[AMS]MIN_EXTRUDE_TEMP>]]" in code
+
+
+def test_a_failed_unload_says_what_failed():
+    text = (M_CODES / "ams_unload.ngc").read_text(encoding="utf-8")
+    assert re.search(r"\(DEBUG, AMS unload: the motor .*#<_io_move_error_code>", text)
+    assert re.search(r"\(MSG, AMS unload: .*toolhead sensor", text)

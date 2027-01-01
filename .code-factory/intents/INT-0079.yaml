@@ -69,7 +69,7 @@ tags:
   - templates
 linkedIssueId: null
 createdAt: 2026-12-07T20:25:07.000Z
-updatedAt: 2026-12-28T23:01:18.030Z
+updatedAt: 2027-01-01T23:35:57.165Z
 anchorHashes:
   backend/system/services/machinetemplates/generator.py#method:INT-0079:_render_webgui_connections_starter: sha256:2e15fa8767ac444c
   backend/system/services/machinetemplates/generator.py#method:INT-0079:_compile_machine: sha256:beb84eb98424f4aa
@@ -80,4 +80,4 @@ anchorHashes:
   backend/system/services/machinetemplates/generator.py#method:INT-0079:generate_machine_templates: sha256:2dedeb3982691923
   backend/system/services/machinetemplates/generator.py#method:INT-0079:_backup: sha256:069147d25f8d7439
   backend/system/services/machinetemplates/generator.py#method:INT-0079:_restore: sha256:53439c14d79236fd
-  backend/system/services/machinetemplates/generator.py#method:INT-0079:_write_machine: sha256:8afa4307be27347e
+  backend/system/services/machinetemplates/generator.py#method:INT-0079:_write_machine: sha256:b48a1dfb6c676f74

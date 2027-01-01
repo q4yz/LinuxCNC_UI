@@ -8,9 +8,6 @@ from models.machineconfig.HardwareJsonModels import Stepper, Tool
 from models.machineconfig.HalFragmentModels import HalFragment
 from ..netlist import get_signal
 
-#: Klipper's default ``min_extrude_temp`` (°C).
-DEFAULT_MIN_EXTRUDE_TEMP = 170.0
-
 
 class ExtruderGuardHalMapper:
     # @intent:INT-0307 An extruder's cold-extrusion guard
@@ -40,10 +37,9 @@ class ExtruderGuardHalMapper:
         advance when the head moves (none: PA never applies)."""
         tool_id = tool.id
         comp = ExtruderGuardHalMapper.component(tool_id)
-        min_temp = DEFAULT_MIN_EXTRUDE_TEMP if tool.min_extrude_temp is None else tool.min_extrude_temp
         fragment = HalFragment()
         # after motion (order 1): reads this period's vel-cmd
-        fragment.load("extruder", comp, order=2, min_extrude_temp=f"{min_temp:g}")
+        fragment.load("extruder", comp, order=2, min_extrude_temp=f"{tool.extrude_limit:g}")
         if tool.pressure_advance_smooth_time is not None:
             fragment.set(comp, pa_smooth_time=f"{tool.pressure_advance_smooth_time:g}")
         get_signal(f"{tool.sensor}-PV").read(f"{comp}.current-temp")
@@ -80,4 +76,4 @@ class ExtruderGuardHalMapper:
         return fragment
 
 
-__all__ = ["DEFAULT_MIN_EXTRUDE_TEMP", "ExtruderGuardHalMapper"]
+__all__ = ["ExtruderGuardHalMapper"]

@@ -748,6 +748,10 @@ ToolType = Literal[
 ]
 
 
+#: Klipper's default ``min_extrude_temp`` (°C).
+DEFAULT_MIN_EXTRUDE_TEMP = 170.0
+
+
 class Tool(BaseModel):
     """An operator-facing tool — anything the dashboard can command.
 
@@ -841,6 +845,12 @@ class Tool(BaseModel):
     pressure_advance_smooth_time: float | None = None
     filament_diameter: float | None = None
     nozzle_diameter: float | None = None
+
+    # @intent:INT-0193 Pydantic models for the canonical hardware.json v2 shape
+    @property
+    def extrude_limit(self) -> float:
+        """The cold-extrusion guard's temperature (°C)."""
+        return DEFAULT_MIN_EXTRUDE_TEMP if self.min_extrude_temp is None else self.min_extrude_temp
 
 
 # ---------------------------------------------------------------------- #

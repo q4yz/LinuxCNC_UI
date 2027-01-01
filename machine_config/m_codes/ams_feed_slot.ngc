@@ -16,27 +16,29 @@ o<moving> endif
 #<done> = 0
 o<try> while [#<done> EQ 0]
   o<io_move> call [#<slot>] [#<fast>] [#<_ini[AMS]FEED_SPEED>] [1] [#<_ini[AMS]TIMEOUT>]
-  o<fast_ok> if [#<_io_move_error> EQ 0]
-    M66 P#<_ini[MOTION_IO]TOOLHEAD_SENSOR> L0
-    o<need_approach> if [#5399 EQ 0]
-      o<io_move> call [#<slot>] [#<approach>] [#<_ini[AMS]APPROACH_SPEED>] [1] [#<_ini[AMS]TIMEOUT>]
-    o<need_approach> endif
-    M66 P#<_ini[MOTION_IO]TOOLHEAD_SENSOR> L0
-    o<reached> if [#<_io_move_error> EQ 0 AND #5399 EQ 1]
-      #<done> = 1
-    o<reached> else
-      o<io_move> call [#<slot>] [0 - #<_ini[AMS]BOWDEN_LENGTH>] [#<_ini[AMS]RETRACT_SPEED>] [0] [#<_ini[AMS]TIMEOUT>]
-      (MSG, AMS feed failed to reach toolhead sensor - fix it, then Resume to retry)
-      M0
-    o<reached> endif
-  o<fast_ok> else
-    #<moved> = #<_io_move_moved>
+  #<moved> = #<_io_move_moved>
+  M66 P#<_ini[MOTION_IO]TOOLHEAD_SENSOR> L0
+  o<need_approach> if [#<_io_move_error> EQ 0 AND #5399 EQ 0]
+    o<io_move> call [#<slot>] [#<approach>] [#<_ini[AMS]APPROACH_SPEED>] [1] [#<_ini[AMS]TIMEOUT>]
+    #<moved> = [#<moved> + #<_io_move_moved>]
+  o<need_approach> endif
+  #<error> = #<_io_move_error>
+  #<code> = #<_io_move_error_code>
+  M66 P#<_ini[MOTION_IO]TOOLHEAD_SENSOR> L0
+  o<reached> if [#<error> EQ 0 AND #5399 EQ 1]
+    #<done> = 1
+  o<reached> else
+    ; back by what was fed, no more: the filament must stay in the slot's gears
     o<unwind> if [#<moved> GT 0]
       o<io_move> call [#<slot>] [0 - #<moved>] [#<_ini[AMS]RETRACT_SPEED>] [0] [#<_ini[AMS]TIMEOUT>]
     o<unwind> endif
-    (MSG, AMS fast feed failed - fix it, then Resume to retry)
+    o<why> if [#<error> NE 0]
+      (DEBUG, AMS feed: the motor of slot %d#<slot> failed, error code #<code>, #<moved> mm moved - fix it, then Resume to retry)
+    o<why> else
+      (DEBUG, AMS feed: slot %d#<slot> fed #<moved> mm, but the toolhead sensor sees no filament - fix it, then Resume to retry)
+    o<why> endif
     M0
-  o<fast_ok> endif
+  o<reached> endif
 o<try> endwhile
 o<loaded> if [#<record> EQ 1]
   M187 P#<slot>

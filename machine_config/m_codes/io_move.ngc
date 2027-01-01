@@ -6,6 +6,9 @@
 ;     (10 / 20 / 30 added: start only, wait, stop - use o<io_move_start>,
 ;     o<io_move_wait>, o<io_move_stop>)
 ;
+; A move that is not over after timeout_s is stopped (not one started with 10,
+; nor a wait): nothing moves on behind a message that it failed.
+;
 ; Results in global parameters:
 ;   #<_io_move_error>      1 if timed out, refused, aborted, or failed
 ;   #<_io_move_on_sensor>  1 if ended because stop sensor reached target level
@@ -25,9 +28,14 @@ M68 E#<_ini[MOTION_IO]MOVE_DISTANCE> Q#<distance>
 M68 E#<_ini[MOTION_IO]MOVE_SPEED> Q#<speed>
 M68 E#<_ini[MOTION_IO]MOVE_STOP> Q#<stop_mode>
 
+M66 P#<_ini[MOTION_IO]MOVE_DONE> L0
+#<busy> = [#5399 EQ 0]                            ; a timed out move still runs: no edge will tell the ack
 M64 P#<_ini[MOTION_IO]MOVE_START>                 ; request start
 M66 P#<_ini[MOTION_IO]MOVE_DONE> L4 Q5            ; wait for ack (MOVE_DONE low)
 #<ack_timeout> = [#5399 EQ -1]
+o<hold> if [#<busy> EQ 1]
+  G4 P0.1                                         ; longer than the board's 10 ms poll
+o<hold> endif
 M65 P#<_ini[MOTION_IO]MOVE_START>                 ; clear start after ack
 
 o<acked> if [#<ack_timeout> EQ 1]
@@ -51,6 +59,9 @@ M66 E#<_ini[MOTION_IO]MOVE_ERROR_CODE> L0
 #<_io_move_error_code> = #5399
 
 o<timeout_chk> if [#<done_timeout> EQ 1]
+  o<still_runs> if [#<stop_mode> LT 10]
+    o<io_move> call [#<motor>] [0] [0] [30] [5]   ; stop it; #<_io_move_moved> is how far it came
+  o<still_runs> endif
   #<_io_move_error> = 1
   #<_io_move_error_code> = 4
 o<timeout_chk> else

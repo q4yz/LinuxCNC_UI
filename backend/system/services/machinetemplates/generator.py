@@ -478,6 +478,7 @@ def _write_machine(
             remaps=remaps,
             filament_change=filament_change,
             ams=ams,
+            nozzle=HardwareRecords.nozzle(payload),
             io_steppers=HardwareRecords.io_steppers(payload),
             shaper_types=JointShapeHalMapper.ini_shaper_types(payload),
             base_thread=BASE_PERIOD_REF in hal_text,

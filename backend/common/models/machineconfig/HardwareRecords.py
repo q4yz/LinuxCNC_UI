@@ -81,6 +81,14 @@ class HardwareRecords:
 
     # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
     @staticmethod
+    def nozzle(payload: Mapping[str, Any]) -> Tool | None:
+        """The extruder an AMS feeds: the first one with a temperature sensor
+        (not the mock's ``demo`` heater, which is no :class:`Tool`)."""
+        real = [t for t in payload.get("tools") or [] if isinstance(t, dict) and not t.get("demo")]
+        return next((t for t in HardwareRecords.tools({"tools": real}) if t.type == "extruder" and t.sensor), None)
+
+    # @intent:INT-0043 Machine configuration is typed models; hardware.json stays a dict validated per record
+    @staticmethod
     def temperature_sensors(payload: Mapping[str, Any]) -> list[TemperatureSensor]:
         return HardwareRecords.many(payload, "temperature_sensors", TemperatureSensor)
 

@@ -31,6 +31,10 @@ never flashed before (`io-001.bin`, then `io-002.bin`, …), put it in, power on
 Board firmware and the `io-board` HAL component belong together: update both. Firmware from before
 2026-12-22 talks at another speed and does not connect any more.
 
+**Firmware from before 2027-01-02 cannot wind back:** after a feed that ran its full length, the motor
+does not start in the other direction (*the motor did not start*, error code 4, 0 mm moved). Flash the
+current file. Until then, press and release E-stop before the move back.
+
 ### The card says "IO board not connected"
 
 LinuxCNC gets no usable answer from the board. In a terminal, with LinuxCNC running:
@@ -118,6 +122,13 @@ that needs more is refused (fewer microsteps).
   it while printing. With a buffer the motor **follows the buffer** instead (below). **Unload:** wind `unload_length` back, the sensors must be clear.
 - A slot with a sensor that sees no filament is "empty" and cannot be loaded; a slot without a
   sensor counts as loaded (the toolhead sensor decides).
+- With a nozzle below the extruder's `min_extrude_temp`, the change is refused before anything moves.
+  A machine generated before 2027-01-02 has to be generated again for this.
+- A failed load or unload pauses and says whether the motor failed (with the error code: 1 no such motor,
+  2 E-stop, 3 aborted, 4 the board did not answer or the motor did not start, 5 the motor is busy) or the
+  toolhead sensor disagrees. Resume retries; it winds only what is still missing.
+- After an interrupted change the loaded slot is *unknown*: Load and Unload are off until you say on the
+  card which slot is loaded.
 - A tool change typed or clicked while X or Y is not homed homes these two first. Z is not homed:
   a print may be on the bed.
 - The card shows "AMS", only the configured slots and no dryer; the console's `AMS_FEED` /

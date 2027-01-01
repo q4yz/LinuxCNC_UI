@@ -12,15 +12,30 @@ o<loaded> if [#<current> LT 0]
 o<loaded> endif
 M187 P-2
 #<done> = 0
+#<left> = #<_ini[AMS]UNLOAD_LENGTH>
 o<try> while [#<done> EQ 0]
-  o<io_move> call [#<current>] [0 - #<_ini[AMS]UNLOAD_LENGTH>] [#<_ini[AMS]RETRACT_SPEED>] [0] [#<_ini[AMS]TIMEOUT>]
+  o<io_move> call [#<current>] [0 - #<left>] [#<_ini[AMS]RETRACT_SPEED>] [0] [#<_ini[AMS]TIMEOUT>]
   M66 P#<_ini[MOTION_IO]TOOLHEAD_SENSOR> L0
-  o<ok> if [#<_io_move_error> EQ 0 AND #5399 EQ 0]
-    #<done> = 1
-  o<ok> else
-    (MSG, AMS unload failed or toolhead sensor still triggered - fix it, then Resume to retry)
+  #<triggered> = #5399
+  o<motor> if [#<_io_move_error> NE 0]
+    ; the retry winds only what is missing: more pulls the filament out of the slot's gears
+    #<left> = [#<left> + #<_io_move_moved>]
+    o<all> if [#<left> LT 1]
+      #<left> = 1
+    o<all> endif
+    (DEBUG, AMS unload: the motor of slot %d#<current> failed, error code #<_io_move_error_code>, #<_io_move_moved> mm moved - fix it, then Resume to retry)
     M0
-  o<ok> endif
+  o<motor> elseif [#<triggered> NE 0]
+    #<left> = #<_ini[AMS]UNLOAD_LENGTH>
+    (MSG, AMS unload: the filament was wound back, but the toolhead sensor still sees some - fix it, then Resume to retry)
+    M0
+    M66 P#<_ini[MOTION_IO]TOOLHEAD_SENSOR> L0
+    o<clear> if [#5399 EQ 0]
+      #<done> = 1                    ; only the sensor was stuck: nothing more to wind
+    o<clear> endif
+  o<motor> else
+    #<done> = 1
+  o<motor> endif
 o<try> endwhile
 M187 P-1
 o<ams_unload> endsub

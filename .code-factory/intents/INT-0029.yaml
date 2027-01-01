@@ -28,6 +28,9 @@ alternativesRejected:
 lessonsLearned: []
 invariants:
   - The slot, request and done pin numbers are defined only here.
+  - Before the first move ams_change.ngc refuses a cold nozzle; the check runs only with _task 1, or every preview of a print with a cold nozzle fails.
+  - A retry winds only what is still missing; winding a full length again pulls the filament out of the slot's gears.
+  - io_move.ngc holds the start for 0.1 s when a move is still running. MOVE_DONE is low already then, so the ack is no ack and the board's 10 ms poll misses a short pulse (a timed out move ran on).
 tags:
   - filament
   - ace

@@ -42,7 +42,11 @@ const slots = computed(() =>
 const machineIdle = computed(() => ([SystemState.IDLE, SystemState.LOADED] as string[]).includes(systemState.value));
 // FALSE in E-stop: the board refuses every move
 const unitEnabled = computed(() => state.value?.enabled !== false);
-const canChange = computed(() => unitEnabled.value &&
+const slotUnknown = computed(() => current.value === UNKNOWN_SLOT);
+// While a change runs it is "unknown" by itself: do not ask for it then.
+const moving = computed(() => ([SystemState.RUNNING, SystemState.BUSY, SystemState.PAUSED] as string[]).includes(systemState.value));
+const askSlot = computed(() => slotUnknown.value && !moving.value);
+const canChange = computed(() => unitEnabled.value && !slotUnknown.value &&
   connected.value && !changing.value && !busy.value && machineIdle.value && auth.can("machine.motion"));
 const canUnit = computed(() => unitEnabled.value && connected.value && !changing.value && !busy.value && auth.can("heaters.control"));
 const bufferText = computed(() => {
@@ -55,6 +59,7 @@ const changeHint = computed(() => {
   if (!unitEnabled.value) return "E-stop: the unit does not move";
   if (changing.value) return "A tool change is running";
   if (!machineIdle.value) return "Only while the machine is on and idle (a print changes by itself)";
+  if (slotUnknown.value) return "Say which slot is loaded first";
   if (!auth.can("machine.motion")) return "Log in to change filament";
   return "";
 });
@@ -121,11 +126,14 @@ const manualSpeed = ref(20);
       <div v-if="changing" class="rounded border border-blue-700 bg-blue-950/60 px-3 py-2 text-blue-100" data-testid="ams-changing">
         Tool change: {{ state?.step || "working" }} …
       </div>
-      <div v-else-if="state?.last_error" class="space-y-2 rounded border border-red-700 bg-red-950/50 px-3 py-2 text-red-100"
+      <div v-else-if="state?.last_error || askSlot" class="space-y-2 rounded border border-red-700 bg-red-950/50 px-3 py-2 text-red-100"
            role="alert" data-testid="ams-error">
-        <p>{{ state.last_error }}</p>
+        <p v-if="state?.last_error">{{ state.last_error }}</p>
+        <p v-if="askSlot" data-testid="ams-unknown">
+          A change was interrupted, so the loaded slot is unknown. Check the filament and say which slot is loaded first.
+        </p>
         <div class="flex flex-wrap items-center gap-2 text-xs text-red-200">
-          <span>Filament handled by hand? Loaded now:</span>
+          <span>{{ askSlot ? "Loaded now:" : "Filament handled by hand? Loaded now:" }}</span>
           <select v-model.number="correction" class="rounded border border-red-700 bg-gray-900 px-2 py-1"
                   data-testid="ams-correction">
             <option :value="-1">none</option>

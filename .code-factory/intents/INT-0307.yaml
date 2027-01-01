@@ -53,8 +53,8 @@ invariants: []
 tags: []
 linkedIssueId: null
 createdAt: 2026-12-28T23:01:17.506Z
-updatedAt: 2026-12-28T23:01:18.135Z
+updatedAt: 2027-01-01T23:35:56.584Z
 anchorHashes:
   backend/system/services/halcompiler/components/ExtruderGuardHalMapper.py#method:INT-0307:component: sha256:fe56b4114afe7e82
   backend/system/services/halcompiler/components/ExtruderGuardHalMapper.py#method:INT-0307:guarded_joint: sha256:d485b5053a740d48
-  backend/system/services/halcompiler/components/ExtruderGuardHalMapper.py#method:INT-0307:to_fragment: sha256:1cb08fb6bc706a5d
+  backend/system/services/halcompiler/components/ExtruderGuardHalMapper.py#method:INT-0307:to_fragment: sha256:10fa45009bc286c4
