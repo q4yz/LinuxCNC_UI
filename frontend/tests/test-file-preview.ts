@@ -259,7 +259,7 @@ test("G-code files: project folders — browse, create (blue ⊕), upload into t
 
   // Blue round "+" in the bottom-right creates a folder in the open folder.
   assert.match(text, /data-test="programs-new-folder"[\s\S]{0,200}@click="openFolderDialog"/);
-  assert.match(text, /bottom-6 right-6[^"]*rounded-full bg-blue-600[^"]*text-white/);
+  assert.match(text, /bottom-6 right-6[^"]*rounded-full bg-blue-600[^"]*text-on-primary/);
   assert.match(text, /filesFacade\.createFolder\(path\)/);
   assert.match(text, /joinPath\(currentDirectory\.value, name\)/);
 

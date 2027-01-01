@@ -269,7 +269,7 @@ onBeforeUnmount(() => {
                     v-if="item.video"
                     :href="timelapseFacade.videoUrl(item.id)"
                     download
-                    class="rounded p-1 text-gray-400 hover:bg-gray-700 hover:text-white"
+                    class="rounded p-1 text-gray-400 hover:bg-gray-700 hover:text-strong"
                     :aria-label="`Download the video of ${item.file}`"
                 ><Icon name="download" /></a>
                 <button
@@ -327,7 +327,7 @@ onBeforeUnmount(() => {
             <div class="flex shrink-0 gap-1">
               <button
                   type="button"
-                  class="rounded p-1 text-gray-400 hover:bg-gray-700 hover:text-white"
+                  class="rounded p-1 text-gray-400 hover:bg-gray-700 hover:text-strong"
                   :aria-label="`Play ${item.file}`"
                   @click="show(item)"
               ><Icon name="play" /></button>
@@ -335,7 +335,7 @@ onBeforeUnmount(() => {
                   v-if="item.video"
                   :href="timelapseFacade.videoUrl(item.id)"
                   download
-                  class="rounded p-1 text-gray-400 hover:bg-gray-700 hover:text-white"
+                  class="rounded p-1 text-gray-400 hover:bg-gray-700 hover:text-strong"
                   :aria-label="`Download the video of ${item.file}`"
               ><Icon name="download" /></a>
               <button

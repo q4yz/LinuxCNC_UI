@@ -62,7 +62,7 @@ function onDismiss() {
       <a
           href="/cnc-root.crt"
           download="cnc-root.crt"
-          class="px-4 py-2 bg-black text-yellow-400 hover:bg-gray-800 rounded-lg text-center font-bold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-yellow-400 focus:ring-black flex-1 basis-40"
+          class="px-4 py-2 bg-black text-yellow-400 hover:bg-black/80 rounded-lg text-center font-bold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-yellow-400 focus:ring-black flex-1 basis-40"
           data-test="https-banner-download"
       >
         1. Download Certificate

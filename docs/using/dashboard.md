@@ -105,6 +105,15 @@ emoji) and a kind:
 
 Leave the macro / component / output empty to hide the button.
 
+## Dark or light, and the primary colour
+
+**Settings → Appearance** has the theme (dark or light) and the primary colour: buttons, selected
+tabs, sliders and highlights. Pick one of the six colours, or any other with the colour field next to
+them. Changes show at once. The admin's choice is what everybody sees; a user can set their own.
+
+Status colours (red, green, amber) and the STOP button stay as they are. The oscilloscope and the
+file previews are dark in both themes.
+
 ## The E-stop
 
 The **STOP** button is always in the top-right corner, over the page. A card row that passes

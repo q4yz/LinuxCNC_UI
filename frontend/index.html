@@ -6,6 +6,13 @@
     <link rel="apple-touch-icon" href="/icon-192x192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kutter</title>
+    <!-- The theme before the first paint: a light page must not flash dark
+         while the app loads (src/theme/theme.ts keeps the key up to date). -->
+    <script>
+      try {
+        if (localStorage.getItem('kutter.themeMode') === 'light') document.documentElement.dataset.theme = 'light'
+      } catch (e) { /* private mode */ }
+    </script>
   </head>
   <body>
     <div id="app"></div>

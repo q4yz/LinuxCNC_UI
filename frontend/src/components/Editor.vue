@@ -6,6 +6,7 @@ import { Codemirror } from 'vue-codemirror'
 import { javascript } from '@codemirror/lang-javascript'
 import { json } from '@codemirror/lang-json'
 import { oneDark } from '@codemirror/theme-one-dark'
+import { currentMode } from '../theme/theme'
 import { config, ini } from '../utils/codemirror-lang-ini'
 import { hal } from '../utils/codemirror-lang-hal'
 import { gcode } from '../utils/codemirror-lang-gcode'
@@ -43,11 +44,12 @@ const LANGUAGES: Record<string, () => Extension> = {
   yaml: () => StreamLanguage.define(yaml),
 }
 
-// ``oneDark`` is always present so the surrounding dark theme is
-// consistent across file types.
+// Dark theme: ``oneDark``. Light theme: CodeMirror's own light colours
+// (vue-codemirror's basic setup brings them).
 const editorExtensions = computed(() => {
   const language = LANGUAGES[props.mode]
-  return language ? [language(), oneDark] : [oneDark]
+  const theme = currentMode.value === 'dark' ? [oneDark] : []
+  return language ? [language(), ...theme] : theme
 })
 
 // Forward CodeMirror's update event directly to the parent. No

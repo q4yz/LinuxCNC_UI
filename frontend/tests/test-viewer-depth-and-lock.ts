@@ -27,7 +27,7 @@ test("only the toolpath fades with distance", () => {
   const viewer = read("components/NgcCoordinateSystemViewer.vue");
   assert.match(viewer, /scene\.fog = new THREE\.Fog/);
   assert.match(viewer, /vertexColors: true, fog: true/);
-  assert.match(viewer, /color: 0x334155, depthWrite: false, fog: false/); // grid
+  assert.match(viewer, /color: sceneColors\.value\.grid, depthWrite: false, fog: false/); // grid
   assert.match(viewer, /color: 0xef4444, fog: false/);                    // machine limits
   assert.match(viewer, /updateFog\(\)/);
 });

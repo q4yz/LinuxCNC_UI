@@ -324,7 +324,7 @@ async function downloadMachineFile(entry: FileEntry) {
         <span class="text-gray-600">/</span>
         <button
           type="button"
-          class="truncate rounded px-1 font-mono text-gray-300 hover:text-white"
+          class="truncate rounded px-1 font-mono text-gray-300 hover:text-strong"
           :class="drag.over.value === breadcrumbs.slice(0, index + 1).join('/') && drag.dragging.value ? 'ring-2 ring-blue-400 bg-blue-900/40' : ''"
           @click="goToCrumb(index)"
           @dragover="drag.onDragOver(breadcrumbs.slice(0, index + 1).join('/'), $event)"
@@ -340,7 +340,7 @@ async function downloadMachineFile(entry: FileEntry) {
           class="flex cursor-pointer items-center gap-2 rounded border px-2 py-2 transition-colors"
           :class="entry.kind === 'folder' ? 'border-transparent hover:bg-gray-700/40' : 'border-transparent hover:bg-gray-700/40'"
           :data-drop-target="entry.kind === 'folder' && drag.over.value === entry.path ? '' : undefined"
-          :style="entry.kind === 'folder' && drag.over.value === entry.path ? 'outline: 2px solid rgb(96 165 250); background: rgb(30 58 138 / 0.5)' : undefined"
+          :style="entry.kind === 'folder' && drag.over.value === entry.path ? 'outline: 2px solid var(--color-blue-400); background: color-mix(in srgb, var(--color-blue-900) 50%, transparent)' : undefined"
           draggable="true"
           @click="navigate(entry)"
           @dblclick="editFile(entry)"
@@ -406,7 +406,7 @@ async function downloadMachineFile(entry: FileEntry) {
       No machines yet. Generate one from a profile in the Profiles explorer, or drop files here.
     </div>
 
-    <button type="button" class="sticky bottom-4 ml-auto mr-4 mb-4 h-12 w-12 rounded-full bg-blue-600 text-3xl text-white hover:bg-blue-500" title="Create file or folder" @click="createOpen = true">+</button>
+    <button type="button" class="sticky bottom-4 ml-auto mr-4 mb-4 h-12 w-12 rounded-full bg-blue-600 text-3xl text-on-primary hover:bg-blue-500" title="Create file or folder" @click="createOpen = true">+</button>
     </div>
 
     <div v-if="createOpen" class="absolute inset-0 z-30 flex items-center justify-center bg-black/70 p-4" @click.self="createOpen = false">

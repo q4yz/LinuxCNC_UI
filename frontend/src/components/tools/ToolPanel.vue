@@ -69,7 +69,7 @@ const analogSpindle = computed(() => (selectedTool.value instanceof SpindleAnalo
           :aria-selected="tool.id === selectedToolId"
           class="flex items-center gap-2 px-3 py-1.5 rounded border text-xs transition-colors"
           :class="tool.id === selectedToolId
-            ? 'bg-blue-600/20 border-blue-500 text-white'
+            ? 'bg-blue-600/20 border-blue-500 text-strong'
             : 'bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700'"
           @click="toolStore.setSelectedToolId(tool.id)"
         >

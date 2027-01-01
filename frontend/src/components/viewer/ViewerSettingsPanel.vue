@@ -40,7 +40,7 @@ const GRID_HELP =
           role="radio"
           :aria-checked="quality === 'high'"
           class="px-2.5 py-1 text-xs font-medium rounded transition-colors"
-          :class="quality === 'high' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-gray-200'"
+          :class="quality === 'high' ? 'bg-blue-600 text-on-primary' : 'text-gray-400 hover:text-gray-200'"
           @click="setQuality('high')"
         >
           High
@@ -50,7 +50,7 @@ const GRID_HELP =
           role="radio"
           :aria-checked="quality === 'low'"
           class="px-2.5 py-1 text-xs font-medium rounded transition-colors"
-          :class="quality === 'low' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-gray-200'"
+          :class="quality === 'low' ? 'bg-blue-600 text-on-primary' : 'text-gray-400 hover:text-gray-200'"
           @click="setQuality('low')"
         >
           Low

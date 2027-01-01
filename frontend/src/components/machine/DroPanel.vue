@@ -175,7 +175,7 @@ async function applySetPosition() {
       <!-- Z Axis Row -->
       <div class="flex justify-between items-center bg-gray-900 px-4 py-3 rounded border border-gray-800">
         <div class="flex items-center space-x-2">
-          <span class="text-blue-500 font-bold w-6">Z</span>
+          <span class="text-axis-z font-bold w-6">Z</span>
           <BaseButton
               @click="store.homeAxis(Axis.Z)"
               :disabled="!isMachineOn"

@@ -116,7 +116,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="flex flex-col h-screen overflow-hidden bg-gray-900 text-white font-sans">
+  <div class="flex flex-col h-screen overflow-hidden bg-gray-900 text-strong font-sans">
 
     <!-- Global Emergency Stop header. -->
     <EStopHeader />

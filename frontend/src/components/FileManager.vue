@@ -497,7 +497,7 @@ onMounted(() => {
         <span class="text-gray-600">/</span>
         <button
             type="button"
-            class="truncate rounded px-1 font-mono text-gray-300 hover:text-white"
+            class="truncate rounded px-1 font-mono text-gray-300 hover:text-strong"
             :class="drag.over.value === breadcrumbs.slice(0, index + 1).join('/') && drag.dragging.value ? 'ring-2 ring-blue-400 bg-blue-900/40' : ''"
             @click="goToCrumb(index)"
             @dragover="drag.onDragOver(breadcrumbs.slice(0, index + 1).join('/'), $event)"
@@ -647,7 +647,7 @@ onMounted(() => {
     <!-- New folder: blue circle with a white plus, bottom-right corner -->
     <button
         type="button"
-        class="absolute bottom-6 right-6 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-3xl leading-none text-white hover:bg-blue-500"
+        class="absolute bottom-6 right-6 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-3xl leading-none text-on-primary hover:bg-blue-500"
         title="Create folder"
         aria-label="Create folder"
         data-test="programs-new-folder"

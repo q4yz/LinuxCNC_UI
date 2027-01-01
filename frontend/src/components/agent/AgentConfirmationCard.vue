@@ -93,7 +93,7 @@ function deny(): void {
         <button
           type="button"
           data-testid="agent-approve"
-          class="flex-1 rounded bg-green-700 px-3 py-1.5 font-semibold text-white hover:bg-green-600 disabled:opacity-50"
+          class="flex-1 rounded bg-green-600 px-3 py-1.5 font-semibold text-white hover:bg-green-500 disabled:opacity-50"
           :disabled="busy"
           @click="emit('approve', confirmation.id)"
         >
@@ -102,7 +102,7 @@ function deny(): void {
         <button
           type="button"
           data-testid="agent-deny"
-          class="flex-1 rounded bg-gray-700 px-3 py-1.5 font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+          class="flex-1 rounded bg-gray-700 px-3 py-1.5 font-semibold text-strong hover:bg-red-600 hover:text-white disabled:opacity-50"
           :disabled="busy"
           @click="deny"
         >

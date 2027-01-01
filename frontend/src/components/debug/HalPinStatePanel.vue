@@ -214,7 +214,7 @@ const liveLabel = computed(() => {
             role="radio"
             :aria-checked="direction === d"
             class="px-2.5 py-1.5 uppercase tracking-wide"
-            :class="direction === d ? 'bg-blue-600 text-white' : 'bg-gray-900 text-gray-400 hover:text-gray-200'"
+            :class="direction === d ? 'bg-blue-600 text-on-primary' : 'bg-gray-900 text-gray-400 hover:text-gray-200'"
             @click="direction = d"
         >
           {{ d }}

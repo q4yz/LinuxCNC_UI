@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: INT-0572
+title: "The colour theme: dark or light, and the primary colour"
+status: ACTIVE
+language: typescript
+framework: vue
+layer: theme
+symbolName: theme
+symbolKind: file
+reason: Every component is written with Tailwind's dark classes (bg-gray-800, text-red-300, bg-blue-600). A light theme and a free primary colour must not need a second set of classes in each of them.
+whyThisWorkedBest: The light theme and the primary colour only redefine the CSS variables behind those classes (style.css, theme/palette.ts), so a new component gets both themes without doing anything.
+alternativesRejected:
+  - "dark: variants on every class: hundreds of edits, and each new component can forget them."
+lessonsLearned: []
+invariants:
+  - "The browser remembers the last theme and index.html sets it before the first paint: a light page must not flash dark."
+  - text-white only on a fixed dark colour (red, green, amber); on a surface text-strong, on bg-blue-500/600 text-on-primary.
+  - The stop button looks the same in both themes.
+tags: []
+linkedIssueId: null
+createdAt: 2027-01-01T18:14:52.302Z
+updatedAt: 2027-01-01T18:19:55.375Z
+anchorHashes:
+  frontend/src/theme/theme.ts#method:INT-0572:remembered: sha256:9e5060a446b749b6
+  frontend/src/theme/theme.ts#method:INT-0572:startTheme: sha256:5681a31716193f01

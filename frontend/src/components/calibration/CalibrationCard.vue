@@ -203,7 +203,7 @@ function saveReminder() {
           <button
             v-if="!editingReminder"
             type="button"
-            class="text-left underline decoration-dotted underline-offset-2 hover:text-white"
+            class="text-left underline decoration-dotted underline-offset-2 hover:text-strong"
             :class="item.due ? 'text-amber-300' : ''"
             data-testid="calibration-reminder"
             @click="editingReminder = true"
@@ -262,7 +262,7 @@ function saveReminder() {
               :class="k === curveStep ? 'font-semibold text-blue-200' : k < curveStep ? 'text-gray-400' : 'text-gray-600'"
               :data-testid="`calibration-curve-step-${k}`">
             <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px]"
-                  :class="k === curveStep ? 'bg-blue-600 text-white' : k < curveStep ? 'bg-gray-600 text-gray-200' : 'bg-gray-800'">
+                  :class="k === curveStep ? 'bg-blue-600 text-on-primary' : k < curveStep ? 'bg-gray-600 text-gray-200' : 'bg-gray-800'">
               {{ k < curveStep ? "✓" : k + 1 }}</span>
             {{ label }}{{ k >= 2 && k <= 5 ? curveTemp(k) : "" }}
           </li>

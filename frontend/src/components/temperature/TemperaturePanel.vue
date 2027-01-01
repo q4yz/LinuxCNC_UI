@@ -9,6 +9,7 @@ import {HeaterControlRequest} from "../../entities/tools/Heater";
 import {TemperatureUnit} from "../../entities";
 import { celsiusTo, temperatureSymbol, toCelsius } from '../../entities/common/Unit'
 import { BaseButton, Icon } from '../../ui/index.ts'
+import { sceneColors } from '../../theme/theme'
 import BaseCard from '../../ui/BaseCard.vue'
 import BaseInput from '../../ui/BaseInput.vue'
 
@@ -256,7 +257,7 @@ const chartOptions = computed(() => {
     },
     legend: {
       data: legendData,
-      textStyle: { color: '#D1D5DB' },
+      textStyle: { color: sceneColors.value.text },
       top: 0,
     },
     grid: {
@@ -269,16 +270,16 @@ const chartOptions = computed(() => {
       max: renderTime,
       minInterval: 10000,
       axisLabel: {
-        color: '#9CA3AF',
+        color: sceneColors.value.mutedText,
         formatter: xAxisLabelFormatter,
       },
     },
     yAxis: {
       type: 'value',
-      axisLabel: { color: '#9CA3AF', formatter: yAxisLabelFormatter },
-      splitLine: { lineStyle: { color: '#374151' } },
+      axisLabel: { color: sceneColors.value.mutedText, formatter: yAxisLabelFormatter },
+      splitLine: { lineStyle: { color: sceneColors.value.line } },
       name: unitLabel,
-      nameTextStyle: { color: '#9CA3AF' },
+      nameTextStyle: { color: sceneColors.value.mutedText },
       // the series are already in the display unit: 0 °C / 50 °C floors
       min: (value: { min: number }) => Math.min(value.min, roundTo(celsiusTo(0, store.unit), 2)),
       max: (value: { max: number }) => Math.max(value.max + 10, roundTo(celsiusTo(50, store.unit), 2)),
@@ -381,7 +382,7 @@ const fmtTemp = (v: number | null | undefined) => store.displayTemp(v).toFixed(2
               @click="store.toggleSensorVisibility(String(name))"
               :title="(visibleSensors[name] === false ? 'Show' : 'Hide') + ' ' + String(name) + ' on chart'"
               :aria-pressed="visibleSensors[name] !== false"
-              class="text-gray-300 hover:text-white text-xs px-2 py-1 rounded border border-gray-600 hover:border-gray-400 bg-gray-900/50 flex items-center shrink-0"
+              class="text-gray-300 hover:text-strong text-xs px-2 py-1 rounded border border-gray-600 hover:border-gray-400 bg-gray-900/50 flex items-center shrink-0"
           >
             <Icon :name="visibleSensors[name] !== false ? 'eye' : 'eyeOff'" />
           </button>

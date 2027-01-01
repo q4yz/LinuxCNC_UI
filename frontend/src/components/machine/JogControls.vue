@@ -369,7 +369,7 @@ onBeforeUnmount(() => {
         <BaseButton
             variant="secondary"
             size="lg"
-            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-white touch-none"
+            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-on-primary touch-none"
             :disabled="jogBlocked"
             :class="isActive ? '' : 'opacity-50'"
             @pointerdown.prevent="pressJog(1, 1)"
@@ -385,7 +385,7 @@ onBeforeUnmount(() => {
         <BaseButton
             variant="secondary"
             size="lg"
-            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-white touch-none"
+            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-on-primary touch-none"
             :disabled="jogBlocked"
             :class="isActive ? '' : 'opacity-50'"
             @pointerdown.prevent="pressJog(2, 1)"
@@ -401,7 +401,7 @@ onBeforeUnmount(() => {
         <BaseButton
             variant="secondary"
             size="lg"
-            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-white touch-none"
+            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-on-primary touch-none"
             :disabled="jogBlocked"
             :class="isActive ? '' : 'opacity-50'"
             @pointerdown.prevent="pressJog(0, -1)"
@@ -426,7 +426,7 @@ onBeforeUnmount(() => {
         <BaseButton
             variant="secondary"
             size="lg"
-            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-white touch-none"
+            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-on-primary touch-none"
             :disabled="jogBlocked"
             :class="isActive ? '' : 'opacity-50'"
             @pointerdown.prevent="pressJog(0, 1)"
@@ -442,7 +442,7 @@ onBeforeUnmount(() => {
         <BaseButton
             variant="secondary"
             size="lg"
-            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-white touch-none"
+            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-on-primary touch-none"
             :disabled="jogBlocked"
             :class="isActive ? '' : 'opacity-50'"
             @pointerdown.prevent="pressJog(1, -1)"
@@ -458,7 +458,7 @@ onBeforeUnmount(() => {
         <BaseButton
             variant="secondary"
             size="lg"
-            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-white touch-none"
+            class="w-full text-lg select-none active:bg-blue-600 active:border-blue-600 active:text-on-primary touch-none"
             :disabled="jogBlocked"
             :class="isActive ? '' : 'opacity-50'"
             @pointerdown.prevent="pressJog(2, -1)"

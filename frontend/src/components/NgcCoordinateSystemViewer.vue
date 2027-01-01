@@ -23,6 +23,7 @@ import { useStoredFlag } from '../composables/useStoredFlag'
 import { useViewerGridSetting } from '../composables/useViewerGridSetting'
 import { machineModelsFacade } from '../facades/machineModelsFacade'
 import { MachineBody, bodyLights } from '../helpers/machineBody'
+import { sceneColors } from '../theme/theme'
 import { machineParts } from '../settings/definitions/viewer'
 
 
@@ -130,19 +131,11 @@ const store = useMachineStore()
 const baseThreadStore = useBaseThreadStore()
 const { progress: baseThreadProgress, axes: baseThreadAxes } = storeToRefs(baseThreadStore)
 
-const COLOR_CUT_R = 0xf4 / 255
-const COLOR_CUT_G = 0x72 / 255
-const COLOR_CUT_B = 0xb6 / 255
-const COLOR_PENDING_R = 0x60 / 255
-const COLOR_PENDING_G = 0xa5 / 255
-const COLOR_PENDING_B = 0xfa / 255
-
 // Depth cues for the toolpath lines (one flat colour hid which line is
 // in front): each vertex is shaded by its height in the program (lower
 // layers darker), and the scene's fog — used by the toolpath material
 // only — fades lines away from the camera towards the background.
 const FOG_FAR_FADE = 0.5        // how much the farthest line fades (0 none, 1 gone)
-const BACKGROUND = '#1f2937'
 
 // The eyes under the view buttons; each browser remembers its choice.
 // Unprocessed path off: only the part of the program that already ran.
@@ -407,9 +400,9 @@ const initThreeJS = () => {
   const height = container.value.clientHeight
 
   scene = new THREE.Scene()
-  scene.background = new THREE.Color(BACKGROUND)
+  scene.background = new THREE.Color(sceneColors.value.background)
   // near / far follow the camera every frame (updateFog)
-  scene.fog = new THREE.Fog(BACKGROUND, 1, 1000)
+  scene.fog = new THREE.Fog(sceneColors.value.background, 1, 1000)
 
   const cncSpace = new THREE.Group()
   cncSpace.rotation.x = -Math.PI / 2
@@ -886,7 +879,7 @@ const setMachineLimits = (limits: MachineLimits | null) => {
   }
 
   const gridGeometry = new THREE.BufferGeometry().setFromPoints(gridPoints)
-  const gridMaterial = new THREE.LineBasicMaterial({ color: 0x334155, depthWrite: false, fog: false })
+  const gridMaterial = new THREE.LineBasicMaterial({ color: sceneColors.value.grid, depthWrite: false, fog: false })
   const grid = new THREE.LineSegments(gridGeometry, gridMaterial)
   // Optional (Settings > 3D Viewer): the outline above stays visible
   // either way — this only hides the finer grid lines, both to give
@@ -944,6 +937,10 @@ const redrawToolpath = () => {
   updateWcsMarker()
 }
 
+/** ``#rrggbb`` as the 0..1 numbers of a colour buffer, without THREE.Color's colour-space conversion. */
+// @intent:INT-0368 NgcCoordinateSystemViewer
+const rgbOf = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+
 // @intent:INT-0368 NgcCoordinateSystemViewer
 const replaceToolpathMesh = (segments: ParsedSegment[], motion: number = motionLine.value) => {
   console.log(`[NgcViewer] replaceToolpathMesh() — rebuilding ${segments.length} segments`)
@@ -962,6 +959,8 @@ const replaceToolpathMesh = (segments: ParsedSegment[], motion: number = motionL
   // @intent:INT-0368 NgcCoordinateSystemViewer
   const shade = (z: number): number => heightShade(z, zMin, zMax)
 
+  const cut = rgbOf(sceneColors.value.cut)
+  const pending = rgbOf(sceneColors.value.pending)
   const flat = new Float32Array(segments.length * 6)
   const colors = new Float32Array(segments.length * 6)
   let count = 0
@@ -970,9 +969,7 @@ const replaceToolpathMesh = (segments: ParsedSegment[], motion: number = motionL
     const isCut = motion > 0 && seg.sourceLine < motion
     if (printedOnly.value && !isCut) continue
     const i = count++
-    const r = isCut ? COLOR_CUT_R : COLOR_PENDING_R
-    const g = isCut ? COLOR_CUT_G : COLOR_PENDING_G
-    const b = isCut ? COLOR_CUT_B : COLOR_PENDING_B
+    const [r, g, b] = isCut ? cut : pending
 
     let g5xX = 0, g5xY = 0, g5xZ = 0
     if (seg.wcsIndex === activeIdx) {
@@ -1161,6 +1158,16 @@ watch(showGrid, (visible) => {
   if (gridMesh) gridMesh.visible = visible
   requestRender()
 })
+
+// Dark or light theme, live: recolour the scene, redraw the lines.
+watch(sceneColors, (colors) => {
+  if (!scene) return
+  scene.background = new THREE.Color(colors.background)
+  scene.fog?.color.set(colors.background)
+  if (gridMesh?.material instanceof THREE.LineBasicMaterial) gridMesh.material.color.set(colors.grid)
+  redrawToolpath()
+  requestRender()
+})
 </script>
 
 <template>
@@ -1196,7 +1203,7 @@ watch(showGrid, (visible) => {
         tabindex="-1"
         @click="setCameraMode(m.id)"
         :class="cameraMode === m.id
-          ? 'bg-blue-600 text-white'
+          ? 'bg-blue-600 text-on-primary'
           : 'bg-gray-800 text-gray-300 hover:bg-gray-700'"
         class="px-2.5 py-1 text-xs rounded transition-colors focus:outline-none"
       >{{ m.label }}</button>
@@ -1227,7 +1234,7 @@ watch(showGrid, (visible) => {
           jogLocked
             ? 'bg-gray-900/60 text-gray-600 cursor-not-allowed opacity-60'
             : activeJogAxes.has(b.axis)
-              ? 'bg-blue-600 text-white'
+              ? 'bg-blue-600 text-on-primary'
               : 'bg-gray-900/80 text-gray-200 hover:bg-gray-700',
         ]"
         @mousedown.prevent="jogStart(b.axis, b.direction)"
@@ -1306,7 +1313,7 @@ input[type="range"]::-webkit-slider-thumb {
   height: 16px;
   width: 16px;
   border-radius: 50%;
-  background: #3b82f6;
+  background: var(--color-blue-500);
   cursor: pointer;
   margin-top: -5px;
 }
@@ -1314,14 +1321,14 @@ input[type="range"]::-webkit-slider-runnable-track {
   width: 100%;
   height: 6px;
   cursor: pointer;
-  background: #4b5563;
+  background: var(--color-gray-600);
   border-radius: 3px;
 }
 input[type="range"]::-moz-range-thumb {
   height: 16px;
   width: 16px;
   border-radius: 50%;
-  background: #3b82f6;
+  background: var(--color-blue-500);
   cursor: pointer;
   border: none;
 }
@@ -1329,7 +1336,7 @@ input[type="range"]::-moz-range-track {
   width: 100%;
   height: 6px;
   cursor: pointer;
-  background: #4b5563;
+  background: var(--color-gray-600);
   border-radius: 3px;
 }
 </style>

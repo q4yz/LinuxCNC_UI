@@ -176,7 +176,7 @@ const pressed = (part: MachinePart, axis: Axis, direction: 1 | -1) => part.motio
               v-for="d in DIRECTIONS" :key="d.label" type="button"
               class="rounded border px-2.5 py-1 font-mono text-xs"
               :class="pressed(part, d.axis, d.direction)
-                ? 'border-blue-500 bg-blue-600 text-white'
+                ? 'border-blue-500 bg-blue-600 text-on-primary'
                 : 'border-gray-600 bg-gray-800 text-gray-300 hover:bg-gray-700'"
               :aria-pressed="pressed(part, d.axis, d.direction)"
               :data-testid="`machine-part-move-${d.label}`"

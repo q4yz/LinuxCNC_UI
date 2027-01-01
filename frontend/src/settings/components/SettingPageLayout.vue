@@ -155,7 +155,7 @@ const dropHere = (column: number, index: number) =>
             type="button"
             role="tab"
             class="flex items-center gap-1.5 px-2.5 py-1"
-            :class="[active === n ? 'text-white' : 'text-gray-300 hover:text-white', layouts(n).enabled ? '' : 'opacity-50']"
+            :class="[active === n ? 'text-strong' : 'text-gray-300 hover:text-strong', layouts(n).enabled ? '' : 'opacity-50']"
             :aria-selected="active === n"
             :data-testid="`layout-tab-${setting.page}-${n}`"
             @click="active = n"
@@ -250,7 +250,7 @@ const dropHere = (column: number, index: number) =>
       </div>
       <button
           type="button"
-          class="flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-3xl leading-none text-white hover:bg-blue-500"
+          class="flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-3xl leading-none text-on-primary hover:bg-blue-500"
           :title="pickerOpen ? 'Close' : 'Add a panel'"
           :aria-label="pickerOpen ? 'Close' : 'Add a panel'"
           :aria-expanded="pickerOpen"
